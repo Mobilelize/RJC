@@ -6,6 +6,102 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rjc.compiler.ir.OwnershipAnalysis.*;
 
 class OwnershipAnalysisTest {
+    @Test void activeLoanAtExitIsRejected() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.SHARED, 1), new Exit(2)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 2, "loan may remain active at exit: b")), analyze(graph));
+    }
+    @Test void loanEndedOnEveryPathIsAllowed() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.SHARED, 1)), List.of(1, 2)),
+                new Block(List.of(new End("b", 2)), List.of(3)), new Block(List.of(new End("b", 3)), List.of(3)),
+                new Block(List.of(new Exit(4)), List.of()));
+        assertTrue(analyze(graph).isEmpty());
+    }
+    @Test void loanOnOneBranchRemainsPossibleAtExit() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.SHARED, 1)), List.of(1, 2)),
+                new Block(List.of(new End("b", 2)), List.of(3)), new Block(List.of(), List.of(3)),
+                new Block(List.of(new Exit(4)), List.of()));
+        assertEquals(List.of(new Diagnostic(3, 4, "loan may remain active at exit: b")), analyze(graph));
+    }
+    @Test void exceptionalExitChecksLoan() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.EXCLUSIVE, 1), new MayThrow(1),
+                new End("b", 2), new Exit(3)), List.of()), new Block(List.of(new Exit(4)), List.of()));
+        assertEquals(List.of(new Diagnostic(1, 4, "loan may remain active at exit: b")), analyze(graph));
+    }
+    @Test void conditionalDestinationCannotBeReleasedOrBorrowedAtJoin() {
+        var graph = List.of(new Block(List.of(new Own("x", 1)), List.of(1, 2)),
+                new Block(List.of(new Transfer("x", "y", 2)), List.of(3)),
+                new Block(List.of(), List.of(3)),
+                new Block(List.of(new Borrow("b", "y", Kind.SHARED, 4), new End("b", 5),
+                        new Access("y", AccessKind.RELEASE, 6)), List.of()));
+        assertEquals(List.of(new Diagnostic(3, 4, "owner may not be initialized: y"),
+                new Diagnostic(3, 6, "owner may not be initialized: y")), analyze(graph));
+    }
+    @Test void exceptionalCleanupUsesTransferredOwner() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2), new MayThrow(1),
+                new Access("y", AccessKind.RELEASE, 3), new Exit(4)), List.of()),
+                new Block(List.of(new Access("y", AccessKind.RELEASE, 5), new Exit(6)), List.of()));
+        assertTrue(analyze(graph).isEmpty());
+    }
+    @Test void transferMovesCleanupObligationToDestination() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2), new Exit(3)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 3, "resource may remain owned at exit: y")), analyze(graph));
+    }
+    @Test void transferredDestinationCanBeReleased() {
+        assertTrue(analyze(List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2),
+                new Access("y", AccessKind.RELEASE, 3), new Exit(4)), List.of()))).isEmpty());
+    }
+    @Test void conditionalSourceCannotBeTransferred() {
+        var graph = List.of(new Block(List.of(), List.of(1, 2)), new Block(List.of(new Own("x", 1)), List.of(3)),
+                new Block(List.of(), List.of(3)), new Block(List.of(new Transfer("x", "y", 4)), List.of()));
+        assertTrue(analyze(graph).stream().anyMatch(d -> d.message().equals("source may not be owned: x")));
+    }
+    @Test void transferWhileBorrowedIsRejected() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Borrow("b", "x", Kind.SHARED, 2),
+                new Transfer("x", "y", 3)), List.of()));
+        assertTrue(analyze(graph).stream().anyMatch(d -> d.message().equals("transfer conflicts with loan b")));
+    }
+    @Test void releaseOnOnlyOneBranchLeavesPossibleObligation() {
+        var graph = List.of(new Block(List.of(new Own("x", 1)), List.of(1, 2)),
+                new Block(List.of(new Access("x", AccessKind.RELEASE, 2)), List.of(3)),
+                new Block(List.of(), List.of(3)), new Block(List.of(new Exit(4)), List.of()));
+        assertEquals(List.of(new Diagnostic(3, 4, "resource may remain owned at exit: x")), analyze(graph));
+    }
+    @Test void explicitExceptionalCleanupDischargesObligation() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new MayThrow(1), new Access("x", AccessKind.RELEASE, 2), new Exit(3)), List.of()),
+                new Block(List.of(new Access("x", AccessKind.RELEASE, 4), new Exit(5)), List.of()));
+        assertTrue(analyze(graph).isEmpty());
+    }
+    @Test void exceptionBeforeCleanupReportsObligation() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new MayThrow(1), new Access("x", AccessKind.RELEASE, 2), new Exit(3)), List.of()),
+                new Block(List.of(new Exit(4)), List.of()));
+        assertEquals(List.of(new Diagnostic(1, 4, "resource may remain owned at exit: x")), analyze(graph));
+    }
+    @Test void moveTransfersObligationOutOfModeledScope() {
+        assertTrue(analyze(List.of(new Block(List.of(new Own("x", 1), new Access("x", AccessKind.MOVE, 2), new Exit(3)), List.of()))).isEmpty());
+    }
+    @Test void exitMustBeTerminal() {
+        assertThrows(IllegalArgumentException.class, () -> analyze(List.of(new Block(List.of(new Exit(1)), List.of(0)))));
+    }
+    @Test void releaseOnOneBranchInvalidatesUseAndBorrow() {
+        var graph = List.of(new Block(List.of(), List.of(1, 2)),
+                new Block(List.of(new Access("x", AccessKind.RELEASE, 2)), List.of(3)),
+                new Block(List.of(), List.of(3)),
+                new Block(List.of(new Access("x", AccessKind.READ, 4), new Borrow("b", "x", Kind.SHARED, 5)), List.of()));
+        assertEquals(List.of(new Diagnostic(3, 4, "use of possibly released x"),
+                new Diagnostic(3, 5, "borrow of possibly released x")), analyze(graph));
+    }
+    @Test void releaseWhileBorrowedAndDoubleReleaseAreRejected() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.SHARED, 1),
+                new Access("x", AccessKind.RELEASE, 2), new End("b", 3),
+                new Access("x", AccessKind.RELEASE, 4)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 2, "RELEASE conflicts with loan b"),
+                new Diagnostic(0, 4, "use of possibly released x")), analyze(graph));
+    }
+    @Test void exceptionCleanupCannotReleaseMovedValue() {
+        var graph = List.of(new Block(List.of(new Access("x", AccessKind.MOVE, 1), new MayThrow(1)), List.of()),
+                new Block(List.of(new Access("x", AccessKind.RELEASE, 2)), List.of()));
+        assertEquals(List.of(new Diagnostic(1, 2, "use of possibly moved x")), analyze(graph));
+    }
     @Test void conditionalLoanCannotBeUnconditionallyEnded() {
         var graph = List.of(new Block(List.of(), List.of(1, 2)),
                 new Block(List.of(new Borrow("b", "x", Kind.SHARED, 2)), List.of(3)),

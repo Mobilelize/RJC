@@ -6,8 +6,8 @@ import java.util.*;
 public final class OwnershipAnalysis {
     private OwnershipAnalysis() {}
     public enum Kind { SHARED, EXCLUSIVE }
-    public enum AccessKind { READ, WRITE, MOVE }
-    public sealed interface Op permits Access, Borrow, End, MayThrow {}
+    public enum AccessKind { READ, WRITE, MOVE, RELEASE }
+    public sealed interface Op permits Access, Borrow, End, MayThrow, Own, Exit, Transfer {}
     public record Access(String place, AccessKind kind, int line) implements Op {}
     public record Borrow(String id, String place, Kind kind, int line) implements Op {}
     public record End(String id, int line) implements Op {
@@ -15,23 +15,36 @@ public final class OwnershipAnalysis {
     }
     /** Exceptional transfer occurs at this point, before subsequent operations. */
     public record MayThrow(int cleanupBlock) implements Op {}
+    /** Introduces a fresh, explicitly tracked ownership obligation. */
+    public record Own(String place, int line) implements Op {}
+    public record Transfer(String source, String destination, int line) implements Op {}
+    /** Checks obligations on a terminal normal or exceptional exit. */
+    public record Exit(int line) implements Op {}
     public record Block(List<Op> operations, List<Integer> successors) {
         public Block { operations = List.copyOf(operations); successors = List.copyOf(successors); }
     }
     public record Diagnostic(int block, int line, String message) {}
-    private record State(Set<String> moved, Set<String> loans, Set<String> absentLoans) {
-        State(Set<String> allLoans) { this(new HashSet<>(), new HashSet<>(), new HashSet<>(allLoans)); }
-        State copy() { return new State(new HashSet<>(moved), new HashSet<>(loans), new HashSet<>(absentLoans)); }
+    private record State(Set<String> moved, Set<String> released, Set<String> loans, Set<String> absentLoans, Set<String> obligations, Set<String> absentOwners) {
+        State(Set<String> allLoans, Set<String> owners) { this(new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>(allLoans), new HashSet<>(), new HashSet<>(owners)); }
+        State copy() { return new State(new HashSet<>(moved), new HashSet<>(released), new HashSet<>(loans), new HashSet<>(absentLoans), new HashSet<>(obligations), new HashSet<>(absentOwners)); }
         boolean join(State other) {
             boolean changed = moved.addAll(other.moved);
-            return absentLoans.addAll(other.absentLoans) | loans.addAll(other.loans) | changed;
+            return absentOwners.addAll(other.absentOwners) | obligations.addAll(other.obligations) | released.addAll(other.released) | absentLoans.addAll(other.absentLoans) | loans.addAll(other.loans) | changed;
         }
     }
 
     public static List<Diagnostic> analyze(List<Block> blocks) {
         if (blocks.isEmpty()) throw new IllegalArgumentException("missing entry block");
         Map<String, Borrow> definitions = new HashMap<>();
+        Set<String> owners = new HashSet<>();
         for (Block block : blocks) {
+            for (Op op : block.operations()) {
+                if (op instanceof Own o) owners.add(o.place());
+                if (op instanceof Transfer t) { owners.add(t.source()); owners.add(t.destination()); }
+            }
+            for (int i = 0; i < block.operations().size(); i++)
+                if (block.operations().get(i) instanceof Exit && (i != block.operations().size() - 1 || !block.successors().isEmpty()))
+                    throw new IllegalArgumentException("exit must terminate a block");
             for (int successor : block.successors())
                 if (successor < 0 || successor >= blocks.size()) throw new IllegalArgumentException("invalid successor");
             for (Op op : block.operations())
@@ -44,7 +57,7 @@ public final class OwnershipAnalysis {
             if (op instanceof End e && !definitions.containsKey(e.id())) throw new IllegalArgumentException("unknown loan: " + e.id());
 
         Map<Integer, State> incoming = new HashMap<>();
-        incoming.put(0, new State(definitions.keySet()));
+        incoming.put(0, new State(definitions.keySet(), owners));
         var queue = new ArrayDeque<Integer>();
         queue.add(0);
         Set<Diagnostic> errors = new HashSet<>();
@@ -53,15 +66,28 @@ public final class OwnershipAnalysis {
             State state = incoming.get(index).copy();
             for (Op op : blocks.get(index).operations()) {
                 if (op instanceof Access a) {
+                    if (owners.contains(a.place()) && state.absentOwners().contains(a.place())
+                            && !state.moved().contains(a.place()) && !state.released().contains(a.place()))
+                        errors.add(new Diagnostic(index, a.line(), "owner may not be initialized: " + a.place()));
                     if (state.moved().contains(a.place())) errors.add(new Diagnostic(index, a.line(), "use of possibly moved " + a.place()));
+                    if (state.released().contains(a.place())) errors.add(new Diagnostic(index, a.line(), "use of possibly released " + a.place()));
                     for (String id : state.loans()) {
                         Borrow b = definitions.get(id);
                         if (b.place().equals(a.place()) && (a.kind() != AccessKind.READ || b.kind() == Kind.EXCLUSIVE))
                             errors.add(new Diagnostic(index, a.line(), a.kind() + " conflicts with loan " + id));
                     }
                     if (a.kind() == AccessKind.MOVE) state.moved().add(a.place());
+                    if (a.kind() == AccessKind.RELEASE) state.released().add(a.place());
+                    if (a.kind() == AccessKind.MOVE || a.kind() == AccessKind.RELEASE) {
+                        state.obligations().remove(a.place());
+                        if (owners.contains(a.place())) state.absentOwners().add(a.place());
+                    }
                 } else if (op instanceof Borrow b) {
+                    if (owners.contains(b.place()) && state.absentOwners().contains(b.place())
+                            && !state.moved().contains(b.place()) && !state.released().contains(b.place()))
+                        errors.add(new Diagnostic(index, b.line(), "owner may not be initialized: " + b.place()));
                     if (state.moved().contains(b.place())) errors.add(new Diagnostic(index, b.line(), "borrow of possibly moved " + b.place()));
+                    if (state.released().contains(b.place())) errors.add(new Diagnostic(index, b.line(), "borrow of possibly released " + b.place()));
                     for (String id : state.loans()) {
                         Borrow other = definitions.get(id);
                         if (b.place().equals(other.place()) && (b.kind() == Kind.EXCLUSIVE || other.kind() == Kind.EXCLUSIVE))
@@ -76,6 +102,28 @@ public final class OwnershipAnalysis {
                     state.absentLoans().add(e.id());
                 }
                 else if (op instanceof MayThrow t) propagate(t.cleanupBlock(), state, incoming, queue);
+                else if (op instanceof Own o) {
+                    if (state.obligations().contains(o.place())) errors.add(new Diagnostic(index, o.line(), "ownership may already be active: " + o.place()));
+                    if (state.moved().contains(o.place()) || state.released().contains(o.place()))
+                        errors.add(new Diagnostic(index, o.line(), "reinitialization is not supported: " + o.place()));
+                    state.obligations().add(o.place());
+                    state.absentOwners().remove(o.place());
+                } else if (op instanceof Transfer t) {
+                    if (t.source().equals(t.destination())) errors.add(new Diagnostic(index, t.line(), "transfer source equals destination"));
+                    if (state.absentOwners().contains(t.source())) errors.add(new Diagnostic(index, t.line(), "source may not be owned: " + t.source()));
+                    if (state.obligations().contains(t.destination()) || state.moved().contains(t.destination()) || state.released().contains(t.destination()))
+                        errors.add(new Diagnostic(index, t.line(), "destination is not fresh: " + t.destination()));
+                    for (String id : state.loans()) if (definitions.get(id).place().equals(t.source()) || definitions.get(id).place().equals(t.destination()))
+                        errors.add(new Diagnostic(index, t.line(), "transfer conflicts with loan " + id));
+                    state.obligations().remove(t.source());
+                    state.absentOwners().add(t.source());
+                    state.moved().add(t.source());
+                    state.obligations().add(t.destination());
+                    state.absentOwners().remove(t.destination());
+                } else if (op instanceof Exit e) {
+                    for (String place : state.obligations()) errors.add(new Diagnostic(index, e.line(), "resource may remain owned at exit: " + place));
+                    for (String loan : state.loans()) errors.add(new Diagnostic(index, e.line(), "loan may remain active at exit: " + loan));
+                }
             }
             for (int successor : blocks.get(index).successors()) {
                 propagate(successor, state, incoming, queue);

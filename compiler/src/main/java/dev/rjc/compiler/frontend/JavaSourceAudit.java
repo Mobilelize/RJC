@@ -8,6 +8,13 @@ import com.sun.source.tree.LambdaExpressionTree;
 import com.sun.source.tree.MemberReferenceTree;
 import com.sun.source.tree.BinaryTree;
 import com.sun.source.tree.Tree;
+import com.sun.source.tree.VariableTree;
+import com.sun.source.tree.AssignmentTree;
+import com.sun.source.tree.ExpressionTree;
+import com.sun.source.tree.ReturnTree;
+import com.sun.source.tree.MethodTree;
+import com.sun.source.tree.TypeCastTree;
+import com.sun.source.tree.ConditionalExpressionTree;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreePathScanner;
 import com.sun.source.util.Trees;
@@ -22,6 +29,8 @@ import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.type.ExecutableType;
+import javax.lang.model.type.TypeKind;
 
 /** Read-only exploratory inventory of explicit Java allocation syntax. */
 public final class JavaSourceAudit {
@@ -81,7 +90,9 @@ public final class JavaSourceAudit {
                         effects.add(new Effect(unit.getSourceFile().getName(), line, node.toString(), reason));
                     }
                     @Override public Void visitNewClass(NewClassTree node, Void unused) {
-                        record(node); return super.visitNewClass(node, unused);
+                        record(node);
+                        effect(node, "unknown constructor effects");
+                        return super.visitNewClass(node, unused);
                     }
                     @Override public Void visitNewArray(NewArrayTree node, Void unused) {
                         record(node); return super.visitNewArray(node, unused);
@@ -100,6 +111,100 @@ public final class JavaSourceAudit {
             task.analyze();
             for (CompilationUnitTree unit : parsed) {
                 new TreePathScanner<Void, Void>() {
+                    private void checkLambdaResult(TreePath lambda, TreePath expression) {
+                        var value = trees.getTypeMirror(expression);
+                        long pos = trees.getSourcePositions().getStartPosition(unit, expression.getLeaf());
+                        if (pos < 0 || value == null || !value.getKind().isPrimitive()) return;
+                        String reason = "lambda return boxing unresolved";
+                        var target = trees.getTypeMirror(lambda);
+                        if (target instanceof javax.lang.model.type.DeclaredType declared
+                                && declared.asElement() instanceof javax.lang.model.element.TypeElement type
+                                && task.getElements().isFunctionalInterface(type)) {
+                            var abstractMethods = task.getElements().getAllMembers(type).stream()
+                                    .filter(e -> e instanceof ExecutableElement
+                                            && e.getModifiers().contains(javax.lang.model.element.Modifier.ABSTRACT)
+                                            && !e.getModifiers().contains(javax.lang.model.element.Modifier.STATIC))
+                                    .map(e -> (ExecutableElement) e).toList();
+                            if (abstractMethods.size() == 1
+                                    && task.getTypes().asMemberOf(declared, abstractMethods.get(0)) instanceof ExecutableType signature) {
+                                var result = signature.getReturnType().getKind();
+                                if (result.isPrimitive() || result == TypeKind.VOID) return;
+                                if (result == TypeKind.DECLARED || result == TypeKind.TYPEVAR)
+                                    reason = "boxing allocation unknown";
+                            }
+                        }
+                        effects.add(new Effect(unit.getSourceFile().getName(), unit.getLineMap().getLineNumber(pos),
+                                expression.getLeaf().toString(), reason));
+                    }
+                    private void checkBoxing(Tree target, ExpressionTree value) {
+                        if (target == null || value == null) return;
+                        var targetType = trees.getTypeMirror(new TreePath(getCurrentPath(), target));
+                        var valueType = trees.getTypeMirror(new TreePath(getCurrentPath(), value));
+                        long pos = trees.getSourcePositions().getStartPosition(unit, value);
+                        if (pos >= 0 && targetType != null && valueType != null
+                                && valueType.getKind().isPrimitive()
+                                && (targetType.getKind() == javax.lang.model.type.TypeKind.DECLARED
+                                    || targetType.getKind() == javax.lang.model.type.TypeKind.TYPEVAR)) {
+                            effects.add(new Effect(unit.getSourceFile().getName(),
+                                    unit.getLineMap().getLineNumber(pos), value.toString(),
+                                    "boxing allocation unknown"));
+                        }
+                    }
+                    @Override public Void visitVariable(VariableTree node, Void unused) {
+                        checkBoxing(node.getType(), node.getInitializer());
+                        return super.visitVariable(node, unused);
+                    }
+                    @Override public Void visitAssignment(AssignmentTree node, Void unused) {
+                        checkBoxing(node.getVariable(), node.getExpression());
+                        return super.visitAssignment(node, unused);
+                    }
+                    @Override public Void visitTypeCast(TypeCastTree node, Void unused) {
+                        checkBoxing(node.getType(), node.getExpression());
+                        return super.visitTypeCast(node, unused);
+                    }
+                    @Override public Void visitConditionalExpression(ConditionalExpressionTree node, Void unused) {
+                        var target = trees.getTypeMirror(getCurrentPath());
+                        if (target != null && (target.getKind() == TypeKind.DECLARED || target.getKind() == TypeKind.TYPEVAR)) {
+                            for (ExpressionTree branch : List.of(node.getTrueExpression(), node.getFalseExpression())) {
+                                var type = trees.getTypeMirror(new TreePath(getCurrentPath(), branch));
+                                long pos = trees.getSourcePositions().getStartPosition(unit, branch);
+                                if (pos >= 0 && type != null && type.getKind().isPrimitive())
+                                    effects.add(new Effect(unit.getSourceFile().getName(), unit.getLineMap().getLineNumber(pos),
+                                            branch.toString(), "boxing allocation unknown"));
+                            }
+                        }
+                        return super.visitConditionalExpression(node, unused);
+                    }
+                    @Override public Void visitReturn(ReturnTree node, Void unused) {
+                        if (node.getExpression() != null) {
+                            TreePath parent = getCurrentPath().getParentPath();
+                            while (parent != null && !(parent.getLeaf() instanceof MethodTree)
+                                    && !(parent.getLeaf() instanceof LambdaExpressionTree)) parent = parent.getParentPath();
+                            if (parent != null && parent.getLeaf() instanceof LambdaExpressionTree) {
+                                checkLambdaResult(parent, new TreePath(getCurrentPath(), node.getExpression()));
+                            }
+                            if (parent != null && parent.getLeaf() instanceof MethodTree
+                                    && trees.getElement(parent) instanceof ExecutableElement method) {
+                                var resultType = method.getReturnType();
+                                var valueType = trees.getTypeMirror(new TreePath(getCurrentPath(), node.getExpression()));
+                                long pos = trees.getSourcePositions().getStartPosition(unit, node.getExpression());
+                                if (pos >= 0 && valueType != null && valueType.getKind().isPrimitive()
+                                        && (resultType.getKind() == javax.lang.model.type.TypeKind.DECLARED
+                                            || resultType.getKind() == javax.lang.model.type.TypeKind.TYPEVAR)) {
+                                    effects.add(new Effect(unit.getSourceFile().getName(),
+                                            unit.getLineMap().getLineNumber(pos), node.getExpression().toString(),
+                                            "boxing allocation unknown"));
+                                }
+                            }
+                        }
+                        return super.visitReturn(node, unused);
+                    }
+                    @Override public Void visitLambdaExpression(LambdaExpressionTree node, Void unused) {
+                        if (node.getBody() instanceof ExpressionTree expression) {
+                            checkLambdaResult(getCurrentPath(), new TreePath(getCurrentPath(), expression));
+                        }
+                        return super.visitLambdaExpression(node, unused);
+                    }
                     private boolean exactArrayArgument(ExecutableElement executable, List<? extends com.sun.source.tree.ExpressionTree> arguments) {
                         var params = executable.getParameters();
                         if (arguments.size() != params.size() || params.isEmpty()) return false;
@@ -108,8 +213,43 @@ public final class JavaSourceAudit {
                         return actual != null && actual.getKind() == javax.lang.model.type.TypeKind.ARRAY
                                 && task.getTypes().isSameType(actual, formal);
                     }
+                    private void checkVarargsBoxing(ExecutableElement executable, ExecutableType signature, List<? extends ExpressionTree> arguments) {
+                        if (!executable.isVarArgs() || signature.getParameterTypes().isEmpty()) return;
+                        int fixed = signature.getParameterTypes().size() - 1;
+                        var last = signature.getParameterTypes().get(fixed);
+                        if (!(last instanceof javax.lang.model.type.ArrayType array)) return;
+                        var component = array.getComponentType().getKind();
+                        if (component != TypeKind.DECLARED && component != TypeKind.TYPEVAR) return;
+                        for (int i = fixed; i < arguments.size(); i++) {
+                            ExpressionTree argument = arguments.get(i);
+                            var actual = trees.getTypeMirror(new TreePath(getCurrentPath(), argument));
+                            long pos = trees.getSourcePositions().getStartPosition(unit, argument);
+                            if (pos >= 0 && actual != null && actual.getKind().isPrimitive())
+                                effects.add(new Effect(unit.getSourceFile().getName(), unit.getLineMap().getLineNumber(pos),
+                                        argument.toString(), "boxing allocation unknown"));
+                        }
+                    }
                     @Override public Void visitNewClass(NewClassTree node, Void unused) {
                         var element = trees.getElement(getCurrentPath());
+                        var constructedType = trees.getTypeMirror(getCurrentPath());
+                        if (element instanceof ExecutableElement constructor
+                                && constructedType instanceof javax.lang.model.type.DeclaredType declared
+                                && task.getTypes().asMemberOf(declared, constructor) instanceof ExecutableType signature) {
+                            checkVarargsBoxing(constructor, signature, node.getArguments());
+                            int fixed = constructor.isVarArgs() ? signature.getParameterTypes().size() - 1 : signature.getParameterTypes().size();
+                            for (int i = 0; i < Math.min(fixed, node.getArguments().size()); i++) {
+                                ExpressionTree argument = node.getArguments().get(i);
+                                var actual = trees.getTypeMirror(new TreePath(getCurrentPath(), argument));
+                                var formal = signature.getParameterTypes().get(i);
+                                long argumentPos = trees.getSourcePositions().getStartPosition(unit, argument);
+                                if (argumentPos >= 0 && actual != null && actual.getKind().isPrimitive()
+                                        && (formal.getKind() == TypeKind.DECLARED || formal.getKind() == TypeKind.TYPEVAR)) {
+                                    effects.add(new Effect(unit.getSourceFile().getName(),
+                                            unit.getLineMap().getLineNumber(argumentPos), argument.toString(),
+                                            "boxing allocation unknown"));
+                                }
+                            }
+                        }
                         long pos = trees.getSourcePositions().getStartPosition(unit, node);
                         long end = trees.getSourcePositions().getEndPosition(unit, node);
                         if (pos >= 0 && end >= 0 && element instanceof ExecutableElement constructor && constructor.isVarArgs()
@@ -122,6 +262,23 @@ public final class JavaSourceAudit {
                     }
                     @Override public Void visitMethodInvocation(MethodInvocationTree node, Void unused) {
                         var element = trees.getElement(getCurrentPath());
+                        var selectedType = trees.getTypeMirror(new TreePath(getCurrentPath(), node.getMethodSelect()));
+                        if (element instanceof ExecutableElement method && selectedType instanceof ExecutableType signature) {
+                            checkVarargsBoxing(method, signature, node.getArguments());
+                            int fixed = method.isVarArgs() ? signature.getParameterTypes().size() - 1 : signature.getParameterTypes().size();
+                            for (int i = 0; i < Math.min(fixed, node.getArguments().size()); i++) {
+                                ExpressionTree argument = node.getArguments().get(i);
+                                var actual = trees.getTypeMirror(new TreePath(getCurrentPath(), argument));
+                                var formal = signature.getParameterTypes().get(i);
+                                long argumentPos = trees.getSourcePositions().getStartPosition(unit, argument);
+                                if (argumentPos >= 0 && actual != null && actual.getKind().isPrimitive()
+                                        && (formal.getKind() == TypeKind.DECLARED || formal.getKind() == TypeKind.TYPEVAR)) {
+                                    effects.add(new Effect(unit.getSourceFile().getName(),
+                                            unit.getLineMap().getLineNumber(argumentPos), argument.toString(),
+                                            "boxing allocation unknown"));
+                                }
+                            }
+                        }
                         long pos = trees.getSourcePositions().getStartPosition(unit, node);
                         long end = trees.getSourcePositions().getEndPosition(unit, node);
                         if (pos >= 0 && end >= 0 && element instanceof ExecutableElement method && method.isVarArgs()

@@ -45,7 +45,10 @@ joins and loops. It is not yet wired into the frontend, and does not represent
 inferred borrow lifetimes, exceptional cleanup, allocation or effects. A separate
 experiment checks explicit shared and exclusive loans on whole-place names across
 joins and loops. A combined experiment also checks owner access and moves against
-active loans and propagates state from explicit throw points to cleanup blocks.
+active loans, tracks explicit release, and propagates state from explicit throw points to cleanup blocks.
+Explicitly tracked ownership obligations can be checked at explicitly marked exits;
+the experimental transfer operation carries an obligation to a fresh destination,
+while the existing move operation transfers it out of the modeled scope.
 It does not generate cleanup or infer exception edges. None can establish alias
 safety; none is the finalized IR.
 

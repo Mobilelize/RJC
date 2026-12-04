@@ -169,6 +169,44 @@ on whole-place names with conservative union at joins. Tests cover moves during 
 loan, shared reads, exclusive conflicts, branch joins and loops. This is not a port
 of Rust's place conflict or lifetime logic; aliasing and two-phase loans remain
 unmodeled. Compiler unit tests and Stage 1 fixtures passed.
+Release follow-up: pinned `rustc_mir_transform/src/elaborate_drops.rs` lines
+66–84 computes initialization state and prepares drop flags; lines 197–204 clear
+flags. The independent experiment now tracks explicit whole-place release as a
+possibly released state at joins and rejects release with an active loan, repeated
+release, and later access or borrow. Tests cover branch joins and an exceptional
+cleanup path after a move. This is not Rust drop elaboration, initialization
+tracking, or automatic destruction. Compiler and Stage 1 tests passed.
+Exit-obligation experiment: Rust's drop elaboration uses `MaybeInitializedPlaces`
+at lines 64–71 and sets drop flags for initialization and arguments at lines
+423–452. The independent RJC graph experiment now supports explicit `Own` and
+terminal `Exit` operations, tracking possible outstanding whole-place obligations
+across joins and explicitly modeled exceptional edges. An explicit move transfers
+the obligation out of this modeled scope; it does not model a destination. Tests
+cover conditional release, exceptional cleanup and missing cleanup. This is not
+automatic destruction, reinitialization, destination tracking or a proof for
+arbitrary Java. Compiler and Stage 1 tests passed.
+Transfer follow-up: pinned Rust `rustc_mir_dataflow/src/move_paths/builder.rs`
+lines 73–94 builds move-path entries and parent/child links. The RJC experiment
+now has an explicit whole-place `Transfer` with a fresh destination, tracks the
+destination's cleanup obligation, and rejects potentially absent sources, reused
+destinations and active loans. Tests cover branch-dependent ownership, release of
+the destination and loan conflicts. This does not implement Rust move paths,
+partial moves, reinitialization or arbitrary aliasing. Compiler and Stage 1 tests
+passed; no Rust code was copied.
+Conditional initialization follow-up: pinned `rustc_mir_dataflow/src/impls/initialized.rs`
+lines 102–138 and 192–228 separately track possibly initialized and possibly
+uninitialized places. The RJC experiment now rejects access or borrowing of a
+tracked owner that may not have been initialized, including a destination created
+on only one branch. Tests also cover releasing the transferred destination on an
+exceptional cleanup path. The representation remains whole-place and experimental;
+compiler and Stage 1 tests passed.
+Loan exit experiment: pinned `rustc_borrowck/src/dataflow.rs` lines 435–468
+computes loans out of scope and removes them from the active dataflow state. The
+RJC experimental IR instead requires explicit `End` operations and now reports
+loans possibly active at explicit terminal exits, including exceptional exits.
+Tests cover both branches ending a loan and one path leaving it active. This is a
+conservative local rule, not Rust non-lexical lifetime inference or a model of
+returning a borrow with a valid external lifetime. Compiler and Stage 1 tests passed.
 
 Follow-up: pinned `rustc_borrowck/src/borrow_set.rs` lines 73–85 records a loan's
 kind, region and borrowed place. `dataflow.rs` lines 435–468 computes and applies
@@ -238,6 +276,13 @@ The audit now has a Gradle `:compiler:auditJava` entry point. An actual run agai
 view and exception objects; this is an inventory, not a count of all allocations.
 Compiler tests and this audit task passed. Its one-file default classpath and
 disabled annotation processing limit analysis of dependent source files.
+Constructor effects follow-up: pinned `javac/comp/Lower.java` lines 2953–2961
+handles constructor invocation and argument conversions for `new` expressions.
+The audit now emits both an unresolved allocation site and an unknown constructor
+effect for each explicit object creation. This avoids treating constructor bodies
+or transitive calls as allocation-free. Tests cover object and array creation and
+multiple constructors; compiler and Stage 1 tests passed. Explicit `this(...)` and
+`super(...)` invocations are already reported as unknown calls when present.
 Follow-up: OpenJDK `com/sun/source/util/TreeScanner.java` lines 589 and 646 exposes
 visitors for method invocation and lambda syntax. The exploratory scanner now
 records calls, lambdas and method references as unresolved effect sites, without
@@ -252,6 +297,58 @@ boxing conversion. The audit now uses attributed expression types to flag string
 addition as an unresolved allocation effect; it does not assert an allocation
 occurs, including for constants. Tests distinguish string and integer addition.
 Boxing and varargs classification remain pending.
+Follow-up: `Lower.java` lines 3262–3298 checks primitive/reference conversion and
+lowers boxing through a wrapper `valueOf` call; whether that call allocates at
+runtime is not assumed. The Java audit now flags primitive-to-reference variable
+initializers and assignments as unresolved boxing effects. Unit tests cover boxed
+locals, `Object` targets, primitive locals, assignments and explicit `valueOf`.
+Arguments, returns, conditional expressions, casts and other boxing contexts are
+not yet classified, so the audit remains incomplete.
+Follow-up: primitive method return expressions targeting reference types are now
+flagged as possible boxing. Lambda bodies stop the search for an enclosing method,
+so their returns are not incorrectly classified using that method's return type.
+Tests cover boxed and primitive returns and a nested lambda; lambda return boxing,
+arguments, casts and other conversion contexts remain pending. Compiler tests and
+Stage 1 fixtures passed.
+Further follow-up: pinned OpenJDK `Lower.java` lines 2960 and 3224–3231 routes
+method arguments through `boxArgs` and translates fixed parameters to their
+expected types. The audit now flags primitive arguments to reference parameters
+for resolved fixed method parameters using the attributed method signature. The
+varargs tail, constructor arguments, lambda returns and other contexts remain
+unclassified. Tests cover primitive and reference parameters and explicit boxing;
+compiler and Stage 1 tests passed.
+Pinned OpenJDK `Lower.java` lines 2954–2961 also passes constructor arguments to
+`boxArgs`. The audit now inspects fixed constructor parameters using the resolved
+constructor as a member of the constructed type. Tests cover overloaded primitive
+and reference constructors and a generic constructed class. Varargs tails and
+generic constructor method inference remain unclassified. Compiler and Stage 1
+tests passed; source code was not copied.
+Varargs follow-up: `Lower.java` lines 3237–3248 translates expanded elements to
+the varargs element type before constructing the array. The audit now flags
+primitive elements passed to reference-typed varargs in methods and constructors;
+an existing array argument and primitive varargs do not produce boxing warnings.
+Tests passed. Generic inference and other conversion contexts remain incomplete.
+Expression follow-up: pinned `Lower.java` includes cast lowering at line 2779 and
+conditional lowering at line 3070. The audit now flags primitive expressions cast
+to reference types and primitive conditional branches with an attributed reference
+result as possible boxing. Tests cover reference and primitive casts and a mixed
+conditional. It does not model every poly expression or implicit conversion;
+compiler and Stage 1 tests passed.
+Lambda follow-up: pinned `javac/comp/Attr.java` lines 3159–3187 uses the target
+descriptor during lambda attribution, and `LambdaToMethod.java` lines 815–819 uses
+the functional descriptor for generated linkage. The audit now records primitive
+lambda expression and block-return values as unresolved boxing risks. It does not
+yet resolve the functional descriptor, so it deliberately reports both boxed and
+primitive-return functional interfaces; it does not assert that boxing occurs.
+Tests cover both forms and a reference return; compiler and Stage 1 tests passed.
+Follow-up: OpenJDK `JavacElements.java` lines 726–731 implements the public
+`Elements.isFunctionalInterface` query. The audit now uses that query, member
+enumeration and `Types.asMemberOf` to resolve a single abstract method's return
+type when exactly one abstract member is found. Primitive or void returns suppress
+the lambda-return boxing warning; reference returns retain it. Ambiguous or
+unresolved descriptors remain unresolved. Tests cover `Supplier<Integer>` and
+`IntSupplier`; compiler and Stage 1 tests passed. More complex inherited and
+intersection descriptors remain conservatively unresolved.
 The Java audit now flags invocations resolved to varargs methods as an unresolved
 array-allocation effect. This deliberately includes calls passing an existing array:
 the public method symbol alone does not establish which invocation conversion was

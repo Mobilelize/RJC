@@ -28,10 +28,17 @@ them unresolved. Run it from the repository root with:
 .\gradlew.bat :compiler:auditJava '-PrjcAuditSource=path/to/Example.java'
 ```
 
-The audit also flags calls, varargs methods and constructors, lambdas, method references and string concatenation as having unresolved
+The audit also flags calls, constructor effects, varargs methods and constructors, lambdas, method references and string concatenation as having unresolved
 effects; it does not assert that each one allocates. It analyzes one source with
 annotation processing disabled and the JDK's
 default classpath. Missing dependencies can produce compiler errors. It does not
 fully identify implicit allocations or check ownership, and cannot prove deterministic code.
 Varargs calls with an exactly matching array argument omit the separate varargs
 array warning; unknown call effects are still reported. Other cases remain conservative.
+Primitive-to-reference initializers, assignments, method returns, fixed method and
+constructor arguments, and reference varargs elements are flagged as possible
+boxing, as are reference casts and conditional branches with primitive values;
+other boxing contexts are not yet covered.
+Primitive lambda results are checked against a functional interface's return type
+when exactly one abstract member can be resolved. Complex descriptors remain
+unresolved.
