@@ -1,0 +1,14 @@
+// Proposed syntax only; not executable.
+owned Buffer data = memory.allocate(1024);
+data.writeInt(0, 123);
+{
+    borrowed readonly BufferView view = data.borrow();
+    print(view.readInt(0));
+}
+data.close();
+
+// Negative test (separate program):
+owned Buffer invalid = memory.allocate(1024);
+borrowed readonly BufferView dangling = invalid.borrow();
+invalid.close();
+print(dangling.readInt(0)); // must be rejected

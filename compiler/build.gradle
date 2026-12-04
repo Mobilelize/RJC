@@ -1,0 +1,29 @@
+def pythonCommand = System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'
+
+tasks.register('stage1PrototypeTest', Exec) {
+    group = 'verification'
+    description = 'Runs the current strict-subset prototype positive and negative cases.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tests/run_stage1.py'
+    inputs.files fileTree('compiler'), fileTree('runtime'), fileTree('examples'), fileTree('tests')
+}
+
+tasks.named('check') {
+    dependsOn 'stage1PrototypeTest'
+}
+
+tasks.register('compileSample', Exec) {
+    group = 'build'
+    description = 'Compiles the Stage 1 sample to JVM class files.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand,
+        'compiler/rjc.py',
+        'examples/stage1_buffer.rjc',
+        '--class-name',
+        'Stage1Buffer',
+        '-d',
+        'compiler/build/stage1'
+    inputs.file rootProject.file('examples/stage1_buffer.rjc')
+    inputs.file rootProject.file('compiler/rjc.py')
+    outputs.dir 'build/stage1'
+}

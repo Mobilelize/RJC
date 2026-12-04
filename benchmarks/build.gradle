@@ -1,0 +1,38 @@
+def jmh = sourceSets.create('jmh') {
+    java.srcDir 'src/jmh/java'
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += output + compileClasspath
+}
+
+configurations[jmh.implementationConfigurationName]
+    .extendsFrom(configurations.implementation)
+
+dependencies {
+    add(jmh.implementationConfigurationName, 'org.openjdk.jmh:jmh-core:1.37')
+    add(jmh.annotationProcessorConfigurationName, 'org.openjdk.jmh:jmh-generator-annprocess:1.37')
+    implementation project(':runtime')
+}
+
+tasks.register('jmh', JavaExec) {
+    group = 'benchmark'
+    description = 'Runs JMH benchmarks; this task reports measurements, not guarantees.'
+    dependsOn jmh.classesTaskName
+    classpath = jmh.runtimeClasspath
+    mainClass = 'org.openjdk.jmh.Main'
+    args((findProperty('jmhArgs') ?: '.*BufferBenchmark.*').toString().split(' '))
+}
+
+tasks.named('check') {
+    dependsOn jmh.classesTaskName
+}
+
+tasks.register('cargoBench', Exec) {
+    group = 'benchmark'
+    description = 'Runs equivalent Rust benchmark fixtures through Cargo when installed.'
+    def manifest = layout.projectDirectory.file('rust/Cargo.toml')
+    onlyIf { manifest.asFile.exists() }
+    workingDir layout.projectDirectory
+    commandLine 'cargo', 'bench', '--locked', '--manifest-path', manifest.asFile.absolutePath
+    inputs.file manifest
+    inputs.dir 'rust/benches'
+}

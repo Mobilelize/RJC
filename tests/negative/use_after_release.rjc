@@ -1,0 +1,3 @@
+owned Buffer data = allocate(4);
+data.close();
+print(data.readInt(0));

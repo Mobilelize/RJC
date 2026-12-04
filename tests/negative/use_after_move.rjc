@@ -1,0 +1,4 @@
+owned Buffer original = allocate(4);
+owned Buffer moved = move(original);
+original.close();
+moved.close();

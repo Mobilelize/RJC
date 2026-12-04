@@ -1,0 +1,7 @@
+owned Buffer original = allocate(4);
+owned Buffer data = move(original);
+borrowed mutable BufferView view = data.borrow_mut();
+view.writeInt(0, 29);
+print(view.readInt(0));
+view.close();
+data.close();

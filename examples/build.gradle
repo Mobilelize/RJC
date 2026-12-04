@@ -1,0 +1,7 @@
+tasks.register('compileBufferExample', Exec) {
+    group = 'build'
+    description = 'Compiles the RJC buffer example to JVM class files.'
+    dependsOn ':compiler:compileSample'
+    workingDir rootProject.projectDir
+    commandLine 'java', '-cp', 'compiler/build/stage1', 'Stage1Buffer'
+}

@@ -1,0 +1,6 @@
+owned Buffer data = allocate(4);
+borrowed readonly BufferView read = data.borrow();
+borrowed mutable BufferView write = data.borrow_mut();
+read.close();
+write.close();
+data.close();
