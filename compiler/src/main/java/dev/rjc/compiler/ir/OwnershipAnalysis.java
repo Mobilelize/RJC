@@ -7,9 +7,11 @@ public final class OwnershipAnalysis {
     private OwnershipAnalysis() {}
     public enum Kind { SHARED, EXCLUSIVE }
     public enum AccessKind { READ, WRITE, MOVE, RELEASE }
-    public sealed interface Op permits Access, Borrow, End, MayThrow, Own, Exit, Transfer {}
+    public sealed interface Op permits Access, Borrow, End, MayThrow, Own, Exit, Transfer, LoanAccess {}
     public record Access(String place, AccessKind kind, int line) implements Op {}
     public record Borrow(String id, String place, Kind kind, int line) implements Op {}
+    public enum LoanAccessKind { READ, WRITE }
+    public record LoanAccess(String id, LoanAccessKind kind, int line) implements Op {}
     public record End(String id, int line) implements Op {
         public End(String id) { this(id, 0); }
     }
@@ -24,6 +26,27 @@ public final class OwnershipAnalysis {
         public Block { operations = List.copyOf(operations); successors = List.copyOf(successors); }
     }
     public record Diagnostic(int block, int line, String message) {}
+
+    /** Analyze a complete graph, requiring every reachable terminal block to have an explicit exit. */
+    public static List<Diagnostic> analyzeComplete(List<Block> blocks) {
+        var diagnostics = new ArrayList<>(analyze(blocks));
+        var visited = new HashSet<Integer>();
+        var queue = new ArrayDeque<Integer>();
+        queue.add(0);
+        while (!queue.isEmpty()) {
+            int index = queue.remove();
+            if (!visited.add(index)) continue;
+            Block block = blocks.get(index);
+            for (int target : block.successors()) queue.add(target);
+            for (Op op : block.operations()) if (op instanceof MayThrow t) queue.add(t.cleanupBlock());
+            if (block.successors().isEmpty()
+                    && (block.operations().isEmpty() || !(block.operations().get(block.operations().size() - 1) instanceof Exit))) {
+                diagnostics.add(new Diagnostic(index, 0, "reachable terminal block lacks explicit exit"));
+            }
+        }
+        diagnostics.sort(Comparator.comparingInt(Diagnostic::block).thenComparingInt(Diagnostic::line).thenComparing(Diagnostic::message));
+        return List.copyOf(diagnostics);
+    }
     private record State(Set<String> moved, Set<String> released, Set<String> loans, Set<String> absentLoans, Set<String> obligations, Set<String> absentOwners) {
         State(Set<String> allLoans, Set<String> owners) { this(new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>(allLoans), new HashSet<>(), new HashSet<>(owners)); }
         State copy() { return new State(new HashSet<>(moved), new HashSet<>(released), new HashSet<>(loans), new HashSet<>(absentLoans), new HashSet<>(obligations), new HashSet<>(absentOwners)); }
@@ -55,6 +78,7 @@ public final class OwnershipAnalysis {
         }
         for (Block block : blocks) for (Op op : block.operations())
             if (op instanceof End e && !definitions.containsKey(e.id())) throw new IllegalArgumentException("unknown loan: " + e.id());
+            else if (op instanceof LoanAccess a && !definitions.containsKey(a.id())) throw new IllegalArgumentException("unknown loan: " + a.id());
 
         Map<Integer, State> incoming = new HashMap<>();
         incoming.put(0, new State(definitions.keySet(), owners));
@@ -95,6 +119,11 @@ public final class OwnershipAnalysis {
                     }
                     state.loans().add(b.id());
                     state.absentLoans().remove(b.id());
+                } else if (op instanceof LoanAccess a) {
+                    if (state.absentLoans().contains(a.id()))
+                        errors.add(new Diagnostic(index, a.line(), "loan may not be active: " + a.id()));
+                    if (a.kind() == LoanAccessKind.WRITE && definitions.get(a.id()).kind() != Kind.EXCLUSIVE)
+                        errors.add(new Diagnostic(index, a.line(), "cannot write through shared loan: " + a.id()));
                 } else if (op instanceof End e) {
                     if (state.absentLoans().contains(e.id()))
                         errors.add(new Diagnostic(index, e.line(), "loan may not be active: " + e.id()));

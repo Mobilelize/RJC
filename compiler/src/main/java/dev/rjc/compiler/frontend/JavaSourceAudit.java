@@ -42,12 +42,22 @@ public final class JavaSourceAudit {
     }
 
     public static void main(String[] args) {
-        if (args.length != 1) {
-            System.err.println("Usage: JavaSourceAudit <source.java>");
+        if (args.length == 0) {
+            System.err.println("Usage: JavaSourceAudit [--classpath=<paths>] [--modulepath=<paths>] <source.java> [source.java ...]");
             System.exit(2);
         }
         try {
-            Result result = scan(Path.of(args[0]));
+            int sourceStart = 0;
+            List<Path> classpath = null;
+            List<Path> modulepath = null;
+            while (sourceStart < args.length && args[sourceStart].startsWith("--")) {
+                String option = args[sourceStart++];
+                if (option.startsWith("--classpath=") && classpath == null) classpath = pathList(option.substring("--classpath=".length()));
+                else if (option.startsWith("--modulepath=") && modulepath == null) modulepath = pathList(option.substring("--modulepath=".length()));
+                else throw new IllegalArgumentException("unknown or duplicate option: " + option);
+            }
+            if (sourceStart == args.length) throw new IllegalArgumentException("at least one source is required");
+            Result result = scan(java.util.Arrays.stream(args).skip(sourceStart).map(Path::of).toList(), classpath, modulepath);
             for (Allocation allocation : result.allocations()) {
                 System.out.printf("%s:%d: %s allocation: %s%n", allocation.file(),
                         allocation.line(), allocation.classification(), allocation.syntax());
@@ -58,18 +68,40 @@ public final class JavaSourceAudit {
             }
             for (String error : result.errors()) System.err.println(error);
             if (!result.errors().isEmpty()) System.exit(1);
-        } catch (IOException | IllegalStateException e) {
+        } catch (IOException | IllegalStateException | IllegalArgumentException e) {
             System.err.println("audit failed: " + e.getMessage());
             System.exit(1);
         }
     }
 
+    private static List<Path> pathList(String value) {
+        if (value.isEmpty()) throw new IllegalArgumentException("path list must not be empty");
+        return java.util.Arrays.stream(value.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator), -1))
+                .map(Path::of).toList();
+    }
+
     public static Result scan(Path source) throws IOException {
+        return scan(List.of(source));
+    }
+
+    public static Result scan(List<Path> sources) throws IOException {
+        return scan(sources, null);
+    }
+
+    /** A null classpath uses javac's default; an explicit list replaces it. */
+    public static Result scan(List<Path> sources, List<Path> classpath) throws IOException {
+        return scan(sources, classpath, null);
+    }
+
+    public static Result scan(List<Path> sources, List<Path> classpath, List<Path> modulepath) throws IOException {
+        if (sources.isEmpty()) throw new IllegalArgumentException("at least one source is required");
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         try (StandardJavaFileManager files = compiler.getStandardFileManager(diagnostics, null, null)) {
-            var units = files.getJavaFileObjectsFromPaths(List.of(source));
+            if (classpath != null) files.setLocationFromPaths(javax.tools.StandardLocation.CLASS_PATH, classpath);
+            if (modulepath != null) files.setLocationFromPaths(javax.tools.StandardLocation.MODULE_PATH, modulepath);
+            var units = files.getJavaFileObjectsFromPaths(sources);
             var task = (JavacTask) compiler.getTask(null, files, diagnostics,
                     List.of("-proc:none"), null, units);
             Iterable<? extends CompilationUnitTree> parsed = task.parse();
@@ -304,7 +336,8 @@ public final class JavaSourceAudit {
             }
             var errors = diagnostics.getDiagnostics().stream()
                     .filter(d -> d.getKind() == Diagnostic.Kind.ERROR)
-                    .map(d -> d.getLineNumber() + ": " + d.getMessage(java.util.Locale.ROOT))
+                    .map(d -> (d.getSource() == null ? "<compiler>" : d.getSource().getName())
+                            + ":" + d.getLineNumber() + ": " + d.getMessage(java.util.Locale.ROOT))
                     .toList();
             return new Result(allocations, effects, errors);
         }

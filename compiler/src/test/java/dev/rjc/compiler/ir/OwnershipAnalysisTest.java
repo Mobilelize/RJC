@@ -6,6 +6,40 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rjc.compiler.ir.OwnershipAnalysis.*;
 
 class OwnershipAnalysisTest {
+    @Test void completeGraphRejectsMissingExceptionalExit() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new MayThrow(1),
+                new Access("x", AccessKind.RELEASE, 2), new Exit(3)), List.of()),
+                new Block(List.of(new Access("x", AccessKind.RELEASE, 4)), List.of()));
+        assertEquals(List.of(new Diagnostic(1, 0, "reachable terminal block lacks explicit exit")), analyzeComplete(graph));
+    }
+    @Test void completeGraphAllowsUnreachableTerminalAndLoops() {
+        assertTrue(analyzeComplete(List.of(new Block(List.of(), List.of(0)), new Block(List.of(), List.of()))).isEmpty());
+    }
+    @Test void completeGraphChecksExplicitExitObligations() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Exit(2)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 2, "resource may remain owned at exit: x")), analyzeComplete(graph));
+    }
+    @Test void sharedLoanAllowsReadButRejectsWrite() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.SHARED, 1),
+                new LoanAccess("b", LoanAccessKind.READ, 2), new LoanAccess("b", LoanAccessKind.WRITE, 3), new End("b", 4)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 3, "cannot write through shared loan: b")), analyze(graph));
+    }
+    @Test void exclusiveLoanAllowsReadAndWrite() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.EXCLUSIVE, 1),
+                new LoanAccess("b", LoanAccessKind.READ, 2), new LoanAccess("b", LoanAccessKind.WRITE, 3), new End("b", 4)), List.of()));
+        assertTrue(analyze(graph).isEmpty());
+    }
+    @Test void loanUseAfterEndIsRejected() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.SHARED, 1), new End("b", 2),
+                new LoanAccess("b", LoanAccessKind.READ, 3)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 3, "loan may not be active: b")), analyze(graph));
+    }
+    @Test void loanUseAfterConditionalEndIsRejected() {
+        var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.SHARED, 1)), List.of(1, 2)),
+                new Block(List.of(new End("b", 2)), List.of(3)), new Block(List.of(), List.of(3)),
+                new Block(List.of(new LoanAccess("b", LoanAccessKind.READ, 4)), List.of()));
+        assertEquals(List.of(new Diagnostic(3, 4, "loan may not be active: b")), analyze(graph));
+    }
     @Test void activeLoanAtExitIsRejected() {
         var graph = List.of(new Block(List.of(new Borrow("b", "x", Kind.SHARED, 1), new Exit(2)), List.of()));
         assertEquals(List.of(new Diagnostic(0, 2, "loan may remain active at exit: b")), analyze(graph));

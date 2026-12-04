@@ -26,12 +26,16 @@ them unresolved. Run it from the repository root with:
 
 ```powershell
 .\gradlew.bat :compiler:auditJava '-PrjcAuditSource=path/to/Example.java'
+.\gradlew.bat :compiler:auditJava '-PrjcAuditDir=path/to/source/root'
 ```
 
 The audit also flags calls, constructor effects, varargs methods and constructors, lambdas, method references and string concatenation as having unresolved
-effects; it does not assert that each one allocates. It analyzes one source with
-annotation processing disabled and the JDK's
-default classpath. Missing dependencies can produce compiler errors. It does not
+effects; it does not assert that each one allocates. It analyzes one file or all
+Java files under a directory together, with annotation processing disabled and the
+JDK's default classpath. Set `-PrjcAuditClasspath=<paths>` to replace that classpath
+with dependency paths separated by the platform separator (`;` on Windows, `:` on
+Unix). Set `-PrjcAuditModulepath=<paths>` for modular dependencies using the same
+separator. Missing dependencies can produce compiler errors. It does not
 fully identify implicit allocations or check ownership, and cannot prove deterministic code.
 Varargs calls with an exactly matching array argument omit the separate varargs
 array warning; unknown call effects are still reported. Other cases remain conservative.

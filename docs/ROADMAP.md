@@ -25,14 +25,18 @@ control-flow implementation, reproducible upstream harnesses, and benchmark
 profiling remain open.
 
 The Stage 2 experiment checks possibly uninitialized tracked owners at control-flow
-joins, checks explicitly active loans at terminal exits, and has exceptional
+joins, checks explicitly active loans at terminal exits, checks reads and writes
+through explicit loans, and has exceptional
 cleanup tests after ownership transfer.
+The experimental complete-graph entry point also reports reachable terminal blocks
+that have no explicit exit; frontend edge discovery remains pending.
 
 A read-only javac tree audit reports explicit Java object and array allocation
 sites and call, constructor, varargs, lambda, method-reference, selected boxing and string-concatenation effects as unresolved; it does not yet
 lower Java into ownership IR or find all hidden allocations. Compiler tests cover
 this audit and its syntax-error behavior. The
-`:compiler:auditJava` task ran successfully on the runtime buffer source.
+`:compiler:auditJava` task supports a file or directory and optional dependency
+classpath and module path; multi-file and external dependency resolution have unit tests.
 
 Build foundation: Groovy DSL Gradle multi-project structure and wrapper are in place;
 Gradle `check` and the JVM example task passed. The

@@ -207,6 +207,19 @@ loans possibly active at explicit terminal exits, including exceptional exits.
 Tests cover both branches ending a loan and one path leaving it active. This is a
 conservative local rule, not Rust non-lexical lifetime inference or a model of
 returning a borrow with a valid external lifetime. Compiler and Stage 1 tests passed.
+Loan access follow-up: `rustc_borrowck/src/lib.rs` lines 1289–1295 distinguishes
+reads against shared loans, and lines 1329–1363 handle write conflicts. The
+independent RJC experiment now represents reads and writes through explicit loans,
+rejects use after a possible end, and rejects writes through shared loans. Tests
+cover shared/exclusive access and conditional endings. This does not model Rust
+reborrows, projections or inferred lifetimes. Compiler and Stage 1 tests passed.
+Graph completeness follow-up: pinned `rustc_middle/src/mir/mod.rs` lines
+1301–1310 and 1329–1339 document that completed MIR blocks must have terminators.
+The experimental `analyzeComplete` entry point now reports reachable terminal
+blocks lacking explicit `Exit`, including exceptional targets, while allowing
+unreachable blocks and cycles. This detects missing modeled exits, not missing
+exceptional edges: the frontend must still supply those edges. Compiler and Stage 1
+tests passed.
 
 Follow-up: pinned `rustc_borrowck/src/borrow_set.rs` lines 73–85 records a loan's
 kind, region and borrowed place. `dataflow.rs` lines 435–468 computes and applies
@@ -276,6 +289,25 @@ The audit now has a Gradle `:compiler:auditJava` entry point. An actual run agai
 view and exception objects; this is an inventory, not a count of all allocations.
 Compiler tests and this audit task passed. Its one-file default classpath and
 disabled annotation processing limit analysis of dependent source files.
+Multi-file follow-up: pinned `javac/main/JavaCompiler.java` lines 1018–1022 accepts
+an iterable of source files and parses them as a compilation group. The audit now
+accepts multiple source paths in one javac task, and Gradle can scan a directory
+via `rjcAuditDir`. Compiler errors include the source name. Tests cover cross-file
+resolution and empty input; the compiler tests, Stage 1 fixtures and runtime source
+directory audit passed. External dependencies and annotation processing remain
+unsupported by the audit configuration.
+Classpath follow-up: pinned OpenJDK `javax/tools/StandardJavaFileManager.java` line
+358 defines `setLocationFromPaths`. The audit now accepts an explicit replacement
+classpath through its API and `rjcAuditClasspath` Gradle property. A test compiles
+an external dependency and confirms resolution fails without and succeeds with the
+provided classpath. Annotation processing and module-path configuration remain
+unsupported. Compiler and Stage 1 tests passed.
+Module-path follow-up: pinned OpenJDK `javax/tools/StandardLocation.java` line 106
+defines `MODULE_PATH`. The audit now configures that location through
+`setLocationFromPaths`, including through `rjcAuditModulepath`. A test compiles an
+exported dependency module and verifies that an audited module resolves it only
+with the supplied module path. Compiler and Stage 1 tests passed. Annotation
+processing, module source-path configuration and generated sources remain pending.
 Constructor effects follow-up: pinned `javac/comp/Lower.java` lines 2953–2961
 handles constructor invocation and argument conversions for `new` expressions.
 The audit now emits both an unresolved allocation site and an unknown constructor

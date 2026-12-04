@@ -14,13 +14,20 @@ tasks.named('check') {
 
 tasks.register('auditJava', JavaExec) {
     group = 'verification'
-    description = 'Reports explicit Java allocations as unresolved; set -PrjcAuditSource=<file>.'
+    description = 'Audits Java sources; set -PrjcAuditSource=<file> or -PrjcAuditDir=<directory>.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'dev.rjc.compiler.frontend.JavaSourceAudit'
     doFirst {
         def source = providers.gradleProperty('rjcAuditSource').orNull
-        if (!source) throw new GradleException('Set -PrjcAuditSource=<path to Java file>')
-        args rootProject.file(source).absolutePath
+        def directory = providers.gradleProperty('rjcAuditDir').orNull
+        if ((source == null) == (directory == null)) throw new GradleException('Set exactly one of -PrjcAuditSource or -PrjcAuditDir')
+        def sources = source ? [rootProject.file(source)] : rootProject.fileTree(directory).matching { include '**/*.java' }.files.sort { it.path }
+        if (sources.empty) throw new GradleException('No Java source files found')
+        def auditClasspath = providers.gradleProperty('rjcAuditClasspath').orNull
+        if (auditClasspath != null) args "--classpath=${auditClasspath}"
+        def auditModulepath = providers.gradleProperty('rjcAuditModulepath').orNull
+        if (auditModulepath != null) args "--modulepath=${auditModulepath}"
+        args sources.collect { it.absolutePath }
     }
 }
 

@@ -8,6 +8,52 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JavaSourceAuditTest {
     @TempDir Path dir;
+    @Test void resolvesRequiredModuleFromModulePath() throws Exception {
+        Path moduleSource = Files.createDirectory(dir.resolve("module-source"));
+        Path moduleInfo = moduleSource.resolve("module-info.java");
+        Path api = moduleSource.resolve("Api.java");
+        Files.writeString(moduleInfo, "module dep.module { exports dep.api; }");
+        Files.writeString(api, "package dep.api; public class Api {} ");
+        Path modules = Files.createDirectory(dir.resolve("modules"));
+        Path compiled = Files.createDirectory(modules.resolve("dep.module"));
+        assertEquals(0, javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null,
+                "-d", compiled.toString(), moduleInfo.toString(), api.toString()));
+        Path app = Files.createDirectory(dir.resolve("app"));
+        Path appInfo = app.resolve("module-info.java");
+        Path source = app.resolve("Use.java");
+        Files.writeString(appInfo, "module app.module { requires dep.module; }");
+        Files.writeString(source, "package app; class Use { dep.api.Api value = new dep.api.Api(); }");
+        assertFalse(JavaSourceAudit.scan(java.util.List.of(appInfo, source)).errors().isEmpty());
+        var result = JavaSourceAudit.scan(java.util.List.of(appInfo, source), null, java.util.List.of(modules));
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        assertEquals(1, result.allocations().size());
+    }
+    @Test void resolvesDependencyFromExplicitClasspath() throws Exception {
+        Path dependency = dir.resolve("Dependency.java");
+        Path classes = Files.createDirectory(dir.resolve("classes"));
+        Files.writeString(dependency, "package lib; public class Dependency {} ");
+        assertEquals(0, javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null,
+                "-d", classes.toString(), dependency.toString()));
+        Path source = dir.resolve("UsesDependency.java");
+        Files.writeString(source, "class UsesDependency { lib.Dependency x = new lib.Dependency(); }");
+        assertFalse(JavaSourceAudit.scan(source).errors().isEmpty());
+        var result = JavaSourceAudit.scan(java.util.List.of(source), java.util.List.of(classes));
+        assertTrue(result.errors().isEmpty());
+        assertEquals(1, result.allocations().size());
+    }
+    @Test void resolvesMultipleSourceFilesTogether() throws Exception {
+        Path first = dir.resolve("First.java");
+        Path second = dir.resolve("Second.java");
+        Files.writeString(first, "class First { Second f() { return new Second(); } }");
+        Files.writeString(second, "class Second { Object x = new Object(); }");
+        var result = JavaSourceAudit.scan(java.util.List.of(first, second));
+        assertTrue(result.errors().isEmpty());
+        assertEquals(2, result.allocations().size());
+        assertTrue(result.allocations().stream().anyMatch(a -> a.file().endsWith("Second.java")));
+    }
+    @Test void rejectsEmptySourceList() {
+        assertThrows(IllegalArgumentException.class, () -> JavaSourceAudit.scan(java.util.List.of()));
+    }
     @Test void detectsExplicitObjectsAndArrays() throws Exception {
         Path source = dir.resolve("Example.java");
         Files.writeString(source, "class Example {\n Object a = new Object();\n int[] b = new int[2];\n}");
