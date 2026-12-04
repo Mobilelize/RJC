@@ -20,6 +20,9 @@ benchmark code while the compiler moves toward a Java implementation.
 This is not a Java parser or compatibility compiler. The source checker supports
 straight-line owned buffers, explicit moves, read-only/mutable borrows, integer
 reads/writes, printing, and explicit release. See `docs/ROADMAP.md` for limits.
+Its generated `finally` closes owner variables in reverse declaration order and
+preserves unchecked body failures when cleanup also fails. General drop semantics
+remain under investigation.
 
 An experimental read-only Java audit finds explicit `new` expressions and labels
 them unresolved. Run it from the repository root with:
@@ -41,7 +44,7 @@ Varargs calls with an exactly matching array argument omit the separate varargs
 array warning; unknown call effects are still reported. Other cases remain conservative.
 Primitive-to-reference initializers, assignments, method returns, fixed method and
 constructor arguments, and reference varargs elements are flagged as possible
-boxing, as are reference casts and conditional branches with primitive values;
+boxing, as are reference casts, array initializers and conditional branches with primitive values;
 other boxing contexts are not yet covered.
 Primitive lambda results are checked against a functional interface's return type
 when exactly one abstract member can be resolved. Complex descriptors remain

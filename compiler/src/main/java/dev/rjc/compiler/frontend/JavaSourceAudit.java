@@ -143,6 +143,22 @@ public final class JavaSourceAudit {
             task.analyze();
             for (CompilationUnitTree unit : parsed) {
                 new TreePathScanner<Void, Void>() {
+                    @Override public Void visitNewArray(NewArrayTree node, Void unused) {
+                        var type = trees.getTypeMirror(getCurrentPath());
+                        if (type instanceof javax.lang.model.type.ArrayType array && node.getInitializers() != null) {
+                            var component = array.getComponentType().getKind();
+                            if (component == TypeKind.DECLARED || component == TypeKind.TYPEVAR) {
+                                for (ExpressionTree item : node.getInitializers()) {
+                                    var value = trees.getTypeMirror(new TreePath(getCurrentPath(), item));
+                                    long pos = trees.getSourcePositions().getStartPosition(unit, item);
+                                    if (pos >= 0 && value != null && value.getKind().isPrimitive())
+                                        effects.add(new Effect(unit.getSourceFile().getName(), unit.getLineMap().getLineNumber(pos),
+                                                item.toString(), "boxing allocation unknown"));
+                                }
+                            }
+                        }
+                        return super.visitNewArray(node, unused);
+                    }
                     private void checkLambdaResult(TreePath lambda, TreePath expression) {
                         var value = trees.getTypeMirror(expression);
                         long pos = trees.getSourcePositions().getStartPosition(unit, expression.getLeaf());

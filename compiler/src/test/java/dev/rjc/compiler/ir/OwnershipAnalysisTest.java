@@ -6,6 +6,43 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rjc.compiler.ir.OwnershipAnalysis.*;
 
 class OwnershipAnalysisTest {
+    @Test void completeGraphRejectsReachableUnknownEffect() {
+        var graph = List.of(new Block(List.of(new UnknownEffect("external call", 2), new Exit(3)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 2, "unresolved effect: external call")), analyzeComplete(graph));
+    }
+    @Test void completeGraphIgnoresUnreachableUnknownEffect() {
+        var graph = List.of(new Block(List.of(new Exit(1)), List.of()),
+                new Block(List.of(new UnknownEffect("external call", 2), new Exit(3)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty());
+    }
+    @Test void completeGraphRejectsUnknownEffectOnExceptionalPath() {
+        var graph = List.of(new Block(List.of(new MayThrow(1), new Exit(1)), List.of()),
+                new Block(List.of(new UnknownEffect("cleanup call", 2), new Exit(3)), List.of()));
+        assertEquals(List.of(new Diagnostic(1, 2, "unresolved effect: cleanup call")), analyzeComplete(graph));
+    }
+    @Test void completeGraphRejectsDuplicateIntroductionsAcrossBranches() {
+        var graph = List.of(new Block(List.of(), List.of(1, 2)),
+                new Block(List.of(new Own("x", 2), new Access("x", AccessKind.RELEASE, 3)), List.of(3)),
+                new Block(List.of(new Own("x", 4), new Access("x", AccessKind.RELEASE, 5)), List.of(3)),
+                new Block(List.of(new Exit(6)), List.of()));
+        assertEquals(List.of(new Diagnostic(2, 4, "duplicate owner introduction: x")), analyzeComplete(graph));
+    }
+    @Test void completeGraphRejectsReusedTransferDestination() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Own("y", 2),
+                new Transfer("x", "z", 3), new Transfer("y", "z", 4), new Exit(5)), List.of()));
+        assertTrue(analyzeComplete(graph).stream().anyMatch(d -> d.message().equals("duplicate owner introduction: z")));
+    }
+    @Test void completeGraphRejectsUntrackedOwnerAccessAndBorrow() {
+        var graph = List.of(new Block(List.of(new Access("x", AccessKind.READ, 1),
+                new Borrow("b", "y", Kind.SHARED, 2), new End("b", 3), new Exit(4)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 1, "untracked owner: x"),
+                new Diagnostic(0, 2, "untracked owner: y")), analyzeComplete(graph));
+    }
+    @Test void completeGraphAcceptsTrackedOwner() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Access("x", AccessKind.READ, 2),
+                new Access("x", AccessKind.RELEASE, 3), new Exit(4)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty());
+    }
     @Test void completeGraphRejectsMissingExceptionalExit() {
         var graph = List.of(new Block(List.of(new Own("x", 1), new MayThrow(1),
                 new Access("x", AccessKind.RELEASE, 2), new Exit(3)), List.of()),

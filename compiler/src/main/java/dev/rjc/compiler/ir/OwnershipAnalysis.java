@@ -7,7 +7,7 @@ public final class OwnershipAnalysis {
     private OwnershipAnalysis() {}
     public enum Kind { SHARED, EXCLUSIVE }
     public enum AccessKind { READ, WRITE, MOVE, RELEASE }
-    public sealed interface Op permits Access, Borrow, End, MayThrow, Own, Exit, Transfer, LoanAccess {}
+    public sealed interface Op permits Access, Borrow, End, MayThrow, Own, Exit, Transfer, LoanAccess, UnknownEffect {}
     public record Access(String place, AccessKind kind, int line) implements Op {}
     public record Borrow(String id, String place, Kind kind, int line) implements Op {}
     public enum LoanAccessKind { READ, WRITE }
@@ -20,6 +20,8 @@ public final class OwnershipAnalysis {
     /** Introduces a fresh, explicitly tracked ownership obligation. */
     public record Own(String place, int line) implements Op {}
     public record Transfer(String source, String destination, int line) implements Op {}
+    /** A source operation whose ownership, allocation or other effects are not verified. */
+    public record UnknownEffect(String description, int line) implements Op {}
     /** Checks obligations on a terminal normal or exceptional exit. */
     public record Exit(int line) implements Op {}
     public record Block(List<Op> operations, List<Integer> successors) {
@@ -30,6 +32,15 @@ public final class OwnershipAnalysis {
     /** Analyze a complete graph, requiring every reachable terminal block to have an explicit exit. */
     public static List<Diagnostic> analyzeComplete(List<Block> blocks) {
         var diagnostics = new ArrayList<>(analyze(blocks));
+        Set<String> declared = new HashSet<>();
+        for (int index = 0; index < blocks.size(); index++) for (Op op : blocks.get(index).operations()) {
+            String introduced = null;
+            int line = 0;
+            if (op instanceof Own owner) { introduced = owner.place(); line = owner.line(); }
+            else if (op instanceof Transfer transfer) { introduced = transfer.destination(); line = transfer.line(); }
+            if (introduced != null && !declared.add(introduced))
+                diagnostics.add(new Diagnostic(index, line, "duplicate owner introduction: " + introduced));
+        }
         var visited = new HashSet<Integer>();
         var queue = new ArrayDeque<Integer>();
         queue.add(0);
@@ -38,7 +49,17 @@ public final class OwnershipAnalysis {
             if (!visited.add(index)) continue;
             Block block = blocks.get(index);
             for (int target : block.successors()) queue.add(target);
-            for (Op op : block.operations()) if (op instanceof MayThrow t) queue.add(t.cleanupBlock());
+            for (Op op : block.operations()) {
+                if (op instanceof MayThrow t) queue.add(t.cleanupBlock());
+                else if (op instanceof UnknownEffect effect)
+                    diagnostics.add(new Diagnostic(index, effect.line(), "unresolved effect: " + effect.description()));
+                else if (op instanceof Access a && !declared.contains(a.place()))
+                    diagnostics.add(new Diagnostic(index, a.line(), "untracked owner: " + a.place()));
+                else if (op instanceof Borrow b && !declared.contains(b.place()))
+                    diagnostics.add(new Diagnostic(index, b.line(), "untracked owner: " + b.place()));
+                else if (op instanceof Transfer t && !declared.contains(t.source()))
+                    diagnostics.add(new Diagnostic(index, t.line(), "untracked owner: " + t.source()));
+            }
             if (block.successors().isEmpty()
                     && (block.operations().isEmpty() || !(block.operations().get(block.operations().size() - 1) instanceof Exit))) {
                 diagnostics.add(new Diagnostic(index, 0, "reachable terminal block lacks explicit exit"));

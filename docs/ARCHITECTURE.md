@@ -56,6 +56,8 @@ The experimental Java source audit uses javac's public tree API to find explicit
 object and array creation and labels each unresolved. It is read-only and does not
 yet detect implicit allocations, connect Java trees to ownership IR, or claim a
 complete deterministic-scope check.
+Its experimental IR bridge preserves unresolved sites but deliberately prevents
+success because a flat inventory does not establish complete control flow or effects.
 
 ## Compiler
 Pipeline: parse → resolve types/symbols → lower to typed control-flow IR → ownership/lifetime/effect analysis → cleanup insertion → optimization → verification → backend → packaging. IR must represent exceptional edges, aliasing, memory effects, moves, borrows and source locations. Investigate Rust HIR/MIR and JVM constraints. Maintain diagnostics with source spans and actionable errors. Consider javac frontend reuse, existing parsers and class-file libraries before writing replacements; decide after research. Keep backend-neutral IR and versioned metadata for cross-module contracts.

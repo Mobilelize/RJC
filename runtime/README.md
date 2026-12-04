@@ -1,5 +1,10 @@
 # runtime
 
+The confined buffer derives its closed state from its arena scope. If a close from
+the wrong thread fails, the owning thread can still close the arena. Allocation or
+initialization failure closes the newly created arena before propagating the error.
+Creating, accessing and closing borrowed views require the segment's owner thread.
+
 `src/main/java/dev/rjc/runtime/RjcBuffer.java` is the Stage 1 prototype payload. It uses a confined FFM Arena
 and MemorySegment, initializes bytes to zero, performs checked integer reads and
 writes, and closes native storage explicitly. Borrow wrappers remain normal JVM

@@ -8,6 +8,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JavaSourceAuditTest {
     @TempDir Path dir;
+    @Test void flagsBoxingInReferenceArrayInitializers() throws Exception {
+        Path source = dir.resolve("ArrayBoxing.java");
+        Files.writeString(source, "class ArrayBoxing { void f(int n) { Object[] a = { n, 2, \"x\" }; int[] b = { n, 2 }; Integer[] c = new Integer[]{ n }; } }");
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty());
+        assertEquals(3, result.effects().stream().filter(e -> e.reason().equals("boxing allocation unknown")).count());
+    }
     @Test void resolvesRequiredModuleFromModulePath() throws Exception {
         Path moduleSource = Files.createDirectory(dir.resolve("module-source"));
         Path moduleInfo = moduleSource.resolve("module-info.java");

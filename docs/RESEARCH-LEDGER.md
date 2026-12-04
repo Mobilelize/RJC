@@ -143,6 +143,45 @@ native vs heap memory tradeoffs, and the supported JDK policy.
 
 ## Decision log
 
+Runtime close correction: pinned OpenJDK `ArenaImpl.java` lines 46–50 delegates
+arena close to its session; `ConfinedSession.java` lines 74–75 checks validity
+before closing, and `MemorySessionImpl.java` lines 199–215 checks thread/state.
+RJC previously marked its wrapper closed before attempting arena close, so a
+wrong-thread failure could block subsequent owner cleanup. It now reads the arena
+scope's liveness and closes the arena before reporting it closed. A new test checks
+wrong-thread failure, continued owner access, owner cleanup and idempotent close.
+Constructor allocation/fill failures also close the newly created arena and retain
+any cleanup failure as suppressed. Runtime and Stage 1 tests passed; forced native
+allocation failure is not covered by the new test.
+Borrow confinement follow-up: pinned OpenJDK `MemorySegment.java` line 599 exposes
+`isAccessibleBy(Thread)` and `test/jdk/java/foreign/TestSegments.java` lines
+245–246 checks confined versus shared access. Previously RJC allowed a foreign
+thread to create a view or mutate its wrapper's closed state without touching the
+segment. Borrow creation and view operations/close now check owner-thread access;
+a test verifies rejection and continued owner access. Runtime and Stage 1 tests
+passed. This does not provide runtime alias enforcement or general thread transfer.
+Generated cleanup order follow-up: pinned Rust `rustc_mir_build/src/builder/scope.rs`
+lines 1115–1117 iterates scopes and their drops in reverse, and lines 1865 onward
+construct scope cleanup from reverse drop iteration. The straight-line prototype's
+generated `finally` now visits owner variables in reverse declaration order. A
+fixture checks the generated order and executes an out-of-bounds exceptional path;
+compiler and runtime tasks passed. It does not directly observe native deallocation
+order or test a close operation that itself throws. Cleanup failure suppression,
+full Rust drop ordering, branches, and partial initialization remain open.
+Cleanup failure follow-up: pinned OpenJDK `javac/comp/Lower.java` lines 1537–1564
+describes try-with-resources desugaring and suppression, and lines 1637–1651 build
+the suppressed-exception call. The Stage 1 generator now uses Java
+try-with-resources for owner cleanup and retains a body `RuntimeException` or
+`Error` as primary if cleanup also fails. An instrumented test double verifies
+reverse close attempts, two close failures and suppression under a body failure.
+Compiler and runtime tasks passed (runtime tests were up-to-date). This covers the
+prototype's unchecked failure paths, not full Rust unwinding or arbitrary Java.
+An additional instrumented Stage 1 fixture exercises successful body execution
+followed by two cleanup failures. It confirms reverse cleanup order, the first
+cleanup failure as primary and the second as suppressed. The Stage 1 task passed.
+The deliberately failing test double is used to exercise exception handling; it
+is not a claim that the current arena implementation fails in that manner.
+
 ### Initial control-flow experiment
 
 The combined experiment now tracks both possibly active and possibly absent loans.
@@ -220,6 +259,36 @@ blocks lacking explicit `Exit`, including exceptional targets, while allowing
 unreachable blocks and cycles. This detects missing modeled exits, not missing
 exceptional edges: the frontend must still supply those edges. Compiler and Stage 1
 tests passed.
+Untracked-place follow-up: pinned `rustc_borrowck/src/lib.rs` lines 2200–2204
+checks move-data lookup for local places. The experimental `analyzeComplete` now
+reports reachable accesses, borrows and transfer sources that lack an explicit
+`Own` or transfer destination in the graph. The older `analyze` entry point still
+supports partial experiments and must not be treated as a complete safety check.
+Tests cover tracked and untracked owners; compiler and Stage 1 tests passed. This
+does not establish Java symbol identity or alias information.
+Place identity follow-up: pinned Rust MIR `rustc_middle/src/mir/mod.rs` line 244
+stores locals in an indexed declaration table. Until RJC has symbol identities,
+`analyzeComplete` rejects multiple static introductions of the same place name,
+including transfer destinations on separate branches. This is deliberately more
+restrictive than Java assignment or Rust reinitialization; it prevents accidental
+merging of distinct obligations and is not a permanent language rule. Compiler
+tests and Stage 1 fixtures passed.
+Unknown-effect experiment: pinned Rust MIR `rustc_middle/src/mir/syntax.rs`
+lines 812–827 represents call operands, destination, and unwind action explicitly.
+The independent experimental graph now represents an `UnknownEffect` and its
+complete-graph check rejects reachable unknown effects, including on exceptional
+paths. This is RJC's conservative proposed policy, not a claim that Rust performs
+the same effect analysis. The Java audit is not yet lowered into these operations;
+external contracts and verified call summaries remain pending. Compiler and Stage 1
+tests passed.
+Audit bridge follow-up: `AuditOwnershipBridge` translates the Java source audit's
+allocation and effect inventory into explicit unknown-effect IR operations with
+source file and line information, rejecting javac-error results. Since this flat
+inventory has no control-flow or complete allocation coverage, it always includes
+an unresolved coverage marker: even an empty inventory cannot pass complete
+ownership analysis. This is a conservative diagnostic bridge, not Java CFG
+lowering or a strict compiler. Tests cover allocations, calls, empty inventory and
+compiler errors; compiler and Stage 1 tests passed.
 
 Follow-up: pinned `rustc_borrowck/src/borrow_set.rs` lines 73–85 records a loan's
 kind, region and borrowed place. `dataflow.rs` lines 435–468 computes and applies
@@ -366,6 +435,11 @@ to reference types and primitive conditional branches with an attributed referen
 result as possible boxing. Tests cover reference and primitive casts and a mixed
 conditional. It does not model every poly expression or implicit conversion;
 compiler and Stage 1 tests passed.
+Array initializer follow-up: pinned `javac/comp/Lower.java` lines 4257–4261
+translates array initializer elements to the array element type. The Java audit now
+flags primitive elements of reference array initializers as unresolved boxing
+effects. A test covers `Object[]`, `Integer[]` and primitive `int[]`; compiler and
+Stage 1 tests passed. This remains an inventory, not a proof of runtime allocation.
 Lambda follow-up: pinned `javac/comp/Attr.java` lines 3159–3187 uses the target
 descriptor during lambda attribution, and `LambdaToMethod.java` lines 815–819 uses
 the functional descriptor for generated linkage. The audit now records primitive

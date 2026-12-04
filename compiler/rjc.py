@@ -143,17 +143,27 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
     runtime = (Path(__file__).resolve().parents[1] / "runtime" / "src" / "main"
                / "java" / "dev" / "rjc" / "runtime" / "RjcBuffer.java")
     generated = out_dir / f"{class_name}.java"
+    resources = "; ".join(
+        f"RjcBuffer $rjcResource{index} = {owner.java_name}"
+        for index, owner in enumerate(owners.values())
+    )
+    cleanup = ("            try (" + resources + ") {\n            }\n"
+               if resources else "")
     generated.write_text(
         "import dev.rjc.runtime.RjcBuffer;\n"
         "public final class " + class_name + " {\n"
         "    public static void main(String[] args) {\n"
         + "\n".join(declarations) + "\n"
+        "        Throwable $rjcPrimary = null;\n"
         "        try {\n" + "\n".join(java) + "\n"
+        "        } catch (RuntimeException | Error $rjcBodyFailure) {\n"
+        "            $rjcPrimary = $rjcBodyFailure;\n"
+        "            throw $rjcBodyFailure;\n"
         "        } finally {\n"
-        + "\n".join(
-            f"            if ({owner.java_name} != null) {owner.java_name}.closeIfOpen();"
-            for owner in owners.values()
-        )
+        + (cleanup + "            catch (RuntimeException | Error $rjcCleanupFailure) {\n"
+           "                if ($rjcPrimary == null) throw $rjcCleanupFailure;\n"
+           "                if ($rjcPrimary != $rjcCleanupFailure) $rjcPrimary.addSuppressed($rjcCleanupFailure);\n"
+           "            }\n" if resources else "")
         + "\n        }\n    }\n}\n",
         encoding="utf-8",
     )

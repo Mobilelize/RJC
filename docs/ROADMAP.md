@@ -28,11 +28,24 @@ The Stage 2 experiment checks possibly uninitialized tracked owners at control-f
 joins, checks explicitly active loans at terminal exits, checks reads and writes
 through explicit loans, and has exceptional
 cleanup tests after ownership transfer.
+The buffer runtime now preserves owner cleanup after a wrong-thread close fails;
+the failure path has a runtime test. Borrow creation and view closure also enforce
+confined thread access; this does not enforce borrow alias rules at runtime.
+The Stage 1 generator emits owner cleanup in reverse declaration order; a fixture
+checks the emitted order, exceptional execution and multiple cleanup failures using
+an instrumented test double, including cleanup failures after a successful body.
+Complete Rust drop semantics remain pending.
 The experimental complete-graph entry point also reports reachable terminal blocks
-that have no explicit exit; frontend edge discovery remains pending.
+that have no explicit exit and rejects untracked owner references; frontend edge
+discovery and Java symbol/alias mapping remain pending.
+Explicit unresolved effects are rejected on reachable paths by that experimental
+entry point. A flat audit bridge carries Java findings into IR but always reports
+incomplete coverage; it is not Java control-flow lowering.
+The complete-graph experiment also rejects duplicate static owner introductions
+until symbol identity and reinitialization are modeled.
 
 A read-only javac tree audit reports explicit Java object and array allocation
-sites and call, constructor, varargs, lambda, method-reference, selected boxing and string-concatenation effects as unresolved; it does not yet
+sites and call, constructor, varargs, lambda, method-reference, selected boxing (including array initializers) and string-concatenation effects as unresolved; it does not yet
 lower Java into ownership IR or find all hidden allocations. Compiler tests cover
 this audit and its syntax-error behavior. The
 `:compiler:auditJava` task supports a file or directory and optional dependency

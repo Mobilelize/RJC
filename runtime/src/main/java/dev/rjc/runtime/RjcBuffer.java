@@ -8,15 +8,26 @@ import java.lang.foreign.ValueLayout;
 public final class RjcBuffer implements AutoCloseable {
     private final Arena arena;
     private final MemorySegment segment;
-    private boolean closed;
 
     public RjcBuffer(long byteSize) {
         if (byteSize < Integer.BYTES || byteSize % Integer.BYTES != 0) {
             throw new IllegalArgumentException("size must be a positive multiple of 4");
         }
-        this.arena = Arena.ofConfined();
-        this.segment = arena.allocate(byteSize, Integer.BYTES);
-        this.segment.fill((byte) 0);
+        Arena created = Arena.ofConfined();
+        MemorySegment allocated;
+        try {
+            allocated = created.allocate(byteSize, Integer.BYTES);
+            allocated.fill((byte) 0);
+        } catch (RuntimeException | Error failure) {
+            try {
+                created.close();
+            } catch (RuntimeException | Error closeFailure) {
+                failure.addSuppressed(closeFailure);
+            }
+            throw failure;
+        }
+        this.arena = created;
+        this.segment = allocated;
     }
 
     public int readInt(long byteOffset) {
@@ -31,23 +42,29 @@ public final class RjcBuffer implements AutoCloseable {
 
     public View borrow(boolean mutable) {
         ensureOpen();
+        ensureAccessible(segment);
         return new View(segment, mutable);
     }
 
+    private static void ensureAccessible(MemorySegment segment) {
+        if (!segment.isAccessibleBy(Thread.currentThread())) {
+            throw new WrongThreadException("buffer is confined to its owner thread");
+        }
+    }
+
     public boolean isClosed() {
-        return closed;
+        return !arena.scope().isAlive();
     }
 
     private void ensureOpen() {
-        if (closed) {
+        if (isClosed()) {
             throw new IllegalStateException("buffer is closed");
         }
     }
 
     @Override
     public void close() {
-        if (!closed) {
-            closed = true;
+        if (!isClosed()) {
             arena.close();
         }
     }
@@ -81,6 +98,7 @@ public final class RjcBuffer implements AutoCloseable {
         }
 
         private void ensureOpen() {
+            ensureAccessible(segment);
             if (closed) {
                 throw new IllegalStateException("borrow is closed");
             }
@@ -88,6 +106,7 @@ public final class RjcBuffer implements AutoCloseable {
 
         @Override
         public void close() {
+            ensureAccessible(segment);
             closed = true;
         }
     }

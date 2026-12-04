@@ -40,6 +40,66 @@ def main() -> int:
             print(f"move execution failed: {moved_run.stderr}", file=sys.stderr)
             return 1
 
+        cleanup_source = Path(temporary) / "cleanup.rjc"
+        cleanup_source.write_text("owned Buffer first = allocate(4);\nowned Buffer second = allocate(4);\n"
+                                  "first.writeInt(4, 1);\nsecond.close();\nfirst.close();\n", encoding="utf-8")
+        cleanup_output = Path(temporary) / "cleanup"
+        cleanup_compile = run(sys.executable, str(COMPILER), str(cleanup_source),
+                              "--class-name", "CleanupOrder", "-d", str(cleanup_output))
+        if cleanup_compile.returncode:
+            print(cleanup_compile.stderr, file=sys.stderr)
+            return 1
+        generated = (cleanup_output / "CleanupOrder.java").read_text(encoding="utf-8")
+        if "try (RjcBuffer $rjcResource0 = first; RjcBuffer $rjcResource1 = second)" not in generated:
+            print("cleanup resources are not in declaration order", file=sys.stderr)
+            return 1
+        cleanup_run = run("java", "-cp", str(cleanup_output), "CleanupOrder")
+        if cleanup_run.returncode == 0 or "IndexOutOfBoundsException" not in cleanup_run.stderr:
+            print(f"exception cleanup fixture failed: {cleanup_run.stderr}", file=sys.stderr)
+            return 1
+
+        stub = Path(temporary) / "RjcBuffer.java"
+        stub.write_text('package dev.rjc.runtime; public class RjcBuffer implements AutoCloseable { '
+                        'static int count; final int id = ++count; public RjcBuffer(long n) {} '
+                        'public void writeInt(long offset, int value) { throw new IllegalStateException("body"); } '
+                        'public void close() { System.out.println("close " + id); throw new IllegalStateException("close " + id); } '
+                        'public void closeIfOpen() { close(); } }', encoding="utf-8")
+        stub_compile = run("javac", "-d", str(cleanup_output), str(stub))
+        if stub_compile.returncode:
+            print(stub_compile.stderr, file=sys.stderr)
+            return 1
+        failure_run = run("java", "-cp", str(cleanup_output), "CleanupOrder")
+        if (failure_run.returncode == 0 or failure_run.stdout != "close 2\nclose 1\n"
+                or 'IllegalStateException: body' not in failure_run.stderr
+                or 'Suppressed: java.lang.IllegalStateException: close 2' not in failure_run.stderr
+                or 'Suppressed: java.lang.IllegalStateException: close 1' not in failure_run.stderr):
+            print(f"cleanup failure handling failed: stdout={failure_run.stdout!r} stderr={failure_run.stderr!r}", file=sys.stderr)
+            return 1
+
+        normal_source = Path(temporary) / "cleanup_normal.rjc"
+        normal_source.write_text("owned Buffer first = allocate(4);\nowned Buffer second = allocate(4);\n"
+                                 "second.close();\nfirst.close();\n", encoding="utf-8")
+        normal_output = Path(temporary) / "cleanup_normal"
+        normal_compile = run(sys.executable, str(COMPILER), str(normal_source),
+                             "--class-name", "CleanupNormal", "-d", str(normal_output))
+        if normal_compile.returncode:
+            print(normal_compile.stderr, file=sys.stderr)
+            return 1
+        stub.write_text('package dev.rjc.runtime; public class RjcBuffer implements AutoCloseable { '
+                        'static int count; final int id = ++count; int calls; public RjcBuffer(long n) {} '
+                        'public void close() { if (++calls > 1) { System.out.println("cleanup " + id); '
+                        'throw new IllegalStateException("cleanup " + id); } } }', encoding="utf-8")
+        stub_compile = run("javac", "-d", str(normal_output), str(stub))
+        if stub_compile.returncode:
+            print(stub_compile.stderr, file=sys.stderr)
+            return 1
+        normal_run = run("java", "-cp", str(normal_output), "CleanupNormal")
+        if (normal_run.returncode == 0 or normal_run.stdout != "cleanup 2\ncleanup 1\n"
+                or 'IllegalStateException: cleanup 2' not in normal_run.stderr
+                or 'Suppressed: java.lang.IllegalStateException: cleanup 1' not in normal_run.stderr):
+            print(f"cleanup-only failure handling failed: stdout={normal_run.stdout!r} stderr={normal_run.stderr!r}", file=sys.stderr)
+            return 1
+
         probe = run("javac", "-cp", str(output), "-d", str(output),
                     str(ROOT / "tests" / "RuntimeBehaviorProbe.java"))
         if probe.returncode:
