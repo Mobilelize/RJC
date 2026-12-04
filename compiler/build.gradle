@@ -12,6 +12,18 @@ tasks.named('check') {
     dependsOn 'stage1PrototypeTest'
 }
 
+tasks.register('auditJava', JavaExec) {
+    group = 'verification'
+    description = 'Reports explicit Java allocations as unresolved; set -PrjcAuditSource=<file>.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.frontend.JavaSourceAudit'
+    doFirst {
+        def source = providers.gradleProperty('rjcAuditSource').orNull
+        if (!source) throw new GradleException('Set -PrjcAuditSource=<path to Java file>')
+        args rootProject.file(source).absolutePath
+    }
+}
+
 tasks.register('compileSample', Exec) {
     group = 'build'
     description = 'Compiles the Stage 1 sample to JVM class files.'

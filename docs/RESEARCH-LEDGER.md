@@ -145,6 +145,22 @@ native vs heap memory tradeoffs, and the supported JDK policy.
 
 ### Initial control-flow experiment
 
+The combined experiment now tracks both possibly active and possibly absent loans.
+An explicit end is rejected if a loan may be absent on any incoming path; tests
+cover conditional creation and repeated ends. This conservative check prevents
+the earlier experiment from silently accepting invalid explicit lifetime events.
+It does not infer lifetimes or implement Rust's region analysis.
+
+Exceptional-edge experiment: pinned Rust 1.91.0 `rustc_middle/src/mir/syntax.rs`
+lines 680–687 and 791–827 represents unwind behavior on terminators, including
+drop and call; lines 1041–1054 define cleanup targets. In
+`rustc_mir_transform/src/elaborate_drops.rs` lines 98–121, dead unwind edges are
+identified using initialization data. The standalone RJC experiment now supports
+an explicit may-throw point that propagates its current state to a cleanup block;
+normal execution continues independently. Tests cover state at the throw point,
+outstanding loans and explicit loan end on cleanup. This is not automatic cleanup,
+Java exception lowering, or Rust unwind equivalence. Tests passed with Gradle.
+
 Combined ownership experiment: Rust 1.91.0 `rustc_borrowck/src/lib.rs` lines
 1184–1224 routes accesses through conflict checking; lines 1251–1331 distinguish
 reads, reservations and writes against loan kinds. Independently written RJC
@@ -205,6 +221,52 @@ generics, monomorphization and allocation elimination remain pending individual
 source and test audits; none is declared unavailable.
 
 ### Follow-up source trace: javac and MIR
+
+Java audit experiment: OpenJDK `jdk-25+36` `JavacTaskImpl.java` lines 247–258
+implements `parse()` by invoking `compiler.parseFiles`; lines 378–398 implement
+analysis entry points. The public `com.sun.source.util.Trees` API declares source
+positions and element/type lookups at lines 104, 192 and 202. OpenJDK tests
+`test/langtools/tools/javac/api/T6412669.java` and `TestGetElementReference.java`
+exercise related tree APIs; those upstream tests have not been run here. The new
+independently written `JavaSourceAudit` uses javac's public task/tree APIs to report
+explicit object and array syntax as unresolved and return compiler errors. Tests
+cover valid allocations and invalid Java. It is an exploratory API, not an
+exhaustive allocation analysis, ownership checker, or code generator. OpenJDK
+source is GPL-2.0-only with file-specific exceptions; no implementation copied.
+The audit now has a Gradle `:compiler:auditJava` entry point. An actual run against
+`RjcBuffer.java` reported five explicit `new` expressions as unresolved, including
+view and exception objects; this is an inventory, not a count of all allocations.
+Compiler tests and this audit task passed. Its one-file default classpath and
+disabled annotation processing limit analysis of dependent source files.
+Follow-up: OpenJDK `com/sun/source/util/TreeScanner.java` lines 589 and 646 exposes
+visitors for method invocation and lambda syntax. The exploratory scanner now
+records calls, lambdas and method references as unresolved effect sites, without
+asserting allocation. Scanning occurs before attribution to avoid reporting
+javac-synthesized tree nodes; attribution errors are still returned afterward.
+Tests cover explicit allocation and unresolved calls/lambdas. Hidden boxing,
+varargs, concatenation, callbacks and external contract analysis remain pending.
+Further trace: pinned OpenJDK `javac/jvm/Gen.java` lines 2203–2206 delegates
+string addition to `StringConcat.makeConcat`; `javac/comp/Lower.java` lines
+3224–3248 constructs an array for expanded varargs and lines 3262–3290 handle
+boxing conversion. The audit now uses attributed expression types to flag string
+addition as an unresolved allocation effect; it does not assert an allocation
+occurs, including for constants. Tests distinguish string and integer addition.
+Boxing and varargs classification remain pending.
+The Java audit now flags invocations resolved to varargs methods as an unresolved
+array-allocation effect. This deliberately includes calls passing an existing array:
+the public method symbol alone does not establish which invocation conversion was
+chosen. Zero, expanded and existing-array call forms have a compiler test. Varargs
+constructors are now flagged using their resolved constructor symbol as well;
+tests cover zero, expanded and existing-array arguments plus a non-varargs
+constructor. Exact invocation conversion classification remains pending; no
+allocation is claimed merely from the warning. The compiler tests and Stage 1
+fixtures passed.
+Follow-up: for a varargs method or constructor with the same number of arguments
+as formal parameters, the audit suppresses the array-risk warning when the last
+argument's attributed array type exactly matches the formal array type. Subtype
+arrays and unresolved or more complex cases retain the conservative warning.
+Tests cover both methods and constructors; this does not classify general generic
+invocation conversion or unknown call effects.
 
 In the locally pinned OpenJDK `jdk-25+36` tree, `JavaCompiler.java` lines 624–651
 creates a parser using `ParserFactory.newParser` and invokes

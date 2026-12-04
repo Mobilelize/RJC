@@ -24,6 +24,12 @@ is recorded in the research ledger. Production frontend/backend selection, a typ
 control-flow implementation, reproducible upstream harnesses, and benchmark
 profiling remain open.
 
+A read-only javac tree audit reports explicit Java object and array allocation
+sites and call, varargs method/constructor, lambda, method-reference and string-concatenation effects as unresolved; it does not yet
+lower Java into ownership IR or find all hidden allocations. Compiler tests cover
+this audit and its syntax-error behavior. The
+`:compiler:auditJava` task ran successfully on the runtime buffer source.
+
 Build foundation: Groovy DSL Gradle multi-project structure and wrapper are in place;
 Gradle `check` and the JVM example task passed. The
 complete Rust 1.91.0 and OpenJDK jdk-25+36 tracked source archives are downloaded
@@ -34,7 +40,7 @@ cache manifest records commits, archive hashes, licenses and Windows symlink not
 |---|---|---|
 | 0 | In progress; source archive, caller audit, and selected source tests recorded | Full Rust 1.91.0 and OpenJDK jdk-25+36 archives are local, ignored by Git, checksum-pinned, and indexed for primary source paths, line ranges, callers, and test names. Selected ownership/drop tests ran with pinned rustc 1.91.0; selected OpenJDK ClassFile/FFM tests ran with JUnit/TestNG and HotSpot tests ran on Temurin 25.0.3. Full rustc compiletest and OpenJDK jtreg suites remain pending; see `docs/RESEARCH-LEDGER.md`. Rust submodules and the wider supporting-project queue also remain open. |
 | 1 | Prototype started; small subset passes current cases | `compiler/rjc.py` lowers strict integer-buffer programs to Java and invokes javac. Positive output covers immutable borrows and mutable borrows after move; negative diagnostics cover use after release/move, double release, overlapping borrows, immutable writes, and owner access during a borrow. Probes cover FFM bounds, confined cross-thread access, exception cleanup, and reflective class loading. Gradle `check` and the sample task pass. This is not a full Java frontend, and ownership analysis is straight-line only. |
-| 2 | Experimental analysis started | Standalone Java control-flow experiments track moves, owner accesses and explicit whole-place shared/exclusive loans together through joins and loops. They are not connected to the prototype frontend and do not model inferred lifetimes, aliases, exceptional cleanup or Java semantics. Java syntax and inference direction, hierarchical policy and IR requirements are recorded; deeper source and test audits remain pending. |
+| 2 | Experimental analysis started | Standalone Java control-flow experiments track moves, owner accesses and explicit whole-place shared/exclusive loans through joins, loops and explicit exceptional edges. Loan ends are checked against paths where the loan may be absent. They are not connected to the prototype frontend and do not infer lifetimes, aliases, cleanup or Java semantics. Java syntax and inference direction, hierarchical policy and IR requirements are recorded; deeper source and test audits remain pending. |
 | 3+ | Pending | No claims of general ownership, lifetime, effects, concurrency, or optimization support. |
 
 ## First vertical slice
