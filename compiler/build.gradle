@@ -1,5 +1,16 @@
 def pythonCommand = System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'
 
+tasks.register('emitRustKernel', JavaExec) {
+    group = 'build'
+    description = 'Emits Rust source for a verified Java kernel subset.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.nativebridge.RustKernelEmitter'
+    doFirst {
+        args rootProject.file(providers.gradleProperty('rjcNativeSource').get()).absolutePath,
+                rootProject.file(providers.gradleProperty('rjcRustOutput').get()).absolutePath
+    }
+}
+
 dependencies {
     implementation project(':runtime')
     implementation 'org.ow2.asm:asm-tree:9.10.1'
@@ -123,6 +134,8 @@ tasks.register('rjc', JavaExec) {
         if (target) args '--target', target
         def optimization = providers.gradleProperty('rjcOptimization').orNull
         if (optimization) args '--optimization', optimization
+        def resultUse = providers.gradleProperty('rjcResultUse').orNull
+        if (resultUse) args '--result-use', resultUse
         def output = providers.gradleProperty('rjcOutput').orNull
         if (output) args '--out', rootProject.file(output).absolutePath
     }

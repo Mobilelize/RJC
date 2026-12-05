@@ -2,9 +2,20 @@
 
 ## Project direction
 
-RJC aims to bring Rust-inspired compilation, memory management, concurrency and performance techniques to Java while preserving Java compatibility wherever possible. The Minecraft client will be a major real-world application of RJC, not the compiler's sole purpose.
+RJC aims to provide a Rust-equivalent development and execution environment using
+Java syntax. Ordinary Java and RJC-verified code must be able to coexist in one
+application. Developers should be able to keep performance-critical components in
+Java and opt into stronger rules. Rust supplies the reference for language
+semantics, compiler mechanisms, standard library design, runtime behavior, and
+developer tooling. Minecraft is one intended application.
 
 The approach is source-first: study existing implementations rather than inventing solutions from incomplete knowledge. Research the entire Rust compiler and runtime ecosystem, including features that may not initially appear relevant. Nothing should be silently excluded from research simply because it is difficult to adapt to Java.
+
+For each mechanism, trace its semantics, compiler representation, lowering,
+optimization, runtime dependencies, interactions, and upstream tests. Compare
+Java equivalents and evaluate JVM, native, or mixed lowering before classifying a
+constraint as definitive. Maintain the [Rust capability registry](RUST-CAPABILITIES.md)
+with source evidence, implementation, correctness, and performance status.
 
 ## Primary source references
 

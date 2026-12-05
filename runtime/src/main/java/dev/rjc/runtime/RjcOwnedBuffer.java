@@ -38,6 +38,19 @@ public final class RjcOwnedBuffer implements AutoCloseable {
     public int readInt(long byteOffset) { return live().readInt(byteOffset); }
     public void writeInt(long byteOffset, int value) { live().writeInt(byteOffset, value); }
 
+    /**
+     * Consume an unborrowed owner on its owning thread, returning its final integer.
+     * A read failure still closes the owner. A failed ownership precondition leaves it intact.
+     */
+    @RjcRuntimeContract("rjc.owned-buffer.read-int-and-close.v1")
+    public static int readIntAndClose(RjcOwnedBuffer source, long byteOffset) {
+        source.live();
+        if (source.views != 0) throw new IllegalStateException("cannot consume with live borrows");
+        try (source) {
+            return source.readInt(byteOffset);
+        }
+    }
+
     /** Create a shared or exclusive view. Close it before moving or closing the owner. */
     public View borrow(boolean mutable) {
         RjcBuffer current = live();

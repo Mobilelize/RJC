@@ -1,5 +1,22 @@
 # runtime
 
+`Result<T, E>` and `Option<T>` provide sealed outcomes that ordinary Java can
+construct and exhaustively match. `Result.map` and `mapError` transform only the
+selected branch. `Option.map` preserves absence, and `Option.fromNullable` is
+the explicit nullable boundary. Present and error payloads reject null. These
+types use generic JVM record implementations, with `@RjcMustUse` contracts read
+by RJC from their class files. See the [boxing and layout probe](../docs/BENCHMARK-RESULTS.md).
+`IntResult<E>` stores its success payload as an `int`. It keeps the recoverable
+error variant and direct result-use contract. Use `boxed()` when an existing
+boundary expects `Result<Integer, E>`.
+
+`NativeIntKernel` calls an RJC-generated synchronous integer slice export
+through FFM. Supply a matching trusted library. `invoke(int[])` uses a confined
+temporary copy. `OwnedInts` provides initialized reusable native storage with
+Java indexed access and no public segment alias. Close the binding and buffer
+on their creating thread.
+[Native boundary contract](../docs/NATIVE-BACKEND-EXPERIMENT.md#checked-array-and-collection-boundaries)
+
 The confined buffer derives its closed state from its arena scope. If a close from
 the wrong thread fails, the owning thread can still close the arena. Allocation or
 initialization failure closes the newly created arena before propagating the error.
@@ -11,6 +28,9 @@ old handle and its aliases. It rejects moves or owner closure while views are li
 try-with-resources handles normal and exceptional cleanup. Ownership enforcement
 for this API is dynamic, confined to the creating thread, and does not prove
 arbitrary Java code safe. Run `./gradlew :examples:runOwnedBufferExample`.
+`RjcOwnedBuffer.readIntAndClose(owner, offset)` consumes a valid unborrowed owner.
+It closes on a successful read or a bounds failure. A rejected entry precondition
+such as an active loan or a wrong-thread call keeps the owner live.
 Its views support nested `borrow(boolean)` calls; close children before parents.
 Views can create nested views with `borrow(boolean)`. A parent is suspended while
 any child is live, mutable children require a mutable parent, and shared children

@@ -5,6 +5,35 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class RjcOwnedBufferTest {
+    @Test void consumingReadClosesOnSuccessAndBoundsFailure() {
+        try (var owner = new RjcOwnedBuffer(4)) {
+            owner.writeInt(0, 9);
+            assertEquals(9, RjcOwnedBuffer.readIntAndClose(owner, 0));
+            assertThrows(IllegalStateException.class, () -> owner.readInt(0));
+        }
+        try (var owner = new RjcOwnedBuffer(4)) {
+            assertThrows(IndexOutOfBoundsException.class, () -> RjcOwnedBuffer.readIntAndClose(owner, 4));
+            assertThrows(IllegalStateException.class, () -> owner.readInt(0));
+        }
+    }
+
+    @Test void consumingReadPreservesOwnerWhenEntryPreconditionsFail() throws Exception {
+        try (var owner = new RjcOwnedBuffer(4)) {
+            try (var view = owner.borrow(false)) {
+                assertThrows(IllegalStateException.class, () -> RjcOwnedBuffer.readIntAndClose(owner, 0));
+                assertEquals(0, view.readInt(0));
+            }
+            var failure = new AtomicReference<Throwable>();
+            Thread worker = new Thread(() -> {
+                try { RjcOwnedBuffer.readIntAndClose(owner, 0); }
+                catch (Throwable error) { failure.set(error); }
+            });
+            worker.start();
+            worker.join();
+            assertInstanceOf(WrongThreadException.class, failure.get());
+            assertEquals(0, RjcOwnedBuffer.readIntAndClose(owner, 0));
+        }
+    }
     @Test void nestedViewsSuspendParentAndBlockMoveUntilAllClose() {
         try (var owner = new RjcOwnedBuffer(4); var parent = owner.borrow(true)) {
             try (var first = parent.borrow(false); var second = parent.borrow(false)) {

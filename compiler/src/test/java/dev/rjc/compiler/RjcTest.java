@@ -85,6 +85,50 @@ class RjcTest {
         assertEquals("5" + System.lineSeparator(), text);
     }
 
+    @Test void strictCallConsumesAnOwnershipArgumentWithoutAnExplicitMove() throws Exception {
+        Path file = source("ConsumedMain", """
+                import dev.rjc.runtime.*;
+                public class ConsumedMain {
+                    public static void main(String[] args) {
+                        try (var source = new RjcOwnedBuffer(4)) {
+                            source.writeInt(0, 42);
+                            int value = RjcOwnedBuffer.readIntAndClose(source, 0);
+                            RjcConsole.printInt(value);
+                        }
+                    }
+                }
+                """);
+        Path output = dir.resolve("consumed-classes");
+        Result compile = invoke("compile", file, output);
+        assertEquals(0, compile.status, compile.err);
+        var process = new ProcessBuilder("java", "-Xverify:all", "-cp",
+                output + java.io.File.pathSeparator + runtime(), "ConsumedMain").redirectErrorStream(true).start();
+        String text = new String(process.getInputStream().readAllBytes());
+        assertEquals(0, process.waitFor(), text);
+        assertEquals("42" + System.lineSeparator(), text);
+    }
+
+    @Test void consumingCallRejectsReuseOnNormalAndExceptionalPathsAndWhileBorrowed() throws Exception {
+        String consumer = "RjcOwnedBuffer.readIntAndClose(source, 4);";
+        String[] bodies = {
+                "var alias = source; " + consumer + " alias.readInt(0);",
+                "try { " + consumer + " } catch (IndexOutOfBoundsException failure) { source.readInt(0); }",
+                "try (var view = source.borrow(false)) { " + consumer + " }"
+        };
+        String[] diagnostics = {"use of possibly released", "use of possibly released", "RELEASE conflicts with loan"};
+        for (int index = 0; index < bodies.length; index++) {
+            Path file = source("ConsumeInvalid" + index,
+                    "import dev.rjc.runtime.*; class ConsumeInvalid" + index
+                            + " { public static void main(String[] args) { try (var source = new RjcOwnedBuffer(4)) { "
+                            + bodies[index] + " } } }");
+            Path output = dir.resolve("invalid-consume-" + index);
+            Result compile = invoke("compile", file, output);
+            assertEquals(1, compile.status, compile.err);
+            assertTrue(compile.err.contains(diagnostics[index]), compile.err);
+            assertFalse(Files.exists(output));
+        }
+    }
+
     @Test void exceptionalBodyExitStillEmitsTryWithResourcesCleanup() throws Exception {
         Path file = source("Exceptional", "import dev.rjc.runtime.*; public class Exceptional { public static void main(String[] args) { try (RjcOwnedBuffer b = new RjcOwnedBuffer(4)) { b.readInt(8); } } }");
         Path output = dir.resolve("exceptional-classes");

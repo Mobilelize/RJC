@@ -4,6 +4,10 @@ Milestones are tracked below. Order is provisional; research may change it throu
 
 ## End-state direction
 
+RJC targets a Rust-equivalent development and execution environment through Java
+syntax. The [capability registry](RUST-CAPABILITIES.md) tracks language, runtime,
+optimization, ecosystem, and tooling work across these stage gates.
+
 The current ownership checker and buffer runtime are a foundation, not the final
 product. RJC is intended to pursue ordinary-Java optimization, compiler-native
 ownership/lifetime/escape/effect reasoning, automatic memory selection, and reusable
@@ -37,7 +41,7 @@ and uncertainty rather than promising universal parity.
 | 6 | Collections and concurrency | Packed storage, queues, transfer, cancellation, async research/prototype |
 | 7 | Version compatibility | Explicit supported JDK/OS/CPU matrix and CI; target API validation |
 | 8 | Graal/JVMCI experiments | Measured comparison with stock HotSpot and Graal; deployment constraints documented |
-| 9 | Native experiments | Isolated module ABI, safety, cross-platform tests; no mandatory native runtime |
+| 9 | Native experiments | Isolated module ABI, safety, cross-platform tests; no mandatory native runtime. [Java-to-Rust kernel experiment](NATIVE-BACKEND-EXPERIMENT.md) runs on Windows x64. |
 | 10 | Application integration | Minecraft chunk vertical slice, then TeamChat/Javelin; compatibility and latency results |
 
 ## Current status (2026-12-05)

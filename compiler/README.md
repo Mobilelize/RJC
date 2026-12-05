@@ -36,6 +36,51 @@ keeps javac's output. Hierarchical policy configuration and `rjc.toml` remain
 future work. Policy discovery attributes input files together and names the source
 of a strict-marker conflict.
 
+## Result-use checking
+
+`--result-use require` enables attributed result-use checking for `check` and
+`compile`. Mark a value-returning method or an outcome type with
+`dev.rjc.runtime.RjcMustUse`. The checker rejects direct discards through
+statement calls or constructions, for-loop updates, switch statement rules, and
+void-adapted lambdas and references. Class-retained markers also work on
+declarations from compiled dependencies.
+The invocation disables annotation processing. The default `off` retains the
+normal javac path.
+
+~~~powershell
+.\gradlew.bat :compiler:rjc '-PrjcCommand=compile' '-PrjcSource=examples/results/Division.java' '-PrjcResultUse=require' '-PrjcOutput=build/result-example' '-PrjcTarget=21'
+java -Xverify:all -cp "build/result-example;runtime/build/classes/java/main" Division
+~~~
+
+The example uses the standard `Result<T, E>` API and Java's exhaustive sealed-type
+switch to handle success and division by zero. The checker treats assigning, passing, or returning a result
+as using it. Type checks use the nominal result type inferred by javac for calls
+and constructions, or the declared return type for method references. Contracts
+on supertype declarations and overridden methods, generic method-reference return
+substitutions, tracking after assignment or forwarding, automatic propagation,
+and specialized storage remain open. Java exception behavior is unchanged.
+
+## Consuming an owned argument
+
+In the strict subset, the trusted runtime call
+`RjcOwnedBuffer.readIntAndClose(owner, offset)` takes a live, unborrowed owner.
+The compiler learns consumption from the resolved method contract. The call can
+appear as a statement or a primitive local initializer. A use of the original
+binding or a tracked alias after the call is rejected.
+
+```java
+try (var frame = new RjcOwnedBuffer(4)) {
+    frame.writeInt(0, 42);
+    int value = RjcOwnedBuffer.readIntAndClose(frame, 0);
+    RjcConsole.printInt(value);
+}
+```
+
+The resource scope covers failure before the call takes ownership. Once the method
+accepts a valid resource, a bounds failure still closes it. The current contract
+is confined to the owner thread. General inference for user-defined consuming
+methods, ownership returned from other methods, and cross-thread transfer are open.
+
 ## Local array scalar replacement
 
 `--optimization scalar-replace-int-arrays` opts into a javac-to-JVM-bytecode pass.
@@ -56,6 +101,39 @@ literal indices. Its proof accounts for every reference use and preserves intege
 operations and their order. Calls, aliases, escapes, control flow, exception
 handlers and other unsupported operations make the method ineligible. The pass
 does not provide strict memory or ownership certification. [Allocation probe](../docs/BENCHMARK-RESULTS.md#local-int-array-scalar-replacement-2026-12-05)
+
+## Local integer result scalar replacement
+
+`--optimization scalar-replace-int-results` recognizes a fresh `Result.ok` of an
+`int` argument whose only observable use is an integer payload read. It supports
+a direct cast/access and a javac type-pattern branch that is provably always a
+success. Eligible methods are static `(int) -> int` methods with an integer-only
+continuation and no handlers. Other method shapes retain javac output. The pass
+preserves exception behavior and source lines for retained integer operations.
+
+This opt-in disables annotation processing and permits removal of allocation
+failure, allocation events and debugger-visible temporaries for the erased
+objects. It checks that the compile-time `Result` and `Result.Ok` classes match
+the compiler runtime, and assumes the same implementation, without replacement
+or instrumentation, at execution.
+
+```powershell
+.\gradlew.bat :compiler:rjc '-PrjcCommand=compile' '-PrjcSource=examples/results/LocalResult.java' '-PrjcOptimization=scalar-replace-int-results' '-PrjcOutput=build/scalar-result' '-PrjcTarget=21'
+javap -c -classpath build/scalar-result LocalResult
+```
+
+For an integer outcome that escapes through the JVM API, use `IntResult<E>` when
+you control the signature. Its success payload is a primitive. `boxed()` adapts
+it to an existing `Result<Integer, E>` boundary. [Allocation measurements](../docs/BENCHMARK-RESULTS.md)
+
+## Experimental Java-to-Rust backend
+
+`:compiler:emitRustKernel` uses javac attribution to verify a small Java
+kernel subset and emits Rust source for the pinned compiler. The separate
+Windows benchmark script builds native code, verifies the generated scalar
+DLL export from Java, and compares the sum kernels. The native path is an
+explicit experiment alongside the existing JVM compiler.
+[Supported forms and reproduction](../docs/NATIVE-BACKEND-EXPERIMENT.md)
 
 From the repository root, run the strict example with:
 

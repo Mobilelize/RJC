@@ -4,9 +4,132 @@ Updated: 2026-12-05
 
 ## Current checkpoint
 
-M0 and M1 are complete. M2 remains in progress alongside the first M8 experiment.
-The starting Git tree was clean. A re-run of the baseline test suite counted
-279 tests, with zero failures or errors, before the changes below.
+### Checked array boundary and native Vec reuse
+
+- `NativeIntKernel` calls the emitted array bridge from ordinary Java. It
+  supports per-call heap-array copies, a reusable copy buffer, and native-owned
+  input that Java fills directly. Wrong-thread and closed-buffer or closed-library
+  calls fail. The raw Rust slice is confined to the generated ABI shim.
+- The emitter accepts attributed, acyclic same-class scalar calls. It also
+  maps a local `RjcIntVector` with proved constant indexing to actual Rust
+  `Vec<i32>`. The compiled example passed FFM checks for raw integer results,
+  helper graphs, and Vec. Emitted MIR shows destruction. Injecting a move-then-use
+  into a generated-file copy produced rustc E0382 mapped to the Java method.
+- In the boundary benchmark, all paths matched checksums. Medians were
+  **0.220 ns/element** on the JVM, **0.132** with allocation/copy/close per call,
+  **0.100** with a reusable copy buffer, and **0.032** without per-call copying
+  from native-owned data. Cold native setup was much higher and is reported
+  separately. The results cover one 16,384-element kernel on Windows x64.
+- Full JVM and pinned Rust comparison verification passed with **305 JUnit
+  tests**. Native interop and the timings are in the separate experiment script.
+  Next: sweep array sizes to identify the practical break-even point and add
+  an audited Cargo path-dependency adapter with generated ABI declarations
+  before exposing third-party crates.
+  [Reproduce](NATIVE-BACKEND-EXPERIMENT.md#reproduce) · [Raw results](BENCHMARK-RESULTS.md#checked-java-to-native-array-boundary-2026-12-05)
+
+### Java-to-Rust native backend experiment
+
+- `:compiler:emitRustKernel` validates a small attributed Java subset and emits
+  Rust for wrapping integer arithmetic and an enhanced-for array sum. Unmodified
+  rustc 1.91.0 compiled the emitted source and generated native code. The
+  existing JVM compiler and its default behavior remain available.
+- Rust and Java agreed on empty inputs, negative values, both overflow
+  directions, and all measured checksums. Java FFM invoked the generated
+  scalar C export successfully. The slice benchmark remains on the Rust
+  side of the boundary.
+- The full gate passed with **303 JUnit tests**, Stage 1 fixtures, JVM examples,
+  and the pinned Rust borrow comparison. The native script passed separately
+  and captured timings and code artifacts.
+- The generated and handwritten Rust kernels both measured a median
+  **0.026 ns/element** in this workload. Java measured **0.209 ns/element**
+  with inlining enabled. The decoded code showed packed Rust adds and scalar
+  unrolled HotSpot adds. Transfer, boundary and application costs remain
+  unmeasured. [Benchmark details](BENCHMARK-RESULTS.md#java-to-rust-sum-kernel-2026-12-05)
+- Next for native interop is an explicit owned or copied buffer boundary that
+  proves range, lifetime and aliasing, then measures end-to-end transfer and
+  kernel cost. The direct rustc integration audit identifies a pinned driver
+  and query-provider spike as the next test of deeper reuse.
+  [Architecture and reproduction](NATIVE-BACKEND-EXPERIMENT.md)
+
+### Primitive result payloads and compiler scalar replacement
+
+- `scalar-replace-int-results` eliminates a private `Result.Ok<Integer, E>`
+  and its box when a direct payload access or a provably successful type pattern
+  consumes the integer. Tests compare execution under JVM verification and
+  preserve methods with escapes, failure producers and handlers. The compiler
+  rejects a mismatched runtime classpath before publishing.
+- On the same local source, interpreted allocation fell from about 32 B/call to
+  zero. Warmed HotSpot also measured 32 to zero when factory inlining was
+  deliberately disabled. Both variants measured zero in default warmed HotSpot.
+- `IntResult<E>` keeps an escaping successful integer as a primitive without
+  changing generic `Result`. The repeated escaping probe measured **16 B/op**
+  for the primitive RJC outcome versus **24 B/op** for generic RJC, matching the
+  primitive Java control. The division example now uses `IntResult` and ran
+  successfully under JVM verification.
+- Full verification passed with **300 JUnit tests**, Stage 1 cases, JVM
+  examples and the pinned Rust Stage 2 comparison. Next for this pass: prove
+  variant and payload facts across a join where one path produces `Ok` and the
+  other `Err`, before attempting a mixed-success switch transform.
+  [Results and commands](BENCHMARK-RESULTS.md)
+
+### Consuming arguments and standard outcomes
+
+- Strict RJC recognizes `RjcOwnedBuffer.readIntAndClose(owner, offset)` as a
+  consuming call by its resolved runtime symbol and versioned contract. The
+  caller passes the owner directly. The verifier rejects live loans and later
+  uses through the original binding or a tracked alias, including on a caught
+  read failure. The caller's resource scope still covers failure before entry.
+- The runtime now provides sealed `Result<T, E>` and `Option<T>`. RJC's result-use
+  policy observes their class-retained contracts. The source inventory identifies
+  standard factory variants while preserving unresolved allocation and call
+  effects. The division example uses the standard `Result` and prints `42` and
+  `division by zero` under `-Xverify:all`. `javap` confirms integer boxing at the
+  generic boundary.
+- The full verification command below passed with **296 JUnit tests**, no
+  failures or errors, Stage 1 fixtures, the JVM examples, and the pinned Rust
+  comparison. The upstream Rust call-argument fixture also reproduced E0382
+  in a direct rustc invocation.
+- The escaping Java probe measured 24 B/op for RJC and for the boxed Java
+  control, versus 16 B/op for primitive Java records. The pinned Rust probe
+  measured inline layout sizes for the corresponding variants.
+  [Measurements and reproduction](BENCHMARK-RESULTS.md#escaping-outcome-representation-2026-12-05)
+- General user-defined consuming contracts, cross-thread transfer, typed
+  propagation, and specialized outcome lowering remain open. The next
+  representation experiment is a primitive success payload and variant facts
+  flowing from a factory through an attributed switch, with a generic Java
+  boundary when the value escapes.
+
+M0 and M1 are complete. M2 remains in progress alongside the early result-use
+and JVM scalar-replacement experiments. The preceding checkpoint started from clean
+commit `f8db349` with a passing `rjcVerifyLocal` gate and 283 JUnit tests.
+
+### Rust-equivalent scope and direct result-use checkpoint
+
+- The project mission and roadmap now cover Rust language semantics, compiler and
+  runtime mechanisms, standard library, and tooling. The [capability registry](RUST-CAPABILITIES.md)
+  tracks evidence, proposals, verified slices and outstanding tests by mechanism.
+- `--result-use require` enables `@RjcMustUse` for the caller's selected method and
+  nominal result type. It validates direct discards before emission and reads
+  class-retained contracts from dependencies. It is a separate opt-in with
+  processors disabled, independent of ownership verification.
+- `examples/results/Division.java` uses record patterns and an exhaustive sealed
+  switch over a marked outcome type. The compiler uses the same attributed javac
+  task to check and generate classes. The generated Java representation remains
+  a sealed interface with record implementations.
+- Pinned rustc 1.91.0 reproduced the function/trait result-use diagnostics and
+  ran the upstream question-mark hygiene fixture. The [ledger](RESEARCH-LEDGER.md)
+  traces the Rust branch/residual lowering separately from layout and panic.
+- The verification command below passed with **288 JUnit tests**, including five
+  new result-policy tests, all Stage 1 fixtures, JVM examples, and the pinned Rust
+  borrow comparison. Both result policy settings emitted four byte-for-byte
+  identical class files for `Division` with target 21. Running the checked version
+  under `java -Xverify:all` printed `42` and `division by zero`. This is a
+  compile-time validation slice and has no runtime performance measurement.
+- Next for typed results: establish variant tag, payload, and case-edge facts from
+  attributed Java sealed switches. Validate propagation through normal return and
+  exceptional cleanup paths before choosing a syntax convention or optimizing
+  storage. Inherited result-use contracts and hierarchical policy enforcement
+  remain open.
 
 ### Policy attribution and JVM optimization checkpoint
 

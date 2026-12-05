@@ -1,6 +1,10 @@
 # RJC — continuous implementation plan
 
 ## Mission and execution contract
+
+Provide Rust's language, safety, execution, and tooling capabilities through Java
+syntax, with ordinary Java interoperability. Use the [capability registry](RUST-CAPABILITIES.md)
+to track research and coverage across milestones.
 Build a usable Rust-inspired Java compiler and runtime, not an annotation library or a collection of disconnected experiments. Work in the existing repository. Read AGENTS.md, architecture, roadmap, coverage, research ledger and benchmark results. Inspect Git status and staged changes; preserve user work. Reconcile this plan with actual code and report discrepancies. Do not restart the project.
 
 Execute the milestones below in dependency order. A milestone is a checkpoint, not a request for permission. After implementing, testing and documenting one milestone, immediately start the next within the available execution budget. Do not stop merely to report progress, offer options, or ask whether to continue. Make reversible engineering decisions independently, record them, and use conservative defaults. Ask only when genuinely blocked by permissions, missing essential inputs, destructive changes or incompatible requirements. If one optional feature is blocked, document it and proceed with independent work. Never bypass safety to pass a gate. Do not claim background execution or unlimited session capacity. If the session must end, update docs/IMPLEMENTATION-STATUS.md with exact next commands, remaining tests, changed files and the next actionable task. Resume from that file next time.
@@ -64,6 +68,11 @@ interfaces. The full M8 gate stays in place. [Architecture decision](ARCHITECTUR
 Extend CFG to evaluation order, short circuit, conditional expressions, assignments, loops, break/continue, switch, returns, throw, try/catch/finally and resource initialization failures. Handle implicit constructors, field initialization and static initialization or explicitly reject unsupported cases. Model exceptional edges at actual throwing operations. Implement fixed-point convergence, conservative joins, definite initialization, reassignment and flow-sensitive aliases. Keep unreachable code handling consistent with Java. Add differential tests for observable order and exceptions. Exit: realistic multi-method Java examples accepted, unknown constructs precisely identified, no false acceptance in negative suite.
 
 ## M4 — interprocedural effects and trust boundaries
+
+Include typed outcomes, nullability, and Java exception boundaries in method
+summaries. Start with attributed direct result-use checking, then model success and
+failure paths, caller obligations, and explicit conversions. Verify cleanup on
+early propagation before optimizing a result representation.
 Define separate summaries for allocation, copying, mutation, aliasing, escape/retention, blocking, synchronization, boxing, dispatch certainty, exceptions, cleanup, ownership transfer, return lifetime, callbacks and thread access. Infer summaries for analyzed methods; solve recursive call graphs conservatively. Propagate requirements such as no managed allocation or no blocking through verified call paths and report the source operation and callers. Keep cost estimates separate from verified effect facts. Validate declared contracts against bodies. Support separate compilation with versioned summaries and dependency fingerprints. Treat dynamic dispatch using verified targets or conservative contracts; check overrides. Reflection, JNI, method handles, class loading, unsafe code and Mixins require explicit boundary policy. Bind trusted runtime contracts to implementation versions/hashes; acknowledge compile-time hashes alone cannot prevent runtime replacement. Define trusted deployment assumptions and runtime checks for open-world use. Exit: ownership and effects across methods/modules with negative tests for lying contracts and incompatible overrides.
 
 ## M5 — Rust-inspired lifetime and place analysis

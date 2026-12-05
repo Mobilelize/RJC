@@ -1,7 +1,14 @@
 # Architecture and proposed specification
 
 ## Purpose
-Build a reusable Java-compatible compiler, runtime and standard library that enforce Rust-inspired practices and expose predictable control over allocation, lifetime, layout, concurrency and generated code. Use it in Minecraft, TeamChat, Javelin and other Java projects. Rust is a reference, not a mandatory runtime. Performance means throughput, memory, startup and tail latency, not only average FPS. No compiler can guarantee globally optimal code or universal parity with Rust.
+
+Build a Rust-equivalent development and execution environment through Java syntax
+and ordinary Java interoperability. RJC owns the semantic analysis, optimizer,
+runtime services, and backend decisions that make stronger language guarantees
+usable. Developers can adopt those guarantees inside designated scopes while
+keeping the rest of their application on ordinary Java. Evaluate equivalence
+mechanism by mechanism using the [Rust capability registry](RUST-CAPABILITIES.md).
+Performance includes throughput, memory, startup, and tail latency.
 
 ## Long-term objective and compiler levels
 
@@ -118,6 +125,29 @@ JVM.
 
 ## Language and modes
 Compatibility mode preserves Java observable behavior (identity, exceptions, evaluation order, initialization, synchronization, reflection, dispatch, class loading and GC semantics). Strict mode adds ownership, moves, immutable and exclusive mutable borrows, lifetimes, deterministic destruction, thread transfer, shared immutable ownership and explicit synchronized sharing. Syntax is provisional: investigate annotations versus language extensions and IDE/build tooling before freezing it. Java dependencies remain usable through explicit boundaries. Track unsafe operations and require documented contracts.
+
+### Typed outcomes and interoperability
+
+Keep ordinary exception behavior at Java boundaries. Within selected RJC scopes,
+investigate compiler-checked result use, typed propagation, nullable-to-optional
+conversion, exhaustive variant handling, and cleanup at both normal and
+exceptional exits. Trace panic and abort policy separately from recoverable
+outcomes. Compare Java sealed types, records, and switch as source forms with
+compiler-defined variant operations and explicit early returns expressed in Java.
+
+A backend-neutral sum representation needs variant identity, payload type,
+validity, and consumption facts. A managed boundary can expose a normal Java
+reference. In a verified non-escaping region investigate scalar values and tagged
+primitive lowering. Niche encoding requires a proven invalid payload value for
+each reserved representation and consistent rules across calls, storage, and
+debugging. Ordinary Java references can be null, and a nullable payload cannot
+automatically share null with an absent variant.
+
+Boundary designs must cover managed and deterministic storage, ownership transfer,
+recoverable errors and exceptions, callbacks, dynamic dispatch, and thread access.
+Classfile signatures and ordinary Java linkage remain part of the JVM backend
+contract. Trusted external summaries and post-compilation transformations need
+explicit invalidation rules.
 
 ### Independent policy axes and required guarantees
 
@@ -380,3 +410,89 @@ Strict-marker discovery attributes the supplied source set as a group and
 retains each annotated declaration and source line for conflicts. It still requests the existing strict
 unit gate when a marker applies. Full per-scope verification and cross-module
 policy contracts remain M2 work.
+
+### D-2026-12-05-04 — result-use checking before typed lowering
+
+Implement an opt-in result-use check on one attributed javac task before
+generation. Read `@RjcMustUse` from the selected method or nominal result type,
+including compiled dependencies, and reject a direct discard. Value-returning
+lambdas and references continue to pass values through. Use Java's sealed types and switch
+in the example to exercise an explicit outcome in ordinary Java. The check neither
+changes Java exception behavior nor selects a new storage layout.
+
+The policy applies to the supplied source set and disables annotation processing
+in that invocation. Scope integration, inherited contracts, generic
+method-reference result substitution, and tracking values after they are stored
+or forwarded are later work. Typed residual propagation and cleanup-aware variant lowering need their own
+IR and acceptance tests. [Rust and javac evidence](RESEARCH-LEDGER.md)
+
+### D-2026-12-05-05 — standard outcomes and consuming-call contracts
+
+Ship sealed Java `Result` and `Option` as the first standard library outcomes.
+Their published JVM representation uses generic records, with a non-null payload
+contract and an explicit nullable conversion for optional values. The source
+checker enforces direct result use; the audit recognizes standard factory
+variants and reports unresolved call and boxing effects. Study a primitive
+payload representation before attempting general variant scalarization. The
+generic ABI stays available when Java callers need it.
+
+Match the consuming buffer operation by attributed owner, signature, and
+versioned trusted runtime metadata. The compiler tracks release on the caller's
+place, including known aliases and loans. The exceptional edge before entry
+retains the obligation and the edge after entry reflects cleanup. General
+consuming contracts will need callee effect and cleanup proofs, with the argument
+evaluation order and dispatch target accounted for before a transfer is inferred.
+No implicit change to ordinary Java assignment is required.
+
+Develop the standard library together with these compiler facts. Use Rust as the
+correctness and performance reference for equivalent workloads. The performance
+targets progress from stronger safety with little overhead, through beating
+optimized Java where the evidence supports it, toward matching optimized Rust
+where technically achievable. When a measurement falls short, investigate
+boxing, representation, allocation, dispatch, checks, or backend effects before
+selecting a change. Compare any async state machine and executor with virtual
+threads and existing asynchronous Java implementations.
+[Outcome measurements](BENCHMARK-RESULTS.md#escaping-outcome-representation-2026-12-05)
+
+### D-2026-12-05-06 — scalar local outcomes and primitive JVM boundaries
+
+Keep the generic JVM ABI. Specialize one local success shape at compile time
+when the method consumes only its integer payload. Start with exact staged
+bytecode patterns for direct payload access and a type-test branch with a
+provably known variant. Check the runtime class bytes before trusting the
+factory. Preserve the stack order and source lines of the remaining integer
+operations. Keep an explicit opt-in for allocation failure and observability.
+
+Offer `IntResult<E>` for escaping integer results whose source API can choose
+a primitive payload. The result remains a managed Java record at this boundary.
+The consumer can adapt explicitly to a generic result. General tag dataflow,
+failure-variant scalarization and exception-aware propagation remain separate
+checkpoints. [Compiler guide](../compiler/README.md#local-integer-result-scalar-replacement)
+
+### D-2026-12-05-07 — use unchanged rustc for the first native kernel
+
+Keep the JVM pipeline. Test native execution through a javac-attributed subset
+that emits Rust source and invokes the upstream toolchain. A scalar C ABI entry
+demonstrates hybrid use while the borrowed slice benchmark runs in Rust with
+native-owned input. Direct frontend replacement and MIR provider reuse remain
+pinned research experiments. Use the measured dependencies and maintenance
+cost of a driver spike before selecting a deeper integration.
+[Source audit, decision and reproduction](NATIVE-BACKEND-EXPERIMENT.md)
+
+### D-2026-12-05-08 — native regions through bounded interfaces
+
+Develop the source-to-rustc route as the primary strict native direction.
+Use the JVM backend for ordinary Java and for RJC workloads requiring
+JVM-managed identity or dynamic classes. The native emitter can keep
+verified acyclic scalar calls inside one native class and map a confined
+vector to the actual Rust standard library. Rust supplies storage and
+destruction. RJC verifies Java-side uses and the semantics of the mapping.
+
+Expose a bounded, synchronous integer slice ABI through FFM. Give callers a
+copied heap-array form and a reusable thread-confined native buffer form.
+The generated Rust bridge receives a raw address, and the Java facade
+guarantees its lifetime and access. Choose a native region based on measured
+boundary costs, with setup and cleanup included where they occur. Widening
+to concrete records, modules, Cargo libraries or callbacks requires an
+explicit ABI and separate correctness tests.
+[Boundary measurements](BENCHMARK-RESULTS.md#checked-java-to-native-array-boundary-2026-12-05)

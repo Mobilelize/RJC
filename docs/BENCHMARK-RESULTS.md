@@ -1,5 +1,145 @@
 # Exploratory benchmark results
 
+## Checked Java-to-native array boundary, 2026-12-05
+
+AMD Ryzen 9 7940HS, Windows x64, Temurin 25.0.3+9, pinned rustc 1.91.0.
+The Java harness updates one element and sums 16,384 integers per call. Each
+case ran in three processes, with five batches of 10,000 warmup calls and seven
+timed batches per process. All paths matched the same checksum sequence across
+all measured batches. JVM and FFM paths used `-Xbatch` and JVM verification.
+
+| Path | Median ns/element | Min–max ns/element | Median setup ms | Median final cleanup ms |
+|---|---:|---:|---:|---:|
+| Java heap array, JVM sum | 0.220 | 0.200–0.282 | 1.449 | 0.001 |
+| Allocate, copy, invoke native, and close every call | 0.132 | 0.118–0.280 | 157.500 | 0.244 |
+| Reuse native buffer, copy and invoke each call | 0.100 | 0.084–0.240 | 171.662 | 0.517 |
+| Java initializes native-owned buffer, invoke without copying | 0.032 | 0.030–0.122 | 180.695 | 0.353 |
+
+The timed copy-each path includes scratch allocation, the array copy, native
+invocation, and closing the scratch allocation. Reused buffers include only
+per-call work in these timings. Setup includes Java-side data initialization
+and, on native paths, cold FFM linkage and library loading. Final cleanup
+includes releasing persistent native resources. Zero-copy here means a
+Java-accessible native allocation with no heap-array shadow and no per-call
+copy. Each native call is synchronous and thread-confined. Small arrays, other
+workloads, sharing, and application startup need separate measurements. The
+observed ranges include slow samples in both copied modes.
+
+[Raw per-fork samples](../benchmarks/results/2026-12-05/native-array-boundary.json) ·
+[Reproduce the experiment](NATIVE-BACKEND-EXPERIMENT.md#reproduce)
+
+## Java-to-Rust sum kernel, 2026-12-05
+
+A Java enhanced-for sum translated to Rust and compiled by rustc 1.91.0
+(`f8297e351`, LLVM 21.1.2) was compared with the same Java source on HotSpot
+and a handwritten Rust wrapping fold. AMD Ryzen 9 7940HS, Windows x64,
+Temurin 25.0.3+9. Both Rust versions used `-O -C codegen-units=1`, the default
+target CPU, and a non-inlined kernel. Java ran with `-Xbatch`, both with and
+without a `dontinline` directive for the kernel.
+
+Each process warmed up with five batches, then timed seven batches of 10,000
+calls over 16,384 integers, updating one element before each call. Three
+processes per variant. Every sample's checksum sequence matched across all runs.
+The Rust programs consumed Rust-owned vectors. The experiment does not time
+Java-to-native array transfer, startup, or native boundary overhead.
+
+| Build and execution | Median ns/element | Min–max across 21 samples |
+|---|---:|---:|
+| Java, inlining allowed | 0.209 | 0.199–0.234 |
+| Java, sum kept out of line | 0.206 | 0.198–0.218 |
+| Generated Rust | 0.026 | 0.026–0.031 |
+| Handwritten Rust | 0.026 | 0.025–0.036 |
+
+The two Rust kernels both used packed `paddd` with two SIMD accumulators and
+eight integers per vector-loop iteration. Their prologues and residual loops
+differed. The decoded HotSpot C2 out-of-line kernel used an unrolled series of
+scalar integer adds. This is a plausible explanation for the kernel gap in
+this run. The measured workload was small and had repeated accesses to a
+single array. It establishes no application-level speedup or cross-platform
+ranking. The generated scalar C ABI was exercised from Java through FFM
+separately, with identical values at the tested signed overflow boundaries.
+
+[Raw timings](../benchmarks/results/2026-12-05/native-kernel.json) ·
+[Script and code inspection](NATIVE-BACKEND-EXPERIMENT.md#reproduce)
+
+## Local integer result scalar replacement, 2026-12-05
+
+Compiled `LocalResult.calculate(int)` from identical Java source using ordinary
+javac output and `scalar-replace-int-results`. `javap` showed the optimized body
+contains four JVM instructions and no boxing, result construction, or type
+branch. Temurin 25.0.3+9 on Windows x64, target 21, three fresh JVMs per cell,
+five one-million-call warmup batches and one one-million-call measured batch.
+All runs under `-Xverify:all` produced checksum `3359704641`.
+
+| JVM mode | javac allocation | RJC allocation |
+|---|---:|---:|
+| Interpreter, `-Xint` | 32.000 B/call | 0 B/call |
+| Default warmed compilation, `-Xbatch` | 0 B/call | 0 B/call |
+| Warmed compilation with `Result.ok` inlining disabled | 32.000 B/call | 0 B/call |
+
+The no-inline case is a diagnostic configuration shared by both variants.
+Default warmed HotSpot already removed the allocations in this fixture.
+The measurement does not cover elapsed time. The third case isolates what
+happens when the factory is deliberately kept out of the caller's JIT body.
+
+```powershell
+$runtime = 'runtime/build/classes/java/main'
+foreach ($mode in @('off', 'scalar-replace-int-results')) {
+    .\gradlew.bat :compiler:rjc '-PrjcCommand=compile' '-PrjcSource=examples/results/LocalResult.java' "-PrjcOptimization=$mode" "-PrjcOutput=build/local-result-$mode" '-PrjcTarget=21'
+    javap -c -cp "build/local-result-$mode" LocalResult
+}
+javac --release 21 -cp build/local-result-off -d build/local-result-probe benchmarks/LocalResultAllocationProbe.java
+foreach ($flags in @('-Xint', '-Xbatch', '-Xbatch -XX:CompileCommand=dontinline,dev.rjc.runtime.Result::ok')) {
+    foreach ($mode in @('off', 'scalar-replace-int-results')) {
+        1..3 | ForEach-Object {
+            & java ($flags -split ' ') -Xverify:all -cp "build/local-result-probe;build/local-result-$mode;$runtime" LocalResultAllocationProbe
+        }
+    }
+}
+```
+
+## Escaping outcome representation, 2026-12-05
+
+`OutcomeAllocationProbe` processes one million alternating successes and errors.
+The four JVM variants publish each outcome through a volatile reference to force
+it to escape, then match it and accumulate a checksum. Success values start above
+the default integer cache. Temurin 25.0.3+9 on Windows x64, target 21, three fresh
+JVMs per cell, five warmup batches and one measured batch per JVM. All runs
+reported checksum `250499500000`.
+
+| JVM mode | Java record with `int` | Java record with `Integer` | RJC generic `Result<Integer, Failure>` | RJC `IntResult<Failure>` |
+|---|---:|---:|---:|---:|
+| `-Xint` | 16 B/op | 24 B/op | 24 B/op | 16 B/op |
+| `-Xbatch` | 16 B/op | 24 B/op | 24 B/op | 16 B/op |
+
+The 8 B/op aggregate difference tracks boxing on the success half of this workload.
+The boxed Java control and generic RJC representation allocated the same amount.
+The new primitive RJC variant matched the primitive Java control in both modes.
+`javap` on the updated `Division` shows `IntResult.ok:(I)` and the integer payload
+accessor `IntResult.Ok.value:()I`. Managed record allocation remains on this
+escaping path.
+
+The pinned rustc 1.91.0 x86-64 MSVC build of `OutcomeLayoutProbe.rs` produced the
+same checksum and reported inline sizes of 8 bytes for `Result<i32, Failure>`,
+8 for `Option<i32>`, and 4 for `Option<NonZeroI32>`. Inline layout sizes and JVM
+heap allocation counters measure different quantities. The Rust probe does not
+reproduce publication through a Java object reference. These are allocation and
+layout observations, and timing remains unmeasured.
+
+```powershell
+.\gradlew.bat :runtime:classes
+$runtime = 'runtime/build/classes/java/main'
+javac --release 21 -cp $runtime -d build/outcome-allocation-probe benchmarks/OutcomeAllocationProbe.java
+foreach ($vm in @('-Xint', '-Xbatch')) {
+    foreach ($variant in @('java', 'java-boxed', 'rjc', 'rjc-int')) {
+        1..3 | ForEach-Object { & java $vm -cp "build/outcome-allocation-probe;$runtime" OutcomeAllocationProbe $variant }
+    }
+}
+$rust = 'build/upstream-rust-toolchain/rustup/toolchains/1.91.0-x86_64-pc-windows-msvc/bin/rustc.exe'
+& $rust -O benchmarks/OutcomeLayoutProbe.rs -o build/outcome-layout.exe
+& ./build/outcome-layout.exe
+```
+
 ## Local int array scalar replacement, 2026-12-05
 
 Measured the same `Calculator.calculate(int)` source with javac output and the

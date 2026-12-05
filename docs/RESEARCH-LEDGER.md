@@ -1,5 +1,94 @@
 # Research ledger
 
+## 2026-12-05: checked array ABI, Vec lowering, and native calls
+
+At pinned Rust `f8297e351`, `library/core/src/slice/raw.rs` 13–34 and
+124–138 require one live initialized allocation, alignment and an `isize` byte
+bound for a shared slice. OpenJDK `6c48f4ed` `java/lang/foreign/Linker.java`
+629–637 describes retention and thread access at a downcall. The Java
+`NativeIntKernel` binding owns and restricts the memory region. The generated
+Rust shim checks representable length and address shape before borrowing it.
+Tests cover null Java input, empty input, bounds, wrong-thread access,
+use after close, and overflow. The pinned Java and Rust source licenses
+remain in [Upstream sources](UPSTREAM-SOURCES.md).
+
+Rust `library/alloc/src/vec/mod.rs` 459–464, 2571 onward and 4043 onward
+define empty Vec, push, and destruction. The emitter validates a local
+`RjcIntVector` try-with-resources body before generating `Vec::try_reserve_exact`,
+push, and safe index access. The corresponding MIR shows drops on normal
+and reserve-failure paths. A generated-source diagnostic probe demonstrated
+rustc E0382 and Java method origin reporting. No Rust implementation source was
+copied. Same-class scalar calls are attributed by symbol and checked for cycles
+before emission. [Native contract and evidence](NATIVE-BACKEND-EXPERIMENT.md)
+
+## 2026-12-05: reuse rustc through Java-to-Rust translation
+
+The [native-backend experiment](NATIVE-BACKEND-EXPERIMENT.md#reuse-assessment)
+records the pinned driver, provider, HIR, THIR, MIR, borrow-check, drop,
+monomorphization, and codegen traces and their evidence limits.
+The verified end-to-end reuse boundary is Rust source. RJC uses javac symbols
+to validate a Java kernel before emitting wrapping operations and a shared slice.
+Unmodified rustc 1.91.0 produced MIR, assembly, and native code. A scalar C
+export was invoked from ordinary Java via FFM, with no pointer passed between
+languages. The existing JVM compiler and its policy gates continue to run.
+[Correctness and performance comparison](BENCHMARK-RESULTS.md#java-to-rust-sum-kernel-2026-12-05)
+
+## 2026-12-05: primitive result storage and local scalar replacement
+
+The Rust SHA and licenses remain recorded in [Upstream sources](UPSTREAM-SOURCES.md).
+At rustc 1.91.0, `compiler/rustc_abi/src/layout.rs` 610–669 sizes variant
+payloads, reserves niches only when invalid encodings are available, and checks
+other variants against size and alignment. `tests/codegen-llvm/try_question_mark_nop.rs`
+56–74 checks that a known `Result` path can lower to scalar aggregate operations.
+The existing pinned platform probe measured an 8-byte tagged `Result<i32, Failure>`.
+RJC uses that separation of variant and payload to test two JVM representations.
+
+- For a proven private `Result.Ok`, the staged ASM rewrite verifies the producer,
+  the reference's uses and the integer consumer. A direct cast observes the
+  known variant. An immediate type pattern folds to its success edge. The
+  original integer stays in scalar form, with no generic object to box. JVM
+  differential tests verify overflow, division failure and its source line.
+  Escapes, failure producers, handlers and a mismatched runtime stay outside
+  this proof.
+- For an escaping `IntResult.Ok`, a primitive payload field preserves the
+  standard Java record surface and avoids an `Integer` object. Explicit
+  `boxed()` performs the conversion at a generic boundary. The public
+  `Result<Integer,E>` layout stays available for existing code.
+- The bytecode experiment reuses pinned ASM 9.10.1 through the existing staged
+  method-writer pattern. Methods outside the proof are copied through their
+  original writer. No Rust or OpenJDK implementation code is reused.
+  [Measurement setup and results](BENCHMARK-RESULTS.md)
+
+## 2026-12-05: consuming calls and standard outcome library
+
+The source pins remain rustc 1.91.0 (`f8297e351`) and OpenJDK 25+36
+(`6c48f4ed`). The pinned source, licenses, and archive hashes are recorded in
+[Upstream sources](UPSTREAM-SOURCES.md). These changes use original source
+and Rust's design as a reference.
+
+| Mechanism | Verified source and invariant | RJC adaptation and verification |
+|---|---|---|
+| By-value call consumption | `compiler/rustc_mir_build/src/builder/expr/into.rs` 368–410 lowers each argument with `as_local_call_operand`, registers moved operands and builds a call with separate return and unwind paths. `compiler/rustc_mir_dataflow/src/move_paths/builder.rs` 458–473 visits argument operands and marks the destination initialized only on the normal edge. 520–530 gathers moves only for `Operand::Move`. | The pinned `tests/ui/liveness/liveness-move-call-arg.rs` directly reproduced E0382. RJC's versioned consuming runtime operation marks the caller place released. Tests cover live loans, stable aliases, exceptional reuse, and failed thread/borrow preconditions. RJC keeps a separate pre-entry edge for the resource still owned by the caller. |
+| Variant-selective mapping | Rust `library/core/src/result.rs` 824–832 and 955–963 invoke the mapper on the selected branch and propagate the other payload. `library/core/src/option.rs` 1154–1162 maps present values and preserves absence. The upstream core tests are `library/coretests/tests/{result,option}.rs`. | Adopt sealed standard outcomes with equivalent branch selection and Java-specific rejection of null payloads. RJC tests verify callback selection, nullable conversion, and nominal result-use contracts. |
+| Boxing and physical layout | OpenJDK `src/java.base/share/classes/java/util/Optional.java` 66–89, 126–129, 255–263 uses a shared empty value and nullable mapping. The RJC option initially exposes a distinct non-null present variant and an empty record. Rust enum layout is traced above and tested with the pinned layout probe. | The source audit identifies direct standard factories without claiming a verified allocation or callback effect. The escaping JVM probe and its boxed control isolate a 50% allocation increase versus primitive Java records for this workload. The Rust layout probe measured 8-byte tagged results and a 4-byte niche-bearing option. These are separate units and execution models. |
+
+## 2026-12-05: Rust typed outcomes and Java result-use checking
+
+The Rust paths below are relative to `rust-lang/rust` at `f8297e351a40c1439a467bbbb6879088047f50b3`.
+OpenJDK paths are relative to `openjdk/jdk` at `6c48f4ed707bf0b15f9b6098de30db8aae6fa40f`.
+Rust uses Apache-2.0 OR MIT for the inspected implementation. OpenJDK source
+uses GPL-2.0 with its file-specific exceptions. RJC uses original checker code
+and public javac APIs. [Pins and license details](UPSTREAM-SOURCES.md)
+
+| Mechanism | Implementation and caller trace | Tests and RJC disposition |
+|---|---|---|
+| Result use | `library/core/src/result.rs` 541–560 defines the must-use `Ok`/`Err` enum. `compiler/rustc_lint/src/unused.rs` 98–153 examines semicolon statements and checks inferred type and function; 212–249 resolves function or method definitions, and `check_must_use_def` at 388 reads the declaration. | Pinned `tests/ui/lint/fn_must_use.rs` compiled directly and emitted warnings for discarded function, inherent method and trait method results. The RJC check adapts method declarations and nominal result types as opt-in compile errors. Full handling proof is open. |
+| Typed propagation | `compiler/rustc_ast_lowering/src/expr.rs` 1936–2031 desugars `?` into a `Try::branch` match. The residual arm converts through `FromResidual` and breaks to a try scope or returns. `result.rs` 2150–2180 implements error conversion with `From<E>`; `option.rs` 2644–2673 uses an absent residual. | `tests/ui/try-trait/try-operator-expansion-hygiene.rs` compiled and ran with the pinned toolchain. It checks the binding of generated operations. Adapt this as typed control flow with cleanup, following Java exception and return semantics at the boundary. Propagation syntax and lowering are open. |
+| Layout and representation | `compiler/rustc_abi/src/layout.rs` 585–714 tries to reserve invalid scalar values from the largest variant, checks size and alignment for the other variants, and requires a suitable ABI before reusing a scalar layout. | `tests/codegen-llvm/try_question_mark_nop.rs` checks both ordinary data-carrying variants and niche-bearing variants at LLVM IR level. Inspected test, LLVM harness unrun. JVM candidates include scalar/tagged private values and ordinary Java boundary objects. |
+| Panic versus return | `library/core/src/panicking.rs` 52–74 constructs panic information and calls the panic handler. `Result` propagation above returns or breaks with a value. | Keep recoverable outcomes separate from unwinding or abort. A full panic runtime and cleanup comparison remains pending. |
+| javac source checking and classfile contracts | `src/jdk.compiler/share/classes/com/sun/tools/javac/api/JavacTaskImpl.java` 398–437 attributes and flows trees before queuing for generation; 462–475 desugars and generates. `api/JavacTrees.java` 320–339 and 713–718 expose attributed elements/types. `comp/Attr.java` 3329–3366 resolves the functional descriptor and checks lambda results. `jvm/ClassWriter.java` 484–521 emits class-retained annotations in the runtime-invisible attribute. | Reuse the same task for RJC validation and emission. JVM tests cover direct discards, void adaptation, an overload, preserved exception behavior, and class-file annotations consumed from a compiled dependency. `test/langtools/tools/javac/lambda/FunctionalInterfaceConversionTest.java` remains an upstream harness case. |
+| Java patterns | `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Flow.java` 712–738 and 751–781 assess switch exhaustiveness. `Division.java` uses record patterns and a sealed interface. | Reuse Java's own exhaustiveness check at the JVM source boundary. The RJC policy only checks result use. [JLS lambda target typing](https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.3) |
+
 ## 2026-12-05: policy attribution and local array scalar replacement
 
 Source pins and license terms are recorded in [Upstream sources](UPSTREAM-SOURCES.md).

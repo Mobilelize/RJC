@@ -1,0 +1,438 @@
+{
+  "host": "Windows x64, AMD Ryzen 9 7940HS",
+  "java": "Temurin 25.0.3+9",
+  "rustc": "1.91.0 (f8297e351), LLVM 21.1.2",
+  "elements": 16384,
+  "callsPerBatch": 10000,
+  "warmupBatches": 5,
+  "results": {
+    "JVM": [
+      {
+        "fork": 1,
+        "setupMs": 1.395,
+        "cleanupMs": 0.001,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.209
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.22
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.228
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.212
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.203
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.271
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.2
+          }
+        ]
+      },
+      {
+        "fork": 2,
+        "setupMs": 1.449,
+        "cleanupMs": 0.001,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.221
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.222
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.226
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.222
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.217
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.263
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.215
+          }
+        ]
+      },
+      {
+        "fork": 3,
+        "setupMs": 1.479,
+        "cleanupMs": 0.001,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.214
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.236
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.21
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.211
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.221
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.282
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.215
+          }
+        ]
+      }
+    ],
+    "COPY_EACH": [
+      {
+        "fork": 1,
+        "setupMs": 146.808,
+        "cleanupMs": 0.244,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.119
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.128
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.138
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.124
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.124
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.243
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.136
+          }
+        ]
+      },
+      {
+        "fork": 2,
+        "setupMs": 157.5,
+        "cleanupMs": 0.18,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.126
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.137
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.129
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.121
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.143
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.28
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.132
+          }
+        ]
+      },
+      {
+        "fork": 3,
+        "setupMs": 161.624,
+        "cleanupMs": 0.28,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.122
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.146
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.129
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.139
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.142
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.254
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.118
+          }
+        ]
+      }
+    ],
+    "REUSE_COPY": [
+      {
+        "fork": 1,
+        "setupMs": 154.591,
+        "cleanupMs": 0.517,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.084
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.1
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.102
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.091
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.093
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.203
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.091
+          }
+        ]
+      },
+      {
+        "fork": 2,
+        "setupMs": 184.232,
+        "cleanupMs": 0.473,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.096
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.117
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.103
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.105
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.097
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.24
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.093
+          }
+        ]
+      },
+      {
+        "fork": 3,
+        "setupMs": 171.662,
+        "cleanupMs": 0.544,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.091
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.12
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.098
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.088
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.103
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.214
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.124
+          }
+        ]
+      }
+    ],
+    "NATIVE_OWNED": [
+      {
+        "fork": 1,
+        "setupMs": 180.695,
+        "cleanupMs": 0.394,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.032
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.046
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.03
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.031
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.03
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.122
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.03
+          }
+        ]
+      },
+      {
+        "fork": 2,
+        "setupMs": 201.394,
+        "cleanupMs": 0.353,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.035
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.053
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.035
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.035
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.031
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.113
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.033
+          }
+        ]
+      },
+      {
+        "fork": 3,
+        "setupMs": 165.894,
+        "cleanupMs": 0.222,
+        "samples": [
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.031
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.045
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.03
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.03
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.031
+          },
+          {
+            "checksum": 16808108954764,
+            "nsPerElement": 0.097
+          },
+          {
+            "checksum": 16807209545236,
+            "nsPerElement": 0.03
+          }
+        ]
+      }
+    ]
+  }
+}

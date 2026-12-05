@@ -1,8 +1,15 @@
 # RJC — Rust Java Compiler
 
-RJC is an experimental Java compiler and runtime exploring explicit ownership and
-deterministic resources while preserving ordinary Java compilation as the default.
-It does not claim full Java compatibility in strict mode or Rust-equivalent safety.
+RJC is a compiler, semantic system, optimizer, and runtime platform that aims to
+provide the capabilities of Rust through Java syntax while interoperating with
+ordinary Java. The goal is to let developers keep performance-critical components
+in Java while opting into stronger guarantees for errors, ownership, memory,
+concurrency, and execution. JVM bytecode is the primary deployment target.
+Additional backends are part of the research plan.
+
+Ordinary Java compilation is the default. The current strict and optimization
+experiments cover small, documented subsets. See the [capability registry](docs/RUST-CAPABILITIES.md)
+for the Rust mechanisms under investigation and their implementation status.
 
 ## Build and verify
 

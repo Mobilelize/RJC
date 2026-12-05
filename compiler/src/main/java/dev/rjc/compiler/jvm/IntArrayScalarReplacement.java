@@ -1,18 +1,12 @@
 package dev.rjc.compiler.jvm;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassVisitor;
-import org.objectweb.asm.ClassWriter;
-import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.FrameNode;
@@ -32,59 +26,20 @@ public final class IntArrayScalarReplacement {
     private IntArrayScalarReplacement() {}
 
     public static List<String> apply(Path stagedClasses) throws IOException {
-        var report = new ArrayList<String>();
-        try (var files = Files.walk(stagedClasses)) {
-            for (Path path : files.filter(p -> p.toString().endsWith(".class")).sorted().toList()) {
-                rewrite(path, report);
-            }
-        }
-        return List.copyOf(report);
+        return StagedMethodRewriter.apply(stagedClasses, IntArrayScalarReplacement::rewrite);
     }
 
-    private record Signature(String name, String descriptor) {}
-
-    private static void rewrite(Path path, List<String> report) throws IOException {
-        var reader = new ClassReader(Files.readAllBytes(path));
-        var methods = new LinkedHashMap<Signature, MethodNode>();
-        reader.accept(new ClassVisitor(ASM9) {
-            @Override
-            public MethodVisitor visitMethod(int access, String name, String descriptor,
-                                             String signature, String[] exceptions) {
-                if ((access & ACC_STATIC) == 0 || (access & ACC_SYNCHRONIZED) != 0
-                        || Type.getReturnType(descriptor).getSort() != Type.INT) return null;
-                for (Type parameter : Type.getArgumentTypes(descriptor)) {
-                    if (parameter.getSort() != Type.INT) return null;
-                }
-                return new MethodNode(ASM9, access, name, descriptor, signature, exceptions) {
-                    @Override
-                    public void visitEnd() {
-                        Proof proof = prove(this);
-                        if (proof != null) {
-                            proof.rewrite(this);
-                            methods.put(new Signature(name, descriptor), this);
-                            report.add(reader.getClassName().replace('/', '.') + "." + name + descriptor
-                                    + " line " + proof.line() + ": eliminated int[" + proof.length()
-                                    + "] (fresh local, only in-bounds constant-index accesses)");
-                        }
-                    }
-                };
-            }
-        }, 0);
-        if (methods.isEmpty()) return;
-
-        var writer = new ClassWriter(reader, 0);
-        reader.accept(new ClassVisitor(ASM9, writer) {
-            @Override
-            public MethodVisitor visitMethod(int access, String name, String descriptor,
-                                             String signature, String[] exceptions) {
-                var delegate = super.visitMethod(access, name, descriptor, signature, exceptions);
-                var replacement = methods.get(new Signature(name, descriptor));
-                if (replacement == null) return delegate;
-                replacement.accept(delegate);
-                return null;
-            }
-        }, 0);
-        Files.write(path, writer.toByteArray());
+    private static String rewrite(MethodNode method) {
+        if ((method.access & ACC_STATIC) == 0 || (method.access & ACC_SYNCHRONIZED) != 0
+                || Type.getReturnType(method.desc).getSort() != Type.INT) return null;
+        for (Type parameter : Type.getArgumentTypes(method.desc)) {
+            if (parameter.getSort() != Type.INT) return null;
+        }
+        Proof proof = prove(method);
+        if (proof == null) return null;
+        proof.rewrite(method);
+        return " line " + proof.line() + ": eliminated int[" + proof.length()
+                + "] (fresh local, only in-bounds constant-index accesses)";
     }
 
     private record Operand(AbstractInsnNode producer, Integer literal, boolean array) {

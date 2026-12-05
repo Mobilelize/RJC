@@ -7,9 +7,12 @@ import com.sun.source.util.TreePathScanner;
 import com.sun.source.util.Trees;
 import dev.rjc.compiler.frontend.JavaOwnershipControlFlow;
 import dev.rjc.compiler.frontend.JavaSourceAudit;
+import dev.rjc.compiler.frontend.ResultUseCheck;
+import dev.rjc.compiler.frontend.RuntimeOwnershipContracts;
 import dev.rjc.compiler.frontend.StrictSourcePolicy;
 import dev.rjc.compiler.ir.OwnershipAnalysis;
 import dev.rjc.compiler.jvm.IntArrayScalarReplacement;
+import dev.rjc.compiler.jvm.IntResultScalarReplacement;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -42,6 +45,7 @@ public final class Rjc {
         }
         String command = args[0], policy = "compatibility", memory = "managed", optimization = "off", classpath = null, target = null;
         boolean safetySelected = false;
+        String resultUse = null;
         Path output = null;
         var sources = new ArrayList<Path>();
         for (int i = 1; i < args.length; i++) {
@@ -52,6 +56,7 @@ public final class Rjc {
                     policy = args[i];
                 }
                 case "--memory" -> { if (++i == args.length) return usage(err); memory = args[i]; }
+                case "--result-use" -> { if (resultUse != null || ++i == args.length) return usage(err); resultUse = args[i]; }
                 case "--optimization" -> { if (++i == args.length) return usage(err); optimization = args[i]; }
                 case "--classpath" -> { if (++i == args.length) return usage(err); classpath = args[i]; }
                 case "--target" -> { if (++i == args.length) return usage(err); target = args[i]; }
@@ -64,13 +69,21 @@ public final class Rjc {
         }
         if (sources.isEmpty() || !(policy.equals("strict") || policy.equals("auto") || policy.equals("compatibility") || policy.equals("compat"))) return usage(err);
         if (!(memory.equals("managed") || memory.equals("deterministic"))) return usage(err);
-        boolean scalarize = optimization.equals("scalar-replace-int-arrays");
-        if (!optimization.equals("off") && !scalarize) {
-            err.println("optimization policy '" + optimization + "' is not implemented yet; use --optimization off or scalar-replace-int-arrays");
+        if (resultUse != null && !List.of("off", "require").contains(resultUse)) return usage(err);
+        boolean checkResults = "require".equals(resultUse);
+        if (checkResults && command.equals("audit")) {
+            err.println("--result-use require applies to check and compile");
             return 2;
         }
-        if (scalarize && !command.equals("compile")) {
-            err.println("scalar-replace-int-arrays requires compile");
+        boolean scalarizeArrays = optimization.equals("scalar-replace-int-arrays");
+        boolean scalarizeResults = optimization.equals("scalar-replace-int-results");
+        boolean optimize = scalarizeArrays || scalarizeResults;
+        if (!optimization.equals("off") && !optimize) {
+            err.println("optimization policy '" + optimization + "' is not implemented yet");
+            return 2;
+        }
+        if (optimize && !command.equals("compile")) {
+            err.println(optimization + " requires compile");
             return 2;
         }
         if (command.equals("compile") && output == null) { err.println("compile requires --out <directory>"); return 2; }
@@ -130,19 +143,21 @@ public final class Rjc {
             Path classes = Files.createDirectory(staging.resolve("classes"));
             try {
                 boolean success = compileWithJavac(sources, classes, compilerClasspath, target,
-                        requireVerifiedSubset || scalarize, err);
+                        requireVerifiedSubset || optimize || checkResults, checkResults, scalarizeResults, err);
                 if (!success) return 1;
                 if (command.equals("check")) {
                     out.println("Java compilation succeeded (class output discarded)");
                     return 0;
                 }
-                var replacements = scalarize ? IntArrayScalarReplacement.apply(classes) : List.<String>of();
+                var replacements = scalarizeArrays ? IntArrayScalarReplacement.apply(classes)
+                        : scalarizeResults ? IntResultScalarReplacement.apply(classes) : List.<String>of();
                 if (Files.exists(output)) Files.delete(output); // It was confirmed empty before compilation.
                 try { Files.move(classes, output.toAbsolutePath(), StandardCopyOption.ATOMIC_MOVE); }
                 catch (java.nio.file.AtomicMoveNotSupportedException ignored) { Files.move(classes, output.toAbsolutePath()); }
-                if (scalarize) {
+                if (optimize) {
                     replacements.forEach(out::println);
-                    out.println("Scalar-replaced int[] allocations: " + replacements.size());
+                    out.println((scalarizeArrays ? "Scalar-replaced int[] allocations: " : "Scalar-replaced Result.Ok allocations: ")
+                            + replacements.size());
                 }
                 out.println("Wrote class files to " + output.toAbsolutePath());
                 return 0;
@@ -154,7 +169,7 @@ public final class Rjc {
     }
 
     private static int usage(java.io.PrintStream err) {
-        err.println("Usage: rjc <audit|check|compile> <source.java> [--safety compatibility|strict|auto] [--memory managed|deterministic] [--optimization off|scalar-replace-int-arrays] [--classpath paths] [--target N] [--out directory]");
+        err.println("Usage: rjc <audit|check|compile> <source.java> [--safety compatibility|strict|auto] [--memory managed|deterministic] [--result-use off|require] [--optimization off|scalar-replace-int-arrays|scalar-replace-int-results] [--classpath paths] [--target N] [--out directory]");
         return 2;
     }
 
@@ -215,7 +230,7 @@ public final class Rjc {
     }
 
     private static boolean compileWithJavac(List<Path> sources, Path output, String classpath, String target, boolean disableProcessors,
-                                             java.io.PrintStream err) throws IOException {
+                                             boolean checkResults, boolean scalarizeResults, java.io.PrintStream err) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required (javac not available)");
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
@@ -224,8 +239,23 @@ public final class Rjc {
             if (classpath != null) { options.add("-classpath"); options.add(classpath); }
             if (target != null) { options.add("--release"); options.add(target); }
             if (disableProcessors) options.add("-proc:none");
-            boolean ok = Boolean.TRUE.equals(compiler.getTask(null, files, diagnostics, options, null,
-                    files.getJavaFileObjectsFromPaths(sources)).call());
+            var task = (JavacTask) compiler.getTask(null, files, diagnostics, options, null,
+                    files.getJavaFileObjectsFromPaths(sources));
+            if (scalarizeResults && !IntResultScalarReplacement.matchesRuntime(files)) {
+                err.println("scalar-replace-int-results requires the matching RJC runtime Result and Result.Ok on the source classpath");
+                return false;
+            }
+            boolean ok;
+            if (checkResults) {
+                var units = new ArrayList<CompilationUnitTree>();
+                task.parse().forEach(units::add);
+                task.analyze();
+                if (javacErrors(diagnostics).isEmpty()) ResultUseCheck.check(task, units);
+                if (javacErrors(diagnostics).isEmpty()) task.generate();
+                ok = javacErrors(diagnostics).isEmpty();
+            } else {
+                ok = Boolean.TRUE.equals(task.call());
+            }
             javacErrors(diagnostics).forEach(err::println);
             return ok;
         }
@@ -325,11 +355,11 @@ public final class Rjc {
         @Override public Void visitVariable(VariableTree node, Void unused) {
             Element e = element(node);
             String t = e == null ? "" : e.asType().toString();
-            if (e != null && e.getKind() != ElementKind.PARAMETER
+            if (e != null && e.getKind() != ElementKind.PARAMETER && e.getKind() != ElementKind.EXCEPTION_PARAMETER
                     && !e.asType().getKind().isPrimitive() && !t.equals("dev.rjc.runtime.RjcOwnedBuffer")
                     && !t.equals("dev.rjc.runtime.RjcOwnedBuffer.View")) error(node, "local type is outside the strict subset: " + t);
             if (node.getInitializer() != null && e != null && e.asType().getKind().isPrimitive() && !primitive(node.getInitializer())
-                    && !(node.getInitializer() instanceof MethodInvocationTree call && isRuntimeRead(call)))
+                    && !(node.getInitializer() instanceof MethodInvocationTree call && (isRuntimeRead(call) || isConsumingRead(call))))
                 error(node.getInitializer(), "primitive initializer is not a supported primitive expression or verified buffer read");
             return super.visitVariable(node, unused);
         }
@@ -338,13 +368,16 @@ public final class Rjc {
                     ((method(call, "dev.rjc.runtime.RjcOwnedBuffer", "readInt") && type(select.getExpression()).equals("dev.rjc.runtime.RjcOwnedBuffer"))
                      || (method(call, "dev.rjc.runtime.RjcOwnedBuffer.View", "readInt") && type(select.getExpression()).equals("dev.rjc.runtime.RjcOwnedBuffer.View")));
         }
+        private boolean isConsumingRead(MethodInvocationTree call) {
+            return RuntimeOwnershipContracts.consumedBuffer(call, this::element) != null;
+        }
         private boolean method(MethodInvocationTree call, String owner, String name) {
             Element e = element(call);
             return e instanceof ExecutableElement m && m.getSimpleName().contentEquals(name) && m.getEnclosingElement().toString().equals(owner);
         }
         @Override public Void visitMethodInvocation(MethodInvocationTree node, Void unused) {
             Element e = element(node);
-            boolean allowed = false;
+            boolean allowed = isConsumingRead(node);
             if (e instanceof ExecutableElement m && m.getEnclosingElement().toString().equals("dev.rjc.runtime.RjcConsole")
                     && m.getSimpleName().contentEquals("printInt") && m.getModifiers().contains(javax.lang.model.element.Modifier.STATIC)
                     && node.getArguments().size() == 1 && (primitive(node.getArguments().getFirst())

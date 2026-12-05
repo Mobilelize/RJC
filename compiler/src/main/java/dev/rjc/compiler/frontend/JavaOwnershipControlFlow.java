@@ -779,6 +779,22 @@ public final class JavaOwnershipControlFlow {
                 effects.add(new OwnershipAnalysis.MayThrow(exceptional));
                 return add(effects, List.of(next));
             }
+            ExpressionTree consumedExpression = switch (tree) {
+                case VariableTree variable when primitiveLocal(element(variable)) -> variable.getInitializer();
+                case ExpressionStatementTree statement -> statement.getExpression();
+                default -> null;
+            };
+            IdentifierTree consumed = RuntimeOwnershipContracts.consumedBuffer(consumedExpression, this::element);
+            if (consumed != null && owners.containsKey(element(consumed))
+                    && consumedExpression instanceof MethodInvocationTree call
+                    && purePrimitive(call.getArguments().get(1))) {
+                String place = owners.get(element(consumed));
+                // Failure before entry leaves the obligation with the caller. A read failure
+                // after entry closes the buffer before unwinding to the caller.
+                return add(List.of(new OwnershipAnalysis.MayThrow(exceptional),
+                        new OwnershipAnalysis.Access(place, OwnershipAnalysis.AccessKind.RELEASE, line(call)),
+                        new OwnershipAnalysis.MayThrow(exceptional)), List.of(next));
+            }
             var ops = new ArrayList<OwnershipAnalysis.Op>();
             var lowered = operation(tree);
             // A declaration with no initializer has no expression to evaluate.

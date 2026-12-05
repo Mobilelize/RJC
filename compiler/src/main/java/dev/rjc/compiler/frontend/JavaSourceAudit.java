@@ -448,6 +448,11 @@ public final class JavaSourceAudit {
                         var element = trees.getElement(getCurrentPath());
                         var selectedType = trees.getTypeMirror(new TreePath(getCurrentPath(), node.getMethodSelect()));
                         if (element instanceof ExecutableElement method && selectedType instanceof ExecutableType signature) {
+                            String outcome = outcomeVariant(method);
+                            if (outcome != null) {
+                                updateEffect(node, "RJC outcome " + outcome
+                                        + " uses a managed record in the standard library; runtime allocation unresolved");
+                            }
                             checkVarargsBoxing(method, signature, node.getArguments());
                             int fixed = method.isVarArgs() ? signature.getParameterTypes().size() - 1 : signature.getParameterTypes().size();
                             for (int i = 0; i < Math.min(fixed, node.getArguments().size()); i++) {
@@ -493,5 +498,28 @@ public final class JavaSourceAudit {
                     .toList();
             return new Result(allocations, effects, errors);
         }
+    }
+
+    /** Source-audit inventory of constructors exposed by the shipped outcome API. */
+    private static String outcomeVariant(ExecutableElement method) {
+        if (!method.getModifiers().contains(javax.lang.model.element.Modifier.STATIC)) return null;
+        return switch (method.getEnclosingElement().toString()) {
+            case "dev.rjc.runtime.Result" -> switch (method.getSimpleName().toString()) {
+                case "ok" -> "Result.Ok";
+                case "err" -> "Result.Err";
+                default -> null;
+            };
+            case "dev.rjc.runtime.Option" -> switch (method.getSimpleName().toString()) {
+                case "some" -> "Option.Some";
+                case "none" -> "Option.None";
+                default -> null;
+            };
+            case "dev.rjc.runtime.IntResult" -> switch (method.getSimpleName().toString()) {
+                case "ok" -> "IntResult.Ok";
+                case "err" -> "IntResult.Err";
+                default -> null;
+            };
+            default -> null;
+        };
     }
 }
