@@ -6,6 +6,38 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rjc.compiler.ir.OwnershipAnalysis.*;
 
 class OwnershipAnalysisTest {
+    @Test void conservativeCompleteRejectsPotentialAliasAccessAndBorrow() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Own("y", 2),
+                new Borrow("a", "x", Kind.EXCLUSIVE, 3), new Access("y", AccessKind.READ, 4),
+                new Borrow("b", "y", Kind.SHARED, 5), new End("b", 6), new End("a", 7),
+                new Access("y", AccessKind.RELEASE, 8), new Access("x", AccessKind.RELEASE, 9), new Exit(10)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty());
+        assertEquals(List.of(new Diagnostic(0, 2, "ownership may overlap: y and x"),
+                new Diagnostic(0, 4, "READ conflicts with loan a"),
+                new Diagnostic(0, 5, "loan b conflicts with loan a")), analyzeConservativeComplete(graph));
+        assertEquals(analyzeConservativeComplete(graph), analyzeDeterministic(graph));
+    }
+    @Test void conservativeCompleteRejectsTransferWhileAnyLoanMayAlias() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Own("y", 2),
+                new Borrow("a", "x", Kind.SHARED, 3), new Transfer("y", "z", 4), new End("a", 5),
+                new Access("z", AccessKind.RELEASE, 6), new Access("x", AccessKind.RELEASE, 7), new Exit(8)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty());
+        assertEquals(List.of(new Diagnostic(0, 2, "ownership may overlap: y and x"),
+                new Diagnostic(0, 4, "transfer conflicts with loan a")), analyzeConservativeComplete(graph));
+    }
+    @Test void conservativeCompleteAllowsSharedReadsAcrossPossibleAliases() {
+        var graph = List.of(new Block(List.of(new Own("x", 1),
+                new Borrow("a", "x", Kind.SHARED, 3), new Access("x", AccessKind.READ, 4),
+                new End("a", 5), new Access("x", AccessKind.RELEASE, 7), new Exit(8)), List.of()));
+        assertTrue(analyzeConservativeComplete(graph).isEmpty());
+    }
+    @Test void conservativeCompleteRejectsPotentialOverlappingOwnersWithoutLoans() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Own("y", 2),
+                new Access("x", AccessKind.RELEASE, 3), new Access("y", AccessKind.RELEASE, 4),
+                new Exit(5)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty());
+        assertEquals(List.of(new Diagnostic(0, 2, "ownership may overlap: y and x")), analyzeDeterministic(graph));
+    }
     @Test void malformedOperationKindsAreRejected() {
         assertThrows(NullPointerException.class, () -> new Access("x", null, 1));
         assertThrows(NullPointerException.class, () -> new Borrow("b", "x", null, 1));

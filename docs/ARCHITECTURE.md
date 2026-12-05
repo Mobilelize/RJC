@@ -51,6 +51,10 @@ active loans, tracks explicit release, and propagates state from explicit throw 
 The borrow-only experiment has an alternative conservative mode that treats all
 place names as potentially overlapping. It can reject disjoint places and does
 not infer aliases or supply a complete ownership proof.
+The combined analysis offers the same conservative overlap assumption for loans,
+owner accesses and transfers, and rejects simultaneous unproven owners. The
+experimental deterministic gate uses that assumption; the exact-name entry points
+remain research experiments, not evidence of disjoint Java objects.
 Explicitly tracked ownership obligations can be checked at explicitly marked exits;
 the experimental transfer operation carries an obligation to a fresh destination,
 while the existing move operation transfers it out of the modeled scope.

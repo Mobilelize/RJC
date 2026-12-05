@@ -805,3 +805,46 @@ or its region analysis. Rust source is MIT OR Apache-2.0; no code was copied.
   as potentially overlapping. Tests cover shared and exclusive loans, explicit
   ends, distinct names and branch joins. The exact-name mode remains available;
   neither mode determines Java aliases or constitutes a complete safety check.
+
+### Conservative overlap in the combined ownership experiment
+
+The pinned Rust 1.91.0 place-conflict implementation and overlap-biased caller
+traced in D023 are the source reference for this adaptation. RJC's whole-name
+approximation does not implement rustc's projection or region rules. Rust source
+is MIT OR Apache-2.0; no implementation was copied.
+
+- D024 (experimental): add a combined complete-graph mode that treats distinct
+  place names as potentially overlapping when checking loans, owner accesses and
+  transfers, and reports simultaneously active owner introductions as potentially
+  overlapping. The deterministic gate uses this mode. Tests cover possible alias
+  reads, borrows and transfers, shared reads, and overlapping owner obligations.
+  This deliberately rejects some distinct resources until verified allocation
+  identity exists; it is not Java alias inference or a complete safety proof.
+
+### Stage 1 acceptance and diagnostics
+
+Pinned Rust 1.91.0 `compiler/rustc_errors/src/diagnostic.rs` lines 1249–1256
+records a diagnostic span and uses its primary span for sorting. Pinned OpenJDK
+jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/ClassWriter.java`
+lines 1535–1553 resolves class output and calls `writeClassFile`. These are source
+references for location-bearing diagnostics and the selected javac backend, not
+claims that the prototype reproduces either compiler. Rust is MIT OR Apache-2.0;
+OpenJDK is GPL-2.0 with Classpath Exception where applicable. No code copied.
+
+- D025 (Stage 1 vertical slice accepted): retain the scoped Python frontend and
+  javac JVM backend for this milestone. Unreleased owner/view diagnostics now point
+  to declarations; invalid UTF-8 produces a normal error. Gradle task inputs include
+  the runtime source and exclude generated example output. The acceptance run on
+  Temurin 25.0.3 and Python 3.12.3 passed Gradle `check`, `:compiler:compileSample`,
+  `javap` inspection, JVM `-Xverify:all`, negative fixtures, runtime cleanup,
+  confinement and reflection probes. The sample printed `123`. This is not full
+  Java compatibility, general Rust-equivalent ownership, or a supported JDK matrix.
+
+The Stage 1 runtime creates a managed `RjcBuffer.View` for each source-level
+borrow (`runtime/src/main/java/dev/rjc/runtime/RjcBuffer.java` lines 53–58); it
+also uses managed arena/segment API objects. No allocation-elimination measurement
+is claimed. For the class-loading probe, pinned OpenJDK jdk-25+36
+`src/java.base/share/classes/java/lang/ClassLoader.java` lines 956–962 delegates
+class definition to `defineClass1`; HotSpot's `classfile/classFileParser.cpp`
+lines 3402–3407 checks the SourceFile attribute. The probe changes source-file
+metadata and defines a separate class; it does not cover arbitrary transformations.

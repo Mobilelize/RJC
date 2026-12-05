@@ -59,6 +59,9 @@ The separate borrow-only experiment also tracks possibly absent loans at joins
 and reports conditional or repeated loan ends.
 Its conservative mode treats all place names as potentially aliasing; it may
 reject disjoint storage and does not infer actual Java aliases.
+The combined complete-graph experiment now has the same conservative assumption
+for accesses and transfers and rejects simultaneous owners of unproven disjointness;
+the experimental deterministic gate uses it. Allocation identity proofs remain open.
 Explicit unresolved effects are rejected on reachable paths by that experimental
 entry point. A flat audit bridge carries Java findings into IR but always reports
 incomplete coverage; it is not Java control-flow lowering.
@@ -107,7 +110,7 @@ cache manifest records commits, archive hashes, licenses and Windows symlink not
 | Stage | Status | Evidence / remaining gate |
 |---|---|---|
 | 0 | In progress; source archive, caller audit, and selected source tests recorded | Full Rust 1.91.0 and OpenJDK jdk-25+36 archives are local, ignored by Git, checksum-pinned, and indexed for primary source paths, line ranges, callers, and test names. Selected ownership/drop tests ran with pinned rustc 1.91.0; selected OpenJDK ClassFile/FFM tests ran with JUnit/TestNG and HotSpot tests ran on Temurin 25.0.3. Full rustc compiletest and OpenJDK jtreg suites remain pending; see `docs/RESEARCH-LEDGER.md`. Rust submodules and the wider supporting-project queue also remain open. |
-| 1 | Prototype started; small subset passes current cases | `compiler/rjc.py` lowers strict integer-buffer programs to Java and invokes javac. Positive output covers immutable borrows and mutable borrows after move; negative diagnostics cover use after release/move, double release, overlapping borrows, immutable writes, and owner access during a borrow. Probes cover FFM bounds, confined cross-thread access, exception cleanup, and reflective class loading. Gradle `check` and the sample task pass. This is not a full Java frontend, and ownership analysis is straight-line only. |
+| 1 | Minimal vertical-slice gate complete | `compiler/rjc.py` compiles the documented straight-line owned-buffer subset via javac. Positive and negative cases, source-located diagnostics, JVM `-Xverify:all`, class-file inspection, FFM bounds, confined cross-thread access, exception cleanup, reflective loading and a source-metadata transformation with a separate loader passed; Gradle `check` and the sample task passed with Temurin 25.0.3. This completes the Stage 1 gate only: it is not a Java frontend or compatibility compiler, ownership analysis is straight-line, and broader Java control flow, arbitrary transformations and general ownership remain later work. |
 | 2 | Experimental analysis started | Standalone Java control-flow experiments track whole-place transfers with fresh destinations, release, owner access and explicit shared/exclusive loans through joins, loops and explicit exceptional edges. Explicit exits report possible outstanding ownership obligations. They are not connected to the prototype frontend and do not infer lifetimes, aliases, cleanup or Java semantics. Java syntax and inference direction, hierarchical policy and IR requirements are recorded; deeper source and test audits remain pending. |
 | 3+ | Pending | No claims of general ownership, lifetime, effects, concurrency, or optimization support. |
 

@@ -5,7 +5,9 @@ tasks.register('stage1PrototypeTest', Exec) {
     description = 'Runs the current strict-subset prototype positive and negative cases.'
     workingDir rootProject.projectDir
     commandLine pythonCommand, 'tests/run_stage1.py'
-    inputs.files fileTree('compiler'), fileTree('runtime'), fileTree('examples'), fileTree('tests')
+    inputs.files rootProject.fileTree('compiler/src'), rootProject.file('compiler/rjc.py'),
+            rootProject.fileTree('runtime/src'), rootProject.fileTree('examples') { include '**/*.rjc' },
+            rootProject.fileTree('tests')
 }
 
 tasks.named('check') {
@@ -47,5 +49,6 @@ tasks.register('compileSample', Exec) {
         'compiler/build/stage1'
     inputs.file rootProject.file('examples/stage1_buffer.rjc')
     inputs.file rootProject.file('compiler/rjc.py')
+    inputs.file rootProject.file('runtime/src/main/java/dev/rjc/runtime/RjcBuffer.java')
     outputs.dir 'build/stage1'
 }

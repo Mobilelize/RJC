@@ -22,10 +22,15 @@ def main() -> int:
         if compiled.returncode:
             print(compiled.stderr, file=sys.stderr)
             return 1
-        executed = run("java", "-cp", str(output), "Stage1Buffer")
+        executed = run("java", "-Xverify:all", "-cp", str(output), "Stage1Buffer")
         if executed.returncode or executed.stdout != "123\n":
             print(f"unexpected execution: stdout={executed.stdout!r} stderr={executed.stderr!r}",
                   file=sys.stderr)
+            return 1
+
+        inspected = run("javap", "-verbose", "-classpath", str(output), "Stage1Buffer")
+        if inspected.returncode or "major version:" not in inspected.stdout or "public static void main" not in inspected.stdout:
+            print(f"class-file inspection failed: {inspected.stderr}", file=sys.stderr)
             return 1
 
         moved_output = Path(temporary) / "moved"
@@ -103,6 +108,24 @@ def main() -> int:
             if invalid.returncode == 0 or "class name" not in invalid.stderr:
                 print(f"invalid class name {class_name} accepted: {invalid.stderr}", file=sys.stderr)
                 return 1
+
+        for body, expected_line, diagnostic in (
+                ("// comment\nowned Buffer n = allocate(4);\n", 2, "not explicitly released"),
+                ("owned Buffer n = allocate(4);\nborrowed readonly BufferView v = n.borrow();\n", 2, "borrowed view 'v' is not released"),
+                ("// comment\nunknown();\n", 2, "unsupported statement")):
+            invalid_source = Path(temporary) / "invalid_diagnostic.rjc"
+            invalid_source.write_text(body, encoding="utf-8")
+            invalid = run(sys.executable, str(COMPILER), str(invalid_source), "-d", str(Path(temporary) / "invalid_diagnostic"))
+            if invalid.returncode == 0 or f":{expected_line}: error:" not in invalid.stderr or diagnostic not in invalid.stderr:
+                print(f"source diagnostic failed: {invalid.stderr}", file=sys.stderr)
+                return 1
+
+        invalid_encoding = Path(temporary) / "invalid_encoding.rjc"
+        invalid_encoding.write_bytes(b"\xff")
+        invalid = run(sys.executable, str(COMPILER), str(invalid_encoding), "-d", str(Path(temporary) / "invalid_encoding"))
+        if invalid.returncode == 0 or "source is not valid UTF-8" not in invalid.stderr or "Traceback" in invalid.stderr:
+            print(f"invalid encoding diagnostic failed: {invalid.stderr}", file=sys.stderr)
+            return 1
 
         cleanup_source = Path(temporary) / "cleanup.rjc"
         cleanup_source.write_text("owned Buffer first = allocate(4);\nowned Buffer second = allocate(4);\n"
@@ -200,8 +223,8 @@ def main() -> int:
         if probe.returncode:
             print(probe.stderr, file=sys.stderr)
             return 1
-        runtime = run("java", "-cp", str(output), "RuntimeBehaviorProbe", "Stage1Buffer")
-        if runtime.returncode or runtime.stdout != "123\n":
+        runtime = run("java", "-Xverify:all", "-cp", str(output), "RuntimeBehaviorProbe", "Stage1Buffer")
+        if runtime.returncode or runtime.stdout != "123\n123\n":
             print(f"runtime probe failed: stdout={runtime.stdout!r} stderr={runtime.stderr!r}",
                   file=sys.stderr)
             return 1

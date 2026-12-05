@@ -25,6 +25,7 @@ class CompileError(Exception):
 @dataclass
 class Owner:
     java_name: str
+    line: int
     state: str = "live"
     borrows: dict[str, str] | None = None
 
@@ -37,6 +38,7 @@ class View:
     owner: str
     kind: str
     java_name: str
+    line: int
     live: bool = True
 
 
@@ -64,7 +66,10 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
         raise CompileError(f"class name '{class_name}' is reserved in Java")
     if class_name in {"java", "dev"}:
         raise CompileError(f"class name '{class_name}' conflicts with a generated package reference")
-    source = source_path.read_text(encoding="utf-8")
+    try:
+        source = source_path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise CompileError(f"{source_path}: error: source is not valid UTF-8") from error
     owners: dict[str, Owner] = {}
     views: dict[str, View] = {}
     java: list[str] = []
@@ -83,7 +88,7 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
             if size < 4 or size % 4:
                 raise fail(source_path, number, "buffer size must be a positive multiple of 4")
             java_name = f"$rjcOwner{len(owners)}"
-            owners[name] = Owner(java_name)
+            owners[name] = Owner(java_name, number)
             declarations.append(f"        {RUNTIME_TYPE} {java_name} = null;")
             java.append(f"        {java_name} = new {RUNTIME_TYPE}({size}L);")
             continue
@@ -97,7 +102,7 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
             if owner.borrows:
                 raise fail(source_path, number, "cannot move a buffer with live borrows")
             java_name = f"$rjcOwner{len(owners)}"
-            owners[target] = Owner(java_name)
+            owners[target] = Owner(java_name, number)
             owner.state = "moved"
             declarations.append(f"        {RUNTIME_TYPE} {java_name} = null;")
             java.append(f"        {java_name} = {owner.java_name};")
@@ -117,7 +122,7 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
             if kind == "readonly" and any(k == "mutable" for k in owner.borrows.values()):
                 raise fail(source_path, number, "immutable borrow conflicts with a live mutable borrow")
             java_name = f"$rjcBorrow{len(views)}"
-            views[view_name] = View(owner_name, kind, java_name)
+            views[view_name] = View(owner_name, kind, java_name, number)
             owner.borrows[view_name] = kind
             declarations.append(f"        {RUNTIME_TYPE}.View {java_name} = null;")
             java.append(f"        {java_name} = {owner.java_name}.borrow({str(kind == 'mutable').lower()});")
@@ -165,10 +170,10 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
 
     for name, view in views.items():
         if view.live:
-            raise CompileError(f"{source_path}: error: borrowed view '{name}' is not released")
+            raise fail(source_path, view.line, f"borrowed view '{name}' is not released")
     for name, owner in owners.items():
         if owner.state == "live":
-            raise CompileError(f"{source_path}: error: owned buffer '{name}' is not explicitly released")
+            raise fail(source_path, owner.line, f"owned buffer '{name}' is not explicitly released")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     runtime = (Path(__file__).resolve().parents[1] / "runtime" / "src" / "main"

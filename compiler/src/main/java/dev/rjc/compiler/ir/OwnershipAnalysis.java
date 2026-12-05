@@ -53,7 +53,7 @@ public final class OwnershipAnalysis {
 
     /** Conservative experiment: no claimed allocation classification is trusted yet. */
     public static List<Diagnostic> analyzeDeterministic(List<Block> blocks) {
-        var diagnostics = new ArrayList<>(analyzeComplete(blocks));
+        var diagnostics = new ArrayList<>(analyzeConservativeComplete(blocks));
         var visited = new HashSet<Integer>();
         var queue = new ArrayDeque<Integer>();
         queue.add(0);
@@ -80,7 +80,16 @@ public final class OwnershipAnalysis {
 
     /** Analyze a complete graph, requiring every reachable terminal block to have an explicit exit. */
     public static List<Diagnostic> analyzeComplete(List<Block> blocks) {
-        var diagnostics = new ArrayList<>(analyze(blocks));
+        return analyzeComplete(blocks, false);
+    }
+
+    /** Require complete-graph checks while assuming distinct place names may overlap. */
+    public static List<Diagnostic> analyzeConservativeComplete(List<Block> blocks) {
+        return analyzeComplete(blocks, true);
+    }
+
+    private static List<Diagnostic> analyzeComplete(List<Block> blocks, boolean unknownPlacesMayOverlap) {
+        var diagnostics = new ArrayList<>(analyze(blocks, unknownPlacesMayOverlap));
         Set<String> declared = new HashSet<>();
         for (int index = 0; index < blocks.size(); index++) for (Op op : blocks.get(index).operations()) {
             String introduced = null;
@@ -129,6 +138,14 @@ public final class OwnershipAnalysis {
     }
 
     public static List<Diagnostic> analyze(List<Block> blocks) {
+        return analyze(blocks, false);
+    }
+
+    private static boolean overlaps(String a, String b, boolean unknownPlacesMayOverlap) {
+        return unknownPlacesMayOverlap || a.equals(b);
+    }
+
+    private static List<Diagnostic> analyze(List<Block> blocks, boolean unknownPlacesMayOverlap) {
         if (blocks.isEmpty()) throw new IllegalArgumentException("missing entry block");
         Map<String, Borrow> definitions = new HashMap<>();
         Set<String> owners = new HashSet<>();
@@ -169,7 +186,7 @@ public final class OwnershipAnalysis {
                     if (state.released().contains(a.place())) errors.add(new Diagnostic(index, a.line(), "use of possibly released " + a.place()));
                     for (String id : state.loans()) {
                         Borrow b = definitions.get(id);
-                        if (b.place().equals(a.place()) && (a.kind() != AccessKind.READ || b.kind() == Kind.EXCLUSIVE))
+                        if (overlaps(b.place(), a.place(), unknownPlacesMayOverlap) && (a.kind() != AccessKind.READ || b.kind() == Kind.EXCLUSIVE))
                             errors.add(new Diagnostic(index, a.line(), a.kind() + " conflicts with loan " + id));
                     }
                     if (a.kind() == AccessKind.MOVE) state.moved().add(a.place());
@@ -186,7 +203,7 @@ public final class OwnershipAnalysis {
                     if (state.released().contains(b.place())) errors.add(new Diagnostic(index, b.line(), "borrow of possibly released " + b.place()));
                     for (String id : state.loans()) {
                         Borrow other = definitions.get(id);
-                        if (id.equals(b.id()) || (b.place().equals(other.place())
+                        if (id.equals(b.id()) || (overlaps(b.place(), other.place(), unknownPlacesMayOverlap)
                                 && (b.kind() == Kind.EXCLUSIVE || other.kind() == Kind.EXCLUSIVE)))
                             errors.add(new Diagnostic(index, b.line(), "loan " + b.id() + " conflicts with loan " + id));
                     }
@@ -206,6 +223,9 @@ public final class OwnershipAnalysis {
                 else if (op instanceof MayThrow t) propagate(t.cleanupBlock(), state, incoming, queue);
                 else if (op instanceof Own o) {
                     if (state.obligations().contains(o.place())) errors.add(new Diagnostic(index, o.line(), "ownership may already be active: " + o.place()));
+                    if (unknownPlacesMayOverlap) for (String other : state.obligations())
+                        if (!other.equals(o.place()))
+                            errors.add(new Diagnostic(index, o.line(), "ownership may overlap: " + o.place() + " and " + other));
                     if (state.moved().contains(o.place()) || state.released().contains(o.place()))
                         errors.add(new Diagnostic(index, o.line(), "reinitialization is not supported: " + o.place()));
                     state.obligations().add(o.place());
@@ -215,7 +235,7 @@ public final class OwnershipAnalysis {
                     if (state.absentOwners().contains(t.source())) errors.add(new Diagnostic(index, t.line(), "source may not be owned: " + t.source()));
                     if (state.obligations().contains(t.destination()) || state.moved().contains(t.destination()) || state.released().contains(t.destination()))
                         errors.add(new Diagnostic(index, t.line(), "destination is not fresh: " + t.destination()));
-                    for (String id : state.loans()) if (definitions.get(id).place().equals(t.source()) || definitions.get(id).place().equals(t.destination()))
+                    for (String id : state.loans()) if (overlaps(definitions.get(id).place(), t.source(), unknownPlacesMayOverlap) || overlaps(definitions.get(id).place(), t.destination(), unknownPlacesMayOverlap))
                         errors.add(new Diagnostic(index, t.line(), "transfer conflicts with loan " + id));
                     state.obligations().remove(t.source());
                     state.absentOwners().add(t.source());

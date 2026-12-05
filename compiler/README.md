@@ -16,10 +16,14 @@ The Gradle tasks `:compiler:compileSample` and `:compiler:stage1PrototypeTest`
 provide the project build entry points. The compiler parser remains Python during
 this transition; the Gradle modules and Java toolchain now govern runtime and
 benchmark code while the compiler moves toward a Java implementation.
+The prototype invokes `javac` from `PATH`; its selected JDK controls the emitted
+class-file version independently of Gradle's Java toolchain.
 
 This is not a Java parser or compatibility compiler. The source checker supports
 straight-line owned buffers, explicit moves, read-only/mutable borrows, integer
 reads/writes, printing, and explicit release. See `docs/ROADMAP.md` for limits.
+Source diagnostics identify the statement line, including the declaration of an
+owner or view left unreleased. Source input must be UTF-8.
 Its generated `finally` closes owner variables in reverse declaration order and
 preserves unchecked body failures when cleanup also fails. General drop semantics
 remain under investigation.

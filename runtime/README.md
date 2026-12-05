@@ -12,3 +12,7 @@ and MemorySegment, initializes bytes to zero, performs checked integer reads and
 writes, and closes native storage explicitly. Borrow wrappers remain normal JVM
 objects and are managed by the JVM. This runtime does not convert Java objects to
 manual storage or claim Rust-equivalent safety.
+At source level each `RjcBuffer` construction creates a managed buffer object,
+and each `borrow` creates a managed `View`; the FFM arena and segment also have
+managed API representations. JIT elimination and actual allocation counts have
+not been measured, so no wrapper-allocation elimination is claimed.
