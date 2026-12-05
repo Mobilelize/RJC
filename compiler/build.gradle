@@ -2,6 +2,7 @@ def pythonCommand = System.getProperty('os.name').startsWith('Windows') ? 'pytho
 
 dependencies {
     implementation project(':runtime')
+    implementation 'org.ow2.asm:asm-tree:9.10.1'
     testImplementation project(':runtime')
 }
 
@@ -120,6 +121,8 @@ tasks.register('rjc', JavaExec) {
                 '--classpath', compilerClasspath
         def target = providers.gradleProperty('rjcTarget').orNull
         if (target) args '--target', target
+        def optimization = providers.gradleProperty('rjcOptimization').orNull
+        if (optimization) args '--optimization', optimization
         def output = providers.gradleProperty('rjcOutput').orNull
         if (output) args '--out', rootProject.file(output).absolutePath
     }

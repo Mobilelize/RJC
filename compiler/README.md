@@ -31,10 +31,31 @@ java -cp "compiler\build\classes\java\main;runtime\build\classes\java\main" `
 `--policy` remains an alias for `--safety`. `--memory deterministic` currently
 rejects every allocation/effect found by the conservative source inventory and
 also requires the small verified source subset. It is not a whole-Java allocation
-proof; code outside that subset is rejected. `--optimization off` is the only
-implemented optimizer setting. Other optimization presets fail explicitly instead
-of silently compiling without the requested behavior. Hierarchical policy
-configuration and `rjc.toml` remain future work.
+proof; code outside that subset is rejected. The default `--optimization off`
+keeps javac's output. Hierarchical policy configuration and `rjc.toml` remain
+future work. Policy discovery attributes input files together and names the source
+of a strict-marker conflict.
+
+## Local array scalar replacement
+
+`--optimization scalar-replace-int-arrays` opts into a javac-to-JVM-bytecode pass.
+The contract allows the pass to remove a proven private allocation and its possible
+`OutOfMemoryError`, allocation events, and debugger-visible array local. The option
+also disables annotation processing to limit its inputs to javac-produced classes.
+Use it with `compile` and a new output directory. The option reports transformed
+allocations by class, method and line. Unsupported methods retain their javac code.
+
+```powershell
+.\gradlew.bat :compiler:rjc '-PrjcCommand=compile' '-PrjcSource=examples/optimization/Calculator.java' '-PrjcOptimization=scalar-replace-int-arrays' '-PrjcOutput=build/scalar-example'
+javap -c -classpath build/scalar-example Calculator
+```
+
+The pass supports one fresh `int[]` at method entry, length 1–16, a straight-line
+static method with only `int` parameters and an `int` return, and provably in-range
+literal indices. Its proof accounts for every reference use and preserves integer
+operations and their order. Calls, aliases, escapes, control flow, exception
+handlers and other unsupported operations make the method ineligible. The pass
+does not provide strict memory or ownership certification. [Allocation probe](../docs/BENCHMARK-RESULTS.md#local-int-array-scalar-replacement-2026-12-05)
 
 From the repository root, run the strict example with:
 

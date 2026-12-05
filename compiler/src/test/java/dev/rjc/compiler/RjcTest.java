@@ -136,6 +136,24 @@ class RjcTest {
         assertTrue(stdout.toString().contains("effect unresolved"), stdout.toString());
     }
 
+    @Test void auditAttributesAgainstTheRequestedRelease() throws Exception {
+        Path file = source("ReleaseApi", """
+                public class ReleaseApi {
+                    static String first(java.util.List<String> input) { return input.getFirst(); }
+                }
+                """);
+        var messages = new ByteArrayOutputStream();
+        var errors = new ByteArrayOutputStream();
+        int status = Rjc.run(new String[]{"audit", file.toString(), "--target", "21"},
+                new PrintStream(messages), new PrintStream(errors));
+        assertEquals(0, status, errors.toString());
+        errors.reset();
+        status = Rjc.run(new String[]{"audit", file.toString(), "--target", "17"},
+                new PrintStream(messages), new PrintStream(errors));
+        assertEquals(1, status);
+        assertTrue(errors.toString().contains("getFirst"), errors.toString());
+    }
+
     @Test void autoPolicyInheritsStrictPackageAnnotationFromParentPackage() throws Exception {
         Path parent = Files.createDirectories(dir.resolve("src/com"));
         Path child = Files.createDirectories(parent.resolve("app"));
@@ -154,6 +172,23 @@ class RjcTest {
         int status = Rjc.run(new String[]{"compile", file.toString(), "--policy", "compatibility", "--classpath", runtime().toString(), "--out", output.toString()}, new PrintStream(stdout), new PrintStream(stderr));
         assertNotEquals(0, status);
         assertTrue(stderr.toString().contains("cannot weaken"), stderr.toString());
+        assertFalse(Files.exists(output));
+    }
+
+    @Test void strictMarkerSurvivesAttributionWithOtherInputFiles() throws Exception {
+        Path helper = source("Peer", "final class Peer { static int value() { return 3; } }");
+        Path marked = source("Marked", """
+                public class Marked {
+                    @dev.rjc.runtime.RjcStrict static int value() { return Peer.value(); }
+                }
+                """);
+        Path output = dir.resolve("multi-policy-conflict");
+        var errors = new ByteArrayOutputStream();
+        int status = Rjc.run(new String[]{"compile", marked.toString(), helper.toString(),
+                "--safety", "compatibility", "--out", output.toString()}, System.out, new PrintStream(errors));
+        assertEquals(1, status);
+        assertTrue(errors.toString().contains("cannot weaken") && errors.toString().contains("Marked.java:2 (method Marked.value())"),
+                errors.toString());
         assertFalse(Files.exists(output));
     }
 

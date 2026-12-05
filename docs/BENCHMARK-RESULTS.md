@@ -1,5 +1,45 @@
 # Exploratory benchmark results
 
+## Local int array scalar replacement, 2026-12-05
+
+Measured the same `Calculator.calculate(int)` source with javac output and the
+RJC transform. Temurin 25.0.3+9 on Windows, JVM class-file target 17, one thread,
+three separate JVMs per variant and mode. Each JVM executed five one-million-call
+warmup batches and one one-million-call measured batch with varied integers.
+The HotSpot `ThreadMXBean` counter measures bytes allocated by the benchmark
+thread. Every measured batch returned checksum `3359704641`.
+
+| JVM flags | javac B/call | RJC B/call |
+|---|---:|---:|
+| `-Xint` | 32.000 | 0.000 |
+| `-Xbatch` | 0.000 | 0.000 |
+| `-Xbatch -XX:-DoEscapeAnalysis` | 0.000 | 0.000 |
+
+All three runs in each cell agreed. `javap` shows that RJC removes `newarray`,
+`iaload`, and `iastore` from `calculate`. Warmed HotSpot showed no allocation
+advantage even when `DoEscapeAnalysis` was disabled. The run did not inspect
+machine code or isolate the HotSpot phase responsible. It measured allocations.
+
+Reproduce from a fresh pair of output directories:
+
+```powershell
+$baseline = 'build/scalar-probe-baseline'
+$optimized = 'build/scalar-probe-optimized'
+.\gradlew.bat :compiler:rjc '-PrjcCommand=compile' '-PrjcSource=examples/optimization/Calculator.java' "-PrjcOutput=$baseline" '-PrjcTarget=17'
+.\gradlew.bat :compiler:rjc '-PrjcCommand=compile' '-PrjcSource=examples/optimization/Calculator.java' "-PrjcOutput=$optimized" '-PrjcTarget=17' '-PrjcOptimization=scalar-replace-int-arrays'
+javap -c -cp $baseline Calculator
+javap -c -cp $optimized Calculator
+javac -cp $baseline -d build/scalar-probe-harness benchmarks/ScalarArrayAllocationProbe.java
+foreach ($flags in @('-Xint', '-Xbatch', '-Xbatch -XX:-DoEscapeAnalysis')) {
+    foreach ($variant in @($baseline, $optimized)) {
+        "$flags $variant"
+        1..3 | ForEach-Object {
+            & java ($flags -split ' ') -cp "build/scalar-probe-harness;$variant" ScalarArrayAllocationProbe
+        }
+    }
+}
+```
+
 ## Checked ownership handle, 2026-12-05
 
 `RjcBufferBenchmark` compares changing read-modify-write operations on a reused

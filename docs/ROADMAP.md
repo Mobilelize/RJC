@@ -15,7 +15,7 @@ the required representation of every owned value or borrow.
 |---|---|---|
 | 0 | Ordinary Java compatibility and read-only audit. | Compatibility javac path works; source audit is incomplete and informational. |
 | 1 | Opt-in compile-time safety with ownership/lifetime facts primarily in compiler IR. | One `main`-method subset uses the existing ownership CFG; general Java is unsupported. |
-| 2 | Automatic memory/bytecode transformations selected from verified facts, with a report explaining each choice. | No optimizer consumes ownership facts yet. |
+| 2 | Automatic memory/bytecode transformations selected from verified facts, with a report explaining each choice. | Opt-in single-block JVM scalar replacement consumes a fresh-array non-escape proof. General ownership IR integration is pending. |
 | 3 | Specialization, layout/loop/vector optimization and deeper JIT/AOT/native backend work. | Research and backend experiments only; JVM remains primary. |
 
 The memory chooser should consider elimination, scalar replacement, stack/inline

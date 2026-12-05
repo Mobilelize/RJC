@@ -1,5 +1,42 @@
 # Research ledger
 
+## 2026-12-05: policy attribution and local array scalar replacement
+
+Source pins and license terms are recorded in [Upstream sources](UPSTREAM-SOURCES.md).
+The Rust and OpenJDK archive hashes were rechecked. The ASM adapter uses published
+APIs and all analysis and transformation code is original to RJC.
+
+| Pinned source | Verified implementation and tests | Disposition |
+|---|---|---|
+| rustc 1.91.0 `compiler/rustc_borrowck/src/lib.rs` 336–347 and 410–444, `rustc_mir_dataflow/src/move_paths/builder.rs` 105–199 | The borrow checker gathers move paths before region inference. The builder walks projections and treats dereference through references or raw pointers as ineligible for move paths; fields and union paths follow separate rules. `tests/ui/structs-enums/struct-partial-move-1.rs` is an upstream projection case. | Adapt the separation of local identity, projections and program-point facts. RJC's whole-place strings have neither a typed projection path nor a general alias proof. Java fields and array elements need a separate identity proof. |
+| rustc 1.91.0 `compiler/rustc_mir_transform/src/lib.rs` 601–627 and `elaborate_drops.rs` 53–90, 172–196, 278–336, 423–487 | Runtime lowering runs drop elaboration. The pass gathers paths for types needing drop, computes possible initialization and uninitialization, and selects destruction style before adding flags and applying a MIR patch. Drop bookkeeping includes return edges and unwind handling. Earlier direct runs of conditional-drop and drop-on-move cases are recorded below. The pinned Stage 2 Rust comparison passed again during this checkpoint. | Adapt for resources with verified destruction obligations. Default-initialized primitive array cells need no destructor or runtime drop flags. Java cleanup synthesis stays pending, including invocation failure and suppressed exceptions. |
+| rustc 1.91.0 `compiler/rustc_mir_transform/src/dataflow_const_prop.rs` 42–87, 93–115, 161–190 and 412–458 | The pass tracks local/projection values in a lattice and separately applies replacements. Its state distinguishes unknown values from known constants. Its general dataflow and transformation are beyond the array pass. | Adapt analysis before mutation. The JVM experiment proves literal producers in one block, leaving general constant propagation and joins pending. |
+| OpenJDK `jdk-25+36` `src/jdk.compiler/share/classes/com/sun/tools/javac/main/JavaCompiler.java` 939–968, 1018–1032, 1721–1765 and `jvm/Gen.java` 2032–2072 | javac processes source files together and calls generation after attribution, flow and desugaring. `genCode` calls the class writer; `visitNewArray` processes dimensions and initializers. RJC's cross-file policy regression exercises a marker on a class that references a sibling input. | Reuse javac attribution and emission. Apply narrow transformations to staged output and keep hierarchical policy discovery separate from the verifier. |
+| OpenJDK `jdk-25+36` `src/hotspot/share/interpreter/interpreterRuntime.cpp` 229–233, `oops/typeArrayKlass.cpp` 82–98 and `gc/shared/memAllocator.cpp` 331–362; `opto/escape.cpp` 294–409 and `opto/macro.cpp` 1069–1118 | The interpreter's primitive-array path dispatches into heap allocation and initialization. C2 checks escape and additional scalar-replaceability conditions before attempting allocation removal. `test/hotspot/jtreg/compiler/escapeAnalysis/TestEliminateAllocation.java` and `TestEscapeThroughInvoke.java` cover optimization and escape paths; prior direct runs are recorded below. The RJC run measured both interpreted and warmed allocations. | Reuse JVM heap semantics by default. RJC can prove a small bytecode subset itself, under an opt-in contract for allocation failure and observability. |
+| ASM 9.10.1, `org/objectweb/asm/ClassReader.java` 1353–1383, 1510–1518 and 2647–2665; `ClassWriter.java` 457–468; `MethodWriter.java` 1546–1585 and 2186–2189; tree `MethodNode.java` 658–770 | A reader-provided writer retains original method attribute bytes when handed its own compatible method visitor; a transformed tree emits the replacement stream and its limits through `accept`. RJC validates class loading with `-Xverify:all` and compares untouched classes byte-for-byte. ASM's upstream harness was not run. | Reuse ASM as a compiler dependency on JDK 22. The standardized JDK `ClassFile` API implementation invokes `DirectMethodBuilder.transformCode` (129–136), but that API is final from JDK 24. Keep that adapter comparison pending. |
+
+The target release is now consistent across discovery, audit, strict validation,
+CFG lowering and generation. OpenJDK's `JavacTrees.getElement(TreePath)` at
+`jdk.compiler/share/classes/com/sun/tools/javac/api/JavacTrees.java` 320–351
+extracts a declaration symbol with attribution when required. The policy origin
+uses that declaration for marker diagnostics. The release regression relies on
+`List.getFirst()` resolving at 21 and failing at 17.
+
+The existing ownership graph uses whole-place operations and keeps CFG edges
+separate from source symbols. Its primary consumers are diagnostics and the strict
+gate. A name match or a flat allocation inventory cannot establish ordinary Java
+array uniqueness. The new proof accounts for the only allocation, its local slot,
+each reference producer and consumer, and each constant-index cell before
+rewriting. Reading an unwritten cell yields JVM default zero. Dynamic indexing,
+reference uses outside a cell access, exception handlers and frame-bearing control
+flow fall outside the proof. Dividing integers still happens in source order and can
+still fail at the original source line.
+
+The proof is limited to fresh allocations in one JVM block. It does not establish
+shared/exclusive borrow lifetimes, cross-method transfer or a general cleanup rule.
+Typed places, region inference, call effects, closures and async remain pending.
+See [architecture decision D-2026-12-05-03](ARCHITECTURE.md#d-2026-12-05-03--early-jvm-optimization-and-proof-boundary).
+
 ## 2026-12-05: independent compiler policies (RJC decision, not upstream finding)
 
 The user reaffirmed ordinary Java as the optimization input and required safety,

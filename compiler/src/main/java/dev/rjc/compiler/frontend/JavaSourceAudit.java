@@ -121,6 +121,10 @@ public final class JavaSourceAudit {
     }
 
     public static Result scan(List<Path> sources, List<Path> classpath, List<Path> modulepath) throws IOException {
+        return scan(sources, classpath, modulepath, null);
+    }
+
+    public static Result scan(List<Path> sources, List<Path> classpath, List<Path> modulepath, String target) throws IOException {
         if (sources.isEmpty()) throw new IllegalArgumentException("at least one source is required");
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
@@ -129,8 +133,8 @@ public final class JavaSourceAudit {
             if (classpath != null) files.setLocationFromPaths(javax.tools.StandardLocation.CLASS_PATH, classpath);
             if (modulepath != null) files.setLocationFromPaths(javax.tools.StandardLocation.MODULE_PATH, modulepath);
             var units = files.getJavaFileObjectsFromPaths(sources);
-            var task = (JavacTask) compiler.getTask(null, files, diagnostics,
-                    List.of("-proc:none"), null, units);
+            List<String> options = target == null ? List.of("-proc:none") : List.of("-proc:none", "--release", target);
+            var task = (JavacTask) compiler.getTask(null, files, diagnostics, options, null, units);
             Iterable<? extends CompilationUnitTree> parsed = task.parse();
             Trees trees = Trees.instance(task);
             var allocations = new ArrayList<Allocation>();

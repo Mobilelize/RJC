@@ -4,9 +4,43 @@ Updated: 2026-12-05
 
 ## Current checkpoint
 
-M0 and the M1 vertical-slice gate are complete. M2 is in progress. The original
-Git status was clean before this work; no pre-existing staged or
-unstaged edits were present.
+M0 and M1 are complete. M2 remains in progress alongside the first M8 experiment.
+The starting Git tree was clean. A re-run of the baseline test suite counted
+279 tests, with zero failures or errors, before the changes below.
+
+### Policy attribution and JVM optimization checkpoint
+
+- `StrictSourcePolicy` attributes input units together and retains the package
+  ancestry check. It records the location and attributed package, type, or method
+  behind each strict marker. The regression checks the reported method when its
+  body depends on a sibling input.
+- `--target` now selects the javac release in policy discovery, the effect
+  inventory, strict validation, ownership lowering, and class generation.
+  An audit regression accepts `List.getFirst()` at target 21 and rejects it at 17.
+- `scalar-replace-int-arrays` is a compile-only opt-in. It eliminates the fresh
+  array and its access bytecode in `examples/optimization/Calculator.java`. It
+  uses ASM 9.10.1 in the compiler and emits standard JVM class files. The option
+  permits removal of the erased allocation's failure and observability, and it
+  disables processors.
+- Differential tests exercise signed overflow, nested reads and writes, default
+  zero, exceptions and line information, reflection, concurrent calls and
+  independent class loading. Negative tests retain dynamic indexing, aliases,
+  escapes, identity observations, branches, and handlers.
+- The interpreted allocation probe measured 32 B/call for javac and 0 B/call
+  for RJC. Warmed HotSpot measured 0 B/call for both variants. See the [probe
+  setup and results](BENCHMARK-RESULTS.md#local-int-array-scalar-replacement-2026-12-05).
+- The pinned Rust 1.91.0 Stage 2 comparison ran separately using the toolchain
+  already cached under `build/upstream-rust-toolchain/`. The default `rustc`
+  on PATH is still 1.94.1.
+
+The final command passed with **283 JUnit tests**, zero failures or errors, the
+Stage 1 positive and negative fixtures, the JVM examples, and the pinned Rust
+comparison. The JSON report covers `rjcVerifyLocal` and its PATH probe. The
+separate comparison task used the explicit executable below.
+
+```powershell
+.\gradlew.bat rjcVerifyLocal :compiler:stage2RustComparison --offline '-PrjcRustc=build/upstream-rust-toolchain/rustup/toolchains/1.91.0-x86_64-pc-windows-msvc/bin/rustc.exe'
+```
 
 ## M0 — reproducible baseline (complete)
 
@@ -88,7 +122,7 @@ explicitly. This is a fail-closed slice, not a general Java allocation proof;
 hierarchical project/module/package/type/method/resource policies, `rjc.toml`,
 and transitive effects remain unimplemented.
 
-Latest verification: `.\gradlew.bat --no-daemon rjcVerifyLocal` succeeded on
+Prior M2 verification: `.\gradlew.bat --no-daemon rjcVerifyLocal` succeeded on
 Gradle 9.9.3 / Temurin 25.0.3: 279 tests, 0 failures, 0 errors; existing strict
 Java example and prototype regression tests passed. Rust comparison remains
 unavailable because host rustc 1.94.1 differs from pinned 1.91.0.
@@ -112,18 +146,19 @@ are roadmap requirements, not current compiler capabilities. The illustrative
 Known limits: the strict source grammar and class shape are tiny; there is no
 general Java strict mode, helper-method support, full typed policy hierarchy, full CFG
 coverage, interprocedural effects, deterministic allocation proof, generated
-cleanup, optimizer, or cross-JDK test matrix. Runtime metadata is a trusted
+cleanup, or cross-JDK test matrix. Runtime metadata is a trusted
 compile-time boundary, not an anti-transformation mechanism. No performance claim
 is made.
 
 ## Next implementation task — continue M2 policy resolution
 
-Implement project/module/package/type/method/resource policy resolution for the
-three independent axes. Replace the source-unit-wide `@RjcStrict` boolean with
-attributed, per-scope resolution and conflicts that cannot weaken an inherited
-contract. Then add compiler-consumed ownership/effect contracts and transitive
-validation. `rjc.toml` should remain provisional until its precedence and
-diagnostics have executable tests.
+Compute effective policy for each declaration using the resolved `@RjcStrict`
+origins. Require verifier coverage for every affected declaration before relaxing
+the one-unit gate. Test inherited markers across mixed source roots and overrides
+that would weaken inherited guarantees. Then add summaries for
+statically bound helper calls with a finite worklist over recursive call groups.
+Keep external and virtual dispatch conservative. `rjc.toml` remains provisional
+until its precedence and diagnostics have executable tests.
 
 Start with:
 
@@ -134,7 +169,7 @@ Get-Content docs/IMPLEMENTATION-STATUS.md
 
 ## Remaining roadmap
 
-M2 is in progress. M3–M13 remain pending in dependency order. The Java source-to-IR audit
+M2 is in progress. The full acceptance gates for M3–M13 remain pending. The Java source-to-IR audit
 and research ledgers are not safety certifications. Rust `Box`/`Rc`/`Arc`/`Weak`,
 `RefCell`, `Pin`, `Send`/`Sync`, NLL, partial moves, async/coroutine lowering,
 allocation proofs, concurrency and optimizer mechanisms remain as recorded in

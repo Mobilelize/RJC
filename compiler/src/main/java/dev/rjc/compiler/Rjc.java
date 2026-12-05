@@ -6,7 +6,10 @@ import com.sun.source.util.TreePath;
 import com.sun.source.util.TreePathScanner;
 import com.sun.source.util.Trees;
 import dev.rjc.compiler.frontend.JavaOwnershipControlFlow;
+import dev.rjc.compiler.frontend.JavaSourceAudit;
+import dev.rjc.compiler.frontend.StrictSourcePolicy;
 import dev.rjc.compiler.ir.OwnershipAnalysis;
+import dev.rjc.compiler.jvm.IntArrayScalarReplacement;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,8 +38,7 @@ public final class Rjc {
 
     static int run(String[] args, java.io.PrintStream out, java.io.PrintStream err) {
         if (args.length == 0 || !List.of("audit", "check", "compile").contains(args[0])) {
-            err.println("Usage: rjc <audit|check|compile> <source.java> [--safety compatibility|strict|auto] [--memory managed|deterministic] [--optimization off] [--classpath paths] [--target N] [--out directory]");
-            return 2;
+            return usage(err);
         }
         String command = args[0], policy = "compatibility", memory = "managed", optimization = "off", classpath = null, target = null;
         boolean safetySelected = false;
@@ -62,8 +64,13 @@ public final class Rjc {
         }
         if (sources.isEmpty() || !(policy.equals("strict") || policy.equals("auto") || policy.equals("compatibility") || policy.equals("compat"))) return usage(err);
         if (!(memory.equals("managed") || memory.equals("deterministic"))) return usage(err);
-        if (!optimization.equals("off")) {
-            err.println("optimization policy '" + optimization + "' is not implemented yet; use --optimization off");
+        boolean scalarize = optimization.equals("scalar-replace-int-arrays");
+        if (!optimization.equals("off") && !scalarize) {
+            err.println("optimization policy '" + optimization + "' is not implemented yet; use --optimization off or scalar-replace-int-arrays");
+            return 2;
+        }
+        if (scalarize && !command.equals("compile")) {
+            err.println("scalar-replace-int-arrays requires compile");
             return 2;
         }
         if (command.equals("compile") && output == null) { err.println("compile requires --out <directory>"); return 2; }
@@ -71,7 +78,7 @@ public final class Rjc {
         try {
             for (Path source : sources) if (!Files.isRegularFile(source)) throw new IllegalArgumentException("source file does not exist: " + source);
             if (memory.equals("deterministic")) {
-                var inventory = dev.rjc.compiler.frontend.JavaSourceAudit.scan(sources, classpath == null ? null : pathList(classpath));
+                var inventory = JavaSourceAudit.scan(sources, classpath == null ? null : pathList(classpath), null, target);
                 if (!inventory.errors().isEmpty()) {
                     inventory.errors().forEach(err::println);
                     return 1;
@@ -82,21 +89,21 @@ public final class Rjc {
                     return 1;
                 }
             }
-            boolean hasStrictPolicy = false;
+            List<StrictSourcePolicy.Origin> strictOrigins = List.of();
             if (policy.equals("auto") || policy.equals("compatibility") || policy.equals("compat")) {
-                List<Path> trustedClasspath = trustedRuntimeClasspath(pathList(classpath));
-                for (Path source : sources) hasStrictPolicy |= sourceHasStrictPolicy(source, trustedClasspath);
+                strictOrigins = StrictSourcePolicy.findOrigins(sources, trustedRuntimeClasspath(pathList(classpath)), target);
             }
-            if ((policy.equals("compatibility") || policy.equals("compat")) && hasStrictPolicy)
-                throw new IllegalArgumentException("compatibility policy conflicts with inherited @RjcStrict; it cannot weaken that source policy");
-            boolean strict = policy.equals("strict") || policy.equals("auto") && hasStrictPolicy;
+            if ((policy.equals("compatibility") || policy.equals("compat")) && !strictOrigins.isEmpty())
+                throw new IllegalArgumentException("compatibility policy cannot weaken @RjcStrict from "
+                        + String.join(", ", strictOrigins.stream().map(StrictSourcePolicy.Origin::describe).toList()));
+            boolean strict = policy.equals("strict") || policy.equals("auto") && !strictOrigins.isEmpty();
             boolean requireVerifiedSubset = strict || memory.equals("deterministic");
             String compilerClasspath = classpath;
             if (requireVerifiedSubset) {
                 if (sources.size() != 1) throw new IllegalArgumentException("strict subset accepts one compilation unit per invocation");
                 List<Path> trustedClasspath = trustedRuntimeClasspath(pathList(classpath));
                 compilerClasspath = trustedClasspath.stream().map(Path::toString).collect(java.util.stream.Collectors.joining(java.io.File.pathSeparator));
-                Verification verification = verifyStrict(sources.getFirst(), trustedClasspath);
+                Verification verification = verifyStrict(sources.getFirst(), trustedClasspath, target);
                 if (verification.state() != CoverageState.VERIFIED) {
                     if (command.equals("audit")) out.println("coverage: " + verification.state());
                     verification.diagnostics().forEach(err::println);
@@ -105,7 +112,7 @@ public final class Rjc {
             }
             if (command.equals("audit")) {
                 if (strict) { out.println("coverage: VERIFIED subset: " + sources); return 0; }
-                var audit = dev.rjc.compiler.frontend.JavaSourceAudit.scan(sources, classpath == null ? null : pathList(classpath));
+                var audit = JavaSourceAudit.scan(sources, classpath == null ? null : pathList(classpath), null, target);
                 audit.errors().forEach(err::println);
                 audit.allocations().forEach(site -> out.printf("%s:%d: allocation unresolved: %s (%s)%n", site.file(), site.line(), site.syntax(), site.classification()));
                 audit.effects().forEach(effect -> out.printf("%s:%d: effect unresolved: %s (%s)%n", effect.file(), effect.line(), effect.syntax(), effect.reason()));
@@ -122,15 +129,21 @@ public final class Rjc {
             Path staging = Files.createTempDirectory(parent, ".rjc-staging-");
             Path classes = Files.createDirectory(staging.resolve("classes"));
             try {
-                boolean success = compileWithJavac(sources, classes, compilerClasspath, target, strict || memory.equals("deterministic"), err);
+                boolean success = compileWithJavac(sources, classes, compilerClasspath, target,
+                        requireVerifiedSubset || scalarize, err);
                 if (!success) return 1;
                 if (command.equals("check")) {
                     out.println("Java compilation succeeded (class output discarded)");
                     return 0;
                 }
+                var replacements = scalarize ? IntArrayScalarReplacement.apply(classes) : List.<String>of();
                 if (Files.exists(output)) Files.delete(output); // It was confirmed empty before compilation.
                 try { Files.move(classes, output.toAbsolutePath(), StandardCopyOption.ATOMIC_MOVE); }
                 catch (java.nio.file.AtomicMoveNotSupportedException ignored) { Files.move(classes, output.toAbsolutePath()); }
+                if (scalarize) {
+                    replacements.forEach(out::println);
+                    out.println("Scalar-replaced int[] allocations: " + replacements.size());
+                }
                 out.println("Wrote class files to " + output.toAbsolutePath());
                 return 0;
             } finally { deleteTree(staging); }
@@ -141,7 +154,7 @@ public final class Rjc {
     }
 
     private static int usage(java.io.PrintStream err) {
-        err.println("Usage: rjc <audit|check|compile> <source.java> [--safety compatibility|strict|auto] [--memory managed|deterministic] [--optimization off] [--classpath paths] [--target N] [--out directory]");
+        err.println("Usage: rjc <audit|check|compile> <source.java> [--safety compatibility|strict|auto] [--memory managed|deterministic] [--optimization off|scalar-replace-int-arrays] [--classpath paths] [--target N] [--out directory]");
         return 2;
     }
 
@@ -167,69 +180,14 @@ public final class Rjc {
         }
     }
 
-    private static boolean sourceHasStrictPolicy(Path source, List<Path> classpath) throws IOException {
-        String packageName = "";
-        var compiler = ToolProvider.getSystemJavaCompiler();
-        if (compiler == null) return false;
-        var diagnostics = new DiagnosticCollector<JavaFileObject>();
-        try (var files = compiler.getStandardFileManager(diagnostics, null, null)) {
-            files.setLocationFromPaths(StandardLocation.CLASS_PATH, classpath);
-            var task = (JavacTask) compiler.getTask(null, files, diagnostics, List.of("-proc:none"), null,
-                    files.getJavaFileObjectsFromPaths(List.of(source)));
-            var units = new ArrayList<CompilationUnitTree>(); task.parse().forEach(units::add); task.analyze();
-            if (diagnostics.getDiagnostics().stream().anyMatch(d -> d.getKind() == Diagnostic.Kind.ERROR)) return false;
-            Trees trees = Trees.instance(task);
-            for (CompilationUnitTree unit : units) {
-                packageName = unit.getPackageName() == null ? "" : unit.getPackageName().toString();
-                if (hasStrictAnnotation(unit, trees)) return true;
-            }
-        }
-        String[] parts = packageName.isEmpty() ? new String[0] : packageName.split("\\.");
-        Path directory = source.toAbsolutePath().getParent();
-        for (int depth = 0; directory != null && depth <= parts.length; depth++, directory = directory.getParent()) {
-            int prefixLength = parts.length - depth;
-            String expectedPackage = String.join(".", java.util.Arrays.copyOf(parts, prefixLength));
-            Path packageInfo = directory.resolve("package-info.java");
-            if (Files.isRegularFile(packageInfo) && packageInfoHasStrictPolicy(packageInfo, expectedPackage, classpath)) return true;
-        }
-        return false;
-    }
-
-    private static boolean packageInfoHasStrictPolicy(Path source, String expectedPackage, List<Path> classpath) throws IOException {
-        var compiler = ToolProvider.getSystemJavaCompiler();
-        var diagnostics = new DiagnosticCollector<JavaFileObject>();
-        try (var files = compiler.getStandardFileManager(diagnostics, null, null)) {
-            files.setLocationFromPaths(StandardLocation.CLASS_PATH, classpath);
-            var task = (JavacTask) compiler.getTask(null, files, diagnostics, List.of("-proc:none"), null,
-                    files.getJavaFileObjectsFromPaths(List.of(source)));
-            var units = new ArrayList<CompilationUnitTree>(); task.parse().forEach(units::add); task.analyze();
-            if (diagnostics.getDiagnostics().stream().anyMatch(d -> d.getKind() == Diagnostic.Kind.ERROR)) return false;
-            Trees trees = Trees.instance(task);
-            return units.stream().anyMatch(unit -> (unit.getPackageName() == null ? "" : unit.getPackageName().toString()).equals(expectedPackage)
-                    && hasStrictAnnotation(unit, trees));
-        }
-    }
-
-    private static boolean hasStrictAnnotation(CompilationUnitTree unit, Trees trees) {
-        final boolean[] found = {false};
-        new TreePathScanner<Void, Void>() {
-            @Override public Void visitAnnotation(AnnotationTree annotation, Void unused) {
-                TreePath typePath = new TreePath(getCurrentPath(), annotation.getAnnotationType());
-                Element type = trees.getElement(typePath);
-                if (type != null && type.toString().equals("dev.rjc.runtime.RjcStrict")) found[0] = true;
-                return super.visitAnnotation(annotation, unused);
-            }
-        }.scan(unit, null);
-        return found[0];
-    }
-
-    private static Verification verifyStrict(Path source, List<Path> classpath) throws IOException {
+    private static Verification verifyStrict(Path source, List<Path> classpath, String target) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) return new Verification(CoverageState.REJECTED, List.of("a JDK is required (javac not available)"));
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         try (var files = compiler.getStandardFileManager(diagnostics, null, null)) {
             if (!classpath.isEmpty()) files.setLocationFromPaths(StandardLocation.CLASS_PATH, classpath);
-            var task = (JavacTask) compiler.getTask(null, files, diagnostics, List.of("-proc:none"), null,
+            List<String> options = target == null ? List.of("-proc:none") : List.of("-proc:none", "--release", target);
+            var task = (JavacTask) compiler.getTask(null, files, diagnostics, options, null,
                     files.getJavaFileObjectsFromPaths(List.of(source)));
             var units = new ArrayList<CompilationUnitTree>();
             task.parse().forEach(units::add);
@@ -242,7 +200,7 @@ public final class Rjc {
             validator.validate();
             if (!validator.errors.isEmpty()) return new Verification(validator.state, List.copyOf(validator.errors));
         }
-        var lowered = JavaOwnershipControlFlow.lowerVerifiedSubset(source, "main", classpath);
+        var lowered = JavaOwnershipControlFlow.lowerVerifiedSubset(source, "main", classpath, target);
         if (!lowered.errors().isEmpty()) return new Verification(CoverageState.REJECTED, lowered.errors());
         var findings = OwnershipAnalysis.analyzeComplete(lowered.blocks());
         if (findings.isEmpty()) return new Verification(CoverageState.VERIFIED, List.of());
@@ -256,7 +214,7 @@ public final class Rjc {
                 .map(d -> d.getSource() + ":" + d.getLineNumber() + ":" + d.getColumnNumber() + ": " + d.getMessage(Locale.ROOT)).toList();
     }
 
-    private static boolean compileWithJavac(List<Path> sources, Path output, String classpath, String target, boolean strict,
+    private static boolean compileWithJavac(List<Path> sources, Path output, String classpath, String target, boolean disableProcessors,
                                              java.io.PrintStream err) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required (javac not available)");
@@ -265,7 +223,7 @@ public final class Rjc {
             var options = new ArrayList<String>(List.of("-d", output.toString()));
             if (classpath != null) { options.add("-classpath"); options.add(classpath); }
             if (target != null) { options.add("--release"); options.add(target); }
-            if (strict) options.add("-proc:none");
+            if (disableProcessors) options.add("-proc:none");
             boolean ok = Boolean.TRUE.equals(compiler.getTask(null, files, diagnostics, options, null,
                     files.getJavaFileObjectsFromPaths(sources)).call());
             javacErrors(diagnostics).forEach(err::println);

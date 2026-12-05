@@ -350,3 +350,33 @@ does not claim broad Java coverage. Optimization presets without implemented,
 verified passes are rejected rather than treated as no-ops. This follows the
 user-approved direction and the existing fail-closed rule for unproven contracts;
 it is not evidence that current RJC infers ownership or improves performance.
+
+### D-2026-12-05-03 — early JVM optimization and proof boundary
+
+Keep the public javac frontend, JVM backend, and checked FFM runtime for explicit
+resources. The first allocation optimization runs on class files emitted into
+RJC's staging directory. ASM 9.10.1 keeps the compiler on the repository's JDK 22
+toolchain. A JDK ClassFile API comparison remains a separate backend experiment.
+The default compilation path continues to emit javac's output.
+
+The experimental `scalar-replace-int-arrays` policy authorizes removing the
+allocation, its possible `OutOfMemoryError`, and allocation and debugger
+observability for the removed local. This invocation disables processors so the
+transform consumes javac-produced classes. The pass proves freshness,
+non-escape, exclusive local access, bounds, and initialization before modifying
+the method. A completed proof is an instruction-level rewrite plan. Scalar cells
+live in JVM integer locals, and unwritten cells read as zero. Publishing occurs
+after all staged transforms succeed. No runtime ownership handle is generated.
+[Java array creation semantics](https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.2)
+
+The prototype's string-named ownership graph remains in use for explicit
+resources. To extend this work across branches and calls, define typed places
+with stable local or allocation IDs and projections, and attach alias, escape,
+initialization, and effect facts at program points. Keep conditional cleanup and
+storage selection as distinct consumers. The current straight-line proof is
+local to the JVM adapter while those interfaces are defined.
+
+Strict-marker discovery attributes the supplied source set as a group and
+retains each annotated declaration and source line for conflicts. It still requests the existing strict
+unit gate when a marker applies. Full per-scope verification and cross-module
+policy contracts remain M2 work.

@@ -159,21 +159,27 @@ public final class JavaOwnershipControlFlow {
     }
 
     public static Result lower(Path source, String methodName, List<Path> classpath) throws IOException {
-        return lower(source, methodName, classpath, false);
+        return lower(source, methodName, classpath, false, null);
     }
 
     /** Used only after a separate source-unit checker has proved its deliberately small subset. */
     public static Result lowerVerifiedSubset(Path source, String methodName, List<Path> classpath) throws IOException {
-        return lower(source, methodName, classpath, true);
+        return lowerVerifiedSubset(source, methodName, classpath, null);
     }
 
-    private static Result lower(Path source, String methodName, List<Path> classpath, boolean verifiedSubset) throws IOException {
+    public static Result lowerVerifiedSubset(Path source, String methodName, List<Path> classpath, String target) throws IOException {
+        return lower(source, methodName, classpath, true, target);
+    }
+
+    private static Result lower(Path source, String methodName, List<Path> classpath, boolean verifiedSubset,
+                                String target) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         try (var files = compiler.getStandardFileManager(diagnostics, null, null)) {
             if (classpath != null) files.setLocationFromPaths(StandardLocation.CLASS_PATH, classpath);
-            var task = (JavacTask) compiler.getTask(null, files, diagnostics, List.of("-proc:none"), null,
+            List<String> options = target == null ? List.of("-proc:none") : List.of("-proc:none", "--release", target);
+            var task = (JavacTask) compiler.getTask(null, files, diagnostics, options, null,
                     files.getJavaFileObjectsFromPaths(List.of(source)));
             var units = task.parse();
             task.analyze();
