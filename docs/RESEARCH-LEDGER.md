@@ -194,6 +194,78 @@ ranges, independently closed halves, exceptional exits and wrong-thread closure.
   unavailable method bodies and lambda captures; implicit and transformed code
   remain covered only by the unit-wide incomplete marker.
 
+- D065 (implemented Java expression subset): selected buffer/vector constructors,
+  accesses, split bounds and array-transfer indices accept side-effect-free
+  primitive local expressions, retaining the existing access, loan and allocation
+  findings. Mutating arguments, calls, division and other unmodeled expressions
+  remain unresolved; borrow mutability still requires a boolean literal. OpenJDK
+  25 `src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java` lines
+  882–885 and 1913–1922 evaluates arguments in order. Rust 1.91.0
+  `compiler/rustc_borrowck/src/lib.rs` lines 914–920 checks the call operand and
+  each argument before the destination. RJC does not yet lower general argument
+  effects or model this complete ordering. Tests cover primitive arithmetic,
+  active borrow conflict, use after release and an unresolved increment argument.
+
+- D066 (implemented Java frontend subset): assignment of an explicit
+  `RjcOwnedBuffer.move()` into an existing tracked local lowers to `TransferInto`
+  and records the unresolved moved-handle allocation. It diagnoses a live
+  destination, a borrowed source and subsequent use of the moved source. Runtime
+  and frontend tests cover reassignment after closure and conflict cases. Rust
+  1.91.0 `compiler/rustc_borrowck/src/lib.rs` lines 803–807 checks the right-hand
+  side before mutating the assigned place; `library/core/src/mem/mod.rs` lines
+  876–892 is the replacement reference in D061. Java assignment itself is not
+  treated as a move; only this explicit, symbol-resolved method is recognized.
+  Rebinding aliases, field targets, loaded implementation identity, automatic
+  cleanup and general Java strict compilation remain unresolved.
+
+- D067 (implemented Java cleanup analysis subset): `CloseIfOwned` represents
+  `RjcOwnedBuffer.close()` and its try-with-resources cleanup, including the
+  runtime's no-op close after a handle is moved. It preserves the destination's
+  ownership while checking live borrows and uninitialized or read-only inputs.
+  Runtime close behavior is in `runtime/src/main/java/dev/rjc/runtime/RjcOwnedBuffer.java`;
+  OpenJDK 25 `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Lower.java`
+  lines 1555–1559 and 1579–1581 describes resource close and exception handling.
+  Rust 1.91.0 `compiler/rustc_mir_transform/src/elaborate_drops.rs` lines 21–30
+  describes conditional drops for initialized places. RJC tests cover moved
+  handles, aliases, live loans and uninitialized places. Close failures still
+  have conservative exceptional paths; general drop insertion and Java alias
+  analysis remain unresolved, and this does not establish strict-mode safety.
+
+- D068 (ownership dataflow correction): track possibly never-initialized places
+  independently from possibly moved and released places. Previously, joining an
+  uninitialized path with a released path could hide the uninitialized state.
+  Access, borrow and conditional cleanup now report it after that join. Rust
+  1.91.0 `compiler/rustc_mir_dataflow/src/impls/initialized.rs` lines 192–227
+  describes tracking places that may be uninitialized across control flow. An IR
+  regression test covers all three operations at the mixed-state join. This fix
+  does not establish path correlation, partial-place tracking or whole-Java safety.
+
+- D069 (implemented Java alias subset): locals declared without initializers and
+  assigned once from a stable tracked owner or view now share that source's owner
+  or loan state. Tests check use after move through an owner alias, input contract
+  preservation, use after closing through a view alias, and rejection of the
+  unsupported repeated-assignment case. OpenJDK 25
+  `src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java` lines
+  2080–2082 evaluates the left and right sides of assignment; the reference
+  assignment is not modeled as a move. Rust 1.91.0
+  `compiler/rustc_borrowck/src/places_conflict.rs` lines 65–71 explains the
+  conservative overlap choice when aliasing is uncertain. General flow-sensitive
+  alias rebinding, fields, escapes and interprocedural aliases remain unresolved.
+
+- D070 (implemented Java runtime and frontend subset): `RjcOwnedBuffer.View`
+  supports checked nested reborrows through the existing `RjcBuffer.View` guard.
+  Parent views remain suspended until children close; all nested views count
+  against owner movement and cleanup. The source frontend lowers selected nested
+  calls to `Reborrow`. Tests cover conflicting access, shared children, exclusive
+  mutation, exception cleanup and wrong-thread access. Pinned Rust 1.91.0
+  `library/core/src/cell.rs` lines 1120–1138 obtains a checked exclusive guard;
+  `compiler/rustc_borrowck/src/borrowck_errors.rs` lines 160–169 and 192–201
+  defines conflicting-reborrow diagnostics. Separate rustc fixtures exercise a
+  valid nested reborrow and a parent-write conflict. Java's explicit runtime
+  guard and closure semantics are more restrictive than Rust NLL, not an
+  implementation of general Rust lifetimes. Rust source is MIT OR Apache-2.0;
+  no code was copied.
+
 Last updated: 2026-12-05. Source inspection began after reading every repository
 document. This ledger separates verified source observations from design proposals.
 The workspace Git repository is present. Git's partial-clone blob fetch failed, so
@@ -369,6 +441,24 @@ individual graphs as evidence that unmodeled unit-level behavior is safe.
 
 D064: Attach source locations to identifiable unresolved unit-level constructs,
 while retaining the unconditional whole-unit coverage limitation.
+
+D065: Recognize only already-supported pure primitive argument expressions;
+retain unknown effects when argument evaluation is not modeled.
+
+D066: Lower explicit owned-buffer moves into existing local places while
+retaining allocation uncertainty and conservative transfer conflict checks.
+
+D067: Represent the explicit runtime handle's idempotent cleanup separately from
+ordinary owner release, retaining conservative cleanup-failure handling.
+
+D068: Preserve possibly-uninitialized state independently at joins so a moved or
+released path cannot mask an uninitialized path.
+
+D069: Track separately declared, single-assignment aliases only when their
+source binding is stable; leave other rebindings unresolved.
+
+D070: Reuse checked buffer reborrow behavior for explicit Java owner views and
+track the nested loans in the existing IR; retain runtime checks and confinement.
 
 Stage 1 borrow syntax correction: the prototype previously inferred mutable kind
 from the declaration when `.borrow()` was used, accidentally accepting a mutable

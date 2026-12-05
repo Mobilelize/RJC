@@ -7,7 +7,7 @@ public final class OwnershipAnalysis {
     private OwnershipAnalysis() {}
     public enum Kind { SHARED, EXCLUSIVE }
     public enum AccessKind { READ, READ_EXCLUSIVE, WRITE, MOVE, RELEASE }
-    public sealed interface Op permits Access, Borrow, Reborrow, End, MayThrow, Declare, Own, Initialize, Input, Exit, Transfer, TransferInto, LoanAccess, UnknownEffect, Allocation {}
+    public sealed interface Op permits Access, Borrow, Reborrow, End, MayThrow, Declare, Own, Initialize, Input, Exit, Transfer, TransferInto, CloseIfOwned, LoanAccess, UnknownEffect, Allocation {}
     public record Access(String place, AccessKind kind, int line) implements Op {
         public Access { requireName(place); Objects.requireNonNull(kind, "access kind"); }
     }
@@ -44,6 +44,8 @@ public final class OwnershipAnalysis {
     public record TransferInto(String source, String destination, int line) implements Op {
         public TransferInto { requireName(source); requireName(destination); }
     }
+    /** Closes an owner handle if it still owns a resource; moved and closed handles are no-ops. */
+    public record CloseIfOwned(String place, int line) implements Op { public CloseIfOwned { requireName(place); } }
     private static void requireName(String name) {
         if (name == null || name.isBlank()) throw new IllegalArgumentException("IR name must not be null or blank");
     }
@@ -138,6 +140,8 @@ public final class OwnershipAnalysis {
                     diagnostics.add(new Diagnostic(index, b.line(), "untracked owner: " + b.place()));
                 else if (op instanceof Initialize init && !declared.contains(init.place()))
                     diagnostics.add(new Diagnostic(index, init.line(), "untracked owner: " + init.place()));
+                else if (op instanceof CloseIfOwned close && !declared.contains(close.place()))
+                    diagnostics.add(new Diagnostic(index, close.line(), "untracked owner: " + close.place()));
                 else if (op instanceof Transfer t && !declared.contains(t.source()))
                     diagnostics.add(new Diagnostic(index, t.line(), "untracked owner: " + t.source()));
                 else if (op instanceof TransferInto t) {
@@ -153,12 +157,12 @@ public final class OwnershipAnalysis {
         diagnostics.sort(Comparator.comparingInt(Diagnostic::block).thenComparingInt(Diagnostic::line).thenComparing(Diagnostic::message));
         return List.copyOf(diagnostics);
     }
-    private record State(Set<String> moved, Set<String> released, Set<String> loans, Set<String> absentLoans, Set<String> obligations, Set<String> absentOwners) {
-        State(Set<String> allLoans, Set<String> owners) { this(new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>(allLoans), new HashSet<>(), new HashSet<>(owners)); }
-        State copy() { return new State(new HashSet<>(moved), new HashSet<>(released), new HashSet<>(loans), new HashSet<>(absentLoans), new HashSet<>(obligations), new HashSet<>(absentOwners)); }
+    private record State(Set<String> moved, Set<String> released, Set<String> loans, Set<String> absentLoans, Set<String> obligations, Set<String> absentOwners, Set<String> uninitialized) {
+        State(Set<String> allLoans, Set<String> owners) { this(new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>(allLoans), new HashSet<>(), new HashSet<>(owners), new HashSet<>(owners)); }
+        State copy() { return new State(new HashSet<>(moved), new HashSet<>(released), new HashSet<>(loans), new HashSet<>(absentLoans), new HashSet<>(obligations), new HashSet<>(absentOwners), new HashSet<>(uninitialized)); }
         boolean join(State other) {
             boolean changed = moved.addAll(other.moved);
-            return absentOwners.addAll(other.absentOwners) | obligations.addAll(other.obligations) | released.addAll(other.released) | absentLoans.addAll(other.absentLoans) | loans.addAll(other.loans) | changed;
+            return uninitialized.addAll(other.uninitialized) | absentOwners.addAll(other.absentOwners) | obligations.addAll(other.obligations) | released.addAll(other.released) | absentLoans.addAll(other.absentLoans) | loans.addAll(other.loans) | changed;
         }
     }
 
@@ -237,8 +241,7 @@ public final class OwnershipAnalysis {
                 if (op instanceof Access a) {
                     if (inputs.contains(a.place()) && a.kind() != AccessKind.READ && a.kind() != AccessKind.READ_EXCLUSIVE)
                         errors.add(new Diagnostic(index, a.line(), "read-only input does not permit " + a.kind() + ": " + a.place()));
-                    if (owners.contains(a.place()) && state.absentOwners().contains(a.place())
-                            && !state.moved().contains(a.place()) && !state.released().contains(a.place()))
+                    if (owners.contains(a.place()) && state.uninitialized().contains(a.place()))
                         errors.add(new Diagnostic(index, a.line(), "owner may not be initialized: " + a.place()));
                     if (state.moved().contains(a.place())) errors.add(new Diagnostic(index, a.line(), "use of possibly moved " + a.place()));
                     if (state.released().contains(a.place())) errors.add(new Diagnostic(index, a.line(), "use of possibly released " + a.place()));
@@ -253,11 +256,21 @@ public final class OwnershipAnalysis {
                         state.obligations().remove(a.place());
                         if (owners.contains(a.place())) state.absentOwners().add(a.place());
                     }
+                } else if (op instanceof CloseIfOwned close) {
+                    if (inputs.contains(close.place()))
+                        errors.add(new Diagnostic(index, close.line(), "read-only input does not permit RELEASE: " + close.place()));
+                    if (owners.contains(close.place()) && state.uninitialized().contains(close.place()))
+                        errors.add(new Diagnostic(index, close.line(), "owner may not be initialized: " + close.place()));
+                    for (String id : state.loans())
+                        if (overlaps(definitions.get(id).place(), close.place(), unknownPlacesMayOverlap))
+                            errors.add(new Diagnostic(index, close.line(), "RELEASE conflicts with loan " + id));
+                    state.obligations().remove(close.place());
+                    state.absentOwners().add(close.place());
+                    state.released().add(close.place());
                 } else if (op instanceof Borrow b) {
                     if (inputs.contains(b.place()) && b.kind() == Kind.EXCLUSIVE)
                         errors.add(new Diagnostic(index, b.line(), "exclusive borrow of read-only input: " + b.place()));
-                    if (owners.contains(b.place()) && state.absentOwners().contains(b.place())
-                            && !state.moved().contains(b.place()) && !state.released().contains(b.place()))
+                    if (owners.contains(b.place()) && state.uninitialized().contains(b.place()))
                         errors.add(new Diagnostic(index, b.line(), "owner may not be initialized: " + b.place()));
                     if (state.moved().contains(b.place())) errors.add(new Diagnostic(index, b.line(), "borrow of possibly moved " + b.place()));
                     if (state.released().contains(b.place())) errors.add(new Diagnostic(index, b.line(), "borrow of possibly released " + b.place()));
@@ -305,6 +318,7 @@ public final class OwnershipAnalysis {
                     if (!state.absentOwners().contains(input.place()))
                         errors.add(new Diagnostic(index, input.line(), "input may already be initialized: " + input.place()));
                     state.absentOwners().remove(input.place());
+                    state.uninitialized().remove(input.place());
                 } else if (op instanceof Own o) {
                     if (state.obligations().contains(o.place())) errors.add(new Diagnostic(index, o.line(), "ownership may already be active: " + o.place()));
                     if (unknownPlacesMayOverlap) for (String other : state.obligations())
@@ -314,6 +328,7 @@ public final class OwnershipAnalysis {
                         errors.add(new Diagnostic(index, o.line(), "reinitialization is not supported: " + o.place()));
                     state.obligations().add(o.place());
                     state.absentOwners().remove(o.place());
+                    state.uninitialized().remove(o.place());
                 } else if (op instanceof Initialize init) {
                     if (inputs.contains(init.place()))
                         errors.add(new Diagnostic(index, init.line(), "cannot initialize read-only input: " + init.place()));
@@ -329,6 +344,7 @@ public final class OwnershipAnalysis {
                     state.released().remove(init.place());
                     state.obligations().add(init.place());
                     state.absentOwners().remove(init.place());
+                    state.uninitialized().remove(init.place());
                 } else if (op instanceof Transfer t) {
                     if (inputs.contains(t.source())) errors.add(new Diagnostic(index, t.line(), "cannot transfer read-only input: " + t.source()));
                     if (t.source().equals(t.destination())) errors.add(new Diagnostic(index, t.line(), "transfer source equals destination"));
@@ -342,6 +358,7 @@ public final class OwnershipAnalysis {
                     state.moved().add(t.source());
                     state.obligations().add(t.destination());
                     state.absentOwners().remove(t.destination());
+                    state.uninitialized().remove(t.destination());
                 } else if (op instanceof TransferInto t) {
                     if (inputs.contains(t.source())) errors.add(new Diagnostic(index, t.line(), "cannot transfer read-only input: " + t.source()));
                     if (inputs.contains(t.destination())) errors.add(new Diagnostic(index, t.line(), "cannot initialize read-only input: " + t.destination()));
@@ -358,6 +375,7 @@ public final class OwnershipAnalysis {
                     state.released().remove(t.destination());
                     state.obligations().add(t.destination());
                     state.absentOwners().remove(t.destination());
+                    state.uninitialized().remove(t.destination());
                 } else if (op instanceof Exit e) {
                     for (String place : state.obligations()) errors.add(new Diagnostic(index, e.line(), "resource may remain owned at exit: " + place));
                     for (String loan : state.loans()) errors.add(new Diagnostic(index, e.line(), "loan may remain active at exit: " + loan));

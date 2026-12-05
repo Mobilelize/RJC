@@ -14,6 +14,25 @@ class JavaOwnershipControlFlowTest {
         return java.util.List.of(Path.of(dev.rjc.runtime.RjcBuffer.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
     }
 
+    @Test void primitiveExpressionsPreserveBufferOwnershipChecks() throws Exception {
+        Path source = dir.resolve("BufferExpressions.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class BufferExpressions { void f(int offset, int value) { var x = new RjcOwnedBuffer(4 + 4); var view = x.borrow(false); x.writeInt(offset + 4, value * 2); view.close(); x.close(); x.readInt(offset); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("WRITE conflicts with loan")), findings.toString());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("use of possibly released x@")), findings.toString());
+        assertFalse(findings.stream().anyMatch(d -> d.message().contains("unmodeled Java EXPRESSION_STATEMENT")), findings.toString());
+    }
+
+    @Test void sideEffectingArgumentsRemainUnresolved() throws Exception {
+        Path source = dir.resolve("SideEffects.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcBuffer; class SideEffects { void f(int offset) { var x = new RjcBuffer(4); x.writeInt(offset++, 3); x.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        assertTrue(OwnershipAnalysis.analyzeComplete(result.blocks()).stream().anyMatch(d -> d.message().contains("unverified Java call effects")));
+    }
+
     @Test void unitAuditAnalyzesOverloadsConstructorsAndNestedMethods() throws Exception {
         Path source = dir.resolve("WholeUnit.java");
         Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class WholeUnit { WholeUnit() {} void f() { var x = new RjcOwnedBuffer(4); var y = x.move(); x.readInt(0); y.close(); } void f(int n) {} static class Inner { void g() {} } }");
@@ -75,6 +94,16 @@ class JavaOwnershipControlFlowTest {
         assertTrue(findings.stream().anyMatch(d -> d.message().contains("transfer conflicts with loan")), findings.toString());
     }
 
+    @Test void explicitJavaOwnerNestedBorrowChecksParentSuspension() throws Exception {
+        Path source = dir.resolve("OwnedNestedBorrow.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class OwnedNestedBorrow { void f() { var x = new RjcOwnedBuffer(4); var parent = x.borrow(true); var child = parent.borrow(false); parent.writeInt(0, 1); child.close(); parent.close(); x.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        assertTrue(result.blocks().stream().flatMap(b -> b.operations().stream()).anyMatch(OwnershipAnalysis.Reborrow.class::isInstance));
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("loan access conflicts with reborrow child@")), findings.toString());
+    }
+
     @Test void javaAliasObservesMovedOwnerState() throws Exception {
         Path source = dir.resolve("OwnedAlias.java");
         Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class OwnedAlias { void f() { var x = new RjcOwnedBuffer(4); var alias = x; var y = x.move(); alias.readInt(0); y.close(); } }");
@@ -82,6 +111,85 @@ class JavaOwnershipControlFlowTest {
         assertTrue(result.errors().isEmpty(), result.errors().toString());
         var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
         assertTrue(findings.stream().anyMatch(d -> d.message().contains("use of possibly moved x@")), findings.toString());
+    }
+
+    @Test void separatelyAssignedAliasObservesMoveAndDoesNotCreateOwner() throws Exception {
+        Path source = dir.resolve("AssignedAlias.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class AssignedAlias { void f() { var x = new RjcOwnedBuffer(4); RjcOwnedBuffer alias; alias = x; var y = x.move(); alias.readInt(0); y.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("use of possibly moved x@")), findings.toString());
+        assertFalse(findings.stream().anyMatch(d -> d.message().contains("untracked owner: alias@") || d.message().contains("unverified Java call effects")), findings.toString());
+    }
+
+    @Test void separatelyAssignedAliasToInputRetainsReadOnlyContract() throws Exception {
+        Path source = dir.resolve("AssignedInputAlias.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcBuffer; class AssignedInputAlias { void f(RjcBuffer x) { RjcBuffer alias; alias = x; alias.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("read-only input does not permit RELEASE: x@")), findings.toString());
+    }
+
+    @Test void separatelyAssignedViewAliasSharesTheLoanState() throws Exception {
+        Path source = dir.resolve("AssignedViewAlias.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcBuffer; class AssignedViewAlias { void f() { var x = new RjcBuffer(4); var view = x.borrow(false); RjcBuffer.View alias; alias = view; alias.close(); view.readInt(0); x.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("loan may not be active: view@")), findings.toString());
+        assertFalse(findings.stream().anyMatch(d -> d.message().contains("unresolved loan reference: alias@")), findings.toString());
+    }
+
+    @Test void repeatedlyAssignedAliasRemainsUnresolved() throws Exception {
+        Path source = dir.resolve("RepeatedAlias.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcBuffer; class RepeatedAlias { void f(boolean condition) { var x = new RjcBuffer(4); RjcBuffer alias; alias = x; if (condition) alias = x; alias.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("unmodeled Java EXPRESSION_STATEMENT")), findings.toString());
+    }
+
+    @Test void tryWithResourcesCanCloseMovedFromOwnerHandle() throws Exception {
+        Path source = dir.resolve("MovedCleanup.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class MovedCleanup { void f() { try (var x = new RjcOwnedBuffer(4)) { var alias = x; try (var y = x.move()) { y.readInt(0); } } } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        assertTrue(result.blocks().stream().flatMap(b -> b.operations().stream()).anyMatch(OwnershipAnalysis.CloseIfOwned.class::isInstance));
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertFalse(findings.stream().anyMatch(d -> d.message().contains("use of possibly moved x@")), findings.toString());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("incomplete")));
+    }
+
+    @Test void closingMovedAliasDoesNotCloseDestination() throws Exception {
+        Path source = dir.resolve("MovedAliasCleanup.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class MovedAliasCleanup { void f() { var x = new RjcOwnedBuffer(4); var alias = x; var y = x.move(); alias.close(); y.readInt(0); y.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertFalse(findings.stream().anyMatch(d -> d.message().contains("use of possibly moved x@") || d.message().contains("use of possibly released y@")), findings.toString());
+    }
+
+    @Test void explicitMoveIntoReleasedJavaBindingLowersToTransferInto() throws Exception {
+        Path source = dir.resolve("OwnedMoveInto.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class OwnedMoveInto { void f() { var x = new RjcOwnedBuffer(4); x.close(); var y = new RjcOwnedBuffer(4); x = y.move(); x.readInt(0); y.readInt(0); x.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        assertTrue(result.blocks().stream().flatMap(b -> b.operations().stream()).anyMatch(OwnershipAnalysis.TransferInto.class::isInstance));
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("use of possibly moved y@")), findings.toString());
+        assertFalse(findings.stream().anyMatch(d -> d.message().contains("use of possibly released x@") || d.message().contains("ownership may already be active: x@")), findings.toString());
+    }
+
+    @Test void explicitMoveIntoLiveJavaBindingAndBorrowedSourceIsDiagnosed() throws Exception {
+        Path source = dir.resolve("OwnedMoveConflict.java");
+        Files.writeString(source, "import dev.rjc.runtime.RjcOwnedBuffer; class OwnedMoveConflict { void f() { var x = new RjcOwnedBuffer(4); var y = new RjcOwnedBuffer(4); var view = y.borrow(false); x = y.move(); view.close(); x.close(); } }");
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var findings = OwnershipAnalysis.analyzeComplete(result.blocks());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("ownership may already be active: x@")), findings.toString());
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("transfer conflicts with loan")), findings.toString());
     }
 
     @Test void readOnlyBufferParameterDoesNotCreateLocalCleanupObligation() throws Exception {

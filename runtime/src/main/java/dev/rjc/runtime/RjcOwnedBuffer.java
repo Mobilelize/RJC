@@ -42,7 +42,10 @@ public final class RjcOwnedBuffer implements AutoCloseable {
     public View borrow(boolean mutable) {
         RjcBuffer current = live();
         if (views == Integer.MAX_VALUE) throw new IllegalStateException("too many active borrows");
-        RjcBuffer.View borrowed = current.borrow(mutable);
+        return wrap(current.borrow(mutable));
+    }
+
+    private View wrap(RjcBuffer.View borrowed) {
         try {
             View view = new View(this, borrowed);
             views++;
@@ -73,6 +76,13 @@ public final class RjcOwnedBuffer implements AutoCloseable {
 
         public int readInt(long byteOffset) { return borrowed.readInt(byteOffset); }
         public void writeInt(long byteOffset, int value) { borrowed.writeInt(byteOffset, value); }
+
+        /** Reborrow this view; it remains suspended until all child views close. */
+        public View borrow(boolean mutable) {
+            owner.checkThread();
+            if (owner.views == Integer.MAX_VALUE) throw new IllegalStateException("too many active borrows");
+            return owner.wrap(borrowed.borrow(mutable));
+        }
 
         @Override public void close() {
             owner.checkThread();

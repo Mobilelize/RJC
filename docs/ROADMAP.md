@@ -41,6 +41,18 @@ bodies in a compilation unit; unit-level effects and external contracts remain
 unresolved, and the audit cannot certify compilation.
 It identifies source lines for selected unresolved fields, initializer blocks,
 bodyless methods, lambdas and method references.
+Selected resource operations accept side-effect-free primitive argument expressions;
+arguments with unmodeled effects remain unresolved.
+Selected explicit Java owner moves into existing local bindings now lower to the
+IR's `TransferInto` operation and retain allocation uncertainty.
+Cleanup analysis models `RjcOwnedBuffer.close()` on a moved-from handle as a
+no-op, including through stable aliases and try-with-resources.
+The IR separately tracks possibly never-initialized places so released paths
+cannot mask uninitialized paths at a join.
+Separately declared Java owner and view locals assigned once from a stable tracked
+source now retain the source's ownership or loan state.
+`RjcOwnedBuffer` views support checked nested reborrowing; the frontend lowers
+selected calls and tests compare representative cases with rustc.
 
 2026-12-05: Selected vector/array transfers are checked for vector borrow conflicts;
 their managed-array effects and potential wrapper allocations remain unresolved.

@@ -26,7 +26,8 @@ def run() -> int:
             for fixture, expected in (("borrow_sequence.rs", None), ("borrow_conflict.rs", "E0502"),
                                       ("reinitialize_after_move.rs", None), ("conditional_reinitialize.rs", "E0382"),
                                       ("branch_initialization.rs", None), ("branch_missing_initialization.rs", "E0381"),
-                                      ("move_into_existing.rs", None), ("move_borrowed.rs", "E0505")):
+                                      ("move_into_existing.rs", None), ("move_borrowed.rs", "E0505"),
+                                      ("reborrow_nested.rs", None), ("reborrow_conflict.rs", "E0506")):
                 output = Path(temporary) / (fixture + ".rmeta")
                 result = subprocess.run([args.rustc, "--emit=metadata", str(FIXTURES / fixture), "-o", str(output)],
                                         capture_output=True, text=True, check=False)

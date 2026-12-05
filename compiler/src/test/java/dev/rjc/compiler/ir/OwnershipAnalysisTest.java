@@ -6,6 +6,29 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rjc.compiler.ir.OwnershipAnalysis.*;
 
 class OwnershipAnalysisTest {
+    @Test void uninitializedPathIsNotHiddenByAReleasedPathAtJoin() {
+        var graph = List.of(new Block(List.of(new Declare("x", 1)), List.of(1, 2)),
+                new Block(List.of(new Initialize("x", 2), new CloseIfOwned("x", 3)), List.of(3)),
+                new Block(List.of(), List.of(3)),
+                new Block(List.of(new Access("x", AccessKind.READ, 4), new Borrow("b", "x", Kind.SHARED, 5),
+                        new End("b", 6), new CloseIfOwned("x", 7), new Exit(8)), List.of()));
+        var findings = analyzeComplete(graph);
+        for (int line : List.of(4, 5, 7))
+            assertTrue(findings.stream().anyMatch(d -> d.line() == line && d.message().equals("owner may not be initialized: x")), findings.toString());
+    }
+    @Test void closingMovedHandleDoesNotReleaseTransferredOwner() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2),
+                new CloseIfOwned("x", 3), new Access("y", AccessKind.READ, 4),
+                new CloseIfOwned("y", 5), new Exit(6)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty(), analyzeComplete(graph).toString());
+    }
+    @Test void conditionalCloseStillRejectsOutstandingLoansAndUninitializedPlaces() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Borrow("b", "x", Kind.SHARED, 2),
+                new CloseIfOwned("x", 3), new End("b", 4), new Declare("y", 5), new CloseIfOwned("y", 6), new Exit(7)), List.of()));
+        var findings = analyzeComplete(graph);
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("RELEASE conflicts with loan b")), findings.toString());
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("owner may not be initialized: y")), findings.toString());
+    }
     @Test void transferIntoPreviouslyMovedPlaceRestoresItsOwnership() {
         var graph = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2), new Own("z", 3),
                 new TransferInto("z", "x", 4), new Access("x", AccessKind.READ, 5),

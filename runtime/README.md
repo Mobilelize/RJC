@@ -11,6 +11,7 @@ old handle and its aliases. It rejects moves or owner closure while views are li
 try-with-resources handles normal and exceptional cleanup. Ownership enforcement
 for this API is dynamic, confined to the creating thread, and does not prove
 arbitrary Java code safe. Run `./gradlew :examples:runOwnedBufferExample`.
+Its views support nested `borrow(boolean)` calls; close children before parents.
 Views can create nested views with `borrow(boolean)`. A parent is suspended while
 any child is live, mutable children require a mutable parent, and shared children
 can coexist. Children must close before their parent. All levels remain confined

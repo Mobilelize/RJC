@@ -5,6 +5,58 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class RjcOwnedBufferTest {
+    @Test void nestedViewsSuspendParentAndBlockMoveUntilAllClose() {
+        try (var owner = new RjcOwnedBuffer(4); var parent = owner.borrow(true)) {
+            try (var first = parent.borrow(false); var second = parent.borrow(false)) {
+                assertEquals(0, first.readInt(0));
+                assertThrows(IllegalStateException.class, () -> parent.writeInt(0, 1));
+                assertThrows(IllegalStateException.class, parent::close);
+                assertThrows(IllegalStateException.class, owner::move);
+                assertThrows(IllegalStateException.class, () -> first.borrow(true));
+                assertThrows(IllegalStateException.class, () -> parent.borrow(true));
+            }
+            try (var child = parent.borrow(true)) { child.writeInt(0, 17); }
+            assertEquals(17, parent.readInt(0));
+        }
+    }
+
+    @Test void nestedExceptionCleanupReleasesAllViewsBeforeMove() {
+        try (var owner = new RjcOwnedBuffer(4)) {
+            assertThrows(IndexOutOfBoundsException.class, () -> {
+                try (var parent = owner.borrow(true); var child = parent.borrow(true)) {
+                    child.writeInt(4, 1);
+                }
+            });
+            try (var moved = owner.move()) { assertEquals(0, moved.readInt(0)); }
+        }
+    }
+
+    @Test void wrongThreadReborrowDoesNotDamageOwnerState() throws Exception {
+        try (var owner = new RjcOwnedBuffer(4); var parent = owner.borrow(true)) {
+            var failure = new AtomicReference<Throwable>();
+            Thread thread = new Thread(() -> {
+                try { parent.borrow(false); failure.set(new AssertionError("reborrow succeeded")); }
+                catch (WrongThreadException expected) { }
+                catch (Throwable other) { failure.set(other); }
+            });
+            thread.start();
+            thread.join();
+            assertNull(failure.get());
+            try (var child = parent.borrow(false)) { assertEquals(0, child.readInt(0)); }
+        }
+    }
+    @Test void explicitMoveCanReinitializeAClosedJavaBinding() {
+        var target = new RjcOwnedBuffer(4);
+        target.close();
+        try (var source = new RjcOwnedBuffer(4)) {
+            source.writeInt(0, 31);
+            target = source.move();
+            try (var owned = target) {
+                assertEquals(31, owned.readInt(0));
+                assertThrows(IllegalStateException.class, () -> source.readInt(0));
+            }
+        }
+    }
     @Test void moveInvalidatesEveryAliasAndPreservesPayload() {
         try (var original = new RjcOwnedBuffer(4)) {
             var alias = original;
