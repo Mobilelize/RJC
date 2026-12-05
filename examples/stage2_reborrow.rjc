@@ -1,0 +1,9 @@
+owned Buffer data = allocate(4);
+borrowed mutable BufferView parent = data.borrow_mut();
+borrowed readonly BufferView child = parent.borrow();
+print(child.readInt(0));
+child.close();
+parent.writeInt(0, 9);
+parent.close();
+print(data.readInt(0));
+data.close();

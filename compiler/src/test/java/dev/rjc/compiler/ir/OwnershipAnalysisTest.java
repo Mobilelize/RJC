@@ -6,6 +6,153 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rjc.compiler.ir.OwnershipAnalysis.*;
 
 class OwnershipAnalysisTest {
+    @Test void transferIntoPreviouslyMovedPlaceRestoresItsOwnership() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2), new Own("z", 3),
+                new TransferInto("z", "x", 4), new Access("x", AccessKind.READ, 5),
+                new Access("x", AccessKind.RELEASE, 6), new Access("y", AccessKind.RELEASE, 7), new Exit(8)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty(), analyzeComplete(graph).toString());
+    }
+    @Test void transferIntoRejectsLiveDestinationAndBorrowedSource() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Own("y", 2), new Borrow("b", "y", Kind.SHARED, 3),
+                new TransferInto("y", "x", 4), new Exit(5)), List.of()));
+        var findings = analyzeComplete(graph);
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("ownership may already be active: x")));
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("transfer conflicts with loan b")));
+    }
+    @Test void transferIntoRejectsUntrackedAndPossiblyAbsentPlaces() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Access("x", AccessKind.RELEASE, 2),
+                new TransferInto("x", "missing", 3), new Exit(4)), List.of()));
+        var findings = analyzeComplete(graph);
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("source may not be owned: x")));
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("untracked owner: missing")));
+    }
+    @Test void declaredPlaceCanBeInitializedOnEitherBranch() {
+        var graph = List.of(new Block(List.of(new Declare("x", 1)), List.of(1, 2)),
+                new Block(List.of(new Initialize("x", 2)), List.of(3)),
+                new Block(List.of(new Initialize("x", 3)), List.of(3)),
+                new Block(List.of(new Access("x", AccessKind.READ, 4), new Access("x", AccessKind.RELEASE, 5), new Exit(6)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty(), analyzeComplete(graph).toString());
+    }
+    @Test void declaredPlaceMustBeInitializedOnEveryPathBeforeUse() {
+        var graph = List.of(new Block(List.of(new Declare("x", 1)), List.of(1, 2)),
+                new Block(List.of(new Initialize("x", 2)), List.of(3)),
+                new Block(List.of(), List.of(3)),
+                new Block(List.of(new Access("x", AccessKind.READ, 4), new Exit(5)), List.of()));
+        assertTrue(analyzeComplete(graph).stream().anyMatch(d -> d.line() == 4 && d.message().equals("owner may not be initialized: x")));
+    }
+    @Test void failedInitializationKeepsDeclaredPlaceUninitialized() {
+        var graph = List.of(new Block(List.of(new Declare("x", 1), new MayThrow(1), new Initialize("x", 2),
+                new Access("x", AccessKind.RELEASE, 3), new Exit(4)), List.of()),
+                new Block(List.of(new Access("x", AccessKind.READ, 5), new Exit(6)), List.of()));
+        assertTrue(analyzeComplete(graph).stream().anyMatch(d -> d.line() == 5 && d.message().equals("owner may not be initialized: x")));
+    }
+    @Test void movedPlaceCanBeInitializedAndOwnedAgain() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2),
+                new Initialize("x", 3), new Access("x", AccessKind.READ, 4),
+                new Access("x", AccessKind.RELEASE, 5), new Access("y", AccessKind.RELEASE, 6), new Exit(7)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty(), analyzeComplete(graph).toString());
+    }
+    @Test void initializationMustNotOverwriteLiveOwnershipOrLoans() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Borrow("b", "x", Kind.SHARED, 2),
+                new Initialize("x", 3), new End("b", 4), new Access("x", AccessKind.RELEASE, 5), new Exit(6)), List.of()));
+        var findings = analyzeComplete(graph);
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("ownership may already be active: x")));
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("initialization conflicts with loan b")));
+    }
+    @Test void initializationAfterConditionalTransferMustCheckEveryPath() {
+        var graph = List.of(new Block(List.of(new Own("x", 1)), List.of(1, 2)),
+                new Block(List.of(new Transfer("x", "y", 2), new Access("y", AccessKind.RELEASE, 3)), List.of(3)),
+                new Block(List.of(), List.of(3)),
+                new Block(List.of(new Initialize("x", 4), new Access("x", AccessKind.RELEASE, 5), new Exit(6)), List.of()));
+        assertTrue(analyzeComplete(graph).stream().anyMatch(d -> d.message().equals("ownership may already be active: x")));
+    }
+    @Test void conditionalInitializationDoesNotHideMovedStateOnOtherPath() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2)), List.of(1, 2)),
+                new Block(List.of(new Initialize("x", 3)), List.of(3)),
+                new Block(List.of(), List.of(3)),
+                new Block(List.of(new Access("x", AccessKind.READ, 4), new Access("x", AccessKind.RELEASE, 5),
+                        new Access("y", AccessKind.RELEASE, 6), new Exit(7)), List.of()));
+        assertTrue(analyzeComplete(graph).stream().anyMatch(d -> d.line() == 4 && d.message().equals("use of possibly moved x")));
+    }
+    @Test void exceptionalPathBeforeInitializationKeepsPlaceMoved() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2), new MayThrow(1),
+                new Initialize("x", 3), new Access("x", AccessKind.RELEASE, 4),
+                new Access("y", AccessKind.RELEASE, 5), new Exit(6)), List.of()),
+                new Block(List.of(new Access("x", AccessKind.READ, 7),
+                        new Access("y", AccessKind.RELEASE, 8), new Exit(9)), List.of()));
+        assertTrue(analyzeComplete(graph).stream().anyMatch(d -> d.line() == 7 && d.message().equals("use of possibly moved x")));
+    }
+    @Test void initializationRequiresTrackedNonInputPlace() {
+        var unknown = List.of(new Block(List.of(new Initialize("x", 1), new Exit(2)), List.of()));
+        assertTrue(analyzeComplete(unknown).stream().anyMatch(d -> d.message().equals("untracked owner: x")));
+        var input = List.of(new Block(List.of(new Input("x", 1), new Initialize("x", 2), new Exit(3)), List.of()));
+        assertTrue(analyzeComplete(input).stream().anyMatch(d -> d.message().equals("cannot initialize read-only input: x")));
+    }
+    @Test void nestedLoanSuspendsParentUntilChildEnds() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Borrow("parent", "x", Kind.EXCLUSIVE, 2),
+                new Reborrow("child", "parent", Kind.SHARED, 3), new LoanAccess("child", LoanAccessKind.READ, 4),
+                new End("child", 5), new LoanAccess("parent", LoanAccessKind.WRITE, 6), new End("parent", 7),
+                new Access("x", AccessKind.RELEASE, 8), new Exit(9)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty(), analyzeComplete(graph).toString());
+    }
+    @Test void activeReborrowBlocksParentAccessAndEnd() {
+        var graph = List.of(new Block(List.of(new Borrow("parent", "x", Kind.EXCLUSIVE, 1),
+                new Reborrow("child", "parent", Kind.SHARED, 2), new LoanAccess("parent", LoanAccessKind.READ, 3),
+                new End("parent", 4), new End("child", 5)), List.of()));
+        assertTrue(analyze(graph).stream().anyMatch(d -> d.message().equals("loan access conflicts with reborrow child")));
+        assertTrue(analyze(graph).stream().anyMatch(d -> d.message().equals("loan end conflicts with reborrow child")));
+    }
+    @Test void reborrowRequiresActiveAndAppropriateParent() {
+        var graph = List.of(new Block(List.of(new Borrow("parent", "x", Kind.SHARED, 1), new End("parent", 2),
+                new Reborrow("child", "parent", Kind.EXCLUSIVE, 3)), List.of()));
+        var findings = analyze(graph);
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("parent loan may not be active: parent")));
+        assertTrue(findings.stream().anyMatch(d -> d.message().equals("cannot mutably reborrow shared loan: parent")));
+    }
+    @Test void reborrowParentCyclesAreRejected() {
+        var graph = List.of(new Block(List.of(new Reborrow("a", "b", Kind.SHARED, 1),
+                new Reborrow("b", "a", Kind.SHARED, 2)), List.of()));
+        assertThrows(IllegalArgumentException.class, () -> analyze(graph));
+    }
+    @Test void sharedSiblingReborrowsCanCoexistButExclusiveConflicts() {
+        var valid = List.of(new Block(List.of(new Borrow("parent", "x", Kind.EXCLUSIVE, 1),
+                new Reborrow("a", "parent", Kind.SHARED, 2), new Reborrow("b", "parent", Kind.SHARED, 3),
+                new End("b", 4), new End("a", 5), new End("parent", 6)), List.of()));
+        assertTrue(analyze(valid).isEmpty());
+        var invalid = List.of(new Block(List.of(new Borrow("parent", "x", Kind.EXCLUSIVE, 1),
+                new Reborrow("a", "parent", Kind.SHARED, 2), new Reborrow("b", "parent", Kind.EXCLUSIVE, 3)), List.of()));
+        assertTrue(analyze(invalid).stream().anyMatch(d -> d.message().equals("loan b conflicts with loan a")));
+    }
+    @Test void exceptionalCleanupEndsChildrenBeforeParent() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new Borrow("parent", "x", Kind.EXCLUSIVE, 2),
+                new Reborrow("child", "parent", Kind.SHARED, 3), new MayThrow(1), new End("child", 4),
+                new End("parent", 5), new Access("x", AccessKind.RELEASE, 6), new Exit(7)), List.of()),
+                new Block(List.of(new End("child", 8), new End("parent", 9),
+                        new Access("x", AccessKind.RELEASE, 10), new Exit(11)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty(), analyzeComplete(graph).toString());
+    }
+    @Test void readOnlyInputDoesNotCreateAnOwnershipObligation() {
+        var graph = List.of(new Block(List.of(new Input("x", 1), new Access("x", AccessKind.READ, 2), new Exit(3)), List.of()));
+        assertTrue(analyze(graph).isEmpty());
+        assertEquals(List.of(new Diagnostic(0, 1, "unverified input contract: x")), analyzeComplete(graph));
+    }
+    @Test void exclusiveReadConflictsWithSharedBorrowButIsStillReadOnly() {
+        var graph = List.of(new Block(List.of(new Input("x", 1), new Borrow("s", "x", Kind.SHARED, 2),
+                new Access("x", AccessKind.READ_EXCLUSIVE, 3), new End("s", 4), new Exit(5)), List.of()));
+        var findings = analyzeComplete(graph);
+        assertTrue(findings.stream().anyMatch(d -> d.message().contains("READ_EXCLUSIVE conflicts with loan s")));
+        assertFalse(findings.stream().anyMatch(d -> d.message().contains("read-only input does not permit")));
+    }
+    @Test void readOnlyInputCannotBeMutatedReleasedOrTransferred() {
+        var graph = List.of(new Block(List.of(new Input("x", 1), new Access("x", AccessKind.WRITE, 2),
+                new Borrow("v", "x", Kind.EXCLUSIVE, 3), new End("v", 4), new Transfer("x", "y", 5),
+                new Access("y", AccessKind.RELEASE, 6), new Access("x", AccessKind.RELEASE, 7), new Exit(8)), List.of()));
+        var errors = analyzeComplete(graph);
+        assertTrue(errors.stream().anyMatch(d -> d.message().contains("read-only input does not permit WRITE")));
+        assertTrue(errors.stream().anyMatch(d -> d.message().contains("exclusive borrow of read-only input")));
+        assertTrue(errors.stream().anyMatch(d -> d.message().contains("cannot transfer read-only input")));
+        assertTrue(errors.stream().anyMatch(d -> d.message().contains("read-only input does not permit RELEASE")));
+    }
     @Test void conservativeCompleteRejectsPotentialAliasAccessAndBorrow() {
         var graph = List.of(new Block(List.of(new Own("x", 1), new Own("y", 2),
                 new Borrow("a", "x", Kind.EXCLUSIVE, 3), new Access("y", AccessKind.READ, 4),

@@ -1,5 +1,98 @@
 # Exploratory benchmark results
 
+## Checked ownership handle, 2026-12-05
+
+`RjcBufferBenchmark` compares changing read-modify-write operations on a reused
+256-int Java array, `RjcBuffer`, and `RjcOwnedBuffer`. A separate case creates
+and closes an exclusive view around each access; `moveOwner` repeatedly moves the
+handle, stores the new handle in JMH state and returns it. The move and borrow
+operations have no equivalent Java-array comparison in this run. Setup and final
+cleanup are outside the timed methods.
+
+JMH 1.37, Temurin JDK 22.0.2, one thread, one fork, two 1-second warmups,
+three 1-second measurements, average-time mode, GC profiler enabled. Lower is
+better; this is a short exploratory run on the machine described below.
+
+| Operation | Average time | GC profiler allocation |
+|---|---:|---:|
+| Java array read-modify-write | 0.737 ns/op | approximately 0 B/op |
+| `RjcBuffer` read-modify-write | 2.255 ns/op | approximately 0 B/op |
+| `RjcOwnedBuffer` read-modify-write | 2.750 ns/op | approximately 0 B/op |
+| Owned buffer borrow, read-modify-write, close | 3.381 ns/op | 0.024 B/op observed |
+| Owned buffer move | 2.714 ns/op | 24.000 B/op observed |
+
+The checked-owner timing had a 99.9% interval of 0.273–5.227 ns/op with only
+three samples, so its difference from the underlying buffer is not established.
+The move result includes a new handle stored in benchmark state and measured
+garbage collection; it is not a comparison with Rust's compile-time move. The
+borrow result is specific to this JIT and benchmark; generated code was not
+inspected, and it does not establish that borrowing is allocation-free generally.
+The Java array is heap storage and the buffers use native storage, so their
+lifetime and allocation semantics differ. No multi-fork stability, native-memory
+profile or application-level performance was measured.
+
+Raw measurements: [owned-buffer JMH JSON](../benchmarks/results/2026-12-05/owned-buffer-jmh.json).
+Reproduce from the repository root with:
+
+```powershell
+.\gradlew.bat :benchmarks:jmh '-PjmhArgs=dev.rjc.benchmarks.RjcBufferBenchmark.* -bm avgt -tu ns -f 1 -wi 2 -w 1s -i 3 -r 1s -prof gc -rf json -rff results/2026-12-05/owned-buffer-jmh.json'
+```
+
+## Growable integer vector, 2026-12-05
+
+`RjcIntVector` adapts Rust's amortized growth strategy to checked FFM storage.
+The workload appends 256 changing `int` values and sums them. The reuse case
+retains capacity across invocations; the growth case starts empty and includes
+the RJC vector's explicit close and Rust vector destruction. Java arrays rely on
+garbage collection, so cleanup semantics and allocation placement differ.
+
+Windows 10.0.26200, AMD64 Family 25 Model 116, 16 logical processors. JMH 1.37
+used Temurin JDK 22.0.2, one thread, one fork, 2 × 1-second warmup and 3 ×
+1-second measurement iterations. Criterion 0.8.2 used Rust 1.94.1, 2-second
+warmup, about 3 seconds of measurement and 20 samples. One operation is one batch
+of 256 appends and a sum; lower times are better.
+
+| Workload | Harness | Estimate |
+|---|---|---:|
+| Java array, reused | JMH | 98.0 ns/batch |
+| RJC vector, reused | JMH | 188.9 ns/batch |
+| Java array, grow | JMH | 246.0 ns/batch |
+| RJC vector, grow and close | JMH | 1,524.8 ns/batch |
+| Rust `Vec`, reused | Criterion | 163.1 ns/batch |
+| Rust `Vec`, grow and drop | Criterion | 596.5 ns/batch |
+
+These short exploratory runs show the RJC vector behind the Java array in this
+fixture. The JMH error ranges, especially for growth, are wide; more forks and
+warmup are needed. JMH and Criterion use different harnesses, so their values are
+not a controlled cross-language ranking. We did not inspect generated code, profile
+allocations, measure GC or native memory, or pin the machine's power and background
+load. The tests verify correctness separately; no speedup is claimed.
+The JMH numbers above were rerun after adding vector borrow checks, but the
+workloads do not create slices or measure split operations. Earlier JMH files
+below predate those checks and should not be treated as current measurements.
+
+A separate bulk-copy workload changes one input element, copies 256 integers and
+sums them. In another short run with the same JMH settings, Java array copy
+measured 76.3 ns/batch and RJC `extendFrom` measured 79.5 ns/batch. Criterion's
+Rust `extend_from_slice` workload measured 26.5 ns/batch. The three-sample JMH
+error intervals were wider than the estimates, and JMH and Criterion are different
+harnesses; these results do not establish parity or a cross-language ranking.
+Generated code and wrapper allocations were not inspected.
+
+Raw results: [JMH after borrow checks](../benchmarks/results/2026-12-05/vector-jmh-borrows.json),
+[earlier JMH reuse and growth](../benchmarks/results/2026-12-05/vector-jmh-growth.json),
+[earlier JMH reuse run](../benchmarks/results/2026-12-05/vector-jmh.json),
+[Rust reuse repeat](../benchmarks/results/2026-12-05/vector-rust-reuse-repeat/),
+[Rust initial reuse](../benchmarks/results/2026-12-05/vector-rust/), and
+[Rust growth](../benchmarks/results/2026-12-05/vector-rust-growth/). Bulk-copy raw
+data: [JMH](../benchmarks/results/2026-12-05/vector-jmh-bulk.json) and
+[Rust](../benchmarks/results/2026-12-05/vector-rust-bulk/).
+
+Reproduce the Java run with `:benchmarks:jmh` and `jmhArgs` selecting
+`RjcIntVectorBenchmark`; run the Rust side with `cargo bench --locked --manifest-path
+benchmarks/rust/Cargo.toml --bench vector`. Use the same warmup and sample settings
+above when comparing a repeat.
+
 Date: 2026-12-04. These are first-run diagnostics, not performance claims or a
 Stage 5 acceptance result.
 

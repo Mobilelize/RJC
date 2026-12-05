@@ -99,12 +99,35 @@ public final class RjcBuffer implements AutoCloseable {
         private final MemorySegment segment;
         private final RjcBuffer owner;
         private final boolean mutable;
+        private final View parent;
+        private int sharedChildren;
+        private boolean mutableChild;
         private boolean closed;
 
         private View(RjcBuffer owner, boolean mutable) {
+            this(owner, mutable, null);
+        }
+
+        private View(RjcBuffer owner, boolean mutable, View parent) {
             this.owner = owner;
             this.segment = owner.segment;
             this.mutable = mutable;
+            this.parent = parent;
+        }
+
+        /** Creates a nested view; the parent cannot be accessed or closed while children are live. */
+        public View borrow(boolean mutable) {
+            ensureAccessible(segment);
+            if (closed) throw new IllegalStateException("borrow is closed");
+            if (mutable && !this.mutable) throw new IllegalStateException("cannot mutably reborrow an immutable view");
+            if (mutableChild || (mutable && sharedChildren != 0))
+                throw new IllegalStateException("reborrow conflicts with active reborrow");
+            if (!mutable && sharedChildren == Integer.MAX_VALUE)
+                throw new IllegalStateException("too many active reborrows");
+            View child = new View(owner, mutable, this);
+            if (mutable) mutableChild = true;
+            else sharedChildren++;
+            return child;
         }
 
         public int readInt(long byteOffset) {
@@ -125,14 +148,23 @@ public final class RjcBuffer implements AutoCloseable {
             if (closed) {
                 throw new IllegalStateException("borrow is closed");
             }
+            if (mutableChild || sharedChildren != 0) {
+                throw new IllegalStateException("view has active reborrows");
+            }
         }
 
         @Override
         public void close() {
             ensureAccessible(segment);
             if (!closed) {
+                if (mutableChild || sharedChildren != 0) {
+                    throw new IllegalStateException("view has active reborrows");
+                }
                 closed = true;
-                if (mutable) owner.mutableBorrow = false;
+                if (parent != null) {
+                    if (mutable) parent.mutableChild = false;
+                    else parent.sharedChildren--;
+                } else if (mutable) owner.mutableBorrow = false;
                 else owner.sharedBorrows--;
             }
         }

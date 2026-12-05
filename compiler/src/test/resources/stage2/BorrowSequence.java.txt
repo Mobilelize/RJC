@@ -1,0 +1,13 @@
+import dev.rjc.runtime.RjcBuffer;
+class BorrowSequence {
+    void f() {
+        var values = new RjcBuffer(4);
+        var shared = values.borrow(false);
+        shared.readInt(0);
+        shared.close();
+        var exclusive = values.borrow(true);
+        exclusive.writeInt(0, 2);
+        exclusive.close();
+        values.close();
+    }
+}

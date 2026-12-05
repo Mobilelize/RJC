@@ -64,19 +64,25 @@ contract or return-boundary proof is implemented yet.
 IR operation constructors require explicit access/loan kinds and nonblank owner
 and loan names. This validates the model's inputs, not the identity or aliasing of
 the Java values a future frontend may associate with them.
-It does not generate cleanup or infer exception edges. None can establish alias
-safety; none is the finalized IR.
+The standalone graph analysis does not itself generate cleanup or infer exception
+edges. None of these analyses establishes general alias safety or is the finalized IR.
 
-The experimental Java source audit uses javac's public tree API to find explicit
-object and array creation and labels each unresolved. It is read-only and does not
-yet detect implicit allocations, connect Java trees to ownership IR, or claim a
-complete deterministic-scope check.
+The Java source audit uses javac's public tree API to inventory explicit and selected
+implicit allocation/effect sites as unresolved. It is read-only and does not claim
+complete allocation coverage or a deterministic-scope proof.
 Its experimental IR bridge preserves unresolved sites but deliberately prevents
 success because a flat inventory does not establish complete control flow or effects.
 The experimental ownership IR also records explicit allocation classifications
 and evidence text. Its deterministic analysis rejects managed and unresolved sites
 and does not trust deterministic or eliminated claims until evidence verification
-exists. This is not yet wired to Java or a production operating mode.
+exists. The read-only Java source frontend can feed this IR; no production
+deterministic operating mode exists.
+
+The separate Java ownership source frontend now lowers selected local buffer
+operations and structured control flow to ownership IR. It resolves symbols using
+javac and retains an unconditional incomplete-coverage diagnostic. It is not a
+strict Java compiler mode. `docs/STAGE2-COVERAGE.md` lists supported constructs and
+outstanding work, including exceptional control flow and external contracts.
 
 ## Compiler
 Pipeline: parse → resolve types/symbols → lower to typed control-flow IR → ownership/lifetime/effect analysis → cleanup insertion → optimization → verification → backend → packaging. IR must represent exceptional edges, aliasing, memory effects, moves, borrows and source locations. Investigate Rust HIR/MIR and JVM constraints. Maintain diagnostics with source spans and actionable errors. Consider javac frontend reuse, existing parsers and class-file libraries before writing replacements; decide after research. Keep backend-neutral IR and versioned metadata for cross-module contracts.
@@ -136,8 +142,10 @@ configured for the runtime artifact but no remote publication endpoint or releas
 credentials are configured. Gradle dependency locking and `Cargo.lock` pin
 transitive build dependencies.
 
-The current compiler remains a Python prototype, invoked by Gradle verification and
-sample-compilation tasks. Java implementation is a future compiler milestone. A
+The executable Stage 1 compiler remains a Python prototype, invoked by Gradle
+verification and sample-compilation tasks. Java-based ownership source analysis
+is implemented separately, but a Java compilation frontend and code generator are
+future work. A
 dedicated RJC Gradle plugin and the proposed `rjc { strictOwnership ... }` DSL are
 future work; no such plugin API exists yet. Benchmark fixtures are not equivalent
 enough to support performance claims.

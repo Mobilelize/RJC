@@ -1,0 +1,10 @@
+owned Buffer first = allocate(4);
+first.writeInt(0, 17);
+owned Buffer saved = move(first);
+owned Buffer second = allocate(4);
+second.writeInt(0, 31);
+first = move(second);
+print(saved.readInt(0));
+print(first.readInt(0));
+first.close();
+saved.close();

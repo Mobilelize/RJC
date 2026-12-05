@@ -1,0 +1,6 @@
+owned Buffer data = allocate(4);
+borrowed readonly BufferView view = data.borrow();
+print(view.readInt(0));
+data.writeInt(0, 9);
+print(data.readInt(0));
+data.close();

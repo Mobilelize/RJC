@@ -9,6 +9,69 @@ import org.junit.jupiter.api.Test;
 
 final class RjcBufferTest {
     @Test
+    void nestedViewsSuspendParentAndEnforceSharedExclusiveRules() {
+        try (RjcBuffer buffer = new RjcBuffer(4); var parent = buffer.borrow(true)) {
+            var first = parent.borrow(false);
+            var second = parent.borrow(false);
+            assertThrows(IllegalStateException.class, () -> parent.readInt(0));
+            assertThrows(IllegalStateException.class, parent::close);
+            assertThrows(IllegalStateException.class, () -> parent.borrow(true));
+            assertThrows(IllegalStateException.class, () -> first.writeInt(0, 1));
+            first.close();
+            assertThrows(IllegalStateException.class, () -> parent.writeInt(0, 1));
+            second.close();
+            try (var child = parent.borrow(true)) {
+                child.writeInt(0, 7);
+                try (var grandchild = child.borrow(false)) {
+                    assertEquals(7, grandchild.readInt(0));
+                    assertThrows(IllegalStateException.class, () -> child.writeInt(0, 8));
+                    assertThrows(IllegalStateException.class, child::close);
+                }
+                child.writeInt(0, 9);
+            }
+            assertEquals(9, parent.readInt(0));
+        }
+    }
+
+    @Test
+    void immutableViewCannotCreateMutableChild() {
+        try (RjcBuffer buffer = new RjcBuffer(4); var parent = buffer.borrow(false)) {
+            assertThrows(IllegalStateException.class, () -> parent.borrow(true));
+            try (var child = parent.borrow(false)) {
+                assertEquals(0, child.readInt(0));
+            }
+            assertEquals(0, parent.readInt(0));
+        }
+    }
+
+    @Test
+    void failedNestedAccessStillAllowsOrderedCleanup() {
+        try (RjcBuffer buffer = new RjcBuffer(4); var parent = buffer.borrow(true)) {
+            assertThrows(IndexOutOfBoundsException.class, () -> {
+                try (var child = parent.borrow(true)) { child.writeInt(4, 1); }
+            });
+            parent.writeInt(0, 12);
+            assertEquals(12, parent.readInt(0));
+        }
+    }
+
+    @Test
+    void nestedViewCannotBeCreatedOrClosedFromAnotherThread() throws Exception {
+        try (RjcBuffer buffer = new RjcBuffer(4); var parent = buffer.borrow(true); var child = parent.borrow(false)) {
+            var creationFailure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+            var closeFailure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+            Thread worker = new Thread(() -> {
+                try { parent.borrow(false); } catch (Throwable error) { creationFailure.set(error); }
+                try { child.close(); } catch (Throwable error) { closeFailure.set(error); }
+            });
+            worker.start();
+            worker.join();
+            assertTrue(creationFailure.get() instanceof WrongThreadException);
+            assertTrue(closeFailure.get() instanceof WrongThreadException);
+            assertEquals(0, child.readInt(0));
+        }
+    }
+    @Test
     void exceptionalBorrowedAccessStillAllowsOwnerCleanup() {
         RjcBuffer buffer = new RjcBuffer(4);
         try {

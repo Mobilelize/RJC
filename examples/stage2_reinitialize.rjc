@@ -1,0 +1,9 @@
+owned Buffer first = allocate(4);
+first.writeInt(0, 29);
+owned Buffer transferred = move(first);
+first = allocate(4);
+first.writeInt(0, 13);
+print(transferred.readInt(0));
+print(first.readInt(0));
+first.close();
+transferred.close();

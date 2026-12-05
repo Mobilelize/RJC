@@ -20,13 +20,47 @@ The prototype invokes `javac` from `PATH`; its selected JDK controls the emitted
 class-file version independently of Gradle's Java toolchain.
 
 This is not a Java parser or compatibility compiler. The source checker supports
-straight-line owned buffers, explicit moves, read-only/mutable borrows, integer
+straight-line owned buffers, explicit moves, read-only/mutable borrows, nested reborrows, integer
 reads/writes, printing, and explicit release. See `docs/ROADMAP.md` for limits.
 Source diagnostics identify the statement line, including the declaration of an
 owner or view left unreleased. Source input must be UTF-8.
-Its generated `finally` closes owner variables in reverse declaration order and
+Its generated `finally` closes owner slots in reverse creation order and
 preserves unchecked body failures when cleanup also fails. General drop semantics
 remain under investigation.
+
+An explicitly moved or released Stage 1 buffer can be initialized again with
+`buffer = allocate(4);`. Overwriting a live owner is rejected. Each allocation
+gets a separate cleanup slot, and a move clears the old slot. Run the example with:
+
+```powershell
+python compiler/rjc.py examples/stage2_reinitialize.rjc --class-name Reinitialize -d out
+java -cp out Reinitialize
+```
+
+This syntax belongs to the prototype, not standard Java.
+The subset also supports moving into a moved or released binding with
+`destination = move(source);`; overwriting a live buffer remains an error. See
+`examples/stage2_move_into.rjc` for an executable example.
+
+Stage 2 also has a read-only Java ownership graph checker. Run the deliberately
+invalid example with:
+
+```powershell
+.\gradlew.bat :compiler:ownershipJava '-PrjcOwnershipSource=examples/stage2/OwnershipDemo.java' '-PrjcOwnershipMethod=check'
+```
+
+It always reports incomplete coverage and exits nonzero; it cannot certify Java
+code yet. Supported source constructs, classpath configuration and deferred
+mechanisms are listed in `docs/STAGE2-COVERAGE.md`.
+Use `:compiler:ownershipJavaUnit` with `-PrjcOwnershipSource=<file>` to audit
+each explicit method and constructor body, including overloads. That audit also
+fails closed because class initialization and other unit-level behavior are not
+verified. Selected fields, initializer blocks, unavailable bodies, lambdas and
+method references are reported with their source lines.
+The Stage 1 compiler can also emit its parsed ownership operations with
+`--ownership-ir <file>`. The `:compiler:ownershipIr` task reads that file into
+the ownership IR; it reports incomplete cleanup and allocation evidence and does
+not gate Stage 1 compilation.
 Prototype owner and view names map to generated Java locals, preventing collisions
 with Java keywords and compiler-generated locals. Output class naming still follows
 the separate `--class-name` option.
@@ -37,6 +71,16 @@ references. Class names use the prototype's ASCII identifier subset.
 Numeric literals are interpreted as decimal, including leading zeroes. Buffer
 sizes and byte offsets must fit signed 64-bit values; written integers must fit
 signed 32-bit values. Buffer bounds remain checked by the runtime.
+`--infer-view-lifetimes` opts into automatic view closure after its last use in
+the straight-line prototype. Views with explicit `close()` keep their explicit
+lifetime. This does not infer Java lifetimes or implement Rust's general NLL.
+For nested views, inferred closure keeps each parent alive through its children and
+closes children before parents.
+
+```powershell
+python compiler/rjc.py examples/stage2_last_use.rjc --infer-view-lifetimes --class-name LastUse -d out
+java -cp out LastUse
+```
 
 An experimental read-only Java audit finds explicit `new` expressions and labels
 them unresolved. Run it from the repository root with:

@@ -1,6 +1,200 @@
 # Research ledger
 
-Last updated: 2026-12-04. Source inspection began after reading every repository
+## 2026-12-05: growable integer vector
+
+Pinned Rust 1.91.0 `library/alloc/src/vec/mod.rs` lines 2571–2573 delegates
+`push` to `push_mut`; `library/alloc/src/raw_vec/mod.rs` lines 162–169 selects a
+four-element minimum for moderate element sizes, and lines 635–663 computes the
+required capacity, doubles the previous capacity and grows storage. RJC adapts
+that growth policy for `int` values using checked FFM segments and a confined
+arena; it does not copy rustc or claim `Vec<T>` compatibility. RJC `pop()` throws
+on empty rather than returning Rust `Option`. Allocation, copying and cleanup use
+the public OpenJDK FFM API; source references for confined arenas and segment
+lifetime are recorded in the Stage 0 audit. Runtime tests cover growth, bounds,
+overflow, cleanup, wrong-thread use and randomized comparison with a Java list.
+
+- D047 (implemented): `RjcIntVector` owns its native storage, preserves values on
+  growth, checks logical bounds and requires explicit closure. No view or general
+  ownership inference is exposed. A Java example runs through Gradle.
+- Benchmarks: matched 256-element append/sum workloads compare reused and growing
+  RJC, Java-array and Rust-vector implementations. The short runs, raw data and
+  limitations are recorded in `docs/BENCHMARK-RESULTS.md`; no speedup is claimed.
+
+### Vector slices and disjoint mutable splits
+
+Rust 1.91.0 `library/alloc/src/vec/mod.rs` lines 1657–1665 and 1689–1697 exposes
+shared and mutable slices restricted to initialized elements; `library/core/src/slice/mod.rs`
+lines 2186–2193 checks a split point before constructing disjoint mutable slices.
+RJC adapts these semantics with checked indices and explicit, confined leases; it
+does not copy the underlying pointer operations. The vector refuses direct access,
+growth or closure while slices are live. A split retains its exclusive lease until
+both halves close. Runtime tests cover overlaps, mutability, empty and invalid
+ranges, independently closed halves, exceptional exits and wrong-thread closure.
+
+- D048 (implemented runtime subset): provide shared/mutable vector slices and a
+  checked disjoint mutable split. Nested vector reborrows were added in D050. The example runs the split through
+  standard Java. JMH was rerun after the added checks; results and raw data are in
+  `docs/BENCHMARK-RESULTS.md` and do not time slice creation.
+
+- D049 (in progress): the read-only Java ownership frontend recognizes selected
+  vector construction, access, mutation and slice operations. It represents a
+  mutable split as one exclusive loan covering both halves and tracks direct
+  half reads/writes; independently closing or escaping a half remains unresolved.
+  A distinct exclusive-read operation reflects the runtime's conservative rule
+  that even owner reads are blocked while a slice is live. Tests exercise shared
+  slices, grouped splits, read-only parameters and unresolved half closure. The
+  checker still fails closed and does not establish complete Java ownership safety.
+
+- D050 (implemented runtime subset): vector slices support checked nested
+  reborrows; parents are suspended until children close, and children of the two
+  disjoint split halves can coexist. `Split.close` attempts both halves and
+  preserves multiple cleanup failures. Tests cover mutation rules, bounds,
+  nested exception cleanup, retry after failed close and wrong-thread access.
+  The Java frontend lowers selected reborrows using the existing parent-loan IR;
+  the grouped split model is conservative across its two halves. Rust place and
+  reborrow source references are recorded in D045 and D048.
+
+- D051 (implemented runtime subset): `RjcIntVector.extendFrom` and `copyInto`
+  transfer checked ranges between Java arrays and owned vector storage. Rust 1.91.0
+  `library/alloc/src/vec/mod.rs` lines 3309–3312 delegates `extend_from_slice`;
+  `vec/spec_extend.rs` lines 54–62 specializes copied slice elements. OpenJDK
+  `java/lang/foreign/MemorySegment.java` lines 1468–1478 and 1581–1595 describes
+  array-backed segments and checked segment copy. Tests cover offsets, growth,
+  empty transfers, invalid ranges, active borrows and randomized integer values.
+  Java array wrappers remain managed and no allocation-free claim is made.
+
+- D052 (benchmark): added matched array-copy/sum workloads for Java arrays, RJC
+  `extendFrom` and Rust `Vec::extend_from_slice`. Short JMH and Criterion runs,
+  raw samples and limitations are in `docs/BENCHMARK-RESULTS.md`. Different
+  harnesses, wide JMH intervals and uninspected generated code prevent a performance
+  parity or cross-language claim. Source references for bulk extension are in D051.
+
+- D053 (implemented runtime subset): add checked `insert`, `remove` and `truncate`
+  operations, with vector mutation rejected during a live slice borrow. Rust
+  1.91.0 `library/alloc/src/vec/mod.rs` lines 2098–2108, 2194–2218 and 1620–1633
+  cover the corresponding operations; OpenJDK `MemorySegment.java` lines 1549–1559
+  specifies overlap-safe copying. Tests cover order, boundaries, borrow conflicts,
+  randomized Java-list comparison and source-level mutation diagnostics. These
+  operations have not been benchmarked.
+
+- D054 (implemented frontend subset): selected vector-to-array transfers lower to
+  the appropriate vector read or write access, so active slice conflicts are
+  diagnosed. Managed array effects and possible wrapper allocation remain unknown;
+  tests verify these unresolved effects are retained alongside borrow diagnostics.
+
+- D055 (implemented whole-place IR): explicit `Initialize` restores ownership of
+  a tracked place after its previous value was transferred or released. It rejects
+  a potentially live owner, a conflicting loan or read-only input and preserves
+  conservative branch and exceptional-path state. Rust 1.91.0
+  `compiler/rustc_borrowck/src/lib.rs` lines 2218–2228 permits assignment to an
+  uninitialized whole local; `compiler/rustc_mir_dataflow/src/impls/initialized.rs`
+  lines 333–352 tracks present/absent initialization effects. The caller and
+  partial-place rules require further audit; `tests/ui/borrowck/borrowck-reinit.rs`
+  is a source test entry point. RJC unit tests cover transfer, branches, live
+  borrows and exceptional paths, with separate pinned-rustc fixtures. This is not
+  Java assignment lowering, partial initialization, or automatic destruction.
+
+- D056 (implemented executable subset): Stage 1 accepts explicit allocation into
+  a moved or released buffer binding, lowers it to a fresh JVM local and emits
+  `Initialize` plus unresolved allocation evidence in its IR. A live binding cannot
+  be overwritten. Moved source locals are cleared and each allocation has its own
+  cleanup slot, retaining reverse allocation-slot cleanup on exceptions. Tests
+  exercise class verification, output, rejection, IR import and exceptional cleanup.
+  Rust source for initialized-place tracking is in D055; Rust 1.91.0
+  `compiler/rustc_mir_transform/src/elaborate_drops.rs` lines 21–30 describes
+  drop flags for possibly uninitialized places, and lines 60–83 computes the
+  initialization data. RJC's generated cleanup is a restricted adaptation, not
+  rustc drop elaboration. General Java assignment and inferred cleanup remain pending.
+
+- D057 (implemented Java frontend subset): when an owner local was declared with
+  a recognized resource constructor, subsequent assignment of another recognized
+  construction lowers to `Initialize`. The analyzer reports an overwrite if the
+  old ownership may still be active, and clears moved/released state only after
+  initialization. Tests cover explicit close followed by construction and live
+  overwrite. Exceptional construction remains represented conservatively; alias
+  and arbitrary Java assignment effects remain unresolved, and the mandatory
+  incomplete-coverage diagnostic is unchanged. Rust initialization references
+  are recorded in D055.
+
+- D058 (implemented ownership IR and Java graph subset): `Declare` introduces a
+  tracked but uninitialized whole place; `Initialize` supplies its value. Java
+  resource locals declared without initializers now lower this way, including
+  separate constructor assignments on alternative branches. The analyzer retains
+  uninitialized state when a branch or exceptional path skips initialization.
+  Rust 1.91.0 `compiler/rustc_mir_dataflow/src/impls/initialized.rs` lines
+  102–137 and 192–227 describes the maybe-initialized and maybe-uninitialized
+  analyses and their relationship at control-flow joins and drops. RJC tests cover
+  both branch outcomes, missing initialization and an exception before assignment;
+  pinned-rustc fixtures cover the corresponding branch-initialization distinction.
+  Partial places, Java alias rebinding and generated cleanup remain unresolved.
+
+- D059 (implemented Java graph correction): a bare tracked local declaration no
+  longer has an invented exception edge; a constructor initialization still has
+  one. OpenJDK 25 `src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java`
+  lines 1056–1063 generates an initializer expression only when one exists.
+  Rust 1.91.0 `compiler/rustc_borrowck/src/lib.rs` line 844 treats `StorageLive`
+  as having no borrow-check transfer effect. A frontend regression test checks
+  both the declaration and constructor edges. This does not prove arbitrary
+  declarations or operations exception-free.
+
+- D060 (implemented executable ownership subset): explicit `target = move(source)`
+  transfers a buffer into an existing moved or released binding. The `TransferInto`
+  IR operation checks ownership of the source, live destination, read-only inputs,
+  and conflicting loans. Generated code clears the old source slot and maintains
+  the existing cleanup-slot ordering. Rust 1.91.0 `compiler/rustc_borrowck/src/lib.rs`
+  lines 2218–2228 describes assignment to an uninitialized place; initialization
+  dataflow and move sources are recorded in D055 and D058. Pinned-rustc fixtures
+  cover move into a prior binding and moving a borrowed value; RJC compiler and
+  IR tests cover the accepted and rejected subset. Rust permits assignment over a
+  live owned value with drop behavior; RJC rejects that case until cleanup semantics
+  are modeled. This does not change Java reference assignment.
+
+- D061 (implemented Java runtime and frontend subset): `RjcOwnedBuffer` exposes
+  an explicitly owned, confined buffer handle. `move()` creates a new handle and
+  invalidates the previous handle, including its Java aliases. Shared/exclusive
+  views delegate to the checked buffer and must close before a move or owner close.
+  Java try-with-resources supplies cleanup. Tests cover alias invalidation, borrow
+  conflicts, exception cleanup and wrong-thread access. The Java graph recognizes
+  selected constructors, moves, views and accesses, while retaining the incomplete
+  coverage marker and unresolved wrapper allocation. Pinned Rust 1.91.0
+  `library/core/src/mem/mod.rs` lines 876–892 shows replacement moving out a value
+  before writing its replacement; `library/core/src/cell.rs` lines 1025–1045 and
+  1120–1138 obtains checked shared/exclusive guards; `library/alloc/src/boxed.rs`
+  lines 1656–1666 describes owned allocation cleanup. These are adaptable ideas,
+  not equivalent Java or Rust semantics; the RJC handle uses runtime checks,
+  managed wrapper allocations and explicit cleanup. Rust source is MIT OR
+  Apache-2.0; no source was copied. Full Java strict compilation remains pending.
+
+- D062 (benchmark): added JMH cases for checked owner access, one-operation
+  exclusive borrows, and moving an owner, alongside existing array and buffer
+  access cases. A short GC-profiled run observed 24 B per moved handle in this
+  fixture. The data and limitations are in `docs/BENCHMARK-RESULTS.md`; no
+  universal allocation or performance claim follows, and Rust moves were not
+  measured with an equivalent harness.
+
+- D063 (implemented source-unit audit): enumerate explicit source method and
+  constructor bodies, including overloads and nested classes, and run the existing
+  ownership graph on each. An explicit unit-level unresolved finding covers field
+  initializers, implicit members, external bodies, lambdas and class loading; the
+  audit always exits nonzero and cannot certify a class. OpenJDK 25
+  `src/jdk.compiler/share/classes/com/sun/source/util/TreeScanner.java` lines
+  196–225 traverses class members and method bodies, while
+  `com/sun/tools/javac/jvm/Gen.java` lines 2464–2480 normalizes and generates
+  class definitions. Tests cover overloads, explicit constructors, nested methods,
+  ownership errors, and the fail-closed empty-method case. This is an audit, not
+  interprocedural ownership, a strict compilation gate, or proof of loaded code.
+
+- D064 (implemented unit audit diagnostics): report source locations for fields,
+  field initializers, static and instance initializer blocks, bodyless methods,
+  lambdas and method references. Their effects remain unresolved; no diagnostic
+  implies a particular operation allocates or violates ownership. OpenJDK 25
+  `src/jdk.compiler/share/classes/com/sun/source/util/TreeScanner.java` lines
+  196–225, 238–245, 270–271 and 646–648 traverses these respective source-tree
+  constructs. Tests assert line numbers for fields, initializer blocks,
+  unavailable method bodies and lambda captures; implicit and transformed code
+  remain covered only by the unit-wide incomplete marker.
+
+Last updated: 2026-12-05. Source inspection began after reading every repository
 document. This ledger separates verified source observations from design proposals.
 The workspace Git repository is present. Git's partial-clone blob fetch failed, so
 full release archives were downloaded instead; archive hashes and resolved commits
@@ -142,6 +336,39 @@ compiletest and OpenJDK jtreg runs, Rust submodule sources, frontend expansion,
 native vs heap memory tradeoffs, and the supported JDK policy.
 
 ## Decision log
+
+D055: Add an explicit whole-place initialization operation to the ownership IR.
+It does not infer moves from Java assignment or replace a live resource; the
+frontend remains fail-closed until identity, allocation and cleanup are modeled.
+
+D056: Expose reinitialization in the existing explicit Stage 1 language before
+attempting standard Java syntax. Preserve every allocation in a separate cleanup
+slot and clear the source slot on transfer; do not infer a Java move.
+
+D057: Lower only selected constructor reassignments in the read-only Java graph;
+do not change Java execution or treat ordinary reference assignment as a move.
+
+D058: Separate owner declaration from initialization so mutually exclusive
+initializations share one tracked place while preserving conservative join state.
+
+D059: Only omit the exception edge for the explicitly modeled declaration with
+no initializer; preserve conservative exception edges for resource operations.
+
+D060: Support explicit transfer into an existing empty place without treating
+Java reference assignment as a move or silently discarding a live owner.
+
+D061: Provide an opt-in checked Java owner handle and lower its selected operations
+to existing ownership IR. Preserve Java assignment semantics and do not use the
+incomplete graph as a compilation or safety proof.
+
+D062: Measure handle movement and borrow overhead before proposing ownership
+optimizations; retain the observed allocation and negative results.
+
+D063: Audit all explicit method bodies in a source unit without treating their
+individual graphs as evidence that unmodeled unit-level behavior is safe.
+
+D064: Attach source locations to identifiable unresolved unit-level constructs,
+while retaining the unconditional whole-unit coverage limitation.
 
 Stage 1 borrow syntax correction: the prototype previously inferred mutable kind
 from the declaration when `.borrow()` was used, accidentally accepting a mutable
@@ -848,3 +1075,236 @@ is claimed. For the class-loading probe, pinned OpenJDK jdk-25+36
 class definition to `defineClass1`; HotSpot's `classfile/classFileParser.cpp`
 lines 3402–3407 checks the SourceFile attribute. The probe changes source-file
 metadata and defines a separate class; it does not cover arbitrary transformations.
+
+### Stage 2 Java source control flow and ownership
+
+Pinned Rust 1.91.0 `compiler/rustc_middle/src/mir/syntax.rs` lines 704–719 defines
+goto and switch terminators; `compiler/rustc_borrowck/src/dataflow.rs` lines
+444–463 kills out-of-scope loans at a location before adding later loans. Pinned
+OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Flow.java`
+lines 2644–2664 scan loop conditions/bodies and continue edges, lines 2954–2972
+merge branch initialization state, and lines 3010–3023 handle continue, return and
+throw. Earlier ledger entries trace rustc place conflicts and drop elaboration.
+These observations motivate the RJC graph; they do not establish equivalence.
+Rust source is MIT OR Apache-2.0 and OpenJDK GPL-2.0 with file-specific Classpath
+Exception; no implementation was copied.
+
+- D026 (in progress): lower a selected Java method into ownership IR using javac
+  symbols, explicit normal and conservative exceptional edges. Recognize local
+  `RjcBuffer` operations and final-local aliases; preserve unsupported operations,
+  unknown calls, unverified returns and catch selection as unresolved effects.
+  The frontend always emits an incomplete-coverage marker and never certifies
+  safety. `docs/STAGE2-COVERAGE.md` records each requested mechanism and remaining
+  work; no Java assignment has been silently redefined as a Rust move.
+- Tests: Java graph and CLI tests cover branches, loops, release, shared/exclusive
+  loans, immutable aliases, unresolved aliases, returns, calls, `finally`, catch
+  dispatch and compiler errors. Gradle's `ownershipJava` example reports a possible
+  use after release and incomplete coverage. Using the pinned rustc 1.91.0 binary,
+  `borrow_sequence.rs` compiled to metadata, while `borrow_conflict.rs` failed
+  with E0502 as expected. The analogous Java fixtures produce no borrow-conflict
+  finding and a borrow-conflict finding respectively; both remain uncertified.
+
+- D027 (in progress): lower try-with-resources only when all resources resolve to
+  recognized local buffer/view operations. Cleanup runs in reverse order on normal,
+  return, loop-exit and exceptional paths; failure during later initialization or
+  close continues cleanup of earlier resources. Unknown resources remain unresolved.
+  Tests inspect these edges, including a failed view close followed by owner cleanup.
+  Pinned OpenJDK `comp/Lower.java` lines 1551–1567, 1579–1613 and 1636–1692 trace
+  try-with-resources expansion and close calls; exception suppression and the full
+  Java lowering remain unmodeled, and the frontend stays fail-closed.
+
+- D028 (in progress): the Stage 1 parser may emit a versioned sequence of its
+  actual ownership operations, read by `Stage1OwnershipIr` into the shared graph.
+  A compiler-to-IR integration test covers an owner move, borrow and access.
+  Allocation classification and generated cleanup/exception edges remain unresolved;
+  this optional output does not gate Stage 1 compilation or prove safety. Rust MIR
+  operation and control-flow source references are recorded in D026.
+
+- D029 (in progress): lower recognized buffer/view reads in primitive local
+  initializers, assignments and return expressions into ownership access operations.
+  Reference-typed return conversion remains explicitly unresolved. Tests cover
+  reads after owner release, reads after a view ends and reference-return boxing.
+  This is selected expression coverage, not full Java expression or effect lowering.
+
+- D030 (in progress): both source-to-IR paths inventory recognized buffer
+  construction and borrowed-view wrapper sites as unresolved allocations with
+  source positions and evidence text. Deterministic analysis rejects these claims;
+  no placement, elimination or transformed-class assumption is treated as proven.
+  Tests cover multiple sites and verify they reach the allocation gate. The Stage 1
+  runtime wrapper source references are recorded under D025.
+
+- D031 (in progress): local buffer declarations without initializers and later
+  literal-argument buffer construction assignments now lower separately; repeated
+  owner introductions remain rejected. Tests cover post-release use and repeated
+  initialization. Rust 1.91.0 `compiler/rustc_mir_dataflow/src/move_paths/builder.rs`
+  lines 344–363 gathers assignment initialization, while lines 458–473 records
+  call destinations only on the non-panic path. RJC's handling remains whole-place,
+  does not implement Rust reinitialization semantics, and still fails closed.
+
+- D032 (in progress): Java `for` and `do-while` now lower to graph cycles, with
+  `continue` flowing through the `for` update before its next condition. Tests
+  check use-after-release through an update and a do-while body. Pinned OpenJDK
+  `comp/Flow.java` lines 2612 onward and 2680–2705 contains corresponding javac
+  flow visitors; this source reference does not establish full loop equivalence.
+  Enhanced-for, labeled jumps and general conditions remain unresolved.
+
+- D033 (in progress): `ownershipJava` optionally invokes the existing conservative
+  deterministic IR analysis, exposing unresolved allocation findings without
+  changing Java source or enabling a production compiler mode. The opt-in check
+  still rejects all methods because frontend coverage is incomplete. A CLI test
+  covers the allocation diagnostic.
+
+- D034 (in progress): final local aliases of final `RjcBuffer.View` locals share
+  the original tracked loan, so closing one alias invalidates access through the
+  other. A Java source test covers that case. Mutable reference rebinding, fields,
+  cross-thread escape and general alias inference remain unresolved; this preserves
+  Java reference assignment rather than treating it as a Rust move.
+
+- D035 (in progress): infer stable local buffer/view alias bindings when neither
+  local is assigned after its declaration; explicit `final` is unnecessary. Any
+  source-level rebinding keeps the alias unresolved. Pinned OpenJDK `comp/Flow.java`
+  lines 2209–2233 initializes and updates javac's effectively-final state; RJC's
+  whole-method scan is intentionally more conservative and does not claim to
+  replicate javac's flow-sensitive rule. Tests cover inferred aliases, alias use
+  after close, and rebinding rejection. Field, parameter and external aliasing remain
+  unresolved. This refines D034 without changing Java reference semantics.
+
+- D036 (in progress): boolean parameter/literal combinations using `!`, `&&`,
+  `||`, `==` and `!=` can be treated as side-effect-free branch conditions in
+  the selected frontend subset; other expressions remain unresolved. Because the
+  recognized operands have no side effects, the graph conservatively includes
+  both branch outcomes without modeling short-circuit subedges. Tests cover the
+  selected operators. Javac control-flow visitor references remain in D026/D032.
+
+- D037 (in progress): `:compiler:stage2RustComparison` reproduces the D026 Rust
+  fixture checks with rustc 1.91.0, rejecting a missing or mismatched compiler
+  instead of silently skipping. The Java fixtures remain part of compiler tests;
+  comparisons are limited to the selected overlap scenarios.
+
+- D038 (in progress): the Java frontend represents buffer parameters as provisional
+  read-only inputs with no local cleanup obligation. The combined graph flags
+  mutation, release, exclusive borrowing and transfer of such inputs and reports
+  the caller contract as unverified in complete analysis. Tests cover read-only
+  access, mutation, release, transfer and exclusive borrowing. Rust 1.91.0
+  `compiler/rustc_middle/src/mir/syntax.rs` lines 150–155 represents shared
+  borrowing; this is an inspiration, not proof of a Java caller's lifetime,
+  aliasing or thread guarantees. Mutable parameter contracts and caller verification
+  remain pending, and the frontend remains fail-closed.
+
+- D039 (in progress): a local alias of an unreassigned buffer parameter retains
+  that parameter's read-only input status. Assignments to parameters are included
+  in the stability scan. A source test checks that closing an alias is rejected;
+  relationships between different parameters and caller-side contracts remain
+  unresolved.
+
+- D040 (in progress): a Java interoperability regression compiles and runs a
+  real try-with-resources program before and after read-only graph analysis,
+  verifies the source is unchanged, and compares its output under `-Xverify:all`.
+  The test passed; it is one compatibility case, not a general proof of Java
+  compatibility or support for arbitrary instrumentation.
+
+- D041 (in progress): switch statements now branch to case bodies, preserve
+  statement-case fall-through, and route rule cases to the switch exit. Selectors,
+  labels, pattern/guard effects and a no-match path remain conservative and
+  unresolved. Tests distinguish fall-through from rule cases. Pinned OpenJDK
+  `comp/Flow.java` lines 2766–2789 visits the selector, cases, patterns and guards;
+  complete switch semantics and switch expressions are not implemented here.
+
+- D042 (in progress): an opt-in Stage 1 straight-line pass closes views without an
+  explicit close after their last syntactic read/write, or immediately after an
+  unused borrow. Explicit close remains authoritative. Generated cleanup still
+  handles exceptions, and emitted Stage 1 operations mark inferred ends. Tests
+  execute owner access after an inferred end, sequential reborrowing, explicit
+  close rejection, exceptional cleanup and IR import. Pinned Rust 1.91.0
+  `compiler/rustc_borrowck/src/dataflow.rs` lines 189–205 and 226–238 computes
+  borrow out-of-scope locations from inferred regions and control flow. RJC's pass
+  is a syntactic straight-line approximation, not rustc NLL, Java lifetime inference
+  or a proof for branches, calls, aliases or closures. Rust is MIT OR Apache-2.0;
+  no implementation was copied.
+
+- D043 (in progress): ownership IR loan ends now retain whether they were explicit
+  or inferred; the Stage 1 operation importer preserves that origin and the
+  last-use source line. This metadata is not yet a proof of lifetime correctness
+  and is not consumed by an optimizer. An integration test checks provenance.
+
+- D044 (in progress): extend the selected Java graph subset to side-effect-free
+  primitive local/parameter reads, simple arithmetic, comparisons, local assignment
+  and increment/decrement, enabling ordinary loop counters. Division, field access,
+  method calls and boxing remain unresolved rather than being assumed pure. Tests
+  cover loop counters, volatile-field conditions, division and boxed returns. This
+  refines D036; it does not model arbitrary Java expressions or prove safety.
+
+- D045 (in progress): explicit confined view reborrowing tracks parent/child loan
+  relationships in runtime and IR. Parents cannot be accessed or closed while a
+  child is active; mutable children require a mutable parent; shared siblings can
+  coexist. Java source lowering recognizes literal-boolean reborrows and reports
+  wrapper allocation as unresolved. Runtime and IR tests cover nesting, siblings,
+  conflicting access, parent lifetime, exceptional cleanup and wrong-thread access.
+  Pinned Rust 1.91.0 `tests/ui/borrowck/borrowck-reborrow-from-mut.rs` lines 11–34
+  covers conflicting and disjoint field borrows; `compiler/rustc_borrowck/src/lib.rs`
+  lines 1292–1306 handles accesses against mutable borrows. RJC's parent suspension
+  is deliberately more restrictive, lacks field splitting and NLL, and is not a
+  Rust-equivalence claim. Rust is MIT OR Apache-2.0; no code was copied.
+
+- D046 (in progress): the Stage 1 compiler now emits nested runtime views and
+  reborrow IR operations. Its opt-in straight-line last-use pass extends parent
+  lifetimes through children and closes inferred children first. Positive execution,
+  conflicting reborrow, premature parent close, parent access, inferred lifetime,
+  exception behavior and IR-import tests cover the subset. This is not general
+  Java reborrow inference or Rust-equivalent lifetime analysis; D045 records the
+  source reference and limitations.
+
+Runtime method recognition in D026 uses javac-resolved declaration names; it does
+not verify the bytecode actually loaded or exclude substitution/transformation.
+The unconditional incomplete-coverage finding prevents such recognition from
+being treated as a safety or external-contract proof.
+
+Additional Rust source entry points for the requested Stage 2 audit: `library/core/src/cell.rs`
+lines 312, 721, 1087 and 1962 (`Cell`, `RefCell`, `borrow_mut`, `RefMut`);
+`library/alloc/src/boxed.rs` lines 231 and 1656 (`Box` and its drop implementation);
+`library/alloc/src/sync.rs` lines 261–273 and 336–352 (`Arc`, `Weak` and their
+conditional `Send`/`Sync` implementations); `compiler/rustc_borrowck/src/borrow_set.rs`
+lines 66–86 and 285–319 (two-phase activation and borrow data); and
+`compiler/rustc_mir_transform/src/coroutine.rs` lines 1–14 (coroutine lowering).
+These are entry points, not completed caller/invariant/test audits; disposition
+remains pending as listed in `docs/STAGE2-COVERAGE.md`.
+
+### Interior mutability and shared ownership follow-up
+
+Verified in pinned Rust 1.91.0 `library/core/src/cell.rs`: `try_borrow_mut` lines
+1120–1138 obtains `BorrowRefMut` before constructing a mutable guard; lines
+1421–1453 increment/decrement shared borrow state and reject a writer or counter
+overflow; lines 1914–1937 decrement/reset the exclusive borrow state. Lines
+1940–1944 describe split mutable guards only for disjoint ranges. Caller/test
+entry points include `library/coretests/tests/cell.rs`. The confined RJC buffer's
+shared/exclusive counters are an adaptable narrow analogue, not a general
+`RefCell` implementation, and do not implement guard splitting or interior
+mutability of arbitrary Java objects. Full test and caller audit remains pending.
+
+Verified in `library/alloc/src/sync.rs` lines 261–273 and 336–352: `Arc`/`Weak`
+have conditional `Send`/`Sync` implementations. Lines 2638–2643 decrement the
+strong count atomically with release ordering, and lines 2674–2685 acquire before
+the final slow drop. `library/alloctests/tests/sync.rs` contains test entry points.
+The Java adaptation, cycle behavior, allocation and complete weak-count lifecycle
+remain pending; no RJC shared-ownership or memory-ordering equivalence is claimed.
+Rust source is MIT OR Apache-2.0; no implementation was copied.
+
+### Pinning, thread traits and suspension follow-up
+
+Verified in pinned Rust 1.91.0 `library/core/src/pin.rs` lines 1088–1096: `Pin`
+wraps a pointer. Lines 1180–1186 use the unchecked constructor in the safe
+constructor's `Unpin` context; lines 1345–1350 implement that unsafe constructor,
+and lines 1598–1602 expose safe mutable access when `T: Unpin`. Test entry point:
+`library/coretests/tests/pin.rs`. This does not prove address stability of a JVM
+object or an RJC FFM segment; those require separate contracts and source audits.
+
+`library/core/src/marker.rs` lines 88–96 and 665–668 declares unsafe auto traits
+`Send` and `Sync`. `library/alloc/src/rc.rs` lines 320 and 328 gives `Rc` negative
+implementations; the conditional `Arc` bounds are recorded above. No Java thread
+transfer policy or compiler proof is implemented.
+
+`compiler/rustc_mir_transform/src/coroutine.rs` lines 674–703 computes storage and
+borrow-related dataflow for locals live across suspension; lines 725–750 include
+borrowed locals for immovable coroutines before intersecting required storage.
+Callers, full tests, cancellation and Java async mapping remain pending. Rust source
+is MIT OR Apache-2.0; no implementation was copied.

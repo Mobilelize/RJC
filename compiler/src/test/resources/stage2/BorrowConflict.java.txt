@@ -1,0 +1,13 @@
+import dev.rjc.runtime.RjcBuffer;
+class BorrowConflict {
+    void f() {
+        var values = new RjcBuffer(4);
+        var shared = values.borrow(false);
+        var exclusive = values.borrow(true);
+        shared.readInt(0);
+        exclusive.readInt(0);
+        shared.close();
+        exclusive.close();
+        values.close();
+    }
+}

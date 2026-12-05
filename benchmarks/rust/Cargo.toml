@@ -10,3 +10,7 @@ criterion = "=0.8.2"
 [[bench]]
 name = "buffer"
 harness = false
+
+[[bench]]
+name = "vector"
+harness = false

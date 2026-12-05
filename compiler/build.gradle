@@ -1,5 +1,14 @@
 def pythonCommand = System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'
 
+dependencies {
+    testImplementation project(':runtime')
+}
+
+tasks.named('test') {
+    inputs.files rootProject.file('compiler/rjc.py'), rootProject.file('examples/stage1_move.rjc'),
+            rootProject.file('examples/stage2_reborrow.rjc'), rootProject.file('tests/negative/use_after_release.rjc')
+}
+
 tasks.register('stage1PrototypeTest', Exec) {
     group = 'verification'
     description = 'Runs the current strict-subset prototype positive and negative cases.'
@@ -12,6 +21,17 @@ tasks.register('stage1PrototypeTest', Exec) {
 
 tasks.named('check') {
     dependsOn 'stage1PrototypeTest'
+}
+
+tasks.register('stage2RustComparison', Exec) {
+    group = 'verification'
+    description = 'Compare Stage 2 borrow fixtures with rustc 1.91.0; set rjcRustc to its executable if needed.'
+    workingDir rootProject.projectDir
+    doFirst {
+        commandLine pythonCommand, 'tests/run_stage2_rust.py', '--rustc', providers.gradleProperty('rjcRustc').getOrElse('rustc')
+    }
+    inputs.file rootProject.file('tests/run_stage2_rust.py')
+    inputs.files rootProject.fileTree('compiler/src/test/resources/stage2') { include '*.rs' }
 }
 
 tasks.register('auditJava', JavaExec) {
@@ -33,6 +53,52 @@ tasks.register('auditJava', JavaExec) {
         if (requireComplete != null && !(requireComplete in ['true', 'false'])) throw new GradleException('rjcAuditRequireComplete must be true or false')
         if (requireComplete == 'true') args '--require-complete'
         args sources.collect { it.absolutePath }
+    }
+}
+
+tasks.register('ownershipJava', JavaExec) {
+    group = 'verification'
+    description = 'Analyze a Java method; set rjcOwnershipSource, rjcOwnershipMethod and optionally rjcOwnershipClasspath.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.frontend.JavaOwnershipControlFlow'
+    dependsOn ':runtime:classes'
+    doFirst {
+        def source = providers.gradleProperty('rjcOwnershipSource').orNull
+        def method = providers.gradleProperty('rjcOwnershipMethod').orNull
+        if (!source || !method) throw new GradleException('Set rjcOwnershipSource and rjcOwnershipMethod')
+        def deterministic = providers.gradleProperty('rjcOwnershipDeterministic').orNull
+        if (deterministic != null && !(deterministic in ['true', 'false'])) throw new GradleException('rjcOwnershipDeterministic must be true or false')
+        if (deterministic == 'true') args '--deterministic'
+        args rootProject.file(source).absolutePath, method
+        def dependencies = providers.gradleProperty('rjcOwnershipClasspath').orNull
+        args(dependencies != null ? dependencies : project(':runtime').sourceSets.main.output.classesDirs.asPath)
+    }
+}
+
+tasks.register('ownershipIr', JavaExec) {
+    group = 'verification'
+    description = 'Analyze Stage 1 emitted ownership operations; set rjcOwnershipIr.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.frontend.Stage1OwnershipIr'
+    doFirst {
+        def ir = providers.gradleProperty('rjcOwnershipIr').orNull
+        if (!ir) throw new GradleException('Set rjcOwnershipIr')
+        args rootProject.file(ir).absolutePath
+    }
+}
+
+tasks.register('ownershipJavaUnit', JavaExec) {
+    group = 'verification'
+    description = 'Audit all source method bodies; set rjcOwnershipSource and optionally rjcOwnershipClasspath.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.frontend.JavaOwnershipUnitAudit'
+    dependsOn ':runtime:classes'
+    doFirst {
+        def source = providers.gradleProperty('rjcOwnershipSource').orNull
+        if (!source) throw new GradleException('Set rjcOwnershipSource')
+        args rootProject.file(source).absolutePath
+        def dependencies = providers.gradleProperty('rjcOwnershipClasspath').orNull
+        args(dependencies != null ? dependencies : project(':runtime').sourceSets.main.output.classesDirs.asPath)
     }
 }
 

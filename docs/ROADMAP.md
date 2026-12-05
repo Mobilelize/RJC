@@ -16,7 +16,41 @@ Milestones are tracked below. Order is provisional; research may change it throu
 | 9 | Native experiments | Isolated module ABI, safety, cross-platform tests; no mandatory native runtime |
 | 10 | Application integration | Minecraft chunk vertical slice, then TeamChat/Javelin; compatibility and latency results |
 
-## Current status (2026-12-04)
+## Current status (2026-12-05)
+
+The ownership IR supports explicit whole-place reinitialization after transfer or
+release, with branch, borrow and exceptional-path checks. Selected Java resource
+constructor reassignments lower to that operation; general Java reassignment and
+partial-place reinitialization remain unresolved. The executable Stage 1 subset
+also accepts explicit allocation into a previously moved or released binding and
+emits its reinitialization into the ownership IR.
+Java resource declarations without an initializer now have a distinct IR
+declaration, allowing constructor assignments on alternative branches to be
+checked as initialization of the same place.
+The graph no longer invents an exceptional edge for a bare resource declaration;
+constructor and cleanup failure paths remain conservative.
+The executable ownership subset supports explicit moves into previously moved or
+released bindings, with corresponding IR and source-comparison tests.
+Java now has an opt-in `RjcOwnedBuffer` with checked moves, borrows and explicit
+cleanup; the source analyzer recognizes selected operations. These checks are
+dynamic and the general strict Java compilation gate remains incomplete.
+An initial JMH run measures its access, borrow and move operations; observed handle
+allocation and benchmark limitations are recorded in `docs/BENCHMARK-RESULTS.md`.
+The Java ownership audit can inspect all explicit source method and constructor
+bodies in a compilation unit; unit-level effects and external contracts remain
+unresolved, and the audit cannot certify compilation.
+It identifies source lines for selected unresolved fields, initializer blocks,
+bodyless methods, lambdas and method references.
+
+2026-12-05: Selected vector/array transfers are checked for vector borrow conflicts;
+their managed-array effects and potential wrapper allocations remain unresolved.
+`RjcIntVector` implements a growable, confined integer vector with
+checked operations, shared/mutable slices, disjoint mutable splitting, and deterministic native-storage cleanup. Its example and
+correctness tests pass; exploratory reuse and growth benchmark results are recorded
+in `docs/BENCHMARK-RESULTS.md`. This runtime component is usable from Java; the
+general Java ownership compiler remains in progress.
+It also supports checked bulk transfers to and from Java arrays; a separate bulk
+benchmark is recorded without an allocation-free or performance-parity claim.
 
 Follow-up: the benchmark source path now matches its declared Java package, and
 Gradle `:benchmarks:compileJmhJava` passed. An initial javac and MIR source trace
@@ -57,6 +91,11 @@ The set-based loan experiment rejects re-entry into a loan site while a previous
 instance may remain active; it still does not infer non-lexical lifetimes.
 The separate borrow-only experiment also tracks possibly absent loans at joins
 and reports conditional or repeated loan ends.
+The Stage 1 straight-line compiler has an opt-in last-use view-closure pass;
+general Java and control-flow-sensitive lifetime inference remain pending.
+The confined buffer runtime and ownership IR now support nested views with explicit
+parent suspension and ordered closure; Java source analysis and the Stage 1
+compiler recognize these calls, including inferred straight-line child closure.
 Its conservative mode treats all place names as potentially aliasing; it may
 reject disjoint storage and does not infer actual Java aliases.
 The combined complete-graph experiment now has the same conservative assumption
@@ -111,7 +150,7 @@ cache manifest records commits, archive hashes, licenses and Windows symlink not
 |---|---|---|
 | 0 | In progress; source archive, caller audit, and selected source tests recorded | Full Rust 1.91.0 and OpenJDK jdk-25+36 archives are local, ignored by Git, checksum-pinned, and indexed for primary source paths, line ranges, callers, and test names. Selected ownership/drop tests ran with pinned rustc 1.91.0; selected OpenJDK ClassFile/FFM tests ran with JUnit/TestNG and HotSpot tests ran on Temurin 25.0.3. Full rustc compiletest and OpenJDK jtreg suites remain pending; see `docs/RESEARCH-LEDGER.md`. Rust submodules and the wider supporting-project queue also remain open. |
 | 1 | Minimal vertical-slice gate complete | `compiler/rjc.py` compiles the documented straight-line owned-buffer subset via javac. Positive and negative cases, source-located diagnostics, JVM `-Xverify:all`, class-file inspection, FFM bounds, confined cross-thread access, exception cleanup, reflective loading and a source-metadata transformation with a separate loader passed; Gradle `check` and the sample task passed with Temurin 25.0.3. This completes the Stage 1 gate only: it is not a Java frontend or compatibility compiler, ownership analysis is straight-line, and broader Java control flow, arbitrary transformations and general ownership remain later work. |
-| 2 | Experimental analysis started | Standalone Java control-flow experiments track whole-place transfers with fresh destinations, release, owner access and explicit shared/exclusive loans through joins, loops and explicit exceptional edges. Explicit exits report possible outstanding ownership obligations. They are not connected to the prototype frontend and do not infer lifetimes, aliases, cleanup or Java semantics. Java syntax and inference direction, hierarchical policy and IR requirements are recorded; deeper source and test audits remain pending. |
+| 2 | In progress; Java source-to-IR path started | A read-only javac-based frontend lowers selected local buffer operations, inferred stable local aliases, branches, loops, returns, conservative exceptional paths and selected try-with-resources cleanup to ownership IR. It always reports incomplete coverage and cannot certify code. General moves, lifetime inference, Java compatibility/strict modes, contracts, complete cleanup and many Rust mechanisms remain open; see `docs/STAGE2-COVERAGE.md`. |
 | 3+ | Pending | No claims of general ownership, lifetime, effects, concurrency, or optimization support. |
 
 ## First vertical slice
