@@ -8,6 +8,8 @@ import java.lang.foreign.ValueLayout;
 public final class RjcBuffer implements AutoCloseable {
     private final Arena arena;
     private final MemorySegment segment;
+    private int sharedBorrows;
+    private boolean mutableBorrow;
 
     public RjcBuffer(long byteSize) {
         if (byteSize < Integer.BYTES || byteSize % Integer.BYTES != 0) {
@@ -32,18 +34,29 @@ public final class RjcBuffer implements AutoCloseable {
 
     public int readInt(long byteOffset) {
         ensureOpen();
+        ensureUnborrowed();
         return segment.get(ValueLayout.JAVA_INT, byteOffset);
     }
 
     public void writeInt(long byteOffset, int value) {
         ensureOpen();
+        ensureUnborrowed();
         segment.set(ValueLayout.JAVA_INT, byteOffset, value);
     }
 
     public View borrow(boolean mutable) {
         ensureOpen();
         ensureAccessible(segment);
-        return new View(segment, mutable);
+        if (mutableBorrow || (mutable && sharedBorrows != 0)) {
+            throw new IllegalStateException("borrow conflicts with active borrow");
+        }
+        if (!mutable && sharedBorrows == Integer.MAX_VALUE) {
+            throw new IllegalStateException("too many active borrows");
+        }
+        View view = new View(this, mutable);
+        if (mutable) mutableBorrow = true;
+        else sharedBorrows++;
+        return view;
     }
 
     private static void ensureAccessible(MemorySegment segment) {
@@ -62,9 +75,17 @@ public final class RjcBuffer implements AutoCloseable {
         }
     }
 
+    private void ensureUnborrowed() {
+        ensureAccessible(segment);
+        if (mutableBorrow || sharedBorrows != 0) {
+            throw new IllegalStateException("buffer has active borrows");
+        }
+    }
+
     @Override
     public void close() {
         if (!isClosed()) {
+            ensureUnborrowed();
             arena.close();
         }
     }
@@ -76,11 +97,13 @@ public final class RjcBuffer implements AutoCloseable {
     /** JVM-managed view wrapper; owner scope controls the payload lifetime. */
     public static final class View implements AutoCloseable {
         private final MemorySegment segment;
+        private final RjcBuffer owner;
         private final boolean mutable;
         private boolean closed;
 
-        private View(MemorySegment segment, boolean mutable) {
-            this.segment = segment;
+        private View(RjcBuffer owner, boolean mutable) {
+            this.owner = owner;
+            this.segment = owner.segment;
             this.mutable = mutable;
         }
 
@@ -107,7 +130,11 @@ public final class RjcBuffer implements AutoCloseable {
         @Override
         public void close() {
             ensureAccessible(segment);
-            closed = true;
+            if (!closed) {
+                closed = true;
+                if (mutable) owner.mutableBorrow = false;
+                else owner.sharedBorrows--;
+            }
         }
     }
 }

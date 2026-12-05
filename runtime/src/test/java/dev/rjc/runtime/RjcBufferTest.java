@@ -9,6 +9,36 @@ import org.junit.jupiter.api.Test;
 
 final class RjcBufferTest {
     @Test
+    void exceptionalBorrowedAccessStillAllowsOwnerCleanup() {
+        RjcBuffer buffer = new RjcBuffer(4);
+        try {
+            assertThrows(IndexOutOfBoundsException.class, () -> {
+                try (RjcBuffer.View view = buffer.borrow(true)) {
+                    view.writeInt(4, 7);
+                }
+            });
+            buffer.writeInt(0, 9);
+            assertEquals(9, buffer.readInt(0));
+        } finally {
+            buffer.close();
+        }
+        assertTrue(buffer.isClosed());
+    }
+
+    @Test
+    void closedViewCannotAccessReborrowedBuffer() {
+        try (RjcBuffer buffer = new RjcBuffer(4)) {
+            RjcBuffer.View oldView = buffer.borrow(true);
+            oldView.close();
+            try (RjcBuffer.View replacement = buffer.borrow(true)) {
+                replacement.writeInt(0, 11);
+                assertThrows(IllegalStateException.class, () -> oldView.readInt(0));
+                assertThrows(IllegalStateException.class, () -> oldView.writeInt(0, 12));
+                assertEquals(11, replacement.readInt(0));
+            }
+        }
+    }
+    @Test
     void wrongThreadCannotCreateOrCloseBorrow() throws Exception {
         try (RjcBuffer buffer = new RjcBuffer(4); RjcBuffer.View view = buffer.borrow(false)) {
             var borrowFailure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
@@ -60,11 +90,35 @@ final class RjcBufferTest {
     }
 
     @Test
-    void arenaCloseInvalidatesBorrowedSegment() {
+    void ownerCannotCloseWhileViewIsActive() {
         RjcBuffer buffer = new RjcBuffer(4);
         RjcBuffer.View view = buffer.borrow(false);
+        assertThrows(IllegalStateException.class, buffer::close);
+        assertFalse(buffer.isClosed());
+        view.close();
         buffer.close();
         assertThrows(IllegalStateException.class, () -> view.readInt(0));
         view.close();
+    }
+    @Test
+    void runtimeEnforcesSharedAndExclusiveBorrowRules() {
+        try (RjcBuffer buffer = new RjcBuffer(4)) {
+            var a = buffer.borrow(false);
+            var b = buffer.borrow(false);
+            assertThrows(IllegalStateException.class, () -> buffer.borrow(true));
+            assertThrows(IllegalStateException.class, () -> buffer.writeInt(0, 7));
+            assertThrows(IllegalStateException.class, () -> a.writeInt(0, 7));
+            a.close();
+            a.close();
+            assertThrows(IllegalStateException.class, () -> buffer.borrow(true));
+            b.close();
+            try (var exclusive = buffer.borrow(true)) {
+                exclusive.writeInt(0, 7);
+                assertEquals(7, exclusive.readInt(0));
+                assertThrows(IllegalStateException.class, () -> buffer.borrow(false));
+                assertThrows(IllegalStateException.class, () -> buffer.readInt(0));
+            }
+            assertEquals(7, buffer.readInt(0));
+        }
     }
 }

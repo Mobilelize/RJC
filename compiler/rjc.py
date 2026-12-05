@@ -8,9 +8,15 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
+JAVA_RESERVED = set("""abstract assert boolean break byte case catch char class const continue default
+do double else enum extends final finally float for goto if implements import instanceof int interface
+long native new package private protected public return short static strictfp super switch synchronized
+this throw throws transient try void volatile while true false null _ var yield record sealed permits""".split())
+RUNTIME_TYPE = "dev.rjc.runtime.RjcBuffer"
 
 class CompileError(Exception):
     pass
@@ -38,9 +44,26 @@ def fail(path: Path, line: int, message: str) -> CompileError:
     return CompileError(f"{path}:{line}: error: {message}")
 
 
+def checked_integer(path: Path, line: int, text: str, bits: int, role: str) -> int:
+    negative = text.startswith("-")
+    digits = text[1:] if negative else text
+    normalized = "".join(str(unicodedata.decimal(char)) for char in digits).lstrip("0") or "0"
+    # Avoid Python's integer conversion limit on arbitrarily long source literals.
+    if len(normalized) > 19:
+        raise fail(path, line, f"{role} is outside signed {bits}-bit range")
+    value = int(normalized) * (-1 if negative else 1)
+    if value < -(1 << (bits - 1)) or value >= (1 << (bits - 1)):
+        raise fail(path, line, f"{role} is outside signed {bits}-bit range")
+    return value
+
+
 def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
     if not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", class_name):
         raise CompileError("class name must be a simple Java identifier")
+    if class_name in JAVA_RESERVED:
+        raise CompileError(f"class name '{class_name}' is reserved in Java")
+    if class_name in {"java", "dev"}:
+        raise CompileError(f"class name '{class_name}' conflicts with a generated package reference")
     source = source_path.read_text(encoding="utf-8")
     owners: dict[str, Owner] = {}
     views: dict[str, View] = {}
@@ -54,13 +77,15 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
         match = re.fullmatch(r"owned Buffer (\w+) = allocate\((\d+)\);", line)
         if match:
             name, size = match.groups()
+            size = checked_integer(source_path, number, size, 64, "buffer size")
             if name in owners or name in views:
                 raise fail(source_path, number, f"'{name}' is already declared")
-            if int(size) < 4 or int(size) % 4:
+            if size < 4 or size % 4:
                 raise fail(source_path, number, "buffer size must be a positive multiple of 4")
-            owners[name] = Owner(name)
-            declarations.append(f"        RjcBuffer {name} = null;")
-            java.append(f"        {name} = new RjcBuffer({size}L);")
+            java_name = f"$rjcOwner{len(owners)}"
+            owners[name] = Owner(java_name)
+            declarations.append(f"        {RUNTIME_TYPE} {java_name} = null;")
+            java.append(f"        {java_name} = new {RUNTIME_TYPE}({size}L);")
             continue
 
         match = re.fullmatch(r"owned Buffer (\w+) = move\((\w+)\);", line)
@@ -71,17 +96,18 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
                 raise fail(source_path, number, f"'{target}' is already declared")
             if owner.borrows:
                 raise fail(source_path, number, "cannot move a buffer with live borrows")
-            owners[target] = Owner(target)
+            java_name = f"$rjcOwner{len(owners)}"
+            owners[target] = Owner(java_name)
             owner.state = "moved"
-            declarations.append(f"        RjcBuffer {target} = null;")
-            java.append(f"        {target} = {source_name};")
+            declarations.append(f"        {RUNTIME_TYPE} {java_name} = null;")
+            java.append(f"        {java_name} = {owner.java_name};")
             continue
 
         match = re.fullmatch(r"borrowed (readonly|mutable) BufferView (\w+) = (\w+)\.borrow(_mut)?\(\);", line)
         if match:
             declared_kind, view_name, owner_name, mutable_suffix = match.groups()
             owner = live_owner(source_path, number, owners, owner_name)
-            kind = "mutable" if mutable_suffix else declared_kind
+            kind = "mutable" if mutable_suffix else "readonly"
             if kind != declared_kind:
                 raise fail(source_path, number, "borrow declaration and borrow method disagree")
             if view_name in owners or view_name in views:
@@ -90,20 +116,25 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
                 raise fail(source_path, number, "mutable borrow conflicts with a live borrow")
             if kind == "readonly" and any(k == "mutable" for k in owner.borrows.values()):
                 raise fail(source_path, number, "immutable borrow conflicts with a live mutable borrow")
-            views[view_name] = View(owner_name, kind, view_name)
+            java_name = f"$rjcBorrow{len(views)}"
+            views[view_name] = View(owner_name, kind, java_name)
             owner.borrows[view_name] = kind
-            java.append(f"        RjcBuffer.View {view_name} = {owner_name}.borrow({str(kind == 'mutable').lower()});")
+            declarations.append(f"        {RUNTIME_TYPE}.View {java_name} = null;")
+            java.append(f"        {java_name} = {owner.java_name}.borrow({str(kind == 'mutable').lower()});")
             continue
 
         match = re.fullmatch(r"print\((\w+)\.readInt\((-?\d+)\)\);", line)
         if match:
             name, offset = match.groups()
-            java.append(f"        System.out.println({read_expr(source_path, number, name, offset, owners, views)});")
+            offset = str(checked_integer(source_path, number, offset, 64, "byte offset"))
+            java.append(f"        java.lang.System.out.println({read_expr(source_path, number, name, offset, owners, views)});")
             continue
 
         match = re.fullmatch(r"(\w+)\.writeInt\((-?\d+),\s*(-?\d+)\);", line)
         if match:
             name, offset, value = match.groups()
+            offset = checked_integer(source_path, number, offset, 64, "byte offset")
+            value = checked_integer(source_path, number, value, 32, "integer value")
             target = writable_expr(source_path, number, name, owners, views)
             java.append(f"        {target}.writeInt({offset}L, {value});")
             continue
@@ -117,7 +148,7 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
                     raise fail(source_path, number, f"borrow '{name}' is already released")
                 view.live = False
                 del owners[view.owner].borrows[name]
-                java.append(f"        {name}.close();")
+                java.append(f"        {view.java_name}.close();")
             elif name in owners:
                 if owners[name].state == "released":
                     raise fail(source_path, number, f"buffer '{name}' is already released")
@@ -125,7 +156,7 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
                 if owner.borrows:
                     raise fail(source_path, number, "cannot release a buffer with live borrows")
                 owner.state = "released"
-                java.append(f"        {name}.close();")
+                java.append(f"        {owner.java_name}.close();")
             else:
                 raise fail(source_path, number, f"unknown buffer or view '{name}'")
             continue
@@ -144,23 +175,24 @@ def compile_source(source_path: Path, out_dir: Path, class_name: str) -> None:
                / "java" / "dev" / "rjc" / "runtime" / "RjcBuffer.java")
     generated = out_dir / f"{class_name}.java"
     resources = "; ".join(
-        f"RjcBuffer $rjcResource{index} = {owner.java_name}"
-        for index, owner in enumerate(owners.values())
+        [f"{RUNTIME_TYPE} $rjcResource{index} = {owner.java_name}"
+         for index, owner in enumerate(owners.values())]
+        + [f"{RUNTIME_TYPE}.View $rjcView{index} = {view.java_name}"
+           for index, view in enumerate(views.values())]
     )
     cleanup = ("            try (" + resources + ") {\n            }\n"
                if resources else "")
     generated.write_text(
-        "import dev.rjc.runtime.RjcBuffer;\n"
         "public final class " + class_name + " {\n"
-        "    public static void main(String[] args) {\n"
+        "    public static void main(java.lang.String[] args) {\n"
         + "\n".join(declarations) + "\n"
-        "        Throwable $rjcPrimary = null;\n"
+        "        java.lang.Throwable $rjcPrimary = null;\n"
         "        try {\n" + "\n".join(java) + "\n"
-        "        } catch (RuntimeException | Error $rjcBodyFailure) {\n"
+        "        } catch (java.lang.RuntimeException | java.lang.Error $rjcBodyFailure) {\n"
         "            $rjcPrimary = $rjcBodyFailure;\n"
         "            throw $rjcBodyFailure;\n"
         "        } finally {\n"
-        + (cleanup + "            catch (RuntimeException | Error $rjcCleanupFailure) {\n"
+        + (cleanup + "            catch (java.lang.RuntimeException | java.lang.Error $rjcCleanupFailure) {\n"
            "                if ($rjcPrimary == null) throw $rjcCleanupFailure;\n"
            "                if ($rjcPrimary != $rjcCleanupFailure) $rjcPrimary.addSuppressed($rjcCleanupFailure);\n"
            "            }\n" if resources else "")
@@ -197,11 +229,11 @@ def read_expr(path: Path, line: int, name: str, offset: str,
         view = views[name]
         if not view.live:
             raise fail(path, line, f"use of released borrow '{name}'")
-        return f"{name}.readInt({offset}L)"
+        return f"{view.java_name}.readInt({offset}L)"
     owner = live_owner(path, line, owners, name)
     if owner.borrows:
         raise fail(path, line, "cannot access owner while a borrow is live")
-    return f"{name}.readInt({offset}L)"
+    return f"{owner.java_name}.readInt({offset}L)"
 
 
 def writable_expr(path: Path, line: int, name: str,
@@ -212,11 +244,11 @@ def writable_expr(path: Path, line: int, name: str,
             raise fail(path, line, f"use of released borrow '{name}'")
         if view.kind != "mutable":
             raise fail(path, line, f"cannot write through immutable borrow '{name}'")
-        return name
+        return view.java_name
     owner = live_owner(path, line, owners, name)
     if owner.borrows:
         raise fail(path, line, "cannot access owner while a borrow is live")
-    return name
+    return owner.java_name
 
 
 def main() -> int:

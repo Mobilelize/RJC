@@ -1,0 +1,4 @@
+owned Buffer data = allocate(4);
+borrowed readonly BufferView view = data.borrow_mut();
+view.close();
+data.close();

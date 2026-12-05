@@ -28,19 +28,48 @@ The Stage 2 experiment checks possibly uninitialized tracked owners at control-f
 joins, checks explicitly active loans at terminal exits, checks reads and writes
 through explicit loans, and has exceptional
 cleanup tests after ownership transfer.
+Hand-built graph tests now distinguish exceptions before and after a transfer;
+automatic construction of those paths remains pending.
+The Stage 1 parser now rejects mismatches between readonly/mutable declarations
+and borrow methods in both directions, with negative fixtures.
 The buffer runtime now preserves owner cleanup after a wrong-thread close fails;
 the failure path has a runtime test. Borrow creation and view closure also enforce
-confined thread access; this does not enforce borrow alias rules at runtime.
+confined thread access. The explicit buffer runtime checks shared/exclusive borrow
+conflicts; generated Stage 1 exception cleanup closes views before their owners.
+Runtime tests also cover an FFM bounds exception during a borrow and use of a
+closed view after reborrowing.
+Generated borrowed-view cleanup also has an exceptional execution test using the
+real FFM runtime; the instrumented variant checks observable close order.
 The Stage 1 generator emits owner cleanup in reverse declaration order; a fixture
 checks the emitted order, exceptional execution and multiple cleanup failures using
 an instrumented test double, including cleanup failures after a successful body.
 Complete Rust drop semantics remain pending.
+Stage 1 source identifiers are mapped to distinct generated locals, with an
+end-to-end test for names that collide with Java keywords and generated names.
+Generated type references are qualified to support output class names such as
+`System` and `RjcBuffer`; reserved or package-shadowing names are diagnosed.
+Stage 1 normalizes decimal literals before Java emission and diagnoses values
+outside the target integer widths; runtime buffer bounds checks remain in force.
 The experimental complete-graph entry point also reports reachable terminal blocks
 that have no explicit exit and rejects untracked owner references; frontend edge
 discovery and Java symbol/alias mapping remain pending.
+The set-based loan experiment rejects re-entry into a loan site while a previous
+instance may remain active; it still does not infer non-lexical lifetimes.
+The separate borrow-only experiment also tracks possibly absent loans at joins
+and reports conditional or repeated loan ends.
+Its conservative mode treats all place names as potentially aliasing; it may
+reject disjoint storage and does not infer actual Java aliases.
 Explicit unresolved effects are rejected on reachable paths by that experimental
 entry point. A flat audit bridge carries Java findings into IR but always reports
 incomplete coverage; it is not Java control-flow lowering.
+An experimental deterministic check records allocation claims but rejects all
+unverified classifications; the audit bridge supplies unresolved allocation sites.
+Allocation inventory includes source offsets, distinguishing same-line sites.
+Effect inventory entries also include source offsets, distinguishing identical
+calls on the same line within a source version.
+No production deterministic mode exists yet.
+The audit task exposes this always-incomplete experimental gate via
+`rjcAuditRequireComplete=true`; it is not a strict Java compiler mode.
 The complete-graph experiment also rejects duplicate static owner introductions
 until symbol identity and reinitialization are modeled.
 
@@ -50,6 +79,24 @@ lower Java into ownership IR or find all hidden allocations. Compiler tests cove
 this audit and its syntax-error behavior. The
 `:compiler:auditJava` task supports a file or directory and optional dependency
 classpath and module path; multi-file and external dependency resolution have unit tests.
+Explicit CLI path lists reject empty entries to avoid implicitly adding the current
+directory; an explicit `.` remains available when intended.
+The complete-graph gate rejects bare ownership moves out of the model until an
+external recipient contract can be verified; tracked transfers remain supported.
+Ownership IR operations also reject missing kinds and blank owner or loan names
+at construction, preventing malformed inputs from bypassing kind-based checks.
+The source audit flags boxed updates and string compound concatenation as unresolved
+effects; this extends its inventory without making it complete.
+Implicit iterator calls in non-array enhanced loops and resource-close calls in
+try-with-resources are also reported as unresolved effects.
+Primitive-array enhanced loops with reference variables report potential boxing.
+The audit also flags selected primitive switch-expression results converted to
+reference types; broader conversion coverage remains incomplete.
+Assertion statements are conservatively reported for implicit failure construction,
+including constant-true assertions; assertion enablement is not modeled.
+The audit reports synchronized blocks and methods as unresolved monitor effects
+and resolved volatile-field accesses as unresolved effects. Library concurrency,
+thread semantics and complete memory-model analysis remain pending.
 
 Build foundation: Groovy DSL Gradle multi-project structure and wrapper are in place;
 Gradle `check` and the JVM example task passed. The

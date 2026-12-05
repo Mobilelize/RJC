@@ -7,27 +7,76 @@ public final class OwnershipAnalysis {
     private OwnershipAnalysis() {}
     public enum Kind { SHARED, EXCLUSIVE }
     public enum AccessKind { READ, WRITE, MOVE, RELEASE }
-    public sealed interface Op permits Access, Borrow, End, MayThrow, Own, Exit, Transfer, LoanAccess, UnknownEffect {}
-    public record Access(String place, AccessKind kind, int line) implements Op {}
-    public record Borrow(String id, String place, Kind kind, int line) implements Op {}
+    public sealed interface Op permits Access, Borrow, End, MayThrow, Own, Exit, Transfer, LoanAccess, UnknownEffect, Allocation {}
+    public record Access(String place, AccessKind kind, int line) implements Op {
+        public Access { requireName(place); Objects.requireNonNull(kind, "access kind"); }
+    }
+    public record Borrow(String id, String place, Kind kind, int line) implements Op {
+        public Borrow { requireName(id); requireName(place); Objects.requireNonNull(kind, "borrow kind"); }
+    }
     public enum LoanAccessKind { READ, WRITE }
-    public record LoanAccess(String id, LoanAccessKind kind, int line) implements Op {}
+    public record LoanAccess(String id, LoanAccessKind kind, int line) implements Op {
+        public LoanAccess { requireName(id); Objects.requireNonNull(kind, "loan access kind"); }
+    }
     public record End(String id, int line) implements Op {
+        public End { requireName(id); }
         public End(String id) { this(id, 0); }
     }
     /** Exceptional transfer occurs at this point, before subsequent operations. */
     public record MayThrow(int cleanupBlock) implements Op {}
     /** Introduces a fresh, explicitly tracked ownership obligation. */
-    public record Own(String place, int line) implements Op {}
-    public record Transfer(String source, String destination, int line) implements Op {}
+    public record Own(String place, int line) implements Op { public Own { requireName(place); } }
+    public record Transfer(String source, String destination, int line) implements Op {
+        public Transfer { requireName(source); requireName(destination); }
+    }
+    private static void requireName(String name) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("IR name must not be null or blank");
+    }
     /** A source operation whose ownership, allocation or other effects are not verified. */
     public record UnknownEffect(String description, int line) implements Op {}
+    public enum AllocationKind { DETERMINISTIC, MANAGED, ELIMINATED, UNRESOLVED }
+    /** Classification is a claim, not proof; evidence verification is not yet implemented. */
+    public record Allocation(String site, AllocationKind kind, String evidence, int line) implements Op {
+        public Allocation {
+            Objects.requireNonNull(site);
+            Objects.requireNonNull(kind);
+            if (site.isBlank() || evidence == null || evidence.isBlank())
+                throw new IllegalArgumentException("allocation site and evidence are required");
+        }
+    }
     /** Checks obligations on a terminal normal or exceptional exit. */
     public record Exit(int line) implements Op {}
     public record Block(List<Op> operations, List<Integer> successors) {
         public Block { operations = List.copyOf(operations); successors = List.copyOf(successors); }
     }
     public record Diagnostic(int block, int line, String message) {}
+
+    /** Conservative experiment: no claimed allocation classification is trusted yet. */
+    public static List<Diagnostic> analyzeDeterministic(List<Block> blocks) {
+        var diagnostics = new ArrayList<>(analyzeComplete(blocks));
+        var visited = new HashSet<Integer>();
+        var queue = new ArrayDeque<Integer>();
+        queue.add(0);
+        while (!queue.isEmpty()) {
+            int index = queue.remove();
+            if (!visited.add(index)) continue;
+            Block block = blocks.get(index);
+            for (int target : block.successors()) queue.add(target);
+            for (Op op : block.operations()) {
+                if (op instanceof MayThrow t) queue.add(t.cleanupBlock());
+                else if (op instanceof Allocation a) {
+                    String message = switch (a.kind()) {
+                        case MANAGED -> "managed allocation not permitted: ";
+                        case UNRESOLVED -> "unresolved allocation: ";
+                        case DETERMINISTIC, ELIMINATED -> "allocation classification not verified: ";
+                    };
+                    diagnostics.add(new Diagnostic(index, a.line(), message + a.site()));
+                }
+            }
+        }
+        diagnostics.sort(Comparator.comparingInt(Diagnostic::block).thenComparingInt(Diagnostic::line).thenComparing(Diagnostic::message));
+        return List.copyOf(diagnostics);
+    }
 
     /** Analyze a complete graph, requiring every reachable terminal block to have an explicit exit. */
     public static List<Diagnostic> analyzeComplete(List<Block> blocks) {
@@ -55,6 +104,8 @@ public final class OwnershipAnalysis {
                     diagnostics.add(new Diagnostic(index, effect.line(), "unresolved effect: " + effect.description()));
                 else if (op instanceof Access a && !declared.contains(a.place()))
                     diagnostics.add(new Diagnostic(index, a.line(), "untracked owner: " + a.place()));
+                else if (op instanceof Access a && a.kind() == AccessKind.MOVE)
+                    diagnostics.add(new Diagnostic(index, a.line(), "unverified ownership escape: " + a.place()));
                 else if (op instanceof Borrow b && !declared.contains(b.place()))
                     diagnostics.add(new Diagnostic(index, b.line(), "untracked owner: " + b.place()));
                 else if (op instanceof Transfer t && !declared.contains(t.source()))
@@ -135,7 +186,8 @@ public final class OwnershipAnalysis {
                     if (state.released().contains(b.place())) errors.add(new Diagnostic(index, b.line(), "borrow of possibly released " + b.place()));
                     for (String id : state.loans()) {
                         Borrow other = definitions.get(id);
-                        if (b.place().equals(other.place()) && (b.kind() == Kind.EXCLUSIVE || other.kind() == Kind.EXCLUSIVE))
+                        if (id.equals(b.id()) || (b.place().equals(other.place())
+                                && (b.kind() == Kind.EXCLUSIVE || other.kind() == Kind.EXCLUSIVE)))
                             errors.add(new Diagnostic(index, b.line(), "loan " + b.id() + " conflicts with loan " + id));
                     }
                     state.loans().add(b.id());

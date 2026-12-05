@@ -3,6 +3,9 @@
 Date: 2026-12-04. These are first-run diagnostics, not performance claims or a
 Stage 5 acceptance result.
 
+These measurements predate the runtime's shared/exclusive borrow checks and must
+not be treated as measurements of the current buffer implementation.
+
 ## Workload and method
 
 The workload repeatedly increments one of 256 `i32` slots, selected by a rotating

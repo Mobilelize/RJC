@@ -1,5 +1,8 @@
 # tests
 
+Stage 1 negative fixtures also reject borrow declarations whose mutability differs
+from the selected borrow method.
+
 Run Stage 1 positive and negative compiler cases from the repository root:
 
 ```powershell

@@ -44,11 +44,22 @@ whole-place moves and uses. It computes possible moves to a fixed point, includi
 joins and loops. It is not yet wired into the frontend, and does not represent
 inferred borrow lifetimes, exceptional cleanup, allocation or effects. A separate
 experiment checks explicit shared and exclusive loans on whole-place names across
-joins and loops. A combined experiment also checks owner access and moves against
+joins and loops, and rejects ending a loan that may be absent. The borrow-only
+experiment has no ownership, exceptional edges or lifetime inference. A combined
+experiment also checks owner access and moves against
 active loans, tracks explicit release, and propagates state from explicit throw points to cleanup blocks.
+The borrow-only experiment has an alternative conservative mode that treats all
+place names as potentially overlapping. It can reject disjoint places and does
+not infer aliases or supply a complete ownership proof.
 Explicitly tracked ownership obligations can be checked at explicitly marked exits;
 the experimental transfer operation carries an obligation to a fresh destination,
 while the existing move operation transfers it out of the modeled scope.
+The complete-graph gate rejects that bare move because it has no verified recipient;
+the lower-level experimental analysis still models the escape. No external ownership
+contract or return-boundary proof is implemented yet.
+IR operation constructors require explicit access/loan kinds and nonblank owner
+and loan names. This validates the model's inputs, not the identity or aliasing of
+the Java values a future frontend may associate with them.
 It does not generate cleanup or infer exception edges. None can establish alias
 safety; none is the finalized IR.
 
@@ -58,6 +69,10 @@ yet detect implicit allocations, connect Java trees to ownership IR, or claim a
 complete deterministic-scope check.
 Its experimental IR bridge preserves unresolved sites but deliberately prevents
 success because a flat inventory does not establish complete control flow or effects.
+The experimental ownership IR also records explicit allocation classifications
+and evidence text. Its deterministic analysis rejects managed and unresolved sites
+and does not trust deterministic or eliminated claims until evidence verification
+exists. This is not yet wired to Java or a production operating mode.
 
 ## Compiler
 Pipeline: parse → resolve types/symbols → lower to typed control-flow IR → ownership/lifetime/effect analysis → cleanup insertion → optimization → verification → backend → packaging. IR must represent exceptional edges, aliasing, memory effects, moves, borrows and source locations. Investigate Rust HIR/MIR and JVM constraints. Maintain diagnostics with source spans and actionable errors. Consider javac frontend reuse, existing parsers and class-file libraries before writing replacements; decide after research. Keep backend-neutral IR and versioned metadata for cross-module contracts.

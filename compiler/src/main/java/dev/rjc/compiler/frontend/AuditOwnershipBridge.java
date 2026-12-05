@@ -15,11 +15,12 @@ public final class AuditOwnershipBridge {
         // graph rejected until a real Java control-flow frontend replaces it.
         ops.add(new OwnershipAnalysis.UnknownEffect("Java control flow and allocation coverage are incomplete", 0));
         for (var site : audit.allocations()) {
-            ops.add(new OwnershipAnalysis.UnknownEffect(site.file() + ": " + site.classification()
-                    + " allocation: " + site.syntax(), line(site.line())));
+            ops.add(new OwnershipAnalysis.Allocation(site.file() + "@" + site.startOffset() + ": " + site.syntax(),
+                    OwnershipAnalysis.AllocationKind.UNRESOLVED,
+                    "explicit Java allocation syntax; storage and effects not verified", line(site.line())));
         }
         for (var effect : audit.effects()) {
-            ops.add(new OwnershipAnalysis.UnknownEffect(effect.file() + ": " + effect.reason()
+            ops.add(new OwnershipAnalysis.UnknownEffect(effect.file() + "@" + effect.startOffset() + ": " + effect.reason()
                     + ": " + effect.syntax(), line(effect.line())));
         }
         ops.add(new OwnershipAnalysis.Exit(0));

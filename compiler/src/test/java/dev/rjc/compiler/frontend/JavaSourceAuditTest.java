@@ -8,6 +8,103 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JavaSourceAuditTest {
     @TempDir Path dir;
+    @Test void flagsBoxingInSwitchExpressionResults() throws Exception {
+        Path source = dir.resolve("SwitchBoxing.java");
+        String text = "class SwitchBoxing { void f(int n) { Object a = switch(n) { case 0 -> 1; case 1 -> { yield 2; } default -> \"x\"; }; int b = switch(n) { case 0 -> 5; default -> 6; }; Object c = switch(n) { case 0 -> switch(n) { case 1 -> 3; default -> 4; }; default -> \"x\"; }; } }";
+        Files.writeString(source, text);
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var boxed = result.effects().stream().filter(e -> e.reason().equals("boxing allocation unknown")).toList();
+        assertEquals(java.util.List.of("1", "2", "3", "4"), boxed.stream()
+                .map(e -> text.substring((int) e.startOffset(), (int) e.endOffset())).toList());
+    }
+    @Test void flagsResolvedVolatileFieldsWithoutFlaggingShadowingLocals() throws Exception {
+        Path source = dir.resolve("Volatiles.java");
+        String text = "class Volatiles { volatile int v; static volatile int s; int plain; void f(Volatiles other, int v) { int local = v; int a = this.v; this.v = local; other.v++; s = a; Volatiles.s += 1; plain++; } }";
+        Files.writeString(source, text);
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var accesses = result.effects().stream().filter(e -> e.reason().equals("volatile field access effects unknown")).toList();
+        assertEquals(5, accesses.size());
+        assertEquals(java.util.List.of("this.v", "this.v", "other.v", "s", "Volatiles.s"),
+                accesses.stream().map(e -> text.substring((int) e.startOffset(), (int) e.endOffset())).toList());
+    }
+    @Test void flagsSynchronizedBlocksAndMethods() throws Exception {
+        Path source = dir.resolve("Monitors.java");
+        String text = "class Monitors { synchronized void f(Object lock) { synchronized (lock) { synchronized (this) {} } } static synchronized void g() {} void h() {} }";
+        Files.writeString(source, text);
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var monitors = result.effects().stream().filter(e -> e.reason().equals("monitor synchronization effects unknown")).toList();
+        assertEquals(4, monitors.size());
+        assertTrue(monitors.stream().allMatch(e -> e.startOffset() >= 0 && e.endOffset() > e.startOffset()));
+        assertEquals(2, monitors.stream().filter(e -> text.substring((int) e.startOffset(), (int) e.endOffset()).startsWith("synchronized (" )).count());
+    }
+    @Test void flagsBoxingOfPrimitiveArrayElementsInEnhancedLoops() throws Exception {
+        Path source = dir.resolve("ArrayLoops.java");
+        Files.writeString(source, "class ArrayLoops { void f(int[] a, Integer[] b) { for (Integer x : a) {} for (Number x : a) {} for (Object x : a) {} for (int x : a) {} for (long x : a) {} for (var x : a) {} for (int x : b) {} for (Object x : b) {} } }");
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var boxes = result.effects().stream().filter(e -> e.reason().equals("boxing allocation unknown")).toList();
+        assertEquals(3, boxes.size());
+        assertTrue(boxes.stream().allMatch(e -> e.syntax().startsWith("for (")));
+        assertEquals(0, result.effects().stream().filter(e -> e.reason().equals("implicit iterator call effects unknown")).count());
+    }
+    @Test void flagsAssertionsAsPotentialImplicitConstruction() throws Exception {
+        Path source = dir.resolve("Assertions.java");
+        String text = "class Assertions { void f(boolean ok) { assert ok; assert ok : message(); assert true; } String message() { return \"bad\"; } }";
+        Files.writeString(source, text);
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var assertions = result.effects().stream().filter(e -> e.reason().equals("assertion failure allocation and constructor effects unknown")).toList();
+        assertEquals(3, assertions.size());
+        assertEquals("assert ok;", text.substring((int) assertions.get(0).startOffset(), (int) assertions.get(0).endOffset()));
+        assertEquals(1, result.effects().stream().filter(e -> e.reason().equals("unknown call effects")).count());
+    }
+    @Test void flagsImplicitIteratorAndResourceCloseCalls() throws Exception {
+        Path source = dir.resolve("ImplicitCalls.java");
+        Files.writeString(source, "class ImplicitCalls { void f(Iterable<String> values, String[] array, AutoCloseable a, AutoCloseable b) throws Exception { for (String x : values) {} for (String x : array) {} try (a; b) {} try {} finally {} } }");
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        assertEquals(1, result.effects().stream().filter(e -> e.reason().equals("implicit iterator call effects unknown")).count());
+        assertEquals(2, result.effects().stream().filter(e -> e.reason().equals("implicit resource close effects unknown")).count());
+    }
+    @Test void flagsBoxedUpdatesAndStringCompoundConcatenation() throws Exception {
+        Path source = dir.resolve("Updates.java");
+        Files.writeString(source, "class Updates { void f(Integer boxed, int primitive, String text) { boxed++; --boxed; boxed += 2; primitive++; primitive += 2; text += primitive; } }");
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        assertEquals(3, result.effects().stream().filter(e -> e.reason().equals("boxing allocation unknown")).count());
+        assertEquals(1, result.effects().stream().filter(e -> e.reason().equals("string concatenation allocation unknown")).count());
+    }
+    @Test void rejectsEmptyClasspathAndModulePathEntries() throws Exception {
+        Path source = dir.resolve("Empty.java");
+        Files.writeString(source, "class Empty {} ");
+        var output = new java.io.ByteArrayOutputStream();
+        var errors = new java.io.ByteArrayOutputStream();
+        try (var out = new java.io.PrintStream(output); var err = new java.io.PrintStream(errors)) {
+            for (String option : java.util.List.of("--classpath=" + dir + java.io.File.pathSeparator,
+                    "--modulepath=" + java.io.File.pathSeparator + dir)) {
+                errors.reset();
+                assertEquals(1, JavaSourceAudit.run(new String[]{option, source.toString()}, out, err));
+                assertTrue(errors.toString().contains("path list must not contain empty entries"));
+            }
+        }
+    }
+    @Test void identicalAllocationsOnSameLineHaveDistinctSourceOffsets() throws Exception {
+        Path source = dir.resolve("SameLine.java");
+        String text = "class SameLine { Object a = new Object(), b = new Object(); }";
+        Files.writeString(source, text);
+        var result = JavaSourceAudit.scan(source);
+        assertTrue(result.errors().isEmpty());
+        assertEquals(2, result.allocations().size());
+        var first = result.allocations().get(0);
+        var second = result.allocations().get(1);
+        assertEquals(first.line(), second.line());
+        assertTrue(first.startOffset() < second.startOffset());
+        assertEquals("new Object()", text.substring((int) first.startOffset(), (int) first.endOffset()));
+        assertEquals("new Object()", text.substring((int) second.startOffset(), (int) second.endOffset()));
+    }
     @Test void flagsBoxingInReferenceArrayInitializers() throws Exception {
         Path source = dir.resolve("ArrayBoxing.java");
         Files.writeString(source, "class ArrayBoxing { void f(int n) { Object[] a = { n, 2, \"x\" }; int[] b = { n, 2 }; Integer[] c = new Integer[]{ n }; } }");

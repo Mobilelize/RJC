@@ -6,6 +6,83 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rjc.compiler.ir.OwnershipAnalysis.*;
 
 class OwnershipAnalysisTest {
+    @Test void malformedOperationKindsAreRejected() {
+        assertThrows(NullPointerException.class, () -> new Access("x", null, 1));
+        assertThrows(NullPointerException.class, () -> new Borrow("b", "x", null, 1));
+        assertThrows(NullPointerException.class, () -> new LoanAccess("b", null, 1));
+    }
+    @Test void ownerAndLoanIdentifiersMustBePresent() {
+        assertThrows(IllegalArgumentException.class, () -> new Own(null, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Access(" ", AccessKind.READ, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Borrow("", "x", Kind.SHARED, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Borrow("b", " ", Kind.SHARED, 1));
+        assertThrows(IllegalArgumentException.class, () -> new End(null, 1));
+        assertThrows(IllegalArgumentException.class, () -> new LoanAccess("", LoanAccessKind.READ, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Transfer("x", "", 1));
+    }
+    @Test void repeatedSharedLoanInstanceIsRejected() {
+        var graph = List.of(new Block(List.of(new Own("x", 1)), List.of(1)),
+                new Block(List.of(new Borrow("b", "x", Kind.SHARED, 2)), List.of(1)));
+        assertTrue(analyzeComplete(graph).stream().anyMatch(d -> d.message().equals("loan b conflicts with loan b")));
+    }
+    @Test void completeGraphRejectsBareMoveButAcceptsTrackedTransfer() {
+        var escape = List.of(new Block(List.of(new Own("x", 1), new Access("x", AccessKind.MOVE, 2),
+                new Exit(3)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 2, "unverified ownership escape: x")), analyzeComplete(escape));
+        var transfer = List.of(new Block(List.of(new Own("x", 1), new Transfer("x", "y", 2),
+                new Access("y", AccessKind.RELEASE, 3), new Exit(4)), List.of()));
+        assertTrue(analyzeComplete(transfer).isEmpty());
+    }
+    @Test void completeGraphChecksEscapesOnExceptionalPathsOnlyWhenReachable() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new MayThrow(1),
+                new Access("x", AccessKind.RELEASE, 2), new Exit(3)), List.of()),
+                new Block(List.of(new Access("x", AccessKind.MOVE, 4), new Exit(5)), List.of()),
+                new Block(List.of(new Access("x", AccessKind.MOVE, 6), new Exit(7)), List.of()));
+        assertEquals(List.of(new Diagnostic(1, 4, "unverified ownership escape: x")), analyzeComplete(graph));
+        assertEquals(analyzeComplete(graph), analyzeDeterministic(graph));
+    }
+    @Test void sharedLoanCanBeReusedAfterEndEachIteration() {
+        var graph = List.of(new Block(List.of(new Own("x", 1)), List.of(1)),
+                new Block(List.of(new Borrow("b", "x", Kind.SHARED, 2), new End("b", 3)), List.of(1)));
+        assertTrue(analyzeComplete(graph).isEmpty());
+    }
+    @Test void exceptionsBeforeAndAfterTransferCleanUpCorrectOwner() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new MayThrow(1),
+                new Transfer("x", "y", 2), new MayThrow(2),
+                new Access("y", AccessKind.RELEASE, 3), new Exit(4)), List.of()),
+                new Block(List.of(new Access("x", AccessKind.RELEASE, 5), new Exit(6)), List.of()),
+                new Block(List.of(new Access("y", AccessKind.RELEASE, 7), new Exit(8)), List.of()));
+        assertTrue(analyzeComplete(graph).isEmpty());
+    }
+    @Test void sharedCleanupCannotAssumeTransferOccurred() {
+        var graph = List.of(new Block(List.of(new Own("x", 1), new MayThrow(1),
+                new Transfer("x", "y", 2), new MayThrow(1),
+                new Access("y", AccessKind.RELEASE, 3), new Exit(4)), List.of()),
+                new Block(List.of(new Access("y", AccessKind.RELEASE, 5), new Exit(6)), List.of()));
+        var diagnostics = analyzeComplete(graph);
+        assertTrue(diagnostics.stream().anyMatch(d -> d.message().equals("owner may not be initialized: y")));
+        assertTrue(diagnostics.stream().anyMatch(d -> d.message().equals("resource may remain owned at exit: x")));
+    }
+    @Test void deterministicAnalysisRejectsUnverifiedClaimsAndManagedAllocations() {
+        var graph = List.of(new Block(List.of(
+                new Allocation("a", AllocationKind.DETERMINISTIC, "asserted", 1),
+                new Allocation("b", AllocationKind.MANAGED, "known heap", 2),
+                new Allocation("c", AllocationKind.ELIMINATED, "asserted", 3),
+                new Allocation("d", AllocationKind.UNRESOLVED, "not analyzed", 4), new Exit(5)), List.of()));
+        assertEquals(List.of(new Diagnostic(0, 1, "allocation classification not verified: a"),
+                new Diagnostic(0, 2, "managed allocation not permitted: b"),
+                new Diagnostic(0, 3, "allocation classification not verified: c"),
+                new Diagnostic(0, 4, "unresolved allocation: d")), analyzeDeterministic(graph));
+    }
+    @Test void deterministicAnalysisChecksExceptionalButNotUnreachableAllocations() {
+        var graph = List.of(new Block(List.of(new MayThrow(1), new Exit(1)), List.of()),
+                new Block(List.of(new Allocation("cleanup", AllocationKind.UNRESOLVED, "unknown", 2), new Exit(3)), List.of()),
+                new Block(List.of(new Allocation("dead", AllocationKind.MANAGED, "heap", 4), new Exit(5)), List.of()));
+        assertEquals(List.of(new Diagnostic(1, 2, "unresolved allocation: cleanup")), analyzeDeterministic(graph));
+    }
+    @Test void allocationRequiresEvidence() {
+        assertThrows(IllegalArgumentException.class, () -> new Allocation("x", AllocationKind.ELIMINATED, "", 1));
+    }
     @Test void completeGraphRejectsReachableUnknownEffect() {
         var graph = List.of(new Block(List.of(new UnknownEffect("external call", 2), new Exit(3)), List.of()));
         assertEquals(List.of(new Diagnostic(0, 2, "unresolved effect: external call")), analyzeComplete(graph));

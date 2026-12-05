@@ -27,6 +27,9 @@ tasks.register('auditJava', JavaExec) {
         if (auditClasspath != null) args "--classpath=${auditClasspath}"
         def auditModulepath = providers.gradleProperty('rjcAuditModulepath').orNull
         if (auditModulepath != null) args "--modulepath=${auditModulepath}"
+        def requireComplete = providers.gradleProperty('rjcAuditRequireComplete').orNull
+        if (requireComplete != null && !(requireComplete in ['true', 'false'])) throw new GradleException('rjcAuditRequireComplete must be true or false')
+        if (requireComplete == 'true') args '--require-complete'
         args sources.collect { it.absolutePath }
     }
 }

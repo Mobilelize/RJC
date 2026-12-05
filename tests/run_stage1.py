@@ -40,6 +40,70 @@ def main() -> int:
             print(f"move execution failed: {moved_run.stderr}", file=sys.stderr)
             return 1
 
+        names_source = Path(temporary) / "names.rjc"
+        names_source.write_text("owned Buffer args = allocate(4);\nargs.writeInt(0, 41);\n"
+                                "owned Buffer System = move(args);\n"
+                                "borrowed readonly BufferView class = System.borrow();\n"
+                                "print(class.readInt(0));\nclass.close();\nSystem.close();\n", encoding="utf-8")
+        names_output = Path(temporary) / "names"
+        names_compile = run(sys.executable, str(COMPILER), str(names_source),
+                            "--class-name", "Names", "-d", str(names_output))
+        if names_compile.returncode:
+            print(f"source identifier compilation failed: {names_compile.stderr}", file=sys.stderr)
+            return 1
+        names_run = run("java", "-cp", str(names_output), "Names")
+        if names_run.returncode or names_run.stdout != "41\n":
+            print(f"source identifier execution failed: {names_run.stderr}", file=sys.stderr)
+            return 1
+
+        numeric_source = Path(temporary) / "numbers.rjc"
+        numeric_source.write_text("owned Buffer n = allocate(0008);\nn.writeInt(0004, 00010);\n"
+                                  "print(n.readInt(0004));\nn.writeInt(0, -2147483648);\n"
+                                  "print(n.readInt(0));\nn.close();\n", encoding="utf-8")
+        numeric_output = Path(temporary) / "numbers"
+        numeric_compile = run(sys.executable, str(COMPILER), str(numeric_source),
+                              "--class-name", "Numbers", "-d", str(numeric_output))
+        if numeric_compile.returncode:
+            print(f"numeric compilation failed: {numeric_compile.stderr}", file=sys.stderr)
+            return 1
+        numeric_run = run("java", "-cp", str(numeric_output), "Numbers")
+        if numeric_run.returncode or numeric_run.stdout != "10\n-2147483648\n":
+            print(f"numeric execution failed: stdout={numeric_run.stdout!r} stderr={numeric_run.stderr!r}", file=sys.stderr)
+            return 1
+
+        for statement, diagnostic in (("owned Buffer n = allocate(9223372036854775808);", "buffer size"),
+                ("n.writeInt(9223372036854775808, 1);", "byte offset"),
+                ("print(n.readInt(-9223372036854775809));", "byte offset"),
+                ("n.writeInt(0, 2147483648);", "integer value"),
+                ("n.writeInt(0, -2147483649);", "integer value"),
+                ("n.writeInt(0, " + "9" * 5000 + ");", "integer value")):
+            invalid_source = Path(temporary) / "invalid_number.rjc"
+            prefix = "" if statement.startswith("owned") else "owned Buffer n = allocate(4);\n"
+            invalid_source.write_text(prefix + statement + "\n", encoding="utf-8")
+            invalid = run(sys.executable, str(COMPILER), str(invalid_source), "-d", str(Path(temporary) / "invalid_number"))
+            if invalid.returncode == 0 or diagnostic not in invalid.stderr or "outside signed" not in invalid.stderr:
+                print(f"invalid number was not diagnosed: {invalid.stderr}", file=sys.stderr)
+                return 1
+
+        for class_name in ("System", "RjcBuffer", "String", "Throwable"):
+            named_output = Path(temporary) / ("class_" + class_name)
+            named_compile = run(sys.executable, str(COMPILER), str(names_source),
+                                "--class-name", class_name, "-d", str(named_output))
+            if named_compile.returncode:
+                print(f"class name {class_name} failed: {named_compile.stderr}", file=sys.stderr)
+                return 1
+            named_run = run("java", "-cp", str(named_output), class_name)
+            if named_run.returncode or named_run.stdout != "41\n":
+                print(f"class {class_name} execution failed: {named_run.stderr}", file=sys.stderr)
+                return 1
+
+        for class_name in ("class", "var", "_", "java", "dev"):
+            invalid = run(sys.executable, str(COMPILER), str(names_source),
+                          "--class-name", class_name, "-d", str(Path(temporary) / "invalid"))
+            if invalid.returncode == 0 or "class name" not in invalid.stderr:
+                print(f"invalid class name {class_name} accepted: {invalid.stderr}", file=sys.stderr)
+                return 1
+
         cleanup_source = Path(temporary) / "cleanup.rjc"
         cleanup_source.write_text("owned Buffer first = allocate(4);\nowned Buffer second = allocate(4);\n"
                                   "first.writeInt(4, 1);\nsecond.close();\nfirst.close();\n", encoding="utf-8")
@@ -50,7 +114,7 @@ def main() -> int:
             print(cleanup_compile.stderr, file=sys.stderr)
             return 1
         generated = (cleanup_output / "CleanupOrder.java").read_text(encoding="utf-8")
-        if "try (RjcBuffer $rjcResource0 = first; RjcBuffer $rjcResource1 = second)" not in generated:
+        if "try (dev.rjc.runtime.RjcBuffer $rjcResource0 = $rjcOwner0; dev.rjc.runtime.RjcBuffer $rjcResource1 = $rjcOwner1)" not in generated:
             print("cleanup resources are not in declaration order", file=sys.stderr)
             return 1
         cleanup_run = run("java", "-cp", str(cleanup_output), "CleanupOrder")
@@ -100,6 +164,37 @@ def main() -> int:
             print(f"cleanup-only failure handling failed: stdout={normal_run.stdout!r} stderr={normal_run.stderr!r}", file=sys.stderr)
             return 1
 
+        borrowed_source = Path(temporary) / "cleanup_borrow.rjc"
+        borrowed_source.write_text("owned Buffer owner = allocate(4);\n"
+                                   "borrowed readonly BufferView view = owner.borrow();\n"
+                                   "print(view.readInt(4));\nview.close();\nowner.close();\n", encoding="utf-8")
+        borrowed_output = Path(temporary) / "cleanup_borrow"
+        borrowed_compile = run(sys.executable, str(COMPILER), str(borrowed_source),
+                               "--class-name", "CleanupBorrow", "-d", str(borrowed_output))
+        if borrowed_compile.returncode:
+            print(borrowed_compile.stderr, file=sys.stderr)
+            return 1
+        real_borrowed_run = run("java", "-cp", str(borrowed_output), "CleanupBorrow")
+        if (real_borrowed_run.returncode == 0 or "IndexOutOfBoundsException" not in real_borrowed_run.stderr
+                or "Suppressed:" in real_borrowed_run.stderr):
+            print(f"real borrowed cleanup failed: stdout={real_borrowed_run.stdout!r} stderr={real_borrowed_run.stderr!r}", file=sys.stderr)
+            return 1
+        stub.write_text('package dev.rjc.runtime; public class RjcBuffer implements AutoCloseable { '
+                        'public RjcBuffer(long n) {} public View borrow(boolean mutable) { return new View(); } '
+                        'public void close() { System.out.println("owner close"); } '
+                        'public static class View implements AutoCloseable { '
+                        'public int readInt(long offset) { throw new IndexOutOfBoundsException("body"); } '
+                        'public void close() { System.out.println("view close"); } } }', encoding="utf-8")
+        stub_compile = run("javac", "-d", str(borrowed_output), str(stub))
+        if stub_compile.returncode:
+            print(stub_compile.stderr, file=sys.stderr)
+            return 1
+        borrowed_run = run("java", "-cp", str(borrowed_output), "CleanupBorrow")
+        if (borrowed_run.returncode == 0 or borrowed_run.stdout != "view close\nowner close\n"
+                or "IndexOutOfBoundsException: body" not in borrowed_run.stderr):
+            print(f"borrow cleanup failed: stdout={borrowed_run.stdout!r} stderr={borrowed_run.stderr!r}", file=sys.stderr)
+            return 1
+
         probe = run("javac", "-cp", str(output), "-d", str(output),
                     str(ROOT / "tests" / "RuntimeBehaviorProbe.java"))
         if probe.returncode:
@@ -118,6 +213,8 @@ def main() -> int:
             "conflicting_borrows.rjc": "mutable borrow conflicts",
             "write_through_readonly.rjc": "cannot write through immutable borrow",
             "owner_access_while_borrowed.rjc": "cannot access owner while a borrow is live",
+            "mutable_with_readonly_borrow.rjc": "borrow declaration and borrow method disagree",
+            "readonly_with_mutable_borrow.rjc": "borrow declaration and borrow method disagree",
         }
         for fixture, diagnostic in expected.items():
             result = run(sys.executable, str(COMPILER),

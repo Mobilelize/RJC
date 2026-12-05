@@ -143,6 +143,13 @@ native vs heap memory tradeoffs, and the supported JDK policy.
 
 ## Decision log
 
+Stage 1 borrow syntax correction: the prototype previously inferred mutable kind
+from the declaration when `.borrow()` was used, accidentally accepting a mutable
+declaration with the readonly method. It now derives kind from the selected method
+and rejects mismatches in both directions. Two negative fixtures cover the cases;
+Stage 1 tests passed and the runtime test task was up-to-date. This prototype rule
+does not establish Java or Rust borrow semantics.
+
 Runtime close correction: pinned OpenJDK `ArenaImpl.java` lines 46–50 delegates
 arena close to its session; `ConfinedSession.java` lines 74–75 checks validity
 before closing, and `MemorySessionImpl.java` lines 199–215 checks thread/state.
@@ -160,6 +167,29 @@ thread to create a view or mutate its wrapper's closed state without touching th
 segment. Borrow creation and view operations/close now check owner-thread access;
 a test verifies rejection and continued owner access. Runtime and Stage 1 tests
 passed. This does not provide runtime alias enforcement or general thread transfer.
+Runtime borrow follow-up: pinned Rust 1.91.0 `library/core/src/cell.rs` lines
+1025–1045 and 1120–1135 uses shared and exclusive runtime borrow guards, reporting
+conflicts. The independent confined `RjcBuffer` now tracks active shared/exclusive
+views, rejects conflicts and owner access/close during a borrow, and releases a
+view's guard idempotently on the owner thread. The Stage 1 generator now hoists
+views into cleanup resources, closing them before owners on exceptional paths.
+Runtime tests exercise conflict and release behavior; an instrumented Stage 1
+fixture checks view-before-owner cleanup after a body exception. Full Gradle check
+passed (some tasks were up-to-date). This only covers this explicit buffer type,
+does not implement Rust `RefCell`, and introduces runtime checks and wrapper state;
+performance has not been measured. No Rust code copied.
+The generated borrowed-view exception fixture now also runs with the real FFM
+runtime before substituting the instrumented test double. It checks that the
+expected bounds exception remains primary and no cleanup exception is suppressed;
+the test double separately observes view-before-owner close order. Stage 1 tests
+passed; the runtime test task was up-to-date. The test does not directly measure
+native memory reclamation.
+Runtime validation follow-up: OpenJDK `test/jdk/java/foreign/TestSegments.java`
+lines 198–219 tests bounds failures. New RJC tests exercise an actual FFM bounds
+exception through a mutable view, confirm try-with-resources releases the loan so
+the owner can be used and closed, and reject use of a closed view after reborrow.
+Runtime and Stage 1 tests passed. These are tests of the explicit buffer, not proof
+of general Java alias or lifetime safety.
 Generated cleanup order follow-up: pinned Rust `rustc_mir_build/src/builder/scope.rs`
 lines 1115–1117 iterates scopes and their drops in reverse, and lines 1865 onward
 construct scope cleanup from reverse drop iteration. The straight-line prototype's
@@ -199,6 +229,11 @@ an explicit may-throw point that propagates its current state to a cleanup block
 normal execution continues independently. Tests cover state at the throw point,
 outstanding loans and explicit loan end on cleanup. This is not automatic cleanup,
 Java exception lowering, or Rust unwind equivalence. Tests passed with Gradle.
+Follow-up tests place throw points both before and after an explicit ownership
+transfer. Separate cleanup paths release the correct owner; a shared cleanup path
+that assumes the transfer occurred reports a potentially uninitialized destination
+and an outstanding source obligation. Compiler and Stage 1 tests passed. The graph
+is hand-built; Java exception-edge inference remains pending.
 
 Combined ownership experiment: Rust 1.91.0 `rustc_borrowck/src/lib.rs` lines
 1184–1224 routes accesses through conflict checking; lines 1251–1331 distinguish
@@ -252,6 +287,14 @@ independent RJC experiment now represents reads and writes through explicit loan
 rejects use after a possible end, and rejects writes through shared loans. Tests
 cover shared/exclusive access and conditional endings. This does not model Rust
 reborrows, projections or inferred lifetimes. Compiler and Stage 1 tests passed.
+Repeated loan-site correction: pinned Rust `rustc_borrowck/src/borrow_set.rs`
+lines 13–31 indexes loans by borrow site, while `tests/ui/borrowck/borrowck-lend-flow-loop.rs`
+contains loop lifetime cases (not executed here). RJC's experimental set-based
+model previously collapsed repeated live shared-loan instances at one site, so a
+single end could hide an earlier instance. Both experimental analyses now reject
+re-entering a loan site while its prior loan may still be active, including shared
+loans. Re-entering after an end is accepted. Compiler and Stage 1 tests passed.
+This is a conservative limitation of the prototype, not Rust-equivalent NLL.
 Graph completeness follow-up: pinned `rustc_middle/src/mir/mod.rs` lines
 1301–1310 and 1329–1339 document that completed MIR blocks must have terminators.
 The experimental `analyzeComplete` entry point now reports reachable terminal
@@ -281,6 +324,38 @@ paths. This is RJC's conservative proposed policy, not a claim that Rust perform
 the same effect analysis. The Java audit is not yet lowered into these operations;
 external contracts and verified call summaries remain pending. Compiler and Stage 1
 tests passed.
+Allocation bridge follow-up: explicit Java allocation findings now lower to IR
+`Allocation` operations classified unresolved with their source path, line and
+evidence text. The experimental coverage gate runs deterministic analysis, which
+rejects these sites and the separate incomplete-control-flow marker. Tests confirm
+classification, evidence, source line and resulting diagnostics; compiler and
+Stage 1 tests passed. Java CFG lowering and evidence verification remain pending.
+Source position follow-up: pinned OpenJDK `com/sun/source/util/SourcePositions.java`
+defines tree start and end positions. Java allocation findings now retain both
+offsets, and the IR site label includes the source start offset. Tests verify two
+identical allocations on one line retain distinct positions and IR labels. Offsets
+identify a site within a particular source version; they are not stable across
+source edits. Compiler and Stage 1 tests passed.
+Effect inventory follow-up: the flat bridge now assigns an ordinal to each audit
+effect so identical same-line calls are not collapsed by diagnostic deduplication.
+A test verifies two same-line calls remain distinct. The ordinal is local to the
+audit result and is not a stable source identity; precise effect offsets remain
+pending. Compiler and Stage 1 tests passed.
+Effect position follow-up: audit effects now retain javac start/end source offsets,
+and the bridge uses source path plus start offset instead of an inventory ordinal.
+A test checks the source substring and two identical same-line call diagnostics.
+These offsets are tied to a source version and can be unavailable for synthetic
+nodes; the audit does not claim stable identities across edits. Compiler and Stage 1
+tests passed.
+
+Allocation classification experiment: the requested deterministic, managed,
+eliminated and unresolved categories are now represented as explicit RJC IR
+claims with required evidence text. A separate experimental deterministic check
+rejects managed/unresolved sites and also rejects deterministic/eliminated claims
+until their evidence can actually be verified. Reachability includes explicit
+exceptional edges. This is proposed RJC policy, not a port of a Rust allocation
+classifier; ownership does not imply storage placement. Tests cover all classes,
+exceptional paths and unreachable blocks. Compiler and Stage 1 tests passed.
 Audit bridge follow-up: `AuditOwnershipBridge` translates the Java source audit's
 allocation and effect inventory into explicit unknown-effect IR operations with
 source file and line information, rejecting javac-error results. Since this flat
@@ -289,6 +364,11 @@ an unresolved coverage marker: even an empty inventory cannot pass complete
 ownership analysis. This is a conservative diagnostic bridge, not Java CFG
 lowering or a strict compiler. Tests cover allocations, calls, empty inventory and
 compiler errors; compiler and Stage 1 tests passed.
+Bridge entry-point follow-up: the Java audit CLI now exposes `--require-complete`,
+also available as Gradle property `rjcAuditRequireComplete=true`. It runs the
+experimental complete-graph check and fails on unresolved coverage. A test checks
+that an empty class succeeds in inventory mode but fails the coverage gate. This
+is not an implementation of Java strict mode. Compiler and Stage 1 tests passed.
 
 Follow-up: pinned `rustc_borrowck/src/borrow_set.rs` lines 73–85 records a loan's
 kind, region and borrowed place. `dataflow.rs` lines 435–468 computes and applies
@@ -511,3 +591,217 @@ not an RJC safety guarantee. Caller and test audit for this trace remains pendin
   request, replacing Kotlin DSL files after IntelliJ reported a missing
   `KotlinBuildScript` base class. Wrapper build verification passes; IDE reload is
   still needed to confirm its editor state.
+
+### Explicit audit path entries
+
+In pinned OpenJDK jdk-25+36, `src/jdk.compiler/share/classes/com/sun/tools/javac/file/Locations.java`
+lines 207–221 describe and split empty search-path elements; lines 782–786 configure
+the user class path to substitute the current directory. This is implementation
+evidence for javac's class path, not a claim about all module-path behavior.
+OpenJDK source is GPL-2.0 with Classpath Exception where applicable; no code was copied.
+
+- D009 (experimental): reject empty entries in explicit audit CLI classpath and
+  module-path lists. A caller can explicitly supply `.`. This avoids accidentally
+  widening the requested dependency set and does not change javac or the audit API's
+  explicit `List<Path>` inputs. Tests exercise leading and trailing empty entries.
+
+### Unverified moves across the model boundary
+
+In pinned Rust 1.91.0, `compiler/rustc_mir_dataflow/src/move_paths/builder.rs`
+lines 520–526 calls `gather_move` for an MIR move operand; `move_paths/mod.rs`
+lines 361–366 exposes move-data gathering. The drop-elaboration caller in
+`compiler/rustc_mir_transform/src/elaborate_drops.rs` lines 60–78 gathers moves
+and computes possible initialized and uninitialized places. This is evidence of
+tracked move state, not proof that RJC models Rust's complete drop rules. Rust's
+source is MIT OR Apache-2.0; no implementation was copied.
+
+- D010 (experimental): a bare RJC IR move still represents an escape in the
+  low-level analysis, but complete-graph and deterministic checks reject it
+  because no verified recipient or external ownership contract is represented.
+  Transfers to tracked fresh destinations remain supported. Unit tests cover
+  normal and exceptional paths, unreachable blocks, and tracked transfers.
+
+### Valid operation kinds in the ownership experiment
+
+Pinned Rust 1.91.0 `compiler/rustc_middle/src/mir/syntax.rs` defines `BorrowKind`
+at lines 153–180 and `MutBorrowKind` at lines 200–203; these Rust enum variants
+represent explicit borrow categories. This is a representation observation, not
+evidence that RJC implements all of those categories. Rust source is MIT OR
+Apache-2.0; no implementation was copied.
+
+- D011 (experimental): RJC IR constructors reject null access and loan kinds and
+  null or blank owner/loan names. Java enum fields can otherwise hold null, which
+  could evade kind comparisons. Unit tests cover the affected operation types;
+  frontend symbol identity and alias verification remain pending.
+
+### Boxed updates and string compound assignment
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Lower.java`
+lines 3352–3388 rewrites compound assignment when boxing is required. Lines
+3446–3467 lower boxed postfix updates through a compound assignment, and lines
+3471–3495 handle boxed prefix and postfix updates. Lines 3397–3403 also handle
+string compound assignment. `boxPrimitive` at lines 3285–3298 uses wrapper
+conversion; the runtime allocation outcome is not established by this trace.
+OpenJDK source is GPL-2.0 with Classpath Exception where applicable; no code copied.
+
+- D012 (experimental): report boxed update expressions and string `+=` as
+  unresolved effects in the javac-tree audit. Tests include primitive updates as
+  controls. This inventory is incomplete and cannot establish allocation freedom.
+
+### Calls implicit in iteration and resource cleanup
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Lower.java`
+lines 3548–3552 chooses array or Iterable enhanced-loop lowering. Lines 3646–3653
+and 3658–3689 show the Iterable iterator, hasNext and next calls. Lines 4303–4307
+select try-with-resources lowering and lines 1682–1692 construct a close call.
+These findings describe javac lowering, not the actual effects of user methods.
+OpenJDK is GPL-2.0 with Classpath Exception where applicable; no code was copied.
+
+- D013 (experimental): the source audit flags non-array enhanced loops and each
+  try-with-resources resource as unresolved implicit call effects. Array loops and
+  ordinary try statements are controls; tests include multiple resource closes.
+  Exception suppression, conversions, and other implicit calls remain to audit.
+
+### Assertion failure construction
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Lower.java`
+lines 3117–3138 lowers a non-constant-true assertion to a conditional throw of a
+new `AssertionError`; lines 547–557 build and resolve the constructor expression.
+The constant-true case becomes a skip. Source is GPL-2.0 with Classpath Exception
+where applicable; no implementation copied.
+
+- D014 (experimental): report each source `assert` as an unresolved failure
+  construction effect, including constant-true cases conservatively. Tests check
+  source offsets, nested explicit calls, and propagation to deterministic analysis.
+  This does not model assertion enablement or prove runtime allocation.
+
+### Enhanced-loop array element conversion
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Lower.java`
+lines 3555–3574 describe array enhanced-loop lowering, and lines 3602–3617 build
+the element access as the loop-variable initializer and translate it. Lines
+3260–3279 handle required boxing during translation. This is source evidence for
+the conversion path; it does not prove allocation at runtime. OpenJDK is GPL-2.0
+with Classpath Exception where applicable; no implementation was copied.
+
+- D015 (experimental): flag primitive-array elements assigned to reference
+  enhanced-loop variables as potential boxing; report unresolved type information
+  conservatively. Tests cover wrapper and supertype variables, primitive widening,
+  inferred `var`, reference arrays and propagation through the IR bridge. Other
+  implicit conversion contexts remain under investigation.
+
+### Generated local-name collisions
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Lower.java`
+lines 669–683 constructs fresh synthetic names by checking a scope; lines 686–687
+describe checking conflicts with user symbols. This is evidence for the need to
+manage generated names, not a direct implementation of javac's algorithm. OpenJDK
+is GPL-2.0 with Classpath Exception where applicable; no code was copied.
+
+- D016 (prototype): map Stage 1 owner and view identifiers to distinct generated
+  Java locals. The prototype's source identifier grammar excludes `$`, which
+  keeps these locals separate from source names. An end-to-end test exercises
+  `args`, `System`, a Java keyword, a move, borrow, read and cleanup. Generated
+  class-name collisions and general Java name resolution remain separate work.
+
+### Generated output class names
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/parser/Tokens.java`
+lines 95–159 defines keyword, literal and underscore tokens. In
+`comp/Lower.java` lines 669–687 javac documents synthetic-name conflict handling;
+`parser/JavacParser.java` lines 3854–3879 checks restricted type names depending
+on source version. These traces do not constitute a complete Java name resolver.
+OpenJDK source is GPL-2.0 with Classpath Exception where applicable; no code copied.
+
+- D017 (prototype): qualify generated runtime and `java.lang` references, allowing
+  output classes named like those types. Reject Java reserved and restricted type
+  names and, conservatively, `java` and `dev`, which shadow generated package
+  references. End-to-end tests compile and run `System`, `RjcBuffer`, `String` and
+  `Throwable`, and exercise rejected names. The class-name grammar remains ASCII
+  and version-specific completeness is not claimed.
+
+### Decimal literal emission and target ranges
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/parser/JavacParser.java`
+lines 945–965 distinguishes invalid octal/binary digits and oversized integral
+literals; `JavaTokenizer.java` line 622 notes octal digit scanning. The Java
+backend therefore cannot safely emit the prototype's decimal text unchanged when
+it has leading zeroes. Source is GPL-2.0 with Classpath Exception where applicable;
+no implementation was copied.
+
+- D018 (prototype): interpret matched numeric literals as decimal, normalize them
+  before Java generation, and reject buffer sizes and offsets outside signed
+  64-bit range and written values outside signed 32-bit range. Source diagnostics
+  precede javac; runtime still checks bounds and allocation. Tests execute
+  leading-zero and minimum-int cases and reject out-of-range and very long values.
+
+### Monitor synchronization effects
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java`
+lines 1471–1502 emits `monitorenter` and a finalizer containing `monitorexit` for
+synchronized statements. HotSpot `src/hotspot/share/interpreter/abstractInterpreter.cpp`
+lines 170–174 selects synchronized interpreter entry kinds for synchronized methods;
+`src/hotspot/share/oops/method.hpp` lines 517 and 564 identifies method synchronization
+and monitor bytecodes. This does not establish optimization or scheduling behavior.
+OpenJDK is GPL-2.0 with Classpath Exception where applicable; no code was copied.
+
+- D019 (experimental): record source synchronized statements and methods as
+  unresolved monitor effects, including static and nested cases. Tests exercise
+  source positions and propagation to the deterministic gate. This is an inventory,
+  not a complete concurrency or lock analysis.
+
+### Volatile field effects
+
+Pinned OpenJDK jdk-25+36 `src/hotspot/cpu/x86/templateTable_x86.cpp` lines
+2164–2189 describes x86 interpreter volatile ordering and its barrier helper;
+lines 2740–2746 show a volatile-store flag check. This is architecture-specific
+implementation evidence, not a complete Java memory-model or JIT audit. OpenJDK
+is GPL-2.0 with Classpath Exception where applicable; no code was copied.
+
+- D020 (experimental): use attributed javac symbols to report references to
+  volatile fields as unresolved effects. Tests cover reads, writes, updates,
+  qualified and static fields, local-variable shadowing and propagation to the
+  IR gate. The inventory does not classify read versus write or prove ordering.
+
+### Switch expression result conversions
+
+Pinned OpenJDK jdk-25+36 `src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Attr.java`
+lines 1635–1669 attributes switch expressions and collects yield result types,
+avoiding nested class and lambda bodies. `comp/TransTypes.java` lines 847–851 and
+908–912 translate switch expressions and yields. Public `TreeScanner.java` lines
+399–406 scans a rule's body or a statement case's statements. These are source
+observations, not proof that every conversion is inventoried. OpenJDK is GPL-2.0
+with Classpath Exception where applicable; no code was copied.
+
+- D021 (experimental): flag primitive arrow and explicit yield results when the
+  attributed enclosing switch expression is reference-typed. Tests cover nested
+  switches, primitive results as controls, source spans and IR-gate propagation.
+  Other conversion contexts and runtime allocation outcomes remain unresolved.
+
+### Loan ends in the borrow-only experiment
+
+Pinned Rust 1.91.0 `compiler/rustc_borrowck/src/borrow_set.rs` lines 73–86 records
+borrow kind, region and places. `compiler/rustc_borrowck/src/dataflow.rs` lines
+444–468 describes killing loans that leave scope and begins place-based kill
+handling. These sources motivate explicit loan state; RJC does not implement
+rustc's inferred regions or place-conflict logic here. Rust source is MIT OR
+Apache-2.0; no implementation was copied.
+
+- D022 (experimental): the borrow-only graph tracks both possibly active and
+  possibly absent loans and diagnoses an end when the loan may be absent. Tests
+  cover branch joins, repeated ends, valid paths and loop reuse. Its diagnostics
+  now distinguish conflicts from missing loans. This does not establish frontend
+  coverage, exceptional flow, alias safety or non-lexical lifetime inference.
+
+### Conservative overlap in the borrow-only experiment
+
+Pinned Rust 1.91.0 `compiler/rustc_borrowck/src/places_conflict.rs` lines 66–95
+defines overlap and no-overlap biases for place conflict queries; the exit
+invalidation caller in `compiler/rustc_borrowck/src/lib.rs` lines 1815–1824 uses
+overlap bias. This is a design reference, not equivalence to Rust place projections
+or its region analysis. Rust source is MIT OR Apache-2.0; no code was copied.
+
+- D023 (experimental): add a borrow-only mode that treats any pair of place names
+  as potentially overlapping. Tests cover shared and exclusive loans, explicit
+  ends, distinct names and branch joins. The exact-name mode remains available;
+  neither mode determines Java aliases or constitutes a complete safety check.
