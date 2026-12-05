@@ -9,6 +9,16 @@ Runtime calls are recognized by javac-resolved declared type and method names;
 the checker does not verify implementation bytecode or rule out transformed or
 substituted classes. The incomplete marker remains mandatory for that reason too.
 
+The M1 `rjc` strict compiler is a separate, deliberately small gate. A source-unit
+whitelist accounts for its complete single-class shape, then feeds the selected
+`main` graph through the same ownership analysis with the incomplete marker
+omitted only after that whitelist succeeds. It prepends the runtime implementation
+loaded by the compiler to the javac classpath and recognizes the owner/view close
+contracts by exact method symbols and `RjcRuntimeContract` metadata. It emits
+class files through javac only after analysis passes. This does not remove the
+read-only checker's incomplete status, prove arbitrary runtime replacement safe,
+or certify Java outside the documented subset.
+
 The Stage 1 compiler can emit its actual parsed owner, move, loan, access and
 release operations, including explicit reinitialization, with `--ownership-ir <file>`. `Stage1OwnershipIr` loads those
 operations into the same IR. Generated cleanup and exceptional edges are not yet
@@ -38,8 +48,8 @@ lowered, so this path also cannot certify safety and does not gate compilation.
 | Allocation identity and memory regions | Recognized buffer construction and borrow-wrapper sites are recorded as unresolved allocations. Verified identities, regions and alias proofs remain pending; the deterministic experiment rejects unverified allocation claims. |
 | Initialization and escape | Whole-place state is tracked in the IR; partial initialization, field escape and interprocedural proof remain pending. |
 | External calls and managed boundaries | Unknown calls are rejected as unresolved. No external-contract verifier or hierarchical managed-boundary policy exists. |
-| Project/package/type/member configuration | Pending research and implementation. Illustrative annotations and Gradle DSL are not implemented APIs. |
-| Compatibility, strict, deterministic and audit modes | No production Java compiler modes yet. Existing source audits and IR checks do not change Java execution. |
+| Project/package/type/member configuration | Compatibility safety is default; `--safety` and its `--policy` alias select compatibility, strict or auto. `--memory managed|deterministic` is a separate axis; deterministic rejects inventoried unresolved sites and requires the supported strict subset. `--optimization off` is the only accepted optimizer setting. `@RjcStrict` auto-detection includes class/method and recursive package-info markers; explicit compatibility conflicts with inherited strict. Hierarchical precedence, resource scopes, override checks and consumed ownership/effect contracts remain pending; the annotation is a mode opt-in, not an ownership proof. |
+| Compatibility, strict, deterministic and audit modes | Compatibility invokes javac; strict verifies only a tiny subset before javac emission. The narrow deterministic memory gate requires that same subset plus a clean unresolved-site inventory; it does not establish a general Java allocation guarantee or alter bytecode. Audit remains informational outside verified strict coverage. |
 | Optimization | No ownership-based optimization consumes these graphs. No performance improvement is claimed. |
 
 ## Run the current checker

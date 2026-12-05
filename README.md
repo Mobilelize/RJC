@@ -1,30 +1,74 @@
 # RJC — Rust Java Compiler
 
-RJC explores Rust-inspired ownership, memory, concurrency, and optimization in a
-Java-compatible compiler. Compatibility mode and strict RJC rules are separate
-goals; the current prototype implements only a small strict integer-buffer subset.
+RJC is an experimental Java compiler and runtime exploring explicit ownership and
+deterministic resources while preserving ordinary Java compilation as the default.
+It does not claim full Java compatibility in strict mode or Rust-equivalent safety.
 
-## Stage 1 prototype
+## Build and verify
 
-Requirements: Gradle Wrapper, Python 3.12+, and JDK 22+ (`javac` and `java`). The
-wrapper pins Gradle 9.9.3; the project defaults to JDK 22 to match its IntelliJ
-project SDK and the installed FFM baseline. Override `rjcJavaVersion` to select
-another installed Java toolchain. The current compiler
-prototype lowers sample source to Java and uses javac to emit a JVM class file.
-Build scripts use Gradle's Groovy DSL (`*.gradle`).
+Requirements: the Gradle Wrapper, Python 3.12+ for the retained prototype, and a
+JDK 22+ for the Foreign Function and Memory runtime. The wrapper pins Gradle 9.9.3.
+The checked-in Gradle toolchain defaults to Java 22; the current verified host is
+Temurin 25.0.3.
 
 ```powershell
-gradlew.bat check
-gradlew.bat :compiler:compileSample
-gradlew.bat :examples:compileBufferExample
-gradlew.bat :benchmarks:jmh
-gradlew.bat :benchmarks:cargoBench
+.\gradlew.bat check
+.\gradlew.bat rjcVerifyLocal
 ```
 
-This prototype is not a Java frontend and does not establish general Java
-compatibility or Rust-equivalent safety. Read [the roadmap](docs/ROADMAP.md),
-[architecture decisions](docs/ARCHITECTURE.md), and
-[source research ledger](docs/RESEARCH-LEDGER.md) for scope and progress. The full
-upstream Rust and OpenJDK source snapshots are locally available under
-`research/upstream/`; Git ignores this cache. See `research/upstream/README.md` for
-revision and archive checksums.
+`rjcVerifyLocal` runs the project checks and existing JVM examples, plus the
+ordinary-Java strict subset example. It writes `build/rjc-verification.json`.
+The pinned Rust comparison requires rustc 1.91.0 at commit `f8297e351`; the host's
+rustc 1.94.1 is not an equivalent substitute.
+
+## Compile ordinary Java
+
+Compatibility mode is the default and sends standard Java source to javac. The
+CLI accepts one or more source files, an optional classpath and an optional target:
+
+```powershell
+java -cp "compiler\build\classes\java\main;runtime\build\classes\java\main" `
+  dev.rjc.compiler.Rjc compile src\Main.java src\Helper.java `
+  --policy compatibility --classpath "lib\dependency.jar" --target 22 --out build\classes
+java -cp "build\classes;lib\dependency.jar" Main
+```
+
+For a strict-subset compile, opt in explicitly and put RJC's runtime on the
+classpath. The current subset is one top-level class with one `static void main(String[])`,
+local integer buffers/views, primitive operations, explicit moves, supported
+try-with-resources, and `RjcConsole.printInt(int)`. It rejects other class members
+and unknown calls before publishing class files.
+
+```powershell
+.\gradlew.bat :compiler:strictCompileExample
+```
+
+The example compiles ordinary `.java` source, emits standard JVM class files,
+executes on the JVM and prints `42`. Use `:compiler:rjc` with `rjcCommand`,
+`rjcSource`, `rjcPolicy`, `rjcClasspath`, `rjcTarget` and `rjcOutput` Gradle
+properties to invoke the CLI. Strict output requires an empty destination and is
+staged before publication. The compatibility path retains javac annotation
+processing behavior; strict mode disables processors.
+
+`--policy auto` opts a class or main method annotated with
+`dev.rjc.runtime.RjcStrict` into strict checking. The source-retained annotation
+also inherits recursively from `package-info.java` files in the source package and
+its parent packages. An explicit compatibility policy that would weaken that
+strict marker is rejected.
+
+## Existing experiments
+
+The Python straight-line `.rjc` compiler remains a regression fixture:
+
+```powershell
+.\gradlew.bat :compiler:compileSample
+python compiler\rjc.py examples\stage1_move.rjc --class-name Stage1Move -d out
+java -cp out Stage1Move
+```
+
+The read-only Java ownership auditor and ownership IR experiments remain separate
+from the strict compilation gate. Their limitations and pinned upstream evidence
+are recorded in [the research ledger](docs/RESEARCH-LEDGER.md),
+[architecture decisions](docs/ARCHITECTURE.md),
+[Stage 2 coverage](docs/STAGE2-COVERAGE.md), and
+[implementation status](docs/IMPLEMENTATION-STATUS.md).

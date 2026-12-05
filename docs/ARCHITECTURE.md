@@ -3,8 +3,149 @@
 ## Purpose
 Build a reusable Java-compatible compiler, runtime and standard library that enforce Rust-inspired practices and expose predictable control over allocation, lifetime, layout, concurrency and generated code. Use it in Minecraft, TeamChat, Javelin and other Java projects. Rust is a reference, not a mandatory runtime. Performance means throughput, memory, startup and tail latency, not only average FPS. No compiler can guarantee globally optimal code or universal parity with Rust.
 
+## Long-term objective and compiler levels
+
+The strict Java buffer compiler is the first usable slice, not the definition of
+RJC's finished scope. RJC is intended to become a general-purpose compiler and
+optimization platform for ordinary Java, with compiler-native ownership analysis,
+automatic memory selection, a reusable runtime-services library, and JVM plus
+additional backend research. Compatibility and strict safety are foundations for
+optimization; they are not the only product goals.
+
+### Intended user experience (illustrative, not implemented)
+
+A project should remain an ordinary Java project. A plausible layout is:
+
+```text
+sensor-app/
+  settings.gradle
+  build.gradle
+  src/main/java/com/example/sensor/Main.java
+  src/main/java/com/example/sensor/Frame.java
+  src/test/java/com/example/sensor/FrameTest.java
+  rjc.toml                 # optional policy and report settings
+```
+
+The build would opt into RJC and select its policy explicitly. Compatibility mode
+would compile as Java; strict mode would ask RJC to reject code outside the
+configured and verified safety contract.
+
+```java
+package com.example.sensor;
+
+import java.util.Arrays;
+
+public final class Frame {
+    private final int[] samples;
+
+    public Frame(int[] samples) {
+        this.samples = Arrays.copyOf(samples, samples.length);
+    }
+
+    public int peak() {
+        int result = 0;
+        for (int sample : samples) result = Math.max(result, sample);
+        return result;
+    }
+}
+```
+
+The intended direction is that RJC can reason about the copied array, its escape,
+identity, aliases and calls, then report whether it retained a JVM array, proved a
+transformation safe, or left a boundary unresolved. Source code need not expose an
+owner/view wrapper for every borrow. A report might explain “JVM heap retained:
+array escapes through this field and Java identity must be preserved”; reports
+must be generated from compiler evidence, never guessed. The current compiler does
+not perform this analysis or optimization: its strict subset accepts a tiny `main`
+shape and relies on explicit runtime wrappers in its verified example.
+
+The expected deliverable is normal JVM class files runnable with the application's
+JDK, plus diagnostics and optional machine-readable policy/optimization reports.
+Compiler-native ownership facts are compile-time data; runtime metadata and checks
+are needed only at boundaries the compiler cannot prove. Optional later backends
+may add JVMCI/Graal, AOT or native modules, but ordinary JVM deployment remains the
+baseline and those backends require separate compatibility evidence.
+
+### Performance expectations
+
+There is no defensible universal speedup target yet. RJC should aim to improve
+measured workloads through allocation elimination, reduced copying and wrapper
+churn, better storage layout, specialization and other semantics-preserving
+optimizations. It should report workloads where it loses, including compile time,
+startup, throughput, tail latency, peak memory and allocation rate. Baselines must
+use equivalent algorithms and inputs and include optimized Java; Rust is a useful
+comparison, not a promise of parity. Until a transformation is implemented and
+benchmarked reproducibly, its expected gain is a hypothesis, not a performance
+claim. See the benchmark laboratory and `docs/BENCHMARK-RESULTS.md` for measured
+results and their limits.
+
+| Level | Intended capability | Evidence required to advance |
+|---|---|---|
+| 0 — compatibility and audit | Compile ordinary Java with normal JVM semantics; report coverage, effects and allocations without silently changing behavior. | Differential behavior, class-file verification and useful source diagnostics. |
+| 1 — compile-time safety | Infer ownership, borrowing, lifetimes, escape and effects for a documented strict subset. Keep proof state in compiler IR; use runtime checks at open or unverified boundaries. | Positive and negative tests over normal and exceptional paths, including aliasing and dynamic dispatch limits. |
+| 2 — automatic memory and bytecode transformations | Use verified facts to eliminate allocations, lower storage, generate cleanup and remove redundant checks where Java semantics permit. Produce a reasoned allocation/optimization report. | Before/after IR and bytecode inspection, differential tests, allocation profiling and repeatable benchmarks against optimized Java. |
+| 3 — aggressive optimization and backend integration | Specialize types and layouts, optimize loops and data movement, vectorize where appropriate, and investigate Graal/JVMCI, AOT and native modules. | Backend-specific correctness, deployment, interoperability, startup and latency evidence; no universal speed claim. |
+
+Compiler ownership is the target for ordinary statically verified code. Runtime
+owner/view wrappers remain useful in the first slice and at dynamic boundaries,
+but they are not a permanent requirement for every source borrow. The optimizer
+should be able to eliminate a handle, borrow tracker or bounds check when a proof
+shows it is unobservable and safe. If proof is absent, retain the check or the JVM
+representation. Ownership and memory placement are separate facts.
+
+For an ordinary allocation such as `int[] data = new int[4]`, the compiler should
+investigate escape, aliases, identity, mutation and calls before choosing among
+elimination, scalar replacement, stack/inline storage where a backend supports it,
+a deterministic region, reusable/native storage, or the JVM heap. This is an
+optimization objective, not implemented strict semantics: Java array identity,
+aliasing, reflection, exceptions, native calls and dynamic dispatch can make a
+representation change observable. Strict policy may add constraints, but cannot
+turn an unproven transformation into a proof.
+
+Every changed allocation or access should have an explanation tied to evidence:
+source location, selected representation, relevant escape/alias/lifetime facts,
+reason, and unresolved boundaries. Report when an allocation remains managed or
+when an optimization was considered but rejected. Do not classify a source-level
+allocation as eliminated until generated output or runtime measurement confirms it.
+
+RJC runtime services are part of the target architecture, not excluded by the JVM
+backend. Develop allocators, deterministic memory, collections, concurrency,
+async execution and scheduling where they provide a measured or semantic benefit;
+reuse JVM services where they already meet the contract. Keep the compatibility
+backend on standard JVM bytecode. Investigate deeper JIT/AOT/native integration as
+additional backends without requiring existing Java applications to abandon the
+JVM.
+
 ## Language and modes
 Compatibility mode preserves Java observable behavior (identity, exceptions, evaluation order, initialization, synchronization, reflection, dispatch, class loading and GC semantics). Strict mode adds ownership, moves, immutable and exclusive mutable borrows, lifetimes, deterministic destruction, thread transfer, shared immutable ownership and explicit synchronized sharing. Syntax is provisional: investigate annotations versus language extensions and IDE/build tooling before freezing it. Java dependencies remain usable through explicit boundaries. Track unsafe operations and require documented contracts.
+
+### Independent policy axes and required guarantees
+
+Safety, memory and optimization are independent policy axes, not synonyms for one
+`strict` switch. A project may request strict ownership checking while retaining
+managed heap allocation, or request optimizations in compatibility mode only when
+they preserve Java behavior. A deterministic memory policy may reject a program
+even when its ownership use is otherwise safe. Resolve project/module/package/type/
+method/resource settings from broad to narrow, report conflicts, and never let a
+narrower setting weaken an inherited API guarantee. A configuration file such as
+`rjc.toml` is a proposed interface, not a frozen or implemented format.
+
+Compatibility mode may preserve JVM-managed behavior and report why a requested
+optimization was unavailable. A strict memory requirement must instead fail
+compilation when allocation behavior or a transitive call cannot be proven to meet
+the requirement. Diagnostics should point to the originating operation and call
+path. A “no managed allocation” guarantee applies only to the analyzed code and
+verified boundary contracts; it cannot promise that the JVM itself never allocates
+internally or never pauses for collection.
+
+The effect model should separately represent allocation, copying, mutation, alias
+creation, escape/retention, blocking, synchronization, boxing, dispatch certainty,
+exceptions and cleanup. Infer summaries for project methods and propagate them
+through the call graph, including recursion, overrides, callbacks and module
+boundaries. Unknown external effects stay unknown until a versioned contract is
+verified. Cost estimates and optimization opportunities are separate from safety
+proofs: “may allocate” is an effect fact; estimated cost is not a correctness
+guarantee.
 
 ## Allocation and memory
 Classify each allocation site as deterministic, managed (intentional JVM GC), or unresolved. Strict no-managed-allocation regions reject unresolved sites and unapproved managed allocations, including transitive calls; compatibility mode retains Java behavior. Track boxing, lambdas, varargs, exceptions, strings, reflection, class initialization and library calls; report unknown effects conservatively. Distinguish allocation-free from GC-pause-free: a JVM process may still collect other objects. Ordinary JVM heap objects cannot be individually exempted from GC or manually freed. Deterministic payloads use explicit storage; wrappers may still allocate unless eliminated or proven absent.
@@ -75,8 +216,11 @@ success because a flat inventory does not establish complete control flow or eff
 The experimental ownership IR also records explicit allocation classifications
 and evidence text. Its deterministic analysis rejects managed and unresolved sites
 and does not trust deterministic or eliminated claims until evidence verification
-exists. The read-only Java source frontend can feed this IR; no production
-deterministic operating mode exists.
+exists. The CLI now has a narrow `--memory deterministic` gate: it rejects findings
+from the read-only allocation/effect inventory and also requires the current
+fail-closed strict source subset to verify. This is not general deterministic
+allocation proof; most ordinary Java source remains unsupported under this setting,
+and implicit/JVM-internal behavior is outside its guarantee.
 
 The separate Java ownership source frontend now lowers selected local buffer
 operations and structured control flow to ownership IR. It resolves symbols using
@@ -87,10 +231,16 @@ outstanding work, including exceptional control flow and external contracts.
 ## Compiler
 Pipeline: parse → resolve types/symbols → lower to typed control-flow IR → ownership/lifetime/effect analysis → cleanup insertion → optimization → verification → backend → packaging. IR must represent exceptional edges, aliasing, memory effects, moves, borrows and source locations. Investigate Rust HIR/MIR and JVM constraints. Maintain diagnostics with source spans and actionable errors. Consider javac frontend reuse, existing parsers and class-file libraries before writing replacements; decide after research. Keep backend-neutral IR and versioned metadata for cross-module contracts.
 
-Optimization candidates: constant folding/propagation, dead code, common subexpressions, inlining, devirtualization, escape analysis, scalar replacement, allocation removal, bounds-check elimination, loop transformations, vectorization, generic specialization, layout optimization and redundant synchronization removal. Preserve Java overflow, floating-point, exception, initialization and memory-model rules. Compare with optimizations already performed by HotSpot/Graal; avoid duplicating work without benefit. Verify every pass with differential tests and generated-code inspection. Support optimization reports and disabling individual passes.
+Optimization candidates: ownership-driven transfer and copy elimination, constant folding/propagation, dead code, common subexpressions, inlining, devirtualization, escape analysis, scalar replacement, allocation removal, bounds-check elimination, loop transformations, vectorization, generic specialization, layout optimization and redundant synchronization removal. Investigate array storage selection, packed layouts, automatic cleanup and removal of ownership handles/tracking when compile-time proofs make them unnecessary. Preserve Java overflow, floating-point, exception, initialization and memory-model rules; stronger transformations require explicit enforceable ownership contracts. Compare with optimizations already performed by OpenJDK/HotSpot and Graal, and with Rust/LLVM where relevant. Prioritize added guarantees or measured improvements over duplicating existing JIT work. Verify every pass with differential tests and generated-code inspection. Reports must distinguish applied transformations, retained operations, unproven opportunities and estimated benefits. Support disabling individual passes.
 
 ## Backends
 Initial JVM class files retain ordinary signatures, linking and interoperability. Study javac/class-file tooling and verifier requirements. JVM JIT still controls final machine code; bytecode optimization is not a replacement for it. Later investigate Graal/JVMCI integration and custom optimization phases, including deployment and version constraints. Native backend (LLVM or alternatives) for isolated modules first, then assess broader compilation. Native ABI, exceptions, callbacks, GC roots, safepoints, deoptimization, debugging and platform packaging require explicit designs. Do not assume closed-world AOT can support arbitrary dynamic classes.
+
+The optimization strategy should complement the runtime compiler: prioritize
+ownership and lifetime facts, deterministic resource guarantees, cross-module
+effect contracts and representation choices that HotSpot cannot safely infer from
+open-world Java behavior. Treat this as a research priority, not a claim that any
+specific HotSpot optimization is unavailable or that RJC is faster.
 
 ### Stage 0 decision and prototype boundary (2026-12-04)
 
@@ -142,10 +292,61 @@ configured for the runtime artifact but no remote publication endpoint or releas
 credentials are configured. Gradle dependency locking and `Cargo.lock` pin
 transitive build dependencies.
 
-The executable Stage 1 compiler remains a Python prototype, invoked by Gradle
-verification and sample-compilation tasks. Java-based ownership source analysis
-is implemented separately, but a Java compilation frontend and code generator are
-future work. A
-dedicated RJC Gradle plugin and the proposed `rjc { strictOwnership ... }` DSL are
-future work; no such plugin API exists yet. Benchmark fixtures are not equivalent
-enough to support performance claims.
+The Python Stage 1 compiler remains a regression prototype. The initial ordinary-
+Java path uses javac's public `JavacTask`, `Trees` and `JavaCompiler` APIs. Its
+compatibility policy delegates to javac; the strict policy currently accepts one
+small, fail-closed source subset and passes its ownership graph before delegating
+class-file generation back to javac. The CLI stages output in an empty destination.
+A dedicated RJC Gradle plugin and the proposed `rjc { strictOwnership ... }` DSL
+remain future work; no such plugin API exists yet. Benchmark fixtures are not
+equivalent enough to support performance claims.
+
+## Decision log
+
+### D-2026-12-05-01 — javac frontend and JVM backend
+
+Use attributed javac trees and symbols for the first Java frontend, and javac for
+class-file emission. Do not bind the first compiler to javac internals or a
+separate bytecode assembler. This follows the pinned OpenJDK 25 implementation
+evidence in `docs/RESEARCH-LEDGER.md`: `JavacTaskImpl.parse()` and `analyze()` are
+public entry points; `JavaCompiler` runs attribute, flow and desugar before its
+generation path; the public tree API exposes the source and symbol information
+needed by the prototype. The project already depends on javac-compatible class
+files and needs ordinary JVM execution and interoperability. A direct use of the
+JDK ClassFile API remains a later backend comparison.
+
+Compatibility compilation is the CLI default. Strict mode is explicit and
+currently accepts one top-level class with a single static `main(String[])`,
+primitive locals, local `RjcOwnedBuffer`/view resources, selected read/write/move/
+borrow operations and `RjcConsole.printInt`. Javac-resolved symbols and the
+compiler's own runtime classpath entry are used for these contracts. Strict mode
+disables annotation processors, rejects other class members and unknown calls,
+and does not publish output on verification failure. `RjcRuntimeContract` metadata
+allows the analyzer to treat valid owner/view cleanup as non-throwing; this is a
+trusted runtime assumption, not a proof against modified or transformed classes
+after compilation. The small supported subset does not establish general Java or
+Rust safety.
+
+`@RjcStrict` is a source-retained opt-in for `--policy auto`. The resolver
+recognizes class/method annotations in the source unit and recursively checks the
+package-info chain for its package and parent packages. Explicit compatibility
+conflicts with an inherited strict marker. This is only a strict-mode switch, not
+a complete hierarchy of ownership/effect policies or an ownership contract.
+
+Safety can also be selected with `--safety`; the older `--policy` spelling remains
+accepted. `--memory managed|deterministic` is an independent axis. Deterministic
+mode currently accepts only code that passes both the unresolved-site inventory
+and the supported-source verifier. `--optimization off` is the sole implemented
+optimizer setting; requests for other presets fail explicitly. Project/module/
+package/type/method/resource configuration and `rjc.toml` are not implemented.
+
+### D-2026-12-05-02 — separate policy axes and fail-closed memory requirements
+
+Represent safety, memory and optimization as independent policy decisions. A
+strict memory constraint must reject unverified allocation/effect behavior instead
+of silently falling back to JVM-managed allocation. The first CLI slice implements
+the memory gate only over the existing source inventory and verified subset; it
+does not claim broad Java coverage. Optimization presets without implemented,
+verified passes are rejected rather than treated as no-ops. This follows the
+user-approved direction and the existing fail-closed rule for unproven contracts;
+it is not evidence that current RJC infers ownership or improves performance.

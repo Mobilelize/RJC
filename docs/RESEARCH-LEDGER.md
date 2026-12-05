@@ -1,5 +1,18 @@
 # Research ledger
 
+## 2026-12-05: independent compiler policies (RJC decision, not upstream finding)
+
+The user reaffirmed ordinary Java as the optimization input and required safety,
+memory and optimization policies to be independently selectable. This is a
+product-direction decision, not a result from rustc/OpenJDK source research. The
+CLI now accepts `--safety`, `--memory managed|deterministic`, and
+`--optimization off` (`--policy` remains an alias); unsupported optimization
+presets fail rather than silently becoming no-ops. Deterministic memory rejects
+all current source-inventory allocation/effect findings and requires the existing
+strict verified subset. That subset is intentionally narrow and does not prove
+general Java or JVM-internal allocation freedom. Hierarchical policy resolution,
+call-graph effect propagation and optimization passes are still pending.
+
 ## 2026-12-05: growable integer vector
 
 Pinned Rust 1.91.0 `library/alloc/src/vec/mod.rs` lines 2571–2573 delegates
@@ -1398,3 +1411,57 @@ borrow-related dataflow for locals live across suspension; lines 725–750 inclu
 borrowed locals for immovable coroutines before intersecting required storage.
 Callers, full tests, cancellation and Java async mapping remain pending. Rust source
 is MIT OR Apache-2.0; no implementation was copied.
+
+### M1 ordinary-Java compiler path (2026-12-05)
+
+- D047 (implemented strict subset): `compiler/src/main/java/dev/rjc/compiler/Rjc.java`
+  uses the public `JavacTask`, `Trees`, attributed `Element` symbols and
+  `JavaCompiler` APIs. The strict gate accounts for one top-level class and one
+  `main(String[])`, validates its supported calls and class members, lowers the
+  method through `JavaOwnershipControlFlow`, and runs `OwnershipAnalysis` before
+  javac emission. Compatibility mode delegates compilation to javac and is the
+  default. Output is compiled under a temporary sibling directory and moved into
+  an empty output directory only on success. Strict mode rejects annotation
+  processing and prepends the runtime implementation that loaded with the
+  compiler to the analysis/emission classpath, preventing a later user path entry
+  from shadowing the trusted runtime symbols.
+
+  Pinned OpenJDK evidence: `src/jdk.compiler/share/classes/com/sun/tools/javac/api/JavacTaskImpl.java`
+  lines 247–258 implement public `parse()` and call `JavaCompiler.parseFiles`; lines
+  378–405 implement public `analyze()`; `src/jdk.compiler/share/classes/com/sun/tools/javac/main/JavaCompiler.java`
+  lines 955–968 run `attribute`, `flow`, `desugar` and `generate` under the compiler
+  policies; `src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java` is
+  instantiated by `JavaCompiler` at line 420 and provides the generation path.
+  `test/langtools/tools/javac/api/TestJavacTask.java` and
+  `TestJavacTask_ParseAttrGen.java` are relevant OpenJDK tests; the full jtreg
+  tests were not run for this change. These files are covered by OpenJDK's GPL-2.0-only
+  licensing and were inspected, not copied. The direct JDK ClassFile API remains
+  deferred because javac provides both attribution and ordinary class-file
+  semantics with fewer compatibility surfaces.
+
+  Runtime close contract: `runtime/.../RjcRuntimeContract.java` marks the exact
+  no-throw-on-valid-handle owner and view `close()` methods in `RjcOwnedBuffer.java`.
+  The Java graph recognizes those contracts only through attributed method symbols
+  and the compiler-loaded runtime classpath. This is a trusted deployment
+  assumption; it does not prevent a class loader, transformer or agent from
+  replacing bytecode after compilation, and it is not a general external-call
+  verifier. The runtime annotation and compiler are RJC code; no OpenJDK or Rust
+  implementation was reused.
+
+  `compiler/src/test/java/dev/rjc/compiler/RjcTest.java` covers ordinary Java
+  compatibility compilation, multiple source files, strict owned-buffer/view
+  compilation and JVM execution, transfer, invalid move/borrow/close, unknown call,
+  unsupported field, no publication on rejection, preservation of existing output
+  on javac failure, and exceptional try-with-resources bytecode/behavior. All
+  seven integration tests passed on Temurin 25.0.3 when this entry was added.
+
+- D048 (M2 partial policy opt-in): `runtime/.../RjcStrict.java` is a
+  source-retention marker for package, type and method declarations. With
+  `--policy auto`, `Rjc.java` resolves the annotation through attributed javac
+  symbols on a class/method or on package-info files for the current and parent
+  packages. Explicit compatibility is rejected when this inherited strict marker
+  applies. `RjcTest` verifies class opt-in, recursive parent-package inheritance
+  and attempted weakening on Temurin 25.0.3. General multiple-policy precedence,
+  overrides and ownership/effect contracts remain pending. The marker opts code
+  into the existing narrow checker; it conveys no ownership/effect guarantee.
+  RJC-authored code only; no upstream source was copied.

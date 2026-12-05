@@ -1,9 +1,60 @@
 # compiler
 
-Stage 1 prototype lives in `rjc.py`. It accepts only the strict integer-buffer
-subset shown in `examples/stage1_buffer.rjc`, lowers that program to Java source,
-and calls the host `javac`. JDK 22+ is needed for the finalized Foreign Function
-and Memory API; JDK 25 is the inspected host.
+The Java CLI is `dev.rjc.compiler.Rjc`. It uses attributed javac trees for its
+strict-subset gate and javac to emit standard JVM class files. Compatibility mode
+is the default and accepts ordinary Java through javac. Strict mode is explicitly
+opt-in and currently accepts only one top-level class with one
+`static void main(String[])`, local `RjcOwnedBuffer`/view values, primitive
+operations, explicit moves, supported try-with-resources and `RjcConsole.printInt`.
+Fields, helper methods, nested types, non-policy annotations, unverified calls
+and other unsupported constructs fail closed. `@RjcStrict` has source retention;
+`--policy auto` recognizes class/method markers and recursively inherited
+`package-info.java` markers. Explicit compatibility cannot weaken an inherited
+strict marker. This is not general Java ownership analysis.
+
+The strict compiler places the compiler's loaded RJC runtime ahead of a user
+classpath, attributes methods against those symbols, checks trusted close metadata,
+and stages emitted class files in an empty destination. Runtime class replacement
+or bytecode transformation after compilation remains an open-world boundary.
+Strict compilation disables annotation processors; compatibility mode keeps javac's
+processor behavior. A successful compile does not certify allocation freedom or
+JVM-wide absence of garbage collection.
+
+The policy dimensions are independently selectable at the CLI:
+
+```powershell
+java -cp "compiler\build\classes\java\main;runtime\build\classes\java\main" `
+  dev.rjc.compiler.Rjc compile Main.java --safety compatibility `
+  --memory deterministic --optimization off --out build\rjc-out
+```
+
+`--policy` remains an alias for `--safety`. `--memory deterministic` currently
+rejects every allocation/effect found by the conservative source inventory and
+also requires the small verified source subset. It is not a whole-Java allocation
+proof; code outside that subset is rejected. `--optimization off` is the only
+implemented optimizer setting. Other optimization presets fail explicitly instead
+of silently compiling without the requested behavior. Hierarchical policy
+configuration and `rjc.toml` remain future work.
+
+From the repository root, run the strict example with:
+
+```powershell
+.\gradlew.bat :compiler:strictCompileExample
+```
+
+The CLI form is:
+
+```powershell
+java -cp "compiler\build\classes\java\main;runtime\build\classes\java\main" `
+  dev.rjc.compiler.Rjc compile examples\strict\OwnedBufferMain.java `
+  --policy strict --out build\rjc-out
+java -cp "build\rjc-out;runtime\build\classes\java\main" OwnedBufferMain
+```
+
+The Python straight-line prototype remains available as a regression fixture. It
+accepts only the custom subset in `examples/*.rjc`, lowers to Java source, and
+calls host `javac`. JDK 22+ is needed for the finalized Foreign Function and
+Memory API; JDK 25 is the inspected host.
 
 From the repository root:
 

@@ -159,6 +159,15 @@ public final class JavaOwnershipControlFlow {
     }
 
     public static Result lower(Path source, String methodName, List<Path> classpath) throws IOException {
+        return lower(source, methodName, classpath, false);
+    }
+
+    /** Used only after a separate source-unit checker has proved its deliberately small subset. */
+    public static Result lowerVerifiedSubset(Path source, String methodName, List<Path> classpath) throws IOException {
+        return lower(source, methodName, classpath, true);
+    }
+
+    private static Result lower(Path source, String methodName, List<Path> classpath, boolean verifiedSubset) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
@@ -183,7 +192,7 @@ public final class JavaOwnershipControlFlow {
             var methodPath = matches.get(0);
             var method = (MethodTree) methodPath.getLeaf();
             var builder = new Builder(trees, methodPath.getCompilationUnit());
-            return new Result(builder.build(method), List.of());
+            return new Result(builder.build(method, verifiedSubset), List.of());
         }
     }
 
@@ -268,6 +277,32 @@ public final class JavaOwnershipControlFlow {
             return element(call) instanceof ExecutableElement method
                     && method.getSimpleName().contentEquals(name)
                     && method.getEnclosingElement().toString().equals(owner);
+        }
+        private boolean trustedNoThrowClose(MethodInvocationTree call) {
+            Element symbol = element(call);
+            if (!(symbol instanceof ExecutableElement method) || !method.getSimpleName().contentEquals("close")
+                    || !method.getParameters().isEmpty()) return false;
+            String owner = method.getEnclosingElement().toString();
+            String expected = owner.equals("dev.rjc.runtime.RjcOwnedBuffer") ? "rjc.owned-buffer.close.valid.v1"
+                    : owner.equals("dev.rjc.runtime.RjcOwnedBuffer.View") ? "rjc.owned-buffer-view.close.valid.v1" : "";
+            return !expected.isEmpty() && method.getAnnotationMirrors().stream().anyMatch(annotation ->
+                    annotation.getAnnotationType().toString().equals("dev.rjc.runtime.RjcRuntimeContract")
+                            && annotation.getElementValues().values().stream().anyMatch(value -> expected.equals(value.getValue())));
+        }
+        private boolean trustedNoThrowClose(Element resource) {
+            if (resource == null || !(resource.asType() instanceof javax.lang.model.type.DeclaredType declared)) return false;
+            Element type = declared.asElement();
+            for (Element member : type.getEnclosedElements())
+                if (member instanceof ExecutableElement method && method.getSimpleName().contentEquals("close")
+                        && method.getParameters().isEmpty()) {
+                    String owner = method.getEnclosingElement().toString();
+                    String expected = owner.equals("dev.rjc.runtime.RjcOwnedBuffer") ? "rjc.owned-buffer.close.valid.v1"
+                            : owner.equals("dev.rjc.runtime.RjcOwnedBuffer.View") ? "rjc.owned-buffer-view.close.valid.v1" : "";
+                    if (!expected.isEmpty() && method.getAnnotationMirrors().stream().anyMatch(annotation ->
+                            annotation.getAnnotationType().toString().equals("dev.rjc.runtime.RjcRuntimeContract")
+                                    && annotation.getElementValues().values().stream().anyMatch(value -> expected.equals(value.getValue())))) return true;
+                }
+            return false;
         }
         private boolean ownerType(String type) {
             return type.equals("dev.rjc.runtime.RjcBuffer") || type.equals("dev.rjc.runtime.RjcOwnedBuffer") || type.equals("dev.rjc.runtime.RjcIntVector");
@@ -498,7 +533,8 @@ public final class JavaOwnershipControlFlow {
                 return List.of(new OwnershipAnalysis.UnknownEffect("unverified Java call effects", location));
             return List.of(new OwnershipAnalysis.UnknownEffect("unmodeled Java " + tree.getKind(), location));
         }
-        List<OwnershipAnalysis.Block> build(MethodTree method) {
+        List<OwnershipAnalysis.Block> build(MethodTree method) { return build(method, false); }
+        List<OwnershipAnalysis.Block> build(MethodTree method, boolean verifiedSubset) {
             Element methodElement = element(method);
             returnKind = methodElement instanceof ExecutableElement executable ? executable.getReturnType().getKind() : TypeKind.ERROR;
             var inputOperations = new ArrayList<OwnershipAnalysis.Op>();
@@ -567,7 +603,7 @@ public final class JavaOwnershipControlFlow {
             int returning = add(List.of(new OwnershipAnalysis.Exit(endLine(method.getBody()))), List.of());
             int exceptional = add(List.of(new OwnershipAnalysis.Exit(endLine(method.getBody()))), List.of());
             int body = statements(method.getBody().getStatements(), exit, returning, exceptional, -1, -1);
-            inputOperations.add(new OwnershipAnalysis.UnknownEffect(
+            if (!verifiedSubset) inputOperations.add(new OwnershipAnalysis.UnknownEffect(
                     "Java ownership, implicit effects and exceptional control flow are incomplete", line(method)));
             blocks.set(entry, new OwnershipAnalysis.Block(inputOperations, List.of(body)));
             return sanitizeUnresolvedLoans();
@@ -724,10 +760,25 @@ public final class JavaOwnershipControlFlow {
                 }
                 return add(ops, List.of(returning));
             }
+            if (tree instanceof ExpressionStatementTree statement
+                    && statement.getExpression() instanceof MethodInvocationTree call
+                    && methodIs(call, "dev.rjc.runtime.RjcConsole", "printInt")
+                    && call.getArguments().size() == 1) {
+                var effects = new ArrayList<OwnershipAnalysis.Op>();
+                effects.add(new OwnershipAnalysis.MayThrow(exceptional));
+                OwnershipAnalysis.Op read = readOperation(call.getArguments().getFirst(), line(call));
+                if (read != null) effects.add(read);
+                else if (!purePrimitiveArguments(call.getArguments()))
+                    effects.add(new OwnershipAnalysis.UnknownEffect("unverified strict console argument", line(call)));
+                effects.add(new OwnershipAnalysis.MayThrow(exceptional));
+                return add(effects, List.of(next));
+            }
             var ops = new ArrayList<OwnershipAnalysis.Op>();
             var lowered = operation(tree);
             // A declaration with no initializer has no expression to evaluate.
-            if (!lowered.isEmpty() && !(lowered.size() == 1 && lowered.get(0) instanceof OwnershipAnalysis.Declare))
+            boolean verifiedClose = tree instanceof ExpressionStatementTree expression
+                    && expression.getExpression() instanceof MethodInvocationTree call && trustedNoThrowClose(call);
+            if (!lowered.isEmpty() && !(lowered.size() == 1 && lowered.get(0) instanceof OwnershipAnalysis.Declare) && !verifiedClose)
                 ops.add(new OwnershipAnalysis.MayThrow(exceptional));
             ops.addAll(lowered);
             return add(ops, List.of(next));
@@ -745,7 +796,7 @@ public final class JavaOwnershipControlFlow {
             return true;
         }
 
-        private record Resource(List<OwnershipAnalysis.Op> initialization, OwnershipAnalysis.Op close) {}
+        private record Resource(List<OwnershipAnalysis.Op> initialization, OwnershipAnalysis.Op close, boolean closeCannotFailWhenValid) {}
         private record CleanupKey(int index, int normal, int exceptional) {}
 
         /** Returns null if a resource cannot be modeled using the known runtime operations. */
@@ -769,7 +820,7 @@ public final class JavaOwnershipControlFlow {
                         : new OwnershipAnalysis.Access(owners.get(variable), OwnershipAnalysis.AccessKind.RELEASE, location);
                 else if (loans.containsKey(variable)) close = new OwnershipAnalysis.End(loans.get(variable), location);
                 else return null;
-                resources.add(new Resource(initialization, close));
+                resources.add(new Resource(initialization, close, trustedNoThrowClose(variable)));
             }
             return resources;
         }
@@ -782,7 +833,10 @@ public final class JavaOwnershipControlFlow {
             if (existing != null) return existing;
             int next = closeResources(resources, index - 1, normal, exceptional, cache);
             int failure = closeResources(resources, index - 1, exceptional, exceptional, cache);
-            int block = add(List.of(new OwnershipAnalysis.MayThrow(failure), resources.get(index).close()), List.of(next));
+            List<OwnershipAnalysis.Op> operations = resources.get(index).closeCannotFailWhenValid()
+                    ? List.of(resources.get(index).close())
+                    : List.of(new OwnershipAnalysis.MayThrow(failure), resources.get(index).close());
+            int block = add(operations, List.of(next));
             cache.put(key, block);
             return block;
         }

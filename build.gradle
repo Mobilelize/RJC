@@ -32,3 +32,55 @@ subprojects {
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
     }
 }
+
+tasks.register('rjcVerifyLocal') {
+    group = 'verification'
+    description = 'Runs the repository checks and JVM examples, then writes machine-readable verification status.'
+    dependsOn 'check', ':examples:runOwnedBufferExample', ':examples:runIntVectorExample',
+            ':examples:compileBufferExample', ':compiler:strictCompileExample'
+    dependsOn subprojects.collect { it.tasks.named('check') }
+    inputs.files subprojects.collect { it.fileTree('src') }
+    inputs.files rootProject.file('build.gradle'), subprojects.collect { it.file("${it.name}.gradle") },
+            rootProject.file('gradle.properties'), rootProject.file('gradle/wrapper/gradle-wrapper.properties'),
+            rootProject.file('tests/run_stage1.py')
+    def report = layout.buildDirectory.file('rjc-verification.json')
+    outputs.file(report)
+    doLast {
+        def javaVersion = System.getProperty('java.version')
+        def rustVersion = 'unavailable'
+        try {
+            def rustProcess = new ProcessBuilder('rustc', '--version').redirectErrorStream(true).start()
+            rustVersion = rustProcess.inputStream.getText('UTF-8').trim()
+            rustProcess.waitFor()
+        } catch (Exception ignored) { }
+        def rustStatus = rustVersion.startsWith('rustc 1.91.0 ') && rustVersion.contains('f8297e351')
+                ? 'pinned compiler available; comparison command not included in this task'
+                : "not run: required rustc 1.91.0 commit f8297e351; detected ${rustVersion}"
+        def reports = subprojects.collectMany { project ->
+            project.fileTree("${project.buildDir}/test-results/test").matching { include 'TEST-*.xml' }.files
+        }
+        def testTotals = [tests: 0, failures: 0, errors: 0]
+        reports.each { file ->
+            def xml = file.getText('UTF-8')
+            ['tests', 'failures', 'errors'].each { key ->
+                def matcher = xml =~ (key + '="([0-9]+)"')
+                if (matcher.find()) testTotals[key] += matcher.group(1).toInteger()
+            }
+        }
+        def result = [
+            status: 'passed',
+            gradle: gradle.gradleVersion,
+            java: javaVersion,
+            javaVendor: System.getProperty('java.vendor'),
+            javac: javaVersion,
+            rustComparison: rustStatus,
+            testResults: testTotals,
+            commands: [':check', ':examples:runOwnedBufferExample', ':examples:runIntVectorExample',
+                       ':examples:compileBufferExample', ':compiler:strictCompileExample'],
+            note: 'Rust comparison is excluded from passing status because the pinned toolchain is unavailable.'
+        ]
+        def target = report.get().asFile
+        target.parentFile.mkdirs()
+        target.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(result)) + System.lineSeparator()
+    }
+}

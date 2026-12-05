@@ -14,6 +14,30 @@ Gradle Groovy multi-module build, reported wrapper 9.9.3 and JDK 22. Python stra
 - RJC 0.3: ownership-aware lowering and measurable optimization, reusable standard library, multi-JDK support and application pilots.
 - Later: expanded Rust mechanisms, async lowering, Graal/JVMCI and optional native backend. Do not claim full Rust equivalence or universal speed.
 
+These releases are milestones toward a broader end-state, not a ceiling on RJC.
+The intended platform has four capability levels: (0) ordinary Java compatibility
+and auditing; (1) opt-in compile-time ownership/lifetime/effect safety; (2) automatic
+memory and bytecode transformations driven by verified compiler facts; and (3)
+aggressive specialization, layout/loop/vector optimization, deeper JIT/AOT
+integration, and optional native modules. JVM class files remain the primary
+compatibility backend. Runtime wrappers are an initial representation and a tool
+for dynamic boundaries, not the permanent requirement for every source-level
+borrow or owner. Compiler-native ownership and proof-driven removal of wrappers,
+borrow tracking, checks and allocations are explicit research and implementation
+goals.
+
+The compiler should investigate ordinary Java allocations automatically and choose
+only a representation that preserves observable semantics: allocation elimination,
+scalar replacement, stack or inline storage where supported, deterministic regions,
+reusable/native storage, or ordinary JVM heap. Ownership is distinct from placement.
+Each decision should be explainable by source location, evidence, selected
+representation and unresolved boundaries. The optimizer must actively pursue
+measurable improvements against optimized Java, checked RJC and equivalent Rust
+workloads; no universal parity claim is implied. RJC runtime services may include
+allocators, collections, concurrency, async execution and scheduling where they
+provide a demonstrated benefit, while reusing JVM services when those satisfy the
+required contract.
+
 ## Architecture and invariants
 Use existing javac attributed trees and symbols initially; do not write a Java parser from scratch. Own the semantic IR, analysis, transformations and verification. Emit standard JVM class files using javac initially; investigate supported compiler APIs and avoid unstable internals unless isolated behind a version adapter. Python prototype is a regression fixture, not the production frontend. Separate policy resolution, frontend, CFG, ownership/effects, allocation analysis, lowering, optimization, backend, diagnostics and runtime. Keep Minecraft out of core. Java compatibility mode preserves identity, aliasing, exception order, dispatch and observable behavior. Strict rules apply to opted-in resources/scopes. No ordinary heap object becomes non-GC by annotation. Unknown effects are conservative; untrusted code cannot certify itself. Track safety proofs separately from performance hypotheses.
 
@@ -30,13 +54,13 @@ Run gradlew.bat --version, java -version, javac -version, git status, gradlew.ba
 Exit: one ordinary Java program compiles and runs via RJC, invalid programs fail before publication, and existing tests pass. Do not expand the IR endlessly before this gate works.
 
 ## M2 — policy and ownership contracts
-Implement project/module/package/class/method policies and type-use/local annotations where legal. Explicit recursive package inheritance (not Java's default). Resolve precedence and report conflicts; overrides cannot weaken inherited API guarantees. Audit, compatibility, strict and deterministic policies must have defined behavior. Start with minimal annotations for owned, borrowed, mutable, managed and external effects; names are provisional. Infer local ownership and read-only borrowing where proven. Do not default all parameters to ownership transfer. Ordinary references keep Java semantics unless explicitly in a strict ownership contract. Define move vs alias, borrow vs copy, return transfer, reborrow and shared mutation. Add policy tests, package-info examples and negative override tests. Exit: project-wide strict policy with local permitted exceptions and consistent diagnostics.
+Separate safety, memory and optimization policies; strict ownership must not imply deterministic memory, and aggressive optimization must not silently relax Java semantics. Define independently configurable project/module/package/class/method/resource scopes, precedence and conflicts, including explicit recursive package inheritance. Narrow scopes cannot weaken inherited API guarantees. Compatibility mode may retain Java behavior; a required strict memory constraint rejects unresolved allocation and unverified effects with an origin and call path. A `rjc.toml` surface is illustrative until format and precedence are implemented. Start contracts for owned, borrowed, mutable, managed and external effects only when the compiler consumes and validates them. Infer local ownership/read-only borrowing where proven; do not default parameters to transfer. Define move vs alias, borrow vs copy, return transfer, reborrow and shared mutation. Add tests for policy axes, package-info, incompatible overrides, and strict requirement failure. Exit: independently selectable project policy with local refinements and consistent fail-closed diagnostics.
 
 ## M3 — control flow and complete coverage
 Extend CFG to evaluation order, short circuit, conditional expressions, assignments, loops, break/continue, switch, returns, throw, try/catch/finally and resource initialization failures. Handle implicit constructors, field initialization and static initialization or explicitly reject unsupported cases. Model exceptional edges at actual throwing operations. Implement fixed-point convergence, conservative joins, definite initialization, reassignment and flow-sensitive aliases. Keep unreachable code handling consistent with Java. Add differential tests for observable order and exceptions. Exit: realistic multi-method Java examples accepted, unknown constructs precisely identified, no false acceptance in negative suite.
 
 ## M4 — interprocedural effects and trust boundaries
-Define summaries for reads, writes, retains, escapes, allocation, ownership transfer, return lifetime, callbacks, throws and thread access. Infer summaries for analyzed methods; solve recursive call graphs conservatively. Validate declared contracts against bodies. Support separate compilation with versioned summaries and dependency fingerprints. Treat dynamic dispatch using verified targets or conservative contracts; check overrides. Reflection, JNI, method handles, class loading, unsafe code and Mixins require explicit boundary policy. Bind trusted runtime contracts to implementation versions/hashes; acknowledge compile-time hashes alone cannot prevent runtime replacement. Define trusted deployment assumptions and runtime checks for open-world use. Exit: ownership across methods and modules, negative tests for lying contracts and incompatible overrides.
+Define separate summaries for allocation, copying, mutation, aliasing, escape/retention, blocking, synchronization, boxing, dispatch certainty, exceptions, cleanup, ownership transfer, return lifetime, callbacks and thread access. Infer summaries for analyzed methods; solve recursive call graphs conservatively. Propagate requirements such as no managed allocation or no blocking through verified call paths and report the source operation and callers. Keep cost estimates separate from verified effect facts. Validate declared contracts against bodies. Support separate compilation with versioned summaries and dependency fingerprints. Treat dynamic dispatch using verified targets or conservative contracts; check overrides. Reflection, JNI, method handles, class loading, unsafe code and Mixins require explicit boundary policy. Bind trusted runtime contracts to implementation versions/hashes; acknowledge compile-time hashes alone cannot prevent runtime replacement. Define trusted deployment assumptions and runtime checks for open-world use. Exit: ownership and effects across methods/modules with negative tests for lying contracts and incompatible overrides.
 
 ## M5 — Rust-inspired lifetime and place analysis
 Study pinned rustc MIR, borrowck, move paths, region inference and drop elaboration source and tests. Implement liveness-based loan ending, lifetime constraints and elision, projections and field-sensitive places, disjoint slices, partial initialization/moves, nested reborrows and parent suspension. Investigate two-phase borrowing only after ordinary loans are sound. Model loops and exceptional paths. Distinguish reference lifetime from allocation lifetime. Test positive/negative equivalents against rustc where semantics correspond; record differences. Exit: verified examples with multiple scopes, returned borrows, disjoint fields and nested loans; unsupported mechanisms remain explicitly rejected.

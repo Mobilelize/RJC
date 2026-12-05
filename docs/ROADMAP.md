@@ -2,6 +2,30 @@
 
 Milestones are tracked below. Order is provisional; research may change it through documented decisions.
 
+## End-state direction
+
+The current ownership checker and buffer runtime are a foundation, not the final
+product. RJC is intended to pursue ordinary-Java optimization, compiler-native
+ownership/lifetime/escape/effect reasoning, automatic memory selection, and reusable
+runtime services while retaining standard JVM bytecode as the primary compatibility
+backend. Runtime wrappers are valid boundary tools and a first implementation, not
+the required representation of every owned value or borrow.
+
+| Level | Product capability | Current status |
+|---|---|---|
+| 0 | Ordinary Java compatibility and read-only audit. | Compatibility javac path works; source audit is incomplete and informational. |
+| 1 | Opt-in compile-time safety with ownership/lifetime facts primarily in compiler IR. | One `main`-method subset uses the existing ownership CFG; general Java is unsupported. |
+| 2 | Automatic memory/bytecode transformations selected from verified facts, with a report explaining each choice. | No optimizer consumes ownership facts yet. |
+| 3 | Specialization, layout/loop/vector optimization and deeper JIT/AOT/native backend work. | Research and backend experiments only; JVM remains primary. |
+
+The memory chooser should consider elimination, scalar replacement, stack/inline
+storage where supported, deterministic regions, reusable/native storage, and JVM
+heap allocation. It must preserve Java identity, aliasing, exceptions, reflection,
+dynamic dispatch and interoperation unless strict contracts prove a transformation
+valid. Performance is an active objective: pursue measurable improvements over
+optimized Java, checked RJC, and equivalent Rust workloads, while reporting losses
+and uncertainty rather than promising universal parity.
+
 | Stage | Deliverable | Acceptance gate |
 |---|---|---|
 | 0 | Source audit and decisions | Pinned evidence, licenses, minimal semantic reproductions, selected frontend/backend |
@@ -121,9 +145,10 @@ unverified classifications; the audit bridge supplies unresolved allocation site
 Allocation inventory includes source offsets, distinguishing same-line sites.
 Effect inventory entries also include source offsets, distinguishing identical
 calls on the same line within a source version.
-No production deterministic mode exists yet.
 The audit task exposes this always-incomplete experimental gate via
-`rjcAuditRequireComplete=true`; it is not a strict Java compiler mode.
+`rjcAuditRequireComplete=true`; it is not a strict Java compiler mode. A narrow
+CLI `--memory deterministic` gate now rejects inventoried sites and requires the
+small strict verified subset; it is not a general Java allocation guarantee.
 The complete-graph experiment also rejects duplicate static owner introductions
 until symbol identity and reinitialization are modeled.
 
@@ -161,8 +186,8 @@ cache manifest records commits, archive hashes, licenses and Windows symlink not
 | Stage | Status | Evidence / remaining gate |
 |---|---|---|
 | 0 | In progress; source archive, caller audit, and selected source tests recorded | Full Rust 1.91.0 and OpenJDK jdk-25+36 archives are local, ignored by Git, checksum-pinned, and indexed for primary source paths, line ranges, callers, and test names. Selected ownership/drop tests ran with pinned rustc 1.91.0; selected OpenJDK ClassFile/FFM tests ran with JUnit/TestNG and HotSpot tests ran on Temurin 25.0.3. Full rustc compiletest and OpenJDK jtreg suites remain pending; see `docs/RESEARCH-LEDGER.md`. Rust submodules and the wider supporting-project queue also remain open. |
-| 1 | Minimal vertical-slice gate complete | `compiler/rjc.py` compiles the documented straight-line owned-buffer subset via javac. Positive and negative cases, source-located diagnostics, JVM `-Xverify:all`, class-file inspection, FFM bounds, confined cross-thread access, exception cleanup, reflective loading and a source-metadata transformation with a separate loader passed; Gradle `check` and the sample task passed with Temurin 25.0.3. This completes the Stage 1 gate only: it is not a Java frontend or compatibility compiler, ownership analysis is straight-line, and broader Java control flow, arbitrary transformations and general ownership remain later work. |
-| 2 | In progress; Java source-to-IR path started | A read-only javac-based frontend lowers selected local buffer operations, inferred stable local aliases, branches, loops, returns, conservative exceptional paths and selected try-with-resources cleanup to ownership IR. It always reports incomplete coverage and cannot certify code. General moves, lifetime inference, Java compatibility/strict modes, contracts, complete cleanup and many Rust mechanisms remain open; see `docs/STAGE2-COVERAGE.md`. |
+| 1 | Minimal vertical-slice gate complete | `compiler/rjc.py` remains the custom-language regression prototype. The ordinary-Java CLI now has javac-backed compatibility compilation and a strict single-class subset using attributed javac trees, the existing ownership CFG, staged class publication, explicit moves, owner/view borrows, verified console output and try-with-resources. Positive and negative source fixtures pass; normal and exceptional JVM execution was checked. This is not a general Java frontend, full compatibility certification, or Rust-equivalent safety. |
+| 2 | In progress; Java source-to-IR path and strict policy foundation | `JavaOwnershipControlFlow` feeds the M1 gate only after a separate source-unit whitelist accepts every class member and call. Safety/memory/optimization CLI axes now exist (`--optimization` currently accepts only `off`); deterministic memory rejects inventoried unresolved sites and requires the strict verified subset. `@RjcStrict` opts a class/method in with `--safety auto` (also `--policy auto`) and inherits through parent package-info files. Explicit compatibility cannot weaken that marker. General hierarchical policy precedence, ownership contracts, interprocedural effects and complete Java effect accounting remain open. The read-only audit still reports incomplete coverage and does not certify arbitrary units; see `docs/STAGE2-COVERAGE.md`. |
 | 3+ | Pending | No claims of general ownership, lifetime, effects, concurrency, or optimization support. |
 
 ## First vertical slice

@@ -1,6 +1,7 @@
 def pythonCommand = System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'
 
 dependencies {
+    implementation project(':runtime')
     testImplementation project(':runtime')
 }
 
@@ -100,6 +101,50 @@ tasks.register('ownershipJavaUnit', JavaExec) {
         def dependencies = providers.gradleProperty('rjcOwnershipClasspath').orNull
         args(dependencies != null ? dependencies : project(':runtime').sourceSets.main.output.classesDirs.asPath)
     }
+}
+
+tasks.register('rjc', JavaExec) {
+    group = 'build'
+    description = 'Runs the javac-backed RJC audit, check, or compile command.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.Rjc'
+    doFirst {
+        def command = providers.gradleProperty('rjcCommand').getOrElse('check')
+        def source = providers.gradleProperty('rjcSource').orNull
+        if (!source) throw new GradleException('Set -PrjcSource=<file.java>')
+        def runtimeClasspath = project(':runtime').sourceSets.main.output.classesDirs.asPath
+        def extraClasspath = providers.gradleProperty('rjcClasspath').orNull
+        def compilerClasspath = extraClasspath ? runtimeClasspath + java.io.File.pathSeparator + extraClasspath : runtimeClasspath
+        args command, rootProject.file(source).absolutePath,
+                '--policy', providers.gradleProperty('rjcPolicy').getOrElse('compatibility'),
+                '--classpath', compilerClasspath
+        def target = providers.gradleProperty('rjcTarget').orNull
+        if (target) args '--target', target
+        def output = providers.gradleProperty('rjcOutput').orNull
+        if (output) args '--out', rootProject.file(output).absolutePath
+    }
+}
+
+def strictExampleOutput = layout.buildDirectory.dir('strict-example').get().asFile
+tasks.register('compileStrictExample', JavaExec) {
+    group = 'verification'
+    description = 'Compiles the ordinary-Java strict-subset example.'
+    dependsOn ':runtime:classes', 'classes'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.Rjc'
+    doFirst {
+        delete strictExampleOutput
+        args 'compile', rootProject.file('examples/strict/OwnedBufferMain.java').absolutePath,
+                '--policy', 'strict', '--classpath', project(':runtime').sourceSets.main.output.classesDirs.asPath,
+                '--out', strictExampleOutput.absolutePath
+    }
+}
+tasks.register('strictCompileExample', Exec) {
+    group = 'verification'
+    description = 'Compiles and executes the ordinary-Java strict-subset example.'
+    dependsOn 'compileStrictExample'
+    commandLine 'java', '-cp', strictExampleOutput.absolutePath + java.io.File.pathSeparator + project(':runtime').sourceSets.main.output.classesDirs.asPath,
+            'OwnedBufferMain'
 }
 
 tasks.register('compileSample', Exec) {

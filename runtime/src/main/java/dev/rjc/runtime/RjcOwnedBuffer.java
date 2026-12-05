@@ -56,6 +56,7 @@ public final class RjcOwnedBuffer implements AutoCloseable {
         }
     }
 
+    @RjcRuntimeContract("rjc.owned-buffer.close.valid.v1")
     @Override public void close() {
         checkThread();
         if (buffer == null) return;
@@ -84,6 +85,7 @@ public final class RjcOwnedBuffer implements AutoCloseable {
             return owner.wrap(borrowed.borrow(mutable));
         }
 
+        @RjcRuntimeContract("rjc.owned-buffer-view.close.valid.v1")
         @Override public void close() {
             owner.checkThread();
             if (closed) return;
