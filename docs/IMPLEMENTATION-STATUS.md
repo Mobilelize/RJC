@@ -4,6 +4,47 @@ Updated: 2026-12-05
 
 ## Current checkpoint
 
+### Development automation
+
+- `AGENTS.md` records the read-only Javelin reference and RJC automation
+  workflow. [Reference audit and decisions](DEVELOPMENT-INFRASTRUCTURE.md)
+- `tools/native-ir.json` is the canonical input for the sealed-operation
+  rows in the native safety registry. `rjc_dev.py` supports concise status,
+  focused inspection, JSON coverage, generation, and stale-output checks.
+  Gradle runs the registry gate and its tests. JUnit still compares the
+  generated scope with the actual sealed operation types.
+- The first scope is the existing native expressions and initialization
+  forms. Upstream snapshots, dependency planning, and binding generation
+  remain separate milestones to validate alongside typed blocks and effects.
+
+### Typed native operations, common reductions, and nested records
+
+- The frontend lowers attributed Java into typed operations for int values,
+  local initialization, arithmetic, calls, record construction and projection,
+  array ownership, slice borrows, and bounded reductions. A separate renderer
+  translates those operations into Rust. Enhanced-for, indexed for, and
+  postincrement while sums emit the same checked reduction.
+- Enrolled nested records compose the same value types and projection rules.
+  Every nested value must be freshly constructed before a projection, and
+  recursive reference layouts and nullable components are rejected. Arrays
+  of nested records borrow contiguous Rust-owned storage after a complete fill.
+- The standalone Vec prototype uses resolved constructor, push and get
+  symbols checked against a trusted runtime declaration. The mapping
+  records receiver effects. Other Rust library mappings and Cargo contracts
+  remain pending.
+- The [safety registry](NATIVE-SAFETY.md) maps guarantees to implementation
+  and tests. The JUnit gate checks sealed expression and initialization
+  coverage and rejects invalid typed operations. The
+  [contributor guide](NATIVE-COMPILER-GUIDE.md) describes the boundaries and
+  how to add an operation or mapping.
+- **326 JUnit tests**, pinned Rust comparison, and allocator tests passed.
+  Plain JVM, native, fallback and budget-denied runs agreed on Windows x64
+  with JDK 22 and 25, including 128 seeded array cases. The other five
+  platform executions remain pending.
+- Next, add typed basic blocks with explicit Java exceptional edges,
+  places and effects. Then test projecting those events into the existing
+  JVM ownership analysis and widening the accepted loop shapes.
+
 ### Confined records, contiguous record arrays, and native admission
 
 - An enrolled top-level record with int components and default members can

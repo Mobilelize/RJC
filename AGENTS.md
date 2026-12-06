@@ -12,5 +12,18 @@ Read all documents in `docs/` before implementation. Preserve the supplied resea
 8. Check licenses before reuse; keep provenance and notices. Do not copy proprietary Minecraft source into this repository.
 9. Update the research ledger, decision log and milestone status after each change. Clearly separate verified findings, hypotheses and proposed designs.
 
+## Development infrastructure
+
+Use Javelin at `C:/Users/Lize/Documents/Coding/Javelin` as a **read-only reference**. Inspect the complete workflow across its source modules, pinned upstream checkouts, snapshots, ledgers, generators, Gradle tasks, project instructions, verification reports, and tests. Keep all adaptations in RJC. Record which mechanisms are reusable, adaptable, simplified, omitted, or pending, with implementation evidence and license provenance. [Javelin audit and RJC decisions](docs/DEVELOPMENT-INFRASTRUCTURE.md)
+
+1. Automate repeatable research, generation, and verification with deterministic tools that run without AI. Prefer compiler or upstream metadata and scoped, pinned snapshots. Report incomplete extraction and stale references. Use focused queries before rereading entire checkouts.
+2. Keep one canonical definition per capability, including its stable ID, tracked scope, dependencies, backend, semantic and safety requirements, implementation and test evidence, and limitations. Report classification coverage separately from verified implementation. Treat claimed evidence and test results as separate facts.
+3. Generate repetitive declarations, mappings, ABI metadata, documentation, and test scaffolding where one definition can drive them. Keep semantic contracts and transformations explicit. Check generated output in Gradle and CI. Record the reason for deliberate changes to scope, safety, or verification. Keep safety violations fail-closed.
+4. Compare observable Java behavior against plain Java and Rust-specific behavior against actual Rust. Keep verification fast by default, with deeper checks for generated code, differential tests, benchmarks, and platform execution. Record reproducible seeds and retain negative results.
+5. Before designing major compiler or interop mechanisms, investigate pinned implementations of rustc, OpenJDK, LLVM/GraalVM, and relevant precedents such as rustc_codegen_jvm, java2rust, jni-rs, j4rs and UniFFI. Evaluate an optional JVM backend independently of the existing native backend. Pin sources and check licenses before reuse.
+6. Build automation in small steps alongside typed control flow, places, effects, and the existing compiler roadmap. Prefer read-only status and inspection, dry runs, and reviewable mechanical changes. Leave semantic decisions explicit. Track maintenance and development costs before expanding the toolchain.
+
+Start tracked native IR work with `python tools/rjc_dev.py status` and `inspect <id>`. Update the canonical registry and run `generate` when its documentation changes. `rjcVerifyLocal` checks generated output and the sealed-operation coverage test. [Tool commands and verification](docs/DEVELOPMENT-INFRASTRUCTURE.md)
+
 ## First assignment
 Audit rustc ownership/MIR/drop elaboration and OpenJDK class-file generation, memory and JIT behavior. Produce a pinned evidence ledger and an architecture decision for the initial frontend and runtime backend. Then implement the smallest JVM-targeting vertical slice from the roadmap, with positive and negative tests. Do not claim full Java compatibility or Rust-equivalent safety from the prototype.

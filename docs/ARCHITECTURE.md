@@ -578,3 +578,33 @@ width for the per-call cap and class-loader-scoped admission counter. The
 counter limits outstanding requested payload bytes, and is released in
 a Java finally block after Rust has destroyed the allocation. A denied
 reservation runs the authored Java body before the native region starts.
+
+### D-2026-12-05-14 — typed native operations and shared lowering
+
+Build typed expressions and local bindings from javac symbols before
+rendering Rust. Use one reduction operation for proven enhanced-for,
+indexed for, and postfix-increment while loops. A new syntax adapter
+must preserve evaluation order, bounds and the Java exception path.
+The renderer is driven by exhaustive IR operations rather than source
+trees. JNI or FFM signatures remain separate from semantic types.
+
+Use the same recursive value type and projection operations for both
+local and array-contained records. Each admitted nested component is
+fresh, non-null at construction and unobservable as an independent
+reference. The initial inline layout width is bounded to 4 KiB per value.
+Rust verifies the resulting layout and owns storage and destruction.
+
+Keep the existing JVM ownership graph as an analysis over places, loans
+and exits. General typed Java control flow and exceptional effects must
+be represented before projecting native or JVM events into a shared
+analysis. Keep the native safety registry linked to the sealed IR and
+rejection tests. [Contributor guide](NATIVE-COMPILER-GUIDE.md)
+
+### D-2026-12-05-15 — deterministic development automation
+
+Use a scoped machine-readable registry to generate the native safety table.
+Verify the output and referenced evidence in a Gradle gate, and compare
+the registered scope with actual sealed operations in JUnit. Separate
+classification, evidence presence, and execution results. Add further
+automation where it removes a demonstrated recurring cost.
+[Reference and workflow](DEVELOPMENT-INFRASTRUCTURE.md)

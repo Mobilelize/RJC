@@ -56,6 +56,30 @@ dependencies {
 tasks.named('test') {
     inputs.files rootProject.file('compiler/rjc.py'), rootProject.file('examples/stage1_move.rjc'),
             rootProject.file('examples/stage2_reborrow.rjc'), rootProject.file('tests/negative/use_after_release.rjc')
+    inputs.file rootProject.file('docs/NATIVE-SAFETY.md')
+    systemProperty 'rjc.projectRoot', rootProject.projectDir.absolutePath
+}
+
+tasks.register('rjcDevToolTest', Exec) {
+    group = 'verification'
+    description = 'Tests registry validation and deterministic generation.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_rjc_dev.py'
+    inputs.files rootProject.file('tools/rjc_dev.py'), rootProject.file('tools/test_rjc_dev.py')
+}
+
+tasks.register('rjcDevCheck', Exec) {
+    group = 'verification'
+    description = 'Checks native IR registry evidence and generated documentation.'
+    dependsOn 'rjcDevToolTest'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tools/rjc_dev.py', 'coverage'
+    inputs.files rootProject.file('tools/rjc_dev.py'), rootProject.file('tools/native-ir.json'),
+            rootProject.file('docs/NATIVE-SAFETY.md')
+}
+
+tasks.named('check') {
+    dependsOn 'rjcDevCheck'
 }
 
 tasks.register('stage1PrototypeTest', Exec) {
@@ -63,9 +87,12 @@ tasks.register('stage1PrototypeTest', Exec) {
     description = 'Runs the current strict-subset prototype positive and negative cases.'
     workingDir rootProject.projectDir
     commandLine pythonCommand, 'tests/run_stage1.py'
-    inputs.files rootProject.fileTree('compiler/src'), rootProject.file('compiler/rjc.py'),
-            rootProject.fileTree('runtime/src'), rootProject.fileTree('examples') { include '**/*.rjc' },
-            rootProject.fileTree('tests')
+    inputs.files rootProject.files(
+            'compiler/rjc.py', 'runtime/src/main/java/dev/rjc/runtime/RjcBuffer.java',
+            'examples/stage1_buffer.rjc', 'examples/stage1_move.rjc', 'examples/stage2_reinitialize.rjc',
+            'examples/stage2_move_into.rjc', 'examples/stage2_reborrow.rjc', 'examples/stage2_last_use.rjc',
+            'tests/run_stage1.py', 'tests/RuntimeBehaviorProbe.java')
+    inputs.files rootProject.fileTree('tests/negative') { include '*.rjc' }
 }
 
 tasks.named('check') {

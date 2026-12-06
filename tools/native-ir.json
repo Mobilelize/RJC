@@ -1,0 +1,37 @@
+{
+  "scope": "NativeIr.Expr and NativeIr.Initialization",
+  "implementation": "compiler/src/main/java/dev/rjc/compiler/nativebridge/NativeIr.java",
+  "evidence": {
+    "typed": {
+      "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java",
+      "test": "irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry"
+    },
+    "loops": {
+      "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java",
+      "test": "arrayLoopSyntaxConvergesOnOneCheckedReduction"
+    },
+    "nested": {
+      "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java",
+      "test": "nestedRecordsRequireFreshNonNullConstructionAtEveryLevel"
+    },
+    "owned": {
+      "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeJarPackagingTest.java",
+      "test": "lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter"
+    },
+    "allocator": {
+      "file": "benchmarks/native-kernel/owned_array_bench.rs",
+      "test": "checks_size_before_allocating_and_zeroes_unwritten_elements"
+    }
+  },
+  "operations": [
+    {"kind": "expression", "symbol": "Constant", "status": "verified", "invariant": "Java signed int literal represented as i32", "checks": ["owned"]},
+    {"kind": "expression", "symbol": "Read", "status": "verified", "invariant": "Frontend resolves the local declaration by attributed symbol", "checks": ["loops"]},
+    {"kind": "expression", "symbol": "IntBinary", "status": "verified", "invariant": "Operand type and nonzero constant divisor checked", "checks": ["typed", "owned"]},
+    {"kind": "expression", "symbol": "StaticCall", "status": "verified", "invariant": "Selected target and ordered arguments checked against parameter types", "checks": ["typed", "owned"]},
+    {"kind": "expression", "symbol": "TakeField", "status": "verified", "invariant": "Receiver is a validated value record and the field index is in range", "checks": ["typed", "nested"]},
+    {"kind": "expression", "symbol": "Construct", "status": "verified", "invariant": "Every field receives a value of the required type", "checks": ["typed", "nested"]},
+    {"kind": "expression", "symbol": "Borrow", "status": "verified", "invariant": "A Rust-owned array is projected to its matching borrowed slice", "checks": ["typed", "owned"]},
+    {"kind": "initialization", "symbol": "Zeroed", "status": "verified", "invariant": "Zero initialization is allowed for int elements", "checks": ["typed", "allocator"]},
+    {"kind": "initialization", "symbol": "FullFill", "status": "verified", "invariant": "The frontend proves all indices are written and the IR checks the fill type", "checks": ["owned"]}
+  ]
+}

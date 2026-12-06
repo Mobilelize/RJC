@@ -23,6 +23,24 @@ fn handwritten_records(size: i32) -> i32 {
     values.iter().fold(0_i32, |total, value| total.wrapping_add(value.x.wrapping_add(value.y)))
 }
 
+struct TaggedPoint {
+    point: Point,
+    weight: i32,
+}
+
+fn handwritten_nested(size: i32) -> i32 {
+    let count = usize::try_from(size).unwrap();
+    let mut values = Vec::new();
+    values.try_reserve_exact(count).expect("benchmark allocation failed");
+    values.extend((0..size).map(|index| TaggedPoint {
+        point: Point { x: index, y: index.wrapping_mul(2) },
+        weight: index,
+    }));
+    values.iter().fold(0_i32, |total, value| {
+        total.wrapping_add(value.point.x.wrapping_add(value.point.y).wrapping_add(value.weight))
+    })
+}
+
 fn batch(size: i32, iterations: i32, process: impl Fn(i32) -> i32) -> i64 {
     let mut checksum = 0_i64;
     for i in 0..iterations {
@@ -57,13 +75,20 @@ fn main() {
             i32::try_from(generated::__rjc_recordBatch_owned_array(size)).expect("native record array retry")
         }),
         "record-handwritten" => run(size, iterations, handwritten_records),
+        "nested-generated" => run(size, iterations, |size| {
+            i32::try_from(generated::__rjc_nestedRecordBatch_owned_array(size)).expect("native nested array retry")
+        }),
+        "nested-handwritten" => run(size, iterations, handwritten_nested),
         _ => panic!("unknown benchmark variant"),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::generated::{__rjc_calculate_owned_array, __rjc_recordBatch_owned_array, __rjc_zeroed_owned_array};
+    use super::generated::{
+        __rjc_calculate_owned_array, __rjc_nestedRecordBatch_owned_array, __rjc_recordBatch_owned_array,
+        __rjc_zeroed_owned_array,
+    };
     use std::alloc::{GlobalAlloc, Layout, System};
     use std::cell::Cell;
 
@@ -123,6 +148,7 @@ mod tests {
     fn handles_rejected_reservation_and_releases_successful_storage() {
         check_allocation(__rjc_calculate_owned_array, 4, SIZE * (SIZE - 1));
         check_allocation(__rjc_recordBatch_owned_array, 8, 3 * SIZE * (SIZE - 1) / 2);
+        check_allocation(__rjc_nestedRecordBatch_owned_array, 12, 2 * SIZE * (SIZE - 1));
     }
 
     fn check_allocation(process: extern "C" fn(i32) -> i64, width: usize, expected: i32) {

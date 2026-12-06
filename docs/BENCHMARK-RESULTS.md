@@ -1,5 +1,34 @@
 # Exploratory benchmark results
 
+## Nested record arrays, 2026-12-05
+
+Windows x86-64, Temurin 25.0.3 and rustc 1.91.0. Each call fills an
+array of a two-int point plus one integer weight and sums the three
+fields with wrapping arithmetic. Packaged RJC includes the downcall,
+native allocation, budget admission, fill, sum and cleanup. Java
+timings include heap allocation and GC activity during the samples.
+
+Three processes per variant ran five warmup and seven timed batches.
+Each batch contained 10,000 calls at base length 1,024 and 2,000 at
+16,384. The input length cycles through base plus three. JVM launches
+used `-Xbatch -Xverify:all -Xms128m -Xmx256m`. Checksums agreed.
+
+| Base length | Optimized Java | Packaged RJC | Generated Rust, standalone | Handwritten Rust |
+|---:|---:|---:|---:|---:|
+| 1,024 | 4,434.40 | 1,070.53 | 1,021.34 | 1,017.89 |
+| 16,384 | 72,354.20 | 16,722.40 | 16,114.35 | 15,983.15 |
+
+Values are median ns/call. At 16,384 the packaged range was
+15,268–17,882 ns/call and the handwritten range 14,673–17,203.
+The warmed packaged JVM thread allocation counter reported zero bytes
+per call. Requested native payload peaked at 196,644 bytes and returned
+to zero. The Rust allocator fixture observed one allocation and release
+for the matching record-vector layout.
+
+Use the owned-array harness with `nested` after the JVM arguments and
+`nested-generated` or `nested-handwritten` for the Rust executable.
+Append `memory` for the admission and JVM allocation measurements.
+
 ## Contiguous record arrays, 2026-12-05
 
 Windows x86-64, Temurin 25.0.3 and rustc 1.91.0. Each call constructs
@@ -72,7 +101,8 @@ packed integer adds. The facade bytecode's successful native branch
 returns before the Java `newarray` instruction.
 
 For the JVM comparison, compile the authored `Arithmetic.java`,
-`BatchMath.java`, `Point.java` and `OwnedArrayBench.java` with javac. For the packaged
+`BatchMath.java`, `Point.java`, `TaggedPoint.java`, and `OwnedArrayBench.java`
+with javac. For the packaged
 variant, include `OwnedArrayBench.java` in `rjcJvmSources` when building
 the [example JAR](NATIVE-JAR-DISTRIBUTION.md#build-and-run). Run
 `demo.nativejar.OwnedArrayBench <base> <iterations>` with the corresponding

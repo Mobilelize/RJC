@@ -1,0 +1,57 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import rjc_dev
+
+
+class DevRegistryTest(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
+        self.registry = self.root / rjc_dev.REGISTRY
+        self.registry.parent.mkdir()
+        (self.root / "Compiler.java").write_text("class Compiler {}", encoding="utf-8")
+        (self.root / "Check.java").write_text("class Check { void provesConstant() {} }", encoding="utf-8")
+        self.data = {
+            "scope": "test scope",
+            "implementation": "Compiler.java",
+            "evidence": {"constant": {"file": "Check.java", "test": "provesConstant"}},
+            "operations": [{"kind": "expression", "symbol": "Constant", "status": "verified",
+                            "invariant": "integer literal", "checks": ["constant"]}],
+        }
+
+    def load(self):
+        self.registry.write_text(json.dumps(self.data), encoding="utf-8")
+        return rjc_dev.load_registry(self.root)
+
+    def test_regeneration_is_idempotent_and_keeps_handwritten_sections(self):
+        operations = self.load()["operations"]
+        document = f"before\n{rjc_dev.BEGIN}\nstale\n{rjc_dev.END}\nafter\n"
+        generated = rjc_dev.generated_document(document, operations)
+        self.assertIn("| IR expression | Constant | integer literal |", generated)
+        self.assertTrue(generated.startswith("before\n") and generated.endswith("\nafter\n"))
+        self.assertEqual(generated, rjc_dev.generated_document(generated, operations))
+        with self.assertRaisesRegex(ValueError, "marker pair"):
+            rjc_dev.generated_document("no markers", operations)
+
+    def test_rejects_duplicate_unclassified_and_unproved_claims(self):
+        row = self.data["operations"][0]
+        self.data["operations"].append(row)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            self.load()
+        self.data["operations"].pop()
+        row["status"] = "unclassified"
+        with self.assertRaisesRegex(ValueError, "unclassified"):
+            self.load()
+        row["status"] = "verified"
+        row["checks"] = []
+        with self.assertRaisesRegex(ValueError, "missing or unknown evidence"):
+            self.load()
+
+    def test_rejects_stale_evidence(self):
+        self.data["evidence"]["constant"]["test"] = "renamedMethod"
+        with self.assertRaisesRegex(ValueError, "stale evidence"):
+            self.load()

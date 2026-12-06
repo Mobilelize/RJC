@@ -20,4 +20,12 @@ final class BatchMath {
         }
         return total;
     }
+
+    static int sumTaggedPoints(TaggedPoint[] values) {
+        int total = 0;
+        for (TaggedPoint value : values) {
+            total += value.point().x() + value.point().y() + value.weight();
+        }
+        return total;
+    }
 }

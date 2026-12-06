@@ -40,6 +40,21 @@ public final class App {
                 throw new AssertionError("native record array result for length " + size);
             }
         }
+        for (int size : new int[] { 0, 1, 17, 65_537, 349_525, 349_526 }) {
+            if (Arithmetic.nestedRecordBatch(size) != (int) (2L * size * (size - 1))) {
+                throw new AssertionError("nested record array result for length " + size);
+            }
+        }
+        var random = new java.util.Random(0x524a43L);
+        for (int trial = 0; trial < 128; trial++) {
+            int[] input = new int[random.nextInt(2048)];
+            int sum = 0;
+            for (int index = 0; index < input.length; index++) {
+                input[index] = random.nextInt();
+                sum += input[index];
+            }
+            expectBatch(input, sum);
+        }
         try {
             Arithmetic.recordBatch(-1);
             throw new AssertionError("expected NegativeArraySizeException for records");
@@ -74,7 +89,8 @@ public final class App {
     }
 
     private static void expectBatch(int[] values, int sum) {
-        if (Arithmetic.sum(values) != sum || Arithmetic.process(values) != sum / 2) {
+        if (Arithmetic.sum(values) != sum || Arithmetic.sumIndexed(values) != sum
+                || Arithmetic.sumWhile(values) != sum || Arithmetic.process(values) != sum / 2) {
             throw new AssertionError("batch integration for " + values.length + " values");
         }
     }

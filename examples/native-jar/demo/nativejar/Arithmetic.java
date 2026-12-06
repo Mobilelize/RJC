@@ -17,6 +17,19 @@ public final class Arithmetic {
         return BatchMath.calculate(values);
     }
 
+    public static int sumIndexed(int[] values) {
+        int total = 0;
+        for (int i = 0; i < values.length; i++) total += values[i];
+        return total;
+    }
+
+    public static int sumWhile(int[] values) {
+        int total = 0;
+        int i = 0;
+        while (i < values.length) total += values[i++];
+        return total;
+    }
+
     public static int process(int[] values) {
         int total = BatchMath.calculate(values);
         return BatchMath.normalize(total);
@@ -46,5 +59,13 @@ public final class Arithmetic {
             points[i] = new Point(i, i * 2);
         }
         return BatchMath.sumPoints(points);
+    }
+
+    public static int nestedRecordBatch(int size) {
+        TaggedPoint[] points = new TaggedPoint[size];
+        for (int i = 0; i < size; i++) {
+            points[i] = new TaggedPoint(new Point(i, i * 2), i);
+        }
+        return BatchMath.sumTaggedPoints(points);
     }
 }

@@ -1,5 +1,63 @@
 # Research ledger
 
+## 2026-12-05: development infrastructure reference
+
+Reviewed local Javelin HEAD `af9c776532e33bae9f9fd00b049d29ea8ce34264`
+from its upstream scope and compressed snapshots through the Java gate,
+source annotations, Gradle, independent behavior oracles and workflow
+driver. The initial RJC adaptation is a scoped registry, a deterministic
+documentation generator, and an evidence check. It builds on RJC's
+existing javac/JUnit coverage anchor. No Javelin code was incorporated.
+[Implementation paths and dispositions](DEVELOPMENT-INFRASTRUCTURE.md)
+
+## 2026-12-05: checked semantic operations and library binding
+
+- **Direct compiler reuse.** OpenJDK `6c48f4ed`,
+  `jdk.compiler/share/classes/com/sun/tools/javac/comp/Attr.java`
+  1478–1505 and 1562 onward attribute while, for and enhanced-for
+  with their respective scopes. `Lower.java` 3548–3610 lowers array
+  enhanced-for to a cached array, length, zero index, comparison and
+  increment. RJC uses javac's symbols, then independently proves a
+  stable parameter, a complete forward traversal and a wrapping sum
+  before normalizing supported loop forms. No javac lowering code is
+  copied.
+- **Architectural adaptation.** Rust `f8297e351`,
+  `compiler/rustc_middle/src/mir/syntax.rs` 1194–1235 separates a place
+  from field and index projections, 1316 onward models typed operands,
+  and 1372 onward models operations producing values. `mir/mod.rs`
+  1298 onward represents basic blocks with statements and a terminator.
+  The RJC slice uses typed expressions, local bindings and record
+  projections, with an explicit checked reduction. It has no general CFG
+  yet. The JVM ownership graph consumes explicit events with Java exit
+  semantics and unresolved effects. It cannot stand in for typed values.
+  A future shared CFG can project verified places, loans and exits into
+  that existing analysis once input and alias contracts are defined.
+- **Generated Rust and direct library reuse.** Rust
+  `library/alloc/src/vec/mod.rs` 1478–1480 reserves capacity fallibly
+  and 2571 onward implements push. The standalone Vec experiment
+  resolves the trusted Java constructor, push and get symbols and emits
+  an actual Rust Vec. The mapping declares ownership of construction and
+  receiver access for calls. RJC verifies the index and failure routing.
+  `library/core/src/option.rs` 594 and `result.rs` 550 describe variant
+  types with different failure contracts. `library/alloc/src/boxed.rs`
+  231, `rc.rs` 310 and `sync.rs` 261 identify owned and shared
+  allocation types. Native Java-facing mappings for these remain pending.
+  They require resolved generic types, lifetime/effect contracts and
+  deliberate divergence from observable ordinary Java behavior where
+  applicable. Cargo and third-party library bindings remain open.
+- **Test adaptation.** Rust `src/tools/compiletest/src/runtest/ui.rs`
+  16–43 distinguishes analysis, build, and run expectations and checks
+  diagnostic output. RJC uses separate source-rejection tests, Rust
+  allocator tests, and JVM/native differential executions, with a
+  reproducible randomized input seed. Upstream compiletest and Miri
+  were not run for this milestone. Miri
+  `src/tools/miri/src/borrow_tracker/mod.rs` 434–476 observes reads and
+  writes in the interpreter. A future Rust-only harness could submit
+  generated regions and the slice shim to that checker with controlled
+  pointers. Actual JVM arena behavior still needs FFM-side execution tests.
+  The [safety registry](NATIVE-SAFETY.md) records the current proof boundary
+  and generated unsafe slice site.
+
 ## 2026-12-05: record values, complete initialization, and native admission
 
 - Pinned OpenJDK `6c48f4ed`, `TypeEnter.java` 1208–1237 and

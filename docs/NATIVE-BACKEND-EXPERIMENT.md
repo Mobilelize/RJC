@@ -23,9 +23,9 @@ pushes and a proven in-bounds literal get to Rust `Vec<i32>`.
 | Static methods and calls | One entry class and explicit helper sources. Javac resolves direct calls and overloads to supported methods. Only reachable helpers are generated. Cycles and external calls are rejected. |
 | Integer arithmetic | Wrapping addition, subtraction and multiplication. Division by a nonzero int literal truncates toward zero. Dynamic division is rejected. |
 | Locals and return | Initialized primitive int locals in array-entry regions, and int returns. General assignment and control flow are pending. |
-| Arrays and loops | One forward enhanced-for reduction over a read-only int array. An array-taking region can forward that argument to a helper once. A packaged length-taking entry can allocate one array and fill exactly indices `0..length` before borrowing it to a read-only consumer. General indexing, escaped aliases, and mutation through borrowed arrays are rejected. |
+| Arrays and loops | Enhanced-for, indexed for, and index-postincrement while loops share one checked forward reduction over a read-only int array. A packaged length-taking entry can allocate one array and fill exactly indices `0..length` before borrowing it to a read-only consumer. General indexing, escaped aliases, and mutation through borrowed arrays are rejected. |
 | Try-with-resources and exceptions | The standalone local vector shape uses Rust `Vec<i32>`. Packaged null inputs run the original Java body. General exception edges are pending. |
-| Java objects and generics | Enrolled top-level records with int components and default members lower to internal Rust structs. A local constructor or complete record-array fill proves non-nullness before default accessor calls. Nested records, classes with fields, generic instantiation, and identity-sensitive uses remain pending. |
+| Java objects and generics | Enrolled records with int or fresh enrolled record components and default members lower to internal Rust structs. Fresh construction and a complete record-array fill prove non-nullness before default accessor calls. Classes with fields, generic instantiation, and identity-sensitive uses remain pending. |
 
 The scalar method generates a named C ABI export. An ordinary Java process
 loads the generated DLL with the Foreign Function and Memory API, binds the

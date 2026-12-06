@@ -1,0 +1,65 @@
+# Native semantic guarantee registry
+
+Scope is the compiled native subset and its generated bindings. A verified
+row describes the stated shape. General Java compatibility and Rust-equivalent
+safety for arbitrary Java remain open. Verification of each new construct must
+precede placement, ABI generation, and rustc invocation. The authored JVM body
+handles the documented input guards and configured missing-target fallback.
+An unsupported selected method fails native compilation.
+
+The implementation and negative tests are under
+`compiler/src/main/java/dev/rjc/compiler/nativebridge/` and
+`compiler/src/test/java/dev/rjc/compiler/nativebridge/`. The native-JAR
+`App` fixture runs the same correctness checks under plain javac and native
+execution, including 128 seeded generated arrays. The
+`owned_array_bench.rs` fixture tests generated Rust allocator failure and
+release. [Source pins and line ranges](RESEARCH-LEDGER.md)
+
+| Area | Guarantee | Component and scope | Evidence | Remaining |
+|---|---|---|---|---|
+| Java attribution | Resolved overloads, arguments and result types | javac `JavacTask`; native frontend checks the selected declarations | `NativeJarPackagingTest` cross-source overloads, invalid exports | Dynamic dispatch and arbitrary dependencies |
+| Arithmetic | Java int wrapping and truncating division | `NativeIr.IntBinary`, `RustRegionSource`; the divisor is a nonzero literal | `RustKernelEmitterTest`, `NativeSemanticCoverageTest` zero rejection, `App` overflow | Dynamic division and other numeric types |
+| Evaluation order | Arguments and field initializers are evaluated in source order, within verified pure operations | `scalar`, `constructRecord`, ordered IR operands; Rust call and struct expressions | `RustKernelEmitterTest` argument graphs, nested array comparison in `App` | Side effects, throwing arguments and arbitrary qualifiers |
+| Nullability | Nullable Java slice inputs use the authored body; inline fields are fresh and non-null before projection | Facade guard, `constructRecord`, complete array fill | `App` null test, `NativeSemanticCoverageTest` nested null rejection | Nullable native reference representations |
+| Initialization | Verified zero-initialization or a complete write before any read | `ownedArray`, `arrayFill`, sized Rust Vec | `App` zero-initialization case, allocator fixture, incomplete record-fill rejection | Arbitrary partial initialization and joins |
+| Bounds | A proven forward traversal reads exactly the current element | `checkIndexedReduction`, `Reduction`; Rust slice iteration | Three loop forms share one operation; negative offset, upper bound, prefix and missing increment tests; seeded `App` | General indexing and bounds facts |
+| Identity | Only default record construction and component reads are admitted | `kernelType`, `recordProjection`; value representation requires confinement | `NativeJarPackagingTest` identity and custom behavior rejection · nested `App` cases | Identity, equality, monitors, reflection |
+| Aliasing and escape | A fresh owned array has one read-only consumer; record values stay inside the region | Structurally checked Java references, `NativeIr.Borrow`; the Rust receiver cannot mutate the slice | `NativeJarPackagingTest` alias, identity and unknown-call rejection | General alias tracking and escaping representations |
+| Ownership and lifetimes | A local Vec owns its storage and can lend it for the dynamic call | Safe generated Rust Vec and slices; rustc checks ownership and lifetimes | Allocator probe, pinned Stage 2 Rust comparison for the separate JVM ownership analysis | General Java ownership inference and transferred values |
+| Destruction and cleanup | Vec release before return, scratch close on Java exit, DLL release on normal shutdown | rustc drop, `NativeIntKernel` confined arenas, `PackagedNative` shared library arena | Allocator and concurrent budget tests, native CI cleanup checks | Shutdown interrupted by process termination and general exceptional cleanup |
+| Exceptions | Known Java exception cases follow the source body, and resource rejection is tagged before application work | Null and size guards, fallible Vec reservation, budget denial | Native reservation replay test, `App` negative length and heap limit | General Java exception flow, panic ABI and evaluation with effects |
+| Threads | Each admitted operation owns its scratch or Vec; handles borrow through the applicable scope | FFM shared or confined arenas; synchronized admission | `NativeMemoryBudgetTest`, `NativeArrayInterop`, concurrent `App` | Explicit shared children, thread transfer and callbacks |
+| Memory accounting | Outstanding requested payload is capped for compiler-placed arrays | `NativeMemoryBudget`, generated layout width assertions, `PackagedNative.invokeOwnedArray` | Admission/denial and release on exceptional downcall tests | Per-process aggregation across class loaders and allocator overhead |
+| External effects | Direct calls require a verified source graph or an enrolled trusted library symbol | `scalar` and `NativeLibraryMappings` | Unselected call, source impostor and recursion rejections | External effect summaries and Cargo mappings |
+| Native ABI | Java and Rust use one typed carrier signature; statuses stay outside the int domain | `NativeSignature`, generated facade and FFM handles | Native App, ABI packaging and allocator status tests | Arbitrary reference ABI, layout stability across the boundary and callbacks |
+| Unsafe Rust | The generated raw-slice shim checks alignment, range and length; Java owns the matching live, initialized allocation and holds its read-only borrow through return | `sliceBridge`, `NativeIntKernel`, `NativeSignature`; Rust `core::slice::from_raw_parts` | Empty, overflow and wrong-thread/closed-memory fixtures; owned-array tests assert absence of raw slices in owned-only output | General unsafe operations and unrestricted pointers |
+
+## Operation coverage gate
+
+`NativeSemanticCoverageTest` checks that every sealed expression and initialization has a
+registry row and that malformed typed operations are rejected. The Rust
+renderer has exhaustive switches over sealed operations and types.
+
+<!-- rjc-dev: native-ir begin -->
+
+| Category | Operation | Checked invariant |
+|---|---|---|
+| IR expression | Constant | Java signed int literal represented as i32 |
+| IR expression | Read | Frontend resolves the local declaration by attributed symbol |
+| IR expression | IntBinary | Operand type and nonzero constant divisor checked |
+| IR expression | StaticCall | Selected target and ordered arguments checked against parameter types |
+| IR expression | TakeField | Receiver is a validated value record and the field index is in range |
+| IR expression | Construct | Every field receives a value of the required type |
+| IR expression | Borrow | A Rust-owned array is projected to its matching borrowed slice |
+| IR initialization | Zeroed | Zero initialization is allowed for int elements |
+| IR initialization | FullFill | The frontend proves all indices are written and the IR checks the fill type |
+
+<!-- rjc-dev: native-ir end -->
+
+## Boundary inventory
+
+Generated native regions use one explicit unsafe Rust operation, construction
+of a raw slice in the existing read-only integer array export. Zero length
+uses an empty slice directly. All owned arrays and record values use checked
+Rust library operations. The allocator fixture has its own test-only
+`GlobalAlloc` delegation, with the original system pointer and layout.

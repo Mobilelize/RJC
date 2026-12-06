@@ -12,6 +12,8 @@ on:
       - 'gradle/**'
       - '*.gradle'
       - 'gradle.properties'
+      - 'tools/**'
+      - 'docs/NATIVE-SAFETY.md'
 
 permissions:
   contents: read
@@ -49,7 +51,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $plain = New-Item -ItemType Directory -Force -Path 'build/rjc/plain-java'
-          javac --release 22 -d $plain.FullName examples/native-jar/demo/nativejar/Arithmetic.java examples/native-jar/demo/nativejar/BatchMath.java examples/native-jar/demo/nativejar/Point.java examples/native-jar/demo/nativejar/App.java
+          javac --release 22 -d $plain.FullName examples/native-jar/demo/nativejar/Arithmetic.java examples/native-jar/demo/nativejar/BatchMath.java examples/native-jar/demo/nativejar/Point.java examples/native-jar/demo/nativejar/TaggedPoint.java examples/native-jar/demo/nativejar/App.java
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java -Xverify:all -cp $plain.FullName demo.nativejar.App
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -60,9 +62,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $rustc = rustup which --toolchain $toolchain rustc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $arguments = @(':compiler:packageNativeJar', '-PrjcJavaVersion=25',
+          $arguments = @(':compiler:rjcDevCheck', ':compiler:test', '--tests', '*NativeSemanticCoverageTest',
+            ':compiler:packageNativeJar', '-PrjcJavaVersion=25',
             '-PrjcNativeSource=examples/native-jar/demo/nativejar/Arithmetic.java',
-            '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java,examples/native-jar/demo/nativejar/Point.java',
+            '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java,examples/native-jar/demo/nativejar/Point.java,examples/native-jar/demo/nativejar/TaggedPoint.java',
             '-PrjcJvmSources=examples/native-jar/demo/nativejar/App.java',
             '-PrjcNativeMain=demo.nativejar.App', "-PrjcNativeTargets=$env:RJC_TARGET", "-PrjcRustc=$rustc")
           if ($IsWindows) { & ./gradlew.bat @arguments } else { & bash ./gradlew @arguments }

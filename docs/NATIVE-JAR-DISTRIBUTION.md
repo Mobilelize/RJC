@@ -23,7 +23,7 @@ missing-target fallback. Successful placement consumes native memory.
 ```powershell
 .\gradlew.bat :compiler:packageNativeJar `
   '-PrjcNativeSource=examples/native-jar/demo/nativejar/Arithmetic.java' `
-  '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java,examples/native-jar/demo/nativejar/Point.java' `
+  '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java,examples/native-jar/demo/nativejar/Point.java,examples/native-jar/demo/nativejar/TaggedPoint.java' `
   '-PrjcJvmSources=examples/native-jar/demo/nativejar/App.java' `
   '-PrjcNativeMain=demo.nativejar.App'
 java -Xverify:all -jar build/rjc/Arithmetic.jar
@@ -33,13 +33,16 @@ List multiple helper files with commas. Only the selected entry class gets a
 facade. The JAR retains the authored helper classes for JVM calls and fallback.
 Helpers participating in the native slice must come from plain classes without
 fields, static initializers, or inheritance, or enrolled top-level records
-with only int components and default members.
+with int or fresh enrolled record components and default members.
 
 `Arithmetic.pointValue` lowers a local record to a Rust struct.
 `Arithmetic.recordBatch` lowers a fully filled `Point[]` to a contiguous
 Rust vector. The compiler verifies that the records are constructed before
 any read and used only through default accessors. Record array length is
 capped by a four MiB payload, which is 524,288 elements for this two-int type.
+`Arithmetic.nestedRecordBatch` additionally fills each slot with a fresh
+`TaggedPoint` containing a fresh `Point`. Nested fields stay within the
+region and use the same construction and projection as local records.
 
 `-Drjc.native.memoryBudgetBytes=<bytes>` controls total in-flight payload
 admission for compiler-placed arrays in the loaded runtime. The default

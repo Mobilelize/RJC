@@ -143,6 +143,9 @@ Eligible length-taking methods can also place a local Java-authored
 Enrolled int-only records with default members can be used as local structs
 or in a fully initialized native record array.
 Outputs are under `build/rjc/`.
+See the [native compiler contributor guide](../docs/NATIVE-COMPILER-GUIDE.md)
+and [native semantic guarantee registry](../docs/NATIVE-SAFETY.md) for the
+current IR, ownership boundaries, and verification tests.
 `:compiler:assembleNativeJar` merges compatible target JARs built on separate
 hosts. [Configuration and platform matrix](../docs/NATIVE-JAR-DISTRIBUTION.md)
 

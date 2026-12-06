@@ -40,9 +40,11 @@ tasks.register('rjcVerifyLocal') {
             ':examples:compileBufferExample', ':compiler:strictCompileExample'
     dependsOn subprojects.collect { it.tasks.named('check') }
     inputs.files subprojects.collect { it.fileTree('src') }
-    inputs.files rootProject.file('build.gradle'), subprojects.collect { it.file("${it.name}.gradle") },
+    inputs.files rootProject.file('build.gradle'), subprojects.collect { it.buildFile },
             rootProject.file('gradle.properties'), rootProject.file('gradle/wrapper/gradle-wrapper.properties'),
-            rootProject.file('tests/run_stage1.py')
+            rootProject.file('tests/run_stage1.py'), rootProject.file('tools/rjc_dev.py'),
+            rootProject.file('tools/test_rjc_dev.py'), rootProject.file('tools/native-ir.json'),
+            rootProject.file('docs/NATIVE-SAFETY.md')
     def report = layout.buildDirectory.file('rjc-verification.json')
     outputs.file(report)
     doLast {
