@@ -1,5 +1,87 @@
 # Research ledger
 
+## 2026-12-05: native-owned Java int arrays and primitive record feasibility
+
+- OpenJDK `6c48f4ed`, `hotspot/share/oops/typeArrayKlass.cpp` 92–97 calls
+  `Klass::check_array_allocation_length` before allocating. `klass.cpp`
+  943–955 handles negative and oversized lengths. `arrayOop.hpp` 133–150
+  derives the length limit from object header, element size, and alignment.
+  `hotspot/share/gc/shared/memAllocator.cpp` 401–408 zeroes array payloads
+  when requested. The native planner keeps exceptional and over-budget
+  lengths in the original Java body.
+- Rust `f8297e351`, `library/alloc/src/vec/mod.rs` 1440–1479 delegates the
+  fallible capacity reservation to the raw buffer. `resize` at 3280–3287
+  uses `extend_with`, which reserves and writes initialized elements at
+  3404–3429. RJC reserves capacity first and emits only safe Rust Vec
+  operations. The generated code returns a tagged value on rejection and
+  borrows initialized storage for the verified consumer. Vec and RawVec
+  destruction release elements and storage.
+- Primitive record lowering is pending. In pinned OpenJDK,
+  `jdk.compiler/share/classes/com/sun/tools/javac/comp/TypeEnter.java`
+  1208 onward distinguishes synthesized accessors from existing declarations.
+  `Lower.java` 2471 onward generates record members. At pinned Rust,
+  `compiler/rustc_abi/src/layout.rs` 303 onward computes struct layout from
+  fields and representation options. The first candidate should use default
+  primitive accessors and construction, prove that neither the value nor
+  identity escapes, and keep Rust layout internal to the region.
+  [Source pins and licenses](UPSTREAM-SOURCES.md)
+
+## 2026-12-05: native reachability, stable copying, and startup
+
+- **Reuse.** OpenJDK `6c48f4ed`, `com/sun/tools/javac/api/JavacTaskImpl.java`
+  378–420, enters the compilation units together before attribution.
+  `JavacTrees.java` 302–343 maps attributed elements to declaration paths.
+  RJC uses those paths for multi-file dependency discovery, overload identity,
+  source diagnostics, and Rust names for helper methods. An unselected source
+  is outside the native graph. Skipping JVM class initialization is permitted
+  only inside the current field-free and initializer-free class subset.
+- **Adapted for stable input.** OpenJDK `java/lang/foreign/MemorySegment.java`
+  1553–1570 defines the byte copy as a copy with `JAVA_BYTE` element layouts.
+  `jdk/internal/foreign/AbstractMemorySegmentImpl.java` 604–634 validates the
+  segments and calls `ScopedMemoryAccess.copyMemory` for the matching byte
+  order. This contract does not promise ordered Java `int` reads in the presence
+  of concurrent writers. The explicit bulk path requires a stable input.
+- **Incompatible with the unrestricted array workload.** OpenJDK
+  `java/lang/foreign/Linker.java` 895–923 restricts critical downcalls to
+  extremely short, non-callback work. `jdk/internal/foreign/abi/CallingSequence.java`
+  191–197 disables the normal transition for critical calls, and the Windows
+  x64 `CallArranger.java` 88–93 passes the heap-access choice into the ABI
+  arrangers. An array reduction of caller-controlled length cannot meet that
+  contract. A bounded prototype still needs a duration bound, proof of
+  stable aliasing, and GC stress evidence.
+- **Pending standalone execution.** Pinned rustc
+  `compiler/rustc_session/src/config.rs` 2988–2999 maps `--crate-type=bin`
+  to an executable. `compiler/rustc_codegen_ssa/src/back/link.rs` 1732–1740
+  selects the executable link form. RJC can reuse this pipeline once it can
+  lower an independent program entry and its reachable library calls.
+  The current JAR facade relies on JVM class initialization and Java
+  exception behavior, which a standalone entry must account for explicitly.
+- **Pending native placement.** Rust `f8297e351`, `library/alloc/src/vec/mod.rs`
+  1478–1480 and 3280–3283 expose fallible capacity reservation and initialization.
+  They are candidates for a non-escaping primitive allocation. The lowering
+  must account for Java negative lengths, allocation failure, bounds, aliasing,
+  and escape before selecting the representation. No allocator or cache code
+  is copied from upstream. [Source pins and licenses](UPSTREAM-SOURCES.md)
+
+## 2026-12-05: shared native ABI and batched call graphs
+
+Rust `f8297e351`, `library/core/src/slice/raw.rs` 13–34 and 124 onward,
+requires a single live, aligned, initialized allocation and excludes
+mutation for the shared borrow. The generated shim keeps the empty case
+separate. OpenJDK `6c48f4ed`, `java/lang/foreign/MemorySegment.java` 2560–2604
+and `jdk/internal/foreign/AbstractMemorySegmentImpl.java` 664–688, route the
+array-copy API through native bulk moves. The packaged bridge uses Java
+element reads and confined native writes so its read order follows the
+original single traversal. Java owns the scratch allocation through the
+downcall. Rust does not retain the pointer.
+
+Rust `library/core/src/num/int_macros.rs` 2138–2160 delegates
+`wrapping_div` to `overflowing_div` and documents a panic for zero. The Java
+translator requires a nonzero literal divisor before emitting this operation.
+The remaining expression and call semantics use attributed javac symbols.
+RJC reuses these APIs without copying upstream code. Pins and licenses are
+in [Upstream sources](UPSTREAM-SOURCES.md).
+
 ## 2026-12-05: native targets, bindings and JAR distribution
 
 The pinned rustc `f8297e351` lists all six selected triples. Source

@@ -13,12 +13,19 @@ The experiment supports a zero-initialized enhanced-for sum over a single
 `int[]` argument and scalar two-`int` methods that return expressions built
 from arguments and integer constants using addition, subtraction, or
 multiplication. The arithmetic lowers to wrapping `i32` operations. Verified
-acyclic static calls between supported scalar methods in the same class stay
+acyclic static calls between supported methods in explicitly selected sources stay
 inside Rust. Compiler-selected classpath resolution resolves the shipped
 `RjcIntVector`. A second shape maps one local try-with-resources vector, integer
-pushes and a proven in-bounds literal get to Rust `Vec<i32>`. Fields,
-initializers, division, arbitrary calls, exceptions, escaping object references,
-virtual dispatch and recursive graphs are rejected.
+pushes and a proven in-bounds literal get to Rust `Vec<i32>`.
+
+| Java construct | Native coverage |
+|---|---|
+| Static methods and calls | One entry class and explicit helper sources. Javac resolves direct calls and overloads to supported methods. Only reachable helpers are generated. Cycles and external calls are rejected. |
+| Integer arithmetic | Wrapping addition, subtraction and multiplication. Division by a nonzero int literal truncates toward zero. Dynamic division is rejected. |
+| Locals and return | Initialized primitive int locals in array-entry regions, and int returns. General assignment and control flow are pending. |
+| Arrays and loops | One forward enhanced-for reduction over a read-only int array. An array-taking region can forward that argument to a helper once. A packaged length-taking entry can allocate one array and fill exactly indices `0..length` before borrowing it to a read-only consumer. General indexing, escaped aliases, and mutation through borrowed arrays are rejected. |
+| Try-with-resources and exceptions | The standalone local vector shape uses Rust `Vec<i32>`. Packaged null inputs run the original Java body. General exception edges are pending. |
+| Java objects and generics | Native records, classes with fields, and generic instantiation are pending. JVM-managed identity, virtual calls, and escaping references stay outside this native slice. |
 
 The scalar method generates a named C ABI export. An ordinary Java process
 loads the generated DLL with the Foreign Function and Memory API, binds the
@@ -40,6 +47,10 @@ native-endian `i32` elements and never exposes the segment or address. The
 Java binding and buffer are confined to their owning thread. A synchronous
 call retains the allocation and does not call back into Java. A heap-array
 caller provides a stable input during copying for deterministic results.
+The explicit `NativeIntKernel.invokeBulk` path requires the caller to keep
+its input unchanged for the call. `OwnedInts.copyFrom` applies the same
+bulk copy into reusable thread-confined storage. The packaged compatibility
+bridge uses ordinary Java `int` reads.
 
 The generated Rust shim guards nonzero slices against negative lengths,
 overflow, null and misalignment before taking a shared slice. Those checks

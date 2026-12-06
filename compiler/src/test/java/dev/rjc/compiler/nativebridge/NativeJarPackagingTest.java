@@ -1,6 +1,9 @@
 package dev.rjc.compiler.nativebridge;
 
 import dev.rjc.runtime.NativeTarget;
+import dev.rjc.runtime.NativeSignature;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,6 +13,7 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 import java.util.jar.Manifest;
+import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,6 +65,185 @@ class NativeJarPackagingTest {
                 NativeJarAssembler.assemble(dir.resolve("bad-digest.jar"), List.of(windows, wrongDigest)));
         assertFalse(Files.exists(dir.resolve("bad-class.jar")));
         assertFalse(Files.exists(dir.resolve("bad-digest.jar")));
+    }
+
+    @Test void exportsTheArrayEntryButKeepsItsDependenciesInsideRust() throws Exception {
+        Path source = Files.writeString(dir.resolve("Batch.java"), """
+                class Batch {
+                    public static int process(int[] a) { return half(sum(a)); }
+                    private static int sum(int[] a) {
+                        int total = 0;
+                        for (int next : a) total += next;
+                        return total;
+                    }
+                    private static int half(int value) { return value / 2; }
+                }
+                """);
+        var translation = RustKernelEmitter.translate(source, true);
+        assertEquals(List.of(NativeSignature.READ_ONLY_INTS),
+                translation.bindings().stream().map(RustKernelEmitter.Binding::signature).toList());
+        String rust = translation.rust();
+        assertTrue(rust.contains("pub unsafe extern \"C\" fn __rjc_process_slice(data: *const i32, len: i32) -> i64"));
+        assertFalse(rust.contains("__rjc_sum_slice"));
+        assertTrue(rust.contains("rjc_half(rjc_sum(values))"));
+        assertTrue(rust.contains("arg0.wrapping_div(2_i32)"));
+        assertTrue(NativeJarPackager.facade(translation, "Binding").contains("if (a != null && Binding.AVAILABLE)"));
+    }
+
+    @Test void rejectsAnArrayGraphThatWouldRereadTheJavaArray() throws Exception {
+        Path source = Files.writeString(dir.resolve("Batch.java"), """
+                class Batch {
+                    public static int process(int[] a) { return sum(a) + sum(a); }
+                    private static int sum(int[] a) {
+                        int total = 0;
+                        for (int next : a) total += next;
+                        return total;
+                    }
+                }
+                """);
+        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
+        assertTrue(failure.getMessage().contains("traverse its input array only once"));
+    }
+
+    @Test void rejectsUnsupportedExportsBeforeGeneratingBindings() throws Exception {
+        Path source = Files.writeString(dir.resolve("Batch.java"),
+                "class Batch { public static int process(long[] a) { return 0; } }");
+        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
+        assertTrue(failure.getMessage().contains("native export requires"));
+    }
+
+    @Test void lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter() throws Exception {
+        Path entry = Files.writeString(dir.resolve("Batch.java"), """
+                class Batch {
+                    public static int run(int size) {
+                        int[] data = new int[size];
+                        for (int i = 0; i < size; ++i) data[i] = i * 2;
+                        return Helper.sum(data);
+                    }
+                    public static int zeroed(int size) {
+                        int[] data = new int[size];
+                        return Helper.sum(data);
+                    }
+                }
+                """);
+        Path helper = writeSumHelper();
+        var translation = RustKernelEmitter.translate(entry, true, List.of(helper));
+        assertTrue(translation.bindings().stream().allMatch(entryPoint -> entryPoint.signature() == NativeSignature.OWNED_INT_ARRAY));
+        String rust = translation.rust();
+        assertTrue(rust.contains("fn __rjc_run_owned_array(size: i32) -> i64"));
+        assertTrue(rust.contains("try_reserve_exact(count)"));
+        assertTrue(rust.contains("values.extend((0..size).map(|index| index.wrapping_mul(2_i32)))"));
+        assertTrue(rust.contains("values.resize(count, 0_i32)"));
+        assertTrue(rust.contains("__rjc_helper_0(&values)"));
+        assertFalse(rust.contains("from_raw_parts"));
+        String facade = NativeJarPackager.facade(translation, "Binding");
+        assertTrue(facade.contains("if (size >= 0 && size <= " + NativeSignature.MAX_NATIVE_ARRAY_LENGTH));
+        assertTrue(facade.contains("__RjcNative_result != " + NativeSignature.RETRY_ARRAY_ON_JVM + "L"));
+        assertTrue(facade.contains("int[] data = new int[size];"));
+    }
+
+    @Test void rejectsEscapingAliasesAndUnprovenFillBounds() throws Exception {
+        Path entry = dir.resolve("Batch.java");
+        Path helper = writeSumHelper();
+        String source = """
+                class Batch {
+                    public static int run(int size) {
+                        int[] data = new int[size];
+                        %s
+                        return Helper.sum(%s);
+                    }
+                }
+                """;
+        Files.writeString(entry, source.formatted("for (int i = 0; i < size; i++) data[i + 1] = i;", "data"));
+        var bounds = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
+        assertTrue(bounds.getMessage().contains("at the loop index"));
+        Files.writeString(entry, source.formatted("int[] alias = data;", "alias"));
+        assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
+
+        Files.writeString(entry, source.formatted("", "data"));
+        Files.writeString(helper, """
+                class Helper {
+                    static int sum(int[] data) { return System.identityHashCode(data); }
+                }
+                """);
+        var escape = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
+        assertTrue(escape.getMessage().contains("static method in a selected native source"));
+    }
+
+    @Test void executesTheOriginalJavaAllocationAfterANativeReservationFailure() throws Exception {
+        Path entry = Files.writeString(dir.resolve("Batch.java"), """
+                public class Batch {
+                    public static int run(int size) {
+                        int[] data = new int[size];
+                        for (int i = 0; i < size; i++) data[i] = i * 2;
+                        return Helper.sum(data);
+                    }
+                }
+                """);
+        Path helper = writeSumHelper();
+        var translation = RustKernelEmitter.translate(entry, true, List.of(helper));
+        Files.writeString(entry, NativeJarPackager.facade(translation, "Binding"));
+        Path binding = Files.writeString(dir.resolve("Binding.java"), """
+                final class Binding {
+                    static final boolean AVAILABLE = true;
+                    static long call_run(int size) { return %dL; }
+                }
+                """.formatted(NativeSignature.RETRY_ARRAY_ON_JVM));
+        Path classes = Files.createDirectory(dir.resolve("classes"));
+        assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", classes.toString(),
+                entry.toString(), helper.toString(), binding.toString()));
+        try (var loader = new URLClassLoader(new URL[] { classes.toUri().toURL() })) {
+            assertEquals(137 * 136, loader.loadClass("Batch").getMethod("run", int.class).invoke(null, 137));
+        }
+    }
+
+    private Path writeSumHelper() throws Exception {
+        return Files.writeString(dir.resolve("Helper.java"), """
+                class Helper {
+                    static int sum(int[] values) {
+                        int total = 0;
+                        for (int value : values) total += value;
+                        return total;
+                    }
+                }
+                """);
+    }
+
+    @Test void followsAttributedOverloadsAcrossSourceFilesWithoutExportingHelpers() throws Exception {
+        Path entry = Files.writeString(dir.resolve("Batch.java"), """
+                public class Batch {
+                    public static int run(int a, int b) { return Helper.run(Helper.run(a, b)); }
+                }
+                """);
+        Path helper = Files.writeString(dir.resolve("Helper.java"), """
+                class Helper {
+                    public static int run(int a, int b) { return a + b; }
+                    public static int run(int value) { return value / 2; }
+                    static long jvmOnly() { return System.nanoTime(); }
+                }
+                """);
+        var translation = RustKernelEmitter.translate(entry, true, List.of(helper));
+        assertEquals(List.of("run"), translation.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
+        assertTrue(translation.rust().contains("__rjc_helper_1(__rjc_helper_0(arg0, arg1))"));
+        assertEquals(1, translation.rust().split("#\\[no_mangle\\]", -1).length - 1);
+        assertFalse(translation.rust().contains("__rjc_helper_2"));
+    }
+
+    @Test void rejectsObservableCrossClassInitializationAndCycles() throws Exception {
+        Path entry = Files.writeString(dir.resolve("Batch.java"),
+                "class Batch { public static int run(int a,int b) { return Helper.run(a,b); } }");
+        Path helper = Files.writeString(dir.resolve("Helper.java"),
+                "class Helper { static { System.nanoTime(); } static int run(int a,int b) { return a+b; } }");
+        var init = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
+        assertTrue(init.getMessage().contains("initializers"));
+
+        Files.writeString(helper, "class Helper { static int run(int a,int b) { return Batch.run(a,b); } }");
+        var cycle = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
+        assertTrue(cycle.getMessage().contains("recursive native calls"));
     }
 
     @Test void rejectsMissingDeclaredLibraryWithoutReplacingOutput() throws Exception {

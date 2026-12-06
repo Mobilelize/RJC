@@ -136,7 +136,11 @@ explicit experiment alongside the existing JVM compiler.
 [Supported forms and reproduction](../docs/NATIVE-BACKEND-EXPERIMENT.md)
 
 `:compiler:packageNativeJar` generates transparent FFM bindings for a selected
-plain Java scalar class. Outputs are under `build/rjc/`.
+plain Java class with supported scalar and read-only integer batch methods.
+Use `rjcNativeHelpers` to enroll additional Java sources in the native graph.
+Eligible length-taking methods can also place a local Java-authored
+`int[]` in Rust-owned storage inside the region.
+Outputs are under `build/rjc/`.
 `:compiler:assembleNativeJar` merges compatible target JARs built on separate
 hosts. [Configuration and platform matrix](../docs/NATIVE-JAR-DISTRIBUTION.md)
 

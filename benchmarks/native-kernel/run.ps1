@@ -96,7 +96,7 @@ try {
         }
     }
     foreach ($fork in 1..$Forks) {
-        foreach ($variant in @('JVM', 'COPY_EACH', 'REUSE_COPY', 'NATIVE_OWNED')) {
+        foreach ($variant in @('JVM', 'COPY_EACH', 'BULK_EACH', 'REUSE_ELEMENTS', 'REUSE_COPY', 'NATIVE_OWNED')) {
             $lines = @(Invoke-Checked 'java' (@('-Xbatch') + $ffm + @('ArrayBoundaryBench', $dll, $variant)))
             $lines | Set-Content (Join-Path $output "boundary-$variant-$fork.txt")
             $checksums = @($lines | ForEach-Object { if ($_ -match '^checksum=(-?\d+) ') { $Matches[1] } })

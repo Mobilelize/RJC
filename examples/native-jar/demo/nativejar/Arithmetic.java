@@ -12,4 +12,26 @@ public final class Arithmetic {
     private static int scale(int value, int adjustment) {
         return value * 3 - adjustment;
     }
+
+    public static int sum(int[] values) {
+        return BatchMath.calculate(values);
+    }
+
+    public static int process(int[] values) {
+        int total = BatchMath.calculate(values);
+        return BatchMath.normalize(total);
+    }
+
+    public static int calculate(int size) {
+        int[] data = new int[size];
+        for (int i = 0; i < size; i++) {
+            data[i] = i * 2;
+        }
+        return BatchMath.calculate(data);
+    }
+
+    public static int zeroed(int size) {
+        int[] data = new int[size];
+        return BatchMath.calculate(data);
+    }
 }

@@ -1,8 +1,6 @@
 package dev.rjc.runtime;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
@@ -12,7 +10,6 @@ import java.util.Objects;
 
 /** A synchronous, thread-confined binding to an RJC-generated integer slice export. */
 public final class NativeIntKernel implements AutoCloseable {
-    private static final long INVALID = 1L << 32;
     private final Thread owner = Thread.currentThread();
     private final Arena library;
     private final MethodHandle target;
@@ -23,10 +20,8 @@ public final class NativeIntKernel implements AutoCloseable {
         if (!methodName.matches("[A-Za-z_][A-Za-z_0-9]*")) throw new IllegalArgumentException("invalid native kernel name");
         var scope = Arena.ofConfined();
         try {
-            var symbol = SymbolLookup.libraryLookup(libraryPath.toAbsolutePath(), scope)
-                    .find("__rjc_" + methodName + "_slice").orElseThrow();
-            target = Linker.nativeLinker().downcallHandle(symbol,
-                    FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
+            var symbols = SymbolLookup.libraryLookup(libraryPath.toAbsolutePath(), scope);
+            target = NativeSignature.READ_ONLY_INTS.bind(symbols, methodName);
             library = scope;
         } catch (RuntimeException | Error failure) {
             scope.close();
@@ -37,21 +32,63 @@ public final class NativeIntKernel implements AutoCloseable {
     /** Includes allocation, copying, the native invocation and cleanup. */
     public int invoke(int[] input) {
         Objects.requireNonNull(input, "input");
-        try (var scratch = new OwnedInts(input.length)) {
-            scratch.copyFrom(input);
-            return invoke(scratch);
-        }
+        checkAccess();
+        return invokeCopied(target, input);
+    }
+
+    /** Uses bulk copying. The caller keeps the input unchanged throughout the call. */
+    public int invokeBulk(int[] stableInput) {
+        Objects.requireNonNull(stableInput, "stableInput");
+        checkAccess();
+        return invokeScratch(target, stableInput, true);
     }
 
     /** Borrows the private native buffer for the duration of the call. */
     public int invoke(OwnedInts input) {
         Objects.requireNonNull(input, "input");
+        checkAccess();
+        input.checkAccess();
+        return invokeSlice(target, input.data, input.length);
+    }
+
+    private void checkAccess() {
         if (!library.scope().isAlive()) throw new IllegalStateException("native kernel is closed");
         if (owner != Thread.currentThread()) throw new WrongThreadException("native kernel is confined to its owner");
-        input.checkAccess();
+    }
+
+    /** Calls a checked read-only slice export with a scratch copy of the Java array. */
+    public static int invokeCopied(MethodHandle target, int[] input) {
+        return invokeScratch(target, input, false);
+    }
+
+    private static int invokeScratch(MethodHandle target, int[] input, boolean bulk) {
+        int length = input.length;
+        if (length == 0) return invokeSlice(target, MemorySegment.NULL, 0);
+        try (var scratch = Arena.ofConfined()) {
+            var data = scratch.allocate(ValueLayout.JAVA_INT, length);
+            if (bulk) {
+                copyStableInput(input, data);
+            } else {
+                copyElements(input, data);
+            }
+            return invokeSlice(target, data, length);
+        }
+    }
+
+    private static void copyStableInput(int[] input, MemorySegment data) {
+        MemorySegment.copy(MemorySegment.ofArray(input), 0, data, 0, data.byteSize());
+    }
+
+    private static void copyElements(int[] input, MemorySegment data) {
+        for (int index = 0; index < input.length; index++) {
+            data.setAtIndex(ValueLayout.JAVA_INT, index, input[index]);
+        }
+    }
+
+    private static int invokeSlice(MethodHandle target, MemorySegment data, int length) {
         try {
-            long result = (long) target.invokeExact(input.data, input.length);
-            if (result == INVALID) throw new IllegalStateException("native kernel rejected the slice");
+            long result = (long) target.invokeExact(data, length);
+            if (result == NativeSignature.INVALID_SLICE) throw new IllegalStateException("native kernel rejected the slice");
             return Math.toIntExact(result);
         } catch (RuntimeException | Error failure) {
             throw failure;
@@ -81,10 +118,22 @@ public final class NativeIntKernel implements AutoCloseable {
             }
         }
 
+        /** Copies a source array that stays unchanged during the copy. */
         public void copyFrom(int[] input) {
+            checkLength(input);
+            copyStableInput(input, data);
+        }
+
+        /** Copies into reusable storage using ordered Java int reads. */
+        public void copyElementsFrom(int[] input) {
+            checkLength(input);
+            checkAccess();
+            copyElements(input, data);
+        }
+
+        private void checkLength(int[] input) {
             Objects.requireNonNull(input, "input");
             if (input.length != length) throw new IllegalArgumentException("array length does not match the buffer");
-            MemorySegment.copy(MemorySegment.ofArray(input), 0, data, 0, data.byteSize());
         }
 
         public int get(int index) { return data.getAtIndex(ValueLayout.JAVA_INT, index); }

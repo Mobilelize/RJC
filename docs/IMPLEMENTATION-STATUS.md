@@ -4,6 +4,81 @@ Updated: 2026-12-05
 
 ## Current checkpoint
 
+### Java-authored arrays placed inside native regions
+
+- The native packager lowers a verified length-taking `int -> int` method
+  whose only array is a fresh `new int[length]`. It checks an optional
+  complete fill and a single read-only borrow to the resolved consumer,
+  including consumers in another helper source. It rejects observable
+  identity, unproven bounds, and unsupported aliases.
+- The facade passes only the length. Rust reserves and owns a local Vec,
+  initializes it with zeros or the verified fill expression, and releases
+  it on return. Negative lengths, lengths above 1,048,576 and rejected
+  native reservations use the original Java allocation. This guard bounds
+  native memory per call and keeps the JVM's own size and exception policy
+  on the Java branch. Native allocations draw from a different resource pool.
+- **317 JUnit tests**, the pinned Rust comparison, and both generated
+  allocator tests passed. Windows x86-64 with Temurin 22 and 25 passed the
+  plain JVM, packaged native, and missing-target fallback smoke cases,
+  including zeroing, wrapping arithmetic, concurrency and heap-limit behavior.
+  The assembled required-native JAR also ran and rejected an absent target.
+  Other target runs remain pending in CI.
+- The allocation/fill/sum benchmark matched all checksums. At base length
+  16,384 the packaged median was 1.517 µs/call versus 10.449 µs for Java.
+  [Method, sizes, and ranges](BENCHMARK-RESULTS.md#in-region-owned-int-array-2026-12-05)
+- The next representation candidate is a primitive-only record with a
+  synthesized canonical constructor and accessors, used entirely within
+  one native region. Explicit constructors, overridden accessors, reflection,
+  and identity observation require further analysis. Continue expanding
+  region selection across sources toward packages.
+
+### Cross-class native regions and memory strategy measurements
+
+- `rjcNativeHelpers` enrolls additional Java sources for attributed call
+  resolution. RJC discovers reachable static methods, distinguishes overloads
+  in helper classes, and exports only the entry class. The example's
+  `Arithmetic.process` calls both helpers in `BatchMath` inside Rust. Optimized
+  Windows assembly vectorizes the loop and contains no helper calls.
+- `NativeIntKernel.invokeBulk` supports an explicit stable-input bulk copy.
+  `OwnedInts` now supports both bulk and ordered int reads into its reusable
+  allocation, as well as native-owned data with no repeated copies. The
+  packaged heap-array path continues using ordered Java reads.
+- `-Drjc.native.profileStartup=true` reports cold loader and symbol stages.
+  [Memory and startup measurements](BENCHMARK-RESULTS.md#native-memory-strategy-comparison-2026-12-05)
+- **314 JUnit tests**, the pinned Rust comparison, and native interop passed.
+  Windows x86-64 with Temurin 22 and 25 verified plain Java, packaged native,
+  missing-target fallback, and shutdown cleanup. Other native targets remain
+  pending execution.
+- Next, prove non-escape for one Java-authored allocation inside a native
+  region, preserve zero initialization and Java error behavior, and lower
+  the allocation to Rust-owned storage. Extend region selection and test
+  primitive-only records with a bounded layout and no escaping identity.
+
+### Shared native ABI and packaged batch regions
+
+- `NativeSignature` defines the scalar and read-only integer-slice ABI used
+  by the Rust emitter, generated Java companions and standalone FFM samples.
+  The package example contains ordinary Java `sum` and `process` methods.
+  One call to `process` enters Rust and invokes private `calculate` and
+  `normalize` helpers. Optimized Windows assembly inlines the helpers and
+  contains packed integer additions.
+- Attributed same-class graphs support initialized int locals in an array
+  region and division by a nonzero int literal. The compiler rejects cycles,
+  external calls, repeated array traversals, and unsupported export signatures.
+  The runtime copies non-null arrays into a confined allocation for the call.
+- Plain javac, native JAR and simulated missing-target JVM fallback matched
+  on Temurin 22 and 25 on Windows x86-64, including empty and null input,
+  negative values, overflow, and repeated concurrent calls. A separate
+  corruption test rejected the DLL with fallback enabled and cleaned up the
+  extraction. The local assembled JAR also passed. The six-target CI workflow
+  runs both the plain and packaged fixtures, with execution elsewhere pending.
+- The full regression passed with **312 JUnit tests** and the pinned Rust
+  comparison. [Packaged batch timings](BENCHMARK-RESULTS.md#packaged-integer-batch-2026-12-05)
+- Next, trace reachable methods across source units using attributed symbols
+  and prototype an explicit native value representation for a primitive-only
+  record. Develop project selection and memory strategy work in parallel with
+  the native platform matrix.
+
 ### Source-transparent native JAR packaging
 
 - The Gradle packager takes an ordinary Java scalar class and optional caller

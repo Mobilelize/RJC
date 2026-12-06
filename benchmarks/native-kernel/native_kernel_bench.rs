@@ -17,7 +17,11 @@ fn main() {
     assert_eq!(kernels::rjc_sum(&[i32::MAX, 1]), i32::MIN);
     assert_eq!(kernels::rjc_sum(&[i32::MIN, -1]), i32::MAX);
     assert_eq!(kernels::rjc_sum(&[4, -9, 2]), -3);
-    let mut values = vec![0; 16_384];
+    let mut arguments = std::env::args().skip(1);
+    let size: usize = arguments.next().map_or(16_384, |size| size.parse().unwrap());
+    let iterations: usize = arguments.next().map_or(10_000, |count| count.parse().unwrap());
+    assert!(size.is_power_of_two() && iterations > 0);
+    let mut values = vec![0; size];
     let mut state = 0x12345678_u32;
     for value in &mut values {
         state ^= state << 13;
@@ -25,7 +29,6 @@ fn main() {
         state ^= state << 5;
         *value = state as i32;
     }
-    let iterations = 10_000;
     for _ in 0..5 {
         std::hint::black_box(batch(&mut values, iterations));
     }

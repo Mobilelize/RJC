@@ -13,7 +13,7 @@ tasks.register('emitRustKernel', JavaExec) {
 
 tasks.register('packageNativeJar', JavaExec) {
     group = 'build'
-    description = 'Packages one selected Java scalar class with generated bindings and target libraries.'
+    description = 'Packages a selected Java class and native helpers with generated bindings and target libraries.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'dev.rjc.compiler.nativebridge.NativeJarPackager'
     workingDir rootProject.projectDir
@@ -31,6 +31,8 @@ tasks.register('packageNativeJar', JavaExec) {
                 installRust
         def javaSources = providers.gradleProperty('rjcJvmSources').getOrElse('')
         if (javaSources) args javaSources.split(',').collect { rootProject.file(it.trim()).absolutePath }
+        def nativeHelpers = providers.gradleProperty('rjcNativeHelpers').getOrElse('')
+        if (nativeHelpers) args nativeHelpers.split(',').collect { '--native-helper=' + rootProject.file(it.trim()).absolutePath }
     }
 }
 

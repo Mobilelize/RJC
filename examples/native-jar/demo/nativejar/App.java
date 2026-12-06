@@ -1,12 +1,64 @@
 package demo.nativejar;
 
 public final class App {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+        if (args.length == 1 && args[0].equals("heap-limit")) {
+            try {
+                Arithmetic.calculate(Integer.MAX_VALUE);
+                throw new AssertionError("expected the JVM to reject the large allocation");
+            } catch (OutOfMemoryError expected) {
+                var trace = expected.getStackTrace();
+                if (trace.length > 0 && !trace[0].getMethodName().equals("calculate")) throw expected;
+            }
+            return;
+        }
         if (Arithmetic.add(Integer.MAX_VALUE, 1) != Integer.MIN_VALUE
                 || Arithmetic.add(Integer.MIN_VALUE, -1) != Integer.MAX_VALUE
                 || Arithmetic.combine(8, 3) != 30) {
             throw new AssertionError("scalar integration");
         }
+        expectBatch(new int[0], 0);
+        expectBatch(new int[] { 4, -9, 2 }, -3);
+        expectBatch(new int[] { Integer.MAX_VALUE, 1 }, Integer.MIN_VALUE);
+        expectBatch(new int[] { Integer.MIN_VALUE, -1 }, Integer.MAX_VALUE);
+        try {
+            Arithmetic.process(null);
+            throw new AssertionError("expected NullPointerException from the batch");
+        } catch (NullPointerException expected) {
+            if (!expected.getStackTrace()[0].getMethodName().equals("calculate")) throw expected;
+        }
+        for (int size : new int[] { 0, 1, 17, 65_537, 1_048_576, 1_048_577 }) {
+            if (Arithmetic.calculate(size) != size * (size - 1) || Arithmetic.zeroed(size) != 0) {
+                throw new AssertionError("owned array result for length " + size);
+            }
+        }
+        try {
+            Arithmetic.calculate(-1);
+            throw new AssertionError("expected NegativeArraySizeException");
+        } catch (NegativeArraySizeException expected) {
+            if (!expected.getStackTrace()[0].getMethodName().equals("calculate")) throw expected;
+        }
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+            var checks = new java.util.ArrayList<java.util.concurrent.Future<?>>();
+            for (int worker = 0; worker < 4; worker++) {
+                int value = worker - 2;
+                checks.add(executor.submit(() -> {
+                    var values = new int[65_536];
+                    java.util.Arrays.fill(values, value);
+                    for (int i = 0; i < 32; i++) {
+                        expectBatch(values, value * values.length);
+                        if (Arithmetic.calculate(i) != i * (i - 1)) throw new AssertionError("concurrent owned array");
+                    }
+                }));
+            }
+            for (var check : checks) check.get();
+        }
         System.out.println("Java calls verified");
+    }
+
+    private static void expectBatch(int[] values, int sum) {
+        if (Arithmetic.sum(values) != sum || Arithmetic.process(values) != sum / 2) {
+            throw new AssertionError("batch integration for " + values.length + " values");
+        }
     }
 }

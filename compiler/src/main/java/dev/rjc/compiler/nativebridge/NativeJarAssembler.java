@@ -43,8 +43,9 @@ public final class NativeJarAssembler {
         for (Path input : inputs) {
             try (var jar = new JarFile(input.toFile())) {
                 var source = jar.getManifest();
-                if (source == null || !"scalar-1".equals(source.getMainAttributes().getValue("RJC-Format"))) {
-                    throw new IllegalArgumentException("not an RJC scalar JAR: " + input);
+                String format = source == null ? null : source.getMainAttributes().getValue("RJC-Format");
+                if (!"scalar-1".equals(format) && !"native-2".equals(format)) {
+                    throw new IllegalArgumentException("not a supported RJC native JAR: " + input);
                 }
                 var declaredNative = source.getEntries().keySet().stream()
                         .filter(name -> name.startsWith("META-INF/rjc/native/")).toList();

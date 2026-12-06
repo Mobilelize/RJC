@@ -1,5 +1,122 @@
 # Exploratory benchmark results
 
+## In-region owned int array, 2026-12-05
+
+Windows x86-64, Temurin 25.0.3, rustc 1.91.0. Each call allocates, fills
+and sums an array whose length cycles from the base size through base plus
+three. Rust releases the allocation before return. JVM samples include
+allocation and any GC pauses that occur during the timed batches. The
+packaged path includes the length-only FFM call. Generated and handwritten
+Rust run as executables with the same fill and wrapping sum.
+
+Three processes per variant used five warmup and seven measured batches.
+Each batch used 20,000 calls for bases 64 and 1,024, and 4,000 calls for
+16,384. Both JVM paths used `-Xbatch -Xverify:all -Xms128m -Xmx256m`.
+All checksums agreed for each base length.
+
+| Base length | Optimized Java | Packaged RJC | Generated Rust, standalone | Handwritten Rust |
+|---:|---:|---:|---:|---:|
+| 64 | 54.065 | 61.380 | 30.845 | 30.655 |
+| 1,024 | 583.060 | 126.760 | 115.990 | 118.000 |
+| 16,384 | 10,449.325 | 1,517.100 | 1,444.100 | 1,443.075 |
+
+Values are median ns/call. The shortest packaged case had a higher median
+than Java and wide, overlapping ranges. At 16,384, Java ranged from
+9,537.550–11,852.600 ns/call, packaged from 1,365.550–1,714.775, generated
+Rust from 1,333.575–1,811.200, and handwritten Rust from 1,311.925–1,682.075.
+The generated Windows assembly still allocates and deallocates and uses
+packed integer adds. The facade bytecode's successful native branch
+returns before the Java `newarray` instruction.
+
+For the JVM comparison, compile the authored `Arithmetic.java`,
+`BatchMath.java` and `OwnedArrayBench.java` with javac. For the packaged
+variant, include `OwnedArrayBench.java` in `rjcJvmSources` when building
+the [example JAR](NATIVE-JAR-DISTRIBUTION.md#build-and-run). Run
+`demo.nativejar.OwnedArrayBench <base> <iterations>` with the corresponding
+classpath. The packaged classpath launch uses
+`--enable-native-access=ALL-UNNAMED`. Point `RJC_GENERATED_RUST` at the
+absolute path to the generated `kernels.rs`. Compile
+`benchmarks/native-kernel/owned_array_bench.rs` with pinned rustc and
+`--edition=2021 -O`, then run it with
+`generated|handwritten <base> <iterations>`. Compile the same fixture
+with `--test` instead of `-O` for the allocator fault-injection tests.
+
+## Native memory strategy comparison, 2026-12-05
+
+Windows x86-64 with Temurin 25.0.3 and rustc 1.91.0. The standalone
+`ArrayBoundaryBench` uses the same generated Rust sum and changes one
+element before each call. Each variant and size used three processes with
+five warmup batches and seven measured batches of 10,000 operations.
+Java used `-Xbatch -Xverify:all`. Checksums matched for each size.
+
+| Elements per call | JVM | Fresh, Java reads | Fresh, bulk | Reuse, Java reads | Reuse, bulk | Native-owned, no copy |
+|---:|---:|---:|---:|---:|---:|---:|
+| 64 | 0.299 | 1.478 | 1.753 | 0.776 | 0.788 | 0.935 |
+| 1,024 | 0.242 | 0.208 | 0.222 | 0.123 | 0.120 | 0.089 |
+| 16,384 | 0.219 | 0.127 | 0.157 | 0.094 | 0.090 | 0.033 |
+
+Values are median ns/element. Reusing storage or keeping data native lowered
+the median for the largest array. Fresh bulk copying had a higher median than
+fresh ordered reads at all three sizes in this run. At 16,384 the sampled
+ranges overlapped (ordered 0.121–0.174 and bulk 0.149–0.197 ns/element).
+Small-array ranges were noisy.
+
+The instrumented 16,384-element probe measured the following medians of three
+per-process means, in ns/call. Its stage-level clocks and checked buffer
+operations perturb the timings. Use the table above for throughput.
+
+| Fresh scratch strategy | Allocation and zeroing | Copy | Checked downcall | Close |
+|---|---:|---:|---:|---:|
+| Ordered Java reads | 613 | 996 | 557 | 130 |
+| Stable-input bulk | 601 | 996 | 553 | 129 |
+
+The first packaged sum in an uninstrumented JVM took **103–114 ms** with
+normal launch options and **297–320 ms** with `-Xbatch -Xverify:all`
+(three new JVMs per configuration). In three separate profiled normal
+launches, temporary-path preparation took **31–34 ms**, extraction
+and SHA-256 together **5.7–6.4 ms**, library loading and FFM lookup
+**5.1–5.5 ms**, and constructing the first downcall handle **18.8–21.9 ms**.
+These phase probes are separate from the uninstrumented first-call timings.
+They do not attribute the entire first call to those measured stages.
+
+Pass an array size to `ArrayBoundaryBench <library> <mode> <size>` to repeat
+the warm benchmark. The native experiment script compiles the harness and
+supplies its runtime classpath. Append `phases` for the instrumented scratch
+probe with `COPY_EACH` or `BULK_EACH`. FFM allocation and zero
+initialization occur in one operation, and the phase probe times them together.
+
+## Packaged integer batch, 2026-12-05
+
+Windows x86-64, Temurin 25.0.3, rustc 1.91.0 at `f8297e351`. The same
+xorshift-generated array is updated at one index and summed once per iteration.
+Three processes for each variant and size ran five warmup batches and seven
+measured batches of 10,000 operations. All checksum sequences matched. The
+Java variants used `-Xbatch -Xverify:all`. Median nanoseconds per element:
+
+| Elements per call | Plain Java | Packaged native with fresh copy | Generated Rust in isolation | Handwritten Rust in isolation |
+|---:|---:|---:|---:|---:|
+| 64 | 0.293 | 1.879 | 0.119 | 0.118 |
+| 1,024 | 0.210 | 0.209 | 0.051 | 0.030 |
+| 16,384 | 0.215 | 0.121 | 0.028 | 0.028 |
+
+The packaged path includes per-call confined allocation, copy, downcall and
+close. The isolated Rust harness holds a reusable slice and excludes all FFM
+and copy cost. Under these JVM flags the first packaged sum, including
+extraction and linkage, took 309.641–347.381 ms across all forks and sizes.
+The first plain Java sum took 1.199–2.349 ms. The 1,024-element warm medians
+were close with overlapping ranges. At 16,384 elements the packaged path
+ranged from 0.112 to 0.300 ns/element and the JVM path from 0.197 to 0.258.
+This measures one operation and target.
+
+Compile `BatchBench.java` alongside `Arithmetic.java` and its authored
+`BatchMath.java` helper for the plain JVM
+run and include it in `rjcJvmSources` for the packaged run. Invoke
+`demo.nativejar.BatchBench <size> 10000` with the corresponding classpath.
+The packaged classpath launch also needs `--enable-native-access=ALL-UNNAMED`.
+For the isolated Rust variants, build with `benchmarks/native-kernel/run.ps1`
+and pass the same size and iteration count to both Rust executables under
+`build/native-kernel/`.
+
 ## Packaged scalar dispatch, 2026-12-05
 
 On Windows x86-64 with Temurin 25.0.3+9, `ScalarBench` called the same source

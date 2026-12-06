@@ -46,6 +46,15 @@ and uncertainty rather than promising universal parity.
 
 ## Current status (2026-12-05)
 
+The native track now moves from shared signatures and packaged array batches
+to method regions, additional Java lowering, and explicit representations for
+records and ownership. Start package and module selection and internal Gradle
+integration as the method-region interface stabilizes. Prototype a pinned
+Cargo path dependency once native lowering can provide a stable binding.
+Run correctness, measurements and native target verification alongside these
+milestones. Use batch benchmarks to guide boundary improvements and measure
+application components separately.
+
 The ownership IR supports explicit whole-place reinitialization after transfer or
 release, with branch, borrow and exceptional-path checks. Selected Java resource
 constructor reassignments lower to that operation; general Java reassignment and

@@ -1,3 +1,4 @@
+import dev.rjc.runtime.NativeSignature;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.SymbolLookup;
@@ -9,9 +10,8 @@ public final class NativeInterop {
         try (var library = Arena.ofConfined()) {
             var symbols = SymbolLookup.libraryLookup(Path.of(args[0]).toAbsolutePath(), library);
             var linker = java.lang.foreign.Linker.nativeLinker();
-            var descriptor = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT);
-            var add = linker.downcallHandle(symbols.find("rjc_add").orElseThrow(), descriptor);
-            var combine = linker.downcallHandle(symbols.find("rjc_combine").orElseThrow(), descriptor);
+            var add = NativeSignature.TWO_INTS.bind(symbols, "add");
+            var combine = NativeSignature.TWO_INTS.bind(symbols, "combine");
             var vectorLookup = linker.downcallHandle(symbols.find("__rjc_vectorLookup_vec").orElseThrow(),
                     FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
             for (int[] pair : new int[][]{{0, 0}, {1, -2}, {Integer.MAX_VALUE, 1}, {Integer.MIN_VALUE, -1}}) {

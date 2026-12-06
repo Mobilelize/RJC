@@ -512,3 +512,52 @@ digest before loading. Reject any manifest declaration without a corresponding
 native payload before publishing the merged JAR. Close the library's shared
 FFM arena on shutdown before deleting the extraction, since Windows holds
 the DLL file open while loaded. [Native JAR distribution](NATIVE-JAR-DISTRIBUTION.md)
+
+### D-2026-12-05-10 — shared ABI and batched native regions
+
+Use one ABI definition for Rust export symbols, C carriers, and Java FFM
+descriptors. Generate a Java downcall for each public entry in the selected
+class. Resolve helper calls through javac and lower them to Rust calls within
+the same region. Reject cycles, external calls, and a second traversal of a
+Java array from the same region. A region that copies the array once cannot
+reproduce a second pass over the original array.
+
+The read-only slice ABI uses a synchronous call over a fresh, thread-confined
+copy. The original Java body handles null inputs, preserving the exception
+site inside the region. Only the shim constructs a slice from an address.
+The Java bridge provides ordered Java int reads and closes the copy on exit.
+This establishes a region contract for later copy, borrow and transfer
+strategies. Continue language and build work while measuring each strategy.
+
+### D-2026-12-05-11 — reachable source sets and explicit stable-input memory
+
+Attribute the entry source and enrolled helpers in one javac task. Walk
+reachable static methods by their resolved symbols so overloads in helper
+classes remain distinct. Generate exports only for the entry class and keep
+the helper bytecode in the same JAR for JVM callers. Reject class initialization
+and inheritance features that the graph cannot preserve.
+
+Keep Java reads for packaged heap arrays. Provide bulk copying and explicitly
+owned reusable native storage for callers that can uphold their lifetime and
+stability contracts. Unbounded Java array processing cannot use an FFM
+critical downcall. Profile extraction, library loading and FFM linkage before
+introducing a persistent library cache or changing when symbols are resolved.
+
+### D-2026-12-05-12 — Rust-owned Java array allocations
+
+Select a Rust-owned allocation when a packaged `int -> int` entry creates
+one `int[length]`, optionally fills each index once, and returns through
+one verified read-only consumer. The allocation and loop are recognized by
+attributed Java symbols. The consumer borrows the slice in Rust, including
+when its Java declaration comes from an enrolled helper class. Array identity
+and storage stay within the region.
+
+Pass only the length through FFM. Reserve the vector fallibly and initialize
+it with zeros or, after proving complete writes before reads, with the fill
+values. Rust drops the allocation before returning the integer. A tagged
+reservation failure resumes the original Java body before any application
+work has taken place. Negative lengths and requests above the per-call
+native placement bound use the original Java body. A successful allocation
+uses native memory, with resource consumption distinct from the JVM heap.
+This contract keeps JVM array-size policy on the Java branch and bounds
+one in-flight native allocation to four MiB.

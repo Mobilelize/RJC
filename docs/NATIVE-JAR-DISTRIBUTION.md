@@ -4,18 +4,35 @@
 
 The selected input is an ordinary Java class. A separate Gradle setting chooses
 the source to lower. This slice supports two-`int` methods with wrapping
-arithmetic and verified acyclic calls between them. Application code calls the
+arithmetic and single-pass read-only `int[]` batches. Both can call verified
+acyclic helpers in the selected class or in sources listed in
+`rjcNativeHelpers`. Application code calls the
 class normally. The generated facade keeps the public Java signatures and
 dispatches to a generated FFM companion. The authored files remain available to
 ordinary javac.
 
+The packager can also place a Java-authored `new int[length]` inside a native
+region. `Arithmetic.calculate(int)` fills the array and borrows it to
+`BatchMath.calculate`, while `Arithmetic.zeroed(int)` observes zero
+initialization. The facade sends only the length across FFM. The initial
+placement policy handles zero through 1,048,576 elements per request.
+Negative lengths, larger requests and a rejected native reservation execute
+the authored Java allocation. This placement guard is separate from
+missing-target fallback. Successful placement consumes native memory.
+
 ```powershell
 .\gradlew.bat :compiler:packageNativeJar `
   '-PrjcNativeSource=examples/native-jar/demo/nativejar/Arithmetic.java' `
+  '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java' `
   '-PrjcJvmSources=examples/native-jar/demo/nativejar/App.java' `
   '-PrjcNativeMain=demo.nativejar.App'
 java -Xverify:all -jar build/rjc/Arithmetic.jar
 ```
+
+List multiple helper files with commas. Only the selected entry class gets a
+facade. The JAR retains the authored helper classes for JVM calls and fallback.
+Helpers participating in the native slice must come from plain classes without
+fields, static initializers, or inheritance.
 
 The build selects the JVM host's OS and architecture by default. Override with
 `-PrjcNativeTargets=<comma-separated-triples>`. Generated Rust, Java bindings,
@@ -78,10 +95,17 @@ are outside this slice.
 Fallback defaults to `none`. `-PrjcNativeFallback=jvm` permits the original
 Java method when the host has no packaged target. A corrupted or unloadable
 library, invalid manifest, or missing symbol is an error. The demonstrated
-fallback is restricted to scalar methods with the same verified wrapping
-semantics on the JVM and native paths.
+fallback runs the original Java body. The array path also runs that body for
+null input to preserve Java's exception site. For non-null inputs, the native
+path makes a confined copy per call, so it requires additional native memory
+proportional to array size. Calls on different threads use separate copies.
 
-Version one selects one scalar class by source path. Package/module policies,
-multiple native classes, an array-bearing transparent facade, floating point,
+This checkpoint selects one entry class and an explicit list of native helper
+sources. Package/module policies, floating point,
 `Math.sqrt`, and a published Gradle plugin remain later work. The existing
 explicit array/native-region experiment remains available.
+
+Use `java -Drjc.native.profileStartup=true -jar build/rjc/Arithmetic.jar` to
+report loader and binding phase durations to standard error. The extraction
+and SHA-256 phases are measured together because verification runs as bytes
+are streamed. Measure overall cold latency separately without the phase logs.
