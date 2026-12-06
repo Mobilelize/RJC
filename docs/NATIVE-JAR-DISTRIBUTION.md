@@ -35,6 +35,38 @@ Helpers participating in the native slice must come from plain classes without
 fields, static initializers, or inheritance, or enrolled top-level records
 with int or fresh enrolled record components and default members.
 
+### Select a native method in mixed Java source
+
+`MixedBoundary.apply` reads an `AtomicInteger` on the JVM, calls
+`calculate(int, int)`, and writes the returned value on the JVM. The whole
+file also compiles and runs with javac alone.
+
+```powershell
+.\gradlew.bat :compiler:packageNativeJar `
+  '-PrjcNativeSource=examples/native-jar/demo/nativejar/MixedBoundary.java' `
+  '-PrjcNativeMethods=calculate' `
+  '-PrjcJvmSources=examples/native-jar/demo/nativejar/MixedBoundaryApp.java' `
+  '-PrjcNativeMain=demo.nativejar.MixedBoundaryApp' `
+  '-PrjcNativeFallback=jvm'
+java -Xverify:all -jar build/rjc/MixedBoundary.jar
+```
+
+List unique, unoverloaded public kernel names separated by commas. Only
+selected methods get FFM dispatch. Same-class dependencies that pass native
+verification can be lowered as internal Rust functions. `rjcJvmSources`
+supplies ordinary Java types for attribution and packaging. Cross-class
+native helpers still require `rjcNativeHelpers`. Explicit selection allows
+ordinary type imports in the primary source. Static imports and imports
+using the generated binding name are currently rejected there. The primary
+class still requires the existing shape without fields, nested classes,
+initializers, or inheritance. Omitting `rjcNativeMethods` uses class-wide
+public-entry selection.
+
+See [Java–RJC interoperability](JAVA-NATIVE-INTEROP.md) for the boundary
+contracts and the staged design.
+
+### Native record layouts
+
 `Arithmetic.pointValue` lowers a local record to a Rust struct.
 `Arithmetic.recordBatch` lowers a fully filled `Point[]` to a contiguous
 Rust vector. The compiler verifies that the records are constructed before

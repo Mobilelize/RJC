@@ -1,5 +1,90 @@
 # Research ledger
 
+## 2026-12-06 — Java and native boundaries
+
+- OpenJDK `6c48f4ed707bf0b15f9b6098de30db8aae6fa40f`.
+  `src/java.base/share/classes/jdk/internal/foreign/abi/AbstractLinker.java`
+  127–147 checks native access, layouts, target exceptions and method type
+  before creating an upcall stub through the native ABI factory.
+  `java/lang/foreign/Linker.java` 683–704 describes the stub lifetime bound
+  to its arena and the VM termination path for an escaping exception.
+  `src/hotspot/share/prims/jni.cpp` 630–686 pushes and pops local handle
+  blocks and delegates global root creation/destruction to `JNIHandles`.
+  These are different lifetime mechanisms. Relevant jtreg coverage includes
+  `TestUpcallException`, `TestUpcallScope` and `TestUpcallAsync`. The FFM files
+  carry GPL-2.0-only with the Classpath Exception and the HotSpot source uses
+  GPL-2.0-only. RJC reuses FFM as an API. JNI root management remains an
+  adaptable precedent.
+- Rust `f8297e351a40c1439a467bbbb6879088047f50b3`.
+  `library/core/src/slice/raw.rs` 146–194 requires one aligned allocation,
+  initialized elements, a valid extent, and exclusive access for the entire
+  mutable slice lifetime. The implementation checks some pointer
+  preconditions and relies on the caller to establish exclusivity.
+  Existing RJC checked placement and Rust-owned slices are reusable.
+  Cross-language exclusivity is a new proof and runtime protocol. Rust core
+  is available under MIT or Apache-2.0.
+- jni-rs `v0.21.1`, `09a5911358ffa846b5c85451c050a0e64669e863`,
+  MIT or Apache-2.0. `GlobalRefGuard::drop` in
+  `src/wrapper/objects/global_ref.rs` 85–106 deletes the JNI root on an
+  attached thread and may attach if necessary. `GlobalRef` 10–33 uses a
+  shared guard while the JVM owns the object. Adapt the root and release
+  model only if RJC needs retained managed handles.
+  [Pinned implementation](https://github.com/jni-rs/jni-rs/blob/09a5911358ffa846b5c85451c050a0e64669e863/src/wrapper/objects/global_ref.rs#L10-L106)
+- UniFFI `v0.29.4`, `00cd7e313cf73c78637161831ff17f8f53f7b824`, MPL-2.0.
+  `uniffi_core/src/ffi/rustcalls.rs` 39–49, 159–208 defines a C status
+  with a receiver-owned error buffer and catches unwindable Rust panics
+  before publishing a success or error status. Its `test_rust_call` covers
+  success, expected error, lift failure and panic. The callbacks fixture
+  `fixtures/callbacks/src/lib.rs` 4–33, 95–113 also gives separate shapes
+  for fallible and retained callbacks. Adapt typed error status and
+  generated conversion as design precedents.
+  [Pinned status implementation and test](https://github.com/mozilla/uniffi-rs/blob/00cd7e313cf73c78637161831ff17f8f53f7b824/uniffi_core/src/ffi/rustcalls.rs#L127-L266)
+
+`python tools/rjc_dev.py inspect interop-boundaries --source` checks the local
+OpenJDK and Rust source digests and shows the implementation and tests.
+The upstream harnesses were outside this verification run. No upstream
+code was copied. The mixed-source boundary and runtime contract checks are
+RJC-authored and tested locally. Automatic region extraction, general
+contract inference, retained handles and cross-language panic/exception
+translation are proposed designs.
+
+## 2026-12-06: checked buffer places
+
+Pinned Rust `f8297e351` separates base locals and projections in
+`compiler/rustc_middle/src/mir/syntax.rs` 1194–1228.
+`compiler/rustc_borrowck/src/places_conflict.rs` 81–118 passes a
+conflict bias for unknown comparisons. Lines 388–402 distinguish shared
+and distinct constant indices from the same end of the array. RJC uses
+that distinction for one aligned, fixed-width buffer slot. Distinct base
+names remain potentially aliased in conservative analysis.
+
+Pinned OpenJDK `6c48f4ed` resolves attributed Java declarations through
+`JavacTrees.getElement` 320–338. Its `ValueLayout.java` 436–446
+defines `JAVA_INT` as the native-order layout for Java integers.
+RJC traces a stable receiver to a matching compiled buffer constructor and
+uses the literal capacity and offset to check the slot. `RjcBuffer`
+allocates with four-byte alignment and checks thread access, life, and
+active borrows before passing the access to FFM. These checks remain part
+of execution. No upstream code was copied.
+
+## 2026-12-05: pinned source queries and explicit continuation edges
+
+Pinned Rust `f8297e351`, `compiler/rustc_middle/src/mir/syntax.rs`
+812–832 gives calls a destination, normal target, and unwind action.
+Lines 1194–1228 pair a base local with typed projections. Pinned OpenJDK
+`6c48f4ed`, `Gen.java` 1564–1609 emits catch and finalizer paths,
+and `JavacTrees.java` 320–338 resolves attributed symbols from tree paths.
+The tool checks normalized full-file digests before reading these spans
+from the existing pinned checkout directories. [Pins and licenses](UPSTREAM-SOURCES.md)
+
+RJC adapts the separation of normal and exceptional continuations in its
+Java ownership frontend. Its existing `OwnershipAnalysis.MayThrow`
+propagates incoming state at the event, so the typed block adapter emits
+that event ahead of normal-only effects. Resource initialization keeps its
+previous exceptional successor, including cleanup of previously initialized
+resources. The abstract ownership transfer is RJC-authored and does not
+reuse rustc's MIR or change JVM exception generation.
+
 ## 2026-12-05: development infrastructure reference
 
 Reviewed local Javelin HEAD `af9c776532e33bae9f9fd00b049d29ea8ce34264`
@@ -7,7 +92,10 @@ from its upstream scope and compressed snapshots through the Java gate,
 source annotations, Gradle, independent behavior oracles and workflow
 driver. The initial RJC adaptation is a scoped registry, a deterministic
 documentation generator, and an evidence check. It builds on RJC's
-existing javac/JUnit coverage anchor. No Javelin code was incorporated.
+existing javac/JUnit coverage anchor and was implemented independently.
+The owner subsequently authorized copying and adapting original Javelin
+tooling into RJC. Upstream inputs and third-party components retain their
+own provenance and terms.
 [Implementation paths and dispositions](DEVELOPMENT-INFRASTRUCTURE.md)
 
 ## 2026-12-05: checked semantic operations and library binding

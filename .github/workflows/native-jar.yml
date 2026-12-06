@@ -89,6 +89,24 @@ jobs:
             throw 'Packaged native library was not cleaned up after exit'
           }
           Copy-Item build/rjc/Arithmetic.jar "build/rjc/$env:RJC_TARGET.jar"
+      - name: Verify mixed Java and native methods
+        shell: pwsh
+        env:
+          RJC_TARGET: ${{ matrix.target }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rustc = rustup which --toolchain "1.91.0-$env:RJC_TARGET" rustc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $arguments = @(':compiler:test', '--tests', '*NativeJarPackagingTest',
+            ':compiler:packageNativeJar', '-PrjcJavaVersion=25',
+            '-PrjcNativeSource=examples/native-jar/demo/nativejar/MixedBoundary.java',
+            '-PrjcNativeMethods=calculate',
+            '-PrjcJvmSources=examples/native-jar/demo/nativejar/MixedBoundaryApp.java',
+            '-PrjcNativeMain=demo.nativejar.MixedBoundaryApp', "-PrjcNativeTargets=$env:RJC_TARGET", "-PrjcRustc=$rustc")
+          if ($IsWindows) { & ./gradlew.bat @arguments } else { & bash ./gradlew @arguments }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -Xverify:all -jar build/rjc/MixedBoundary.jar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: rjc-${{ matrix.target }}

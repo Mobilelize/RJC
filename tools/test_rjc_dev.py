@@ -1,4 +1,5 @@
 import json
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -55,3 +56,49 @@ class DevRegistryTest(unittest.TestCase):
         self.data["evidence"]["constant"]["test"] = "renamedMethod"
         with self.assertRaisesRegex(ValueError, "stale evidence"):
             self.load()
+
+    def test_interop_inventory_tracks_contract_ids_and_documents_all_effects(self):
+        identifier = "rjc.sample.close.v1"
+        (self.root / "Compiler.java").write_text(f'class Compiler {{ String id = "{identifier}"; }}', encoding="utf-8")
+        row = dict.fromkeys(rjc_dev.EFFECTS, "Unspecified")
+        row.update(id=identifier, checks=["constant"])
+        data = {**self.data, "contracts": [row]}
+        inventory = self.root / rjc_dev.INTEROP
+        inventory.write_text(json.dumps(data), encoding="utf-8")
+        contracts = rjc_dev.load_contracts(self.root)
+        document = f"{rjc_dev.INTEROP_BEGIN}\n{rjc_dev.INTEROP_END}\n"
+        generated = rjc_dev.generated_contracts(document, contracts)
+        self.assertIn(f"`{identifier}`", generated)
+        self.assertEqual(generated, rjc_dev.generated_contracts(generated, contracts))
+        row["retention"] = ""
+        inventory.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "invalid retention effect"):
+            rjc_dev.load_contracts(self.root)
+        row.update(retention="Unspecified", id="rjc.sample.other.v1")
+        inventory.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "contract IDs differ"):
+            rjc_dev.load_contracts(self.root)
+
+    def test_research_excerpt_is_bounded_and_rejects_stale_or_missing_sources(self):
+        pinned = "first\nsecond\nthird\n"
+        cache = self.root / "cache"
+        checkout = cache / "pinned"
+        checkout.mkdir(parents=True)
+        file = checkout / "source"
+        file.write_bytes(pinned.replace("\n", "\r\n").encode("utf-8"))
+        inventory = {
+            "repositories": {"upstream": {"revision": "a" * 40, "directory": "pinned"}},
+            "topics": {"edge": {"summary": "Control flow edge", "implementation": [], "tests": [],
+                                "upstream": [{"repository": "upstream", "file": "source", "symbol": "Call",
+                                              "lines": [1, 2], "sha256": sha256(pinned.encode()).hexdigest()}]}},
+        }
+        result = rjc_dev.research_topic(self.root, cache, inventory, "edge", True)
+        self.assertEqual("first\nsecond", result["upstream"][0]["source"])
+        self.assertEqual("a" * 40, result["upstream"][0]["revision"])
+        file.write_text("changed\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "stale pinned source"):
+            rjc_dev.research_topic(self.root, cache, inventory, "edge", True)
+        file.unlink()
+        with self.assertRaisesRegex(ValueError, "missing pinned source"):
+            rjc_dev.research_topic(self.root, cache, inventory, "edge", True)
+        self.assertNotIn("source", rjc_dev.research_topic(self.root, cache, inventory, "edge", False)["upstream"][0])

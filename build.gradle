@@ -44,7 +44,7 @@ tasks.register('rjcVerifyLocal') {
             rootProject.file('gradle.properties'), rootProject.file('gradle/wrapper/gradle-wrapper.properties'),
             rootProject.file('tests/run_stage1.py'), rootProject.file('tools/rjc_dev.py'),
             rootProject.file('tools/test_rjc_dev.py'), rootProject.file('tools/native-ir.json'),
-            rootProject.file('docs/NATIVE-SAFETY.md')
+            rootProject.file('tools/research-topics.json'), rootProject.file('docs/NATIVE-SAFETY.md')
     def report = layout.buildDirectory.file('rjc-verification.json')
     outputs.file(report)
     doLast {

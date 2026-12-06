@@ -58,6 +58,20 @@ renderer has exhaustive switches over sealed operations and types.
 
 ## Boundary inventory
 
+The JVM frontend recognizes the runtime ownership contracts below after
+matching attributed declarations and verifying the class files against the
+compiler's runtime. The inventory records audited effects and test references.
+
+<!-- rjc-dev: interop begin -->
+
+| Runtime contract | Mutation | Retention | Allocation | Exceptions | Ownership | Aliasing | Thread |
+|---|---|---|---|---|---|---|---|
+| `rjc.owned-buffer.read-int-and-close.v1` | Reads one int and invalidates the owner | No argument escapes | Unspecified | Entry failure preserves the owner. Success and bounds failure close it | Consumes argument 0 after entry checks | Requires a live owner with no outstanding views | Owner thread |
+| `rjc.owned-buffer.close.valid.v1` | Invalidates the owner | No new retention | Unspecified | Cleanup is modeled as nonthrowing under the verified preconditions | Releases the receiver; repeated close is allowed | Requires no outstanding views | Owner thread |
+| `rjc.owned-buffer-view.close.valid.v1` | Closes the view and updates its owner's view state | No new retention | Unspecified | Cleanup is modeled as nonthrowing under the verified preconditions | Ends the receiver loan; repeated close is allowed | Requires no outstanding child views | Owner thread |
+
+<!-- rjc-dev: interop end -->
+
 Generated native regions use one explicit unsafe Rust operation, construction
 of a raw slice in the existing read-only integer array export. Zero length
 uses an empty slice directly. All owned arrays and record values use checked

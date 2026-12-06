@@ -1,7 +1,8 @@
-"""Read the RJC native IR registry and synchronize its generated safety table."""
+"""Inspect RJC compiler evidence and synchronize the generated safety tables."""
 
 import argparse
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -9,9 +10,14 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = Path("tools/native-ir.json")
+INTEROP = Path("tools/interop-contracts.json")
+RESEARCH = Path("tools/research-topics.json")
 DOCUMENT = Path("docs/NATIVE-SAFETY.md")
 BEGIN = "<!-- rjc-dev: native-ir begin -->"
 END = "<!-- rjc-dev: native-ir end -->"
+INTEROP_BEGIN = "<!-- rjc-dev: interop begin -->"
+INTEROP_END = "<!-- rjc-dev: interop end -->"
+EFFECTS = ("mutation", "retention", "allocation", "exceptions", "ownership", "aliasing", "thread")
 KINDS = {"expression", "initialization"}
 STATUSES = {"verified", "implemented-unverified", "planned", "blocked", "unsupported", "reused", "not-applicable"}
 
@@ -23,20 +29,71 @@ def source(root, relative):
     return path
 
 
+def research_topic(root, cache, inventory, topic, include_source):
+    data = inventory["topics"][topic]
+    excerpts = []
+    for reference in data["upstream"]:
+        repository = inventory["repositories"][reference["repository"]]
+        start, end = reference["lines"]
+        if start < 1 or end < start or end - start >= 60:
+            raise ValueError(f"invalid or too wide source span: {reference['symbol']}")
+        if not re.fullmatch(r"[0-9a-f]{40}", repository["revision"]) or not re.fullmatch(r"[0-9a-f]{64}", reference["sha256"]):
+            raise ValueError(f"invalid source fingerprint: {reference['symbol']}")
+        excerpt = dict(reference, revision=repository["revision"])
+        if include_source:
+            relative = Path(repository["directory"]) / reference["file"]
+            try:
+                text = source(cache, relative).read_text(encoding="utf-8")
+            except ValueError as failure:
+                raise ValueError(f"missing pinned source {relative}; see docs/UPSTREAM-SOURCES.md") from failure
+            if sha256(text.encode("utf-8")).hexdigest() != reference["sha256"]:
+                raise ValueError(f"stale pinned source {relative}; expected file from {repository['revision']}")
+            lines = text.split("\n")
+            if end > len(lines):
+                raise ValueError(f"source span past end of file: {relative}")
+            excerpt["source"] = "\n".join(lines[start - 1:end])
+        excerpts.append(excerpt)
+    for reference in data["implementation"] + data["tests"]:
+        source(root, reference["file"])
+    return dict(data, id=topic, upstream=excerpts)
+
+
+def print_research(result, structured):
+    if structured:
+        print(json.dumps(result, sort_keys=True, indent=2))
+        return
+    print(result["summary"])
+    for reference in result["upstream"]:
+        start, end = reference["lines"]
+        print(f"\n{reference['repository']} {reference['revision']} "
+              f"{reference['file']}:{start}-{end} ({reference['symbol']})")
+        if "source" in reference:
+            for number, line in enumerate(reference["source"].split("\n"), start):
+                print(f"{number:5} {line}")
+    for group in ("implementation", "tests"):
+        print(f"\n{group.capitalize()}")
+        for reference in result[group]:
+            print(f"  {reference['file']}::{reference['symbol']}")
+
+
 def operation_id(row):
     return f"ir.{row['kind']}.{row['symbol']}"
 
 
-def load_registry(root):
-    data = json.loads(source(root, REGISTRY).read_text(encoding="utf-8"))
-    source(root, data["implementation"])
-    evidence = data["evidence"]
+def verify_evidence(root, evidence):
     for name, check in evidence.items():
         path = source(root, check["file"])
         test = re.escape(check["test"])
         text = path.read_text(encoding="utf-8")
         if not re.search(rf"\b(?:void|fn)\s+{test}\s*\(", text):
             raise ValueError(f"stale evidence {name}: {check['file']}::{check['test']}")
+
+
+def load_registry(root):
+    data = json.loads(source(root, REGISTRY).read_text(encoding="utf-8"))
+    source(root, data["implementation"])
+    evidence = data["evidence"]
+    verify_evidence(root, evidence)
     identifiers = set()
     for row in data["operations"]:
         identifier = operation_id(row)
@@ -57,14 +114,49 @@ def load_registry(root):
     return data
 
 
+def load_contracts(root):
+    data = json.loads(source(root, INTEROP).read_text(encoding="utf-8"))
+    implementation = source(root, data["implementation"]).read_text(encoding="utf-8")
+    verify_evidence(root, data["evidence"])
+    contracts = {}
+    for row in data["contracts"]:
+        identifier = row["id"]
+        if identifier in contracts:
+            raise ValueError(f"duplicate contract: {identifier}")
+        for field in EFFECTS:
+            value = row[field]
+            if not value.strip() or any(char in value for char in "|\r\n"):
+                raise ValueError(f"invalid {field} effect: {identifier}")
+        if not row["checks"] or any(check not in data["evidence"] for check in row["checks"]):
+            raise ValueError(f"missing or unknown evidence: {identifier}")
+        contracts[identifier] = dict(row, implementation=data["implementation"],
+                                     evidence=[data["evidence"][key] for key in row["checks"]])
+    implemented = re.findall(r'"(rjc\.[a-z0-9.-]+\.v[0-9]+)"', implementation)
+    if not implemented or len(implemented) != len(contracts) or set(implemented) != contracts.keys():
+        raise ValueError("interop contract IDs differ from the compiler's contract catalog")
+    return contracts
+
+
+def replace_generated_section(document, begin, end, rows):
+    if document.count(begin) != 1 or document.count(end) != 1 or document.index(begin) >= document.index(end):
+        raise ValueError(f"expected one ordered marker pair {begin} in {DOCUMENT}")
+    header = document[:document.index(begin) + len(begin)]
+    tail = document[document.index(end):]
+    return header + "\n\n" + "\n".join(rows) + "\n\n" + tail
+
+
 def generated_document(document, operations):
-    if document.count(BEGIN) != 1 or document.count(END) != 1 or document.index(BEGIN) >= document.index(END):
-        raise ValueError(f"expected one ordered native IR marker pair in {DOCUMENT}")
     rows = ["| Category | Operation | Checked invariant |", "|---|---|---|"]
     rows.extend(f"| IR {row['kind']} | {row['symbol']} | {row['invariant']} |" for row in operations)
-    header = document[:document.index(BEGIN) + len(BEGIN)]
-    tail = document[document.index(END):]
-    return header + "\n\n" + "\n".join(rows) + "\n\n" + tail
+    return replace_generated_section(document, BEGIN, END, rows)
+
+
+def generated_contracts(document, contracts):
+    rows = ["| Runtime contract | " + " | ".join(field.capitalize() for field in EFFECTS) + " |",
+            "|---|" + "---|" * len(EFFECTS)]
+    for identifier, contract in contracts.items():
+        rows.append(f"| `{identifier}` | " + " | ".join(contract[field] for field in EFFECTS) + " |")
+    return replace_generated_section(document, INTEROP_BEGIN, INTEROP_END, rows)
 
 
 def main():
@@ -74,27 +166,51 @@ def main():
     commands.add_parser("status")
     commands.add_parser("coverage")
     inspect = commands.add_parser("inspect")
-    inspect.add_argument("id", help="stable operation ID, for example ir.expression.IntBinary")
+    inspect.add_argument("id", help="operation ID or research topic, for example exception-edges")
+    inspect.add_argument("--source", action="store_true", help="show fingerprint-checked upstream source for a topic")
+    inspect.add_argument("--upstream-cache", type=Path, default=ROOT / "research/upstream",
+                         help="directory containing the pinned source trees")
     generate = commands.add_parser("generate")
     generate.add_argument("--check", action="store_true", help="check the output without writing")
     args = parser.parse_args()
 
     try:
+        if args.command in ("inspect", "coverage"):
+            inventory = json.loads(source(ROOT, RESEARCH).read_text(encoding="utf-8"))
+        if args.command == "coverage":
+            for topic in inventory["topics"]:
+                research_topic(ROOT, ROOT / "research/upstream", inventory, topic, False)
+        if args.command == "inspect":
+            if args.id in inventory["topics"]:
+                print_research(research_topic(ROOT, args.upstream_cache.resolve(), inventory, args.id, args.source), args.json)
+                return 0
+            if args.source:
+                raise ValueError(f"no pinned source topic: {args.id}")
         data = load_registry(ROOT)
+        contracts = load_contracts(ROOT)
         operations = data["operations"]
         counts = Counter(row["status"] for row in operations)
         if args.command == "inspect":
+            if args.id in contracts:
+                result = contracts[args.id]
+                lines = [result["id"], *(f"{field}: {result[field]}" for field in EFFECTS)]
+                lines.extend(f"{check['file']}::{check['test']}" for check in result["evidence"])
+                print(json.dumps(result, sort_keys=True, indent=2) if args.json else "\n".join(lines))
+                return 0
             row = next((item for item in operations if operation_id(item) == args.id), None)
             if row is None:
                 raise ValueError(f"unknown operation: {args.id}")
             result = dict(row, id=args.id, implementation=data["implementation"],
-                          evidence=[data["evidence"][key] for key in row["checks"]])
+                          evidence=[data["evidence"][key] for key in row["checks"]],
+                          verification={"implementation_file": "present", "test_references": "checked",
+                                        "latest_test_result": "not checked", "revision_match": "not checked"})
             lines = [f"{args.id} ({row['status']})", row["invariant"], data["implementation"]]
             lines.extend(f"{check['file']}::{check['test']}" for check in result["evidence"])
+            lines.append("Referenced tests were found in source. Execution and revision freshness are separate checks.")
         else:
             path = source(ROOT, DOCUMENT)
             original = path.read_text(encoding="utf-8")
-            expected = generated_document(original, operations)
+            expected = generated_contracts(generated_document(original, operations), contracts)
             if args.command == "generate" and not args.check and original != expected:
                 with path.open("w", encoding="utf-8", newline="\n") as output:
                     output.write(expected)
@@ -102,8 +218,10 @@ def main():
             if (args.command == "coverage" or args.command == "generate") and original != expected:
                 raise ValueError(f"stale generated table in {DOCUMENT}; run python tools/rjc_dev.py generate")
             result = {"scope": data["scope"], "classified": len(operations), "statuses": dict(counts),
+                      "interop_contracts": len(contracts),
                       "generated_current": original == expected}
             lines = [f"{data['scope']}: {len(operations)} classified, {counts['verified']} tagged verified",
+                     f"Runtime ownership contracts: {len(contracts)} documented",
                      f"Generated table: {'current' if result['generated_current'] else 'stale'}",
                      "Run the Gradle checks for sealed-type coverage and test results."]
         print(json.dumps(result, sort_keys=True, indent=2) if args.json else "\n".join(lines))

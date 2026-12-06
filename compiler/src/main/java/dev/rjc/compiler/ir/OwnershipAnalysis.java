@@ -2,17 +2,27 @@ package dev.rjc.compiler.ir;
 
 import java.util.*;
 
-/** Experimental analysis for explicit whole-place operations; not a Java borrow checker. */
+/** Experimental analysis for explicit ownership operations and checked integer slots. */
 public final class OwnershipAnalysis {
     private OwnershipAnalysis() {}
     public enum Kind { SHARED, EXCLUSIVE }
     public enum AccessKind { READ, READ_EXCLUSIVE, WRITE, MOVE, RELEASE }
     public sealed interface Op permits Access, Borrow, Reborrow, End, MayThrow, Declare, Own, Initialize, Input, Exit, Transfer, TransferInto, CloseIfOwned, LoanAccess, UnknownEffect, Allocation {}
-    public record Access(String place, AccessKind kind, int line) implements Op {
-        public Access { requireName(place); Objects.requireNonNull(kind, "access kind"); }
+    public record Access(OwnershipPlace location, AccessKind kind, int line) implements Op {
+        public Access {
+            Objects.requireNonNull(location, "location");
+            Objects.requireNonNull(kind, "access kind");
+            if (location instanceof OwnershipPlace.IntSlot && (kind == AccessKind.MOVE || kind == AccessKind.RELEASE)) {
+                throw new IllegalArgumentException("ownership transfer and release require a whole place");
+            }
+        }
+        public Access(String place, AccessKind kind, int line) { this(new OwnershipPlace.Whole(place), kind, line); }
+        public String place() { return location.base(); }
     }
-    public record Borrow(String id, String place, Kind kind, int line) implements Op {
-        public Borrow { requireName(id); requireName(place); Objects.requireNonNull(kind, "borrow kind"); }
+    public record Borrow(String id, OwnershipPlace location, Kind kind, int line) implements Op {
+        public Borrow { requireName(id); Objects.requireNonNull(location, "location"); Objects.requireNonNull(kind, "borrow kind"); }
+        public Borrow(String id, String place, Kind kind, int line) { this(id, new OwnershipPlace.Whole(place), kind, line); }
+        public String place() { return location.base(); }
     }
     public record Reborrow(String id, String parent, Kind kind, int line) implements Op {
         public Reborrow { requireName(id); requireName(parent); Objects.requireNonNull(kind, "borrow kind"); }
@@ -170,10 +180,6 @@ public final class OwnershipAnalysis {
         return analyze(blocks, false);
     }
 
-    private static boolean overlaps(String a, String b, boolean unknownPlacesMayOverlap) {
-        return unknownPlacesMayOverlap || a.equals(b);
-    }
-
     private static boolean ancestorOf(String ancestor, String descendant, Map<String, String> parents) {
         for (String current = parents.get(descendant); current != null; current = parents.get(current))
             if (current.equals(ancestor)) return true;
@@ -218,7 +224,7 @@ public final class OwnershipAnalysis {
                 Reborrow r = iterator.next();
                 Borrow parent = definitions.get(r.parent());
                 if (parent != null) {
-                    definitions.put(r.id(), new Borrow(r.id(), parent.place(), r.kind(), r.line()));
+                    definitions.put(r.id(), new Borrow(r.id(), parent.location(), r.kind(), r.line()));
                     iterator.remove();
                     progress = true;
                 }
@@ -247,7 +253,10 @@ public final class OwnershipAnalysis {
                     if (state.released().contains(a.place())) errors.add(new Diagnostic(index, a.line(), "use of possibly released " + a.place()));
                     for (String id : state.loans()) {
                         Borrow b = definitions.get(id);
-                        if (overlaps(b.place(), a.place(), unknownPlacesMayOverlap) && (a.kind() != AccessKind.READ || b.kind() == Kind.EXCLUSIVE))
+                        boolean overlap = a.kind() == AccessKind.READ_EXCLUSIVE
+                                ? b.location().overlapsWhole(a.place(), unknownPlacesMayOverlap)
+                                : b.location().overlaps(a.location(), unknownPlacesMayOverlap);
+                        if (overlap && (a.kind() != AccessKind.READ || b.kind() == Kind.EXCLUSIVE))
                             errors.add(new Diagnostic(index, a.line(), a.kind() + " conflicts with loan " + id));
                     }
                     if (a.kind() == AccessKind.MOVE) state.moved().add(a.place());
@@ -262,7 +271,7 @@ public final class OwnershipAnalysis {
                     if (owners.contains(close.place()) && state.uninitialized().contains(close.place()))
                         errors.add(new Diagnostic(index, close.line(), "owner may not be initialized: " + close.place()));
                     for (String id : state.loans())
-                        if (overlaps(definitions.get(id).place(), close.place(), unknownPlacesMayOverlap))
+                        if (definitions.get(id).location().overlapsWhole(close.place(), unknownPlacesMayOverlap))
                             errors.add(new Diagnostic(index, close.line(), "RELEASE conflicts with loan " + id));
                     state.obligations().remove(close.place());
                     state.absentOwners().add(close.place());
@@ -276,7 +285,7 @@ public final class OwnershipAnalysis {
                     if (state.released().contains(b.place())) errors.add(new Diagnostic(index, b.line(), "borrow of possibly released " + b.place()));
                     for (String id : state.loans()) {
                         Borrow other = definitions.get(id);
-                        if (id.equals(b.id()) || (overlaps(b.place(), other.place(), unknownPlacesMayOverlap)
+                        if (id.equals(b.id()) || (b.location().overlaps(other.location(), unknownPlacesMayOverlap)
                                 && (b.kind() == Kind.EXCLUSIVE || other.kind() == Kind.EXCLUSIVE)))
                             errors.add(new Diagnostic(index, b.line(), "loan " + b.id() + " conflicts with loan " + id));
                     }
@@ -292,7 +301,7 @@ public final class OwnershipAnalysis {
                     for (String id : state.loans()) {
                         if (id.equals(r.parent()) || ancestorOf(id, r.parent(), parents)) continue;
                         Borrow other = definitions.get(id);
-                        if (id.equals(r.id()) || (overlaps(child.place(), other.place(), unknownPlacesMayOverlap)
+                        if (id.equals(r.id()) || (child.location().overlaps(other.location(), unknownPlacesMayOverlap)
                                 && (child.kind() == Kind.EXCLUSIVE || other.kind() == Kind.EXCLUSIVE)))
                             errors.add(new Diagnostic(index, r.line(), "loan " + r.id() + " conflicts with loan " + id));
                     }
@@ -338,7 +347,7 @@ public final class OwnershipAnalysis {
                         if (!other.equals(init.place()))
                             errors.add(new Diagnostic(index, init.line(), "ownership may overlap: " + init.place() + " and " + other));
                     for (String id : state.loans())
-                        if (overlaps(definitions.get(id).place(), init.place(), unknownPlacesMayOverlap))
+                        if (definitions.get(id).location().overlapsWhole(init.place(), unknownPlacesMayOverlap))
                             errors.add(new Diagnostic(index, init.line(), "initialization conflicts with loan " + id));
                     state.moved().remove(init.place());
                     state.released().remove(init.place());
@@ -351,7 +360,8 @@ public final class OwnershipAnalysis {
                     if (state.absentOwners().contains(t.source())) errors.add(new Diagnostic(index, t.line(), "source may not be owned: " + t.source()));
                     if (state.obligations().contains(t.destination()) || state.moved().contains(t.destination()) || state.released().contains(t.destination()))
                         errors.add(new Diagnostic(index, t.line(), "destination is not fresh: " + t.destination()));
-                    for (String id : state.loans()) if (overlaps(definitions.get(id).place(), t.source(), unknownPlacesMayOverlap) || overlaps(definitions.get(id).place(), t.destination(), unknownPlacesMayOverlap))
+                    for (String id : state.loans()) if (definitions.get(id).location().overlapsWhole(t.source(), unknownPlacesMayOverlap)
+                            || definitions.get(id).location().overlapsWhole(t.destination(), unknownPlacesMayOverlap))
                         errors.add(new Diagnostic(index, t.line(), "transfer conflicts with loan " + id));
                     state.obligations().remove(t.source());
                     state.absentOwners().add(t.source());
@@ -366,7 +376,8 @@ public final class OwnershipAnalysis {
                     if (state.absentOwners().contains(t.source())) errors.add(new Diagnostic(index, t.line(), "source may not be owned: " + t.source()));
                     if (state.obligations().contains(t.destination())) errors.add(new Diagnostic(index, t.line(), "ownership may already be active: " + t.destination()));
                     for (String id : state.loans())
-                        if (overlaps(definitions.get(id).place(), t.source(), unknownPlacesMayOverlap) || overlaps(definitions.get(id).place(), t.destination(), unknownPlacesMayOverlap))
+                        if (definitions.get(id).location().overlapsWhole(t.source(), unknownPlacesMayOverlap)
+                                || definitions.get(id).location().overlapsWhole(t.destination(), unknownPlacesMayOverlap))
                             errors.add(new Diagnostic(index, t.line(), "transfer conflicts with loan " + id));
                     state.obligations().remove(t.source());
                     state.absentOwners().add(t.source());

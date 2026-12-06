@@ -607,4 +607,46 @@ Verify the output and referenced evidence in a Gradle gate, and compare
 the registered scope with actual sealed operations in JUnit. Separate
 classification, evidence presence, and execution results. Add further
 automation where it removes a demonstrated recurring cost.
+Reuse original Javelin tooling where it fits under the owner's permission.
+Start with focused source retrieval for the typed control-flow slice.
 [Reference and workflow](DEVELOPMENT-INFRASTRUCTURE.md)
+
+### D-2026-12-05-16 — explicit ownership continuation edges
+
+Represent straight-line successors, calls with distinct normal and
+exceptional continuations, and method exits in `TypedControlFlow`. An
+invoke carries effects that occur only on successful completion. Its
+projection to the existing ownership graph preserves the exceptional
+state before those effects, without creating a second ownership solver.
+Use it for Java ownership statements and resource initialization and
+cleanup. It does not opt new Java operations into the native backend.
+
+### D-2026-12-06-17 — checked ownership projections
+
+An ownership location is a whole owner or an aligned, bounded integer
+slot. The analyzer tracks initialization, moves, and destruction at the
+whole owner. It can distinguish two valid slots on the same base with a
+matching extent. It treats unknown base aliases and inconsistent extents
+as potential overlap. A reborrow inherits its parent's location.
+
+Java buffer calls use slot locations only when the frontend can recover
+the literal capacity of a stable receiver and prove the literal offset.
+Other accesses stay whole. Java buffer views still borrow the whole
+buffer. Direct owner reads require an unborrowed buffer, in line with
+the existing runtime contract. Slot locations do not add a partial
+borrow API or bypass FFM checks.
+
+### D-2026-12-06-18 — opt-in native methods and attributed contracts
+
+Add explicit public method selection to native JAR packaging. Generate FFM
+dispatch at those entries and verify every reachable native callee. Ordinary
+Java source units may resolve JVM types during attribution. Their methods
+need separate enrollment as native helpers to enter the native call graph.
+A public helper can be lowered internally without creating another ABI entry.
+Preserve javac as the compatibility compiler and the existing native carriers.
+
+Associate ownership and conditional cleanup effects with attributed runtime
+methods after checking the runtime class bytes and contract version.
+Unknown external calls remain managed or rejected according to the
+compilation policy. Treat effect inference and automatic region extraction as
+separate milestones. [Interoperability design](JAVA-NATIVE-INTEROP.md)

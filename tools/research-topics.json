@@ -1,0 +1,72 @@
+{
+  "repositories": {
+    "rust": {
+      "revision": "f8297e351a40c1439a467bbbb6879088047f50b3",
+      "directory": "rust-1.91.0"
+    },
+    "openjdk": {
+      "revision": "6c48f4ed707bf0b15f9b6098de30db8aae6fa40f",
+      "directory": "jdk-jdk-25-36"
+    }
+  },
+  "topics": {
+    "exception-edges": {
+      "summary": "Keep normal completion distinct from exceptional cleanup and apply effects at the correct edge.",
+      "upstream": [
+        {"repository": "rust", "file": "compiler/rustc_middle/src/mir/syntax.rs", "symbol": "TerminatorKind::Call",
+         "lines": [812, 832], "sha256": "0fa8f122dd40fd475d3bf5df3faf2d9f119c55e2c2525ed729a5d37191829b17"},
+        {"repository": "openjdk", "file": "src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java", "symbol": "Gen.genTry",
+         "lines": [1564, 1609], "sha256": "bf70783a73202259f5300a39083468e7a3ff1c302be4fcb4c84b3377d1d21697"}
+      ],
+      "implementation": [
+        {"file": "compiler/src/main/java/dev/rjc/compiler/ir/TypedControlFlow.java", "symbol": "TypedControlFlow.Block"},
+        {"file": "compiler/src/main/java/dev/rjc/compiler/frontend/JavaOwnershipControlFlow.java", "symbol": "Builder.closeResources"},
+        {"file": "compiler/src/main/java/dev/rjc/compiler/ir/OwnershipAnalysis.java", "symbol": "OwnershipAnalysis.MayThrow"}
+      ],
+      "tests": [
+        {"file": "compiler/src/test/java/dev/rjc/compiler/ir/TypedControlFlowTest.java", "symbol": "constructorEffectsReachOnlyTheNormalEdge"},
+        {"file": "compiler/src/test/java/dev/rjc/compiler/ir/TypedControlFlowTest.java", "symbol": "cleanupFailureKeepsEarlierOwnershipVisible"}
+      ]
+    },
+    "interop-boundaries": {
+      "summary": "Distinguish native ABI lifetime and aliases from JVM roots and exceptions.",
+      "upstream": [
+        {"repository": "openjdk", "file": "src/java.base/share/classes/java/lang/foreign/Linker.java",
+         "symbol": "Linker.upcallStub", "lines": [683, 704], "sha256": "b578f22487c661eddf12d10bbada789cb25423d0eceef2427853d96284922ee0"},
+        {"repository": "openjdk", "file": "src/java.base/share/classes/jdk/internal/foreign/abi/AbstractLinker.java",
+         "symbol": "AbstractLinker.upcallStub", "lines": [127, 147], "sha256": "2140c25a3dae78605c11b30df56fdedf7a8d516b7de961c4e79f74af2ebf0bc3"},
+        {"repository": "openjdk", "file": "src/hotspot/share/prims/jni.cpp",
+         "symbol": "jni_PushLocalFrame / jni_PopLocalFrame / jni_NewGlobalRef / jni_DeleteGlobalRef",
+         "lines": [630, 686], "sha256": "d9c8fbd8dce9bde3f44d80326e63687f836e5ff189aff321ba698cb7bfd412a8"},
+        {"repository": "rust", "file": "library/core/src/slice/raw.rs",
+         "symbol": "from_raw_parts_mut", "lines": [146, 179], "sha256": "0914968067f7e2bc798680c1edd72bcb032a9fd44ebb2b6fbc082a3a2b16941f"}
+      ],
+      "implementation": [
+        {"file": "compiler/src/main/java/dev/rjc/compiler/nativebridge/RustKernelEmitter.java", "symbol": "translate"},
+        {"file": "compiler/src/main/java/dev/rjc/compiler/frontend/RuntimeOwnershipContracts.java", "symbol": "resolve"}
+      ],
+      "tests": [
+        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeJarPackagingTest.java", "symbol": "selectsOneNativeEntryInAMixedJavaSource"},
+        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeJarPackagingTest.java", "symbol": "rejectsUnknownOrUnverifiedMixedNativeSelections"},
+        {"file": "compiler/src/test/java/dev/rjc/compiler/frontend/JavaOwnershipControlFlowTest.java", "symbol": "rejectsCopiedContractAnnotationsOnShadowRuntimeBytecode"}
+      ]
+    },
+    "places": {
+      "summary": "Resolve the Java declaration before identifying a place; record field and index projections separately from the base.",
+      "upstream": [
+        {"repository": "rust", "file": "compiler/rustc_middle/src/mir/syntax.rs", "symbol": "Place and ProjectionElem",
+         "lines": [1194, 1228], "sha256": "0fa8f122dd40fd475d3bf5df3faf2d9f119c55e2c2525ed729a5d37191829b17"},
+        {"repository": "openjdk", "file": "src/jdk.compiler/share/classes/com/sun/tools/javac/api/JavacTrees.java", "symbol": "JavacTrees.getElement",
+         "lines": [320, 338], "sha256": "61fbdabc445770fb98290a3d0173d3bdeda172727b13abb3ff3b312e1c861e60"}
+      ],
+      "implementation": [
+        {"file": "compiler/src/main/java/dev/rjc/compiler/frontend/JavaOwnershipControlFlow.java", "symbol": "Builder.name"},
+        {"file": "compiler/src/main/java/dev/rjc/compiler/ir/OwnershipPlace.java", "symbol": "OwnershipPlace.overlaps"}
+      ],
+      "tests": [
+        {"file": "compiler/src/test/java/dev/rjc/compiler/frontend/JavaOwnershipControlFlowTest.java", "symbol": "projectsOnlyProvenBufferSlotsAndPreservesWholeBufferBorrowChecks"},
+        {"file": "compiler/src/test/java/dev/rjc/compiler/ir/OwnershipAnalysisTest.java", "symbol": "disjointSlotsCanBeBorrowedWhileTheirOwnerCannotBeReleased"}
+      ]
+    }
+  }
+}

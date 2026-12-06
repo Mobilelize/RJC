@@ -1,21 +1,72 @@
 # RJC implementation status
 
-Updated: 2026-12-05
+Updated: 2026-12-06
 
 ## Current checkpoint
 
+### Mixed JVM and native source
+
+- `rjcNativeMethods` selects explicit native entries in an ordinary Java class.
+  The demo and negative tests cover native dispatch after a managed read,
+  a JVM-side write, unsupported object arguments and JVM-only callees.
+- The compiler resolves three versioned JVM ownership contracts only against
+  its trusted runtime class files. Copied annotations on substitute runtime
+  bytecode do not activate the consuming effect. The developer tool checks
+  contract IDs, test references and the generated effect table.
+- The mixed-source demo passed plain javac, native Windows x64 execution with
+  Rust 1.91.0 and simulated missing-target JVM fallback. It checks wrapping
+  arithmetic, state updates and a managed null exception. The native JAR
+  matrix includes the demo for its existing Windows, Linux and macOS targets.
+- Pending work includes verified record carriers at the ABI, synchronized
+  snapshots, shared and exclusive cross-language loan protocols, allocation
+  transfer, managed and native object handles, callbacks, typed errors,
+  general effect inference and automatic partitioning. See
+  [the interoperability design](JAVA-NATIVE-INTEROP.md).
+
+### Typed buffer places
+
+- `OwnershipPlace` distinguishes a whole owner from an aligned, in-bounds
+  integer slot. The analyzer compares projections for conflicts and keeps
+  initialization and destruction at the whole owner. Reborrows retain the
+  parent's location.
+- Java buffer reads and writes lower to a slot for a stable, directly
+  constructed receiver with a proven literal capacity and offset.
+  Reads through the owner require an unborrowed buffer, matching the
+  runtime. Dynamic offsets and Java view creation keep the whole-buffer
+  analysis. The JVM and native runtime checks are unchanged.
+- Tests exercise disjoint slots, conflicting reads and release, and
+  imprecise or invalid projections. A partial-borrow frontend contract
+  and typed record field projections remain open.
+
+### Pinned source lookup and typed exceptional edges
+
+- `rjc_dev.py inspect` has focused `exception-edges` and `places`
+  topics. With `--source` it verifies the pinned Rust or OpenJDK file
+  fingerprint and prints numbered excerpts, alongside RJC implementation
+  and test references. CI validates topic metadata and local paths.
+- `TypedControlFlow` explicitly represents normal and exceptional
+  continuations and projects them into `OwnershipAnalysis`. The
+  production Java ownership frontend uses it for statement effects,
+  resource initialization and cleanup, and method exits. The tests check
+  that failure during construction does not acquire ownership and that
+  failed cleanup preserves an earlier ownership obligation.
+- The next slice is a typed place and a checked projection. Native
+  execution of general Java exceptional control flow remains pending.
+  [Source queries and usage](DEVELOPMENT-INFRASTRUCTURE.md)
+
 ### Development automation
 
-- `AGENTS.md` records the read-only Javelin reference and RJC automation
-  workflow. [Reference audit and decisions](DEVELOPMENT-INFRASTRUCTURE.md)
+- `AGENTS.md` records the read-only Javelin reference, permission to reuse
+  original Javelin tooling, and the RJC automation workflow.
+  [Reference audit and decisions](DEVELOPMENT-INFRASTRUCTURE.md)
 - `tools/native-ir.json` is the canonical input for the sealed-operation
   rows in the native safety registry. `rjc_dev.py` supports concise status,
   focused inspection, JSON coverage, generation, and stale-output checks.
   Gradle runs the registry gate and its tests. JUnit still compares the
   generated scope with the actual sealed operation types.
 - The first scope is the existing native expressions and initialization
-  forms. Upstream snapshots, dependency planning, and binding generation
-  remain separate milestones to validate alongside typed blocks and effects.
+  forms. Upstream inventories, dependency planning, revision-aware test
+  evidence, and binding generation remain separate milestones.
 
 ### Typed native operations, common reductions, and nested records
 

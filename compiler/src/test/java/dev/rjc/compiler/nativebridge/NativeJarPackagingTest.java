@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
@@ -45,6 +46,69 @@ class NativeJarPackagingTest {
         assertTrue(facade.contains("if (__RjcNative_Arithmetic.AVAILABLE) return __RjcNative_Arithmetic.call_add(x, y);"));
         assertTrue(facade.contains("private static int helper(int x, int y) { return x+y; }"));
         assertEquals(java, Files.readString(file));
+    }
+
+    @Test void selectsOneNativeEntryInAMixedJavaSource() throws Exception {
+        String java = """
+                package sample;
+                import java.util.Objects;
+                class Mixed {
+                    public static int apply(State state, int delta) {
+                        int next = compute(Objects.requireNonNull(state).value, delta);
+                        state.value = next;
+                        return next;
+                    }
+                    public static int apply(State state) { return apply(state, 1); }
+                    public static int compute(int left, int right) { return add(left, right); }
+                    public static int add(int left, int right) { return left + right; }
+                }
+                """;
+        Path entry = Files.writeString(dir.resolve("Mixed.java"), java);
+        Path state = Files.writeString(dir.resolve("State.java"), "package sample; class State { int value; }");
+        var translation = RustKernelEmitter.translate(entry, true, List.of(), Set.of("compute"), List.of(state));
+        assertEquals(List.of("compute"), translation.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
+        assertTrue(translation.rust().contains("pub extern \"C\" fn rjc_compute"));
+        assertTrue(translation.rust().contains("fn __rjc_helper_"));
+        assertFalse(translation.rust().contains("rjc_apply"));
+        assertFalse(translation.rust().contains("rjc_add"));
+        String facade = NativeJarPackager.facade(translation, "Binding");
+        assertTrue(facade.contains("state.value = next;"));
+        assertTrue(facade.contains("public static int add(int left, int right) { return left + right; }"));
+        assertTrue(facade.contains("return Binding.call_compute(left, right);"));
+        assertEquals(java, Files.readString(entry));
+    }
+
+    @Test void rejectsUnknownOrUnverifiedMixedNativeSelections() throws Exception {
+        Path entry = Files.writeString(dir.resolve("Mixed.java"), """
+                package sample;
+                class Mixed {
+                    public static int external(int x, int y) { return Managed.add(x, y); }
+                    public static int object(Object value, int y) { return value.hashCode() + y; }
+                    public static int compute(int x, int y) { return x + y; }
+                    public static int compute(int x) { return x; }
+                    private static int hidden(int x, int y) { return x + y; }
+                }
+                """);
+        Path managed = Files.writeString(dir.resolve("Managed.java"),
+                "package sample; class Managed { static int add(int a, int b) { return a + b; } }");
+        var cases = java.util.Map.of("external", "native call requires a static method in a selected native source",
+                "object", "native export requires", "compute", "overloaded kernel names",
+                "hidden", "selected native method must be public", "missing", "unknown selected native methods");
+        for (var test : cases.entrySet()) {
+            var failure = assertThrows(IllegalArgumentException.class, () ->
+                    RustKernelEmitter.translate(entry, true, List.of(), Set.of(test.getKey()), List.of(managed)));
+            assertTrue(failure.getMessage().contains(test.getValue()), failure::getMessage);
+        }
+        Files.writeString(entry, """
+                package sample;
+                import static sample.Managed.*;
+                class Mixed {
+                    public static int compute(int x, int y) { return x + y; }
+                }
+                """);
+        var shadowing = assertThrows(IllegalArgumentException.class, () ->
+                RustKernelEmitter.translate(entry, true, List.of(), Set.of("compute"), List.of(managed)));
+        assertTrue(shadowing.getMessage().contains("static imports"));
     }
 
     @Test void combinesTargetResourcesAndRejectsConflictingClassesOrDigests() throws Exception {

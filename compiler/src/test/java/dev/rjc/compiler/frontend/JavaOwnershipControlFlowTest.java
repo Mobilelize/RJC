@@ -1,6 +1,7 @@
 package dev.rjc.compiler.frontend;
 
 import dev.rjc.compiler.ir.OwnershipAnalysis;
+import dev.rjc.compiler.ir.OwnershipPlace;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,73 @@ class JavaOwnershipControlFlowTest {
 
     private java.util.List<Path> runtimeClasspath() throws Exception {
         return java.util.List.of(Path.of(dev.rjc.runtime.RjcBuffer.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
+    }
+
+    @Test void rejectsCopiedContractAnnotationsOnShadowRuntimeBytecode() throws Exception {
+        Path fake = Files.writeString(dir.resolve("RjcOwnedBuffer.java"), """
+                package dev.rjc.runtime;
+                public final class RjcOwnedBuffer implements AutoCloseable {
+                    public RjcOwnedBuffer(long size) {}
+                    @RjcRuntimeContract("rjc.owned-buffer.read-int-and-close.v1")
+                    public static int readIntAndClose(RjcOwnedBuffer owner, long offset) { return 0; }
+                    @RjcRuntimeContract("rjc.owned-buffer.close.valid.v1")
+                    @Override public void close() { throw new IllegalStateException(); }
+                }
+                """);
+        var runtime = runtimeClasspath().getFirst();
+        Path shadow = Files.createDirectory(dir.resolve("shadow"));
+        assertEquals(0, javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null,
+                "-proc:none", "-classpath", runtime.toString(), "-d", shadow.toString(), fake.toString()));
+        Path application = Files.writeString(dir.resolve("Application.java"), """
+                import dev.rjc.runtime.RjcOwnedBuffer;
+                class Application {
+                    static void run() {
+                        var owner = new RjcOwnedBuffer(4);
+                        int value = RjcOwnedBuffer.readIntAndClose(owner, 0);
+                    }
+                }
+                """);
+        var valid = JavaOwnershipControlFlow.lower(application, "run", java.util.List.of(runtime));
+        assertTrue(valid.errors().isEmpty(), valid.errors().toString());
+        assertTrue(valid.blocks().stream().flatMap(block -> block.operations().stream()).anyMatch(op ->
+                op instanceof OwnershipAnalysis.Access access && access.kind() == OwnershipAnalysis.AccessKind.RELEASE));
+        var forged = JavaOwnershipControlFlow.lower(application, "run", java.util.List.of(shadow, runtime));
+        assertTrue(forged.errors().isEmpty(), forged.errors().toString());
+        assertTrue(forged.blocks().stream().flatMap(block -> block.operations().stream())
+                .anyMatch(OwnershipAnalysis.UnknownEffect.class::isInstance));
+        assertFalse(forged.blocks().stream().flatMap(block -> block.operations().stream()).anyMatch(op ->
+                op instanceof OwnershipAnalysis.Access access && access.kind() == OwnershipAnalysis.AccessKind.RELEASE));
+    }
+
+    @Test void projectsOnlyProvenBufferSlotsAndPreservesWholeBufferBorrowChecks() throws Exception {
+        Path source = dir.resolve("Slots.java");
+        Files.writeString(source, """
+                import dev.rjc.runtime.RjcBuffer;
+                class Slots {
+                    void f(long offset) {
+                        try (var buffer = new RjcBuffer(8L)) {
+                            buffer.writeInt(4, 7);
+                            buffer.writeInt(2, 7);
+                            buffer.writeInt(8, 7);
+                            buffer.writeInt(offset, 7);
+                            try (var view = buffer.borrow(false)) {
+                                buffer.readInt(0);
+                            }
+                        }
+                    }
+                }
+                """);
+        var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
+        assertTrue(result.errors().isEmpty(), result.errors().toString());
+        var accesses = result.blocks().stream().flatMap(block -> block.operations().stream())
+                .filter(OwnershipAnalysis.Access.class::isInstance).map(OwnershipAnalysis.Access.class::cast).toList();
+        var writes = accesses.stream().filter(access -> access.kind() == OwnershipAnalysis.AccessKind.WRITE).toList();
+        assertEquals(4, writes.size());
+        assertEquals(3, writes.stream().filter(access -> access.location() instanceof OwnershipPlace.Whole).count());
+        assertTrue(writes.stream().anyMatch(access -> access.location() instanceof OwnershipPlace.IntSlot slot
+                && slot.byteOffset() == 4 && slot.byteSize() == 8));
+        assertTrue(OwnershipAnalysis.analyzeComplete(result.blocks()).stream()
+                .anyMatch(finding -> finding.message().contains("READ_EXCLUSIVE conflicts with loan")));
     }
 
     @Test void primitiveExpressionsPreserveBufferOwnershipChecks() throws Exception {
@@ -661,7 +729,7 @@ class JavaOwnershipControlFlowTest {
         Files.writeString(source, "import dev.rjc.runtime.RjcBuffer; class BorrowAliases { void f() { final RjcBuffer x = new RjcBuffer(4); final RjcBuffer y = x; var loan = x.borrow(true); y.readInt(0); loan.close(); x.close(); } }");
         var result = JavaOwnershipControlFlow.lower(source, "f", runtimeClasspath());
         assertTrue(result.errors().isEmpty(), result.errors().toString());
-        assertTrue(OwnershipAnalysis.analyzeComplete(result.blocks()).stream().anyMatch(d -> d.message().contains("READ conflicts with loan")));
+        assertTrue(OwnershipAnalysis.analyzeComplete(result.blocks()).stream().anyMatch(d -> d.message().contains("READ_EXCLUSIVE conflicts with loan")));
     }
 
     @Test void finalViewAliasesShareLoanState() throws Exception {

@@ -19,6 +19,8 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -31,7 +33,7 @@ public final class NativeJarPackager {
 
     public static void main(String[] args) {
         if (args.length < 7 || !List.of("none", "jvm").contains(args[3]) || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none|jvm targets|host main-class install-rust [--native-helper=helper.java] [other.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none|jvm targets|host main-class install-rust [--native-method=name] [--native-helper=helper.java] [other.java...]");
             System.exit(2);
         }
         try {
@@ -41,13 +43,22 @@ public final class NativeJarPackager {
                     : Arrays.stream(args[4].split(",", -1)).map(String::strip).map(NativeTarget::parse).distinct().toList();
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
+            var selected = new TreeSet<String>();
             for (int index = 7; index < args.length; index++) {
                 String arg = args[index];
-                if (arg.startsWith("--native-helper=")) helpers.add(Path.of(arg.substring("--native-helper=".length())));
-                else additional.add(Path.of(arg));
+                if (arg.startsWith("--native-method=")) {
+                    String name = arg.substring("--native-method=".length());
+                    if (!name.matches("[A-Za-z_][A-Za-z_0-9]*") || !selected.add(name)) {
+                        throw new IllegalArgumentException("invalid or duplicate native method selection: " + name);
+                    }
+                } else if (arg.startsWith("--native-helper=")) {
+                    helpers.add(Path.of(arg.substring("--native-helper=".length())));
+                } else {
+                    additional.add(Path.of(arg));
+                }
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2], args[3].equals("jvm"),
-                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional);
+                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, selected);
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -59,9 +70,9 @@ public final class NativeJarPackager {
     }
 
     static Path build(Path source, Path output, String rustc, boolean allowFallback, List<NativeTarget> targets,
-                      String main, boolean installRust, List<Path> helpers, List<Path> additional)
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional, Set<String> selected)
             throws IOException, InterruptedException {
-        var translation = RustKernelEmitter.translate(source, true, helpers);
+        var translation = RustKernelEmitter.translate(source, true, helpers, selected, additional);
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {
             throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
@@ -115,7 +126,11 @@ public final class NativeJarPackager {
         Path nativeJar = work.resolve("application.jar");
         var sourceDigests = new StringBuilder(sourceDigest(translation.java()));
         for (Path dependency : helpers) sourceDigests.append(sourceDigest(Files.readString(dependency)));
-        String fingerprint = helpers.isEmpty() ? sourceDigests.toString()
+        if (!selected.isEmpty()) {
+            sourceDigests.append(String.join(",", new TreeSet<>(selected)));
+            for (Path applicationSource : additional) sourceDigests.append(sourceDigest(Files.readString(applicationSource)));
+        }
+        String fingerprint = helpers.isEmpty() && selected.isEmpty() ? sourceDigests.toString()
                 : sha256(sourceDigests.toString().getBytes(StandardCharsets.UTF_8));
         jar(nativeJar, classes, support, libraries, digests, main, fingerprint);
         Path finalJar = root.resolve(translation.className() + ".jar");

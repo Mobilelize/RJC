@@ -6,6 +6,32 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rjc.compiler.ir.OwnershipAnalysis.*;
 
 class OwnershipAnalysisTest {
+    @Test void disjointSlotsCanBeBorrowedWhileTheirOwnerCannotBeReleased() {
+        var first = new OwnershipPlace.IntSlot("x", 8, 0);
+        var second = new OwnershipPlace.IntSlot("x", 8, 4);
+        var operations = List.<Op>of(
+                new Own("x", 1), new Borrow("a", first, Kind.EXCLUSIVE, 2),
+                new Borrow("b", second, Kind.EXCLUSIVE, 3), new End("b", 4),
+                new Reborrow("child", "a", Kind.EXCLUSIVE, 5),
+                new Access(second, AccessKind.WRITE, 6), new Access(first, AccessKind.WRITE, 7),
+                new Access(second, AccessKind.READ_EXCLUSIVE, 8), new CloseIfOwned("x", 9),
+                new End("child", 10), new End("a", 11), new Exit(12));
+        var findings = analyzeConservativeComplete(List.of(new Block(operations, List.of())));
+        assertEquals(List.of(7, 8, 9), findings.stream().map(Diagnostic::line).distinct().toList(), findings.toString());
+    }
+
+    @Test void projectionChecksAlignmentBoundsAndUncertainBases() {
+        var first = new OwnershipPlace.IntSlot("x", 8, 0);
+        assertTrue(first.overlaps(new OwnershipPlace.IntSlot("alias", 8, 4), true));
+        assertTrue(first.overlaps(new OwnershipPlace.IntSlot("x", 12, 4), true));
+        assertTrue(first.overlaps(new OwnershipPlace.Whole("x"), false));
+        assertFalse(first.overlaps(new OwnershipPlace.IntSlot("x", 8, 4), true));
+        for (long offset : new long[] { -4, 2, 8, Long.MAX_VALUE }) {
+            assertThrows(IllegalArgumentException.class, () -> new OwnershipPlace.IntSlot("x", 8, offset));
+        }
+        assertThrows(IllegalArgumentException.class, () -> new Access(first, AccessKind.RELEASE, 1));
+    }
+
     @Test void uninitializedPathIsNotHiddenByAReleasedPathAtJoin() {
         var graph = List.of(new Block(List.of(new Declare("x", 1)), List.of(1, 2)),
                 new Block(List.of(new Initialize("x", 2), new CloseIfOwned("x", 3)), List.of(3)),

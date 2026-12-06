@@ -1,0 +1,56 @@
+{
+  "implementation": "compiler/src/main/java/dev/rjc/compiler/frontend/RuntimeOwnershipContracts.java",
+  "evidence": {
+    "identity": {
+      "file": "compiler/src/test/java/dev/rjc/compiler/frontend/JavaOwnershipControlFlowTest.java",
+      "test": "rejectsCopiedContractAnnotationsOnShadowRuntimeBytecode"
+    },
+    "consume": {
+      "file": "runtime/src/test/java/dev/rjc/runtime/RjcOwnedBufferTest.java",
+      "test": "consumingReadClosesOnSuccessAndBoundsFailure"
+    },
+    "entry": {
+      "file": "runtime/src/test/java/dev/rjc/runtime/RjcOwnedBufferTest.java",
+      "test": "consumingReadPreservesOwnerWhenEntryPreconditionsFail"
+    },
+    "cleanup": {
+      "file": "runtime/src/test/java/dev/rjc/runtime/RjcOwnedBufferTest.java",
+      "test": "nestedViewsSuspendParentAndBlockMoveUntilAllClose"
+    }
+  },
+  "contracts": [
+    {
+      "id": "rjc.owned-buffer.read-int-and-close.v1",
+      "mutation": "Reads one int and invalidates the owner",
+      "retention": "No argument escapes",
+      "allocation": "Unspecified",
+      "exceptions": "Entry failure preserves the owner. Success and bounds failure close it",
+      "ownership": "Consumes argument 0 after entry checks",
+      "aliasing": "Requires a live owner with no outstanding views",
+      "thread": "Owner thread",
+      "checks": ["identity", "consume", "entry"]
+    },
+    {
+      "id": "rjc.owned-buffer.close.valid.v1",
+      "mutation": "Invalidates the owner",
+      "retention": "No new retention",
+      "allocation": "Unspecified",
+      "exceptions": "Cleanup is modeled as nonthrowing under the verified preconditions",
+      "ownership": "Releases the receiver; repeated close is allowed",
+      "aliasing": "Requires no outstanding views",
+      "thread": "Owner thread",
+      "checks": ["identity", "cleanup"]
+    },
+    {
+      "id": "rjc.owned-buffer-view.close.valid.v1",
+      "mutation": "Closes the view and updates its owner's view state",
+      "retention": "No new retention",
+      "allocation": "Unspecified",
+      "exceptions": "Cleanup is modeled as nonthrowing under the verified preconditions",
+      "ownership": "Ends the receiver loan; repeated close is allowed",
+      "aliasing": "Requires no outstanding child views",
+      "thread": "Owner thread",
+      "checks": ["identity", "cleanup"]
+    }
+  ]
+}

@@ -6,8 +6,11 @@ Javelin was inspected read-only at `C:/Users/Lize/Documents/Coding/Javelin`.
 The local Git HEAD resolved to `af9c776532e33bae9f9fd00b049d29ea8ce34264`.
 Findings describe the files inspected in the local tree. Javelin's tools
 were reviewed from their implementations and existing artifacts.
-Its project license is LGPL-3.0-or-later. RJC adapts the workflow concepts
-with its own implementation.
+Its project license is LGPL-3.0-or-later. The owner authorizes direct copying
+and adaptation of original Javelin tooling into RJC. For each copied
+component, record the Javelin revision, source path, and any dependencies,
+and preserve applicable notices. Upstream or third-party material follows
+its own terms. The initial RJC registry tool was implemented independently.
 
 The committed snapshot manifest and the existing gate report were readable.
 Chromium's CSS property input was also readable. Git access to the sibling
@@ -45,11 +48,48 @@ python tools/rjc_dev.py generate --check
 .\gradlew.bat rjcVerifyLocal
 ```
 
-The next increment should use typed blocks, exceptional edges, places, and
-effects as the first new compiler features developed against the ledger.
-Then evaluate a scoped javac or rustdoc inventory, a dependency query and
-requirements-lock workflow. A full upstream index, arbitrary mapping
-generator and automatic session driver remain pending.
+## Next increment
+
+The initial focused source lookup is available through `rjc_dev.py inspect`.
+It uses curated references in `tools/research-topics.json`, following
+Javelin's focused retrieval workflow without requiring a session driver.
+Each topic lists revision, source span, related implementation, and tests.
+`--source` verifies the complete file's SHA-256 with normalized line endings
+before showing the excerpts. Missing or changed files fail the request.
+The regular Gradle gate checks topic metadata and local paths without
+requiring upstream archives in CI.
+
+```powershell
+python tools/rjc_dev.py inspect exception-edges --source
+python tools/rjc_dev.py --json inspect places --source
+```
+
+The first compiler slice uses an explicit normal and exceptional terminator
+for selected Java ownership operations. The next slice should define typed
+places and one checked projection. Use it to test a field or indexed
+location's alias behavior before broadening ownership effects.
+
+Evaluate a scoped javac or rustdoc inventory and a dependency query once
+that slice gives the tooling real inputs. Use the existing Vec operations
+as the first input to a mapping generator before adding Option, Result, or
+Box. Operation inspection now labels declaration evidence separately from
+test execution and source-revision freshness. Tying verification outcomes
+to the inputs of a run remains pending. Adapt `PlannedLock.java` when RJC
+has a separately defined scope worth protecting.
+
+## Interoperability contracts
+
+The interoperability inventory in `tools/interop-contracts.json` supplies
+effect descriptions and test references for the compiler's runtime contracts.
+`coverage` compares the versioned IDs against the compiler catalog and
+checks the generated table in `docs/NATIVE-SAFETY.md`. Run the Gradle
+verification task to execute the behavioral tests.
+
+```powershell
+python tools/rjc_dev.py inspect interop-boundaries --source
+python tools/rjc_dev.py --json inspect rjc.owned-buffer.read-int-and-close.v1
+python tools/rjc_dev.py generate --check
+```
 
 ## Existing projects to evaluate
 

@@ -211,7 +211,8 @@ public final class Rjc {
             if (!errors.isEmpty()) return new Verification(CoverageState.REJECTED, errors);
             if (units.size() != 1) return new Verification(CoverageState.REJECTED, List.of("strict subset requires exactly one compilation unit"));
             Trees trees = Trees.instance(task);
-            var validator = new StrictSubsetValidator(trees, units.getFirst());
+            var contracts = RuntimeOwnershipContracts.resolve(task.getElements(), trees, files);
+            var validator = new StrictSubsetValidator(trees, units.getFirst(), contracts);
             validator.validate();
             if (!validator.errors.isEmpty()) return new Verification(validator.state, List.copyOf(validator.errors));
         }
@@ -277,7 +278,13 @@ public final class Rjc {
         private MethodTree main;
         private CoverageState state = CoverageState.VERIFIED;
 
-        StrictSubsetValidator(Trees trees, CompilationUnitTree unit) { this.trees = trees; this.unit = unit; }
+        private final RuntimeOwnershipContracts contracts;
+
+        StrictSubsetValidator(Trees trees, CompilationUnitTree unit, RuntimeOwnershipContracts contracts) {
+            this.trees = trees;
+            this.unit = unit;
+            this.contracts = contracts;
+        }
         void validate() {
             if (unit.getPackageAnnotations().stream().anyMatch(annotation -> !strictPolicyAnnotation(annotation)))
                 errors.add(unit.getSourceFile() + ": package annotations are outside the strict subset");
@@ -369,7 +376,7 @@ public final class Rjc {
                      || (method(call, "dev.rjc.runtime.RjcOwnedBuffer.View", "readInt") && type(select.getExpression()).equals("dev.rjc.runtime.RjcOwnedBuffer.View")));
         }
         private boolean isConsumingRead(MethodInvocationTree call) {
-            return RuntimeOwnershipContracts.consumedBuffer(call, this::element) != null;
+            return contracts.consumedBuffer(call, this::element) != null;
         }
         private boolean method(MethodInvocationTree call, String owner, String name) {
             Element e = element(call);
