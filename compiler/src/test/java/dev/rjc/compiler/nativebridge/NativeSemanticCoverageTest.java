@@ -40,6 +40,72 @@ class NativeSemanticCoverageTest {
         }
     }
 
+    @Test void promotesPrimitivesAndPropagatesArithmeticFailureThroughTypedCalls() throws Exception {
+        Path entry = Files.writeString(directory.resolve("Scalars.java"), """
+                class Scalars {
+                    public static long run(long n, char c, boolean b) { return b ? div(n, c) : c; }
+                    public static byte cast(double d) { return (byte) d; }
+                    private static long div(long n, char c) { return n / c; }
+                }
+                """);
+        var translation = RustKernelEmitter.translate(entry, true);
+        assertEquals(List.of(dev.rjc.runtime.NativeSignature.CHECKED_SCALAR, dev.rjc.runtime.NativeSignature.SCALAR),
+                translation.bindings().stream().map(RustKernelEmitter.Binding::signature).toList());
+        String rust = translation.rust();
+        assertTrue(rust.contains("fn rjc_div(arg0: i64, arg1: u16) -> Result<i64, ()>"));
+        assertTrue(rust.contains("if rhs == 0 { return Err(()); }"));
+        assertTrue(rust.contains("if arg2 { rjc_div(arg0, arg1)? }"));
+        assertTrue(rust.contains("(arg0 as i32 as i8)"));
+        assertFalse(rust.contains("unsafe"));
+    }
+
+    @Test void composesPrimitiveRecordLayoutWithArrayPlacement() throws Exception {
+        Path entry = Files.writeString(directory.resolve("Placement.java"), """
+                class Placement {
+                    public static int run(int length) {
+                        Bits[] items = new Bits[length];
+                        for (int index = 0; index < length; index++) items[index] = new Bits((byte) index, index, true);
+                        return sum(items);
+                    }
+                    private static int sum(Bits[] items) {
+                        int sum = 0;
+                        for (Bits item : items) sum += item.enabled() ? (int) (item.big() + item.small()) : 0;
+                        return sum;
+                    }
+                }
+                """);
+        Path record = Files.writeString(directory.resolve("Bits.java"), "record Bits(byte small, long big, boolean enabled) {}");
+        var translation = RustKernelEmitter.translate(entry, true, List.of(record));
+        assertEquals(24, translation.bindings().getFirst().elementBytes());
+        assertTrue(translation.rust().contains("field0: i8,\n    field1: i64,\n    field2: bool"));
+        assertTrue(translation.rust().contains("core::mem::size_of::<RjcRecord0>() == 24"));
+        assertTrue(translation.rust().contains("value.field2"));
+    }
+
+    @Test void lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects() throws Exception {
+        Path entry = Files.writeString(directory.resolve("Flow.java"), """
+                class Flow {
+                    public static long run(int limit, long value) {
+                        for (int index = 0; index < limit; index++) {
+                            if (index == 0) continue;
+                            value /= index - 1;
+                        }
+                        if (value > 0) return value;
+                        else return -value;
+                    }
+                }
+                """);
+        var translation = RustKernelEmitter.translate(entry, true);
+        assertEquals(dev.rjc.runtime.NativeSignature.CHECKED_SCALAR, translation.bindings().getFirst().signature());
+        assertTrue(translation.rust().contains("enum Block"));
+        assertTrue(translation.rust().contains("match pc"));
+        assertTrue(translation.rust().contains("return Err(());"));
+        assertTrue(translation.rust().contains("return Ok("));
+        assertFalse(translation.rust().contains("unreachable!"));
+        Files.writeString(entry, Files.readString(entry).replace("value /= index - 1;", "System.out.println(value);"));
+        assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true));
+    }
+
     @Test void nestedRecordsRequireFreshNonNullConstructionAtEveryLevel() throws Exception {
         Path entry = Files.writeString(directory.resolve("Entry.java"), """
                 class Entry {
@@ -80,28 +146,33 @@ class NativeSemanticCoverageTest {
             var type = task.getElements().getTypeElement("dev.rjc.runtime.RjcIntVector");
             var constructor = type.getEnclosedElements().stream().filter(e -> e.getKind() == ElementKind.CONSTRUCTOR)
                     .map(ExecutableElement.class::cast).findFirst().orElseThrow();
-            assertFalse(bindings.matches(NativeLibraryMappings.VectorOperation.CREATE, constructor,
+            assertFalse(bindings.matches(VectorOperation.CREATE, constructor,
                     NativeLibraryMappings.Access.OWNED));
         }
     }
 
     @Test void irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry() throws Exception {
-        var pair = new ValueRecord("Pair", List.of(Int.I32, Int.I32));
+        var pair = new ValueRecord("Pair", List.of(Primitive.I32, Primitive.I32));
         assertThrows(IllegalArgumentException.class, () -> new Construct(pair, List.of(new Constant(1))));
-        assertThrows(IllegalArgumentException.class, () -> new TakeField(new Constant(1), 0));
-        assertThrows(IllegalArgumentException.class, () -> new Borrow(new Read(new Local("input", new Slice(Int.I32)))));
-        assertThrows(IllegalArgumentException.class, () -> new IntBinary(Operator.DIVIDE, new Constant(1), new Constant(0)));
-        assertThrows(IllegalArgumentException.class, () -> new StaticCall("helper", List.of(new Slice(Int.I32)), List.of(new Constant(1))));
+        assertThrows(IllegalArgumentException.class, () -> new Place(new Local("input", Primitive.I32)).project(new Field(0)));
+        assertThrows(IllegalArgumentException.class, () -> new Read(new Place(new Local("input", new Slice(Primitive.I32)))
+                .project(new Index(new Local("offset", Primitive.I32)))));
+        assertThrows(IllegalArgumentException.class, () -> new Borrow(new Read(new Local("input", new Slice(Primitive.I32)))));
+        assertTrue(new Binary(PrimitiveOperator.DIVIDE, new Constant(1), new Constant(0)).checksZero());
+        assertThrows(IllegalArgumentException.class, () -> new StaticCall("helper",
+                new Signature(Primitive.I64, List.of(new Slice(Primitive.I32))), List.of(new Constant(1))));
         assertThrows(IllegalArgumentException.class, () -> new Reduction(
-                new Local("input", new Slice(Int.I32)), new Local("item", pair), new Constant(0)));
-        assertThrows(IllegalArgumentException.class, () -> new OwnedRegion(new Local("size", Int.I32),
-                new Local("values", new OwnedArray(pair)), Zeroed.INTS, new Constant(0)));
+                new Local("input", new Slice(Primitive.I32)), new Local("item", pair), new Constant(0)));
+        assertThrows(IllegalArgumentException.class, () -> new OwnedRegion(new Local("size", Primitive.I32),
+                new Local("values", new OwnedArray(pair)), Zeroed.PRIMITIVES, new Constant(0)));
         assertThrows(IllegalArgumentException.class, () -> new ValueRecord("TooWide",
-                java.util.Collections.nCopies(1025, Int.I32)));
+                java.util.Collections.nCopies(1025, Primitive.I32)));
 
         var registry = Files.readAllLines(Path.of(System.getProperty("rjc.projectRoot"), "docs", "NATIVE-SAFETY.md"));
         checkRegistry(registry, "expression", Expr.class);
         checkRegistry(registry, "initialization", Initialization.class);
+        checkRegistry(registry, "projection", Projection.class);
+        checkRegistry(registry, "terminator", ScalarFlow.Terminator.class);
     }
 
     private static void checkRegistry(List<String> registry, String category, Class<?> sealed) {

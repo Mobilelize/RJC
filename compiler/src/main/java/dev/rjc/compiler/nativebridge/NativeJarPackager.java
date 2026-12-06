@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -149,9 +151,11 @@ public final class NativeJarPackager {
                 throw new IllegalArgumentException("native JAR requires a literal method-body brace in the Java source");
             }
             String dispatch = binding + ".call_" + method.name() + "(" + String.join(", ", method.arguments()) + ")";
-            String input = method.arguments().getFirst();
+            String input = method.arguments().isEmpty() ? "" : method.arguments().getFirst();
             String branch = switch (method.signature()) {
-                case TWO_INTS -> " if (" + binding + ".AVAILABLE) return " + dispatch + "; ";
+                case TWO_INTS, SCALAR -> " if (" + binding + ".AVAILABLE) return " + dispatch + "; ";
+                case CHECKED_SCALAR -> " if (" + binding + ".AVAILABLE) { try { return " + dispatch + "; } catch ("
+                        + PackagedNative.RetryArithmetic.class.getCanonicalName() + " __RjcNative_retry) {} } ";
                 case READ_ONLY_INTS -> " if (" + input + " != null && " + binding + ".AVAILABLE) return " + dispatch + "; ";
                 case OWNED_INT_ARRAY -> " if (" + input + " >= 0 && " + input + " <= "
                         + NativeSignature.MAX_NATIVE_ARRAY_BYTES / method.elementBytes() + " && " + binding + ".AVAILABLE) { "
@@ -172,11 +176,19 @@ public final class NativeJarPackager {
                 .append(".open(").append(name).append(".class, ").append(fallback).append(");\n")
                 .append("  static final boolean AVAILABLE = LIB != null;\n");
         for (var method : translation.bindings()) {
+            boolean scalar = method.signature() == NativeSignature.SCALAR || method.signature() == NativeSignature.CHECKED_SCALAR;
             code.append("  private static final java.lang.invoke.MethodHandle handle_").append(method.name())
-                    .append(" = ").append(runtime).append(".bind(LIB, ").append(NativeSignature.class.getCanonicalName())
-                    .append(".").append(method.signature().name()).append(", \"").append(method.name()).append("\");\n");
-            code.append(method.signature() == NativeSignature.OWNED_INT_ARRAY ? "  static long call_" : "  static int call_")
-                    .append(method.name());
+                    .append(" = ").append(runtime).append(scalar ? ".bindScalar(LIB, " : ".bind(LIB, ")
+                    .append(NativeSignature.class.getCanonicalName()).append(".").append(method.signature().name())
+                    .append(", \"").append(method.name()).append("\"");
+            if (scalar) code.append(", ").append(method.arguments().size());
+            code.append(");\n");
+            String result = switch (method.signature()) {
+                case OWNED_INT_ARRAY -> "long";
+                case SCALAR, CHECKED_SCALAR -> ((Primitive) method.scalar().result()).javaType;
+                default -> "int";
+            };
+            code.append("  static ").append(result).append(" call_").append(method.name());
             switch (method.signature()) {
                 case TWO_INTS -> code.append("(int a, int b) { return ").append(runtime)
                         .append(".invoke(handle_").append(method.name()).append(", a, b); }\n");
@@ -185,9 +197,51 @@ public final class NativeJarPackager {
                 case OWNED_INT_ARRAY -> code.append("(int size) { return ").append(runtime)
                         .append(".invokeOwnedArray(handle_").append(method.name()).append(", size, ")
                         .append(method.elementBytes()).append("); }\n");
+                case SCALAR, CHECKED_SCALAR -> scalarBinding(code, method, runtime);
             }
         }
         return code.append("}\n").toString();
+    }
+
+    private static void scalarBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime) {
+        var parameters = method.scalar().parameters();
+        String args = IntStream.range(0, parameters.size()).mapToObj(i -> ((Primitive) parameters.get(i)).javaType
+                + " arg" + i).collect(Collectors.joining(", "));
+        String carriers = IntStream.range(0, parameters.size()).mapToObj(i -> toBits((Primitive) parameters.get(i), "arg" + i))
+                .collect(Collectors.joining(", "));
+        code.append("(").append(args).append(") {\n");
+        String invoke = "handle_" + method.name() + ".invokeExact";
+        if (method.signature() == NativeSignature.CHECKED_SCALAR) {
+            code.append("    try (var arena = java.lang.foreign.Arena.ofConfined()) {\n")
+                    .append("      var result = (java.lang.foreign.MemorySegment) ").append(invoke)
+                    .append("((java.lang.foreign.SegmentAllocator) arena")
+                    .append(carriers.isEmpty() ? "" : ", " + carriers).append(");\n")
+                    .append("      long bits = ").append(runtime).append(".arithmeticResult(result);\n");
+        } else {
+            code.append("    try {\n      long bits = (long) ").append(invoke).append("(").append(carriers).append(");\n");
+        }
+        code.append("      return ").append(fromBits((Primitive) method.scalar().result())).append(";\n")
+                .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
+                .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC scalar downcall failed\", failure); }\n")
+                .append("  }\n");
+    }
+
+    private static String toBits(Primitive type, String value) {
+        return switch (type) {
+            case BOOL -> "(" + value + " ? 1L : 0L)";
+            case F32 -> "(long) java.lang.Float.floatToRawIntBits(" + value + ")";
+            case F64 -> "java.lang.Double.doubleToRawLongBits(" + value + ")";
+            default -> "(long) " + value;
+        };
+    }
+
+    private static String fromBits(Primitive type) {
+        return switch (type) {
+            case BOOL -> "bits == 1L";
+            case F32 -> "java.lang.Float.intBitsToFloat((int) bits)";
+            case F64 -> "java.lang.Double.longBitsToDouble(bits)";
+            default -> "(" + type.javaType + ") bits";
+        };
     }
 
     private static List<Class<?>> supportClasses() {

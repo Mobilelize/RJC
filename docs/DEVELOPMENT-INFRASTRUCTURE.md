@@ -1,5 +1,24 @@
 # RJC development infrastructure
 
+## Family generators and gates
+
+- `definitions/primitives.json` drives the Java primitive and operator
+  tables. `python tools/generate_primitives.py` refreshes them. The
+  `checkPrimitiveDefinitions` task compares the generated files and the
+  normalized scope fingerprint in the architecture decision log. Record
+  the semantic reason and the new `--scope-digest` for deliberate scope
+  changes.
+- `definitions/rust-libraries.json` drives the attributed Vec mappings.
+  `python tools/generate_library_mappings.py` refreshes the Java table.
+  `verifyRustLibraryMappings` compiles signature witnesses against the
+  pinned Rust standard library. Contracts for receiver access, bounds and
+  ownership still need source and call-site evidence. General public API
+  extraction and Cargo dependency mappings remain pending.
+- `python tools/rjc_dev.py status` reports the implementation phases.
+  `inspect phase.foundation` gives the scope, checkpoint and evidence
+  path. Coverage checks classification and evidence references separately
+  from executing compiler and differential tests.
+
 ## Javelin reference audit
 
 Javelin was inspected read-only at `C:/Users/Lize/Documents/Coding/Javelin`.

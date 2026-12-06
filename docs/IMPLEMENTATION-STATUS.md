@@ -4,6 +4,33 @@ Updated: 2026-12-06
 
 ## Current checkpoint
 
+### General compiler foundation and generated operations
+
+- The generated primitive inventory covers all eight Java value types.
+  Scalar regions share Java promotion, casts, unary and binary operators,
+  typed calls and conditional expressions. Primitive local assignment,
+  compound assignment, statement increments, branches and loops use
+  validated basic blocks with jump, branch and return terminators.
+- Scalar integer faults propagate through Rust Result and replay on the
+  JVM. The existing two-int ABI remains for total kernels. Other scalar
+  methods have generated carriers and checked methods use a separate
+  result status. General exception handlers and throwing array regions
+  remain pending.
+- Places compose a local with projections. Record layout uses primitive
+  and nested value fields with alignment and tail padding. Native-owned
+  arrays support primitive initialization and checked full fills. General
+  indexed reads and stores, borrowing across arbitrary places and arbitrary
+  class representations remain open.
+- Gradle gates check generated primitive and Vec mapping tables. The
+  primitive scope is recorded in the decision log. The Vec mapping
+  signature witnesses use the pinned compiler. [Phase inventory](../definitions/roadmap.json)
+- Windows x64 passed the plain javac, native Rust, and simulated missing-target
+  runs of the primitive fixture, including 2,000 seeded inputs. The existing
+  Arithmetic and mixed-source JARs passed as well as the mixed primitive record
+  placement, allocator checks, 339 JUnit tests, five Python tests and the
+  Rust 1.91.0 borrow comparison. The platform matrix includes the primitive
+  fixture for additional targets.
+
 ### Mixed JVM and native source
 
 - `rjcNativeMethods` selects explicit native entries in an ordinary Java class.
@@ -494,7 +521,16 @@ cleanup, or cross-JDK test matrix. Runtime metadata is a trusted
 compile-time boundary, not an anti-transformation mechanism. No performance claim
 is made.
 
-## Next implementation task — continue M2 policy resolution
+## Next implementation task — generalize memory and managed edges
+
+Build on the shared place and scalar block families. Add checked indexing and
+stores with Java bounds and null behavior, then use the same paths to integrate
+borrow and exception effects. Bring the managed JVM verifier into the shared
+control-flow work where it consumes the same facts. Complete metadata-backed
+library extraction and Cargo mappings in parallel when the necessary pinned
+inputs are available.
+
+### JVM policy acceptance work
 
 Compute effective policy for each declaration using the resolved `@RjcStrict`
 origins. Require verifier coverage for every affected declaration before relaxing

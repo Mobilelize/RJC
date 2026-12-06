@@ -176,6 +176,18 @@ class NativeJarPackagingTest {
         assertTrue(failure.getMessage().contains("native export requires"));
     }
 
+    @Test void rejectsScalarArityThatCannotFitTheCheckedDowncallAdapter() throws Exception {
+        int limit = NativeSignature.MAX_SCALAR_PARAMETERS;
+        var parameters = java.util.stream.IntStream.range(0, limit + 1).mapToObj(i -> "byte n" + i).toList();
+        Path source = dir.resolve("Wide.java");
+        String template = "class Wide { public static int divide(%s) { return n0 / n1; } }";
+        Files.writeString(source, template.formatted(String.join(", ", parameters.subList(0, limit))));
+        assertEquals(NativeSignature.CHECKED_SCALAR, RustKernelEmitter.translate(source, true).bindings().getFirst().signature());
+        Files.writeString(source, template.formatted(String.join(", ", parameters)));
+        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
+        assertTrue(failure.getMessage().contains("too many native scalar parameters"));
+    }
+
     @Test void lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter() throws Exception {
         Path entry = Files.writeString(dir.resolve("Batch.java"), """
                 class Batch {

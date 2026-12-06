@@ -1,5 +1,8 @@
 # RJC — continuous implementation plan
 
+The [eight-phase roadmap](ROADMAP.md) governs feature-family delivery.
+This document retains the detailed JVM and project acceptance gates.
+
 ## Mission and execution contract
 
 Provide Rust's language, safety, execution, and tooling capabilities through Java
@@ -7,7 +10,11 @@ syntax, with ordinary Java interoperability. Use the [capability registry](RUST-
 to track research and coverage across milestones.
 Build a usable Rust-inspired Java compiler and runtime, not an annotation library or a collection of disconnected experiments. Work in the existing repository. Read AGENTS.md, architecture, roadmap, coverage, research ledger and benchmark results. Inspect Git status and staged changes; preserve user work. Reconcile this plan with actual code and report discrepancies. Do not restart the project.
 
-Execute the milestones below in dependency order. A milestone is a checkpoint, not a request for permission. After implementing, testing and documenting one milestone, immediately start the next within the available execution budget. Do not stop merely to report progress, offer options, or ask whether to continue. Make reversible engineering decisions independently, record them, and use conservative defaults. Ask only when genuinely blocked by permissions, missing essential inputs, destructive changes or incompatible requirements. If one optional feature is blocked, document it and proceed with independent work. Never bypass safety to pass a gate. Do not claim background execution or unlimited session capacity. If the session must end, update docs/IMPLEMENTATION-STATUS.md with exact next commands, remaining tests, changed files and the next actionable task. Resume from that file next time.
+Execute related operations as coherent families, honoring their dependencies.
+Continue eligible work after each verification checkpoint. Make reversible
+engineering decisions independently and record them. For genuine blockers,
+document the failed dependency and proceed with independent work. Keep the
+implementation checkpoint and evidence current so the next session can resume.
 
 ## Baseline (reported by handoff, not independently verified)
 Gradle Groovy multi-module build, reported wrapper 9.9.3 and JDK 22. Python straight-line prototype generates Java and invokes javac. Java OwnershipAnalysis and JavaOwnershipControlFlow implement partial whole-place flow analysis; JavaOwnershipUnitAudit always fails closed. RjcBuffer, RjcOwnedBuffer and RjcIntVector provide checked FFM resources. 262 JUnit tests reportedly passed. Existing benchmarks show checked buffer access slower than arrays and move handles allocating 24 B/op in a short run. Rust 1.91.0 and OpenJDK jdk-25+36 snapshots are available according to handoff. Full upstream harnesses have not run. Verify all these claims locally.

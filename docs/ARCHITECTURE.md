@@ -650,3 +650,37 @@ methods after checking the runtime class bytes and contract version.
 Unknown external calls remain managed or rejected according to the
 compilation policy. Treat effect inference and automatic region extraction as
 separate milestones. [Interoperability design](JAVA-NATIVE-INTEROP.md)
+
+### D-2026-12-06-19 — organize the compiler around feature families
+
+1. Javac provides ordinary Java parsing, attribution, resolution and
+   compatibility compilation.
+2. RJC verifies Java semantics, representations, places, control flow and
+   the effects allowed at a native boundary.
+3. RJC lowers verified regions to Rust and generates library mappings,
+   ABI bindings and source locations.
+4. Pinned rustc compiles the Rust normally and provides its borrow checker,
+   destruction, trait solving, optimization and native code generation.
+5. The interoperability layer manages memory exchange, errors, loading and
+   deployment. The JVM ownership analysis remains responsible for its own
+   Java and managed-runtime proofs.
+
+The initial protected primitive inventory includes eight value types and the
+unary, arithmetic, shift, bitwise, comparison, equality and short-circuit
+operators. Javac checks Java types and definite assignment. Generated tables
+describe operator families and carriers. Shared semantic rules implement
+promotion, conversions and Rust rendering. Mutable primitive statements use
+validated basic blocks. Simple returns and initialized locals use direct
+rendering. A general aggregate, shared JVM object or external method
+requires separate representation and effect proof.
+
+Nonzero integer proof removes the arithmetic status path. For other integral
+division and remainder, Rust propagates a checked Result through the scalar
+call graph. An exceptional outcome causes the Java facade to execute the
+authored body and produce the Java exception, including the source stack.
+This retry is valid for the admitted scalar regions because their native
+writes affect locals and their calls remain inside the verified graph.
+Arithmetic faults within array regions require their own cleanup and
+exception protocol before admission.
+
+<!-- rjc-primitive-scope ea4d736838c39a43cc76ce38ed0690bcfd75c59b91937f93a2343687501264b5 -->

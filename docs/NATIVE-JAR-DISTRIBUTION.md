@@ -3,13 +3,34 @@
 ## Build and run
 
 The selected input is an ordinary Java class. A separate Gradle setting chooses
-the source to lower. This slice supports two-`int` methods with wrapping
-arithmetic and single-pass read-only `int[]` batches. Both can call verified
+the source to lower. This slice supports all Java primitive value types in
+static scalar methods and single-pass read-only `int[]` batches. Both can call verified
 acyclic helpers in the selected class or in sources listed in
 `rjcNativeHelpers`. Application code calls the
 class normally. The generated facade keeps the public Java signatures and
 dispatches to a generated FFM companion. The authored files remain available to
 ordinary javac.
+
+The primitive family includes arithmetic and conversions, comparisons,
+bitwise and boolean operations, plus selected primitive-local assignments,
+branches and loops. General scalar signatures use 64-bit carriers, including
+raw bits for floating-point values. Fallible arithmetic adds a status to the
+return layout. RJC uses the authored Java body for the exceptional path and
+keeps the compact ABI for total two-`int` kernels. Scalar exports accept up
+to 125 parameters because the checked FFM adapter also needs slots for the
+callee address and aggregate return buffer.
+
+`PrimitiveFamily.java` and `PrimitiveFamilyApp.java` demonstrate the ABI and
+compare plain Java and packaged execution at boundary values and seeded inputs.
+The class-wide source can be packaged with the following command.
+
+```powershell
+.\gradlew.bat :compiler:packageNativeJar `
+  '-PrjcNativeSource=examples/native-jar/demo/nativejar/PrimitiveFamily.java' `
+  '-PrjcJvmSources=examples/native-jar/demo/nativejar/PrimitiveFamilyApp.java' `
+  '-PrjcNativeMain=demo.nativejar.PrimitiveFamilyApp'
+java -Xverify:all -jar build/rjc/PrimitiveFamily.jar
+```
 
 The packager can also place a Java-authored `new int[length]` inside a native
 region. `Arithmetic.calculate(int)` fills the array and borrows it to

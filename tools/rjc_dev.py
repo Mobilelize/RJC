@@ -12,14 +12,32 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = Path("tools/native-ir.json")
 INTEROP = Path("tools/interop-contracts.json")
 RESEARCH = Path("tools/research-topics.json")
+ROADMAP = Path("definitions/roadmap.json")
 DOCUMENT = Path("docs/NATIVE-SAFETY.md")
 BEGIN = "<!-- rjc-dev: native-ir begin -->"
 END = "<!-- rjc-dev: native-ir end -->"
 INTEROP_BEGIN = "<!-- rjc-dev: interop begin -->"
 INTEROP_END = "<!-- rjc-dev: interop end -->"
 EFFECTS = ("mutation", "retention", "allocation", "exceptions", "ownership", "aliasing", "thread")
-KINDS = {"expression", "initialization"}
+KINDS = {"expression", "initialization", "projection", "terminator"}
 STATUSES = {"verified", "implemented-unverified", "planned", "blocked", "unsupported", "reused", "not-applicable"}
+
+
+def load_phases(root):
+    phases = {}
+    for row in json.loads(source(root, ROADMAP).read_text(encoding="utf-8"))["phases"]:
+        identifier = row["id"]
+        if identifier in phases or not re.fullmatch(r"[a-z]+", identifier):
+            raise ValueError(f"invalid or duplicate roadmap phase: {identifier}")
+        if row["status"] not in {"pending", "partial", "in-progress", "complete", "blocked"}:
+            raise ValueError(f"unclassified roadmap phase: {identifier}")
+        if not all(row[field].strip() for field in ("name", "scope", "checkpoint")):
+            raise ValueError(f"incomplete roadmap phase: {identifier}")
+        source(root, row["evidence"])
+        phases[identifier] = row
+    if not phases:
+        raise ValueError("empty implementation roadmap")
+    return phases
 
 
 def source(root, relative):
@@ -177,6 +195,7 @@ def main():
     try:
         if args.command in ("inspect", "coverage"):
             inventory = json.loads(source(ROOT, RESEARCH).read_text(encoding="utf-8"))
+        phases = load_phases(ROOT)
         if args.command == "coverage":
             for topic in inventory["topics"]:
                 research_topic(ROOT, ROOT / "research/upstream", inventory, topic, False)
@@ -186,6 +205,11 @@ def main():
                 return 0
             if args.source:
                 raise ValueError(f"no pinned source topic: {args.id}")
+            if args.id.startswith("phase.") and args.id[6:] in phases:
+                row = phases[args.id[6:]]
+                print(json.dumps(row, sort_keys=True, indent=2) if args.json else "\n".join(
+                    [f"{row['name']} ({row['status']})", row["scope"], row["checkpoint"], row["evidence"]]))
+                return 0
         data = load_registry(ROOT)
         contracts = load_contracts(ROOT)
         operations = data["operations"]
@@ -219,11 +243,14 @@ def main():
                 raise ValueError(f"stale generated table in {DOCUMENT}; run python tools/rjc_dev.py generate")
             result = {"scope": data["scope"], "classified": len(operations), "statuses": dict(counts),
                       "interop_contracts": len(contracts),
+                      "phases": list(phases.values()),
                       "generated_current": original == expected}
             lines = [f"{data['scope']}: {len(operations)} classified, {counts['verified']} tagged verified",
                      f"Runtime ownership contracts: {len(contracts)} documented",
                      f"Generated table: {'current' if result['generated_current'] else 'stale'}",
                      "Run the Gradle checks for sealed-type coverage and test results."]
+            if args.command == "status":
+                lines.extend(f"phase.{row['id']} ({row['status']}) — {row['checkpoint']}" for row in phases.values())
         print(json.dumps(result, sort_keys=True, indent=2) if args.json else "\n".join(lines))
         return 0
     except (OSError, KeyError, TypeError, ValueError) as failure:

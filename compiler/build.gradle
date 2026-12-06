@@ -73,12 +73,40 @@ tasks.register('rjcDevToolTest', Exec) {
 tasks.register('rjcDevCheck', Exec) {
     group = 'verification'
     description = 'Checks native IR registry evidence and generated documentation.'
-    dependsOn 'rjcDevToolTest'
+    dependsOn 'rjcDevToolTest', 'checkPrimitiveDefinitions', 'checkRustLibraryDefinitions'
     workingDir rootProject.projectDir
     commandLine pythonCommand, 'tools/rjc_dev.py', 'coverage'
     inputs.files rootProject.file('tools/rjc_dev.py'), rootProject.file('tools/native-ir.json'),
             rootProject.file('tools/interop-contracts.json'), rootProject.file('tools/research-topics.json'),
-            rootProject.file('docs/NATIVE-SAFETY.md')
+            rootProject.file('docs/NATIVE-SAFETY.md'), rootProject.file('definitions/roadmap.json')
+}
+
+tasks.register('checkPrimitiveDefinitions', Exec) {
+    group = 'verification'
+    description = 'Checks the generated Java primitive type and operator inventories.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tools/generate_primitives.py', '--check'
+    inputs.files rootProject.file('definitions/primitives.json'), rootProject.file('tools/generate_primitives.py'),
+            rootProject.file('docs/ARCHITECTURE.md'),
+            file('src/main/java/dev/rjc/compiler/nativebridge/Primitive.java'),
+            file('src/main/java/dev/rjc/compiler/nativebridge/PrimitiveOperator.java')
+}
+
+tasks.register('checkRustLibraryDefinitions', Exec) {
+    group = 'verification'
+    description = 'Checks generated Java bindings for audited Rust library operations.'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tools/generate_library_mappings.py', '--check'
+}
+
+tasks.register('verifyRustLibraryMappings', Exec) {
+    group = 'verification'
+    description = 'Type-checks public library signatures with the pinned rustc.'
+    workingDir rootProject.projectDir
+    doFirst {
+        commandLine pythonCommand, 'tools/generate_library_mappings.py', '--check', '--rustc',
+                providers.gradleProperty('rjcRustc').getOrElse('rustc')
+    }
 }
 
 tasks.named('check') {

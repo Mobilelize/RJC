@@ -10,6 +10,54 @@
     }
   },
   "topics": {
+    "vec-mappings": {
+      "summary": "Bind Vec construction, mutation and shared slice access using the actual stable Rust implementations.",
+      "upstream": [
+        {"repository": "rust", "file": "library/alloc/src/vec/mod.rs", "symbol": "Vec::new",
+         "lines": [453, 464], "sha256": "d4684df2b3c53ed24632b5450cb272e9eeb19987cb305cacf506358f4f489ca2"},
+        {"repository": "rust", "file": "library/alloc/src/vec/mod.rs", "symbol": "Vec::push",
+         "lines": [2569, 2591], "sha256": "d4684df2b3c53ed24632b5450cb272e9eeb19987cb305cacf506358f4f489ca2"},
+        {"repository": "rust", "file": "library/alloc/src/vec/mod.rs", "symbol": "Vec::deref",
+         "lines": [3538, 3546], "sha256": "d4684df2b3c53ed24632b5450cb272e9eeb19987cb305cacf506358f4f489ca2"},
+        {"repository": "rust", "file": "library/core/src/slice/mod.rs", "symbol": "[T]::get",
+         "lines": [567, 575], "sha256": "d5b6f1795a5ed959cb56da339ca57598699c7f1a3efabe6ec4c6fefd5d0b371d"},
+        {"repository": "rust", "file": "src/librustdoc/config.rs", "symbol": "OutputFormat::Json option gate",
+         "lines": [484, 508], "sha256": "512512eee1a7fd5473f5bf9dcd83aaeb3c46b370f2dade81bbf9ab5b0a7b969e"}
+      ],
+      "implementation": [
+        {"file": "definitions/rust-libraries.json", "symbol": "VectorOperation"},
+        {"file": "tools/generate_library_mappings.py", "symbol": "verify_rustc"}
+      ],
+      "tests": [
+        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/RustKernelEmitterTest.java", "symbol": "lowersAConfinedVectorToActualRustVecAndRejectsUnprovenBounds"}
+      ]
+    },
+    "primitive-lowering": {
+      "summary": "Preserve javac promotion and evaluation semantics and let the standard rustc pipeline check the generated code.",
+      "upstream": [
+        {"repository": "openjdk", "file": "src/jdk.compiler/share/classes/com/sun/tools/javac/comp/Operators.java", "symbol": "unaryPromotion / binaryPromotion",
+         "lines": [107, 146], "sha256": "bf205f38947caa408d3c7a58ecd442a9eb9b960660edef0b6642dcfe08a76187"},
+        {"repository": "openjdk", "file": "src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java", "symbol": "Gen.visitBinary / completeBinop",
+         "lines": [2203, 2255], "sha256": "bf70783a73202259f5300a39083468e7a3ff1c302be4fcb4c84b3377d1d21697"},
+        {"repository": "rust", "file": "compiler/rustc_middle/src/mir/mod.rs", "symbol": "BasicBlockData",
+         "lines": [1298, 1322], "sha256": "b57d4ad050758c71b8893f6fd9d279e6e80c044c2a8875c4c7dfe5e40308ed51"},
+        {"repository": "rust", "file": "compiler/rustc_mir_transform/src/lib.rs", "symbol": "mir_drops_elaborated_and_const_checked",
+         "lines": [494, 520], "sha256": "4d625f15be4018dd67d3db28b68f3e6d689cfc76b649a6b719b88fef7142b760"},
+        {"repository": "rust", "file": "compiler/rustc_borrowck/src/lib.rs", "symbol": "mir_borrowck",
+         "lines": [112, 142], "sha256": "ce466c8912db183b170ecc81974ae293fbe87dba06da0fb7931c5e26a7d489b2"},
+        {"repository": "rust", "file": "library/core/src/num/int_macros.rs", "symbol": "wrapping_div",
+         "lines": [2132, 2164], "sha256": "60dc9f3d747c96aa3793d3f55fe301319d3cddc4c5f9cc31cfd4dafbaebc35d1"}
+      ],
+      "implementation": [
+        {"file": "compiler/src/main/java/dev/rjc/compiler/nativebridge/PrimitiveSemantics.java", "symbol": "binary"},
+        {"file": "compiler/src/main/java/dev/rjc/compiler/nativebridge/JavaScalarControlFlow.java", "symbol": "lower"},
+        {"file": "compiler/src/main/java/dev/rjc/compiler/nativebridge/NativeIr.java", "symbol": "Place"}
+      ],
+      "tests": [
+        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java", "symbol": "lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"},
+        {"file": "examples/native-jar/demo/nativejar/PrimitiveFamilyApp.java", "symbol": "main"}
+      ]
+    },
     "exception-edges": {
       "summary": "Keep normal completion distinct from exceptional cleanup and apply effects at the correct edge.",
       "upstream": [

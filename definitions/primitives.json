@@ -1,0 +1,37 @@
+{
+  "types": [
+    ["I8", "BYTE", "byte", "i8", "INTEGRAL", 1, 0],
+    ["I16", "SHORT", "short", "i16", "INTEGRAL", 2, 0],
+    ["U16", "CHAR", "char", "u16", "INTEGRAL", 2, 0],
+    ["I32", "INT", "int", "i32", "INTEGRAL", 4, 1],
+    ["I64", "LONG", "long", "i64", "INTEGRAL", 8, 2],
+    ["F32", "FLOAT", "float", "f32", "FLOAT", 4, 3],
+    ["F64", "DOUBLE", "double", "f64", "FLOAT", 8, 4],
+    ["BOOL", "BOOLEAN", "boolean", "bool", "BOOLEAN", 1, -1]
+  ],
+  "operators": [
+    ["ADD", "PLUS", "ARITHMETIC", "+", "wrapping_add", false],
+    ["SUBTRACT", "MINUS", "ARITHMETIC", "-", "wrapping_sub", false],
+    ["MULTIPLY", "MULTIPLY", "ARITHMETIC", "*", "wrapping_mul", false],
+    ["DIVIDE", "DIVIDE", "ARITHMETIC", "/", "wrapping_div", true],
+    ["REMAINDER", "REMAINDER", "ARITHMETIC", "%", "wrapping_rem", true],
+    ["LEFT_SHIFT", "LEFT_SHIFT", "SHIFT", "<<", "wrapping_shl", false],
+    ["RIGHT_SHIFT", "RIGHT_SHIFT", "SHIFT", ">>", "wrapping_shr", false],
+    ["UNSIGNED_RIGHT_SHIFT", "UNSIGNED_RIGHT_SHIFT", "SHIFT", ">>>", "wrapping_shr", false],
+    ["AND", "AND", "BITWISE", "&", "", false],
+    ["OR", "OR", "BITWISE", "|", "", false],
+    ["XOR", "XOR", "BITWISE", "^", "", false],
+    ["LESS", "LESS_THAN", "RELATIONAL", "<", "", false],
+    ["LESS_EQUAL", "LESS_THAN_EQUAL", "RELATIONAL", "<=", "", false],
+    ["GREATER", "GREATER_THAN", "RELATIONAL", ">", "", false],
+    ["GREATER_EQUAL", "GREATER_THAN_EQUAL", "RELATIONAL", ">=", "", false],
+    ["EQUAL", "EQUAL_TO", "EQUALITY", "==", "", false],
+    ["NOT_EQUAL", "NOT_EQUAL_TO", "EQUALITY", "!=", "", false],
+    ["CONDITIONAL_AND", "CONDITIONAL_AND", "LOGICAL", "&&", "", false],
+    ["CONDITIONAL_OR", "CONDITIONAL_OR", "LOGICAL", "||", "", false],
+    ["POSITIVE", "UNARY_PLUS", "SIGN", "+", "", false],
+    ["NEGATE", "UNARY_MINUS", "SIGN", "-", "wrapping_neg", false],
+    ["COMPLEMENT", "BITWISE_COMPLEMENT", "COMPLEMENT", "!", "", false],
+    ["NOT", "LOGICAL_COMPLEMENT", "NOT", "!", "", false]
+  ]
+}

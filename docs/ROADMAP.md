@@ -1,6 +1,24 @@
 # Roadmap and acceptance gates
 
-Milestones are tracked below. Order is provisional; research may change it through documented decisions.
+The active delivery plan groups work into eight phases. Independently
+verifiable families can proceed in parallel, especially compiler foundations,
+tooling, library research and platform verification. The earlier JVM milestones
+below remain acceptance gates and historical references.
+
+| Phase | Delivery scope |
+|---|---|
+| 1. General compiler foundation | Primitive semantics, typed places and signatures, blocks, memory and effects. |
+| 2. Automated development tools | Source inventories, retrieval, generators, scope protection and verification. |
+| 3. Java language families | Assignments, control flow, arrays, records, classes, interfaces, generics and exceptions. |
+| 4. Rust ownership integration | Native representation, Java aliasing, verified loans, destruction and diagnostics. |
+| 5. Rust libraries and Cargo | Pinned metadata, generated Java mappings, real Rust APIs and locked dependencies. |
+| 6. Java interoperability | Native regions, values, shared memory, handles, callbacks and typed failure. |
+| 7. Advanced Rust capabilities | Traits, closures, specialization, iterators, sharing, concurrency and async. |
+| 8. Production integration | Gradle, IDE diagnostics, incremental compilation, portable JARs and measured application performance. |
+
+Track current status in [the machine-readable phase inventory](../definitions/roadmap.json)
+and [implementation status](IMPLEMENTATION-STATUS.md). Benchmark complete
+systems and performance-sensitive changes with equivalent workloads.
 
 ## End-state direction
 

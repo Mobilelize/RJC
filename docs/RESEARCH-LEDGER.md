@@ -1,5 +1,57 @@
 # Research ledger
 
+## 2026-12-06 — primitive families, scalar blocks and generated Rust mappings
+
+- OpenJDK `6c48f4ed707bf0b15f9b6098de30db8aae6fa40f`.
+  Javac `comp/Operators.java` 107–146 promotes byte, short and char to
+  int and selects the common arithmetic operand type. `jvm/Gen.java`
+  2203–2255 uses the selected operator's operand types for emission and
+  distinct flow for short-circuit and/or. Relevant upstream regression
+  coverage includes `test/langtools/tools/javac/types/PrimitiveConversionTest.java`.
+  See JLS 5.1.3, 5.6, 15.7 and 15.17–15.24 for conversion and evaluation
+  requirements. RJC reuses javac and implements its own primitive lowering
+  on attributed operands. OpenJDK source is GPL-2.0-only with the
+  Classpath Exception where marked.
+  [JLS conversions](https://docs.oracle.com/javase/specs/jls/se22/html/jls-5.html)
+  [JLS expressions](https://docs.oracle.com/javase/specs/jls/se22/html/jls-15.html)
+- OpenJDK `CallingSequenceBuilder.java` 97–172 adds a callee address and,
+  when needed, a return-buffer address before deriving the native method
+  type. The Windows x64 `CallArranger.java` 100–122 adds its indirect
+  result address for the checked scalar struct. A Windows x64 probe reached
+  256 slots at 126 long carriers. The checked export bound is 125, which
+  passed the native probe. The packager rejects wider exports before rustc.
+- Rust `f8297e351a40c1439a467bbbb6879088047f50b3`.
+  `compiler/rustc_middle/src/mir/mod.rs` 1298–1322 pairs statements with a
+  terminator. `mir/syntax.rs` 1194–1228 describes base locals and projections.
+  `rustc_mir_transform/src/lib.rs` 494–520 invokes `mir_borrowck` for
+  non-synthetic MIR before proceeding with the body. The provider in
+  `rustc_borrowck/src/lib.rs` 112–142 consumes promoted MIR. RJC adapts
+  the block and place model and delegates native borrow checking and
+  destruction to ordinary rustc. `library/core/src/num/int_macros.rs`
+  2132–2164 documents the wrapped minimum divided by minus one and the
+  zero-divisor panic. RJC supplies the Java zero guard and error path
+  before calling the signed Rust operation.
+- The same pinned Rust revision implements Vec construction, push and
+  slice dereference in `library/alloc/src/vec/mod.rs` 453–464, 2569–2591
+  and 3538–3546. `library/core/src/slice/mod.rs` 567–575 defines the
+  Option-returning checked lookup. The mappings use those standard
+  library implementations and compile concrete signature witnesses with
+  stable rustc. The pinned `src/librustdoc/config.rs` 484–508 gates
+  public-API JSON behind unstable options for documentation generation.
+  A full metadata inventory remains pending. Scope the initial generator
+  to audited entries with concrete signatures. Rust compiler and standard
+  library sources referenced here are MIT or Apache-2.0.
+- Javelin `tools/src/main/java/javelin/tools/gate/PlannedLock.java`
+  28–60 checks a normalized planned-scope digest against the recorded
+  decision. The root Gradle gate links scope and checking. RJC adapts
+  the decision-backed digest to its primitive definition and uses its
+  existing Python/Gradle gates. The Javelin source was read-only.
+
+Use `python tools/rjc_dev.py inspect primitive-lowering --source` and
+`inspect vec-mappings --source` for fingerprint-checked spans. The
+upstream test harnesses are separate from RJC's local differential tests.
+No upstream code was copied.
+
 ## 2026-12-06 — Java and native boundaries
 
 - OpenJDK `6c48f4ed707bf0b15f9b6098de30db8aae6fa40f`.

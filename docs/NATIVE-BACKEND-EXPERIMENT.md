@@ -1,5 +1,9 @@
 # Java-to-Rust native backend experiment
 
+This document records the original experimental subset and its benchmark
+setup. For current primitive and control-flow support, see
+[native JAR distribution](NATIVE-JAR-DISTRIBUTION.md).
+
 ## Decision
 
 Keep the JVM compilation path and develop source translation through rustc as

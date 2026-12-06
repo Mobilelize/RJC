@@ -2,7 +2,9 @@ package dev.rjc.runtime;
 
 import java.io.IOException;
 import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -126,6 +128,22 @@ public final class PackagedNative {
 
     public static MethodHandle bind(SymbolLookup symbols, NativeSignature signature, String name) {
         return symbols == null ? null : signature.bind(symbols, name);
+    }
+
+    public static MethodHandle bindScalar(SymbolLookup symbols, NativeSignature signature, String name, int arity) {
+        return symbols == null ? null : signature.bindScalar(symbols, name, arity);
+    }
+
+    /** Internal signal to run the authored Java body and reproduce its arithmetic exception. */
+    public static final class RetryArithmetic extends RuntimeException {
+        private RetryArithmetic() { super(null, null, false, false); }
+    }
+
+    public static long arithmeticResult(MemorySegment result) {
+        long status = result.get(ValueLayout.JAVA_LONG, Long.BYTES);
+        if (status == 1) throw new RetryArithmetic();
+        if (status != 0) throw new IllegalStateException("unknown RJC arithmetic result status");
+        return result.get(ValueLayout.JAVA_LONG, 0);
     }
 
     public static int invoke(MethodHandle handle, int left, int right) {

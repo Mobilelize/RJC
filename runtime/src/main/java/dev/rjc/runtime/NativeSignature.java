@@ -14,10 +14,15 @@ import java.util.stream.IntStream;
 public enum NativeSignature {
     TWO_INTS("rjc_", "", AbiType.INT, AbiType.INT, AbiType.INT),
     READ_ONLY_INTS("__rjc_", "_slice", AbiType.LONG, AbiType.CONST_INT_POINTER, AbiType.INT),
-    OWNED_INT_ARRAY("__rjc_", "_owned_array", AbiType.LONG, AbiType.INT);
+    OWNED_INT_ARRAY("__rjc_", "_owned_array", AbiType.LONG, AbiType.INT),
+    SCALAR("__rjc_", "_scalar", AbiType.LONG),
+    CHECKED_SCALAR("__rjc_", "_checked_scalar", AbiType.LONG);
 
     public static final long INVALID_SLICE = 1L << 32;
     public static final long RETRY_ARRAY_ON_JVM = (1L << 32) + 1;
+    // Each carrier uses two JVM slots. A checked downcall can also use two native address
+    // carriers for the callee and the return buffer.
+    public static final int MAX_SCALAR_PARAMETERS = 125;
     // Bound the additional native memory per in-flight allocation to four MiB.
     public static final int MAX_NATIVE_ARRAY_LENGTH = 1 << 20;
     public static final int MAX_NATIVE_ARRAY_BYTES = MAX_NATIVE_ARRAY_LENGTH * Integer.BYTES;
@@ -49,13 +54,32 @@ public enum NativeSignature {
     }
 
     public MethodHandle bind(SymbolLookup symbols, String method) {
+        if (this == SCALAR || this == CHECKED_SCALAR) {
+            throw new IllegalArgumentException("primitive scalar binding requires its arity");
+        }
+        return bind(symbols, method, descriptor);
+    }
+
+    public MethodHandle bindScalar(SymbolLookup symbols, String method, int arity) {
+        if (arity < 0 || arity > MAX_SCALAR_PARAMETERS) throw new IllegalArgumentException("unsupported scalar arity");
+        MemoryLayout resultLayout = switch (this) {
+            case SCALAR -> ValueLayout.JAVA_LONG;
+            case CHECKED_SCALAR -> MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
+            default -> throw new IllegalArgumentException("expected a primitive scalar ABI");
+        };
+        var parameters = new MemoryLayout[arity];
+        java.util.Arrays.fill(parameters, ValueLayout.JAVA_LONG);
+        return bind(symbols, method, FunctionDescriptor.of(resultLayout, parameters));
+    }
+
+    private MethodHandle bind(SymbolLookup symbols, String method, FunctionDescriptor function) {
         long stamp = PackagedNative.startProfile();
         String name = symbol(method);
         var address = symbols.find(name).orElseThrow(() -> new IllegalStateException("missing native export " + name));
         stamp = PackagedNative.elapsed("symbol-lookup", stamp);
         var linker = Linker.nativeLinker();
         stamp = PackagedNative.elapsed("native-linker", stamp);
-        var handle = linker.downcallHandle(address, descriptor);
+        var handle = linker.downcallHandle(address, function);
         PackagedNative.elapsed("downcall-handle", stamp);
         return handle;
     }

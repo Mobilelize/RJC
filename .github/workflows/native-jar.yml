@@ -13,6 +13,8 @@ on:
       - '*.gradle'
       - 'gradle.properties'
       - 'tools/**'
+      - 'definitions/**'
+      - 'docs/ARCHITECTURE.md'
       - 'docs/NATIVE-SAFETY.md'
 
 permissions:
@@ -62,7 +64,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $rustc = rustup which --toolchain $toolchain rustc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $arguments = @(':compiler:rjcDevCheck', ':compiler:test', '--tests', '*NativeSemanticCoverageTest',
+          $arguments = @(':compiler:rjcDevCheck', ':compiler:verifyRustLibraryMappings', ':compiler:test', '--tests', '*NativeSemanticCoverageTest',
             ':compiler:packageNativeJar', '-PrjcJavaVersion=25',
             '-PrjcNativeSource=examples/native-jar/demo/nativejar/Arithmetic.java',
             '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java,examples/native-jar/demo/nativejar/Point.java,examples/native-jar/demo/nativejar/TaggedPoint.java',
@@ -106,6 +108,27 @@ jobs:
           if ($IsWindows) { & ./gradlew.bat @arguments } else { & bash ./gradlew @arguments }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java -Xverify:all -jar build/rjc/MixedBoundary.jar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compare primitive families with javac
+        shell: pwsh
+        env:
+          RJC_TARGET: ${{ matrix.target }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rustc = rustup which --toolchain "1.91.0-$env:RJC_TARGET" rustc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $plain = New-Item -ItemType Directory -Force -Path 'build/rjc/primitive-plain'
+          javac --release 22 -d $plain.FullName examples/native-jar/demo/nativejar/PrimitiveFamily.java examples/native-jar/demo/nativejar/PrimitiveFamilyApp.java
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -Xverify:all -cp $plain.FullName demo.nativejar.PrimitiveFamilyApp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $arguments = @(':compiler:packageNativeJar', '-PrjcJavaVersion=25',
+            '-PrjcNativeSource=examples/native-jar/demo/nativejar/PrimitiveFamily.java',
+            '-PrjcJvmSources=examples/native-jar/demo/nativejar/PrimitiveFamilyApp.java',
+            '-PrjcNativeMain=demo.nativejar.PrimitiveFamilyApp', "-PrjcNativeTargets=$env:RJC_TARGET", "-PrjcRustc=$rustc")
+          if ($IsWindows) { & ./gradlew.bat @arguments } else { & bash ./gradlew @arguments }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -Xverify:all -jar build/rjc/PrimitiveFamily.jar
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:

@@ -1,6 +1,17 @@
 # Instructions for Codex and contributors
 
-Read all documents in `docs/` before implementation. Preserve the supplied research direction. Work in small, tested milestones; do not attempt the entire compiler in one change.
+Read all documents in `docs/` before implementation. Use the eight-phase [roadmap](docs/ROADMAP.md) and deliver coherent, tested feature families. Continue eligible work across phases within the session.
+
+## Engineering rules
+
+1. Investigate actual upstream implementations before adding a duplicate. Use javac for Java attribution and semantics it already checks. Submit verified generated Rust to the normal rustc pipeline for native borrow checking, destruction, traits, optimization and code generation.
+2. Design composable types, operations, places and effects. Implement related operations as a family and use the same rules at every compatible entry point.
+3. Keep one canonical definition per capability. Generate repeatable declarations, registrations, test scaffolding and documentation from those definitions. Check generated output and record the reason for deliberate changes to protected scope.
+4. Preserve ordinary Java syntax and compatibility behavior. Keep strict execution opt-in and reject any unverified transformation. User annotations provide intent and evidence references, never a substitute for proof.
+5. Classify every capability within the declared scope. Run correctness checks continuously, compare behavior with javac and rustc, and benchmark completed performance-sensitive paths before making performance claims.
+6. Advance through the highest-value eligible families without intermediate approval stops. Record exact blockers and continue independent work.
+
+## Safety and evidence
 
 1. Begin with source research, not invented APIs. Pin revisions of rustc, OpenJDK and relevant dependencies; record paths, symbols, line ranges, licenses and tests. Trace callers and invariants. Do not treat documentation alone as implementation evidence.
 2. Study the full Rust ecosystem, including apparently unrelated mechanisms. Record every mechanism as reusable, adaptable, new implementation, incompatible under demonstrated constraints, or pending. Never silently omit difficult features.
@@ -21,9 +32,9 @@ Use Javelin at `C:/Users/Lize/Documents/Coding/Javelin` as a **read-only referen
 3. Generate repetitive declarations, mappings, ABI metadata, documentation, and test scaffolding where one definition can drive them. Keep semantic contracts and transformations explicit. Check generated output in Gradle and CI. Record the reason for deliberate changes to scope, safety, or verification. Keep safety violations fail-closed.
 4. Compare observable Java behavior against plain Java and Rust-specific behavior against actual Rust. Keep verification fast by default, with deeper checks for generated code, differential tests, benchmarks, and platform execution. Record reproducible seeds and retain negative results.
 5. Before designing major compiler or interop mechanisms, investigate pinned implementations of rustc, OpenJDK, LLVM/GraalVM, and relevant precedents such as rustc_codegen_jvm, java2rust, jni-rs, j4rs and UniFFI. Evaluate an optional JVM backend independently of the existing native backend. Pin sources and check licenses before reuse.
-6. Build automation in small steps alongside typed control flow, places, effects, and the existing compiler roadmap. Prefer read-only status and inspection, dry runs, and reviewable mechanical changes. Leave semantic decisions explicit. Track maintenance and development costs before expanding the toolchain.
+6. Develop automation alongside the compiler families that consume it. Prefer read-only status and inspection, dry runs, and reviewable mechanical changes. Leave semantic decisions explicit. Track maintenance and development costs before expanding the toolchain.
 
 Start tracked native IR work with `python tools/rjc_dev.py status` and `inspect <id>`. For control flow and place research, use the `exception-edges` and `places` topics with `inspect <topic> --source`. Update the canonical registry and run `generate` when its documentation changes. `rjcVerifyLocal` checks generated output and the sealed-operation coverage test. [Tool commands and verification](docs/DEVELOPMENT-INFRASTRUCTURE.md)
 
-## First assignment
+## Original assignment
 Audit rustc ownership/MIR/drop elaboration and OpenJDK class-file generation, memory and JIT behavior. Produce a pinned evidence ledger and an architecture decision for the initial frontend and runtime backend. Then implement the smallest JVM-targeting vertical slice from the roadmap, with positive and negative tests. Do not claim full Java compatibility or Rust-equivalent safety from the prototype.
