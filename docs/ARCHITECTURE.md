@@ -496,3 +496,19 @@ boundary costs, with setup and cleanup included where they occur. Widening
 to concrete records, modules, Cargo libraries or callbacks requires an
 explicit ABI and separate correctness tests.
 [Boundary measurements](BENCHMARK-RESULTS.md#checked-java-to-native-array-boundary-2026-12-05)
+
+### D-2026-12-05-09 — ordinary Java sources and target-specific distribution
+
+Select native scalar code in the build and generate bindings inside the build
+directory. Run attributed Java through the existing Rust source emitter and
+compile each requested native target with pinned rustc. Keep Java method
+signatures as the call surface. Backend selection and JVM fallback are separate
+build policies. Transparent fallback is limited to the verified scalar subset.
+
+Use target-specific JARs built on compatible hosts as merge inputs. Compare
+the Java output and source fingerprint before merging. The embedded loader
+selects a native payload from the JAR containing its binding and checks its
+digest before loading. Reject any manifest declaration without a corresponding
+native payload before publishing the merged JAR. Close the library's shared
+FFM arena on shutdown before deleting the extraction, since Windows holds
+the DLL file open while loaded. [Native JAR distribution](NATIVE-JAR-DISTRIBUTION.md)

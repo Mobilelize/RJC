@@ -11,6 +11,40 @@ tasks.register('emitRustKernel', JavaExec) {
     }
 }
 
+tasks.register('packageNativeJar', JavaExec) {
+    group = 'build'
+    description = 'Packages one selected Java scalar class with generated bindings and target libraries.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.nativebridge.NativeJarPackager'
+    workingDir rootProject.projectDir
+    doFirst {
+        def installRust = providers.gradleProperty('rjcInstallRust').getOrElse('false')
+        if (installRust == 'true' && gradle.startParameter.offline) {
+            throw new GradleException('Rust provisioning needs network access; omit --offline or disable rjcInstallRust')
+        }
+        args rootProject.file(providers.gradleProperty('rjcNativeSource').get()).absolutePath,
+                rootProject.layout.buildDirectory.dir('rjc').get().asFile.absolutePath,
+                providers.gradleProperty('rjcRustc').getOrElse(''),
+                providers.gradleProperty('rjcNativeFallback').getOrElse('none'),
+                providers.gradleProperty('rjcNativeTargets').getOrElse('host'),
+                providers.gradleProperty('rjcNativeMain').getOrElse(''),
+                installRust
+        def javaSources = providers.gradleProperty('rjcJvmSources').getOrElse('')
+        if (javaSources) args javaSources.split(',').collect { rootProject.file(it.trim()).absolutePath }
+    }
+}
+
+tasks.register('assembleNativeJar', JavaExec) {
+    group = 'build'
+    description = 'Combines target-specific RJC JARs from separate native build hosts.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.rjc.compiler.nativebridge.NativeJarAssembler'
+    doFirst {
+        args rootProject.layout.buildDirectory.file('rjc/combined.jar').get().asFile.absolutePath
+        args providers.gradleProperty('rjcNativeJars').get().split(',').collect { rootProject.file(it.trim()).absolutePath }
+    }
+}
+
 dependencies {
     implementation project(':runtime')
     implementation 'org.ow2.asm:asm-tree:9.10.1'

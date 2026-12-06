@@ -1,0 +1,126 @@
+package dev.rjc.runtime;
+
+import java.io.IOException;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+
+/** Loads and binds the scalar ABI embedded by the native JAR packager. */
+public final class PackagedNative {
+    private PackagedNative() {}
+
+    public static SymbolLookup open(Class<?> binding, boolean allowJvmFallback) {
+        String os = System.getProperty("os.name", "");
+        String arch = System.getProperty("os.arch", "");
+        var platform = NativeTarget.detect(os, arch);
+        if (platform.isEmpty()) return missing(os + "/" + arch, allowJvmFallback);
+        NativeTarget target = platform.orElseThrow();
+        // Use the same code source as the generated binding, even if another
+        // JAR defines the same resource path on the application classpath.
+        var source = binding.getProtectionDomain().getCodeSource();
+        if (source == null || !source.getLocation().getProtocol().equals("file")) {
+            throw new IllegalStateException("RJC native JAR requires a local file code source");
+        }
+        try (var jar = new java.util.jar.JarFile(Path.of(source.getLocation().toURI()).toFile())) {
+            var manifest = jar.getManifest();
+            if (manifest == null) throw new IllegalStateException("missing RJC native JAR manifest");
+            var metadata = manifest.getAttributes(target.resource());
+            var entry = jar.getJarEntry(target.resource());
+            if (metadata == null && entry == null) return missing(target.triple(), allowJvmFallback);
+            String digest = metadata == null ? null : metadata.getValue("RJC-SHA-256");
+            if (entry == null || digest == null || !digest.matches("[0-9a-f]{64}")) {
+                throw new IllegalStateException("missing library or SHA-256 for " + target.resource());
+            }
+            var directory = Files.createTempDirectory("rjc-native-");
+            directory.toFile().deleteOnExit();
+            var library = directory.resolve(target.libraryName());
+            library.toFile().deleteOnExit();
+            boolean loaded = false;
+            try {
+                var sha = MessageDigest.getInstance("SHA-256");
+                try (var input = new java.security.DigestInputStream(jar.getInputStream(entry), sha);
+                     var output = Files.newOutputStream(library, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+                    input.transferTo(output);
+                }
+                if (!digest.equals(HexFormat.of().formatHex(sha.digest()))) {
+                    throw new IllegalStateException("SHA-256 mismatch for " + target.resource());
+                }
+                var scope = Arena.ofShared();
+                try {
+                    var symbols = SymbolLookup.libraryLookup(library, scope);
+                    Runtime.getRuntime().addShutdownHook(new Thread(
+                            () -> unload(scope, library, directory), "rjc-native-cleanup"));
+                    loaded = true;
+                    return symbols;
+                } catch (RuntimeException | Error failure) {
+                    try { scope.close(); }
+                    catch (RuntimeException closeFailure) { failure.addSuppressed(closeFailure); }
+                    throw failure;
+                }
+            } finally {
+                if (!loaded) deleteExtraction(library, directory);
+            }
+        } catch (IOException | java.net.URISyntaxException | NoSuchAlgorithmException failure) {
+            throw new IllegalStateException("could not extract " + target.resource(), failure);
+        } catch (IllegalArgumentException failure) {
+            throw new IllegalStateException("could not load " + target.resource() + " for " + os + "/" + arch, failure);
+        }
+    }
+
+    private static void unload(Arena scope, Path library, Path directory) {
+        // A downcall racing with normal shutdown may still hold the library scope.
+        long start = System.nanoTime();
+        while (scope.scope().isAlive()) {
+            try {
+                scope.close();
+            } catch (IllegalStateException busy) {
+                if (scope.scope().isAlive() && System.nanoTime() - start >= 1_000_000_000L) {
+                    System.err.println("RJC could not unload " + library + ": " + busy.getMessage());
+                    return;
+                }
+                java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+            }
+        }
+        deleteExtraction(library, directory);
+    }
+
+    private static void deleteExtraction(Path library, Path directory) {
+        try {
+            Files.deleteIfExists(library);
+            Files.deleteIfExists(directory);
+        } catch (IOException failure) {
+            System.err.println("RJC could not clean " + directory + ": " + failure.getMessage());
+        }
+    }
+
+    private static SymbolLookup missing(String target, boolean allowJvmFallback) {
+        if (allowJvmFallback) return null;
+        throw new IllegalStateException("no packaged RJC native library for " + target);
+    }
+
+    public static MethodHandle bind(SymbolLookup symbols, String name) {
+        if (symbols == null) return null;
+        var address = symbols.find(name).orElseThrow(() -> new IllegalStateException("missing native export " + name));
+        return Linker.nativeLinker().downcallHandle(address,
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
+    }
+
+    public static int invoke(MethodHandle handle, int left, int right) {
+        try {
+            return (int) handle.invokeExact(left, right);
+        } catch (RuntimeException | Error failure) {
+            throw failure;
+        } catch (Throwable failure) {
+            throw new IllegalStateException("RJC scalar downcall failed", failure);
+        }
+    }
+}

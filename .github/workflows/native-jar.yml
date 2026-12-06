@@ -1,0 +1,96 @@
+name: Native JAR compatibility
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/native-jar.yml'
+      - 'compiler/**'
+      - 'runtime/**'
+      - 'examples/native-jar/**'
+      - 'gradle/**'
+      - '*.gradle'
+      - 'gradle.properties'
+
+permissions:
+  contents: read
+
+jobs:
+  target:
+    name: Build and run on ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            target: x86_64-pc-windows-msvc
+          - runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+          - runner: macos-15
+            target: aarch64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build and run target JAR
+        shell: pwsh
+        env:
+          RJC_TARGET: ${{ matrix.target }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $toolchain = "1.91.0-$env:RJC_TARGET"
+          rustup toolchain install $toolchain --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $rustc = rustup which --toolchain $toolchain rustc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $arguments = @(':compiler:packageNativeJar', '-PrjcJavaVersion=25',
+            '-PrjcNativeSource=examples/native-jar/demo/nativejar/Arithmetic.java',
+            '-PrjcJvmSources=examples/native-jar/demo/nativejar/App.java',
+            '-PrjcNativeMain=demo.nativejar.App', "-PrjcNativeTargets=$env:RJC_TARGET", "-PrjcRustc=$rustc")
+          if ($IsWindows) { & ./gradlew.bat @arguments } else { & bash ./gradlew @arguments }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $temp = (New-Item -ItemType Directory -Path ("build/rjc/native-smoke-" + [Guid]::NewGuid().ToString('N'))).FullName
+          java "-Djava.io.tmpdir=$temp" -Xverify:all -jar build/rjc/Arithmetic.jar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Get-ChildItem -LiteralPath $temp -Force -Filter 'rjc-native-*') {
+            throw 'Packaged native library was not cleaned up after exit'
+          }
+          Copy-Item build/rjc/Arithmetic.jar "build/rjc/$env:RJC_TARGET.jar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rjc-${{ matrix.target }}
+          path: build/rjc/${{ matrix.target }}.jar
+
+  bundle:
+    needs: target
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rjc-*
+          path: build/rjc/targets
+          merge-multiple: true
+      - name: Combine and verify
+        shell: bash
+        run: |
+          jars=$(printf '%s,' build/rjc/targets/*.jar)
+          bash ./gradlew :compiler:assembleNativeJar -PrjcJavaVersion=25 "-PrjcNativeJars=${jars%,}"
+          java -Xverify:all -jar build/rjc/combined.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rjc-combined
+          path: build/rjc/combined.jar

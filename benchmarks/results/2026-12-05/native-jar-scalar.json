@@ -1,0 +1,312 @@
+{
+  "host": "Windows x64, AMD Ryzen 9 7940HS",
+  "java": "Temurin 25.0.3+9",
+  "rustc": "1.91.0 (f8297e351)",
+  "callsPerBatch": 2000000,
+  "warmupBatches": 5,
+  "results": {
+    "plain": [
+      {
+        "fork": 1,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.487
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.351
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.354
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.348
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.35
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.37
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.407
+          }
+        ]
+      },
+      {
+        "fork": 2,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.48
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.483
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.353
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.414
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.377
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.358
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.352
+          }
+        ]
+      },
+      {
+        "fork": 3,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.44
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.355
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.351
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.542
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.354
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.348
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.464
+          }
+        ]
+      }
+    ],
+    "native": [
+      {
+        "fork": 1,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.531
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.725
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.449
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.47
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.8
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.615
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.394
+          }
+        ]
+      },
+      {
+        "fork": 2,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.534
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.33
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.321
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.62
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.491
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.48
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.362
+          }
+        ]
+      },
+      {
+        "fork": 3,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.533
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.435
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.571
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.705
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.8
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.662
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 3.726
+          }
+        ]
+      }
+    ],
+    "fallback": [
+      {
+        "fork": 1,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.455
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.449
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.35
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.352
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.478
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.387
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.556
+          }
+        ]
+      },
+      {
+        "fork": 2,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.393
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.349
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.339
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.317
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.324
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.598
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.316
+          }
+        ]
+      },
+      {
+        "fork": 3,
+        "samples": [
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.401
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.337
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.323
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.325
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.487
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.552
+          },
+          {
+            "checksum": -22677192768,
+            "nsPerCall": 0.436
+          }
+        ]
+      }
+    ]
+  }
+}

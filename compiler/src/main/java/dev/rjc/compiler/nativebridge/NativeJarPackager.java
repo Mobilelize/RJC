@@ -1,0 +1,239 @@
+package dev.rjc.compiler.nativebridge;
+
+import dev.rjc.runtime.NativeTarget;
+import dev.rjc.runtime.PackagedNative;
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.jar.Attributes;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
+import javax.tools.ToolProvider;
+
+/** Builds a distributable JAR for a selected class of Java scalar kernels. */
+public final class NativeJarPackager {
+    private NativeJarPackager() {}
+
+    public static void main(String[] args) {
+        if (args.length < 7 || !List.of("none", "jvm").contains(args[3]) || !List.of("true", "false").contains(args[6])) {
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none|jvm targets|host main-class install-rust [other.java...]");
+            System.exit(2);
+        }
+        try {
+            var targets = args[4].equals("host")
+                    ? List.of(NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"))
+                            .orElseThrow(() -> new IllegalArgumentException("host JVM architecture has no RJC native target")))
+                    : Arrays.stream(args[4].split(",", -1)).map(String::strip).map(NativeTarget::parse).distinct().toList();
+            var additional = Arrays.stream(args).skip(7).map(Path::of).toList();
+            Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2], args[3].equals("jvm"),
+                    targets, args[5], Boolean.parseBoolean(args[6]), additional);
+            System.out.println("RJC native JAR: " + jar);
+        } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
+            System.err.println(failure.getMessage());
+            System.exit(1);
+        } catch (InterruptedException failure) {
+            Thread.currentThread().interrupt();
+            System.exit(1);
+        }
+    }
+
+    static Path build(Path source, Path output, String rustc, boolean allowFallback, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> additional) throws IOException, InterruptedException {
+        var translation = RustKernelEmitter.translate(source, true);
+        if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
+        if (installRust && !rustc.isBlank()) {
+            throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
+        }
+        Path root = Files.createDirectories(output.toAbsolutePath());
+        Path work = Files.createTempDirectory(root, "work-");
+        System.out.println("RJC generated build files: " + work);
+        Path rust = Files.writeString(work.resolve("kernels.rs"), translation.rust());
+        if (rustc.isBlank()) {
+            if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "1.91.0", "--profile", "minimal");
+            rustc = rustCommand(work, "rustup-which", "rustup", "which", "--toolchain", "1.91.0", "rustc").strip();
+        }
+        String version = rustCommand(work, "rustc-version", rustc, "-Vv");
+        if (!version.contains("commit-hash: f8297e351a40c1439a467bbbb6879088047f50b3")) {
+            throw new IllegalArgumentException("native packaging requires pinned rustc 1.91.0 (f8297e351)");
+        }
+        var libraries = new LinkedHashMap<NativeTarget, Path>();
+        var digests = new LinkedHashMap<NativeTarget, String>();
+        for (NativeTarget target : targets) {
+            Path targetDir = Files.createDirectory(work.resolve(target.triple()));
+            Path targetLibs = Path.of(rustCommand(targetDir, "target-libdir", rustc,
+                    "--print", "target-libdir", "--target", target.triple()).strip());
+            if (installRust && !hasTargetStd(targetLibs)) {
+                rustCommand(targetDir, "rustup-target", "rustup", "target", "add", "--toolchain", "1.91.0", target.triple());
+            }
+            if (!hasTargetStd(targetLibs)) {
+                throw new IllegalArgumentException("missing Rust std for " + target.triple()
+                        + ". Install it with rustup target add --toolchain 1.91.0 " + target.triple()
+                        + " and provide that target's linker and SDK");
+            }
+            Path library = targetDir.resolve(target.libraryName());
+            var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=cdylib", "--crate-name=rjc_kernel",
+                    "-O", "--target", target.triple(), "-o", library.toString(), rust.toString()));
+            String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
+            if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
+            rustCommand(targetDir, "link", rustc, command.toArray(String[]::new));
+            libraries.put(target, library);
+            digests.put(target, sha256(library));
+        }
+
+        Path generated = Files.createDirectory(work.resolve("generated-java"));
+        Path classes = Files.createDirectory(work.resolve("classes"));
+        Path support = Files.createDirectory(work.resolve("packaged-runtime"));
+        stageRuntime(support);
+        String binding = "__RjcNative_" + translation.className();
+        Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, binding));
+        Path helper = Files.writeString(generated.resolve(binding + ".java"), bindings(translation, binding, allowFallback));
+        compileJava(primary, helper, additional, classes, support);
+        Path nativeJar = work.resolve("application.jar");
+        jar(nativeJar, classes, support, libraries, digests, main, sha256(translation.java()
+                .replace("\r\n", "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        Path finalJar = root.resolve(translation.className() + ".jar");
+        try {
+            Files.move(nativeJar, finalJar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            Files.move(nativeJar, finalJar, StandardCopyOption.REPLACE_EXISTING);
+        }
+        return finalJar;
+    }
+
+    static String facade(RustKernelEmitter.Translation translation, String binding) {
+        var source = new StringBuilder(translation.java());
+        for (var method : translation.bindings().reversed()) {
+            if (source.charAt(method.insertionOffset() - 1) != '{') {
+                throw new IllegalArgumentException("native JAR requires a literal method-body brace in the Java source");
+            }
+            source.insert(method.insertionOffset(), " if (" + binding + ".AVAILABLE) return " + binding + ".call_"
+                    + method.name() + "(" + method.first() + ", " + method.second() + "); ");
+        }
+        return source.toString();
+    }
+
+    private static String bindings(RustKernelEmitter.Translation translation, String name, boolean fallback) {
+        var code = new StringBuilder();
+        if (!translation.packageName().isEmpty()) code.append("package ").append(translation.packageName()).append(";\n");
+        String runtime = PackagedNative.class.getCanonicalName();
+        code.append("final class ").append(name).append(" {\n")
+                .append("  private static final java.lang.foreign.SymbolLookup LIB = ").append(runtime)
+                .append(".open(").append(name).append(".class, ").append(fallback).append(");\n")
+                .append("  static final boolean AVAILABLE = LIB != null;\n");
+        for (var method : translation.bindings()) {
+            code.append("  private static final java.lang.invoke.MethodHandle handle_").append(method.name())
+                    .append(" = ").append(runtime).append(".bind(LIB, \"rjc_").append(method.name()).append("\");\n")
+                    .append("  static int call_").append(method.name()).append("(int a, int b) { return ")
+                    .append(runtime).append(".invoke(handle_").append(method.name()).append(", a, b); }\n");
+        }
+        return code.append("}\n").toString();
+    }
+
+    private static List<Class<?>> supportClasses() { return List.of(PackagedNative.class, NativeTarget.class); }
+
+    private static void stageRuntime(Path support) throws IOException {
+        for (Class<?> runtime : supportClasses()) {
+            String name = runtime.getName().replace('.', '/') + ".class";
+            Path output = support.resolve(name);
+            Files.createDirectories(output.getParent());
+            try (var input = runtime.getResourceAsStream("/" + name)) {
+                if (input == null) throw new IOException("missing runtime helper: " + name);
+                Files.copy(input, output);
+            }
+        }
+    }
+
+    private static void compileJava(Path primary, Path helper, List<Path> additional, Path classes, Path support) throws IOException {
+        var compiler = ToolProvider.getSystemJavaCompiler();
+        if (compiler == null) throw new IllegalStateException("a JDK is required");
+        try (var files = compiler.getStandardFileManager(null, null, java.nio.charset.StandardCharsets.UTF_8)) {
+            var sources = new ArrayList<>(List.of(primary, helper));
+            sources.addAll(additional);
+            var options = List.of("--release", "22", "-proc:none", "-classpath", support.toString(),
+                    "-sourcepath", "", "-d", classes.toString());
+            if (!compiler.getTask(null, files, null, options, null, files.getJavaFileObjectsFromPaths(sources)).call()) {
+                throw new IllegalArgumentException("javac rejected generated bindings or application sources");
+            }
+        }
+    }
+
+    private static void jar(Path output, Path classes, Path support, Map<NativeTarget, Path> libraries,
+                            Map<NativeTarget, String> digests, String main, String sourceDigest) throws IOException {
+        var manifest = new Manifest();
+        var attributes = manifest.getMainAttributes();
+        attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        attributes.putValue("RJC-Format", "scalar-1");
+        attributes.putValue("RJC-Source-SHA-256", sourceDigest);
+        for (var entry : digests.entrySet()) {
+            var nativeAttributes = new Attributes();
+            nativeAttributes.putValue("RJC-SHA-256", entry.getValue());
+            manifest.getEntries().put(entry.getKey().resource(), nativeAttributes);
+        }
+        if (!main.isBlank()) {
+            if (!main.matches("[A-Za-z_$][A-Za-z_0-9$]*(\\.[A-Za-z_$][A-Za-z_0-9$]*)*")
+                    || !Files.isRegularFile(classes.resolve(main.replace('.', '/') + ".class"))) {
+                throw new IllegalArgumentException("missing or invalid main class: " + main);
+            }
+            attributes.put(Attributes.Name.MAIN_CLASS, main);
+            attributes.putValue("Enable-Native-Access", "ALL-UNNAMED");
+        }
+        try (var jar = new JarOutputStream(Files.newOutputStream(output), manifest);
+             var sources = Files.walk(classes)) {
+            for (Class<?> runtime : supportClasses()) {
+                String entry = runtime.getName().replace('.', '/') + ".class";
+                if (Files.exists(classes.resolve(entry))) throw new IllegalArgumentException("source shadows packaged runtime: " + entry);
+                add(jar, entry, support.resolve(entry));
+            }
+            for (Path file : sources.filter(Files::isRegularFile).sorted().toList()) {
+                add(jar, classes.relativize(file).toString().replace('\\', '/'), file);
+            }
+            for (var library : libraries.entrySet()) add(jar, library.getKey().resource(), library.getValue());
+        }
+    }
+
+    private static void add(JarOutputStream jar, String name, Path file) throws IOException {
+        jar.putNextEntry(new JarEntry(name));
+        Files.copy(file, jar);
+        jar.closeEntry();
+    }
+
+    private static boolean hasTargetStd(Path directory) throws IOException {
+        if (!Files.isDirectory(directory)) return false;
+        try (var entries = Files.newDirectoryStream(directory, "libstd-*.rlib")) {
+            return entries.iterator().hasNext();
+        }
+    }
+
+    private static String sha256(Path path) throws IOException { return sha256(Files.readAllBytes(path)); }
+
+    static String sha256(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException failure) {
+            throw new IllegalStateException("SHA-256 unavailable", failure);
+        }
+    }
+
+    private static String rustCommand(Path logs, String name, String executable, String... arguments)
+            throws IOException, InterruptedException {
+        var command = new ArrayList<>(List.of(executable));
+        command.addAll(List.of(arguments));
+        Path log = logs.resolve(name + ".txt");
+        var process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        int status = process.waitFor();
+        String text = Files.readString(log);
+        if (status != 0) throw new IllegalStateException("rustc " + name + " failed (" + log + "):\n" + text);
+        return text;
+    }
+}

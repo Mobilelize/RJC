@@ -1,5 +1,14 @@
+sourceSets.create('nativeDemo') {
+    java.srcDir 'native'
+}
+
 dependencies {
     implementation project(':runtime')
+    nativeDemoImplementation project(':runtime')
+}
+
+tasks.named('check') {
+    dependsOn 'nativeDemoClasses'
 }
 
 tasks.register('runIntVectorExample', JavaExec) {

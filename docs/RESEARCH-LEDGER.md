@@ -1,5 +1,28 @@
 # Research ledger
 
+## 2026-12-05: native targets, bindings and JAR distribution
+
+The pinned rustc `f8297e351` lists all six selected triples. Source
+`compiler/rustc_target/src/spec/base/windows_msvc.rs` 12–13 selects DLL/EXE
+suffixes, `base/apple/mod.rs` 122–141 selects the Darwin linker and dylib
+suffix, and `spec/mod.rs` 2475–2497 records generic GNU linker and SO
+defaults. RJC reuses rustc target selection, resolves the pinned rustup
+toolchain and preflights target std. Windows ARM64 failed preflight locally
+because std for that target was absent. No linker or execution evidence was
+inferred from recognition of the triple.
+
+Pinned OpenJDK `6c48f4ed` `java/lang/foreign/SymbolLookup.java` 329–362
+loads a library through a path and associates it with an arena.
+`sun/launcher/LauncherHelper.java` handles the `Enable-Native-Access`
+manifest attribute at executable-JAR launch. The library lookup registers
+unload on arena close. `jdk/internal/foreign/SharedSession.java` 70–85
+rejects close while the scope is acquired. The packaged loader checks the
+target entry's SHA-256 in the binding's file code source before loading and
+uses a shared arena with a shutdown hook to unload the library before deleting
+it. Windows JDK 22 and 25 executions, missing-target behavior, and corruption
+rejection were exercised.
+[Distribution details](NATIVE-JAR-DISTRIBUTION.md)
+
 ## 2026-12-05: checked array ABI, Vec lowering, and native calls
 
 At pinned Rust `f8297e351`, `library/core/src/slice/raw.rs` 13–34 and

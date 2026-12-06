@@ -28,6 +28,11 @@ ABI has no Java object, raw pointer, return allocation, or callback.
 
 ## Checked array and collection boundaries
 
+Compile `examples/native/` with `.\gradlew.bat :examples:compileNativeDemoJava`.
+The Gradle `nativeDemo` source set adds `:runtime` to the example's classpath
+so `NativeKernels.java` can import `dev.rjc.runtime.RjcIntVector`. The benchmark
+also uses these Gradle-built example classes.
+
 `NativeIntKernel` binds an emitted slice export. A Java heap array can be copied
 into a confined scratch allocation per call or into a reusable `OwnedInts`
 allocation. Java can also initialize `OwnedInts` directly. It holds initialized,

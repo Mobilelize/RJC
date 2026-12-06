@@ -2,6 +2,10 @@ plugins {
     id 'maven-publish'
 }
 
+tasks.named('compileJava', JavaCompile) {
+    options.release = 22
+}
+
 publishing {
     publications {
         mavenJava(MavenPublication) {

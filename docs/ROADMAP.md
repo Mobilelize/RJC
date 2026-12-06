@@ -41,7 +41,7 @@ and uncertainty rather than promising universal parity.
 | 6 | Collections and concurrency | Packed storage, queues, transfer, cancellation, async research/prototype |
 | 7 | Version compatibility | Explicit supported JDK/OS/CPU matrix and CI; target API validation |
 | 8 | Graal/JVMCI experiments | Measured comparison with stock HotSpot and Graal; deployment constraints documented |
-| 9 | Native experiments | Isolated module ABI, safety, cross-platform tests; no mandatory native runtime. [Java-to-Rust kernel experiment](NATIVE-BACKEND-EXPERIMENT.md) runs on Windows x64. |
+| 9 | Native experiments | Isolated module ABI, safety, cross-platform tests and [native JAR distribution](NATIVE-JAR-DISTRIBUTION.md). Windows x64 runs are verified; five target jobs await results. |
 | 10 | Application integration | Minecraft chunk vertical slice, then TeamChat/Javelin; compatibility and latency results |
 
 ## Current status (2026-12-05)

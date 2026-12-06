@@ -48,7 +48,7 @@ try {
     foreach ($path in @($generated, $handwritten, $classes)) {
         New-Item -ItemType Directory -Force $path | Out-Null
     }
-    Invoke-Checked '.\gradlew.bat' @(':compiler:emitRustKernel', '--offline',
+    Invoke-Checked '.\gradlew.bat' @(':compiler:emitRustKernel', ':examples:nativeDemoClasses', '--offline',
         '-PrjcNativeSource=examples/native/NativeKernels.java',
         '-PrjcRustOutput=build/native-kernel/generated/kernels.rs')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'handwritten.rs') -Destination (Join-Path $handwritten 'kernels.rs') -Force
@@ -66,14 +66,14 @@ try {
     $dll = Join-Path $output 'rjc_kernels.dll'
     Invoke-RustChecked @('--edition=2021', '--crate-type', 'cdylib', '-O', '-o', $dll, $generatedSource) $generatedSource
     $runtime = (Resolve-Path 'runtime/build/classes/java/main').Path
-    $classPath = "$classes;$runtime"
-    Invoke-Checked 'javac' @('--release', '22', '-cp', $runtime, '-d', $classes, 'examples/native/NativeKernels.java',
-        'examples/native/NativeInterop.java', 'examples/native/NativeArrayInterop.java',
+    $nativeDemo = (Resolve-Path 'examples/build/classes/java/nativeDemo').Path
+    $classPath = "$classes;$nativeDemo;$runtime"
+    Invoke-Checked 'javac' @('--release', '22', '-cp', "$nativeDemo;$runtime", '-d', $classes,
         'benchmarks/native-kernel/JavaKernelBench.java', 'benchmarks/native-kernel/ArrayBoundaryBench.java')
     $ffm = @('-Xverify:all', '--enable-native-access=ALL-UNNAMED', '-cp', $classPath)
     Invoke-Checked 'java' ($ffm + @('NativeInterop', $dll))
     Invoke-Checked 'java' ($ffm + @('NativeArrayInterop', $dll))
-    Invoke-Checked 'javap' @('-c', '-cp', $classes, 'NativeKernels') | Set-Content (Join-Path $output 'javap.txt')
+    Invoke-Checked 'javap' @('-c', '-cp', $nativeDemo, 'NativeKernels') | Set-Content (Join-Path $output 'javap.txt')
 
     $reference = $null
     foreach ($fork in 1..$Forks) {
@@ -81,7 +81,7 @@ try {
             if ($variant -in @('java', 'java-inline')) {
                 $jvm = @('-Xbatch')
                 if ($variant -eq 'java') { $jvm += '-XX:CompileCommand=dontinline,NativeKernels::sum' }
-                $lines = @(Invoke-Checked 'java' ($jvm + @('-cp', $classes, 'JavaKernelBench')))
+                $lines = @(Invoke-Checked 'java' ($jvm + @('-cp', $classPath, 'JavaKernelBench')))
             } else {
                 $lines = @(Invoke-Checked $targets[$variant] @())
             }
@@ -107,7 +107,7 @@ try {
     }
     Invoke-Checked 'java' @('-Xbatch', '-XX:+UnlockDiagnosticVMOptions',
         '-XX:CompileCommand=dontinline,NativeKernels::sum', '-XX:CompileCommand=print,NativeKernels::sum',
-        '-cp', $classes, 'JavaKernelBench') | Set-Content (Join-Path $output 'hotspot-sum.txt')
+        '-cp', $classPath, 'JavaKernelBench') | Set-Content (Join-Path $output 'hotspot-sum.txt')
 } finally {
     Pop-Location
 }

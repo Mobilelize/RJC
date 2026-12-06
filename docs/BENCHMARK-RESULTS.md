@@ -1,5 +1,26 @@
 # Exploratory benchmark results
 
+## Packaged scalar dispatch, 2026-12-05
+
+On Windows x86-64 with Temurin 25.0.3+9, `ScalarBench` called the same source
+method `Arithmetic.add` with changing arguments. Three processes per variant,
+five warmup and seven timed batches of two million calls, `-Xbatch`.
+All sampled checksums matched. Timing excludes native library extraction,
+linkage and initial Java class initialization.
+
+| Path | Median ns/call | Min–max ns/call |
+|---|---:|---:|
+| Plain javac/JVM arithmetic | 0.358 | 0.348–0.542 |
+| Packaged native dispatch through FFM | 3.533 | 3.321–3.800 |
+| Explicit JVM fallback on simulated missing target | 0.387 | 0.316–0.598 |
+
+A single native addition did not amortize the FFM boundary. The result favors
+grouping substantial work per native call and retaining trivial arithmetic in
+the JVM. The fallback ranges overlap the plain JVM ranges. The kernel and
+array-boundary measurements below use different operations and should be
+considered separately.
+[Raw samples](../benchmarks/results/2026-12-05/native-jar-scalar.json)
+
 ## Checked Java-to-native array boundary, 2026-12-05
 
 AMD Ryzen 9 7940HS, Windows x64, Temurin 25.0.3+9, pinned rustc 1.91.0.

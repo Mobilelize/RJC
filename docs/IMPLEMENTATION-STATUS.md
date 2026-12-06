@@ -4,7 +4,35 @@ Updated: 2026-12-05
 
 ## Current checkpoint
 
+### Source-transparent native JAR packaging
+
+- The Gradle packager takes an ordinary Java scalar class and optional caller
+  sources. It emits Rust, generated Java bindings and a self-contained JAR
+  under `build/rjc/`. An assembler combines compatible target-specific JARs.
+  The default build resolves the installed pinned rustup toolchain.
+- Windows x86-64 packaging and normal Java calls ran on JDK 22 and 25.
+  The packaged and assembled JARs both removed their extracted DLLs and
+  temporary directories on normal shutdown on both JDKs. The assembler
+  rejected a manifest-only target without replacing the output.
+  The integrity test rejected a changed DLL with fallback enabled. Explicit
+  fallback worked for a simulated missing platform and required native mode
+  rejected it. An ARM64 build gave a missing-target-std diagnostic without
+  replacing the last successful JAR. The other five native CI jobs await
+  results. [Target matrix](NATIVE-JAR-DISTRIBUTION.md#platform-matrix)
+- Full regression verification passed with **309 JUnit tests**, Stage 1
+  fixtures, JVM examples, and pinned Rust comparison. The scalar timing probe
+  measured **3.533 ns/call** for packaged FFM dispatch versus **0.358** for
+  plain Java. This small call does not amortize the boundary.
+  [Raw timing and methods](BENCHMARK-RESULTS.md#packaged-scalar-dispatch-2026-12-05)
+- Next: run the native matrix across actual platform runners and adapt the
+  verified array ABI to generated Java bindings. Package-level selection and
+  broader Java native semantics remain open.
+
 ### Checked array boundary and native Vec reuse
+
+- Gradle compiles `examples/native/` as `nativeDemo` with an explicit `:runtime`
+  dependency. The native benchmark reuses that output and passed its scalar
+  and array interoperability checks.
 
 - `NativeIntKernel` calls the emitted array bridge from ordinary Java. It
   supports per-call heap-array copies, a reusable copy buffer, and native-owned

@@ -135,6 +135,11 @@ DLL export from Java, and compares the sum kernels. The native path is an
 explicit experiment alongside the existing JVM compiler.
 [Supported forms and reproduction](../docs/NATIVE-BACKEND-EXPERIMENT.md)
 
+`:compiler:packageNativeJar` generates transparent FFM bindings for a selected
+plain Java scalar class. Outputs are under `build/rjc/`.
+`:compiler:assembleNativeJar` merges compatible target JARs built on separate
+hosts. [Configuration and platform matrix](../docs/NATIVE-JAR-DISTRIBUTION.md)
+
 From the repository root, run the strict example with:
 
 ```powershell
