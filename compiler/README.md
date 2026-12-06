@@ -140,6 +140,8 @@ plain Java class with supported scalar and read-only integer batch methods.
 Use `rjcNativeHelpers` to enroll additional Java sources in the native graph.
 Eligible length-taking methods can also place a local Java-authored
 `int[]` in Rust-owned storage inside the region.
+Enrolled int-only records with default members can be used as local structs
+or in a fully initialized native record array.
 Outputs are under `build/rjc/`.
 `:compiler:assembleNativeJar` merges compatible target JARs built on separate
 hosts. [Configuration and platform matrix](../docs/NATIVE-JAR-DISTRIBUTION.md)

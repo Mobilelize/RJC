@@ -34,4 +34,17 @@ public final class Arithmetic {
         int[] data = new int[size];
         return BatchMath.calculate(data);
     }
+
+    public static int pointValue(int x, int y) {
+        Point point = new Point(x, y);
+        return point.x() + point.y();
+    }
+
+    public static int recordBatch(int size) {
+        Point[] points = new Point[size];
+        for (int i = 0; i < size; i++) {
+            points[i] = new Point(i, i * 2);
+        }
+        return BatchMath.sumPoints(points);
+    }
 }

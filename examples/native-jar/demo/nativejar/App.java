@@ -32,6 +32,20 @@ public final class App {
                 throw new AssertionError("owned array result for length " + size);
             }
         }
+        if (Arithmetic.pointValue(Integer.MAX_VALUE, 1) != Integer.MIN_VALUE) {
+            throw new AssertionError("native record fields");
+        }
+        for (int size : new int[] { 0, 1, 17, 65_537, 524_288, 524_289 }) {
+            if (Arithmetic.recordBatch(size) != (int) (3L * size * (size - 1) / 2)) {
+                throw new AssertionError("native record array result for length " + size);
+            }
+        }
+        try {
+            Arithmetic.recordBatch(-1);
+            throw new AssertionError("expected NegativeArraySizeException for records");
+        } catch (NegativeArraySizeException expected) {
+            if (!expected.getStackTrace()[0].getMethodName().equals("recordBatch")) throw expected;
+        }
         try {
             Arithmetic.calculate(-1);
             throw new AssertionError("expected NegativeArraySizeException");
@@ -48,6 +62,9 @@ public final class App {
                     for (int i = 0; i < 32; i++) {
                         expectBatch(values, value * values.length);
                         if (Arithmetic.calculate(i) != i * (i - 1)) throw new AssertionError("concurrent owned array");
+                        if (Arithmetic.recordBatch(i) != 3 * i * (i - 1) / 2) {
+                            throw new AssertionError("concurrent record array");
+                        }
                     }
                 }));
             }

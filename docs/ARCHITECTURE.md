@@ -561,3 +561,20 @@ native placement bound use the original Java body. A successful allocation
 uses native memory, with resource consumption distinct from the JVM heap.
 This contract keeps JVM array-size policy on the Java branch and bounds
 one in-flight native allocation to four MiB.
+
+### D-2026-12-05-13 — confined record values and array admission
+
+Enroll record declarations explicitly alongside native helper sources.
+Recognize a top-level record with int components and no authored members.
+Use javac's attributed canonical constructor and accessor symbols. A
+fresh local or each element of a full array fill may use the internal Rust
+struct representation. A record array is borrowed by its verified consumer
+after the full fill, so JVM default null slots have no observer. Record
+references, equality operations and arbitrary calls are outside the supported
+shape. No record layout crosses the native ABI.
+
+Assert each native struct's layout width during Rust compilation. Use this
+width for the per-call cap and class-loader-scoped admission counter. The
+counter limits outstanding requested payload bytes, and is released in
+a Java finally block after Rust has destroyed the allocation. A denied
+reservation runs the authored Java body before the native region starts.

@@ -172,6 +172,70 @@ class NativeJarPackagingTest {
         assertTrue(escape.getMessage().contains("static method in a selected native source"));
     }
 
+    @Test void lowersLocalRecordsAndFullyInitializedRecordArraysAcrossClasses() throws Exception {
+        Path entry = Files.writeString(dir.resolve("Batch.java"), """
+                class Batch {
+                    public static int pair(int a, int b) {
+                        Point p = new Point(a, b);
+                        return p.x() + p.y();
+                    }
+                    public static int many(int size) {
+                        Point[] points = new Point[size];
+                        for (int i = 0; i < size; i++) points[i] = new Point(i, i * 2);
+                        return Helper.sum(points);
+                    }
+                }
+                """);
+        Path point = Files.writeString(dir.resolve("Point.java"), "record Point(int x, int y) {}");
+        Path helper = Files.writeString(dir.resolve("Helper.java"), """
+                class Helper {
+                    static int sum(Point[] values) {
+                        int total = 0;
+                        for (Point value : values) total += value.x() + value.y();
+                        return total;
+                    }
+                }
+                """);
+        var translation = RustKernelEmitter.translate(entry, true, List.of(helper, point));
+        assertTrue(translation.rust().contains("struct RjcRecord0"));
+        assertTrue(translation.rust().contains("RjcRecord0 { field0: arg0, field1: arg1 }"));
+        assertTrue(translation.rust().contains("RjcRecord0 { field0: index, field1: index.wrapping_mul(2_i32) }"));
+        assertTrue(translation.rust().contains("values: &[RjcRecord0]"));
+        assertTrue(translation.rust().contains("value.field0.wrapping_add(value.field1)"));
+        assertFalse(translation.rust().contains("from_raw_parts"));
+        assertEquals(8, translation.bindings().get(1).elementBytes());
+        assertTrue(NativeJarPackager.facade(translation, "Binding").contains("size <= 524288"));
+
+        Files.writeString(entry, Files.readString(entry)
+                .replace("for (int i = 0; i < size; i++) points[i] = new Point(i, i * 2);", ""));
+        var nullSlots = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(helper, point)));
+        assertTrue(nullSlots.getMessage().contains("complete fill"));
+    }
+
+    @Test void rejectsRecordIdentityAndAuthoredRecordBehavior() throws Exception {
+        Path entry = Files.writeString(dir.resolve("Batch.java"), """
+                class Batch {
+                    public static int pair(int a, int b) {
+                        Point p = new Point(a, b);
+                        return System.identityHashCode(p);
+                    }
+                }
+                """);
+        Path point = Files.writeString(dir.resolve("Point.java"), "record Point(int x, int y) {}");
+        var identity = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(point)));
+        assertTrue(identity.getMessage().contains("static method in a selected native source"));
+
+        Files.writeString(entry, Files.readString(entry).replace("System.identityHashCode(p)", "p.x()"));
+        Files.writeString(point, "record Point(int x, int y) { public int x() {return x + 1;} }");
+        var accessor = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(point)));
+        assertTrue(accessor.getMessage().contains("default members"));
+        Files.writeString(point, "record Point(int x, int y) { Point { x++; } }");
+        assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true, List.of(point)));
+    }
+
     @Test void executesTheOriginalJavaAllocationAfterANativeReservationFailure() throws Exception {
         Path entry = Files.writeString(dir.resolve("Batch.java"), """
                 public class Batch {

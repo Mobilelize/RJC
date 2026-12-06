@@ -138,7 +138,13 @@ public final class PackagedNative {
         }
     }
 
-    public static long invokeOwnedArray(MethodHandle handle, int size) {
+    public static long invokeOwnedArray(MethodHandle handle, int size, int elementBytes) {
+        long bytes = (long) size * elementBytes;
+        if (size < 0 || elementBytes < 1 || bytes > NativeSignature.MAX_NATIVE_ARRAY_BYTES) {
+            return NativeSignature.RETRY_ARRAY_ON_JVM;
+        }
+        var budget = NativeMemoryBudget.configured();
+        if (!budget.reserve(bytes)) return NativeSignature.RETRY_ARRAY_ON_JVM;
         try {
             long result = (long) handle.invokeExact(size);
             if (result != NativeSignature.RETRY_ARRAY_ON_JVM) Math.toIntExact(result);
@@ -147,6 +153,8 @@ public final class PackagedNative {
             throw failure;
         } catch (Throwable failure) {
             throw new IllegalStateException("RJC owned-array downcall failed", failure);
+        } finally {
+            budget.release(bytes);
         }
     }
 }

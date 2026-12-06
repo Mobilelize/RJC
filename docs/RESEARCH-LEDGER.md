@@ -1,5 +1,24 @@
 # Research ledger
 
+## 2026-12-05: record values, complete initialization, and native admission
+
+- Pinned OpenJDK `6c48f4ed`, `TypeEnter.java` 1208–1237 and
+  1484 onward, distinguishes synthesized accessors and canonical
+  construction. `java/lang/Record.java` 90–94 has an empty protected
+  constructor. RJC checks the parsed record for authored behavior before
+  attribution, then matches the attributed constructor and component
+  accessor symbols. `hotspot/share/oops/objArrayKlass.cpp` 152–156
+  allocates a zero-initialized reference array. RJC requires a complete
+  fill before a borrowed record-array read. Unsupported ways of observing
+  null, identity, or custom behavior fail closed.
+- Pinned Rust `f8297e351`, `compiler/rustc_abi/src/layout.rs` 123 onward
+  uses element layout for arrays, and 228 onward handles aggregate layout.
+  RJC emits an ordinary Rust struct and checks its width with `size_of`.
+  Vec owns contiguous initialized elements and provides the read-only
+  borrow. The JVM runtime tracks admitted payload bytes for this allocation
+  path. Allocation overhead and native memory elsewhere in the process
+  require separate accounting. [Pins and licenses](UPSTREAM-SOURCES.md)
+
 ## 2026-12-05: native-owned Java int arrays and primitive record feasibility
 
 - OpenJDK `6c48f4ed`, `hotspot/share/oops/typeArrayKlass.cpp` 92–97 calls

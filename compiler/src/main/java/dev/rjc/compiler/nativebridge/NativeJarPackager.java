@@ -2,6 +2,7 @@ package dev.rjc.compiler.nativebridge;
 
 import dev.rjc.runtime.NativeTarget;
 import dev.rjc.runtime.NativeIntKernel;
+import dev.rjc.runtime.NativeMemoryBudget;
 import dev.rjc.runtime.NativeSignature;
 import dev.rjc.runtime.PackagedNative;
 import java.io.IOException;
@@ -138,7 +139,7 @@ public final class NativeJarPackager {
                 case TWO_INTS -> " if (" + binding + ".AVAILABLE) return " + dispatch + "; ";
                 case READ_ONLY_INTS -> " if (" + input + " != null && " + binding + ".AVAILABLE) return " + dispatch + "; ";
                 case OWNED_INT_ARRAY -> " if (" + input + " >= 0 && " + input + " <= "
-                        + NativeSignature.MAX_NATIVE_ARRAY_LENGTH + " && " + binding + ".AVAILABLE) { "
+                        + NativeSignature.MAX_NATIVE_ARRAY_BYTES / method.elementBytes() + " && " + binding + ".AVAILABLE) { "
                         + "long __RjcNative_result = " + dispatch + "; if (__RjcNative_result != "
                         + NativeSignature.RETRY_ARRAY_ON_JVM + "L) return (int) __RjcNative_result; } ";
             };
@@ -167,7 +168,8 @@ public final class NativeJarPackager {
                 case READ_ONLY_INTS -> code.append("(int[] values) { return ").append(NativeIntKernel.class.getCanonicalName())
                         .append(".invokeCopied(handle_").append(method.name()).append(", values); }\n");
                 case OWNED_INT_ARRAY -> code.append("(int size) { return ").append(runtime)
-                        .append(".invokeOwnedArray(handle_").append(method.name()).append(", size); }\n");
+                        .append(".invokeOwnedArray(handle_").append(method.name()).append(", size, ")
+                        .append(method.elementBytes()).append("); }\n");
             }
         }
         return code.append("}\n").toString();
@@ -175,7 +177,8 @@ public final class NativeJarPackager {
 
     private static List<Class<?>> supportClasses() {
         var classes = new ArrayList<Class<?>>();
-        for (Class<?> helper : List.of(PackagedNative.class, NativeTarget.class, NativeSignature.class, NativeIntKernel.class)) {
+        for (Class<?> helper : List.of(PackagedNative.class, NativeTarget.class, NativeSignature.class, NativeIntKernel.class,
+                NativeMemoryBudget.class)) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));
         }

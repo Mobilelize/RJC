@@ -4,6 +4,32 @@ Updated: 2026-12-05
 
 ## Current checkpoint
 
+### Confined records, contiguous record arrays, and native admission
+
+- An enrolled top-level record with int components and default members can
+  be constructed as a Rust struct and read through its resolved accessors.
+  The example's local record compiles to the same register arithmetic as
+  integer addition. Its record-array batch uses one contiguous Vec, with a
+  complete-fill proof before the consumer can read the elements.
+- The compiler rejects custom record behavior, identity observations, and
+  arrays whose Java null slots could still be read. Java-authored fallback
+  bodies handle cases outside the native allocation bounds or budget.
+- The packaged runtime admits at most 64 MiB of compiler-placed array
+  payloads by default, shared within one runtime class loader. Set
+  `rjc.native.memoryBudgetBytes` to change the limit. Counters expose
+  current and peak admitted bytes and admitted/rejected calls. They exclude
+  allocator overhead and unrelated memory.
+- **321 JUnit tests**, the pinned Rust comparison, and both allocator tests
+  passed. The tests cover concurrent admission, release on exception, and
+  one Rust allocation and release for an admitted record vector. Windows
+  x86-64 JDK 22 and 25 passed plain Java, native, missing-target fallback,
+  budget denial, and cleanup. The other platform runs remain pending.
+- [Record-array measurements](BENCHMARK-RESULTS.md#contiguous-record-arrays-2026-12-05)
+  include warmed throughput, first call, and allocated JVM thread bytes.
+  Nested record components are the next representation slice. Prove
+  non-null construction and non-escape transitively before flattening
+  their fields into another native layout.
+
 ### Java-authored arrays placed inside native regions
 
 - The native packager lowers a verified length-taking `int -> int` method

@@ -55,6 +55,12 @@ Run correctness, measurements and native target verification alongside these
 milestones. Use batch benchmarks to guide boundary improvements and measure
 application components separately.
 
+The first record slice uses internal Rust structs for int-only Java records
+and contiguous vectors for their fully initialized arrays. Next, prove
+transitive non-nullness and non-escape for nested record components, then
+evaluate ordinary classes and mutable field effects. Keep each layout
+internal until the boundary has explicit identity and lifetime rules.
+
 The ownership IR supports explicit whole-place reinitialization after transfer or
 release, with branch, borrow and exceptional-path checks. Selected Java resource
 constructor reassignments lower to that operation; general Java reassignment and

@@ -49,7 +49,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $plain = New-Item -ItemType Directory -Force -Path 'build/rjc/plain-java'
-          javac --release 22 -d $plain.FullName examples/native-jar/demo/nativejar/Arithmetic.java examples/native-jar/demo/nativejar/BatchMath.java examples/native-jar/demo/nativejar/App.java
+          javac --release 22 -d $plain.FullName examples/native-jar/demo/nativejar/Arithmetic.java examples/native-jar/demo/nativejar/BatchMath.java examples/native-jar/demo/nativejar/Point.java examples/native-jar/demo/nativejar/App.java
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java -Xverify:all -cp $plain.FullName demo.nativejar.App
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -62,7 +62,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $arguments = @(':compiler:packageNativeJar', '-PrjcJavaVersion=25',
             '-PrjcNativeSource=examples/native-jar/demo/nativejar/Arithmetic.java',
-            '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java',
+            '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java,examples/native-jar/demo/nativejar/Point.java',
             '-PrjcJvmSources=examples/native-jar/demo/nativejar/App.java',
             '-PrjcNativeMain=demo.nativejar.App', "-PrjcNativeTargets=$env:RJC_TARGET", "-PrjcRustc=$rustc")
           if ($IsWindows) { & ./gradlew.bat @arguments } else { & bash ./gradlew @arguments }
@@ -79,6 +79,8 @@ jobs:
           java "-Djava.io.tmpdir=$temp" -Xverify:all -jar build/rjc/Arithmetic.jar
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java '-Xmx128m' "-Djava.io.tmpdir=$temp" -Xverify:all -jar build/rjc/Arithmetic.jar heap-limit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java '-Drjc.native.memoryBudgetBytes=0' "-Djava.io.tmpdir=$temp" -Xverify:all -jar build/rjc/Arithmetic.jar
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (Get-ChildItem -LiteralPath $temp -Force -Filter 'rjc-native-*') {
             throw 'Packaged native library was not cleaned up after exit'

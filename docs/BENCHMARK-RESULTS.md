@@ -1,5 +1,48 @@
 # Exploratory benchmark results
 
+## Contiguous record arrays, 2026-12-05
+
+Windows x86-64, Temurin 25.0.3 and rustc 1.91.0. Each call constructs
+a two-int record for every array slot, traverses the array once, and
+returns a wrapping sum. The base length cycles through base plus
+three. Rust destroys the Vec before returning, and the JVM timings
+include collection work that occurs within the measured batches.
+The packaged path includes the length-only downcall and budget admission.
+
+There were three processes per variant, with five warmup batches and seven
+measured batches of 10,000 calls for bases 64 and 1,024, and 2,000 calls at
+16,384. Warm JVM variants used `-Xbatch -Xverify:all -Xms128m -Xmx256m`.
+All checksums agreed. The table shows medians in ns/call.
+
+| Base length | Optimized Java | Packaged RJC | Generated Rust, standalone | Handwritten Rust |
+|---:|---:|---:|---:|---:|
+| 64 | 253.59 | 75.19 | 42.51 | 40.72 |
+| 1,024 | 2,523.23 | 270.65 | 250.92 | 251.83 |
+| 16,384 | 38,783.45 | 3,695.65 | 3,591.95 | 3,624.60 |
+
+At base 16,384 the ranges were 35,916.40–43,323.50 for Java,
+3,619.10–4,097.05 for packaged RJC, 3,568.50–3,922.95 for generated Rust,
+and 3,570.80–4,308.95 for handwritten Rust. Small-size ranges were much
+wider relative to their medians. The local-record example compiled to
+the same allocation-free register arithmetic as scalar addition.
+
+For the largest size, the HotSpot thread allocation counter recorded
+458,812 JVM bytes per call for Java and 0 for the warmed packaged
+benchmark thread. The native admission counter peaked at 131,096 bytes
+and returned to zero. It accounts for requested vector payload, so
+allocator overhead and process-wide RSS are outside the measurement.
+The allocator probe independently observed one vector reservation
+and release on the successful record-array path.
+
+In three separate JVMs with normal launch options, the first 16,384-element
+call took 3.876–4.555 ms for plain Java and 105.397–111.182 ms for the
+packaged variant, including extraction and linkage on the packaged run.
+
+Use the owned-array harness below with `records` after the JVM arguments
+and `record-generated` or `record-handwritten` for the Rust executable.
+Append `memory` after `records` for the JVM thread allocation and budget
+snapshot probe.
+
 ## In-region owned int array, 2026-12-05
 
 Windows x86-64, Temurin 25.0.3, rustc 1.91.0. Each call allocates, fills
@@ -29,7 +72,7 @@ packed integer adds. The facade bytecode's successful native branch
 returns before the Java `newarray` instruction.
 
 For the JVM comparison, compile the authored `Arithmetic.java`,
-`BatchMath.java` and `OwnedArrayBench.java` with javac. For the packaged
+`BatchMath.java`, `Point.java` and `OwnedArrayBench.java` with javac. For the packaged
 variant, include `OwnedArrayBench.java` in `rjcJvmSources` when building
 the [example JAR](NATIVE-JAR-DISTRIBUTION.md#build-and-run). Run
 `demo.nativejar.OwnedArrayBench <base> <iterations>` with the corresponding

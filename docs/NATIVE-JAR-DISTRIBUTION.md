@@ -23,7 +23,7 @@ missing-target fallback. Successful placement consumes native memory.
 ```powershell
 .\gradlew.bat :compiler:packageNativeJar `
   '-PrjcNativeSource=examples/native-jar/demo/nativejar/Arithmetic.java' `
-  '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java' `
+  '-PrjcNativeHelpers=examples/native-jar/demo/nativejar/BatchMath.java,examples/native-jar/demo/nativejar/Point.java' `
   '-PrjcJvmSources=examples/native-jar/demo/nativejar/App.java' `
   '-PrjcNativeMain=demo.nativejar.App'
 java -Xverify:all -jar build/rjc/Arithmetic.jar
@@ -32,7 +32,22 @@ java -Xverify:all -jar build/rjc/Arithmetic.jar
 List multiple helper files with commas. Only the selected entry class gets a
 facade. The JAR retains the authored helper classes for JVM calls and fallback.
 Helpers participating in the native slice must come from plain classes without
-fields, static initializers, or inheritance.
+fields, static initializers, or inheritance, or enrolled top-level records
+with only int components and default members.
+
+`Arithmetic.pointValue` lowers a local record to a Rust struct.
+`Arithmetic.recordBatch` lowers a fully filled `Point[]` to a contiguous
+Rust vector. The compiler verifies that the records are constructed before
+any read and used only through default accessors. Record array length is
+capped by a four MiB payload, which is 524,288 elements for this two-int type.
+
+`-Drjc.native.memoryBudgetBytes=<bytes>` controls total in-flight payload
+admission for compiler-placed arrays in the loaded runtime. The default
+is 64 MiB. A denied request uses the authored Java body. The budget covers
+requested payload bytes and is scoped to the defining runtime class loader.
+Allocator overhead, other native allocations and process RSS are outside
+this counter. `NativeMemoryBudget.snapshot()` reports current and peak
+admission, admitted calls, and rejected calls.
 
 The build selects the JVM host's OS and architecture by default. Override with
 `-PrjcNativeTargets=<comma-separated-triples>`. Generated Rust, Java bindings,

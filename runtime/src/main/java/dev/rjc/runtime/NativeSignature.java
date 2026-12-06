@@ -20,6 +20,7 @@ public enum NativeSignature {
     public static final long RETRY_ARRAY_ON_JVM = (1L << 32) + 1;
     // Bound the additional native memory per in-flight allocation to four MiB.
     public static final int MAX_NATIVE_ARRAY_LENGTH = 1 << 20;
+    public static final int MAX_NATIVE_ARRAY_BYTES = MAX_NATIVE_ARRAY_LENGTH * Integer.BYTES;
 
     private final String prefix;
     private final String suffix;

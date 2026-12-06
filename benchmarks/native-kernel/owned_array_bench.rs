@@ -10,6 +10,19 @@ fn handwritten(size: i32) -> i32 {
     values.iter().copied().fold(0_i32, i32::wrapping_add)
 }
 
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn handwritten_records(size: i32) -> i32 {
+    let count = usize::try_from(size).unwrap();
+    let mut values = Vec::new();
+    values.try_reserve_exact(count).expect("benchmark allocation failed");
+    values.extend((0..size).map(|index| Point { x: index, y: index.wrapping_mul(2) }));
+    values.iter().fold(0_i32, |total, value| total.wrapping_add(value.x.wrapping_add(value.y)))
+}
+
 fn batch(size: i32, iterations: i32, process: impl Fn(i32) -> i32) -> i64 {
     let mut checksum = 0_i64;
     for i in 0..iterations {
@@ -40,13 +53,17 @@ fn main() {
             i32::try_from(generated::__rjc_calculate_owned_array(size)).expect("native array retry")
         }),
         "handwritten" => run(size, iterations, handwritten),
+        "record-generated" => run(size, iterations, |size| {
+            i32::try_from(generated::__rjc_recordBatch_owned_array(size)).expect("native record array retry")
+        }),
+        "record-handwritten" => run(size, iterations, handwritten_records),
         _ => panic!("unknown benchmark variant"),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::generated::{__rjc_calculate_owned_array, __rjc_zeroed_owned_array};
+    use super::generated::{__rjc_calculate_owned_array, __rjc_recordBatch_owned_array, __rjc_zeroed_owned_array};
     use std::alloc::{GlobalAlloc, Layout, System};
     use std::cell::Cell;
 
@@ -55,6 +72,7 @@ mod tests {
 
     #[derive(Clone, Copy)]
     struct Probe {
+        bytes: usize,
         fail: bool,
         allocations: usize,
         releases: usize,
@@ -73,40 +91,48 @@ mod tests {
     // allocation and release to System with its original pointer and layout.
     unsafe impl GlobalAlloc for Allocator {
         unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-            let reject = layout.size() == SIZE as usize * size_of::<i32>()
-                && PROBE.try_with(|state| {
-                    if let Some(mut probe) = state.get() {
+            let reject = PROBE
+                .try_with(|state| {
+                    if let Some(mut probe) = state.get().filter(|probe| probe.bytes == layout.size()) {
                         probe.allocations += 1;
                         state.set(Some(probe));
                         return probe.fail;
                     }
                     false
-                }).unwrap_or(false);
-            if reject { std::ptr::null_mut() } else { unsafe { System.alloc(layout) } }
+                })
+                .unwrap_or(false);
+            if reject {
+                std::ptr::null_mut()
+            } else {
+                unsafe { System.alloc(layout) }
+            }
         }
 
         unsafe fn dealloc(&self, data: *mut u8, layout: Layout) {
-            if layout.size() == SIZE as usize * size_of::<i32>() {
-                let _ = PROBE.try_with(|state| {
-                    if let Some(mut probe) = state.get() {
-                        probe.releases += 1;
-                        state.set(Some(probe));
-                    }
-                });
-            }
+            let _ = PROBE.try_with(|state| {
+                if let Some(mut probe) = state.get().filter(|probe| probe.bytes == layout.size()) {
+                    probe.releases += 1;
+                    state.set(Some(probe));
+                }
+            });
             unsafe { System.dealloc(data, layout) }
         }
     }
 
     #[test]
     fn handles_rejected_reservation_and_releases_successful_storage() {
+        check_allocation(__rjc_calculate_owned_array, 4, SIZE * (SIZE - 1));
+        check_allocation(__rjc_recordBatch_owned_array, 8, 3 * SIZE * (SIZE - 1) / 2);
+    }
+
+    fn check_allocation(process: extern "C" fn(i32) -> i64, width: usize, expected: i32) {
         for fail in [true, false] {
-            PROBE.set(Some(Probe { fail, allocations: 0, releases: 0 }));
-            let result = __rjc_calculate_owned_array(std::hint::black_box(SIZE));
+            PROBE.set(Some(Probe { bytes: SIZE as usize * width, fail, allocations: 0, releases: 0 }));
+            let result = process(std::hint::black_box(SIZE));
             let probe = PROBE.take().unwrap();
             assert_eq!(probe.allocations, 1);
             assert_eq!(probe.releases, usize::from(!fail));
-            assert_eq!(result, if fail { RETRY } else { i64::from(SIZE * (SIZE - 1)) });
+            assert_eq!(result, if fail { RETRY } else { i64::from(expected) });
         }
     }
 
