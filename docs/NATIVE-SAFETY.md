@@ -3,9 +3,10 @@
 Scope is the compiled native subset and its generated bindings. A verified
 row describes the stated shape. General Java compatibility and Rust-equivalent
 safety for arbitrary Java remain open. Verification of each new construct must
-precede placement, ABI generation, and rustc invocation. The authored JVM body
-handles the documented input guards and configured missing-target fallback.
-An unsupported selected method fails native compilation.
+precede placement, ABI generation, and rustc invocation. Native method bodies do not exist as JVM code in a packaged JAR, and
+there is no fallback: invalid input and resource refusal throw the Java-defined
+error, and a library that cannot load fails initialization.
+An unsupported native method fails compilation; `@Jvm` is the explicit alternative.
 
 The implementation and negative tests are under
 `compiler/src/main/java/dev/rjc/compiler/nativebridge/` and
@@ -27,7 +28,7 @@ release. [Source pins and line ranges](RESEARCH-LEDGER.md)
 | Aliasing and escape | A fresh array stays inside its region. Shared helpers can forward the array without changing its origin or writing through the borrow. | Attributed local operations, `NativeIr.Borrow`, copied-origin call graph and Rust scoped access | `NativeSemanticCoverageTest` origin and mutation rejection, `NativeJarPackagingTest` alias and escape rejection | General alias tracking and escaping representations |
 | Ownership and lifetimes | A local Vec owns its storage and can lend it for the dynamic call | Safe generated Rust Vec and slices; rustc checks ownership and lifetimes | Allocator probe, pinned Stage 2 Rust comparison for the separate JVM ownership analysis | General Java ownership inference and transferred values |
 | Destruction and cleanup | Vec release before return, scratch close on Java exit, DLL release on normal shutdown | rustc drop, `NativeIntKernel` confined arenas, `PackagedNative` shared library arena | Allocator and concurrent budget tests, native CI cleanup checks | Shutdown interrupted by process termination and general exceptional cleanup |
-| Exceptions | Bounds and arithmetic faults from verified regions preserve the authored Java exception path | Rust Result, checked scalar status and budgeted owned-array retry | Store ordering and bounds cases in `PrimitiveFamilyApp`, `App` negative length and heap limit | Catch and finally in native regions, general cross-language errors |
+| Exceptions | Bounds and arithmetic faults from verified regions throw the Java exception class and message from the generated binding; the authored body is not re-run. Stack traces start in the binding, not at the faulting source line | Rust `Result<T, JavaFault>`, result status and operand payload, `PackagedNative.result` | Message, store-ordering and bounds cases in `PrimitiveFamilyApp`; `tests/checked_owned_array.rs`; `NativeMemoryBudgetTest`; `App` negative length and heap limit (still JVM fallback) | Catch and finally in native regions, general cross-language errors |
 | Threads | Each admitted operation owns its scratch or Vec; handles borrow through the applicable scope | FFM shared or confined arenas; synchronized admission | `NativeMemoryBudgetTest`, `NativeArrayInterop`, concurrent `App` | Explicit shared children, thread transfer and callbacks |
 | Memory accounting | Outstanding requested payload is capped for compiler-placed arrays | `NativeMemoryBudget`, generated layout width assertions, `PackagedNative.invokeOwnedArray` | Admission/denial and release on exceptional downcall tests | Per-process aggregation across class loaders and allocator overhead |
 | External effects | Direct calls require a verified source graph or an enrolled trusted library symbol | `scalar` and `NativeLibraryMappings` | Unselected call, source impostor and recursion rejections | External effect summaries and Cargo mappings |
@@ -37,7 +38,7 @@ release. [Source pins and line ranges](RESEARCH-LEDGER.md)
 ## Operation coverage gate
 
 `NativeSemanticCoverageTest` checks that every sealed expression, projection,
-initialization, statement and terminator has a registry row and that malformed
+initialization and statement has a registry row and that malformed
 typed operations are rejected. The Rust
 renderer has exhaustive switches over sealed operations and types.
 
@@ -59,9 +60,11 @@ renderer has exhaustive switches over sealed operations and types.
 | IR projection | Index | An int index identifies an array element and uses a bounds check or a proven full-fill range |
 | IR statement | Store | Stores a matching primitive in an attributed local |
 | IR statement | WriteElement | Checks an owned element before a compound right operand and after a simple right operand |
-| IR terminator | Jump | Reachable jump targets exist in the scalar graph |
-| IR terminator | Branch | A boolean selects one reachable successor or exits on a checked fault |
-| IR terminator | Return | The value matches the declared function result and uses the region's checked return when required |
+| IR statement | If | A boolean selects one statement list or exits on a checked fault |
+| IR statement | Loop | Repeats its body until a break names its unique label or the body returns |
+| IR statement | Scope | A uniquely labeled block that a break leaves early; Java continue targets the scope around a loop body |
+| IR statement | Break | Names an enclosing loop or scope |
+| IR statement | Return | The value matches the declared function result and uses the region's checked return when required |
 | IR initialization | Zeroed | Default initialization is allowed for primitive elements |
 | IR initialization | FullFill | The frontend proves all indices are written and the IR checks the target place and element type |
 

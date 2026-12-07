@@ -9,7 +9,7 @@ final class PrimitiveSemantics {
 
     static Primitive primitive(Expr value) {
         if (value.type() instanceof Primitive primitive) return primitive;
-        throw new IllegalArgumentException("expected a primitive operand");
+        throw new InvalidIr("expected a primitive operand");
     }
 
     static Expr convert(Expr value, Primitive target) {
@@ -48,7 +48,7 @@ final class PrimitiveSemantics {
                 }
             }
         }
-        throw new IllegalArgumentException("invalid promoted operands for " + operator);
+        throw new InvalidIr("invalid promoted operands for " + operator);
     }
 
     static Primitive unaryResult(PrimitiveOperator operator, Expr operand) {
@@ -57,7 +57,7 @@ final class PrimitiveSemantics {
         if (value != BOOL && value == promote(value)
                 && (operator.family == PrimitiveOperator.Family.SIGN
                     || operator.family == PrimitiveOperator.Family.COMPLEMENT && integer(value))) return value;
-        throw new IllegalArgumentException("invalid promoted operand for " + operator);
+        throw new InvalidIr("invalid promoted operand for " + operator);
     }
 
     static boolean integer(Primitive value) {

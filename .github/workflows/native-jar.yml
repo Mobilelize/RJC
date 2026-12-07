@@ -60,7 +60,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java '-Xmx128m' -Xverify:all -cp $plain.FullName demo.nativejar.App heap-limit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $toolchain = "1.91.0-$env:RJC_TARGET"
+          $toolchain = "stable-$env:RJC_TARGET"
           rustup toolchain install $toolchain --profile minimal
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $rustc = rustup which --toolchain $toolchain rustc
@@ -98,12 +98,11 @@ jobs:
           RJC_TARGET: ${{ matrix.target }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $rustc = rustup which --toolchain "1.91.0-$env:RJC_TARGET" rustc
+          $rustc = rustup which --toolchain "stable-$env:RJC_TARGET" rustc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $arguments = @(':compiler:test', '--tests', '*NativeJarPackagingTest',
             ':compiler:packageNativeJar', '-PrjcJavaVersion=25',
             '-PrjcNativeSource=examples/native-jar/demo/nativejar/MixedBoundary.java',
-            '-PrjcNativeMethods=calculate',
             '-PrjcJvmSources=examples/native-jar/demo/nativejar/MixedBoundaryApp.java',
             '-PrjcNativeMain=demo.nativejar.MixedBoundaryApp', "-PrjcNativeTargets=$env:RJC_TARGET", "-PrjcRustc=$rustc")
           if ($IsWindows) { & ./gradlew.bat @arguments } else { & bash ./gradlew @arguments }
@@ -116,7 +115,7 @@ jobs:
           RJC_TARGET: ${{ matrix.target }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $rustc = rustup which --toolchain "1.91.0-$env:RJC_TARGET" rustc
+          $rustc = rustup which --toolchain "stable-$env:RJC_TARGET" rustc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $plain = New-Item -ItemType Directory -Force -Path 'build/rjc/primitive-plain'
           javac --release 22 -d $plain.FullName examples/native-jar/demo/nativejar/PrimitiveFamily.java examples/native-jar/demo/nativejar/PrimitiveFamilyApp.java

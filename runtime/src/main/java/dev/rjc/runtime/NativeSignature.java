@@ -14,18 +14,30 @@ import java.util.stream.IntStream;
 public enum NativeSignature {
     TWO_INTS("rjc_", "", AbiType.INT, AbiType.INT, AbiType.INT),
     READ_ONLY_INTS("__rjc_", "_slice", AbiType.LONG, AbiType.CONST_INT_POINTER, AbiType.INT),
-    OWNED_INT_ARRAY("__rjc_", "_owned_array", AbiType.LONG, AbiType.INT),
+    OWNED_INT_ARRAY("__rjc_", "_owned_array", AbiType.RESULT, AbiType.INT),
     SCALAR("__rjc_", "_scalar", AbiType.LONG),
     CHECKED_SCALAR("__rjc_", "_checked_scalar", AbiType.LONG);
 
     public static final long INVALID_SLICE = 1L << 32;
-    public static final long RETRY_ARRAY_ON_JVM = (1L << 32) + 1;
+    /** Status field of the native result structure. A fault status carries its operands in the value field. */
+    public static final long STATUS_OK = 0;
+    public static final long STATUS_DIVIDE_BY_ZERO = 1;
+    /** Value: array length in the high 32 bits, index in the low 32 bits. */
+    public static final long STATUS_INDEX_OUT_OF_BOUNDS = 2;
+    /**
+     * Version of the contract between generated bindings, this runtime and the generated library:
+     * export names, signatures, the result structure and the status codes. Change it with any of them.
+     */
+    public static final long ABI_VERSION = 1;
+    public static final String ABI_VERSION_EXPORT = "rjc_abi_version";
+    /** Value: the requested array length. */
+    public static final long STATUS_NEGATIVE_ARRAY_SIZE = 3;
+    /** Value: the requested payload bytes, or -1 when the element count itself overflowed. */
+    public static final long STATUS_OUT_OF_MEMORY = 4;
+    public static final MemoryLayout RESULT_LAYOUT = MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
     // Each carrier uses two JVM slots. A checked downcall can also use two native address
     // carriers for the callee and the return buffer.
     public static final int MAX_SCALAR_PARAMETERS = 125;
-    // Bound the additional native memory per in-flight allocation to four MiB.
-    public static final int MAX_NATIVE_ARRAY_LENGTH = 1 << 20;
-    public static final int MAX_NATIVE_ARRAY_BYTES = MAX_NATIVE_ARRAY_LENGTH * Integer.BYTES;
 
     private final String prefix;
     private final String suffix;
@@ -64,7 +76,7 @@ public enum NativeSignature {
         if (arity < 0 || arity > MAX_SCALAR_PARAMETERS) throw new IllegalArgumentException("unsupported scalar arity");
         MemoryLayout resultLayout = switch (this) {
             case SCALAR -> ValueLayout.JAVA_LONG;
-            case CHECKED_SCALAR -> MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
+            case CHECKED_SCALAR -> RESULT_LAYOUT;
             default -> throw new IllegalArgumentException("expected a primitive scalar ABI");
         };
         var parameters = new MemoryLayout[arity];
@@ -87,6 +99,7 @@ public enum NativeSignature {
     private enum AbiType {
         INT(ValueLayout.JAVA_INT, "i32"),
         LONG(ValueLayout.JAVA_LONG, "i64"),
+        RESULT(MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG), "RjcResult"),
         CONST_INT_POINTER(ValueLayout.ADDRESS, "*const i32");
 
         final MemoryLayout layout;

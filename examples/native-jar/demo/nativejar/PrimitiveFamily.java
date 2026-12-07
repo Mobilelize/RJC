@@ -66,6 +66,27 @@ public final class PrimitiveFamily {
         return accumulator + i;
     }
 
+    public static long labeled(int rows, int columns, int limit) {
+        long total = 0;
+        outer:
+        for (int row = 0; row < rows; row++) {
+            int column = 0;
+            do {
+                column++;
+                if ((row + column) % 3 == 0) continue;
+                if (column > row + 2) continue outer;
+                total += row * columns + column;
+                if (total > limit) break outer;
+            } while (column < columns);
+            total -= row;
+        }
+        guard: {
+            if (total < 0) break guard;
+            total *= 2;
+        }
+        return total;
+    }
+
     public static int flowDivide(int value, int count) {
         while (count > 0) {
             value /= count - 1;

@@ -19,6 +19,50 @@
   path. Coverage checks classification and evidence references separately
   from executing compiler and differential tests.
 
+## Rust provenance: `@Rust` and the snapshot
+
+The record of what a Java declaration provides of Rust is an annotation
+on that declaration, adapted from Javelin's `javelin.upstream.Upstream`
+(original Javelin tooling; the design is reused, no code was copied):
+
+```java
+@Rust(value = "alloc::vec::Vec", adapted = "the element type is fixed to i32 …")
+public final class RjcIntVector implements AutoCloseable {
+    @Rust("#push")
+    public void push(int value) { … }
+```
+
+- `dev.rjc.upstream.Rust` (runtime module, source retention). `value`
+  holds snapshot ids; `"#name"` is relative to the nearest enclosing
+  tagged class. `adapted` is a permanent difference, `revisit` a to-do,
+  `part` allows one Rust item to have several Java members.
+- `definitions/rust-snapshot/` lists every public item of core, alloc
+  and std for the verified toolchain: id, kind, stability, signature,
+  source location. `tools/rust_snapshot.py build` (or
+  `gradlew :compiler:rjcRustSnapshot`) regenerates it from rustdoc JSON
+  of the `rust-src` component. rustdoc JSON is unstable, so this one
+  tool sets `RUSTC_BOOTSTRAP=1`; the compile path does not. `check`
+  rebuilds and compares.
+- `python tools/rjc_dev.py ports` reads the annotations and reports
+  coverage. `--missing <type>` lists what Rust has and Java lacks
+  (`--unstable`, `--impls` widen it), `--find <text>` searches the
+  snapshot, `--list` shows every tag. `docs/RUST-PORTS.md` is generated
+  and checked by `rjcVerifyLocal`.
+- A tag the snapshot does not contain, and an id tagged twice without a
+  `part`, are reported. Neither fails the build.
+
+Snapshot limits, also written to `snapshot.json`: items compiled out
+for other targets are absent (the snapshot is `x86_64-pc-windows-msvc`);
+blanket and auto-trait implementations are not listed; a trait
+implementation is one row; hidden items are absent; a few re-exports
+could not be resolved and are counted under `incomplete`. Primitive
+methods point at the macro invocation line, not the method.
+
+Still hand-edited and to be derived from annotations next:
+`definitions/rust-libraries.json` (Vec witnesses), `tools/native-ir.json`
+and `docs/RUST-CAPABILITIES.md`. `PrimitiveOperator` is generated from
+`definitions/primitives.json` and carries no `@Rust` tags yet.
+
 ## Javelin reference audit
 
 Javelin was inspected read-only at `C:/Users/Lize/Documents/Coding/Javelin`.

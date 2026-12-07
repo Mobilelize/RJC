@@ -333,6 +333,94 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-07-02 — Rust provenance lives in annotations
+
+Owner decision: what a Java declaration provides of Rust is recorded by
+`@Rust` on the declaration, not in a central file. A tool derives lists
+and coverage by comparing the annotations with a snapshot of the Rust
+libraries built from rustdoc JSON. Unknown tags are reported, not
+rejected. The goal is that nothing Rust offers is missed by accident:
+`ports --missing` is the list of what remains. The annotation states
+origin only; correctness evidence remains tests and verification.
+Rejected alternative: parsing the source archive, which misses macro
+expansions and re-exports. Details in
+[the infrastructure document](DEVELOPMENT-INFRASTRUCTURE.md).
+
+### D-2026-12-07-01 — native and strict by default, no JVM fallback
+
+The owner's [native-strict requirements](NATIVE-STRICT-REQUIREMENTS.md)
+replace the earlier opt-in model. Inside the configured scope, code is
+native and strict unless `@Jvm` says otherwise, and native-designated
+code that cannot be compiled fails the build. JVM fallback, budget and
+size fallbacks to the Java body, and replay of checked faults on the
+JVM are to be removed. Checked failures will return a typed fault and
+the generated facade will throw the Java exception. `AGENTS.md` rules
+that made strict execution opt-in were changed to match. As of this
+entry the code still contains all four fallback mechanisms; the
+execution plan orders their removal after typed faults exist.
+
+Typed faults landed the same day: arithmetic and index failures no
+longer replay on the JVM. The exception is built in the binding from
+the fault kind and operands, so its stack trace starts there. Three
+fallbacks remain (missing target, budget denial, array length outside
+the native bound).
+
+The remaining fallbacks were removed on 2026-12-07 and selection was
+inverted: methods in the native scope are native unless `@Jvm` applies.
+Consequences that follow from the rule and are now implemented:
+
+- The packager replaces native method bodies instead of prefixing a
+  dispatch. An authored native body left in the class file would be a
+  second implementation that JVM code could reach.
+- Because unexported native methods have no JVM body, a JVM call to
+  one is a build error, and reflection reaches a throwing stub.
+- Size and budget limits are runtime validity checks with Java-defined
+  errors (`NegativeArraySizeException`, `OutOfMemoryError`). They do
+  not select a backend. The earlier four-MiB placement bound existed
+  only to route large requests to the JVM and is removed.
+- `rjc.toml` cannot weaken the mandatory settings, and cannot request
+  enforcement that does not exist (`"error"` for the efficiency
+  diagnostics).
+
+- Each library exports its ABI version and the loader checks it
+  before binding. A mismatch fails initialization.
+
+Open: native-to-JVM bridges, an ABI version derived from the
+signatures, and the earlier policy CLI.
+
+Two failure types now separate rejected source (`UnsupportedJava`) from
+broken IR invariants (`InvalidIr`), and `NativeExecutionTest` runs the
+packaged examples in the local gate.
+
+### D-2026-12-06-02 — structured statements as the primary native IR
+
+Scalar bodies are a statement tree with labeled loops, scopes and
+breaks instead of numbered basic blocks. Java source control flow is
+reducible, and generated Rust is source text, so the tree renders
+directly to Rust loops that rustc and LLVM optimize as ordinary code.
+A control-flow graph is derived from the tree when an analysis needs
+one. The registry's terminator kind is retired; `If`, `Loop`, `Scope`,
+`Break` and `Return` are statements. Exceptional exits will be added as
+statements with explicit handlers, not as block edges.
+
+### D-2026-12-06-01 — stable Rust toolchain and general IR priority
+
+The owner decided that RJC uses the installed stable Rust instead of
+requiring the earlier 1.91.0 pin. `definitions/toolchain.json` sets the
+minimum release (1.91.0), requires the stable channel, and records the
+last verified release (1.94.1, `e408947bf`). The packager, Gradle
+report, Stage 2 comparison, library mapping check and CI read this rule.
+Pre-release compilers are rejected. The source archive under
+`research/upstream/` remains Rust 1.91.0, so upstream line ranges and
+fingerprints describe 1.91.0 while build results describe the recorded
+toolchain. Refresh the archive before citing source newer than 1.91.0.
+
+The next compiler work is the single general native IR in
+[the execution plan](EXECUTION-PLAN.md). The managed snapshot boundary
+previously listed as the next task follows it. The owner also permits
+restructuring existing code where it gives a clearer design, with
+existing tested behavior preserved unless a decision retires it.
+
 ### D-2026-12-05-01 — javac frontend and JVM backend
 
 Use attributed javac trees and symbols for the first Java frontend, and javac for

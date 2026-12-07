@@ -52,8 +52,8 @@ class NativeSemanticCoverageTest {
         assertEquals(List.of(dev.rjc.runtime.NativeSignature.CHECKED_SCALAR, dev.rjc.runtime.NativeSignature.SCALAR),
                 translation.bindings().stream().map(RustKernelEmitter.Binding::signature).toList());
         String rust = translation.rust();
-        assertTrue(rust.contains("fn rjc_div(arg0: i64, arg1: u16) -> Result<i64, ()>"));
-        assertTrue(rust.contains("if rhs == 0 { return Err(()); }"));
+        assertTrue(rust.contains("fn rjc_div(arg0: i64, arg1: u16) -> Result<i64, JavaFault>"));
+        assertTrue(rust.contains("if rhs == 0 { return Err(JavaFault::DivideByZero); }"));
         assertTrue(rust.contains("if arg2 { rjc_div(arg0, arg1)? }"));
         assertTrue(rust.contains("(arg0 as i32 as i8)"));
         assertFalse(rust.contains("unsafe"));
@@ -97,12 +97,88 @@ class NativeSemanticCoverageTest {
                 """);
         var translation = RustKernelEmitter.translate(entry, true);
         assertEquals(dev.rjc.runtime.NativeSignature.CHECKED_SCALAR, translation.bindings().getFirst().signature());
-        assertTrue(translation.rust().contains("enum Block"));
-        assertTrue(translation.rust().contains("match pc"));
-        assertTrue(translation.rust().contains("return Err(());"));
+        assertTrue(translation.rust().contains("'l0: loop {"));
+        assertTrue(translation.rust().contains("'l1: {"));
+        assertTrue(translation.rust().contains("break 'l1;"));
+        assertTrue(translation.rust().contains("break 'l0;"));
+        assertFalse(translation.rust().contains("match pc"));
+        assertTrue(translation.rust().contains("return Err(JavaFault::DivideByZero);"));
+        assertTrue(translation.rust().contains("Err(fault) => RjcResult::fault(fault)"));
         assertTrue(translation.rust().contains("return Ok("));
         assertFalse(translation.rust().contains("unreachable!"));
         Files.writeString(entry, Files.readString(entry).replace("value /= index - 1;", "System.out.println(value);"));
+        assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true));
+    }
+
+    @Test void structuredFlowRejectsInvalidExitsAndMissingResults() {
+        var value = new Local("value", Primitive.I32);
+        var signature = new Signature(Primitive.I32, List.of(Primitive.I32));
+        var result = new ScalarFlow.Return(new Read(value));
+        var gate = new Binary(PrimitiveOperator.LESS, new Read(value), new Constant(1));
+        java.util.function.Function<List<ScalarFlow.Statement>, ScalarFlow.Graph> graph =
+                body -> new ScalarFlow.Graph(signature, List.of(value), List.of(), body);
+
+        var valid = graph.apply(List.of(new ScalarFlow.Loop(0, List.of(
+                new ScalarFlow.If(gate, List.of(new ScalarFlow.Break(0)), List.of()),
+                new ScalarFlow.Scope(1, List.of(new ScalarFlow.Break(1))))), result));
+        assertEquals(Set.of(0, 1), valid.breakTargets());
+        assertFalse(valid.mayFail());
+        assertEquals(Set.of(), valid.assigned());
+        // A loop without an exit never completes, so no result is needed after it.
+        graph.apply(List.of(new ScalarFlow.Loop(0, List.of(new ScalarFlow.If(gate, List.of(result), List.of())))));
+
+        assertThrows(IllegalArgumentException.class, () -> graph.apply(List.of()));
+        assertThrows(IllegalArgumentException.class, () -> graph.apply(List.of(new ScalarFlow.If(gate, List.of(result), List.of()))));
+        assertThrows(IllegalArgumentException.class, () -> graph.apply(List.of(
+                new ScalarFlow.Loop(0, List.of(new ScalarFlow.Break(0))))));
+        assertThrows(IllegalArgumentException.class, () -> graph.apply(List.of(new ScalarFlow.Break(0), result)));
+        assertThrows(IllegalArgumentException.class, () -> graph.apply(List.of(
+                new ScalarFlow.Scope(0, List.of()), new ScalarFlow.Break(0), result)));
+        assertThrows(IllegalArgumentException.class, () -> graph.apply(List.of(
+                new ScalarFlow.Scope(0, List.of(new ScalarFlow.Scope(0, List.of()))), result)));
+        assertThrows(IllegalArgumentException.class, () -> graph.apply(List.of(
+                new ScalarFlow.Store(new Local("other", Primitive.I32), new Constant(1)), result)));
+        assertThrows(IllegalArgumentException.class, () -> graph.apply(List.of(
+                new ScalarFlow.Return(new Constant(Primitive.I64, 1L)))));
+        assertThrows(IllegalArgumentException.class, () -> new ScalarFlow.If(new Constant(1), List.of(), List.of()));
+    }
+
+    @Test void lowersLabeledExitsAndKeepsThePostTestOnContinue() throws Exception {
+        Path entry = Files.writeString(directory.resolve("Labels.java"), """
+                class Labels {
+                    public static int run(int rows, int columns) {
+                        int total = 0;
+                        outer:
+                        for (int row = 0; row < rows; row++) {
+                            int column = 0;
+                            do {
+                                column++;
+                                if (column == row) continue;
+                                if (column > 4) continue outer;
+                                if (total > 100) break outer;
+                                total += column;
+                            } while (column < columns);
+                        }
+                        guard: {
+                            if (total < 0) break guard;
+                            total *= 2;
+                        }
+                        return total;
+                    }
+                }
+                """);
+        String rust = RustKernelEmitter.translate(entry, true).rust();
+        // Outer for: loop l0 with continue scope l1. Inner do-while: loop l2 with continue scope l3. Labeled block: l4.
+        int inner = rust.indexOf("'l2: loop {");
+        int scope = rust.indexOf("'l3: {", inner);
+        int test = rust.indexOf("if !((local2 < arg1))", scope);
+        assertTrue(inner > 0 && scope > inner && test > scope);
+        assertTrue(rust.indexOf("break 'l3;") > scope && rust.indexOf("break 'l3;") < test);
+        assertTrue(rust.contains("break 'l1;") && rust.contains("break 'l0;") && rust.contains("break 'l2;"));
+        assertTrue(rust.contains("'l4: {") && rust.contains("break 'l4;"));
+        assertFalse(rust.contains("match pc"));
+
+        Files.writeString(entry, "class Labels { public static int run(int n) { while (n > 0) { n--; } } }");
         assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true));
     }
 
@@ -121,12 +197,13 @@ class NativeSemanticCoverageTest {
         var translated = RustKernelEmitter.translate(file, true);
         String source = translated.rust();
         assertTrue(source.contains("Vec::<i8>::new()"));
-        assertTrue(source.contains("(*values.get("));
+        assertTrue(source.contains("values.get(position as usize).ok_or(JavaFault::IndexOutOfBounds(position, values.len() as i32))?"));
         assertTrue(source.contains("(values.len() as i32)"));
+        String fault = ".ok_or(JavaFault::IndexOutOfBounds(position, length))?";
         assertTrue(source.contains("let value = (rjc_divide(size)? as i8);\n"
-                + "                *values.get_mut(index).ok_or(())? = value;"));
-        assertTrue(source.contains("let previous = *values.get(index).ok_or(())?;\n"
-                + "                let value = ((previous as i32).wrapping_add(rjc_divide("));
+                + "        *values.get_mut(position as usize)" + fault + " = value;"));
+        assertTrue(source.contains("let previous = *values.get(position as usize)" + fault + ";\n"
+                + "        let value = ((previous as i32).wrapping_add(rjc_divide("));
         assertFalse(source.contains("unsafe"));
         assertEquals(1, translated.bindings().getFirst().elementBytes());
 
@@ -148,10 +225,10 @@ class NativeSemanticCoverageTest {
                 """);
         String java = Files.readString(file);
         var result = RustKernelEmitter.translate(file, true);
-        assertTrue(result.rust().contains("fn rjc_pick(arg0: i32, arg1: &[i32]) -> Result<i32, ()>"));
+        assertTrue(result.rust().contains("fn rjc_pick(arg0: i32, arg1: &[i32]) -> Result<i32, JavaFault>"));
         assertTrue(result.rust().contains("rjc_pick(1_i32, values)?"));
         assertTrue(result.rust().contains("rjc_relay(&values)?"));
-        assertTrue(result.rust().contains("evaluate().map_or(RETRY_ON_JVM, i64::from)"));
+        assertTrue(result.rust().contains("evaluate().map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))"));
         assertFalse(result.rust().contains("from_raw_parts"));
         assertEquals(List.of("run"), result.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
 
@@ -161,8 +238,6 @@ class NativeSemanticCoverageTest {
                 """));
         var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
         assertTrue(failure.getMessage().contains("copied JVM input can reach this helper"));
-        assertEquals(List.of("run"), RustKernelEmitter.translate(file, true, List.of(), Set.of("run"), List.of())
-                .bindings().stream().map(RustKernelEmitter.Binding::name).toList());
 
         Files.writeString(file, java.replace("return values[index] + values.length;", "values[index]++; return values[index];"));
         var write = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
@@ -183,7 +258,7 @@ class NativeSemanticCoverageTest {
         Path item = Files.writeString(directory.resolve("Item.java"), "record Item(Count count) {}");
         Path count = Files.writeString(directory.resolve("Count.java"), "record Count(int value) {}");
         var result = RustKernelEmitter.translate(entry, true, List.of(item, count));
-        assertTrue(result.rust().contains("(*arg0.get((arg1) as usize).ok_or(())?).field0.field0"));
+        assertTrue(result.rust().contains("(*{ let position: i32 = arg1; arg0.get(position as usize).ok_or(JavaFault::IndexOutOfBounds(position, arg0.len() as i32))? }).field0.field0"));
         assertTrue(result.rust().contains("values.push(RjcRecord1"));
         assertFalse(result.rust().contains("unsafe"));
         assertEquals(4, result.bindings().getFirst().elementBytes());
@@ -255,7 +330,6 @@ class NativeSemanticCoverageTest {
         checkRegistry(registry, "expression", Expr.class);
         checkRegistry(registry, "initialization", Initialization.class);
         checkRegistry(registry, "projection", Projection.class);
-        checkRegistry(registry, "terminator", ScalarFlow.Terminator.class);
         checkRegistry(registry, "statement", ScalarFlow.Statement.class);
     }
 

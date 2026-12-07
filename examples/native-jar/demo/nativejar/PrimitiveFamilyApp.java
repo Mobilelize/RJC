@@ -26,11 +26,11 @@ public final class PrimitiveFamilyApp {
         try {
             PrimitiveFamily.borrowedWindow(0);
             throw new AssertionError("borrowed indexing must check bounds");
-        } catch (ArrayIndexOutOfBoundsException expected) { }
+        } catch (ArrayIndexOutOfBoundsException expected) { message("Index -1 out of bounds for length 0", expected); }
         try {
             PrimitiveFamily.updateArray(0);
             throw new AssertionError("empty array must reject its first store");
-        } catch (ArrayIndexOutOfBoundsException expected) { }
+        } catch (ArrayIndexOutOfBoundsException expected) { message("Index 0 out of bounds for length 0", expected); }
         try {
             PrimitiveFamily.updateArray(-1);
             throw new AssertionError("negative array length must throw");
@@ -39,11 +39,11 @@ public final class PrimitiveFamilyApp {
             try {
                 PrimitiveFamily.simpleStoreFault(5);
                 throw new AssertionError("simple store must evaluate its value before checking bounds");
-            } catch (ArithmeticException expected) { }
+            } catch (ArithmeticException expected) { message("/ by zero", expected); }
             try {
                 PrimitiveFamily.compoundStoreFault(5);
                 throw new AssertionError("compound store must check bounds before evaluating its value");
-            } catch (ArrayIndexOutOfBoundsException expected) { }
+            } catch (ArrayIndexOutOfBoundsException expected) { message("Index 5 out of bounds for length 5", expected); }
         }
         equal(Long.MIN_VALUE, PrimitiveFamily.quotient(Long.MIN_VALUE, -1));
         equal(0, PrimitiveFamily.predicate(false, 7, 0, false) ? 1 : 0);
@@ -66,6 +66,13 @@ public final class PrimitiveFamilyApp {
             throw new AssertionError("zero int divisor must throw when reached");
         } catch (ArithmeticException expected) {
             if (!"/ by zero".equals(expected.getMessage())) throw expected;
+        }
+        for (int rows = 0; rows < 12; rows++) {
+            for (int columns = -1; columns < 12; columns++) {
+                for (int limit : new int[] {-5, 0, 7, 40, 500, Integer.MAX_VALUE}) {
+                    equal(labeled(rows, columns, limit), PrimitiveFamily.labeled(rows, columns, limit));
+                }
+            }
         }
         for (int i = 0; i < 2_000; i++) {
             byte a = (byte) random.nextInt();
@@ -98,6 +105,36 @@ public final class PrimitiveFamilyApp {
         for (; i > 10; i -= 7) { }
         i = Math.min(i - 1, 3);
         return stop ? total - i : total + i;
+    }
+
+    private static long labeled(int rows, int columns, int limit) {
+        long total = 0;
+        boolean done = false;
+        for (int row = 0; row < rows && !done; row++) {
+            boolean skipped = false;
+            int column = 0;
+            while (true) {
+                column++;
+                if ((row + column) % 3 != 0) {
+                    if (column > row + 2) {
+                        skipped = true;
+                        break;
+                    }
+                    total += row * columns + column;
+                    if (total > limit) {
+                        done = true;
+                        break;
+                    }
+                }
+                if (column >= columns) break;
+            }
+            if (!done && !skipped) total -= row;
+        }
+        return total < 0 ? total : total * 2;
+    }
+
+    private static void message(String expected, RuntimeException failure) {
+        if (!expected.equals(failure.getMessage())) throw new AssertionError("expected message " + expected, failure);
     }
 
     private static void equal(long expected, long actual) {

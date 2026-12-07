@@ -44,7 +44,10 @@ tasks.register('rjcVerifyLocal') {
             rootProject.file('gradle.properties'), rootProject.file('gradle/wrapper/gradle-wrapper.properties'),
             rootProject.file('tests/run_stage1.py'), rootProject.file('tools/rjc_dev.py'),
             rootProject.file('tools/test_rjc_dev.py'), rootProject.file('tools/native-ir.json'),
-            rootProject.file('tools/research-topics.json'), rootProject.file('docs/NATIVE-SAFETY.md')
+            rootProject.file('tools/research-topics.json'), rootProject.file('docs/NATIVE-SAFETY.md'),
+            rootProject.file('definitions/toolchain.json')
+    inputs.files rootProject.fileTree('tools') { include '*.py' }, rootProject.fileTree('definitions/rust-snapshot'),
+            rootProject.file('docs/RUST-PORTS.md')
     def report = layout.buildDirectory.file('rjc-verification.json')
     outputs.file(report)
     doLast {
@@ -55,16 +58,16 @@ tasks.register('rjcVerifyLocal') {
             rustVersion = rustProcess.inputStream.getText('UTF-8').trim()
             rustProcess.waitFor()
         } catch (Exception ignored) { }
-        def rustStatus = rustVersion.startsWith('rustc 1.91.0 ') && rustVersion.contains('f8297e351')
-                ? 'pinned compiler available; comparison command not included in this task'
-                : "not run: required rustc 1.91.0 commit f8297e351; detected ${rustVersion}"
+        def rustDefinition = new groovy.json.JsonSlurper().parse(rootProject.file('definitions/toolchain.json')).rust
+        def rustStatus = "detected ${rustVersion}; requires stable ${rustDefinition.minimum} or later, " +
+                "last recorded verification ${rustDefinition.verified.release}; comparison command not included in this task"
         def reports = subprojects.collectMany { project ->
             project.fileTree("${project.buildDir}/test-results/test").matching { include 'TEST-*.xml' }.files
         }
-        def testTotals = [tests: 0, failures: 0, errors: 0]
+        def testTotals = [tests: 0, failures: 0, errors: 0, skipped: 0]
         reports.each { file ->
             def xml = file.getText('UTF-8')
-            ['tests', 'failures', 'errors'].each { key ->
+            ['tests', 'failures', 'errors', 'skipped'].each { key ->
                 def matcher = xml =~ (key + '="([0-9]+)"')
                 if (matcher.find()) testTotals[key] += matcher.group(1).toInteger()
             }
@@ -77,9 +80,12 @@ tasks.register('rjcVerifyLocal') {
             javac: javaVersion,
             rustComparison: rustStatus,
             testResults: testTotals,
+            nativeExecution: providers.gradleProperty('rjcSkipNative').getOrElse('false') == 'true'
+                    ? 'skipped by -PrjcSkipNative=true'
+                    : 'NativeExecutionTest built and ran the native JAR examples on this host',
             commands: [':check', ':examples:runOwnedBufferExample', ':examples:runIntVectorExample',
                        ':examples:compileBufferExample', ':compiler:strictCompileExample'],
-            note: 'Rust comparison is excluded from passing status because the pinned toolchain is unavailable.'
+            note: 'Rust comparisons run in :compiler:stage2RustComparison and :compiler:verifyRustLibraryMappings and are not part of this status.'
         ]
         def target = report.get().asFile
         target.parentFile.mkdirs()

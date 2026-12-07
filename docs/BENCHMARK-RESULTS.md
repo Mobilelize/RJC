@@ -1,5 +1,30 @@
 # Exploratory benchmark results
 
+
+## Structured scalar flow (2026-12-06)
+
+Compares two Rust renderings of the same Java method,
+`PrimitiveFamily.flow(int, byte, boolean)`: the earlier `enum Block`
+dispatch loop and the structured `loop`/`break` form. Both functions
+are the compiler's own output, copied into
+[one harness](../benchmarks/results/2026-12-06/structured-flow.rs)
+and marked `#[inline(never)]`.
+
+- rustc 1.94.1 (`e408947bf`), LLVM 21.1.8, `-O`, Windows x64.
+- Arguments `(2_000_000 + k, 3, false)` through `black_box`, 20 calls
+  per sample, best of 15 samples, two rounds.
+- Checksums matched (`-8850`).
+
+| Rendering | Best time per call, round 1 | Round 2 |
+|---|---:|---:|
+| Dispatch loop | 5.393 ms | 5.451 ms |
+| Structured | 0.128 ms | 0.118 ms |
+
+Limits: one kernel, one machine, Rust only. No Java, FFM boundary or
+packaged-JAR timing is included, and the result does not describe
+kernels without loops. The earlier array and record benchmarks used
+other render paths and were not rerun.
+
 ## Nested record arrays, 2026-12-05
 
 Windows x86-64, Temurin 25.0.3 and rustc 1.91.0. Each call fills an

@@ -1,0 +1,18 @@
+# RJC scope policy. These are the defaults; a file is optional.
+# Settings that would weaken a guarantee are rejected by the compiler.
+[execution]
+default = "native"
+fallback = false
+explicit_jvm_boundaries = true
+
+[safety]
+ownership = "required"
+lifetimes = "required"
+thread_safety = "required"
+external_contracts = "required"
+
+[memory]
+implicit_gc = "forbidden"
+unbounded_growth = "warning"
+unnecessary_allocations = "warning"
+unnecessary_copies = "warning"

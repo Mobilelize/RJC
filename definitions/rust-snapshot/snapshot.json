@@ -1,0 +1,41 @@
+{
+  "source": "rustdoc JSON of the rust-src component (RUSTC_BOOTSTRAP=1; tooling only)",
+  "license": "Item names and signatures are facts extracted from the Rust standard library (MIT OR Apache-2.0). No documentation text or source code is copied.",
+  "release": "1.94.1",
+  "commit": "e408947bfd200af42db322daf0fadfe7e26d3bd1",
+  "target": "x86_64-pc-windows-msvc",
+  "formatVersion": 57,
+  "columns": [
+    "id",
+    "kind",
+    "stability",
+    "signature",
+    "source"
+  ],
+  "crates": {
+    "core": 31250,
+    "alloc": 1852,
+    "std": 3261
+  },
+  "aliases": 774,
+  "limits": [
+    "Items compiled out for other targets are absent.",
+    "Blanket and auto-trait implementations are not listed.",
+    "Trait implementations are one row each; their methods are the trait's rows.",
+    "Items hidden from documentation are absent."
+  ],
+  "incomplete": {
+    "core": {
+      "item kind variant": 6,
+      "re-export of an unknown external item": 1,
+      "re-export without a target": 17
+    },
+    "alloc": {
+      "glob re-export of an external module": 1
+    },
+    "std": {
+      "glob re-export of an external module": 9,
+      "re-export of an item no extracted crate declares publicly": 29
+    }
+  }
+}

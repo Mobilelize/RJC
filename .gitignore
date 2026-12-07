@@ -6,3 +6,4 @@ build/
 *.log
 /research/upstream/
 benchmarks/rust/target/
+__pycache__/

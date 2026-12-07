@@ -21,7 +21,7 @@ exception handling.
 | Managed Java object handles | Pending. Start with JVM-owned, call-scoped opaque tokens only when a use case requires access from a verified callback. A retained handle needs an explicit root, release, class-loader policy and thread attachment or dispatch protocol. The handle gives no ownership or mutation rights over the Java object. |
 | Native object handles | Pending. Start with an opaque identity checked for type, generation and liveness on each operation. Hold a lifetime guard across use and define close versus in-flight-call behavior. Keep Java object reachability and Rust allocation ownership distinct. |
 | Java callbacks | Pending. Start with synchronous, explicitly scoped callbacks using copy or value arguments. Specify retention, reentrancy, thread and cleanup. Generate a Java exception barrier before creating any FFM upcall stub. Asynchronous callbacks require a separate lifecycle protocol. |
-| Exception and Result translation | JVM wrapper exceptions stay on the JVM. Scalar integer division and remainder propagate native Rust Result failures and replay the authored Java body to preserve the exception. A general bridge still needs typed payload ownership, upcall exception handling and a Rust panic policy. |
+| Exception and Result translation | JVM wrapper exceptions stay on the JVM. Integer division, remainder and array index failures return a typed fault (kind and operands) through the native result, and the generated binding throws the matching `ArithmeticException` or `ArrayIndexOutOfBoundsException`. The authored Java body is not replayed. A general bridge still needs typed payload ownership, upcall exception handling and a Rust panic policy. |
 
 ## External effects
 
@@ -63,7 +63,7 @@ library extraction or FFM linking.
 3. Check Java evaluation order, class initialization, synchronization, failure
    order and whether any formerly observable allocation or identity would
    change. Keep those operations at their original JVM points until the proof
-   can cover them. Any JVM retry must precede irreversible region effects.
+   can cover them. Native faults are reported as typed results and are never retried on the JVM.
 4. Generate the private ABI and one dispatch per chosen region. Differentially
    execute the ordinary and mixed implementations for boundary values and
    failure paths. Benchmark equivalent work at several batch sizes, including

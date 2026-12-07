@@ -17,19 +17,19 @@ final class NativeIr {
 
         ValueRecord {
             fields = List.copyOf(fields);
-            if (bytes != width(fields)) throw new IllegalArgumentException("incorrect record layout width");
+            if (bytes != width(fields)) throw new InvalidIr("incorrect record layout width");
         }
 
         private static int width(List<Type> fields) {
-            if (fields.isEmpty()) throw new IllegalArgumentException("a native record needs one or more value fields");
+            if (fields.isEmpty()) throw new InvalidIr("a native record needs one or more value fields");
             int bytes = 0;
             for (var field : fields) {
                 requireValue(field);
                 bytes = align(bytes, alignment(field)) + size(field);
-                if (bytes > MAX_INLINE_BYTES) throw new IllegalArgumentException("inline record exceeds 4096 bytes");
+                if (bytes > MAX_INLINE_BYTES) throw new InvalidIr("inline record exceeds 4096 bytes");
             }
             int padded = align(bytes, fields.stream().mapToInt(NativeIr::alignment).max().orElseThrow());
-            if (padded > MAX_INLINE_BYTES) throw new IllegalArgumentException("inline record exceeds 4096 bytes");
+            if (padded > MAX_INLINE_BYTES) throw new InvalidIr("inline record exceeds 4096 bytes");
             return padded;
         }
     }
@@ -37,7 +37,7 @@ final class NativeIr {
         return switch (type) {
             case Primitive primitive -> primitive.bytes;
             case ValueRecord record -> record.bytes();
-            default -> throw new IllegalArgumentException("storage requires an inline value");
+            default -> throw new InvalidIr("storage requires an inline value");
         };
     }
     private static int alignment(Type type) {
@@ -75,7 +75,7 @@ final class NativeIr {
                 case F64 -> value instanceof Double;
                 case BOOL -> value instanceof Boolean;
             };
-            if (!valid) throw new IllegalArgumentException("literal does not match its primitive type");
+            if (!valid) throw new InvalidIr("literal does not match its primitive type");
         }
     }
     sealed interface Projection permits Field, Index {
@@ -84,7 +84,7 @@ final class NativeIr {
     record Field(int index) implements Projection {
         @Override public Type apply(Type input) {
             if (!(input instanceof ValueRecord record) || index < 0 || index >= record.fields().size()) {
-                throw new IllegalArgumentException("invalid record projection");
+                throw new InvalidIr("invalid record projection");
             }
             return record.fields().get(index);
         }
@@ -97,7 +97,7 @@ final class NativeIr {
             return switch (input) {
                 case OwnedArray array -> array.element();
                 case Slice slice -> slice.element();
-                default -> throw new IllegalArgumentException("index requires an array or slice");
+                default -> throw new InvalidIr("index requires an array or slice");
             };
         }
     }
@@ -137,7 +137,7 @@ final class NativeIr {
         Read(Local local) { this(new Place(local)); }
         Read {
             if (place.projections().stream().anyMatch(Index.class::isInstance) && !place.indexedPrimitiveRead()) {
-                throw new IllegalArgumentException("indexed reads require an owned array or a verified stable borrow");
+                throw new InvalidIr("indexed reads require an owned array or a verified stable borrow");
             }
         }
         @Override public Type type() { return place.type(); }
@@ -145,7 +145,7 @@ final class NativeIr {
     record ArrayLength(Local array) implements Expr {
         ArrayLength {
             if (!(array.type() instanceof OwnedArray) && !(array.type() instanceof Slice slice && slice.stableStorage())) {
-                throw new IllegalArgumentException("length requires an owned array or a verified stable borrow");
+                throw new InvalidIr("length requires an owned array or a verified stable borrow");
             }
         }
         @Override public Type type() { return Primitive.I32; }
@@ -163,7 +163,7 @@ final class NativeIr {
         Convert {
             var source = PrimitiveSemantics.primitive(operand);
             if ((source == Primitive.BOOL) != (type == Primitive.BOOL)) {
-                throw new IllegalArgumentException("boolean cannot be converted to or from a numeric type");
+                throw new InvalidIr("boolean cannot be converted to or from a numeric type");
             }
         }
     }
@@ -195,7 +195,7 @@ final class NativeIr {
     }
     record Borrow(Read array) implements Expr {
         Borrow {
-            if (!(array.type() instanceof OwnedArray)) throw new IllegalArgumentException("borrow requires an owned array");
+            if (!(array.type() instanceof OwnedArray)) throw new InvalidIr("borrow requires an owned array");
         }
         @Override public Type type() { return new Slice(((OwnedArray) array.type()).element(), true); }
     }
@@ -213,7 +213,7 @@ final class NativeIr {
             parameters = List.copyOf(parameters);
             locals = List.copyOf(locals);
             if (!signature.parameters().equals(parameters.stream().map(Local::type).toList())) {
-                throw new IllegalArgumentException("parameter locals must match the signature");
+                throw new InvalidIr("parameter locals must match the signature");
             }
             requireType(result, signature.result());
         }
@@ -239,7 +239,7 @@ final class NativeIr {
     }
     record Reduction(Local input, Local item, Expr contribution) {
         Reduction {
-            if (!input.type().equals(new Slice(item.type()))) throw new IllegalArgumentException("invalid reduction input");
+            if (!input.type().equals(new Slice(item.type()))) throw new InvalidIr("invalid reduction input");
             requireType(contribution, Primitive.I32);
         }
     }
@@ -251,7 +251,7 @@ final class NativeIr {
             if (target.projections().size() != 1 || !(target.projections().getFirst() instanceof Index index)
                     || !(index.index() instanceof Read read) || !read.place().projections().isEmpty()
                     || !(target.base().type() instanceof OwnedArray)) {
-                throw new IllegalArgumentException("complete fill requires a single index into the owned array");
+                throw new InvalidIr("complete fill requires a single index into the owned array");
             }
             requireType(value, target.type());
         }
@@ -260,16 +260,16 @@ final class NativeIr {
     record OwnedRegion(Local length, Local array, Initialization initialization, Expr result) {
         OwnedRegion {
             if (length.type() != Primitive.I32 || !(array.type() instanceof OwnedArray storage)) {
-                throw new IllegalArgumentException("allocation requires an int length and owned storage");
+                throw new InvalidIr("allocation requires an int length and owned storage");
             }
             switch (initialization) {
                 case Zeroed ignored -> {
                     if (!(storage.element() instanceof Primitive)) {
-                        throw new IllegalArgumentException("zero initialization requires primitive elements");
+                        throw new InvalidIr("zero initialization requires primitive elements");
                     }
                 }
                 case FullFill fill -> {
-                    if (!fill.target().base().equals(array)) throw new IllegalArgumentException("fill targets a different array");
+                    if (!fill.target().base().equals(array)) throw new InvalidIr("fill targets a different array");
                 }
             }
             requireType(result, Primitive.I32);
@@ -282,17 +282,17 @@ final class NativeIr {
     }
 
     private static void requireArguments(List<Type> expected, List<Expr> actual) {
-        if (expected.size() != actual.size()) throw new IllegalArgumentException("native argument count mismatch");
+        if (expected.size() != actual.size()) throw new InvalidIr("native argument count mismatch");
         for (int i = 0; i < expected.size(); i++) requireType(actual.get(i), expected.get(i));
     }
 
     private static void requireType(Expr value, Type expected) {
-        if (!expected.equals(value.type())) throw new IllegalArgumentException("native operand type mismatch");
+        if (!expected.equals(value.type())) throw new InvalidIr("native operand type mismatch");
     }
 
     private static void requireValue(Type type) {
         if (!(type instanceof Primitive || type instanceof ValueRecord)) {
-            throw new IllegalArgumentException("native element type requires a scalar or value record");
+            throw new InvalidIr("native element type requires a scalar or value record");
         }
     }
 }

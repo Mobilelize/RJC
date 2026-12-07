@@ -1,11 +1,15 @@
 package dev.rjc.runtime;
 
+import dev.rjc.upstream.Rust;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.util.NoSuchElementException;
 
 /** A thread-confined growable integer vector with explicitly closed native storage. */
+@Rust(value = "alloc::vec::Vec", adapted = "the element type is fixed to i32, lengths are int, the vector is confined to "
+        + "its creating thread, and close() releases the storage where Rust drops it",
+        revisit = "one class per element type does not scale; replace with a generic or generated family")
 public final class RjcIntVector implements AutoCloseable {
     private final Thread owner = Thread.currentThread();
     private Arena arena;
@@ -16,8 +20,10 @@ public final class RjcIntVector implements AutoCloseable {
     private int sharedBorrows;
     private boolean mutableBorrow;
 
+    @Rust("#new")
     public RjcIntVector() { this(0); }
 
+    @Rust(value = "#with_capacity", adapted = "a negative capacity throws IllegalArgumentException; Rust takes usize")
     public RjcIntVector(int initialCapacity) {
         if (initialCapacity < 0) throw new IllegalArgumentException("negative capacity");
         Arena created = Arena.ofConfined();
@@ -31,9 +37,12 @@ public final class RjcIntVector implements AutoCloseable {
         }
     }
 
+    @Rust("#len")
     public int size() { ensureAvailable(); return size; }
+    @Rust("#capacity")
     public int capacity() { ensureAvailable(); return capacity; }
 
+    @Rust(value = "slice::get", part = "RjcIntVector", adapted = "an index out of range throws; Rust returns None")
     public int get(int index) {
         ensureAvailable();
         checkIndex(index);
@@ -46,6 +55,7 @@ public final class RjcIntVector implements AutoCloseable {
         data.setAtIndex(ValueLayout.JAVA_INT, index, value);
     }
 
+    @Rust("#push")
     public void push(int value) {
         ensureAvailable();
         if (size == capacity) reserve(1);
@@ -53,6 +63,7 @@ public final class RjcIntVector implements AutoCloseable {
         size++;
     }
 
+    @Rust(value = "#pop", adapted = "an empty vector throws NoSuchElementException; Rust returns None")
     public int pop() {
         ensureAvailable();
         if (size == 0) throw new NoSuchElementException("vector is empty");
@@ -62,6 +73,7 @@ public final class RjcIntVector implements AutoCloseable {
         return result;
     }
 
+    @Rust(value = "#insert", adapted = "an index out of range throws IndexOutOfBoundsException; Rust panics")
     public void insert(int index, int value) {
         ensureAvailable();
         if (index < 0 || index > size) throw new IndexOutOfBoundsException("index " + index + ", size " + size);
@@ -72,6 +84,7 @@ public final class RjcIntVector implements AutoCloseable {
         size++;
     }
 
+    @Rust(value = "#remove", adapted = "an index out of range throws IndexOutOfBoundsException; Rust panics")
     public int remove(int index) {
         ensureAvailable();
         checkIndex(index);
@@ -83,15 +96,18 @@ public final class RjcIntVector implements AutoCloseable {
     }
 
     /** Reduces the logical length; requesting a longer length leaves the vector unchanged. */
+    @Rust("#truncate")
     public void truncate(int length) {
         ensureAvailable();
         if (length < 0) throw new IllegalArgumentException("negative length");
         if (length < size) size = length;
     }
 
+    @Rust("#clear")
     public void clear() { ensureAvailable(); size = 0; }
 
     /** Appends a range from a Java array. */
+    @Rust(value = "#extend_from_slice", adapted = "the slice is a range of a Java array, copied in")
     public void extendFrom(int[] values, int offset, int length) {
         ensureAvailable();
         java.util.Objects.requireNonNull(values, "values");
@@ -111,6 +127,7 @@ public final class RjcIntVector implements AutoCloseable {
     }
 
     /** Reserves room for at least {@code additional} elements beyond the current size. */
+    @Rust(value = "#reserve", adapted = "capacity overflow throws IllegalArgumentException; Rust panics")
     public void reserve(int additional) {
         ensureAvailable();
         if (additional < 0) throw new IllegalArgumentException("negative additional capacity");
@@ -147,6 +164,7 @@ public final class RjcIntVector implements AutoCloseable {
     }
 
     /** Borrows two disjoint mutable ranges; both must close before the vector is usable. */
+    @Rust(value = "slice::split_at_mut", adapted = "the two halves are leases that must be closed; Rust ends them by lifetime")
     public Split splitAtMutable(int middle) {
         ensureAvailable();
         if (middle < 0 || middle > size) throw new IndexOutOfBoundsException("invalid split index");

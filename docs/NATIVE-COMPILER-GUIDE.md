@@ -20,7 +20,7 @@
    rustc. Verify alias,
    exception, and return behavior at the call site. Cargo dependencies and
    lifetimes in mappings remain open.
-5. Update `tools/native-ir.json` for a new expression, initialization, projection or terminator
+5. Update `tools/native-ir.json` for a new expression, initialization, projection or statement
    and run `python tools/rjc_dev.py generate`. Update the applicable
    guarantees in the [safety registry](NATIVE-SAFETY.md) and add acceptance and
    rejection tests tied to the guarantee. Use the same Java inputs on both

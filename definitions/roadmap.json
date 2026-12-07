@@ -2,7 +2,7 @@
   "phases": [
     {"id": "foundation", "name": "General compiler foundation", "status": "in-progress",
      "scope": "Primitive semantics, typed signatures, places, memory, basic blocks, effects and exceptional edges",
-     "checkpoint": "Typed scalar control flow, checked owned arrays and stable borrowed indexing",
+     "checkpoint": "Structured scalar statements with labeled exits, checked owned arrays and stable borrowed indexing; next step in docs/EXECUTION-PLAN.md",
      "evidence": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java"},
     {"id": "automation", "name": "Automated development tools", "status": "in-progress",
      "scope": "Pinned inventories, source retrieval, generators, verification evidence and requirements gates",

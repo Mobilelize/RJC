@@ -43,7 +43,9 @@ to retrieve and check the pinned spans.
 The `owned-array-indexing` research topic checks these pinned spans.
 `PrimitiveFamilyApp` compares observable outcomes through javac and
 the packaged JAR. `tests/checked_owned_array.rs` calls the emitted
-Rust exports directly to demonstrate native success and retry statuses.
+Rust exports directly to demonstrate native success and fault statuses.
+The retry status was removed on 2026-12-07 with the JVM fallbacks; a
+negative length is now the `NegativeArraySize` fault.
 
 ## 2026-12-06 — primitive families, scalar blocks and generated Rust mappings
 

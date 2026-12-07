@@ -1,28 +1,27 @@
 package dev.rjc.compiler.nativebridge;
 
-import java.util.ArrayDeque;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.Set;
 import static dev.rjc.compiler.nativebridge.NativeIr.*;
 
-/** Typed basic blocks for scalar Java statements. Checked expressions exit through the region's Rust Result. */
+/**
+ * Structured statements for scalar Java bodies. Java source control flow is reducible, so the
+ * tree keeps its loops and exits and the renderer emits the matching Rust constructs. Checked
+ * expressions exit through the region's Rust Result.
+ */
 final class ScalarFlow {
     private ScalarFlow() {}
 
-    sealed interface Statement permits Store, WriteElement {
-        Local destination();
-        boolean mayFail();
-    }
+    sealed interface Statement permits Store, WriteElement, If, Loop, Scope, Break, Return {}
 
     record Store(Local destination, Expr value) implements Statement {
         Store {
             if (destination.type() != value.type() || !(destination.type() instanceof Primitive)) {
-                throw new IllegalArgumentException("scalar store requires a matching primitive local");
+                throw new InvalidIr("scalar store requires a matching primitive local");
             }
         }
-        @Override public boolean mayFail() { return ScalarRegion.mayFail(value); }
     }
 
     /** The optional previous-value local is scoped to evaluation of the compound assignment. */
@@ -30,86 +29,167 @@ final class ScalarFlow {
         WriteElement {
             if (!target.ownedPrimitiveElement() || target.type() != value.type()
                     || previous != null && previous.type() != target.type()) {
-                throw new IllegalArgumentException("element write requires a matching primitive element in owned storage");
+                throw new InvalidIr("element write requires a matching primitive element in owned storage");
             }
         }
-        @Override public Local destination() { return target.base(); }
-        @Override public boolean mayFail() { return true; }
     }
 
-    sealed interface Terminator permits Jump, Branch, Return {
-        List<Integer> successors();
-    }
-
-    record Jump(int target) implements Terminator {
-        @Override public List<Integer> successors() { return List.of(target); }
-    }
-
-    record Branch(Expr condition, int onTrue, int onFalse) implements Terminator {
-        Branch {
-            if (condition.type() != Primitive.BOOL) throw new IllegalArgumentException("branch requires boolean");
-        }
-        @Override public List<Integer> successors() { return List.of(onTrue, onFalse); }
-    }
-
-    record Return(Expr value) implements Terminator {
-        @Override public List<Integer> successors() { return List.of(); }
-    }
-
-    record Block(List<Statement> statements, Terminator terminator) {
-        Block { statements = List.copyOf(statements); }
-
-        boolean mayFail() {
-            if (statements.stream().anyMatch(Statement::mayFail)) return true;
-            return switch (terminator) {
-                case Jump ignored -> false;
-                case Branch branch -> ScalarRegion.mayFail(branch.condition());
-                case Return result -> ScalarRegion.mayFail(result.value());
-            };
+    record If(Expr condition, List<Statement> onTrue, List<Statement> onFalse) implements Statement {
+        If {
+            if (condition.type() != Primitive.BOOL) throw new InvalidIr("branch requires boolean");
+            onTrue = List.copyOf(onTrue);
+            onFalse = List.copyOf(onFalse);
         }
     }
 
-    record Graph(Signature signature, List<Local> parameters, List<Local> locals, int entry, List<Block> blocks)
+    /** Repeats until a {@link Break} names this label or the body returns. */
+    record Loop(int label, List<Statement> body) implements Statement {
+        Loop { body = List.copyOf(body); }
+    }
+
+    /** A block that a {@link Break} with this label leaves early. Java continue targets a scope around the loop body. */
+    record Scope(int label, List<Statement> body) implements Statement {
+        Scope { body = List.copyOf(body); }
+    }
+
+    record Break(int label) implements Statement {}
+
+    record Return(Expr value) implements Statement {}
+
+    record Graph(Signature signature, List<Local> parameters, List<Local> locals, List<Statement> body)
             implements ScalarBody {
         Graph {
             parameters = List.copyOf(parameters);
             locals = List.copyOf(locals);
-            blocks = List.copyOf(blocks);
+            body = List.copyOf(body);
             if (!signature.parameters().equals(parameters.stream().map(Local::type).toList())) {
-                throw new IllegalArgumentException("parameter locals must match the signature");
+                throw new InvalidIr("parameter locals must match the signature");
             }
             var known = new HashSet<>(parameters);
             known.addAll(locals);
-            for (var block : blocks) {
-                if (block.statements().stream().anyMatch(store -> !known.contains(store.destination()))) {
-                    throw new IllegalArgumentException("store to an unknown scalar local");
-                }
-                if (block.terminator() instanceof Return output && output.value().type() != signature.result()) {
-                    throw new IllegalArgumentException("return must match the scalar signature");
-                }
+            validate(body, known, signature.result(), new HashSet<>(), new HashSet<>());
+            if (completes(body)) {
+                throw new InvalidIr("scalar path reaches the end without returning a result");
             }
-            reachable(entry, blocks);
         }
 
-        Map<Integer, Block> reachableBlocks() { return reachable(entry, blocks); }
+        @Override public boolean mayFail() { return ScalarFlow.mayFail(body); }
 
-        @Override public boolean mayFail() {
-            return reachableBlocks().values().stream().anyMatch(Block::mayFail);
+        /** Locals and parameters that a statement writes, in first-write order. */
+        Set<Local> assigned() {
+            var result = new LinkedHashSet<Local>();
+            collectAssigned(body, result);
+            return result;
+        }
+
+        /** Labels that a break names. */
+        Set<Integer> breakTargets() {
+            var result = new HashSet<Integer>();
+            collectBreaks(body, result);
+            return result;
         }
     }
 
-    private static Map<Integer, Block> reachable(int entry, List<Block> blocks) {
-        var reachable = new TreeMap<Integer, Block>();
-        var pending = new ArrayDeque<Integer>();
-        pending.add(entry);
-        while (!pending.isEmpty()) {
-            int target = pending.removeFirst();
-            if (target < 0 || target >= blocks.size()) {
-                throw new IllegalArgumentException("scalar path reaches the end without returning a result");
+    private static void validate(List<Statement> statements, Set<Local> known, Type result,
+                                 Set<Integer> enclosing, Set<Integer> declared) {
+        for (var statement : statements) {
+            switch (statement) {
+                case Store store -> {
+                    if (!known.contains(store.destination())) throw new InvalidIr("store to an unknown scalar local");
+                }
+                case WriteElement write -> {
+                    if (!known.contains(write.target().base())) throw new InvalidIr("store to an unknown scalar local");
+                }
+                case If branch -> {
+                    validate(branch.onTrue(), known, result, enclosing, declared);
+                    validate(branch.onFalse(), known, result, enclosing, declared);
+                }
+                case Loop loop -> labeled(loop.label(), loop.body(), known, result, enclosing, declared);
+                case Scope scope -> labeled(scope.label(), scope.body(), known, result, enclosing, declared);
+                case Break exit -> {
+                    if (!enclosing.contains(exit.label())) throw new InvalidIr("break leaves no enclosing loop or scope");
+                }
+                case Return output -> {
+                    if (output.value().type() != result) throw new InvalidIr("return must match the scalar signature");
+                }
             }
-            var block = blocks.get(target);
-            if (reachable.putIfAbsent(target, block) == null) pending.addAll(block.terminator().successors());
         }
-        return reachable;
+    }
+
+    private static void labeled(int label, List<Statement> body, Set<Local> known, Type result,
+                                Set<Integer> enclosing, Set<Integer> declared) {
+        if (!declared.add(label)) throw new InvalidIr("duplicate control-flow label");
+        enclosing.add(label);
+        validate(body, known, result, enclosing, declared);
+        enclosing.remove(label);
+    }
+
+    /** Whether control can continue after the list. A false answer is exact for return, break and loops without an exit. */
+    static boolean completes(List<Statement> statements) {
+        for (var statement : statements) {
+            boolean completes = switch (statement) {
+                case Store ignored -> true;
+                case WriteElement ignored -> true;
+                case If branch -> completes(branch.onTrue()) || completes(branch.onFalse());
+                case Loop loop -> breaks(loop.body(), loop.label());
+                case Scope scope -> completes(scope.body()) || breaks(scope.body(), scope.label());
+                case Break ignored -> false;
+                case Return ignored -> false;
+            };
+            if (!completes) return false;
+        }
+        return true;
+    }
+
+    private static boolean breaks(List<Statement> statements, int label) {
+        var targets = new HashSet<Integer>();
+        collectBreaks(statements, targets);
+        return targets.contains(label);
+    }
+
+    private static void collectBreaks(List<Statement> statements, Set<Integer> targets) {
+        for (var statement : statements) {
+            switch (statement) {
+                case If branch -> {
+                    collectBreaks(branch.onTrue(), targets);
+                    collectBreaks(branch.onFalse(), targets);
+                }
+                case Loop loop -> collectBreaks(loop.body(), targets);
+                case Scope scope -> collectBreaks(scope.body(), targets);
+                case Break exit -> targets.add(exit.label());
+                case Store ignored -> { }
+                case WriteElement ignored -> { }
+                case Return ignored -> { }
+            }
+        }
+    }
+
+    private static void collectAssigned(List<Statement> statements, Set<Local> assigned) {
+        for (var statement : statements) {
+            switch (statement) {
+                case Store store -> assigned.add(store.destination());
+                case WriteElement write -> assigned.add(write.target().base());
+                case If branch -> {
+                    collectAssigned(branch.onTrue(), assigned);
+                    collectAssigned(branch.onFalse(), assigned);
+                }
+                case Loop loop -> collectAssigned(loop.body(), assigned);
+                case Scope scope -> collectAssigned(scope.body(), assigned);
+                case Break ignored -> { }
+                case Return ignored -> { }
+            }
+        }
+    }
+
+    static boolean mayFail(List<Statement> statements) {
+        return statements.stream().anyMatch(statement -> switch (statement) {
+            case Store store -> ScalarRegion.mayFail(store.value());
+            case WriteElement ignored -> true;
+            case If branch -> ScalarRegion.mayFail(branch.condition()) || mayFail(branch.onTrue()) || mayFail(branch.onFalse());
+            case Loop loop -> mayFail(loop.body());
+            case Scope scope -> mayFail(scope.body());
+            case Break ignored -> false;
+            case Return output -> ScalarRegion.mayFail(output.value());
+        });
     }
 }

@@ -19,12 +19,16 @@ public final class PackagedNative {
 
     private PackagedNative() {}
 
-    public static SymbolLookup open(Class<?> binding, boolean allowJvmFallback) {
+    /**
+     * Loads the host library of a native JAR. A missing target, an unsupported platform or a
+     * damaged library fails here; there is no JVM fallback.
+     */
+    public static SymbolLookup open(Class<?> binding) {
         long stamp = startProfile();
         String os = System.getProperty("os.name", "");
         String arch = System.getProperty("os.arch", "");
         var platform = NativeTarget.detect(os, arch);
-        if (platform.isEmpty()) return missing(os + "/" + arch, allowJvmFallback);
+        if (platform.isEmpty()) throw missing(os + "/" + arch);
         NativeTarget target = platform.orElseThrow();
         // Use the same code source as the generated binding, even if another
         // JAR defines the same resource path on the application classpath.
@@ -39,7 +43,7 @@ public final class PackagedNative {
             if (manifest == null) throw new IllegalStateException("missing RJC native JAR manifest");
             var metadata = manifest.getAttributes(target.resource());
             var entry = jar.getJarEntry(target.resource());
-            if (metadata == null && entry == null) return missing(target.triple(), allowJvmFallback);
+            if (metadata == null && entry == null) throw missing(target.triple());
             String digest = metadata == null ? null : metadata.getValue("RJC-SHA-256");
             if (entry == null || digest == null || !digest.matches("[0-9a-f]{64}")) {
                 throw new IllegalStateException("missing library or SHA-256 for " + target.resource());
@@ -64,6 +68,7 @@ public final class PackagedNative {
                 var scope = Arena.ofShared();
                 try {
                     var symbols = SymbolLookup.libraryLookup(library, scope);
+                    requireAbi(symbols, target.resource());
                     stamp = elapsed("library-load-and-ffm-lookup", stamp);
                     Runtime.getRuntime().addShutdownHook(new Thread(
                             () -> unload(scope, library, directory), "rjc-native-cleanup"));
@@ -82,6 +87,24 @@ public final class PackagedNative {
             throw new IllegalStateException("could not extract " + target.resource(), failure);
         } catch (IllegalArgumentException failure) {
             throw new IllegalStateException("could not load " + target.resource() + " for " + os + "/" + arch, failure);
+        }
+    }
+
+    /** Fails unless the library was generated for this runtime's binding contract. */
+    static void requireAbi(SymbolLookup symbols, String library) {
+        var export = symbols.find(NativeSignature.ABI_VERSION_EXPORT).orElseThrow(() -> new IllegalStateException(
+                "RJC ABI mismatch: " + library + " does not declare an ABI version; this runtime requires version "
+                        + NativeSignature.ABI_VERSION + ". Rebuild the native JAR."));
+        long found;
+        try {
+            found = (long) java.lang.foreign.Linker.nativeLinker().downcallHandle(export,
+                    java.lang.foreign.FunctionDescriptor.of(ValueLayout.JAVA_LONG)).invokeExact();
+        } catch (Throwable failure) {
+            throw new IllegalStateException("could not read the RJC ABI version of " + library, failure);
+        }
+        if (found != NativeSignature.ABI_VERSION) {
+            throw new IllegalStateException("RJC ABI mismatch: " + library + " was built for ABI version " + found
+                    + ", this runtime requires version " + NativeSignature.ABI_VERSION + ". Rebuild the native JAR.");
         }
     }
 
@@ -121,29 +144,40 @@ public final class PackagedNative {
         }
     }
 
-    private static SymbolLookup missing(String target, boolean allowJvmFallback) {
-        if (allowJvmFallback) return null;
-        throw new IllegalStateException("no packaged RJC native library for " + target);
+    private static IllegalStateException missing(String target) {
+        return new IllegalStateException("no packaged RJC native library for " + target
+                + "; this JAR requires native execution and has no JVM fallback");
     }
 
     public static MethodHandle bind(SymbolLookup symbols, NativeSignature signature, String name) {
-        return symbols == null ? null : signature.bind(symbols, name);
+        return signature.bind(symbols, name);
     }
 
     public static MethodHandle bindScalar(SymbolLookup symbols, NativeSignature signature, String name, int arity) {
-        return symbols == null ? null : signature.bindScalar(symbols, name, arity);
+        return signature.bindScalar(symbols, name, arity);
     }
 
-    /** Internal signal to run the authored Java body and reproduce its arithmetic exception. */
-    public static final class RetryArithmetic extends RuntimeException {
-        private RetryArithmetic() { super(null, null, false, false); }
-    }
-
-    public static long arithmeticResult(MemorySegment result) {
+    /** Returns the value of a native result, or throws the Java exception that the native code reported. */
+    public static long result(MemorySegment result) {
         long status = result.get(ValueLayout.JAVA_LONG, Long.BYTES);
-        if (status == 1) throw new RetryArithmetic();
-        if (status != 0) throw new IllegalStateException("unknown RJC arithmetic result status");
-        return result.get(ValueLayout.JAVA_LONG, 0);
+        long value = result.get(ValueLayout.JAVA_LONG, 0);
+        if (status == NativeSignature.STATUS_OK) return value;
+        var fault = fault(status, value);
+        if (fault instanceof Error error) throw error;
+        throw (RuntimeException) fault;
+    }
+
+    /** The exception class and message match what the JVM produces for the same Java operation. */
+    static Throwable fault(long status, long value) {
+        if (status == NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE) return new NegativeArraySizeException(Long.toString(value));
+        if (status == NativeSignature.STATUS_OUT_OF_MEMORY) {
+            return new OutOfMemoryError("RJC native allocation failed" + (value < 0 ? "" : " for " + value + " bytes"));
+        }
+        if (status == NativeSignature.STATUS_DIVIDE_BY_ZERO) return new ArithmeticException("/ by zero");
+        if (status == NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS) {
+            return new ArrayIndexOutOfBoundsException("Index " + (int) value + " out of bounds for length " + (int) (value >>> 32));
+        }
+        return new IllegalStateException("unknown RJC native result status " + status);
     }
 
     public static int invoke(MethodHandle handle, int left, int right) {
@@ -156,17 +190,23 @@ public final class PackagedNative {
         }
     }
 
-    public static long invokeOwnedArray(MethodHandle handle, int size, int elementBytes) {
+    /**
+     * Calls a kernel that owns one native array of {@code size} elements. A negative size throws as
+     * Java does. A payload over the native memory budget throws OutOfMemoryError; the authored
+     * Java allocation is never used instead.
+     */
+    public static int invokeOwnedArray(MethodHandle handle, int size, int elementBytes) {
+        if (elementBytes < 1) throw new IllegalArgumentException("invalid native element size");
+        if (size < 0) throw new NegativeArraySizeException(Integer.toString(size));
         long bytes = (long) size * elementBytes;
-        if (size < 0 || elementBytes < 1 || bytes > NativeSignature.MAX_NATIVE_ARRAY_BYTES) {
-            return NativeSignature.RETRY_ARRAY_ON_JVM;
-        }
         var budget = NativeMemoryBudget.configured();
-        if (!budget.reserve(bytes)) return NativeSignature.RETRY_ARRAY_ON_JVM;
-        try {
-            long result = (long) handle.invokeExact(size);
-            if (result != NativeSignature.RETRY_ARRAY_ON_JVM) Math.toIntExact(result);
-            return result;
+        if (!budget.reserve(bytes)) {
+            throw new OutOfMemoryError("RJC native memory budget exceeded: " + bytes + " bytes requested, limit "
+                    + budget.read().limitBytes() + " (rjc.native.memoryBudgetBytes)");
+        }
+        try (var arena = Arena.ofConfined()) {
+            var result = (MemorySegment) handle.invokeExact((java.lang.foreign.SegmentAllocator) arena, size);
+            return Math.toIntExact(result(result));
         } catch (RuntimeException | Error failure) {
             throw failure;
         } catch (Throwable failure) {

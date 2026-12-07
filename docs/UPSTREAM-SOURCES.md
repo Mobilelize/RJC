@@ -4,6 +4,9 @@ Upstream implementation source is useful for research but is not vendored into t
 RJC repository. The local copies under `research/upstream/` are excluded by
 `.gitignore`. This tracked manifest lets contributors reproduce the local cache.
 
+These are source references. The build toolchain is defined separately in
+`definitions/toolchain.json` and may be a later stable Rust release.
+
 | Repository / tag | Resolved commit | Archive URL | SHA-256 | License |
 |---|---|---|---|---|
 | [rust-lang/rust](https://github.com/rust-lang/rust), `1.91.0` | `f8297e351a40c1439a467bbbb6879088047f50b3` | [source archive](https://github.com/rust-lang/rust/archive/refs/tags/1.91.0.tar.gz) | `2ce409cbf48e9e41d83fbc1858931cf83129baacf982eafe65109d62843812c` | Primarily Apache-2.0 OR MIT; inspect per-file and third-party notices. |

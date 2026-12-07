@@ -1,4 +1,4 @@
-"""Generate attributed Java mapping tables and verify signatures against pinned rustc."""
+"""Generate attributed Java mapping tables and verify signatures against the configured rustc."""
 
 import argparse
 import json
@@ -7,6 +7,7 @@ import re
 import subprocess
 import tempfile
 
+import rust_toolchain
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "compiler/src/main/java/dev/rjc/compiler/nativebridge"
@@ -53,11 +54,7 @@ import dev.rjc.compiler.nativebridge.NativeLibraryMappings.Access;
 
 
 def verify_rustc(rustc, data):
-    output = subprocess.run([rustc, "-Vv"], capture_output=True, text=True, check=True).stdout
-    research = json.loads((ROOT / "tools/research-topics.json").read_text(encoding="utf-8"))
-    revision = research["repositories"]["rust"]["revision"]
-    if f"commit-hash: {revision}" not in output.splitlines():
-        raise ValueError("Rust library mapping verification requires the pinned rustc")
+    print("Using " + rust_toolchain.describe(rustc))
     checks = "\n".join(f"const _: {op['signature']} = {op['function']};"
                        for group in data["groups"] for op in group["operations"])
     with tempfile.TemporaryDirectory(prefix="rjc-library-mappings-") as directory:

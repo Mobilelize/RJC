@@ -43,71 +43,128 @@ class NativeJarPackagingTest {
         Path file = Files.writeString(dir.resolve("Arithmetic.java"), java);
         var translation = RustKernelEmitter.translate(file, true);
         String facade = NativeJarPackager.facade(translation, "__RjcNative_Arithmetic");
-        assertTrue(facade.contains("if (__RjcNative_Arithmetic.AVAILABLE) return __RjcNative_Arithmetic.call_add(x, y);"));
-        assertTrue(facade.contains("private static int helper(int x, int y) { return x+y; }"));
+        assertTrue(facade.contains("public static int add(int x, int y) { return __RjcNative_Arithmetic.call_add(x, y); }"));
+        // No authored native body survives as JVM code: the bound method dispatches and the private one cannot run.
+        assertFalse(facade.contains("return helper(x,y)"));
+        assertFalse(facade.contains("return x+y"));
+        assertTrue(facade.contains("private static int helper(int x, int y) { throw new java.lang.IllegalStateException("));
+        assertEquals(java.lines().count(), facade.lines().count());
         assertEquals(java, Files.readString(file));
     }
 
-    @Test void selectsOneNativeEntryInAMixedJavaSource() throws Exception {
+    @Test void methodsAreNativeUnlessMarkedJvm() throws Exception {
         String java = """
                 package sample;
+                import dev.rjc.runtime.Jvm;
                 import java.util.Objects;
                 class Mixed {
-                    public static int apply(State state, int delta) {
+                    @Jvm public static int apply(State state, int delta) {
                         int next = compute(Objects.requireNonNull(state).value, delta);
                         state.value = next;
                         return next;
                     }
-                    public static int apply(State state) { return apply(state, 1); }
+                    @Jvm public static int apply(State state) { return apply(state, 1); }
                     public static int compute(int left, int right) { return add(left, right); }
                     public static int add(int left, int right) { return left + right; }
                 }
                 """;
         Path entry = Files.writeString(dir.resolve("Mixed.java"), java);
         Path state = Files.writeString(dir.resolve("State.java"), "package sample; class State { int value; }");
-        var translation = RustKernelEmitter.translate(entry, true, List.of(), Set.of("compute"), List.of(state));
-        assertEquals(List.of("compute"), translation.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
+        var translation = RustKernelEmitter.translate(entry, true, List.of(), List.of(state));
+        assertEquals(List.of("compute", "add"), translation.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
         assertTrue(translation.rust().contains("pub extern \"C\" fn rjc_compute"));
-        assertTrue(translation.rust().contains("fn __rjc_helper_"));
+        assertTrue(translation.rust().contains("pub extern \"C\" fn rjc_add"));
         assertFalse(translation.rust().contains("rjc_apply"));
-        assertFalse(translation.rust().contains("rjc_add"));
         String facade = NativeJarPackager.facade(translation, "Binding");
         assertTrue(facade.contains("state.value = next;"));
-        assertTrue(facade.contains("public static int add(int left, int right) { return left + right; }"));
-        assertTrue(facade.contains("return Binding.call_compute(left, right);"));
+        assertTrue(facade.contains("{ return Binding.call_add(left, right); }"));
+        assertTrue(facade.contains("{ return Binding.call_compute(left, right); }"));
+        assertFalse(facade.contains("return left + right;"));
         assertEquals(java, Files.readString(entry));
     }
 
-    @Test void rejectsUnknownOrUnverifiedMixedNativeSelections() throws Exception {
-        Path entry = Files.writeString(dir.resolve("Mixed.java"), """
-                package sample;
-                class Mixed {
-                    public static int external(int x, int y) { return Managed.add(x, y); }
-                    public static int object(Object value, int y) { return value.hashCode() + y; }
-                    public static int compute(int x, int y) { return x + y; }
-                    public static int compute(int x) { return x; }
-                    private static int hidden(int x, int y) { return x + y; }
-                }
-                """);
+    @Test void nativeDesignatedCodeCompilesOrTheBuildFails() throws Exception {
         Path managed = Files.writeString(dir.resolve("Managed.java"),
                 "package sample; class Managed { static int add(int a, int b) { return a + b; } }");
-        var cases = java.util.Map.of("external", "native call requires a static method in a selected native source",
-                "object", "native export requires", "compute", "overloaded kernel names",
-                "hidden", "selected native method must be public", "missing", "unknown selected native methods");
+        Path entry = dir.resolve("Mixed.java");
+        String template = """
+                package sample;
+                import dev.rjc.runtime.Jvm;
+                import dev.rjc.runtime.NativeOnly;
+                class Mixed {
+                    %s
+                    public static int compute(int x, int y) { return x + y; }
+                }
+                """;
+        var cases = new java.util.LinkedHashMap<String, String>();
+        // Unsupported code is never moved to the JVM on its own.
+        cases.put("public static int external(int x, int y) { return Managed.add(x, y); }",
+                "native call requires a static method in a selected native source");
+        cases.put("public static int object(Object value, int y) { return value.hashCode() + y; }", "native export requires");
+        cases.put("private static long unused() { return System.nanoTime(); }", "is native by default");
+        cases.put("public static int compute(int x) { return x; }", "overloaded kernel names");
+        // A native method cannot call into the JVM until bridges exist, and never when it is @NativeOnly.
+        cases.put("@Jvm static int managed(int x) { return Managed.add(x, 1); } public static int viaJvm(int x) { return managed(x); }",
+                "native code calls @Jvm method managed");
+        cases.put("@Jvm @NativeOnly public static int both(int x) { return x; }", "@Jvm and @NativeOnly cannot both apply");
+        // JVM code may only enter native code through a binding.
+        cases.put("private static int hidden(int x) { return x + 1; } @Jvm public static int leak(int x) { return hidden(x); }",
+                "JVM code calls native method Mixed.hidden");
         for (var test : cases.entrySet()) {
-            var failure = assertThrows(IllegalArgumentException.class, () ->
-                    RustKernelEmitter.translate(entry, true, List.of(), Set.of(test.getKey()), List.of(managed)));
+            Files.writeString(entry, template.formatted(test.getKey()));
+            var failure = assertThrows(IllegalArgumentException.class,
+                    () -> RustKernelEmitter.translate(entry, true, List.of(), List.of(managed)));
             assertTrue(failure.getMessage().contains(test.getValue()), failure::getMessage);
         }
+        Files.writeString(entry, template.formatted("public static int external(int x, int y) { return Managed.add(x, y); }"));
+        var guidance = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(), List.of(managed))).getMessage();
+        assertTrue(guidance.contains("Mixed.java:5"), guidance);
+        assertTrue(guidance.contains("Fix:") && guidance.contains("@dev.rjc.runtime.Jvm"), guidance);
+
+        // The explicit boundary makes the same source valid, and @NativeOnly is accepted on native code.
+        Files.writeString(entry, template.formatted(
+                "@Jvm public static int external(int x, int y) { return Managed.add(compute(x, y), y); } "
+                        + "@NativeOnly public static int twice(int x) { return compute(x, x); }"));
+        assertEquals(List.of("twice", "compute"), RustKernelEmitter.translate(entry, true, List.of(), List.of(managed))
+                .bindings().stream().map(RustKernelEmitter.Binding::name).toList());
+
+        // A class-level @Jvm covers its methods, and a package-level one covers its classes.
+        Path jvmClass = Files.writeString(dir.resolve("Helper.java"),
+                "package sample; @dev.rjc.runtime.Jvm class Helper { static int twice(int x) { return x * 2; } }");
+        Files.writeString(entry, "package sample; class Mixed { public static int compute(int x) { return Helper.twice(x); } }");
+        var classLevel = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(jvmClass), List.of()));
+        assertTrue(classLevel.getMessage().contains("native code calls @Jvm method twice"), classLevel::getMessage);
+        Files.writeString(jvmClass, "package sample; class Helper { static int twice(int x) { return x * 2; } }");
+        Path packageInfo = Files.writeString(dir.resolve("package-info.java"), "@dev.rjc.runtime.Jvm package sample;");
+        var packageLevel = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(jvmClass), List.of(packageInfo)));
+        assertTrue(packageLevel.getMessage().contains("has no native method: @Jvm applies to every method of Mixed"),
+                packageLevel::getMessage);
+        Files.delete(packageInfo);
+
+        // JVM application code is checked too.
+        Path helper = Files.writeString(dir.resolve("Helper.java"),
+                "package sample; class Helper { static int twice(int x) { return x * 2; } }");
+        Path application = Files.writeString(dir.resolve("Main.java"),
+                "package sample; class Main { static int run() { return Helper.twice(4); } }");
+        Files.writeString(entry, "package sample; class Mixed { public static int compute(int x) { return Helper.twice(x); } }");
+        var direct = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(helper), List.of(application)));
+        assertTrue(direct.getMessage().contains("JVM code calls native method Helper.twice"), direct::getMessage);
+
         Files.writeString(entry, """
                 package sample;
                 import static sample.Managed.*;
+                import dev.rjc.runtime.Jvm;
                 class Mixed {
+                    @Jvm static int jvm(int x) { return x; }
                     public static int compute(int x, int y) { return x + y; }
                 }
                 """);
         var shadowing = assertThrows(IllegalArgumentException.class, () ->
-                RustKernelEmitter.translate(entry, true, List.of(), Set.of("compute"), List.of(managed)));
+                RustKernelEmitter.translate(entry, true, List.of(), List.of(managed)));
         assertTrue(shadowing.getMessage().contains("static imports"));
     }
 
@@ -151,7 +208,10 @@ class NativeJarPackagingTest {
         assertFalse(rust.contains("__rjc_sum_slice"));
         assertTrue(rust.contains("rjc_half(rjc_sum(values))"));
         assertTrue(rust.contains("arg0.wrapping_div(2_i32)"));
-        assertTrue(NativeJarPackager.facade(translation, "Binding").contains("if (a != null && Binding.AVAILABLE)"));
+        String facade = NativeJarPackager.facade(translation, "Binding");
+        assertTrue(facade.contains("public static int process(int[] a) { return Binding.call_process(a); }"));
+        assertFalse(facade.contains("AVAILABLE"));
+        assertFalse(facade.contains("total += next"));
     }
 
     @Test void rejectsAnArrayGraphThatWouldRereadTheJavaArray() throws Exception {
@@ -206,16 +266,18 @@ class NativeJarPackagingTest {
         var translation = RustKernelEmitter.translate(entry, true, List.of(helper));
         assertTrue(translation.bindings().stream().allMatch(entryPoint -> entryPoint.signature() == NativeSignature.OWNED_INT_ARRAY));
         String rust = translation.rust();
-        assertTrue(rust.contains("fn __rjc_run_owned_array(size: i32) -> i64"));
+        assertTrue(rust.contains("fn __rjc_run_owned_array(size: i32) -> RjcResult"));
         assertTrue(rust.contains("try_reserve_exact(count)"));
         assertTrue(rust.contains("values.extend((0..size).map(|index| index.wrapping_mul(2_i32)))"));
         assertTrue(rust.contains("values.resize(count, 0_i32)"));
         assertTrue(rust.contains("__rjc_helper_0(&values)"));
         assertFalse(rust.contains("from_raw_parts"));
         String facade = NativeJarPackager.facade(translation, "Binding");
-        assertTrue(facade.contains("if (size >= 0 && size <= " + NativeSignature.MAX_NATIVE_ARRAY_LENGTH));
-        assertTrue(facade.contains("__RjcNative_result != " + NativeSignature.RETRY_ARRAY_ON_JVM + "L"));
-        assertTrue(facade.contains("int[] data = new int[size];"));
+        assertTrue(facade.contains("{ return Binding.call_run(size); }"));
+        assertFalse(facade.contains("int[] data = new int[size];"));
+        assertTrue(rust.contains("return RjcResult::fault(JavaFault::NegativeArraySize(size));"));
+        assertTrue(rust.contains("return RjcResult::fault(JavaFault::OutOfMemory("));
+        assertFalse(rust.contains("RETRY"));
     }
 
     @Test void rejectsEscapingAliasesAndUnprovenFillBounds() throws Exception {
@@ -232,8 +294,8 @@ class NativeJarPackagingTest {
                 """;
         Files.writeString(entry, source.formatted("for (int i = 0; i < size; i++) data[i + 1] = i;", "data"));
         var checked = RustKernelEmitter.translate(entry, true, List.of(helper));
-        assertTrue(checked.rust().contains(".get_mut(index).ok_or(())?"));
-        assertTrue(checked.rust().contains(".map_or(RETRY_ON_JVM, i64::from)"));
+        assertTrue(checked.rust().contains(".get_mut(position as usize).ok_or(JavaFault::IndexOutOfBounds(position, length))?"));
+        assertTrue(checked.rust().contains(".map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))"));
         Files.writeString(entry, source.formatted("int[] alias = data;", "alias"));
         assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
 
@@ -280,7 +342,7 @@ class NativeJarPackagingTest {
         assertTrue(translation.rust().contains("value.field0.wrapping_add(value.field1)"));
         assertFalse(translation.rust().contains("from_raw_parts"));
         assertEquals(8, translation.bindings().get(1).elementBytes());
-        assertTrue(NativeJarPackager.facade(translation, "Binding").contains("size <= 524288"));
+        assertTrue(NativeJarPackager.facade(translation, "Binding").contains("Binding.call_"));
 
         Files.writeString(entry, Files.readString(entry)
                 .replace("for (int i = 0; i < size; i++) points[i] = new Point(i, i * 2);", ""));
@@ -312,7 +374,7 @@ class NativeJarPackagingTest {
         assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true, List.of(point)));
     }
 
-    @Test void executesTheOriginalJavaAllocationAfterANativeReservationFailure() throws Exception {
+    @Test void aRejectedNativeAllocationNeverRunsTheAuthoredJavaBody() throws Exception {
         Path entry = Files.writeString(dir.resolve("Batch.java"), """
                 public class Batch {
                     public static int run(int size) {
@@ -325,17 +387,24 @@ class NativeJarPackagingTest {
         Path helper = writeSumHelper();
         var translation = RustKernelEmitter.translate(entry, true, List.of(helper));
         Files.writeString(entry, NativeJarPackager.facade(translation, "Binding"));
+        var unit = translation.helpers().getFirst();
+        Files.writeString(helper, NativeJarPackager.replaceBodies(unit.java(), List.of(), unit.nativeBodies(), ""));
         Path binding = Files.writeString(dir.resolve("Binding.java"), """
                 final class Binding {
-                    static final boolean AVAILABLE = true;
-                    static long call_run(int size) { return %dL; }
+                    static int call_run(int size) { throw new OutOfMemoryError("native budget"); }
                 }
-                """.formatted(NativeSignature.RETRY_ARRAY_ON_JVM));
+                """);
         Path classes = Files.createDirectory(dir.resolve("classes"));
         assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", classes.toString(),
                 entry.toString(), helper.toString(), binding.toString()));
         try (var loader = new URLClassLoader(new URL[] { classes.toUri().toURL() })) {
-            assertEquals(137 * 136, loader.loadClass("Batch").getMethod("run", int.class).invoke(null, 137));
+            var failure = assertThrows(java.lang.reflect.InvocationTargetException.class,
+                    () -> loader.loadClass("Batch").getMethod("run", int.class).invoke(null, 137));
+            assertInstanceOf(OutOfMemoryError.class, failure.getCause());
+            var sum = loader.loadClass("Helper").getDeclaredMethod("sum", int[].class);
+            sum.setAccessible(true);
+            var internal = assertThrows(java.lang.reflect.InvocationTargetException.class, () -> sum.invoke(null, new int[] {1}));
+            assertInstanceOf(IllegalStateException.class, internal.getCause());
         }
     }
 
@@ -361,13 +430,21 @@ class NativeJarPackagingTest {
                 class Helper {
                     public static int run(int a, int b) { return a + b; }
                     public static int run(int value) { return value / 2; }
-                    static long jvmOnly() { return System.nanoTime(); }
+                    @dev.rjc.runtime.Jvm static long jvmOnly() { return System.nanoTime(); }
                 }
                 """);
         var translation = RustKernelEmitter.translate(entry, true, List.of(helper));
+        // A helper's native bodies are replaced; its @Jvm method keeps its authored body.
+        var unit = translation.helpers().getFirst();
+        String helperFacade = NativeJarPackager.replaceBodies(unit.java(), List.of(), unit.nativeBodies(), "");
+        assertTrue(helperFacade.contains("return System.nanoTime();"));
+        assertFalse(helperFacade.contains("return a + b;"));
+        assertFalse(helperFacade.contains("return value / 2;"));
         assertEquals(List.of("run"), translation.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
         assertTrue(translation.rust().contains("__rjc_helper_1(__rjc_helper_0(arg0, arg1))"));
-        assertEquals(1, translation.rust().split("#\\[no_mangle\\]", -1).length - 1);
+        // One export for the entry and one for the ABI version.
+        assertEquals(2, translation.rust().split("#\\[no_mangle\\]", -1).length - 1);
+        assertTrue(translation.rust().contains("pub extern \"C\" fn rjc_abi_version() -> i64"));
         assertFalse(translation.rust().contains("__rjc_helper_2"));
     }
 

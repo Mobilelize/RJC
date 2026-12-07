@@ -13,6 +13,7 @@ import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.ForLoopTree;
 import com.sun.source.tree.IdentifierTree;
 import com.sun.source.tree.IfTree;
+import com.sun.source.tree.LabeledStatementTree;
 import com.sun.source.tree.ParenthesizedTree;
 import com.sun.source.tree.ReturnTree;
 import com.sun.source.tree.StatementTree;
@@ -28,20 +29,39 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import javax.lang.model.element.Element;
+import javax.lang.model.element.Name;
 import static dev.rjc.compiler.nativebridge.NativeIr.*;
 import static dev.rjc.compiler.nativebridge.ScalarFlow.*;
 
-/** Lowers javac-attributed local statements. Javac has already checked definite assignment and reachability. */
+/**
+ * Lowers javac-attributed local statements in source order. Javac has already checked definite
+ * assignment and reachability.
+ */
 final class JavaScalarControlFlow {
-    private record Loop(int breakTo, int continueTo) {}
+    /** An enclosing Java statement that break or continue can name. Loops have a continue scope. */
+    private static final class Target {
+        final Name name;
+        final int exit;
+        final int next;
+        final boolean loop;
+        boolean continued;
 
-    private final List<Block> blocks = new ArrayList<>();
+        Target(Name name, int exit, int next, boolean loop) {
+            this.name = name;
+            this.exit = exit;
+            this.next = next;
+            this.loop = loop;
+        }
+    }
+
     private final Map<Element, Local> names;
     private final List<Local> locals = new ArrayList<>();
+    private final List<Target> targets = new ArrayList<>();
     private final Function<Tree, Element> element;
     private final BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar;
     private final BiFunction<Tree, String, IllegalArgumentException> diagnostic;
     private final Primitive resultType;
+    private int labels;
 
     JavaScalarControlFlow(Map<Element, Local> parameters, Function<Tree, Element> element,
                           BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar,
@@ -72,67 +92,121 @@ final class JavaScalarControlFlow {
                 return null;
             }
         }.scan(body, null);
-        int entry = statements(body, -1, null);
+        var statements = new ArrayList<Statement>();
+        for (var item : body) statement(item, null, statements);
         return new Graph(new Signature(resultType, parameters.stream().map(Local::type).toList()),
-                parameters, locals, entry, blocks);
+                parameters, locals, statements);
     }
 
-    private int statements(List<? extends StatementTree> statements, int next, Loop loop) {
-        int entry = next;
-        for (var item : statements.reversed()) entry = statement(item, entry, loop);
-        return entry;
+    private List<Statement> nested(StatementTree statement) {
+        var output = new ArrayList<Statement>();
+        statement(statement, null, output);
+        return output;
     }
 
-    private int statement(StatementTree statement, int next, Loop loop) {
-        return switch (statement) {
-            case BlockTree block -> statements(block.getStatements(), next, loop);
-            case EmptyStatementTree ignored -> next;
-            case VariableTree declaration -> declaration.getInitializer() == null ? next
-                    : store(new Place(names.get(element.apply(declaration))), null, expression(declaration.getInitializer()), next);
-            case ExpressionStatementTree operation -> assignment(operation.getExpression(), next);
-            case ReturnTree ret -> add(new Return(PrimitiveSemantics.convert(expression(ret.getExpression()), resultType)));
-            case IfTree branch -> {
-                int onTrue = statement(branch.getThenStatement(), next, loop);
-                int onFalse = branch.getElseStatement() == null ? next : statement(branch.getElseStatement(), next, loop);
-                yield add(branch(expression(branch.getCondition()), onTrue, onFalse));
+    private void statement(StatementTree statement, Name label, List<Statement> output) {
+        switch (statement) {
+            case LabeledStatementTree labeled -> {
+                if (label != null) throw diagnostic.apply(statement, "unsupported primitive control-flow statement");
+                statement(labeled.getStatement(), labeled.getLabel(), output);
             }
-            case WhileLoopTree repeat -> repeat(repeat.getCondition(), repeat.getStatement(), next, false);
-            case DoWhileLoopTree repeat -> repeat(repeat.getCondition(), repeat.getStatement(), next, true);
-            case ForLoopTree repeat -> forLoop(repeat, next);
-            case BreakTree stop when loop != null && stop.getLabel() == null -> loop.breakTo();
-            case ContinueTree again when loop != null && again.getLabel() == null -> loop.continueTo();
+            case WhileLoopTree repeat -> loop(label, List.of(), repeat.getCondition(), repeat.getStatement(), List.of(), false, output);
+            case DoWhileLoopTree repeat -> loop(label, List.of(), repeat.getCondition(), repeat.getStatement(), List.of(), true, output);
+            case ForLoopTree repeat -> loop(label, repeat.getInitializer(), repeat.getCondition(), repeat.getStatement(),
+                    repeat.getUpdate(), false, output);
+            default -> {
+                if (label == null) {
+                    simple(statement, output);
+                } else {
+                    var target = new Target(label, labels++, -1, false);
+                    targets.add(target);
+                    var body = new ArrayList<Statement>();
+                    simple(statement, body);
+                    targets.removeLast();
+                    output.add(new Scope(target.exit, body));
+                }
+            }
+        }
+    }
+
+    private void simple(StatementTree statement, List<Statement> output) {
+        switch (statement) {
+            case BlockTree block -> {
+                for (var item : block.getStatements()) statement(item, null, output);
+            }
+            case EmptyStatementTree ignored -> { }
+            case VariableTree declaration -> {
+                if (declaration.getInitializer() != null) {
+                    output.add(store(new Place(names.get(element.apply(declaration))), null,
+                            expression(declaration.getInitializer())));
+                }
+            }
+            case ExpressionStatementTree operation -> output.add(assignment(operation.getExpression()));
+            case ReturnTree ret -> output.add(new Return(PrimitiveSemantics.convert(expression(ret.getExpression()), resultType)));
+            case IfTree branch -> {
+                var condition = expression(branch.getCondition());
+                if (condition instanceof Constant constant && constant.value() instanceof Boolean known) {
+                    if (known) statement(branch.getThenStatement(), null, output);
+                    else if (branch.getElseStatement() != null) statement(branch.getElseStatement(), null, output);
+                } else {
+                    output.add(new If(condition, nested(branch.getThenStatement()),
+                            branch.getElseStatement() == null ? List.of() : nested(branch.getElseStatement())));
+                }
+            }
+            case BreakTree stop -> output.add(new Break(target(stop, stop.getLabel(), false).exit));
+            case ContinueTree again -> {
+                var target = target(again, again.getLabel(), true);
+                target.continued = true;
+                output.add(new Break(target.next));
+            }
             default -> throw diagnostic.apply(statement, "unsupported primitive control-flow statement");
-        };
+        }
     }
 
-    private int repeat(ExpressionTree condition, StatementTree body, int next, boolean postTest) {
-        int test = reserve();
-        int start = statement(body, test, new Loop(next, test));
-        blocks.set(test, new Block(List.of(), branch(expression(condition), start, next)));
-        return postTest ? start : test;
+    private Target target(StatementTree statement, Name label, boolean loopOnly) {
+        for (var target : targets.reversed()) {
+            if (label == null ? target.loop : label.contentEquals(target.name == null ? "" : target.name)) {
+                if (loopOnly && !target.loop) break;
+                return target;
+            }
+        }
+        throw diagnostic.apply(statement, "unsupported primitive control-flow statement");
     }
 
-    private int forLoop(ForLoopTree loop, int next) {
-        int test = reserve();
-        int update = statements(loop.getUpdate(), test, null);
-        int start = statement(loop.getStatement(), update, new Loop(next, update));
-        var condition = loop.getCondition() == null ? new Constant(Primitive.BOOL, true) : expression(loop.getCondition());
-        blocks.set(test, new Block(List.of(), branch(condition, start, next)));
-        return statements(loop.getInitializer(), test, null);
+    /** Evaluation order: initializers, then per iteration the test, the body and the updates. A post-test loop runs the body first. */
+    private void loop(Name label, List<? extends StatementTree> initializers, ExpressionTree condition, StatementTree body,
+                      List<? extends StatementTree> updates, boolean postTest, List<Statement> output) {
+        for (var initializer : initializers) statement(initializer, null, output);
+        var target = new Target(label, labels++, labels++, true);
+        var iteration = new ArrayList<Statement>();
+        if (!postTest) test(condition, target.exit, iteration);
+        targets.add(target);
+        var statements = nested(body);
+        targets.removeLast();
+        if (target.continued) iteration.add(new Scope(target.next, statements));
+        else iteration.addAll(statements);
+        for (var update : updates) statement(update, null, iteration);
+        if (postTest) test(condition, target.exit, iteration);
+        output.add(new Loop(target.exit, iteration));
     }
 
-    private static Terminator branch(Expr condition, int yes, int no) {
-        if (condition instanceof Constant constant && constant.value() instanceof Boolean known) return new Jump(known ? yes : no);
-        return new Branch(condition, yes, no);
+    private void test(ExpressionTree condition, int exit, List<Statement> output) {
+        if (condition == null) return;
+        var value = expression(condition);
+        if (value instanceof Constant constant && constant.value() instanceof Boolean known) {
+            if (!known) output.add(new Break(exit));
+        } else {
+            output.add(new If(value, List.of(), List.of(new Break(exit))));
+        }
     }
 
-    private int assignment(ExpressionTree statement, int next) {
+    private Statement assignment(ExpressionTree statement) {
         if (statement instanceof AssignmentTree assignment) {
-            return store(destination(assignment.getVariable()), null, expression(assignment.getExpression()), next);
+            return store(destination(assignment.getVariable()), null, expression(assignment.getExpression()));
         }
         if (statement instanceof CompoundAssignmentTree assignment) {
             return update(destination(assignment.getVariable()), PrimitiveOperator.fromAssignment(assignment.getKind()),
-                    expression(assignment.getExpression()), next);
+                    expression(assignment.getExpression()));
         }
         if (statement instanceof UnaryTree unary) {
             var operator = switch (unary.getKind()) {
@@ -141,7 +215,7 @@ final class JavaScalarControlFlow {
                 default -> null;
             };
             if (operator != null) {
-                return update(destination(unary.getExpression()), operator, new Constant(1), next);
+                return update(destination(unary.getExpression()), operator, new Constant(1));
             }
         }
         throw diagnostic.apply(statement, "expected a primitive local assignment or increment");
@@ -166,30 +240,14 @@ final class JavaScalarControlFlow {
 
     private Expr expression(ExpressionTree expression) { return scalar.apply(expression, names); }
 
-    private int update(Place place, PrimitiveOperator operator, Expr rhs, int next) {
+    private Statement update(Place place, PrimitiveOperator operator, Expr rhs) {
         var previous = place.ownedPrimitiveElement() ? new Local("previous", place.type()) : null;
         var left = previous == null ? new Read(place) : new Read(previous);
-        return store(place, previous, PrimitiveSemantics.binary(operator, left, rhs), next);
+        return store(place, previous, PrimitiveSemantics.binary(operator, left, rhs));
     }
 
-    private int store(Place place, Local previous, Expr value, int next) {
+    private Statement store(Place place, Local previous, Expr value) {
         var converted = PrimitiveSemantics.convert(value, (Primitive) place.type());
-        Statement operation = place.ownedPrimitiveElement()
-                ? new WriteElement(place, previous, converted) : new Store(place.base(), converted);
-        int id = reserve();
-        blocks.set(id, new Block(List.of(operation), new Jump(next)));
-        return id;
-    }
-
-    private int add(Terminator terminator) {
-        int id = reserve();
-        blocks.set(id, new Block(List.of(), terminator));
-        return id;
-    }
-
-    private int reserve() {
-        int id = blocks.size();
-        blocks.add(null);
-        return id;
+        return place.ownedPrimitiveElement() ? new WriteElement(place, previous, converted) : new Store(place.base(), converted);
     }
 }

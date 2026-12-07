@@ -1,6 +1,7 @@
 package dev.rjc.compiler.nativebridge;
 
 import dev.rjc.runtime.NativeSignature;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -10,14 +11,50 @@ import static dev.rjc.compiler.nativebridge.NativeIr.*;
 final class RustRegionSource {
     private RustRegionSource() {}
 
-    static final String CHECKED_RESULT = """
+    /**
+     * A Java exception raised by native code, with the operands its message needs. The Java
+     * binding constructs the exception from the status and payload; the method is not re-run.
+     * Status values match {@link NativeSignature}.
+     */
+    static final String FAULTS = """
+
+            #[allow(dead_code)]
+            #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+            pub enum JavaFault {
+                DivideByZero,
+                IndexOutOfBounds(i32, i32),
+                NegativeArraySize(i32),
+                OutOfMemory(i64),
+            }
 
             #[repr(C)]
-            pub struct RjcArithmeticResult {
-                value: i64,
-                status: i64,
+            #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+            pub struct RjcResult {
+                pub value: i64,
+                pub status: i64,
             }
-            """;
+
+            #[allow(dead_code)]
+            impl RjcResult {
+                fn ok(value: i64) -> Self {
+                    RjcResult { value, status: %d }
+                }
+
+                fn fault(fault: JavaFault) -> Self {
+                    match fault {
+                        JavaFault::DivideByZero => RjcResult { value: 0, status: %d },
+                        JavaFault::IndexOutOfBounds(index, length) => RjcResult {
+                            value: (i64::from(length as u32) << 32) | i64::from(index as u32),
+                            status: %d,
+                        },
+                        JavaFault::NegativeArraySize(size) => RjcResult { value: i64::from(size), status: %d },
+                        JavaFault::OutOfMemory(bytes) => RjcResult { value: bytes, status: %d },
+                    }
+                }
+            }
+            """.formatted(NativeSignature.STATUS_OK, NativeSignature.STATUS_DIVIDE_BY_ZERO,
+                    NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE,
+                    NativeSignature.STATUS_OUT_OF_MEMORY);
 
     static String scalarExport(NativeSignature abi, String method, String target, Signature signature) {
         int arity = signature.parameters().size();
@@ -27,11 +64,11 @@ final class RustRegionSource {
                 .collect(Collectors.joining(", ")) + ")";
         var type = (Primitive) signature.result();
         boolean checked = abi == NativeSignature.CHECKED_SCALAR;
-        String result = checked ? "RjcArithmeticResult" : "i64";
+        String result = checked ? "RjcResult" : "i64";
         String body = checked ? """
                     match %s {
-                        Ok(value) => RjcArithmeticResult { value: %s, status: 0 },
-                        Err(()) => RjcArithmeticResult { value: 0, status: 1 },
+                        Ok(value) => RjcResult::ok(%s),
+                        Err(fault) => RjcResult::fault(fault),
                     }
                 """.formatted(call, toBits(type, "value")) : "    " + toBits(type, call) + "\n";
         return "\n#[no_mangle]\npub extern \"C\" fn " + abi.symbol(method) + "(" + arguments + ") -> "
@@ -94,8 +131,12 @@ final class RustRegionSource {
         var rust = new StringBuilder(place.base().name());
         int fieldStart = 0;
         if (place.indexedPrimitiveRead()) {
-            if (checkedCalls == null) throw new IllegalArgumentException("indexed reads require a checked region");
-            rust.insert(0, "(*").append(".get(").append(index(place, checkedCalls)).append(").ok_or(())?)");
+            if (checkedCalls == null) throw new InvalidIr("indexed reads require a checked region");
+            String array = place.base().name();
+            rust.setLength(0);
+            rust.append("(*{ let position: i32 = ").append(index(place, checkedCalls)).append("; ").append(array)
+                    .append(".get(position as usize).ok_or(JavaFault::IndexOutOfBounds(position, ").append(array)
+                    .append(".len() as i32))? })");
             fieldStart = 1;
         }
         for (var step : place.projections().subList(fieldStart, place.projections().size())) {
@@ -107,7 +148,7 @@ final class RustRegionSource {
 
     private static String index(Place place, Set<String> checkedCalls) {
         var step = (Index) place.projections().getFirst();
-        return "(" + expression(step.index(), checkedCalls) + ") as usize";
+        return expression(step.index(), checkedCalls);
     }
     private static String literal(Constant constant) {
         return switch (constant.type()) {
@@ -137,10 +178,10 @@ final class RustRegionSource {
         if (!operator.wrappingMethod.isEmpty() && PrimitiveSemantics.integer(PrimitiveSemantics.primitive(binary.left()))) {
             if (binary.checksZero()) {
                 if (checkedCalls == null) {
-                    throw new IllegalArgumentException("exceptional integer arithmetic requires a scalar region");
+                    throw new InvalidIr("exceptional integer arithmetic requires a scalar region");
                 }
                 return "({ let lhs = " + left + "; let rhs = " + right
-                        + "; if rhs == 0 { return Err(()); } lhs." + operator.wrappingMethod + "(rhs) })";
+                        + "; if rhs == 0 { return Err(JavaFault::DivideByZero); } lhs." + operator.wrappingMethod + "(rhs) })";
             }
             return left + "." + operator.wrappingMethod + "(" + right + ")";
         }
@@ -175,9 +216,7 @@ final class RustRegionSource {
     }
 
     static String flow(String declaration, ScalarFlow.Graph graph, Set<String> checkedCalls, boolean checked) {
-        var blocks = graph.reachableBlocks();
-        var assigned = blocks.values().stream().flatMap(block -> block.statements().stream())
-                .map(ScalarFlow.Statement::destination).collect(Collectors.toSet());
+        var assigned = graph.assigned();
         var code = new StringBuilder(declaration).append(" {\n");
         for (var parameter : graph.parameters()) {
             if (assigned.contains(parameter)) {
@@ -189,41 +228,70 @@ final class RustRegionSource {
                     .append(": ").append(type(local.type())).append(" = ")
                     .append(zero((Primitive) local.type())).append(";\n");
         }
-        code.append("    enum Block { ").append(blocks.keySet().stream().map(id -> "B" + id).collect(Collectors.joining(", ")))
-                .append(" }\n    let mut pc = Block::B").append(graph.entry()).append(";\n    loop {\n        match pc {\n");
-        for (var block : blocks.entrySet()) {
-            code.append("            Block::B").append(block.getKey()).append(" => {\n");
-            for (var statement : block.getValue().statements()) {
-                switch (statement) {
-                    case ScalarFlow.Store store -> code.append("                ").append(store.destination().name())
-                            .append(" = ").append(expression(store.value(), checkedCalls)).append(";\n");
-                    case ScalarFlow.WriteElement write -> writeElement(code, write, checkedCalls);
-                }
-            }
-            switch (block.getValue().terminator()) {
-                case ScalarFlow.Jump jump -> code.append("                pc = Block::B").append(jump.target()).append(";\n");
-                case ScalarFlow.Branch branch -> code.append("                pc = if ")
-                        .append(expression(branch.condition(), checkedCalls)).append(" { Block::B")
-                        .append(branch.onTrue()).append(" } else { Block::B").append(branch.onFalse()).append(" };\n");
-                case ScalarFlow.Return ret -> {
-                    var result = expression(ret.value(), checkedCalls);
-                    code.append("                return ").append(checked ? "Ok(" + result + ")" : result).append(";\n");
-                }
-            }
-            code.append("            }\n");
-        }
-        return code.append("        }\n    }\n}\n").toString();
+        statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked);
+        return code.append("}\n").toString();
     }
 
-    private static void writeElement(StringBuilder code, ScalarFlow.WriteElement write, Set<String> checkedCalls) {
-        var array = write.target().base().name();
-        code.append("                let index = ").append(index(write.target(), checkedCalls)).append(";\n");
-        if (write.previous() != null) {
-            code.append("                let ").append(write.previous().name()).append(" = *").append(array)
-                    .append(".get(index).ok_or(())?;\n");
+    /** Java loops and exits keep their shape so that rustc and LLVM see ordinary structured loops. */
+    private static void statements(StringBuilder code, List<ScalarFlow.Statement> statements, String indent,
+                                   Set<Integer> targets, Set<String> checkedCalls, boolean checked) {
+        String inner = indent + "    ";
+        for (var statement : statements) {
+            switch (statement) {
+                case ScalarFlow.Store store -> code.append(indent).append(store.destination().name())
+                        .append(" = ").append(expression(store.value(), checkedCalls)).append(";\n");
+                case ScalarFlow.WriteElement write -> {
+                    code.append(indent).append("{\n");
+                    writeElement(code, write, inner, checkedCalls);
+                    code.append(indent).append("}\n");
+                }
+                case ScalarFlow.If branch -> {
+                    boolean negate = branch.onTrue().isEmpty();
+                    String condition = expression(branch.condition(), checkedCalls);
+                    code.append(indent).append("if ").append(negate ? "!(" + condition + ")" : condition).append(" {\n");
+                    statements(code, negate ? branch.onFalse() : branch.onTrue(), inner, targets, checkedCalls, checked);
+                    if (!negate && !branch.onFalse().isEmpty()) {
+                        code.append(indent).append("} else {\n");
+                        statements(code, branch.onFalse(), inner, targets, checkedCalls, checked);
+                    }
+                    code.append(indent).append("}\n");
+                }
+                case ScalarFlow.Loop loop -> {
+                    code.append(indent).append(label(loop.label(), targets)).append("loop {\n");
+                    statements(code, loop.body(), inner, targets, checkedCalls, checked);
+                    code.append(indent).append("}\n");
+                }
+                case ScalarFlow.Scope scope -> {
+                    code.append(indent).append(label(scope.label(), targets)).append("{\n");
+                    statements(code, scope.body(), inner, targets, checkedCalls, checked);
+                    code.append(indent).append("}\n");
+                }
+                case ScalarFlow.Break exit -> code.append(indent).append("break 'l").append(exit.label()).append(";\n");
+                case ScalarFlow.Return ret -> {
+                    var result = expression(ret.value(), checkedCalls);
+                    code.append(indent).append("return ").append(checked ? "Ok(" + result + ")" : result).append(";\n");
+                }
+            }
         }
-        code.append("                let value = ").append(expression(write.value(), checkedCalls)).append(";\n")
-                .append("                *").append(array).append(".get_mut(index).ok_or(())? = value;\n");
+    }
+
+    private static String label(int label, Set<Integer> targets) {
+        return targets.contains(label) ? "'l" + label + ": " : "";
+    }
+
+    private static void writeElement(StringBuilder code, ScalarFlow.WriteElement write, String indent, Set<String> checkedCalls) {
+        var array = write.target().base().name();
+        // Java checks the index before a compound right operand and after a simple one.
+        String fault = ".ok_or(JavaFault::IndexOutOfBounds(position, length))?";
+        code.append(indent).append("let position: i32 = ").append(index(write.target(), checkedCalls)).append(";\n")
+                .append(indent).append("let length = ").append(array).append(".len() as i32;\n");
+        if (write.previous() != null) {
+            code.append(indent).append("let ").append(write.previous().name()).append(" = *").append(array)
+                    .append(".get(position as usize)").append(fault).append(";\n");
+        }
+        code.append(indent).append("let value = ").append(expression(write.value(), checkedCalls)).append(";\n")
+                .append(indent).append("*").append(array).append(".get_mut(position as usize)").append(fault)
+                .append(" = value;\n");
     }
 
     static String record(ValueRecord record) {
@@ -249,8 +317,6 @@ final class RustRegionSource {
         String length = region.length().name();
         String array = region.array().name();
         var component = ((OwnedArray) region.array().type()).element();
-        int maxLength = NativeSignature.MAX_NATIVE_ARRAY_BYTES / size(component);
-        long retry = NativeSignature.RETRY_ARRAY_ON_JVM;
         if (checked) {
             var initialization = switch (region.initialization()) {
                 case Zeroed ignored -> array + ".resize(count, " + zero((Primitive) component) + ");";
@@ -258,12 +324,12 @@ final class RustRegionSource {
                         + array + ".push(" + expression(fill.value(), checkedCalls) + "); }";
             };
             // The closure owns the allocation even when a checked fill or consumer exits early.
-            var evaluate = "let evaluate = move || -> Result<i32, ()> {\n"
+            var evaluate = "let evaluate = move || -> Result<i32, JavaFault> {\n"
                     + "        let mut " + array + " = " + array + ";\n"
                     + "        " + initialization + "\n"
                     + "        Ok(" + expression(region.result(), checkedCalls) + ")\n    };";
-            return ownedExport(declaration, length, array, component, maxLength, retry, evaluate,
-                    "evaluate().map_or(RETRY_ON_JVM, i64::from)");
+            return ownedExport(declaration, length, array, component, evaluate,
+                    "evaluate().map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))");
         }
         String initialization = switch (region.initialization()) {
             case Zeroed ignored -> array + ".resize(count, "
@@ -271,8 +337,7 @@ final class RustRegionSource {
             case FullFill fill -> array + ".extend((0.." + length + ").map(|" + fill.index().name() + "| "
                     + expression(fill.value()) + "));";
         };
-        return ownedExport(declaration, length, array, component,
-                maxLength, retry, initialization, "i64::from(" + expression(region.result()) + ")");
+        return ownedExport(declaration, length, array, component, initialization, "RjcResult::ok(i64::from(" + expression(region.result()) + "))");
     }
 
     static String ownedFlow(String declaration, String function, ScalarFlow.Graph graph, Set<String> checkedCalls, boolean checked) {
@@ -280,34 +345,36 @@ final class RustRegionSource {
         var array = graph.parameters().get(1);
         var component = ((OwnedArray) array.type()).element();
         var helper = "fn " + function + "(" + length.name() + ": i32, " + array.name() + ": " + type(array.type())
-                + ") -> " + (checked ? "Result<i32, ()>" : "i32");
+                + ") -> " + (checked ? "Result<i32, JavaFault>" : "i32");
         String invoke = function + "(" + length.name() + ", " + array.name() + ")";
-        String result = checked ? invoke + ".map_or(RETRY_ON_JVM, i64::from)" : "i64::from(" + invoke + ")";
+        String result = checked ? invoke + ".map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))"
+                : "RjcResult::ok(i64::from(" + invoke + "))";
         return flow(helper, graph, checkedCalls, checked)
                 + ownedExport(declaration, length.name(), array.name(), component,
-                        NativeSignature.MAX_NATIVE_ARRAY_BYTES / size(component), NativeSignature.RETRY_ARRAY_ON_JVM,
                         array.name() + ".resize(count, " + zero((Primitive) component) + ");", result);
     }
 
     private static String ownedExport(String declaration, String length, String array, Type component,
-                                      int maxLength, long retry, String initialization, String result) {
+                                      String initialization, String result) {
+        // The Java binding checks the sign and the memory budget first; the kernel repeats the checks
+        // so that the export is safe to call directly. Allocation failure is reported, never retried.
         return """
                 #[no_mangle]
                 pub extern "C" %s {
-                    const RETRY_ON_JVM: i64 = %d;
-                    if !(0..=%d).contains(&%s) {
-                        return RETRY_ON_JVM;
+                    if %s < 0 {
+                        return RjcResult::fault(JavaFault::NegativeArraySize(%s));
                     }
                     let count = %s as usize;
                     let mut %s = Vec::<%s>::new();
                     if %s.try_reserve_exact(count).is_err() {
-                        return RETRY_ON_JVM;
+                        return RjcResult::fault(JavaFault::OutOfMemory(
+                            (count as i64).checked_mul(%d).unwrap_or(-1)));
                     }
                     %s
                     %s
                 }
-                """.formatted(declaration, retry, maxLength, length, length, array,
-                type(component), array, initialization, result);
+                """.formatted(declaration, length, length, length, array,
+                type(component), array, size(component), initialization, result);
     }
 
     private static String zero(Primitive type) {

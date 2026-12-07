@@ -4,6 +4,123 @@ Updated: 2026-12-06
 
 ## Current checkpoint
 
+### Stable Rust toolchain and execution plan
+
+- [The execution plan](EXECUTION-PLAN.md) records the current native IR
+  restrictions, the target structure and the ordered work.
+- The fixed Rust 1.91.0 requirement is replaced by one rule in
+  `definitions/toolchain.json`: stable channel, 1.91.0 or later. See
+  decision D-2026-12-06-01. The upstream source archive is still 1.91.0.
+- Windows x64 with rustc 1.94.1 passed 345 JUnit tests, five Python tool
+  tests, the ten Stage 2 borrow fixtures and the Vec mapping signature
+  check.
+
+### Typed native faults (2026-12-07)
+
+- Native code reports a Java exception as a typed fault. Rust kernels
+  return `Result<T, JavaFault>`; the exported function encodes the kind
+  in the result status and the operands in the value. The generated
+  binding throws `ArithmeticException("/ by zero")` or
+  `ArrayIndexOutOfBoundsException("Index i out of bounds for length n")`.
+- The authored Java body is no longer re-run after a native fault.
+  `RetryArithmetic` is removed and the owned-array export returns the
+  same result structure as checked scalars.
+- Known difference from the JVM: the exception's stack trace starts in
+  the generated binding, not at the faulting source line.
+- The remaining JVM fallbacks were removed the same day; see the
+  execution policy section below.
+- Windows x64, rustc 1.94.1: 351 JUnit tests passed, including the
+  three packaged examples with exact exception messages. The direct
+  Rust ABI test `tests/checked_owned_array.rs` passed against the
+  generated kernels and checks fault kind, index and length.
+
+### Execution policy: native by default, no JVM fallback (2026-12-07)
+
+- Every method in the native source and its helper sources is native
+  unless `@dev.rjc.runtime.Jvm` applies to it, to an enclosing type or
+  to its package. `@NativeOnly` cannot be combined with `@Jvm`. Method
+  selection (`rjcNativeMethods`) and the fallback switch
+  (`rjcNativeFallback=jvm`) are removed; using either stops the build
+  with an explanation.
+- A native method that cannot be lowered fails the build. The message
+  gives the source location, the reason, and the two fixes: supported
+  constructs or an explicit `@Jvm`.
+- Boundary checks at build time: JVM code may call a native method
+  only through a generated binding (public methods of the primary
+  class). Native code may not call a `@Jvm` method; native-to-JVM
+  bridges do not exist yet.
+- The packaged classes contain no authored native body. A bound method
+  is one call to its binding. Any other native method throws
+  `IllegalStateException` if JVM code reaches it reflectively.
+- Runtime failures are defined errors, never a switch to the JVM:
+  negative array length gives `NegativeArraySizeException` with Java's
+  message; a request over the native memory budget, or a failed native
+  reservation, gives `OutOfMemoryError`; a null array argument gives
+  `NullPointerException` at the binding. The four-MiB per-allocation
+  placement bound is removed; `rjc.native.memoryBudgetBytes` (default
+  64 MiB) is the limit.
+- Initialization fails with a named cause for a JAR without the host
+  library, an unsupported platform, a digest mismatch, a missing
+  digest, a library the system loader rejects, a missing export, and
+  a library built for another ABI version (`PackagedNativeLoadTest`).
+  Each library exports `rjc_abi_version`; the loader compares it with
+  `NativeSignature.ABI_VERSION` before binding any method. The version
+  is a hand-maintained constant.
+- `rjc.toml` is parsed by `ScopeConfig`. Mandatory settings accept one
+  value; `fallback = true` and similar are errors. Efficiency settings
+  accept `warning` or `allow`; `error` is refused because that analysis
+  is not implemented. The file does not yet select the scope.
+- Not done: an ABI version derived from the generated signatures,
+  bridges for native-to-JVM calls, and
+  reconciliation of the earlier `--safety`/`--memory`/`@RjcStrict` CLI.
+- Windows x64, rustc 1.94.1, Gradle Java 22: 361 JUnit tests passed.
+  The three examples ran packaged; with a zero native budget the two
+  allocating examples exit with the budget `OutOfMemoryError` and the
+  scalar example still matches plain Java. Stage 2 borrow comparison,
+  the Vec mapping witnesses and `tests/checked_owned_array.rs` passed.
+  Other targets and the edited CI workflow were not run.
+
+### Gate hardening and native-strict requirements (2026-12-07)
+
+- `NativeExecutionTest` compiles the three native JAR examples with
+  rustc, packages them without JVM fallback and compares each run with
+  plain javac output, plus a zero-budget run. It is part of
+  `:compiler:test` and so of `rjcVerifyLocal`. A missing Rust toolchain
+  fails the gate. `-PrjcSkipNative=true` skips it and the verification
+  report says so.
+- `UnsupportedJava` reports rejected source with a location.
+  `InvalidIr` reports a broken IR invariant and is no longer caught by
+  the pattern fallbacks in `RustKernelEmitter`.
+- [The native-strict requirements](NATIVE-STRICT-REQUIREMENTS.md) are
+  recorded and [the execution plan](EXECUTION-PLAN.md) is reordered
+  around them. No policy behavior changed: native remains opt-in and
+  the four fallback mechanisms still exist.
+- Windows x64, rustc 1.94.1: 350 JUnit tests passed with the Gradle
+  Java 22 toolchain.
+
+### Structured scalar control flow
+
+- `ScalarFlow` is a statement tree: `Store`, `WriteElement`, `If`,
+  `Loop`, `Scope`, `Break` and `Return`. The frontend lowers statements
+  in source order. Java `continue` leaves a scope around the loop body,
+  so for-loop updates and do-while tests still run. The IR rejects
+  breaks without an enclosing label, duplicate labels and bodies that
+  can end without a result.
+- Labeled `break`, labeled `continue` and labeled blocks are accepted.
+  `switch`, `throw` and handlers remain unsupported.
+- The Rust renderer emits `loop`, labeled blocks and `break`. The
+  earlier `enum Block` dispatch loop is removed. The registry has 21
+  classified operations and no terminator kind.
+- Windows x64, rustc 1.94.1, Java 25: 347 JUnit tests passed. The
+  primitive fixture, including 936 labeled-flow cases against an
+  independently written Java reference, agreed on plain javac, native
+  and zero-budget runs. The Arithmetic and mixed-source JARs ran. Java
+  22, simulated missing-target fallback, the earlier array and record
+  benchmarks and the other five targets were not rerun.
+- One generated kernel (`PrimitiveFamily.flow`, 2,000,000 iterations)
+  measured 5.39 ms per call with the dispatch loop and 0.13 ms with the
+  structured form. [Method and limits](BENCHMARK-RESULTS.md#structured-scalar-flow-2026-12-06)
+
 ### Checked read-only borrows of stable arrays
 
 - Internal native helpers accept one shared array with primitive
@@ -556,7 +673,10 @@ cleanup, or cross-JDK test matrix. Runtime metadata is a trusted
 compile-time boundary, not an anti-transformation mechanism. No performance claim
 is made.
 
-## Next implementation task — generalize memory and managed edges
+## Next implementation task — general native IR
+
+Follow step 1 of [the execution plan](EXECUTION-PLAN.md). The snapshot
+boundary below comes after it.
 
 Build an explicit, verifiable snapshot boundary for managed arrays whose
 writers follow the same synchronization or publication protocol. Preserve

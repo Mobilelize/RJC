@@ -1,0 +1,297 @@
+# RJC execution plan
+
+Written 2026-12-06 from the project handoff and an inspection of the live
+tree at `714b43a` (step 17). This is the working plan for the general
+machinery. [The roadmap](ROADMAP.md) defines the eight phases and
+[the phase inventory](../definitions/roadmap.json) is the machine-readable
+checkpoint. Update the "Progress" section at the end of each family.
+
+## Owner decisions (2026-12-06)
+
+1. **Rust toolchain.** Use the installed stable Rust. An older pin is not
+   required when a later stable release is available. The toolchain is
+   still recorded exactly (currently 1.94.1, `e408947bf`, LLVM 21.1.8) so
+   results stay reproducible. Use a non-stable toolchain only where a
+   feature needs one, and record why.
+2. **Refactoring.** The existing code may be restructured or rewritten
+   where a clearer design helps. Preserve behavior covered by existing
+   tests unless a recorded decision retires it.
+3. **Structure.** Borrow project structure and workflow from Javelin
+   (read-only reference) where it fits a compiler integration project.
+4. **Pace.** Coherent tested families, no approval stops, no repeated
+   near-identical benchmarks.
+
+Consequence of decision 1: the source archive under `research/upstream/`
+is still Rust 1.91.0. Line ranges and file fingerprints in
+`tools/research-topics.json` and the research ledger refer to 1.91.0.
+Until the archive is refreshed, source evidence is 1.91.0 and build and
+comparison evidence is 1.94.1. Keep the two labelled separately.
+
+## Native-strict requirements (owner, 2026-12-07)
+
+[The requirements document](NATIVE-STRICT-REQUIREMENTS.md) is the
+owner's text, copied unchanged. It supersedes earlier direction where
+they differ. Decision D-2026-12-07-01 records the change.
+
+| Requirement | Current tree | Work |
+|---|---|---|
+| Code in the configured scope is native and strict by default; `@Jvm` marks JVM execution | Done for the native source and helpers given to the packager (2026-12-07). `rjc.toml` is validated but does not select the scope | Scope selection from configuration; reconcile `@RjcStrict` (step 2.5) |
+| Native code compiles to native or the build fails | Done (2026-12-07): build error with location, reason and fixes | Diagnostics with resolved symbol and missing guarantee per construct |
+| No JVM fallback, no per-call backend choice, no retry after native failure | Done (2026-12-07): all four mechanisms removed; native bodies replaced in packaged classes | — |
+| Missing library, ABI mismatch or unsupported platform fails initialization clearly | Done (2026-12-07): `PackagedNativeLoadTest`, `rjc_abi_version` | Derive the ABI version from the signatures |
+| Native-to-JVM calls through generated bridges | Only JVM-to-native downcalls exist | FFM upcalls or JNI, callbacks, exception translation (step 6) |
+| Native objects with Java facades and validated handles | Not present | Step 6 with ownership (step 4) |
+| `@NativeOnly`, NoAllocation, NoBlocking, allocation budgets | A 64 MiB admission budget and a narrow deterministic-memory gate | Transitive effect analysis (steps 1.3, 4) |
+| Library mappings keyed by resolved owner, descriptor and version | Vec prototype with three operations | Capability registry (step 5) |
+| Bytecode frontend sharing analysis with the javac frontend | Not present | Evaluate in step 5; needed for libraries and transformed classes |
+| IDE and build share one semantic service | Not present | Compiler query API first, then IntelliJ (step 7) |
+
+Open points the requirements leave as proposals. Defaults chosen here
+until the owner says otherwise:
+
+- Annotation names `@Jvm` and `@NativeOnly` are used as written.
+- A native allocation over budget throws `OutOfMemoryError` from the
+  generated facade. It no longer runs the Java body.
+- Java exceptions raised in native code are constructed on the Java
+  side from a typed fault (kind plus operands), so class and message
+  match the JVM's. This replaces replay.
+
+## Hardening before the rewrite
+
+1. Native execution in the local gate. Done 2026-12-07:
+   `NativeExecutionTest` builds each example with rustc, packages it
+   without fallback, and compares the run with plain javac output.
+2. Separate failure types. Done 2026-12-07: `UnsupportedJava` for
+   rejected source, `InvalidIr` for broken IR invariants. Pattern
+   fallbacks catch only `UnsupportedJava`.
+3. Remaining review findings folded into the steps below: recognizer
+   chain and pre-rendered `specialized` strings (step 1.4), registry
+   status that does not prove a test passed (step 3.3), tests that
+   assert generated text, rustc warnings in generated code, fixed Rust
+   local names (step 1.4).
+
+## Where the handoff is out of date
+
+- Tree is at step 17 with 342 JUnit tests reported (handoff says 326).
+- `AGENTS.md` already uses feature families and the eight-phase roadmap.
+- All eight primitive types, promotions, casts and operators are
+  generated from `definitions/primitives.json`.
+- A scalar CFG (`ScalarFlow`), composable `Place`, checked owned arrays
+  and stable borrowed indexing exist.
+
+So the first assignment in the handoff is partly done. The remaining
+work is unification and generalization.
+
+## Restrictions in the current native IR
+
+Found in `compiler/.../nativebridge/NativeIr.java` and `ScalarFlow.java`.
+
+| Restriction | Where | Effect |
+|---|---|---|
+| Four body shapes | `ScalarRegion`, `ScalarFlow.Graph`, `OwnedRegion`, `Reduction` | Each has its own validation and its own path in `RustKernelEmitter` (1018 lines). New features multiply across shapes. |
+| Hard-wired `I32` | `Reduction` contribution, `OwnedRegion` result and length, `Index` | Other result types and long indices need new special cases. |
+| One array per region | `OwnedRegion` | No multi-array kernels. |
+| Four types only | `Primitive`, `ValueRecord`, `Slice`, `OwnedArray` | No nullable, reference, handle or class type. Java type and native representation are the same object. |
+| Narrow writes | `Store` (primitive locals), `WriteElement` (one index, owned primitive element) | No field writes, no writes through nested places. |
+| No throw or switch | `ScalarFlow` statements | No throw, switch, or call with an exceptional edge. (Block terminators were replaced by structured statements on 2026-12-06.) |
+| Whole-region replay on fault | Result status then JVM re-execution | Sound only while the region has no visible effect before the fault. |
+| Two IR worlds | `nativebridge/` vs `ir/` (`TypedControlFlow`, `OwnershipAnalysis`) | Ownership analysis cannot see native regions. |
+| Registry generates docs only | `tools/native-ir.json` | Sealed types, renderer dispatch and test matrices are handwritten. |
+
+## Target structure
+
+Rework toward these packages. Move code as each family lands rather than
+in one large rename.
+
+```text
+definitions/          canonical JSON: primitives, operations, libraries, roadmap, scope lock
+tools/                deterministic generators, rjc_dev CLI, fuzzer driver
+compiler/
+  frontend/           javac attribution -> Body (one lowering, all statement forms)
+  ir/                 Body, Type/Repr, Place, effects, validation, analyses
+  ownership/          alias/escape analysis, lowering decisions (uses existing OwnershipAnalysis)
+  rust/               Body -> Rust source, source maps, rustc/cargo driver, diagnostics mapping
+  abi/                signatures, generated Java bindings, carriers
+  packaging/          native JAR, loader manifest, targets
+  jvm/                existing JVM passes (kept)
+runtime/              loader, memory budget, native-owned storage
+tests/                differential fixtures, fuzz seeds, Rust comparisons
+```
+
+Javelin patterns to adopt: pinned revisions file, scope file with a lock
+and required reason, snapshot plus crosscheck, a gate that separates
+classification from behavioral evidence, focused `brief`-style source
+queries, generators that record their source and notice.
+
+## Step 0 — Baseline and toolchain
+
+1. Run `rjcVerifyLocal` and the Python tool tests. Record real counts.
+2. Replace the hard 1.91.0 requirement with one toolchain definition
+   (`definitions/toolchain.json`): minimum version, recorded verified
+   version, stability requirement. Consumers: `build.gradle`,
+   `compiler/build.gradle`, `NativeJarPackager`, `tests/run_stage2_rust.py`,
+   `.github/workflows/native-jar.yml`.
+3. Re-run the Stage 2 borrow comparison and Vec mapping witnesses on the
+   installed stable compiler. Record any diagnostic differences.
+4. Resolve the doc conflict: the status doc names a managed snapshot
+   boundary as next task; this plan puts the general IR first. Record in
+   the decision log.
+
+## Step 1 — One general IR (phase 1)
+
+1. Single `Body`: typed locals, basic blocks, `Assign(Place, Rvalue)`
+   statements, terminators `Goto`, `Branch`, `Switch`, `Return`,
+   `Call { normal, unwind }`, `Throw`. Modeled on
+   `rustc_middle/src/mir/syntax.rs`.
+2. Separate `JavaType` (semantics) from `Repr` (scalar, inline struct,
+   owned Vec, shared slice, mutable slice, optional, later managed
+   handle). Representation is chosen by analysis, not by the frontend.
+3. Per-statement effects: places read and written, allocation, fault
+   kind, calls.
+4. Lower the old shapes onto `Body`. A reduction is an ordinary loop. A
+   full fill is a loop plus an initialization analysis over the CFG.
+   Remove `ScalarRegion`, `OwnedRegion`, `Reduction` and `FullFill` once
+   their tests pass through `Body`.
+5. Fault model. Every checked failure returns a typed fault
+   (`Result<T, JavaFault>` with kind and operands) and the generated
+   facade throws the matching Java exception. JVM replay is removed;
+   the requirements forbid retry after native failure. This is also
+   the prerequisite for in-region try/catch/finally.
+6. Renderer. Java control flow is structured, so keep the structure and
+   emit Rust `loop` and labeled blocks. Done 2026-12-06: the earlier
+   renderer emitted an `enum Block` dispatch loop for every body with
+   control flow. The structured form is the primary IR; derive a CFG
+   from it when a dataflow analysis needs one.
+
+Fallback for 1.4: if the general initialization analysis stalls, keep the
+canonical induction-loop recognizer and record the limit.
+
+## Step 2 — Execution policy
+
+1. Scope configuration (`rjc.toml`, proposed keys in the requirements)
+   and `@Jvm` on method, class and package with defined precedence and
+   override rules.
+2. Everything in scope without `@Jvm` must lower to native. Report each
+   unsupported construct with resolved symbol, location, missing
+   guarantee and possible fixes. Never insert a JVM boundary silently.
+3. Remove the four fallback mechanisms once step 1.5 lands. Update
+   `NativeExecutionTest`: the zero-budget run then expects the defined
+   error.
+4. Tests: unsupported call in scope, missing native library, wrong
+   platform, tampered library, ABI version mismatch.
+5. Reconcile the earlier compatibility and policy CLI (`--safety`,
+   `--memory`, `@RjcStrict`) with the new default. Compatibility mode
+   remains for code outside the configured scope.
+
+## Step 3 — Automation (parallel with steps 1 and 2)
+
+1. Move the operation registry to `definitions/`. Generate renderer
+   exhaustiveness checks, coverage scaffolding, documentation, and
+   operator × type × edge-value test matrices from `primitives.json`.
+2. Seeded differential fuzzer: generate random valid programs over the
+   supported IR family, run javac/JVM and native, compare results and
+   exceptions, record seeds, minimize failures.
+3. Evidence states kept separate: registered, implemented, test exists,
+   test passed. Passed results are read from JUnit XML and keyed to the
+   tree hash and toolchain. Stale evidence is reported.
+4. `rjc_dev.py find <symbol>` over the upstream archives with a cached
+   index. Scope lock adapted from Javelin `PlannedLock`.
+
+## Step 4 — Java families on `Body` (phase 3)
+
+In order, each with positive, negative and differential tests:
+
+1. `switch`, `break`, `continue`, labels, do-while, short-circuit.
+2. Arrays of every primitive element type, several arrays per region,
+   mutable slice parameters, `long`-safe index checks.
+3. Records with any primitive fields, nested; then non-escaping final
+   classes with mutable fields.
+4. `throw`, `try`/`catch`/`finally`, try-with-resources.
+5. Instance methods, static dispatch on final and record types, sealed
+   interfaces as closed variants.
+6. Generics where erasure and boxing permit; lambdas and closures.
+
+## Step 5 — Ownership (phase 4)
+
+Alias and escape analysis on `Body`, projected into the existing
+`OwnershipAnalysis`. `int[] b = a` lowers to a reborrow of the same
+storage and never to a second Vec. Cases that cannot be proven stay on
+the JVM in compatibility mode and are rejected in strict mode. Map rustc
+diagnostics back to Java lines (the E0382 mapping exists; extend it).
+No `unsafe` to satisfy the borrow checker.
+
+## Steps 6–9 — Later phases
+
+- **Libraries and Cargo.** Extract public API metadata, generate
+  `rust-libraries.json` entries, and keep semantic adaptations in a
+  handwritten overlay. Option, Result, String, Box, HashMap, VecDeque
+  first. Generated manifest, lockfile and offline build under
+  `build/rjc`. Rustdoc JSON output is unstable; evaluate the extraction
+  route before committing to a design.
+- **Interop.** General signatures (all primitives, records by value,
+  mutable slices, result carriers), managed and native handles,
+  callbacks, typed errors, automatic region selection.
+- **Capability registry.** One machine-readable registry keyed by
+  resolved owner, method descriptor and dependency version. It
+  generates compiler registrations, IDE metadata, documentation, ABI
+  and test scaffolding. Evaluate a bytecode frontend for libraries and
+  transformed classes.
+- **Native-to-JVM.** Generated upcall or JNI bridges, managed handles
+  for JVM objects, native objects behind Java facades, callbacks with
+  reentrancy and exception contracts.
+- **JNI binding backend (owner request, 2026-12-07).** The bridge uses
+  the FFM API, final in Java 22, so packaged JARs need Java 22 or
+  later. Add a second generated binding backend over JNI from the same
+  signature and contract model, with the runtime classes compiled for
+  the oldest supported bytecode level. Target runtimes: Java 8, 17 and
+  21 (FFM is preview-only in 21). The Rust kernels are shared; only
+  the exported symbols, generated Java bindings and loader differ.
+  Select the backend at build time per target runtime, never per
+  call. Measure crossing cost against FFM. Java 8 source has no
+  records, so record value layouts are unavailable there.
+- **IDE.** Compiler semantic queries (status, effects, representation,
+  reasons for rejection) used by both the build and an IntelliJ
+  integration, so the two cannot disagree.
+- **Advanced.** Propagation, traits, iterators, sharing, concurrency,
+  async.
+- **Production.** Gradle plugin, incremental builds, IDE diagnostics,
+  six targets, real workloads.
+- **Research side track.** Pin and classify rustc_codegen_jvm,
+  java2rust, jni-rs, j4rs and UniFFI in the ledger. Isolated feasibility
+  test only; the native backend does not depend on it.
+
+## Working method
+
+- Fast loop: `:compiler:test` and `python tools/rjc_dev.py generate --check`.
+- Family end: `rjcVerifyLocal`, Rust comparisons, native JAR examples.
+- Update the research ledger, decision log, `roadmap.json` checkpoint
+  and the Progress section below after each family.
+- Benchmarks only for performance-sensitive changes and integrated
+  workloads. Keep negative results.
+
+## Known blockers and risks
+
+- Five non-Windows targets need CI runners. They stay pending until the
+  workflow runs there.
+- The upstream Rust source archive lags the toolchain (see decision 1).
+- Rustdoc JSON stability (step 5).
+- General initialization analysis (step 1.4).
+
+## Progress
+
+| Date | Step | State | Notes |
+|---|---|---|---|
+| 2026-12-06 | Plan | Written | |
+| 2026-12-06 | 0.1 Baseline | Done | `rjcVerifyLocal` passed at `714b43a`: 342 JUnit, 5 Python tool tests. |
+| 2026-12-06 | 0.2 Toolchain rule | Done | `definitions/toolchain.json`, `tools/rust_toolchain.py`, `RustToolchain.java`; 345 JUnit. CI workflow edited, not run. |
+| 2026-12-06 | 0.3 Comparisons on 1.94.1 | Done | Stage 2 borrow fixtures (10) and Vec mapping witnesses passed; primitive native JAR packaged and ran on Java 25. Other JARs, Java 22 and benchmarks not rerun. |
+| 2026-12-06 | 0.4 Doc conflict | Done | Decision D-2026-12-06-01. |
+| 2026-12-06 | 1.6 Structured flow | Done | `ScalarFlow` is now a statement tree (`If`, `Loop`, `Scope`, `Break`, `Return`); the block-dispatch renderer is removed. Labeled break/continue and labeled blocks added. 347 JUnit; three native JARs ran. One kernel measured 5.39 ms to 0.13 ms. |
+| 2026-12-07 | Hardening 1 | Done | `NativeExecutionTest`: three examples built with rustc, packaged without fallback, compared with plain javac and a zero-budget run on Java 22. Missing rustc fails; `-PrjcSkipNative=true` skips visibly and is written to the report. |
+| 2026-12-07 | Hardening 2 | Done | `UnsupportedJava`, `InvalidIr`; four fallback catches narrowed. No test or example depended on an IR invariant failure as a fallback signal. |
+| 2026-12-07 | Requirements | Recorded | Native-strict requirements copied to `docs/`; plan reordered; `AGENTS.md` updated. No policy code changed yet. |
+| 2026-12-07 | 1.5 Typed faults | Done | `JavaFault` in Rust, status and operand payload in `RjcResult`, exception built in `PackagedNative.result`. Arithmetic and index replay removed; `RetryArithmetic` deleted; owned-array ABI returns the result structure. 351 JUnit; direct Rust ABI test passes. Remaining fallbacks: missing target, budget denial, array length outside the native bound (step 2.3). |
+| 2026-12-07 | JNI backend | Planned | Added under later phases for Java 8/17/21 runtimes. |
+| 2026-12-07 | 2.1–2.4 Execution policy | Done, limits listed | `@Jvm`, `@NativeOnly` (runtime module, class retention). Every method of the native source and its helpers is native unless `@Jvm` applies (method, enclosing type, package). `rjcNativeMethods`, `--native-method`, `rjcNativeFallback=jvm` and `PackagedNative.open(…, fallback)` are removed and refused with a message. All JVM fallbacks are gone: a native method body is replaced in the packaged class (bound methods call the binding; unbound native methods throw), negative length throws `NegativeArraySizeException`, budget refusal and reservation failure throw `OutOfMemoryError`, null array input throws `NullPointerException` at the binding. The four-MiB placement bound is removed; the native memory budget is the only limit. Unsupported native code fails the build with location, reason and fix. JVM code that calls an unbound native method, native code that calls a `@Jvm` method, and `@Jvm` with `@NativeOnly` are build errors. `ScopeConfig` reads `rjc.toml` (`-PrjcConfig`) and rejects settings that weaken or overstate a guarantee. `PackagedNativeLoadTest` covers missing library, digest mismatch, missing digest, unloadable library, unsupported platform missing export and ABI version mismatch (`rjc_abi_version` export, checked in `PackagedNative.open` before any binding). 361 JUnit; gate, stage 2, mapping witnesses and the Rust ABI test pass on Windows x64, rustc 1.94.1, Java 22. Limits: the ABI version is one hand-maintained constant, not derived from the signatures; class- and package-level `@Jvm` are tested only through build errors; `rjc.toml` is validated, not yet used to choose the scope; native-to-JVM calls are rejected, not bridged; step 2.5 (old `--safety`/`--memory`/`@RjcStrict` CLI) is open; CI workflow edited, not run. |
+| 2026-12-07 | 3 Automation: Rust provenance | Started | `@Rust` annotation; `definitions/rust-snapshot` (36,363 public items of core, alloc, std for 1.94.1, from rustdoc JSON; a full rebuild reproduced it); `rjc_dev.py ports` with `--missing`, `--find`, `--list`; generated `docs/RUST-PORTS.md` checked in the gate; 6 tool tests. Tagged: `RjcIntVector` (12 of 44 stable `Vec` members), `Option` (3 of 49), `Result` (4 of 39). Not done: deriving `rust-libraries.json`, `native-ir.json` and `RUST-CAPABILITIES.md` from annotations; tags on generated primitive operators; snapshots for other targets and for third-party crates. |
+| | 1.1–1.4 General IR | Next | Fold `ScalarRegion`, `OwnedRegion`, `Reduction`, `FullFill` into the statement tree; split `JavaType`/`Repr`; add effects and the typed fault. Then split `RustKernelEmitter` into frontend and renderer. |

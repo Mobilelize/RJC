@@ -1,0 +1,18 @@
+{
+  "rust": {
+    "channel": "stable",
+    "minimum": "1.91.0",
+    "verified": {
+      "release": "1.94.1",
+      "commit": "e408947bfd200af42db322daf0fadfe7e26d3bd1",
+      "llvm": "21.1.8",
+      "host": "x86_64-pc-windows-msvc",
+      "date": "2026-12-06"
+    },
+    "sourceArchive": {
+      "release": "1.91.0",
+      "commit": "f8297e351a40c1439a467bbbb6879088047f50b3",
+      "note": "Line ranges and fingerprints in tools/research-topics.json refer to this archive, not to the build toolchain."
+    }
+  }
+}

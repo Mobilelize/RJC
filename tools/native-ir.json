@@ -62,9 +62,11 @@
     {"kind": "projection", "symbol": "Index", "status": "verified", "invariant": "An int index identifies an array element and uses a bounds check or a proven full-fill range", "checks": ["typed", "owned", "indexed"]},
     {"kind": "statement", "symbol": "Store", "status": "verified", "invariant": "Stores a matching primitive in an attributed local", "checks": ["flow"]},
     {"kind": "statement", "symbol": "WriteElement", "status": "verified", "invariant": "Checks an owned element before a compound right operand and after a simple right operand", "checks": ["indexed"]},
-    {"kind": "terminator", "symbol": "Jump", "status": "verified", "invariant": "Reachable jump targets exist in the scalar graph", "checks": ["flow"]},
-    {"kind": "terminator", "symbol": "Branch", "status": "verified", "invariant": "A boolean selects one reachable successor or exits on a checked fault", "checks": ["flow"]},
-    {"kind": "terminator", "symbol": "Return", "status": "verified", "invariant": "The value matches the declared function result and uses the region's checked return when required", "checks": ["flow", "primitive"]},
+    {"kind": "statement", "symbol": "If", "status": "verified", "invariant": "A boolean selects one statement list or exits on a checked fault", "checks": ["flow"]},
+    {"kind": "statement", "symbol": "Loop", "status": "verified", "invariant": "Repeats its body until a break names its unique label or the body returns", "checks": ["flow"]},
+    {"kind": "statement", "symbol": "Scope", "status": "verified", "invariant": "A uniquely labeled block that a break leaves early; Java continue targets the scope around a loop body", "checks": ["flow"]},
+    {"kind": "statement", "symbol": "Break", "status": "verified", "invariant": "Names an enclosing loop or scope", "checks": ["flow"]},
+    {"kind": "statement", "symbol": "Return", "status": "verified", "invariant": "The value matches the declared function result and uses the region's checked return when required", "checks": ["flow", "primitive"]},
     {"kind": "initialization", "symbol": "Zeroed", "status": "verified", "invariant": "Default initialization is allowed for primitive elements", "checks": ["typed", "allocator"]},
     {"kind": "initialization", "symbol": "FullFill", "status": "verified", "invariant": "The frontend proves all indices are written and the IR checks the target place and element type", "checks": ["owned", "layout"]}
   ]

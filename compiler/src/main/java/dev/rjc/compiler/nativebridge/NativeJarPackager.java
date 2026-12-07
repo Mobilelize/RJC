@@ -34,8 +34,13 @@ public final class NativeJarPackager {
     private NativeJarPackager() {}
 
     public static void main(String[] args) {
-        if (args.length < 7 || !List.of("none", "jvm").contains(args[3]) || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none|jvm targets|host main-class install-rust [--native-method=name] [--native-helper=helper.java] [other.java...]");
+        if (args.length >= 4 && args[3].equals("jvm")) {
+            System.err.println("JVM fallback was removed: native-designated code runs natively or fails. "
+                    + "Mark methods that must run on the JVM with @dev.rjc.runtime.Jvm.");
+            System.exit(2);
+        }
+        if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--config=rjc.toml] [--native-helper=helper.java] [jvm-source.java...]");
             System.exit(2);
         }
         try {
@@ -45,22 +50,22 @@ public final class NativeJarPackager {
                     : Arrays.stream(args[4].split(",", -1)).map(String::strip).map(NativeTarget::parse).distinct().toList();
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
-            var selected = new TreeSet<String>();
             for (int index = 7; index < args.length; index++) {
                 String arg = args[index];
                 if (arg.startsWith("--native-method=")) {
-                    String name = arg.substring("--native-method=".length());
-                    if (!name.matches("[A-Za-z_][A-Za-z_0-9]*") || !selected.add(name)) {
-                        throw new IllegalArgumentException("invalid or duplicate native method selection: " + name);
-                    }
+                    throw new IllegalArgumentException("native method selection was removed: every method in the native "
+                            + "source is native unless it is marked @dev.rjc.runtime.Jvm");
+                } else if (arg.startsWith("--config=")) {
+                    // Validation is the effect: a policy the compiler does not enforce is refused.
+                    ScopeConfig.read(Path.of(arg.substring("--config=".length())));
                 } else if (arg.startsWith("--native-helper=")) {
                     helpers.add(Path.of(arg.substring("--native-helper=".length())));
                 } else {
                     additional.add(Path.of(arg));
                 }
             }
-            Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2], args[3].equals("jvm"),
-                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, selected);
+            Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
+                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional);
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -71,10 +76,10 @@ public final class NativeJarPackager {
         }
     }
 
-    static Path build(Path source, Path output, String rustc, boolean allowFallback, List<NativeTarget> targets,
-                      String main, boolean installRust, List<Path> helpers, List<Path> additional, Set<String> selected)
+    static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional)
             throws IOException, InterruptedException {
-        var translation = RustKernelEmitter.translate(source, true, helpers, selected, additional);
+        var translation = RustKernelEmitter.translate(source, true, helpers, additional);
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {
             throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
@@ -84,13 +89,11 @@ public final class NativeJarPackager {
         System.out.println("RJC generated build files: " + work);
         Path rust = Files.writeString(work.resolve("kernels.rs"), translation.rust());
         if (rustc.isBlank()) {
-            if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "1.91.0", "--profile", "minimal");
-            rustc = rustCommand(work, "rustup-which", "rustup", "which", "--toolchain", "1.91.0", "rustc").strip();
+            if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
+            rustc = rustCommand(work, "rustup-which", "rustup", "which", "--toolchain", "stable", "rustc").strip();
         }
-        String version = rustCommand(work, "rustc-version", rustc, "-Vv");
-        if (!version.contains("commit-hash: f8297e351a40c1439a467bbbb6879088047f50b3")) {
-            throw new IllegalArgumentException("native packaging requires pinned rustc 1.91.0 (f8297e351)");
-        }
+        var toolchain = RustToolchain.require(rustCommand(work, "rustc-version", rustc, "-Vv"));
+        System.out.println("RJC Rust toolchain: " + toolchain.release() + " (" + toolchain.commit() + ")");
         var libraries = new LinkedHashMap<NativeTarget, Path>();
         var digests = new LinkedHashMap<NativeTarget, String>();
         for (NativeTarget target : targets) {
@@ -98,11 +101,11 @@ public final class NativeJarPackager {
             Path targetLibs = Path.of(rustCommand(targetDir, "target-libdir", rustc,
                     "--print", "target-libdir", "--target", target.triple()).strip());
             if (installRust && !hasTargetStd(targetLibs)) {
-                rustCommand(targetDir, "rustup-target", "rustup", "target", "add", "--toolchain", "1.91.0", target.triple());
+                rustCommand(targetDir, "rustup-target", "rustup", "target", "add", "--toolchain", "stable", target.triple());
             }
             if (!hasTargetStd(targetLibs)) {
                 throw new IllegalArgumentException("missing Rust std for " + target.triple()
-                        + ". Install it with rustup target add --toolchain 1.91.0 " + target.triple()
+                        + ". Install it with rustup target add --toolchain stable " + target.triple()
                         + " and provide that target's linker and SDK");
             }
             Path library = targetDir.resolve(target.libraryName());
@@ -121,18 +124,23 @@ public final class NativeJarPackager {
         stageRuntime(support);
         String binding = "__RjcNative_" + translation.className();
         Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, binding));
-        Path helper = Files.writeString(generated.resolve(binding + ".java"), bindings(translation, binding, allowFallback));
-        var application = new ArrayList<>(helpers);
+        Path helper = Files.writeString(generated.resolve(binding + ".java"), bindings(translation, binding));
+        // Helper sources are in the native scope. Their native method bodies must not exist as JVM code.
+        var application = new ArrayList<Path>();
+        Path helperSources = Files.createDirectory(generated.resolve("helpers"));
+        for (int index = 0; index < translation.helpers().size(); index++) {
+            var unit = translation.helpers().get(index);
+            Path directory = Files.createDirectory(helperSources.resolve(Integer.toString(index)));
+            application.add(Files.writeString(directory.resolve(unit.path().getFileName().toString()),
+                    replaceBodies(unit.java(), List.of(), unit.nativeBodies(), "")));
+        }
         application.addAll(additional);
         compileJava(primary, helper, application, classes, support);
         Path nativeJar = work.resolve("application.jar");
         var sourceDigests = new StringBuilder(sourceDigest(translation.java()));
         for (Path dependency : helpers) sourceDigests.append(sourceDigest(Files.readString(dependency)));
-        if (!selected.isEmpty()) {
-            sourceDigests.append(String.join(",", new TreeSet<>(selected)));
-            for (Path applicationSource : additional) sourceDigests.append(sourceDigest(Files.readString(applicationSource)));
-        }
-        String fingerprint = helpers.isEmpty() && selected.isEmpty() ? sourceDigests.toString()
+        for (Path applicationSource : additional) sourceDigests.append(sourceDigest(Files.readString(applicationSource)));
+        String fingerprint = helpers.isEmpty() && additional.isEmpty() ? sourceDigests.toString()
                 : sha256(sourceDigests.toString().getBytes(StandardCharsets.UTF_8));
         jar(nativeJar, classes, support, libraries, digests, main, fingerprint);
         Path finalJar = root.resolve(translation.className() + ".jar");
@@ -144,37 +152,48 @@ public final class NativeJarPackager {
         return finalJar;
     }
 
+    /**
+     * The Java-facing class keeps its signatures. A bound native method's body becomes one call to
+     * the generated binding; any other native method's body becomes a failure, because its code
+     * exists only in the native library. No authored native body remains as JVM code.
+     */
     static String facade(RustKernelEmitter.Translation translation, String binding) {
-        var source = new StringBuilder(translation.java());
-        for (var method : translation.bindings().reversed()) {
-            if (source.charAt(method.insertionOffset() - 1) != '{') {
+        return replaceBodies(translation.java(), translation.bindings(), translation.nativeBodies(), binding);
+    }
+
+    static String replaceBodies(String java, List<RustKernelEmitter.Binding> bindings,
+                                List<RustKernelEmitter.NativeBody> nativeBodies, String binding) {
+        record Edit(int start, int end, String text) {}
+        var edits = new ArrayList<Edit>();
+        for (var method : bindings) {
+            edits.add(new Edit(method.insertionOffset() - 1, method.bodyEnd(), "{ return " + binding + ".call_"
+                    + method.name() + "(" + String.join(", ", method.arguments()) + "); }"));
+        }
+        for (var body : nativeBodies) {
+            edits.add(new Edit(body.start(), body.end(), "{ throw new java.lang.IllegalStateException(\"RJC: "
+                    + body.name() + " runs only in native code and has no JVM binding\"); }"));
+        }
+        edits.sort((left, right) -> Integer.compare(right.start(), left.start()));
+        var source = new StringBuilder(java);
+        for (var edit : edits) {
+            if (edit.start() < 0 || edit.end() > source.length() || source.charAt(edit.start()) != '{'
+                    || source.charAt(edit.end() - 1) != '}') {
                 throw new IllegalArgumentException("native JAR requires a literal method-body brace in the Java source");
             }
-            String dispatch = binding + ".call_" + method.name() + "(" + String.join(", ", method.arguments()) + ")";
-            String input = method.arguments().isEmpty() ? "" : method.arguments().getFirst();
-            String branch = switch (method.signature()) {
-                case TWO_INTS, SCALAR -> " if (" + binding + ".AVAILABLE) return " + dispatch + "; ";
-                case CHECKED_SCALAR -> " if (" + binding + ".AVAILABLE) { try { return " + dispatch + "; } catch ("
-                        + PackagedNative.RetryArithmetic.class.getCanonicalName() + " __RjcNative_retry) {} } ";
-                case READ_ONLY_INTS -> " if (" + input + " != null && " + binding + ".AVAILABLE) return " + dispatch + "; ";
-                case OWNED_INT_ARRAY -> " if (" + input + " >= 0 && " + input + " <= "
-                        + NativeSignature.MAX_NATIVE_ARRAY_BYTES / method.elementBytes() + " && " + binding + ".AVAILABLE) { "
-                        + "long __RjcNative_result = " + dispatch + "; if (__RjcNative_result != "
-                        + NativeSignature.RETRY_ARRAY_ON_JVM + "L) return (int) __RjcNative_result; } ";
-            };
-            source.insert(method.insertionOffset(), branch);
+            // Keep the line count so that positions in the remaining JVM code are unchanged.
+            long lines = source.substring(edit.start(), edit.end()).chars().filter(character -> character == '\n').count();
+            source.replace(edit.start(), edit.end(), edit.text() + "\n".repeat((int) lines));
         }
         return source.toString();
     }
 
-    private static String bindings(RustKernelEmitter.Translation translation, String name, boolean fallback) {
+    private static String bindings(RustKernelEmitter.Translation translation, String name) {
         var code = new StringBuilder();
         if (!translation.packageName().isEmpty()) code.append("package ").append(translation.packageName()).append(";\n");
         String runtime = PackagedNative.class.getCanonicalName();
         code.append("final class ").append(name).append(" {\n")
                 .append("  private static final java.lang.foreign.SymbolLookup LIB = ").append(runtime)
-                .append(".open(").append(name).append(".class, ").append(fallback).append(");\n")
-                .append("  static final boolean AVAILABLE = LIB != null;\n");
+                .append(".open(").append(name).append(".class);\n");
         for (var method : translation.bindings()) {
             boolean scalar = method.signature() == NativeSignature.SCALAR || method.signature() == NativeSignature.CHECKED_SCALAR;
             code.append("  private static final java.lang.invoke.MethodHandle handle_").append(method.name())
@@ -184,7 +203,6 @@ public final class NativeJarPackager {
             if (scalar) code.append(", ").append(method.arguments().size());
             code.append(");\n");
             String result = switch (method.signature()) {
-                case OWNED_INT_ARRAY -> "long";
                 case SCALAR, CHECKED_SCALAR -> ((Primitive) method.scalar().result()).javaType;
                 default -> "int";
             };
@@ -192,7 +210,7 @@ public final class NativeJarPackager {
             switch (method.signature()) {
                 case TWO_INTS -> code.append("(int a, int b) { return ").append(runtime)
                         .append(".invoke(handle_").append(method.name()).append(", a, b); }\n");
-                case READ_ONLY_INTS -> code.append("(int[] values) { return ").append(NativeIntKernel.class.getCanonicalName())
+                case READ_ONLY_INTS -> code.append("(int[] values) { java.util.Objects.requireNonNull(values, \"array argument\"); return ").append(NativeIntKernel.class.getCanonicalName())
                         .append(".invokeCopied(handle_").append(method.name()).append(", values); }\n");
                 case OWNED_INT_ARRAY -> code.append("(int size) { return ").append(runtime)
                         .append(".invokeOwnedArray(handle_").append(method.name()).append(", size, ")
@@ -216,7 +234,7 @@ public final class NativeJarPackager {
                     .append("      var result = (java.lang.foreign.MemorySegment) ").append(invoke)
                     .append("((java.lang.foreign.SegmentAllocator) arena")
                     .append(carriers.isEmpty() ? "" : ", " + carriers).append(");\n")
-                    .append("      long bits = ").append(runtime).append(".arithmeticResult(result);\n");
+                    .append("      long bits = ").append(runtime).append(".result(result);\n");
         } else {
             code.append("    try {\n      long bits = (long) ").append(invoke).append("(").append(carriers).append(");\n");
         }
@@ -247,7 +265,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses() {
         var classes = new ArrayList<Class<?>>();
         for (Class<?> helper : List.of(PackagedNative.class, NativeTarget.class, NativeSignature.class, NativeIntKernel.class,
-                NativeMemoryBudget.class)) {
+                NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class)) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));
         }

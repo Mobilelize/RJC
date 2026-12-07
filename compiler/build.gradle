@@ -33,8 +33,11 @@ tasks.register('packageNativeJar', JavaExec) {
         if (javaSources) args javaSources.split(',').collect { rootProject.file(it.trim()).absolutePath }
         def nativeHelpers = providers.gradleProperty('rjcNativeHelpers').getOrElse('')
         if (nativeHelpers) args nativeHelpers.split(',').collect { '--native-helper=' + rootProject.file(it.trim()).absolutePath }
-        def nativeMethods = providers.gradleProperty('rjcNativeMethods')
-        if (nativeMethods.present) args nativeMethods.get().split(',', -1).collect { '--native-method=' + it.trim() }
+        def config = providers.gradleProperty('rjcConfig')
+        if (config.present) args '--config=' + rootProject.file(config.get()).absolutePath
+        if (providers.gradleProperty('rjcNativeMethods').present) {
+            throw new GradleException('rjcNativeMethods was removed: methods are native unless marked @dev.rjc.runtime.Jvm')
+        }
     }
 }
 
@@ -60,14 +63,24 @@ tasks.named('test') {
             rootProject.file('examples/stage2_reborrow.rjc'), rootProject.file('tests/negative/use_after_release.rjc')
     inputs.file rootProject.file('docs/NATIVE-SAFETY.md')
     systemProperty 'rjc.projectRoot', rootProject.projectDir.absolutePath
+    // NativeExecutionTest compiles and runs the examples with rustc. A missing toolchain fails the gate.
+    inputs.dir rootProject.file('examples/native-jar')
+    inputs.file rootProject.file('definitions/toolchain.json')
+    inputs.property 'rjcRustc', providers.gradleProperty('rjcRustc').getOrElse('')
+    inputs.property 'rjcSkipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
+    systemProperty 'rjc.rustc', providers.gradleProperty('rjcRustc').getOrElse('')
+    systemProperty 'rjc.skipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
 }
 
 tasks.register('rjcDevToolTest', Exec) {
     group = 'verification'
     description = 'Tests registry validation and deterministic generation.'
     workingDir rootProject.projectDir
-    commandLine pythonCommand, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_rjc_dev.py'
-    inputs.files rootProject.file('tools/rjc_dev.py'), rootProject.file('tools/test_rjc_dev.py')
+    commandLine pythonCommand, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py'
+    inputs.files rootProject.fileTree('tools') { include '*.py' }
+    inputs.files rootProject.fileTree('definitions/rust-snapshot'), rootProject.file('definitions/toolchain.json'),
+            rootProject.file('docs/RUST-PORTS.md')
+    inputs.files rootProject.fileTree('runtime/src/main/java'), fileTree('src/main/java')
 }
 
 tasks.register('rjcDevCheck', Exec) {
@@ -79,6 +92,17 @@ tasks.register('rjcDevCheck', Exec) {
     inputs.files rootProject.file('tools/rjc_dev.py'), rootProject.file('tools/native-ir.json'),
             rootProject.file('tools/interop-contracts.json'), rootProject.file('tools/research-topics.json'),
             rootProject.file('docs/NATIVE-SAFETY.md'), rootProject.file('definitions/roadmap.json')
+    // The Rust coverage document is generated from the @Rust annotations and the snapshot.
+    inputs.files rootProject.fileTree('tools') { include 'rust_*.py' }
+    inputs.files rootProject.fileTree('definitions/rust-snapshot'), rootProject.file('docs/RUST-PORTS.md')
+    inputs.files rootProject.fileTree('runtime/src/main/java'), fileTree('src/main/java')
+}
+
+tasks.register('rjcRustSnapshot', Exec) {
+    group = 'rjc'
+    description = 'Rebuilds definitions/rust-snapshot from rustdoc JSON of the installed stable toolchain (needs rust-src).'
+    workingDir rootProject.projectDir
+    commandLine pythonCommand, 'tools/rust_snapshot.py', 'build'
 }
 
 tasks.register('checkPrimitiveDefinitions', Exec) {
@@ -101,7 +125,7 @@ tasks.register('checkRustLibraryDefinitions', Exec) {
 
 tasks.register('verifyRustLibraryMappings', Exec) {
     group = 'verification'
-    description = 'Type-checks public library signatures with the pinned rustc.'
+    description = 'Type-checks public library signatures with the configured stable rustc.'
     workingDir rootProject.projectDir
     doFirst {
         commandLine pythonCommand, 'tools/generate_library_mappings.py', '--check', '--rustc',
@@ -132,7 +156,7 @@ tasks.named('check') {
 
 tasks.register('stage2RustComparison', Exec) {
     group = 'verification'
-    description = 'Compare Stage 2 borrow fixtures with rustc 1.91.0; set rjcRustc to its executable if needed.'
+    description = 'Compare Stage 2 borrow fixtures with the stable rustc on PATH, or the rjcRustc executable.'
     workingDir rootProject.projectDir
     doFirst {
         commandLine pythonCommand, 'tests/run_stage2_rust.py', '--rustc', providers.gradleProperty('rjcRustc').getOrElse('rustc')

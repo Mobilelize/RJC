@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import re
 
+import rust_ports
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = Path("tools/native-ir.json")
@@ -19,7 +21,7 @@ END = "<!-- rjc-dev: native-ir end -->"
 INTEROP_BEGIN = "<!-- rjc-dev: interop begin -->"
 INTEROP_END = "<!-- rjc-dev: interop end -->"
 EFFECTS = ("mutation", "retention", "allocation", "exceptions", "ownership", "aliasing", "thread")
-KINDS = {"expression", "initialization", "projection", "terminator", "statement"}
+KINDS = {"expression", "initialization", "projection", "statement"}
 STATUSES = {"verified", "implemented-unverified", "planned", "blocked", "unsupported", "reused", "not-applicable"}
 
 
@@ -190,7 +192,11 @@ def main():
                          help="directory containing the pinned source trees")
     generate = commands.add_parser("generate")
     generate.add_argument("--check", action="store_true", help="check the output without writing")
+    rust_ports.add_arguments(commands.add_parser(
+        "ports", help="what RJC provides of the Rust libraries, from @Rust annotations and the snapshot"))
     args = parser.parse_args()
+    if args.command == "ports":
+        return rust_ports.run(args)
 
     try:
         if args.command in ("inspect", "coverage"):
@@ -241,6 +247,9 @@ def main():
                 original = expected
             if (args.command == "coverage" or args.command == "generate") and original != expected:
                 raise ValueError(f"stale generated table in {DOCUMENT}; run python tools/rjc_dev.py generate")
+            if args.command in ("coverage", "generate") and not rust_ports.generate(
+                    ROOT, args.command == "coverage" or args.check):
+                raise ValueError(f"stale {rust_ports.DOCUMENT.as_posix()}; run python tools/rjc_dev.py generate")
             result = {"scope": data["scope"], "classified": len(operations), "statuses": dict(counts),
                       "interop_contracts": len(contracts),
                       "phases": list(phases.values()),

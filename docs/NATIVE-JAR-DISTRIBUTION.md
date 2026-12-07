@@ -35,18 +35,18 @@ java -Xverify:all -jar build/rjc/PrimitiveFamily.jar
 The packager can also place a Java-authored `new int[length]` inside a native
 region. `Arithmetic.calculate(int)` fills the array and borrows it to
 `BatchMath.calculate`, while `Arithmetic.zeroed(int)` observes zero
-initialization. The facade sends only the length across FFM. The initial
-placement policy handles zero through 1,048,576 elements per request.
-Negative lengths, larger requests and a rejected native reservation execute
-the authored Java allocation. This placement guard is separate from
-missing-target fallback. Successful placement consumes native memory.
+initialization. The facade sends only the length across FFM. A negative length
+throws `NegativeArraySizeException`. A request over the native memory budget
+(`rjc.native.memoryBudgetBytes`, default 64 MiB) or a failed reservation
+throws `OutOfMemoryError`. The authored Java allocation never runs instead.
+Successful placement consumes native memory.
 
 For a fresh primitive array sized by the entry's int parameter, native
 compilation also supports dynamic element reads and writes, compound
 assignment, statement increments, and array length inside primitive
 control flow. The array stays in its region. A checked bounds or
-arithmetic fault releases the native array and runs the authored body
-to reproduce the Java exception. The payload guard scales with the
+arithmetic fault releases the native array and returns a typed fault;
+the generated binding throws the Java exception with the JVM's message. The payload guard scales with the
 primitive element width.
 
 An internal helper can take one array alongside primitive arguments.
@@ -65,38 +65,39 @@ managed when a different entry is opted into native compilation.
 java -Xverify:all -jar build/rjc/Arithmetic.jar
 ```
 
-List multiple helper files with commas. Only the selected entry class gets a
-facade. The JAR retains the authored helper classes for JVM calls and fallback.
+List multiple helper files with commas. Only public methods
+of the primary class get a JVM binding. Helper classes are packaged with their
+native method bodies replaced by a throwing stub; `@Jvm` methods keep their bodies.
 Helpers participating in the native slice must come from plain classes without
 fields, static initializers, or inheritance, or enrolled top-level records
 with int or fresh enrolled record components and default members.
 
-### Select a native method in mixed Java source
+### Mix JVM and native methods in one source
 
-`MixedBoundary.apply` reads an `AtomicInteger` on the JVM, calls
-`calculate(int, int)`, and writes the returned value on the JVM. The whole
-file also compiles and runs with javac alone.
+Methods are native by default. `MixedBoundary.apply` is marked
+`@dev.rjc.runtime.Jvm`: it reads an `AtomicInteger` on the JVM, calls the
+native `calculate(int, int)` through its binding, and writes the result on
+the JVM. The file also compiles and runs with javac alone when the RJC
+runtime classes are on the class path.
 
 ```powershell
 .\gradlew.bat :compiler:packageNativeJar `
   '-PrjcNativeSource=examples/native-jar/demo/nativejar/MixedBoundary.java' `
-  '-PrjcNativeMethods=calculate' `
   '-PrjcJvmSources=examples/native-jar/demo/nativejar/MixedBoundaryApp.java' `
   '-PrjcNativeMain=demo.nativejar.MixedBoundaryApp' `
-  '-PrjcNativeFallback=jvm'
+  '-PrjcConfig=examples/native-jar/rjc.toml'
 java -Xverify:all -jar build/rjc/MixedBoundary.jar
 ```
 
-List unique, unoverloaded public kernel names separated by commas. Only
-selected methods get FFM dispatch. Same-class dependencies that pass native
-verification can be lowered as internal Rust functions. `rjcJvmSources`
-supplies ordinary Java types for attribution and packaging. Cross-class
-native helpers still require `rjcNativeHelpers`. Explicit selection allows
-ordinary type imports in the primary source. Static imports and imports
-using the generated binding name are currently rejected there. The primary
-class still requires the existing shape without fields, nested classes,
-initializers, or inheritance. Omitting `rjcNativeMethods` uses class-wide
-public-entry selection.
+A method without `@Jvm` that the native compiler cannot lower stops the
+build. `rjcJvmSources` supplies ordinary Java types for attribution and
+packaging; they are checked so that they call native code only through a
+binding. Cross-class native helpers still require `rjcNativeHelpers`. A
+primary source with a `@Jvm` method may use ordinary type imports. Static
+imports and imports using the generated binding name are rejected. The
+primary class still requires the existing shape without fields, nested
+classes, initializers, or inheritance. `rjcConfig` is optional; the file is
+validated and cannot relax the policy.
 
 See [Java–RJC interoperability](JAVA-NATIVE-INTEROP.md) for the boundary
 contracts and the staged design.
@@ -123,8 +124,9 @@ admission, admitted calls, and rejected calls.
 The build selects the JVM host's OS and architecture by default. Override with
 `-PrjcNativeTargets=<comma-separated-triples>`. Generated Rust, Java bindings,
 linker diagnostics, native libraries, and the final JAR live under `build/rjc/`.
-The compiler uses rustup's pinned 1.91.0 installation unless `rjcRustc` supplies
-the matching executable explicitly. `-PrjcInstallRust=true` enables rustup
+The compiler uses rustup's stable toolchain unless `rjcRustc` supplies an
+executable explicitly. Any stable release from the minimum in
+`definitions/toolchain.json` is accepted; pre-release channels are rejected. `-PrjcInstallRust=true` enables rustup
 provisioning of the compiler and requested standard libraries. Normal builds
 locate installed tools. The platform linker and SDK are still required. For
 a custom linker, set `RJC_LINKER_<UPPERCASE_TRIPLE_WITH_UNDERSCORES>`.
@@ -165,7 +167,7 @@ The six-target combined binary remains to be verified by CI.
 [Rust platform documentation](https://doc.rust-lang.org/rustc/platform-support.html) ·
 [GitHub runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
-## Loading, fallback and scope
+## Loading, failure and scope
 
 The loader selects a target from the JVM's OS and architecture and opens the
 JAR from the generated class's local code source. In that JAR it verifies
@@ -178,13 +180,13 @@ termination can leave the extraction behind. Custom and nested archive loaders
 are outside this slice.
 [JDK symbol lookup and lifetime](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/SymbolLookup.html)
 
-Fallback defaults to `none`. `-PrjcNativeFallback=jvm` permits the original
-Java method when the host has no packaged target. A corrupted or unloadable
-library, invalid manifest, or missing symbol is an error. The demonstrated
-fallback runs the original Java body. The array path also runs that body for
-null input to preserve Java's exception site. For non-null inputs, the native
-path makes a confined copy per call, so it requires additional native memory
-proportional to array size. Calls on different threads use separate copies.
+There is no fallback. A host without a packaged target, a corrupted or
+unloadable library, an invalid manifest, or a missing symbol fails when the
+binding class initializes, with the cause in the message. A null array
+argument throws `NullPointerException` at the binding. For non-null inputs,
+the native path makes a confined copy per call, so it requires additional
+native memory proportional to array size. Calls on different threads use
+separate copies.
 
 This checkpoint selects one entry class and an explicit list of native helper
 sources. Package/module policies, floating point,

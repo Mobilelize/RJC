@@ -25,8 +25,8 @@ Temurin 25.0.3.
 
 `rjcVerifyLocal` runs the project checks and existing JVM examples, plus the
 ordinary-Java strict subset example. It writes `build/rjc-verification.json`.
-The pinned Rust comparison requires rustc 1.91.0 at commit `f8297e351`; the host's
-rustc 1.94.1 is not an equivalent substitute.
+The Rust comparisons accept any stable rustc from the minimum recorded in
+`definitions/toolchain.json`, which also records the last verified release.
 
 ## Compile ordinary Java
 
