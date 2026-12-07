@@ -89,4 +89,56 @@ public final class PrimitiveFamily {
         }
         return sum;
     }
+
+    public static int updateArray(int length) {
+        short[] values = new short[length];
+        for (int i = 1; i < values.length; i++) {
+            values[i] = (short) (values[i - 1] + i);
+        }
+        values[(char) 0]++;
+        values[0] += values[values.length - 1];
+        return values[0];
+    }
+
+    public static int updateBetweenBorrows(int length) {
+        boolean[] values = new boolean[length];
+        values[length - 1] = true;
+        int before = bitAt(length - 1, values);
+        values[0] = true;
+        return before * 10 + countTrue(values);
+    }
+
+    private static int bitAt(int index, boolean[] values) {
+        return values[index] ? 1 : 0;
+    }
+
+    public static int borrowedWindow(int length) {
+        int[] values = new int[length];
+        for (int i = 0; i < length; i++) values[i] = i * 3;
+        return window(values, length - 1);
+    }
+
+    private static int window(int[] values, int end) {
+        return readWindow(0, values, end);
+    }
+
+    private static int readWindow(int start, int[] values, int end) {
+        int sum = values[end];
+        for (int index = end - 1; index >= start; index--) {
+            sum += values[index];
+        }
+        return sum + values.length;
+    }
+
+    public static int simpleStoreFault(int length) {
+        int[] values = new int[length];
+        values[length] = 1 / (length - length);
+        return values[0];
+    }
+
+    public static int compoundStoreFault(int length) {
+        int[] values = new int[length];
+        values[length] += 1 / (length - length);
+        return values[-1];
+    }
 }

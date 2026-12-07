@@ -10,6 +10,53 @@
     }
   },
   "topics": {
+    "stable-array-borrows": {
+      "summary": "Borrow initialized Vec storage as a shared slice and keep JVM copying outside the stable-origin call graph.",
+      "upstream": [
+        {"repository": "rust", "file": "library/alloc/src/vec/mod.rs",
+         "symbol": "Vec::as_slice ties initialized storage to the receiver borrow", "lines": [1655, 1673],
+         "sha256": "d4684df2b3c53ed24632b5450cb272e9eeb19987cb305cacf506358f4f489ca2"},
+        {"repository": "rust", "file": "library/alloc/src/vec/mod.rs",
+         "symbol": "Vec::deref produces the slice", "lines": [3538, 3546],
+         "sha256": "d4684df2b3c53ed24632b5450cb272e9eeb19987cb305cacf506358f4f489ca2"},
+        {"repository": "rust", "file": "library/core/src/slice/raw.rs",
+         "symbol": "from_raw_parts requires initialized shared storage for the borrow lifetime", "lines": [10, 41],
+         "sha256": "0914968067f7e2bc798680c1edd72bcb032a9fd44ebb2b6fbc082a3a2b16941f"},
+        {"repository": "rust", "file": "library/core/src/slice/index.rs",
+         "symbol": "SliceIndex<[T]> for usize returns None on an invalid index", "lines": [209, 221],
+         "sha256": "4c16789f205540d6a613834c4dd2801667646fa6b12c1b918c907e010f249d2f"}
+      ],
+      "implementation": [
+        {"file": "compiler/src/main/java/dev/rjc/compiler/nativebridge/RustKernelEmitter.java", "symbol": "verifySliceOrigins"},
+        {"file": "runtime/src/main/java/dev/rjc/runtime/NativeIntKernel.java", "symbol": "copyElements"}
+      ],
+      "tests": [
+        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java", "symbol": "forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"},
+        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java", "symbol": "checksBorrowedRecordIndexBeforeProjectingNestedPrimitiveFields"}
+      ]
+    },
+    "owned-array-indexing": {
+      "summary": "Evaluate Java indices once, preserve simple and compound store order, and use checked Rust accessors.",
+      "upstream": [
+        {"repository": "openjdk", "file": "src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java",
+         "symbol": "Gen.visitAssign / Gen.visitAssignop", "lines": [2080, 2124],
+         "sha256": "bf70783a73202259f5300a39083468e7a3ff1c302be4fcb4c84b3377d1d21697"},
+        {"repository": "openjdk", "file": "src/jdk.compiler/share/classes/com/sun/tools/javac/jvm/Gen.java",
+         "symbol": "Gen.visitIndexed", "lines": [2311, 2315],
+         "sha256": "bf70783a73202259f5300a39083468e7a3ff1c302be4fcb4c84b3377d1d21697"},
+        {"repository": "rust", "file": "library/core/src/slice/index.rs",
+         "symbol": "SliceIndex<[T]> for usize, get and get_mut", "lines": [205, 231],
+         "sha256": "4c16789f205540d6a613834c4dd2801667646fa6b12c1b918c907e010f249d2f"}
+      ],
+      "implementation": [
+        {"file": "compiler/src/main/java/dev/rjc/compiler/nativebridge/NativeIr.java", "symbol": "Place.ownedPrimitiveElement"},
+        {"file": "compiler/src/main/java/dev/rjc/compiler/nativebridge/RustRegionSource.java", "symbol": "writeElement"}
+      ],
+      "tests": [
+        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java", "symbol": "checksOwnedArrayReadsAndPreservesStoreEvaluationOrder"},
+        {"file": "tests/checked_owned_array.rs", "symbol": "array_faults_return_through_the_abi"}
+      ]
+    },
     "vec-mappings": {
       "summary": "Bind Vec construction, mutation and shared slice access using the actual stable Rust implementations.",
       "upstream": [

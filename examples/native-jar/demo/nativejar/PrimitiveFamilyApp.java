@@ -17,6 +17,34 @@ public final class PrimitiveFamilyApp {
         equal(28, PrimitiveFamily.constant());
         equal(0, PrimitiveFamily.count(0));
         equal(41, PrimitiveFamily.count(81));
+        equal(2, PrimitiveFamily.updateArray(1));
+        equal((short) (1 + 299 * 300 / 2), PrimitiveFamily.updateArray(300));
+        equal(11, PrimitiveFamily.updateBetweenBorrows(1));
+        equal(12, PrimitiveFamily.updateBetweenBorrows(4));
+        equal(1, PrimitiveFamily.borrowedWindow(1));
+        equal(35, PrimitiveFamily.borrowedWindow(5));
+        try {
+            PrimitiveFamily.borrowedWindow(0);
+            throw new AssertionError("borrowed indexing must check bounds");
+        } catch (ArrayIndexOutOfBoundsException expected) { }
+        try {
+            PrimitiveFamily.updateArray(0);
+            throw new AssertionError("empty array must reject its first store");
+        } catch (ArrayIndexOutOfBoundsException expected) { }
+        try {
+            PrimitiveFamily.updateArray(-1);
+            throw new AssertionError("negative array length must throw");
+        } catch (NegativeArraySizeException expected) { }
+        for (int i = 0; i < 16; i++) {
+            try {
+                PrimitiveFamily.simpleStoreFault(5);
+                throw new AssertionError("simple store must evaluate its value before checking bounds");
+            } catch (ArithmeticException expected) { }
+            try {
+                PrimitiveFamily.compoundStoreFault(5);
+                throw new AssertionError("compound store must check bounds before evaluating its value");
+            } catch (ArrayIndexOutOfBoundsException expected) { }
+        }
         equal(Long.MIN_VALUE, PrimitiveFamily.quotient(Long.MIN_VALUE, -1));
         equal(0, PrimitiveFamily.predicate(false, 7, 0, false) ? 1 : 0);
         equal(7, PrimitiveFamily.flowDivide(7, 0));

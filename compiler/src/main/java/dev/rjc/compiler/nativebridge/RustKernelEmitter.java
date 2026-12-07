@@ -93,8 +93,24 @@ public final class RustKernelEmitter {
     record Translation(String rust, String java, String packageName, String className, List<Binding> bindings) {}
 
     private record NativeRecord(ValueRecord layout, List<? extends RecordComponentElement> components) {}
+    private record ArrayParameter(int index, Type element) {}
     private record Kernel(Lowering owner, MethodTree method, ExecutableElement symbol, boolean entry, String specialized,
-                          ScalarBody scalar) {}
+                          ScalarBody scalar, OwnedRegion owned) {
+        Kernel(Lowering owner, MethodTree method, ExecutableElement symbol, boolean entry,
+               String specialized, ScalarBody scalar) {
+            this(owner, method, symbol, entry, specialized, scalar, null);
+        }
+
+        boolean ownedFlow() {
+            return scalar instanceof ScalarFlow.Graph graph
+                    && graph.parameters().stream().anyMatch(parameter -> parameter.type() instanceof OwnedArray);
+        }
+
+        boolean stableSliceHelper() {
+            return scalar != null && scalar.parameters().stream()
+                    .anyMatch(parameter -> parameter.type() instanceof Slice slice && slice.stableStorage());
+        }
+    }
 
     static Translation translate(Path source, boolean packaged) throws IOException {
         return translate(source, packaged, List.of());
@@ -194,9 +210,11 @@ public final class RustKernelEmitter {
                 kernels.put(symbol, owner.method(method, packaged, entry));
                 pending.addAll(emitter.calls().get(symbol));
             }
-            var checked = emitter.arithmeticEffects(kernels);
+            emitter.verifySliceOrigins(kernels, packaged);
+            var checked = emitter.checkedEffects(kernels, packaged);
             var checkedNames = checked.stream().map(emitter.rustNames()::get).collect(Collectors.toSet());
-            if (kernels.values().stream().anyMatch(kernel -> kernel.entry() && checked.contains(kernel.symbol()))) {
+            if (kernels.values().stream().anyMatch(kernel -> kernel.entry() && kernel.owned() == null && !kernel.ownedFlow()
+                    && checked.contains(kernel.symbol()))) {
                 generated.append(RustRegionSource.CHECKED_RESULT);
             }
             for (var kernel : kernels.values()) {
@@ -271,13 +289,21 @@ public final class RustKernelEmitter {
             String rustName = rustNames.get(symbol);
             boolean fallible = checked.contains(rustName);
             NativeSignature abi;
-            if (kernel.scalar() == null) {
-                abi = ownedArrayEntry(method, symbol, packaged, kernel.entry())
-                        ? NativeSignature.OWNED_INT_ARRAY : NativeSignature.READ_ONLY_INTS;
+            if (kernel.owned() != null) {
+                abi = NativeSignature.OWNED_INT_ARRAY;
+                generated.append(RustRegionSource.ownedArray(abi.rustDeclaration(method.getName().toString(), "size"),
+                        kernel.owned(), checked, fallible));
+            } else if (kernel.scalar() == null) {
+                abi = NativeSignature.READ_ONLY_INTS;
                 generated.append(kernel.specialized());
+            } else if (kernel.ownedFlow()) {
+                abi = NativeSignature.OWNED_INT_ARRAY;
+                generated.append(RustRegionSource.ownedFlow(abi.rustDeclaration(method.getName().toString(), "size"),
+                        rustName, (ScalarFlow.Graph) kernel.scalar(), checked, fallible));
             } else {
                 var region = kernel.scalar();
-                abi = !fallible && signature(symbol) == NativeSignature.TWO_INTS
+                var sliceEntry = copiedArrayEntry(kernel, packaged);
+                abi = sliceEntry ? NativeSignature.READ_ONLY_INTS : !fallible && signature(symbol) == NativeSignature.TWO_INTS
                         ? NativeSignature.TWO_INTS : fallible ? NativeSignature.CHECKED_SCALAR : NativeSignature.SCALAR;
                 boolean compact = kernel.entry() && abi == NativeSignature.TWO_INTS;
                 var params = region.parameters().stream()
@@ -289,7 +315,9 @@ public final class RustKernelEmitter {
                     case ScalarRegion simple -> RustRegionSource.scalar(declaration, simple, checked, fallible);
                     case ScalarFlow.Graph flow -> RustRegionSource.flow(declaration, flow, checked, fallible);
                 });
-                if (kernel.entry() && !compact) {
+                if (sliceEntry) {
+                    generated.append(sliceBridge(method.getName().toString(), rustName));
+                } else if (kernel.entry() && !compact) {
                     generated.append(RustRegionSource.scalarExport(abi, method.getName().toString(), rustName, region.signature()));
                 }
             }
@@ -310,7 +338,8 @@ public final class RustKernelEmitter {
                 elementBytes = size(inlineType(array.getComponentType()));
             }
             bindings.add(new Binding(method.getName().toString(), abi, arguments, offset + 1, elementBytes,
-                    kernel.scalar() == null ? null : kernel.scalar().signature()));
+                    kernel.scalar() == null || abi == NativeSignature.OWNED_INT_ARRAY || abi == NativeSignature.READ_ONLY_INTS
+                            ? null : kernel.scalar().signature()));
         }
 
         private static NativeSignature signature(ExecutableElement method) {
@@ -370,13 +399,23 @@ public final class RustKernelEmitter {
             }
         }
 
-        private NativeRecord arrayRecord(TypeMirror type) {
-            return type instanceof ArrayType array ? record(array.getComponentType()) : null;
+        private ArrayParameter arrayParameter(ExecutableElement method) {
+            ArrayParameter parameter = null;
+            for (int index = 0; index < method.getParameters().size(); index++) {
+                var type = method.getParameters().get(index).asType();
+                if (type instanceof ArrayType array) {
+                    var component = inlineType(array.getComponentType());
+                    if (component == null || parameter != null) return null;
+                    parameter = new ArrayParameter(index, component);
+                } else if (Primitive.from(type.getKind()) == null) {
+                    return null;
+                }
+            }
+            return parameter;
         }
 
-        private Type arrayParameter(ExecutableElement method) {
-            return method.getParameters().size() == 1 && method.getParameters().getFirst().asType() instanceof ArrayType array
-                    ? inlineType(array.getComponentType()) : null;
+        private static boolean copiedArrayEntry(Kernel kernel, boolean packaged) {
+            return signature(kernel.symbol()) == NativeSignature.READ_ONLY_INTS && (!packaged || kernel.entry());
         }
 
         private Type inlineType(TypeMirror mirror) {
@@ -400,19 +439,28 @@ public final class RustKernelEmitter {
             var parameters = symbol.getParameters();
             var signature = signature(symbol);
             if (signature == NativeSignature.READ_ONLY_INTS) {
-                String code = arrayBody(method, symbol, rustName, packaged);
-                return new Kernel(this, method, symbol, exported,
-                        exported || !packaged ? code + sliceBridge(method.getName().toString(), rustName) : code, null);
+                try {
+                    return arrayBody(method, symbol, rustName, packaged, exported);
+                } catch (IllegalArgumentException unsupportedReduction) {
+                    if (exported || !packaged) throw unsupportedReduction;
+                    calls.get(symbol).clear();
+                }
             }
-            var component = arrayParameter(symbol);
-            if (component != null && !exported && symbol.getReturnType().getKind() == TypeKind.INT) {
-                return new Kernel(this, method, symbol, false,
-                        sum(method, parameters.getFirst(), rustName, true, component, calls.get(symbol)), null);
+            var array = arrayParameter(symbol);
+            if (array != null && packaged && !exported && parameters.size() == 1 && signature == null
+                    && symbol.getReturnType().getKind() == TypeKind.INT) {
+                try {
+                    return new Kernel(this, method, symbol, false,
+                            sum(method, parameters.getFirst(), rustName, true, array.element(), calls.get(symbol)), null);
+                } catch (IllegalArgumentException unsupportedReduction) {
+                    calls.get(symbol).clear();
+                }
             }
             if (ownedArrayEntry(method, symbol, packaged, exported)) {
-                return new Kernel(this, method, symbol, true, ownedArray(method, symbol), null);
+                return ownedArray(method, symbol);
             }
-            if (parameters.stream().anyMatch(p -> Primitive.from(p.asType().getKind()) == null)) {
+            boolean stableHelper = packaged && !exported && array != null;
+            if (!stableHelper && parameters.stream().anyMatch(p -> Primitive.from(p.asType().getKind()) == null)) {
                 throw unsupported(method, "native export requires primitive parameters or a supported read-only array");
             }
             if (exported && parameters.size() > NativeSignature.MAX_SCALAR_PARAMETERS) {
@@ -429,7 +477,9 @@ public final class RustKernelEmitter {
             var names = new LinkedHashMap<Element, Local>();
             for (int index = 0; index < parameters.size(); index++) {
                 var parameter = parameters.get(index);
-                names.put(parameter, new Local("arg" + index, Primitive.from(parameter.asType().getKind())));
+                Type type = stableHelper && index == array.index()
+                        ? new Slice(array.element(), true) : Primitive.from(parameter.asType().getKind());
+                names.put(parameter, new Local("arg" + index, type));
             }
             var parameterLocals = List.copyOf(names.values());
             var callees = calls.get(symbol);
@@ -449,37 +499,60 @@ public final class RustKernelEmitter {
             return new Kernel(this, method, symbol, exported, null, body);
         }
 
-        private String ownedArray(MethodTree method, ExecutableElement symbol) {
+        private Kernel ownedArray(MethodTree method, ExecutableElement symbol) {
             var statements = method.getBody().getStatements();
             var length = symbol.getParameters().getFirst();
-            if ((statements.size() != 2 && statements.size() != 3)
-                    || !(statements.getFirst() instanceof VariableTree local)
-                    || !(local.getInitializer() instanceof NewArrayTree creation)
-                    || creation.getDimensions().size() != 1 || !reference(creation.getDimensions().getFirst(), length)
-                    || !(element(local).asType() instanceof ArrayType array)
-                    || !(statements.getLast() instanceof ReturnTree result)
+            var local = (VariableTree) statements.getFirst();
+            var creation = (NewArrayTree) local.getInitializer();
+            if (creation.getDimensions().size() != 1 || !reference(creation.getDimensions().getFirst(), length)
+                    || !(element(local).asType() instanceof ArrayType array)) {
+                throw unsupported(local, "expected a single fresh array sized by the entry parameter");
+            }
+            var storage = element(local);
+            Type component = inlineType(array.getComponentType());
+            if (component == null) throw unsupported(local, "native array requires an inline value type");
+            var size = new Local("size", Primitive.I32);
+            var values = new Local("values", new OwnedArray(component));
+            try {
+                var callees = new ArrayList<ExecutableElement>();
+                var fast = completeArray(method, storage, length, size, values, record(array.getComponentType()), callees);
+                calls.get(symbol).addAll(callees);
+                return new Kernel(this, method, symbol, true, null, null, fast);
+            } catch (IllegalArgumentException unsupportedFill) {
+                if (!(component instanceof Primitive)) throw unsupportedFill;
+            }
+            var graph = new JavaScalarControlFlow(orderedInputs(length, size, storage, values), this::element,
+                    (expression, names) -> scalar(expression, names, calls.get(symbol)), this::unsupported,
+                    Primitive.I32).lower(statements.subList(1, statements.size()));
+            return new Kernel(this, method, symbol, true, null, graph);
+        }
+
+        private static Map<Element, Local> orderedInputs(Element length, Local size, Element storage, Local values) {
+            var inputs = new LinkedHashMap<Element, Local>();
+            inputs.put(length, size);
+            inputs.put(storage, values);
+            return inputs;
+        }
+
+        private OwnedRegion completeArray(MethodTree method, Element storage, Element length, Local size, Local values,
+                                     NativeRecord representation, Collection<ExecutableElement> callees) {
+            var statements = method.getBody().getStatements();
+            if ((statements.size() != 2 && statements.size() != 3) || !(statements.getLast() instanceof ReturnTree result)
                     || !(result.getExpression() instanceof MethodInvocationTree call)
-                    || !(element(call) instanceof ExecutableElement consumer)
-                    || call.getArguments().size() != 1 || !reference(call.getArguments().getFirst(), element(local))) {
+                    || !(element(call) instanceof ExecutableElement consumer)) {
                 throw unsupported(method, "expected a fresh length-sized array, optional full-array fill, and one return through a read-only array helper");
             }
-
-            var callees = calls.get(symbol);
-            var storage = element(local);
-            var representation = record(array.getComponentType());
-            Type component = inlineType(array.getComponentType());
-            if (component == null || !component.equals(arrayParameter(consumer))
+            Type component = ((OwnedArray) values.type()).element();
+            var parameter = arrayParameter(consumer);
+            if (parameter == null || !component.equals(parameter.element())
+                    || !reference(call.getArguments().get(parameter.index()), storage)
                     || component instanceof ValueRecord && statements.size() != 3) {
                 throw unsupported(method, "native arrays require a matching read-only helper and a complete fill for records");
             }
-            var size = new Local("size", Primitive.I32);
-            var values = new Local("values", new OwnedArray(component));
             // The complete fill writes each element before any code can read the array.
             Initialization initialize = statements.size() == 2 ? Zeroed.PRIMITIVES
                     : arrayFill(statements.get(1), length, size, storage, values, representation, callees);
-            var operation = new OwnedRegion(size, values, initialize, scalar(call, Map.of(storage, values), callees));
-            return RustRegionSource.ownedArray(NativeSignature.OWNED_INT_ARRAY.rustDeclaration(method.getName().toString(), size.name()),
-                    operation, NativeSignature.MAX_NATIVE_ARRAY_BYTES / size(component), NativeSignature.RETRY_ARRAY_ON_JVM);
+            return new OwnedRegion(size, values, initialize, scalar(call, Map.of(storage, values, length, size), callees));
         }
 
         private FullFill arrayFill(Tree statement, Element length, Local size, Element storage, Local values, NativeRecord representation,
@@ -502,7 +575,7 @@ public final class RustKernelEmitter {
             }
             var index = new Local("index", Primitive.I32);
             var names = Map.of(length, size, element(counter), index);
-            var target = new Place(values).project(new Index(index));
+            var target = new Place(values).project(new Index(new Read(index)));
             Expr value = representation == null
                     ? PrimitiveSemantics.convert(scalar(assignment.getExpression(), names, callees), (Primitive) target.type())
                     : constructRecord(assignment.getExpression(), representation, names, callees);
@@ -564,7 +637,7 @@ public final class RustKernelEmitter {
                     && libraries.matches(operation, element(call), access);
         }
 
-        private String arrayBody(MethodTree method, ExecutableElement symbol, String rustName, boolean packaged) {
+        private Kernel arrayBody(MethodTree method, ExecutableElement symbol, String rustName, boolean packaged, boolean exported) {
             var input = symbol.getParameters().getFirst();
             var statements = method.getBody().getStatements();
             if (!statements.isEmpty() && statements.getLast() instanceof ReturnTree ret
@@ -580,9 +653,11 @@ public final class RustKernelEmitter {
                 var parameter = names.get(input);
                 var region = new ScalarRegion(new Signature(Primitive.I32, List.of(parameter.type())),
                         List.of(parameter), locals, expression);
-                return RustRegionSource.scalar("fn " + rustName + "(values: &[i32]) -> i32", region, null, false);
+                return new Kernel(this, method, symbol, exported, null, region);
             }
-            return sum(method, input, rustName, packaged, Primitive.I32, calls.get(symbol));
+            String code = sum(method, input, rustName, packaged, Primitive.I32, calls.get(symbol));
+            return new Kernel(this, method, symbol, exported,
+                    exported || !packaged ? code + sliceBridge(method.getName().toString(), rustName) : code, null);
         }
 
         private List<Let> lowerLocals(List<? extends Tree> statements, Map<Element, Local> names,
@@ -739,21 +814,27 @@ public final class RustKernelEmitter {
                             NativeSignature.INVALID_SLICE, rustName, rustName);
         }
 
-        private Place recordProjection(ExpressionTree expression, Map<Element, Local> names) {
-            if (expression instanceof ParenthesizedTree grouped) return recordProjection(grouped.getExpression(), names);
+        private Place recordProjection(ExpressionTree expression, Map<Element, Local> names,
+                                       Collection<ExecutableElement> callees) {
+            if (expression instanceof ParenthesizedTree grouped) return recordProjection(grouped.getExpression(), names, callees);
             if (expression instanceof IdentifierTree) {
                 var local = names.get(element(expression));
                 return local != null && local.type() instanceof ValueRecord ? new Place(local) : null;
             }
+            if (expression instanceof ArrayAccessTree access
+                    && record(trees.getTypeMirror(TreePath.getPath(unit, access))) != null) {
+                return indexedPlace(access, names, callees);
+            }
             if (expression instanceof MethodInvocationTree call && call.getMethodSelect() instanceof MemberSelectTree select
                     && call.getArguments().isEmpty()) {
-                var receiver = recordProjection(select.getExpression(), names);
-                if (receiver == null || !(receiver.type() instanceof ValueRecord)) return null;
                 var representation = record(trees.getTypeMirror(TreePath.getPath(unit, select.getExpression())));
                 if (representation == null) return null;
                 var target = element(call);
                 for (int index = 0; index < representation.components().size(); index++) {
-                    if (representation.components().get(index).getAccessor().equals(target)) return receiver.project(new Field(index));
+                    if (representation.components().get(index).getAccessor().equals(target)) {
+                        var receiver = recordProjection(select.getExpression(), names, callees);
+                        return receiver == null ? null : receiver.project(new Field(index));
+                    }
                 }
             }
             return null;
@@ -772,10 +853,17 @@ public final class RustKernelEmitter {
             }
             var primitive = primitiveOf(expression);
             if (primitive == null) throw unsupported(expression, "native expression requires a primitive type without boxing");
+            if (expression instanceof ArrayAccessTree access) {
+                return new Read(indexedPlace(access, names, callees));
+            }
+            if (expression instanceof MemberSelectTree select && select.getIdentifier().contentEquals("length")
+                    && trees.getTypeMirror(TreePath.getPath(unit, select.getExpression())).getKind() == TypeKind.ARRAY) {
+                return new ArrayLength(stableStorage(select.getExpression(), names));
+            }
             if (expression instanceof LiteralTree literal) {
                 return new Constant(primitive, literal.getValue());
             }
-            var projection = recordProjection(expression, names);
+            var projection = recordProjection(expression, names, callees);
             if (projection != null && projection.type() == primitive) return new Read(projection);
             var operator = PrimitiveOperator.from(expression.getKind());
             if (expression instanceof BinaryTree binary && operator != null) {
@@ -806,28 +894,34 @@ public final class RustKernelEmitter {
                             && element(select.getExpression()) instanceof TypeElement)) {
                 var arguments = new ArrayList<Expr>();
                 var parameters = new ArrayList<Type>();
-                var component = arrayParameter(target);
-                if (component != null) {
-                    var argument = call.getArguments().getFirst();
-                    var slice = argument instanceof IdentifierTree ? names.get(element(argument)) : null;
-                    if (slice == null) {
-                        throw unsupported(call, "array helper must receive the current array directly");
-                    }
-                    var read = new Read(slice);
-                    arguments.add(slice.type() instanceof OwnedArray ? new Borrow(read) : read);
-                    parameters.add(new Slice(component));
-                } else {
+                var array = arrayParameter(target);
+                if (array == null) {
                     if (!(trees.getTree(target) instanceof MethodTree declaration) || declaration.getBody() == null
                             || declaration.getBody().getStatements().stream().anyMatch(statement -> statement instanceof TryTree
                                     || statement instanceof VariableTree local && local.getInitializer() instanceof NewArrayTree)) {
                         throw unsupported(call, "native scalar dependency must return a supported primitive expression");
                     }
-                    for (int index = 0; index < call.getArguments().size(); index++) {
+                }
+                for (int index = 0; index < call.getArguments().size(); index++) {
+                    var argument = call.getArguments().get(index);
+                    Expr value;
+                    if (array != null && index == array.index()) {
+                        var local = argument instanceof IdentifierTree ? names.get(element(argument)) : null;
+                        if (local == null || !(local.type() instanceof Slice || local.type() instanceof OwnedArray)) {
+                            throw unsupported(argument, "array helper must receive the current array directly");
+                        }
+                        var read = new Read(local);
+                        value = local.type() instanceof OwnedArray ? new Borrow(read) : read;
+                        if (!((Slice) value.type()).element().equals(array.element())) {
+                            throw unsupported(argument, "borrowed array element layout does not match the helper");
+                        }
+                    } else {
                         var type = Primitive.from(target.getParameters().get(index).asType().getKind());
                         if (type == null) throw unsupported(call, "native scalar call requires primitive parameters");
-                        parameters.add(type);
-                        arguments.add(PrimitiveSemantics.convert(scalar(call.getArguments().get(index), names, callees), type));
+                        value = PrimitiveSemantics.convert(scalar(argument, names, callees), type);
                     }
+                    arguments.add(value);
+                    parameters.add(value.type());
                 }
                 callees.add(target);
                 return new StaticCall(rustNames.get(target), new Signature(primitive, parameters), arguments);
@@ -842,15 +936,53 @@ public final class RustKernelEmitter {
             return Primitive.from(trees.getTypeMirror(TreePath.getPath(unit, expression)).getKind());
         }
 
-        private Set<ExecutableElement> arithmeticEffects(Map<ExecutableElement, Kernel> kernels) {
+        private Place indexedPlace(ArrayAccessTree access, Map<Element, Local> names,
+                                   Collection<ExecutableElement> callees) {
+            var array = stableStorage(access.getExpression(), names);
+            var index = PrimitiveSemantics.convert(scalar(access.getIndex(), names, callees), Primitive.I32);
+            return new Place(array).project(new Index(index));
+        }
+
+        private Local stableStorage(ExpressionTree expression, Map<Element, Local> names) {
+            if (expression instanceof ParenthesizedTree grouped) return stableStorage(grouped.getExpression(), names);
+            var local = names.get(element(expression));
+            if (!(expression instanceof IdentifierTree) || local == null
+                    || !(local.type() instanceof OwnedArray || local.type() instanceof Slice slice && slice.stableStorage())) {
+                throw unsupported(expression, "array access requires fresh owned storage or a verified stable borrow");
+            }
+            return local;
+        }
+
+        private void verifySliceOrigins(Map<ExecutableElement, Kernel> kernels, boolean packaged) {
+            // Kernels admit at most one array input. An array-parameter call from such a kernel
+            // can only forward that input, since native array allocation is confined to length-only entries.
+            var copied = new HashSet<ExecutableElement>();
+            var pending = new ArrayList<ExecutableElement>();
+            for (var kernel : kernels.values()) {
+                if (copiedArrayEntry(kernel, packaged)) pending.add(kernel.symbol());
+            }
+            for (int index = 0; index < pending.size(); index++) {
+                var method = pending.get(index);
+                if (!copied.add(method)) continue;
+                var kernel = kernels.get(method);
+                if (kernel.stableSliceHelper()) {
+                    throw kernel.owner().unsupported(kernel.method(), "stable native array required; copied JVM input can reach this helper");
+                }
+                for (var callee : calls.get(method)) {
+                    if (arrayParameter(callee) != null) pending.add(callee);
+                }
+            }
+        }
+
+        private Set<ExecutableElement> checkedEffects(Map<ExecutableElement, Kernel> kernels, boolean packaged) {
             var visiting = new HashSet<Element>();
             var effects = new LinkedHashMap<ExecutableElement, Boolean>();
-            for (var method : kernels.keySet()) arithmeticEffect(method, kernels, visiting, effects);
+            for (var method : kernels.keySet()) checkedEffect(method, kernels, visiting, effects, packaged);
             return effects.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).collect(Collectors.toSet());
         }
 
-        private boolean arithmeticEffect(ExecutableElement method, Map<ExecutableElement, Kernel> kernels,
-                                         Set<Element> visiting, Map<ExecutableElement, Boolean> effects) {
+        private boolean checkedEffect(ExecutableElement method, Map<ExecutableElement, Kernel> kernels,
+                                         Set<Element> visiting, Map<ExecutableElement, Boolean> effects, boolean packaged) {
             var known = effects.get(method);
             if (known != null) return known;
             if (!visiting.add(method)) {
@@ -858,9 +990,10 @@ public final class RustKernelEmitter {
                 throw in(path.getCompilationUnit()).unsupported(path.getLeaf(), "recursive native calls are not supported");
             }
             var kernel = kernels.get(method);
-            boolean checked = kernel.scalar() != null && kernel.scalar().checksArithmetic();
-            for (var target : calls.get(method)) checked |= arithmeticEffect(target, kernels, visiting, effects);
-            if (checked && kernel.scalar() == null) {
+            boolean checked = kernel.scalar() != null && kernel.scalar().mayFail()
+                    || kernel.owned() != null && kernel.owned().mayFail();
+            for (var target : calls.get(method)) checked |= checkedEffect(target, kernels, visiting, effects, packaged);
+            if (checked && (copiedArrayEntry(kernel, packaged) || kernel.scalar() == null && kernel.owned() == null)) {
                 throw kernel.owner().unsupported(kernel.method(), "exceptional scalar calls are not modeled in this array region");
             }
             visiting.remove(method);

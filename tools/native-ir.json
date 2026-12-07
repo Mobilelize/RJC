@@ -1,5 +1,5 @@
 {
-  "scope": "Native IR expressions, places, initialization and scalar terminators",
+  "scope": "Native IR expressions, places, initialization and scalar control flow",
   "implementation": "compiler/src/main/java/dev/rjc/compiler/nativebridge/NativeIr.java",
   "evidence": {
     "typed": {
@@ -17,6 +17,18 @@
     "flow": {
       "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java",
       "test": "lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"
+    },
+    "indexed": {
+      "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java",
+      "test": "checksOwnedArrayReadsAndPreservesStoreEvaluationOrder"
+    },
+    "stable-borrow": {
+      "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java",
+      "test": "forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"
+    },
+    "borrowed-layout": {
+      "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java",
+      "test": "checksBorrowedRecordIndexBeforeProjectingNestedPrimitiveFields"
     },
     "loops": {
       "file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java",
@@ -37,16 +49,19 @@
   },
   "operations": [
     {"kind": "expression", "symbol": "Constant", "status": "verified", "invariant": "Literal carrier matches its primitive type", "checks": ["typed", "owned"]},
-    {"kind": "expression", "symbol": "Read", "status": "verified", "invariant": "Attributed local and typed field projections; indexed reads require separate checked lowering", "checks": ["typed", "loops", "layout"]},
+    {"kind": "expression", "symbol": "Read", "status": "verified", "invariant": "Reads a typed local or record field, with checked indexing on owned or stable borrowed storage", "checks": ["typed", "loops", "layout", "indexed", "borrowed-layout"]},
+    {"kind": "expression", "symbol": "ArrayLength", "status": "verified", "invariant": "Returns the length of the owned or stable borrowed array in Java int units", "checks": ["indexed", "stable-borrow"]},
     {"kind": "expression", "symbol": "Binary", "status": "verified", "invariant": "Promoted operands and operation types checked; dynamic integral faults propagate as Rust Result", "checks": ["typed", "primitive"]},
     {"kind": "expression", "symbol": "Unary", "status": "verified", "invariant": "Unary numeric promotion and operation domain checked", "checks": ["primitive"]},
     {"kind": "expression", "symbol": "Convert", "status": "verified", "invariant": "Boolean and numeric domains are separate; float narrowing to a small integral carrier first converts to int", "checks": ["primitive"]},
     {"kind": "expression", "symbol": "Select", "status": "verified", "invariant": "Condition is boolean, branches have the same promoted result type, and evaluation is lazy", "checks": ["primitive"]},
     {"kind": "expression", "symbol": "StaticCall", "status": "verified", "invariant": "Selected target and ordered arguments checked against parameter types", "checks": ["typed", "owned"]},
     {"kind": "expression", "symbol": "Construct", "status": "verified", "invariant": "Every field receives a value of the required type", "checks": ["typed", "nested"]},
-    {"kind": "expression", "symbol": "Borrow", "status": "verified", "invariant": "A Rust-owned array is projected to its matching borrowed slice", "checks": ["typed", "owned"]},
+    {"kind": "expression", "symbol": "Borrow", "status": "verified", "invariant": "A Rust-owned array provides a scoped shared slice; the call graph checks the stable origin", "checks": ["typed", "owned", "stable-borrow"]},
     {"kind": "projection", "symbol": "Field", "status": "verified", "invariant": "Projection follows a validated value-record field", "checks": ["typed", "nested", "layout"]},
-    {"kind": "projection", "symbol": "Index", "status": "verified", "invariant": "An int index identifies an array element; the full-fill lowering proves the iteration range", "checks": ["typed", "owned"]},
+    {"kind": "projection", "symbol": "Index", "status": "verified", "invariant": "An int index identifies an array element and uses a bounds check or a proven full-fill range", "checks": ["typed", "owned", "indexed"]},
+    {"kind": "statement", "symbol": "Store", "status": "verified", "invariant": "Stores a matching primitive in an attributed local", "checks": ["flow"]},
+    {"kind": "statement", "symbol": "WriteElement", "status": "verified", "invariant": "Checks an owned element before a compound right operand and after a simple right operand", "checks": ["indexed"]},
     {"kind": "terminator", "symbol": "Jump", "status": "verified", "invariant": "Reachable jump targets exist in the scalar graph", "checks": ["flow"]},
     {"kind": "terminator", "symbol": "Branch", "status": "verified", "invariant": "A boolean selects one reachable successor or exits on a checked fault", "checks": ["flow"]},
     {"kind": "terminator", "symbol": "Return", "status": "verified", "invariant": "The value matches the declared function result and uses the region's checked return when required", "checks": ["flow", "primitive"]},

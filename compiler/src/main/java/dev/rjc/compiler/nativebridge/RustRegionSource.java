@@ -72,7 +72,8 @@ final class RustRegionSource {
     private static String expression(Expr expression, Set<String> checkedCalls) {
         return switch (expression) {
             case Constant constant -> literal(constant);
-            case Read read -> place(read.place());
+            case Read read -> place(read.place(), checkedCalls);
+            case ArrayLength length -> "(" + length.array().name() + ".len() as i32)";
             case Borrow borrow -> "&" + expression(borrow.array(), checkedCalls);
             case Binary binary -> binary(binary, checkedCalls);
             case Unary unary -> unary(unary, checkedCalls);
@@ -89,15 +90,25 @@ final class RustRegionSource {
         };
     }
 
-    private static String place(Place place) {
+    private static String place(Place place, Set<String> checkedCalls) {
         var rust = new StringBuilder(place.base().name());
-        for (var step : place.projections()) {
+        int fieldStart = 0;
+        if (place.indexedPrimitiveRead()) {
+            if (checkedCalls == null) throw new IllegalArgumentException("indexed reads require a checked region");
+            rust.insert(0, "(*").append(".get(").append(index(place, checkedCalls)).append(").ok_or(())?)");
+            fieldStart = 1;
+        }
+        for (var step : place.projections().subList(fieldStart, place.projections().size())) {
             var field = (Field) step;
             rust.append(".field").append(field.index());
         }
         return rust.toString();
     }
 
+    private static String index(Place place, Set<String> checkedCalls) {
+        var step = (Index) place.projections().getFirst();
+        return "(" + expression(step.index(), checkedCalls) + ") as usize";
+    }
     private static String literal(Constant constant) {
         return switch (constant.type()) {
             case BOOL -> constant.value().toString();
@@ -166,7 +177,7 @@ final class RustRegionSource {
     static String flow(String declaration, ScalarFlow.Graph graph, Set<String> checkedCalls, boolean checked) {
         var blocks = graph.reachableBlocks();
         var assigned = blocks.values().stream().flatMap(block -> block.statements().stream())
-                .map(ScalarFlow.Store::destination).collect(Collectors.toSet());
+                .map(ScalarFlow.Statement::destination).collect(Collectors.toSet());
         var code = new StringBuilder(declaration).append(" {\n");
         for (var parameter : graph.parameters()) {
             if (assigned.contains(parameter)) {
@@ -183,8 +194,11 @@ final class RustRegionSource {
         for (var block : blocks.entrySet()) {
             code.append("            Block::B").append(block.getKey()).append(" => {\n");
             for (var statement : block.getValue().statements()) {
-                code.append("                ").append(statement.destination().name()).append(" = ")
-                        .append(expression(statement.value(), checkedCalls)).append(";\n");
+                switch (statement) {
+                    case ScalarFlow.Store store -> code.append("                ").append(store.destination().name())
+                            .append(" = ").append(expression(store.value(), checkedCalls)).append(";\n");
+                    case ScalarFlow.WriteElement write -> writeElement(code, write, checkedCalls);
+                }
             }
             switch (block.getValue().terminator()) {
                 case ScalarFlow.Jump jump -> code.append("                pc = Block::B").append(jump.target()).append(";\n");
@@ -199,6 +213,17 @@ final class RustRegionSource {
             code.append("            }\n");
         }
         return code.append("        }\n    }\n}\n").toString();
+    }
+
+    private static void writeElement(StringBuilder code, ScalarFlow.WriteElement write, Set<String> checkedCalls) {
+        var array = write.target().base().name();
+        code.append("                let index = ").append(index(write.target(), checkedCalls)).append(";\n");
+        if (write.previous() != null) {
+            code.append("                let ").append(write.previous().name()).append(" = *").append(array)
+                    .append(".get(index).ok_or(())?;\n");
+        }
+        code.append("                let value = ").append(expression(write.value(), checkedCalls)).append(";\n")
+                .append("                *").append(array).append(".get_mut(index).ok_or(())? = value;\n");
     }
 
     static String record(ValueRecord record) {
@@ -220,15 +245,52 @@ final class RustRegionSource {
                 + "    }\n    sum\n}\n";
     }
 
-    static String ownedArray(String declaration, OwnedRegion region, int maxLength, long retry) {
+    static String ownedArray(String declaration, OwnedRegion region, Set<String> checkedCalls, boolean checked) {
         String length = region.length().name();
         String array = region.array().name();
+        var component = ((OwnedArray) region.array().type()).element();
+        int maxLength = NativeSignature.MAX_NATIVE_ARRAY_BYTES / size(component);
+        long retry = NativeSignature.RETRY_ARRAY_ON_JVM;
+        if (checked) {
+            var initialization = switch (region.initialization()) {
+                case Zeroed ignored -> array + ".resize(count, " + zero((Primitive) component) + ");";
+                case FullFill fill -> "for " + fill.index().name() + " in 0.." + length + " { "
+                        + array + ".push(" + expression(fill.value(), checkedCalls) + "); }";
+            };
+            // The closure owns the allocation even when a checked fill or consumer exits early.
+            var evaluate = "let evaluate = move || -> Result<i32, ()> {\n"
+                    + "        let mut " + array + " = " + array + ";\n"
+                    + "        " + initialization + "\n"
+                    + "        Ok(" + expression(region.result(), checkedCalls) + ")\n    };";
+            return ownedExport(declaration, length, array, component, maxLength, retry, evaluate,
+                    "evaluate().map_or(RETRY_ON_JVM, i64::from)");
+        }
         String initialization = switch (region.initialization()) {
             case Zeroed ignored -> array + ".resize(count, "
-                    + zero((Primitive) ((OwnedArray) region.array().type()).element()) + ");";
+                    + zero((Primitive) component) + ");";
             case FullFill fill -> array + ".extend((0.." + length + ").map(|" + fill.index().name() + "| "
                     + expression(fill.value()) + "));";
         };
+        return ownedExport(declaration, length, array, component,
+                maxLength, retry, initialization, "i64::from(" + expression(region.result()) + ")");
+    }
+
+    static String ownedFlow(String declaration, String function, ScalarFlow.Graph graph, Set<String> checkedCalls, boolean checked) {
+        var length = graph.parameters().getFirst();
+        var array = graph.parameters().get(1);
+        var component = ((OwnedArray) array.type()).element();
+        var helper = "fn " + function + "(" + length.name() + ": i32, " + array.name() + ": " + type(array.type())
+                + ") -> " + (checked ? "Result<i32, ()>" : "i32");
+        String invoke = function + "(" + length.name() + ", " + array.name() + ")";
+        String result = checked ? invoke + ".map_or(RETRY_ON_JVM, i64::from)" : "i64::from(" + invoke + ")";
+        return flow(helper, graph, checkedCalls, checked)
+                + ownedExport(declaration, length.name(), array.name(), component,
+                        NativeSignature.MAX_NATIVE_ARRAY_BYTES / size(component), NativeSignature.RETRY_ARRAY_ON_JVM,
+                        array.name() + ".resize(count, " + zero((Primitive) component) + ");", result);
+    }
+
+    private static String ownedExport(String declaration, String length, String array, Type component,
+                                      int maxLength, long retry, String initialization, String result) {
         return """
                 #[no_mangle]
                 pub extern "C" %s {
@@ -242,10 +304,10 @@ final class RustRegionSource {
                         return RETRY_ON_JVM;
                     }
                     %s
-                    i64::from(%s)
+                    %s
                 }
                 """.formatted(declaration, retry, maxLength, length, length, array,
-                type(((OwnedArray) region.array().type()).element()), array, initialization, expression(region.result()));
+                type(component), array, initialization, result);
     }
 
     private static String zero(Primitive type) {

@@ -4,7 +4,6 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import static dev.rjc.compiler.nativebridge.NativeIr.*;
 
@@ -12,12 +11,30 @@ import static dev.rjc.compiler.nativebridge.NativeIr.*;
 final class ScalarFlow {
     private ScalarFlow() {}
 
-    record Store(Local destination, Expr value) {
+    sealed interface Statement permits Store, WriteElement {
+        Local destination();
+        boolean mayFail();
+    }
+
+    record Store(Local destination, Expr value) implements Statement {
         Store {
             if (destination.type() != value.type() || !(destination.type() instanceof Primitive)) {
                 throw new IllegalArgumentException("scalar store requires a matching primitive local");
             }
         }
+        @Override public boolean mayFail() { return ScalarRegion.mayFail(value); }
+    }
+
+    /** The optional previous-value local is scoped to evaluation of the compound assignment. */
+    record WriteElement(Place target, Local previous, Expr value) implements Statement {
+        WriteElement {
+            if (!target.ownedPrimitiveElement() || target.type() != value.type()
+                    || previous != null && previous.type() != target.type()) {
+                throw new IllegalArgumentException("element write requires a matching primitive element in owned storage");
+            }
+        }
+        @Override public Local destination() { return target.base(); }
+        @Override public boolean mayFail() { return true; }
     }
 
     sealed interface Terminator permits Jump, Branch, Return {
@@ -39,15 +56,15 @@ final class ScalarFlow {
         @Override public List<Integer> successors() { return List.of(); }
     }
 
-    record Block(List<Store> statements, Terminator terminator) {
+    record Block(List<Statement> statements, Terminator terminator) {
         Block { statements = List.copyOf(statements); }
 
-        boolean checksArithmetic() {
-            if (statements.stream().anyMatch(store -> ScalarRegion.checksArithmetic(store.value()))) return true;
+        boolean mayFail() {
+            if (statements.stream().anyMatch(Statement::mayFail)) return true;
             return switch (terminator) {
                 case Jump ignored -> false;
-                case Branch branch -> ScalarRegion.checksArithmetic(branch.condition());
-                case Return result -> ScalarRegion.checksArithmetic(result.value());
+                case Branch branch -> ScalarRegion.mayFail(branch.condition());
+                case Return result -> ScalarRegion.mayFail(result.value());
             };
         }
     }
@@ -76,8 +93,8 @@ final class ScalarFlow {
 
         Map<Integer, Block> reachableBlocks() { return reachable(entry, blocks); }
 
-        @Override public boolean checksArithmetic() {
-            return reachableBlocks().values().stream().anyMatch(Block::checksArithmetic);
+        @Override public boolean mayFail() {
+            return reachableBlocks().values().stream().anyMatch(Block::mayFail);
         }
     }
 

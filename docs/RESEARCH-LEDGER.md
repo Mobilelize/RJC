@@ -1,5 +1,50 @@
 # Research ledger
 
+## 2026-12-06 — stable borrowed array provenance
+
+Rust `f8297e351a40c1439a467bbbb6879088047f50b3`,
+`library/alloc/src/vec/mod.rs` 1655–1673 and 3538–3546 give
+an initialized Vec a shared slice tied to the receiver. Slice
+`index.rs` 209–221 performs a usize bounds check before yielding
+the reference. `slice/raw.rs` 10–41 specifies initialized storage,
+the allocation extent and the no-mutation rule through the shared
+borrow. RJC reuses safe borrowing and checked lookup. The shared
+array helper contains no pointer construction. Rust core and alloc
+sources are MIT or Apache-2.0.
+
+The current `NativeIntKernel.copyElements` reads a JVM input element
+by element, so the resulting slice can reflect writes made during
+the copy. RJC uses a separate stable-origin proof for indexed native
+helpers. Each admitted array-parameter method has one array and can
+only forward it to another helper. The verifier follows these edges
+from copied entry points before Rust generation. No source was copied.
+Use `python tools/rjc_dev.py inspect stable-array-borrows --source`
+to retrieve and check the pinned spans.
+
+## 2026-12-06 — checked indexing and Java store order
+
+- In OpenJDK `6c48f4ed707bf0b15f9b6098de30db8aae6fa40f`,
+  `Gen.java` 2311–2315 emits array and index evaluation. Lines
+  2080–2090 evaluate the RHS before the eventual simple store, while
+  lines 2093–2124 duplicate and load the indexed destination first for
+  a compound store. JLS 15.10.4 and 15.26 describe the corresponding
+  null, bounds and exception ordering. The admitted array is freshly
+  allocated, so its receiver cannot be null. OpenJDK source is
+  GPL-2.0-only with the Classpath Exception where marked.
+  [Java assignment rules](https://docs.oracle.com/javase/specs/jls/se22/html/jls-15.html#jls-15.26)
+- In Rust `f8297e351a40c1439a467bbbb6879088047f50b3`,
+  `library/core/src/slice/index.rs` 205–231 checks the bound before
+  returning a shared or mutable reference for a usize index. RJC calls
+  those safe standard-library entry points on its native Vec. The
+  generated code acquires mutable access only for the store. Rust
+  scope-based destruction releases the Vec on either return path.
+  Rust core is available under MIT or Apache-2.0. No source was copied.
+
+The `owned-array-indexing` research topic checks these pinned spans.
+`PrimitiveFamilyApp` compares observable outcomes through javac and
+the packaged JAR. `tests/checked_owned_array.rs` calls the emitted
+Rust exports directly to demonstrate native success and retry statuses.
+
 ## 2026-12-06 — primitive families, scalar blocks and generated Rust mappings
 
 - OpenJDK `6c48f4ed707bf0b15f9b6098de30db8aae6fa40f`.

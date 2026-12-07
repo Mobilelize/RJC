@@ -684,3 +684,47 @@ Arithmetic faults within array regions require their own cleanup and
 exception protocol before admission.
 
 <!-- rjc-primitive-scope ea4d736838c39a43cc76ce38ed0690bcfd75c59b91937f93a2343687501264b5 -->
+
+### D-2026-12-06-20 — checked element places in fresh primitive arrays
+
+Reuse the scalar graph for the body after a verified entry allocation.
+The allocation uses one fresh primitive array sized by the int entry
+parameter. The native Vec starts with the corresponding Java default
+values and remains region-local. The existing budgeted owned-array
+descriptor passes the length and preserves the JVM retry path.
+
+An attributed index is evaluated once with Java int promotion. A read
+uses Rust's checked shared lookup. A simple store evaluates the value
+before the checked mutable lookup. A compound store or statement
+increment checks and copies the old element first, evaluates the new
+value, and then acquires the mutable reference. The reference stays
+inside that store.
+
+Bounds and arithmetic faults propagate through the checked graph. The
+native local storage is dropped before the retry status leaves Rust.
+The original Java body reproduces the exception on the JVM. Only
+region-local writes and verified calls can occur in a retryable graph.
+Copied JVM input and reference arrays keep their separate admission
+rules. Complete fills and reduction fixtures retain their proven forms.
+
+### D-2026-12-06-21 — prove stable origins for indexed read-only helpers
+
+An internal native helper can take one read-only array and primitive
+arguments and return a primitive value. It can read by index, use array
+length and project default record components out of fully initialized
+elements. Generated Rust passes a shared slice and checks each dynamic
+index before reading. The borrow lasts for the call.
+
+Only a length-based entry can introduce an owned array. All other array
+calls forward the caller's sole array input directly. Starting at each
+copied JVM entry, follow those forwarding edges and reject reachable
+helpers that require stable storage. Method selection can opt an owner
+into native compilation while keeping a separate JVM caller of the same
+authored helper. Writes and alias bindings on borrowed arrays are outside
+the verified helper subset.
+
+Complete-fill owners preserve their original fast representation for
+total operations. If filling or consuming the array can fail, emit a
+checked Rust path that owns the Vec through cleanup and returns the
+existing JVM retry status. Copied entry points retain the legacy
+read-only reduction admission rules.

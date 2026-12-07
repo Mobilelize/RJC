@@ -231,9 +231,9 @@ class NativeJarPackagingTest {
                 }
                 """;
         Files.writeString(entry, source.formatted("for (int i = 0; i < size; i++) data[i + 1] = i;", "data"));
-        var bounds = assertThrows(IllegalArgumentException.class,
-                () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
-        assertTrue(bounds.getMessage().contains("at the loop index"));
+        var checked = RustKernelEmitter.translate(entry, true, List.of(helper));
+        assertTrue(checked.rust().contains(".get_mut(index).ok_or(())?"));
+        assertTrue(checked.rust().contains(".map_or(RETRY_ON_JVM, i64::from)"));
         Files.writeString(entry, source.formatted("int[] alias = data;", "alias"));
         assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true, List.of(helper)));
 

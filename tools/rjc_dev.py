@@ -19,7 +19,7 @@ END = "<!-- rjc-dev: native-ir end -->"
 INTEROP_BEGIN = "<!-- rjc-dev: interop begin -->"
 INTEROP_END = "<!-- rjc-dev: interop end -->"
 EFFECTS = ("mutation", "retention", "allocation", "exceptions", "ownership", "aliasing", "thread")
-KINDS = {"expression", "initialization", "projection", "terminator"}
+KINDS = {"expression", "initialization", "projection", "terminator", "statement"}
 STATUSES = {"verified", "implemented-unverified", "planned", "blocked", "unsupported", "reused", "not-applicable"}
 
 

@@ -9,6 +9,7 @@ on:
       - 'runtime/**'
       - 'examples/native-jar/**'
       - 'benchmarks/native-kernel/owned_array_bench.rs'
+      - 'tests/checked_owned_array.rs'
       - 'gradle/**'
       - '*.gradle'
       - 'gradle.properties'
@@ -129,6 +130,14 @@ jobs:
           if ($IsWindows) { & ./gradlew.bat @arguments } else { & bash ./gradlew @arguments }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java -Xverify:all -jar build/rjc/PrimitiveFamily.jar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $work = Get-ChildItem -LiteralPath build/rjc -Directory -Filter 'work-*' | Sort-Object CreationTimeUtc -Descending | Select-Object -First 1
+          $env:RJC_GENERATED_RUST = Join-Path $work.FullName 'kernels.rs'
+          $testName = if ($IsWindows) { 'checked-array-tests.exe' } else { 'checked-array-tests' }
+          $testProgram = Join-Path (Resolve-Path build/rjc).Path $testName
+          & $rustc --edition=2021 --test tests/checked_owned_array.rs -o $testProgram
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $testProgram
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:

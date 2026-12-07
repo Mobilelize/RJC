@@ -41,6 +41,21 @@ Negative lengths, larger requests and a rejected native reservation execute
 the authored Java allocation. This placement guard is separate from
 missing-target fallback. Successful placement consumes native memory.
 
+For a fresh primitive array sized by the entry's int parameter, native
+compilation also supports dynamic element reads and writes, compound
+assignment, statement increments, and array length inside primitive
+control flow. The array stays in its region. A checked bounds or
+arithmetic fault releases the native array and runs the authored body
+to reproduce the Java exception. The payload guard scales with the
+primitive element width.
+
+An internal helper can take one array alongside primitive arguments.
+Checked indexing and length require a stable borrow from native-owned
+storage. Fully initialized record arrays can supply indexed field reads.
+The compiler follows array-forwarding calls and rejects a copied JVM
+entry that can reach a stable-only helper. Such a Java caller can stay
+managed when a different entry is opted into native compilation.
+
 ```powershell
 .\gradlew.bat :compiler:packageNativeJar `
   '-PrjcNativeSource=examples/native-jar/demo/nativejar/Arithmetic.java' `

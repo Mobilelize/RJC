@@ -4,6 +4,42 @@ Updated: 2026-12-06
 
 ## Current checkpoint
 
+### Checked read-only borrows of stable arrays
+
+- Internal native helpers accept one shared array with primitive
+  arguments, checked indexed reads and length. A fully initialized
+  record array can be indexed before projecting a primitive component.
+  The Rust slice is scoped to the verified native calls.
+- The compiler traces array forwarding from copied JVM entries and
+  rejects any path into a helper requiring stable storage. It also
+  rejects borrowed-element mutation and array binding changes.
+- Checked initialization and borrowed consumers use the existing
+  owned-array retry status. The owner is dropped before the JVM
+  reproduces the original bounds or arithmetic exception.
+- Windows x64 passed 342 JUnit tests, two direct Rust ABI tests, the
+  pinned library and borrow comparisons, and the existing Arithmetic
+  JAR. The primitive example ran on Java 22 and 25. A separate native
+  JAR verified indexed reads of nested record fields.
+
+### Checked access to fresh primitive arrays
+
+- Packaged int-length kernels can use the scalar graph after allocating
+  one fresh primitive array. Reads, length, simple and compound stores,
+  and statement increments share typed places. The native Vec is
+  default-initialized with the matching Java primitive representation.
+- Safe Rust accessors check dynamic indices. The graph preserves Java's
+  different failure order for simple and compound assignment. A
+  region-local bounds or arithmetic fault releases native storage and
+  retries the authored Java body. The existing size and budget guards
+  still apply.
+- Indexed access to copied JVM input, reference-array stores, escaping
+  arrays, general borrowing and in-region Java exception handlers
+  remain pending.
+- Windows x64 verification passed 340 JUnit tests, the pinned Rust
+  borrow comparison, two direct Rust ABI tests and the existing
+  Arithmetic JAR. The primitive example passed with javac, native
+  execution, a zero native budget and simulated missing-target fallback.
+
 ### General compiler foundation and generated operations
 
 - The generated primitive inventory covers all eight Java value types.
@@ -14,12 +50,11 @@ Updated: 2026-12-06
 - Scalar integer faults propagate through Rust Result and replay on the
   JVM. The existing two-int ABI remains for total kernels. Other scalar
   methods have generated carriers and checked methods use a separate
-  result status. General exception handlers and throwing array regions
-  remain pending.
+  result status. General exception handlers remain pending.
 - Places compose a local with projections. Record layout uses primitive
   and nested value fields with alignment and tail padding. Native-owned
-  arrays support primitive initialization and checked full fills. General
-  indexed reads and stores, borrowing across arbitrary places and arbitrary
+  arrays support primitive initialization and checked full fills. Other
+  array representations, borrowing across arbitrary places and general
   class representations remain open.
 - Gradle gates check generated primitive and Vec mapping tables. The
   primitive scope is recorded in the decision log. The Vec mapping
@@ -523,12 +558,10 @@ is made.
 
 ## Next implementation task — generalize memory and managed edges
 
-Build on the shared place and scalar block families. Add checked indexing and
-stores with Java bounds and null behavior, then use the same paths to integrate
-borrow and exception effects. Bring the managed JVM verifier into the shared
-control-flow work where it consumes the same facts. Complete metadata-backed
-library extraction and Cargo mappings in parallel when the necessary pinned
-inputs are available.
+Build an explicit, verifiable snapshot boundary for managed arrays whose
+writers follow the same synchronization or publication protocol. Preserve
+ordinary JVM execution for call paths without that proof. Develop typed
+exception handling and metadata-backed Cargo mappings independently.
 
 ### JVM policy acceptance work
 

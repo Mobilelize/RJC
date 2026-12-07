@@ -48,13 +48,16 @@ final class NativeIr {
     private static int align(int bytes, int alignment) {
         return (bytes + alignment - 1) & -alignment;
     }
-    record Slice(Type element) implements Type { Slice { requireValue(element); } }
+    record Slice(Type element, boolean stableStorage) implements Type {
+        Slice(Type element) { this(element, false); }
+        Slice { requireValue(element); }
+    }
     record OwnedArray(Type element) implements Type { OwnedArray { requireValue(element); } }
     record Local(String name, Type type) {
         Local { Objects.requireNonNull(type); }
     }
 
-    sealed interface Expr permits Constant, Read, Binary, Unary, Convert, Select, StaticCall, Construct, Borrow {
+    sealed interface Expr permits Constant, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, Borrow {
         Type type();
     }
 
@@ -86,9 +89,9 @@ final class NativeIr {
             return record.fields().get(index);
         }
     }
-    record Index(Local index) implements Projection {
+    record Index(Expr index) implements Projection {
         Index {
-            if (index.type() != Primitive.I32) throw new IllegalArgumentException("array index requires an int");
+            requireType(index, Primitive.I32);
         }
         @Override public Type apply(Type input) {
             return switch (input) {
@@ -113,6 +116,17 @@ final class NativeIr {
 
         Type type() { return projectedType(base, projections); }
 
+        boolean ownedPrimitiveElement() {
+            return base.type() instanceof OwnedArray array && array.element() instanceof Primitive
+                    && projections.size() == 1 && projections.getFirst() instanceof Index;
+        }
+
+        boolean indexedPrimitiveRead() {
+            return (base.type() instanceof OwnedArray || base.type() instanceof Slice slice && slice.stableStorage())
+                    && !projections.isEmpty() && projections.getFirst() instanceof Index
+                    && type() instanceof Primitive;
+        }
+
         private static Type projectedType(Local base, List<Projection> path) {
             Type current = base.type();
             for (var projection : path) current = projection.apply(current);
@@ -122,11 +136,19 @@ final class NativeIr {
     record Read(Place place) implements Expr {
         Read(Local local) { this(new Place(local)); }
         Read {
-            if (place.projections().stream().anyMatch(Index.class::isInstance)) {
-                throw new IllegalArgumentException("indexed reads require a checked lowering");
+            if (place.projections().stream().anyMatch(Index.class::isInstance) && !place.indexedPrimitiveRead()) {
+                throw new IllegalArgumentException("indexed reads require an owned array or a verified stable borrow");
             }
         }
         @Override public Type type() { return place.type(); }
+    }
+    record ArrayLength(Local array) implements Expr {
+        ArrayLength {
+            if (!(array.type() instanceof OwnedArray) && !(array.type() instanceof Slice slice && slice.stableStorage())) {
+                throw new IllegalArgumentException("length requires an owned array or a verified stable borrow");
+            }
+        }
+        @Override public Type type() { return Primitive.I32; }
     }
     record Binary(PrimitiveOperator operator, Expr left, Expr right) implements Expr {
         Binary { PrimitiveSemantics.binaryResult(operator, left, right); }
@@ -175,7 +197,7 @@ final class NativeIr {
         Borrow {
             if (!(array.type() instanceof OwnedArray)) throw new IllegalArgumentException("borrow requires an owned array");
         }
-        @Override public Type type() { return new Slice(((OwnedArray) array.type()).element()); }
+        @Override public Type type() { return new Slice(((OwnedArray) array.type()).element(), true); }
     }
     record Let(Local local, Expr value) {
         Let { requireType(value, local.type()); }
@@ -183,7 +205,7 @@ final class NativeIr {
     sealed interface ScalarBody permits ScalarRegion, ScalarFlow.Graph {
         Signature signature();
         List<Local> parameters();
-        boolean checksArithmetic();
+        boolean mayFail();
     }
 
     record ScalarRegion(Signature signature, List<Local> parameters, List<Let> locals, Expr result) implements ScalarBody {
@@ -196,22 +218,22 @@ final class NativeIr {
             requireType(result, signature.result());
         }
 
-        @Override public boolean checksArithmetic() {
-            return locals.stream().anyMatch(local -> checksArithmetic(local.value())) || checksArithmetic(result);
+        @Override public boolean mayFail() {
+            return locals.stream().anyMatch(local -> mayFail(local.value())) || mayFail(result);
         }
 
-        static boolean checksArithmetic(Expr expression) {
+        static boolean mayFail(Expr expression) {
             return switch (expression) {
-                case Binary binary -> binary.checksZero() || checksArithmetic(binary.left()) || checksArithmetic(binary.right());
-                case Unary unary -> checksArithmetic(unary.operand());
-                case Convert convert -> checksArithmetic(convert.operand());
-                case Select select -> checksArithmetic(select.condition()) || checksArithmetic(select.onTrue())
-                        || checksArithmetic(select.onFalse());
-                case StaticCall call -> call.arguments().stream().anyMatch(ScalarRegion::checksArithmetic);
-                case Construct record -> record.arguments().stream().anyMatch(ScalarRegion::checksArithmetic);
+                case Binary binary -> binary.checksZero() || mayFail(binary.left()) || mayFail(binary.right());
+                case Unary unary -> mayFail(unary.operand());
+                case Convert convert -> mayFail(convert.operand());
+                case Select select -> mayFail(select.condition()) || mayFail(select.onTrue()) || mayFail(select.onFalse());
+                case StaticCall call -> call.arguments().stream().anyMatch(ScalarRegion::mayFail);
+                case Construct record -> record.arguments().stream().anyMatch(ScalarRegion::mayFail);
                 case Borrow ignored -> false;
                 case Constant ignored -> false;
-                case Read ignored -> false;
+                case ArrayLength ignored -> false;
+                case Read read -> read.place().indexedPrimitiveRead();
             };
         }
     }
@@ -226,13 +248,14 @@ final class NativeIr {
     enum Zeroed implements Initialization { PRIMITIVES }
     record FullFill(Place target, Expr value) implements Initialization {
         FullFill {
-            if (target.projections().size() != 1 || !(target.projections().getFirst() instanceof Index)
+            if (target.projections().size() != 1 || !(target.projections().getFirst() instanceof Index index)
+                    || !(index.index() instanceof Read read) || !read.place().projections().isEmpty()
                     || !(target.base().type() instanceof OwnedArray)) {
                 throw new IllegalArgumentException("complete fill requires a single index into the owned array");
             }
             requireType(value, target.type());
         }
-        Local index() { return ((Index) target.projections().getFirst()).index(); }
+        Local index() { return ((Read) ((Index) target.projections().getFirst()).index()).place().base(); }
     }
     record OwnedRegion(Local length, Local array, Initialization initialization, Expr result) {
         OwnedRegion {
@@ -250,6 +273,11 @@ final class NativeIr {
                 }
             }
             requireType(result, Primitive.I32);
+        }
+
+        boolean mayFail() {
+            return ScalarRegion.mayFail(result)
+                    || initialization instanceof FullFill fill && ScalarRegion.mayFail(fill.value());
         }
     }
 

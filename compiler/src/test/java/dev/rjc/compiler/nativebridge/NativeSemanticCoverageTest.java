@@ -106,6 +106,89 @@ class NativeSemanticCoverageTest {
         assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true));
     }
 
+    @Test void checksOwnedArrayReadsAndPreservesStoreEvaluationOrder() throws Exception {
+        Path file = Files.writeString(directory.resolve("Arrays.java"), """
+                class Arrays {
+                    public static int run(int size) {
+                        byte[] values = new byte[size];
+                        values[0] = (byte) divide(size);
+                        values[1] += divide(values[0]);
+                        return values[(byte) 1] + values.length;
+                    }
+                    private static int divide(int divisor) { return 32 / divisor; }
+                }
+                """);
+        var translated = RustKernelEmitter.translate(file, true);
+        String source = translated.rust();
+        assertTrue(source.contains("Vec::<i8>::new()"));
+        assertTrue(source.contains("(*values.get("));
+        assertTrue(source.contains("(values.len() as i32)"));
+        assertTrue(source.contains("let value = (rjc_divide(size)? as i8);\n"
+                + "                *values.get_mut(index).ok_or(())? = value;"));
+        assertTrue(source.contains("let previous = *values.get(index).ok_or(())?;\n"
+                + "                let value = ((previous as i32).wrapping_add(rjc_divide("));
+        assertFalse(source.contains("unsafe"));
+        assertEquals(1, translated.bindings().getFirst().elementBytes());
+
+        Files.writeString(file, "class Arrays { public static int run(int[] values) { return values[0]; } }");
+        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
+        assertTrue(failure.getMessage().contains("fresh owned storage or a verified stable borrow"));
+    }
+
+    @Test void forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins() throws Exception {
+        Path file = Files.writeString(directory.resolve("Window.java"), """
+                class Window {
+                    public static int run(int size) {
+                        int[] values = new int[size];
+                        return relay(values);
+                    }
+                    private static int relay(int[] values) { return pick(1, values); }
+                    private static int pick(int index, int[] values) { return values[index] + values.length; }
+                }
+                """);
+        String java = Files.readString(file);
+        var result = RustKernelEmitter.translate(file, true);
+        assertTrue(result.rust().contains("fn rjc_pick(arg0: i32, arg1: &[i32]) -> Result<i32, ()>"));
+        assertTrue(result.rust().contains("rjc_pick(1_i32, values)?"));
+        assertTrue(result.rust().contains("rjc_relay(&values)?"));
+        assertTrue(result.rust().contains("evaluate().map_or(RETRY_ON_JVM, i64::from)"));
+        assertFalse(result.rust().contains("from_raw_parts"));
+        assertEquals(List.of("run"), result.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
+
+        Files.writeString(file, java.replace("class Window {", """
+                class Window {
+                    public static int copied(int[] values) { return relay(values); }
+                """));
+        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
+        assertTrue(failure.getMessage().contains("copied JVM input can reach this helper"));
+        assertEquals(List.of("run"), RustKernelEmitter.translate(file, true, List.of(), Set.of("run"), List.of())
+                .bindings().stream().map(RustKernelEmitter.Binding::name).toList());
+
+        Files.writeString(file, java.replace("return values[index] + values.length;", "values[index]++; return values[index];"));
+        var write = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
+        assertTrue(write.getMessage().contains("array assignment requires fresh owned primitive storage"));
+    }
+
+    @Test void checksBorrowedRecordIndexBeforeProjectingNestedPrimitiveFields() throws Exception {
+        Path entry = Files.writeString(directory.resolve("Window.java"), """
+                class Window {
+                    public static int run(int size) {
+                        Item[] values = new Item[size];
+                        for (int i = 0; i < size; i++) values[i] = new Item(new Count(i));
+                        return last(values, size - 1);
+                    }
+                    private static int last(Item[] values, int index) { return values[index].count().value(); }
+                }
+                """);
+        Path item = Files.writeString(directory.resolve("Item.java"), "record Item(Count count) {}");
+        Path count = Files.writeString(directory.resolve("Count.java"), "record Count(int value) {}");
+        var result = RustKernelEmitter.translate(entry, true, List.of(item, count));
+        assertTrue(result.rust().contains("(*arg0.get((arg1) as usize).ok_or(())?).field0.field0"));
+        assertTrue(result.rust().contains("values.push(RjcRecord1"));
+        assertFalse(result.rust().contains("unsafe"));
+        assertEquals(4, result.bindings().getFirst().elementBytes());
+    }
+
     @Test void nestedRecordsRequireFreshNonNullConstructionAtEveryLevel() throws Exception {
         Path entry = Files.writeString(directory.resolve("Entry.java"), """
                 class Entry {
@@ -156,7 +239,7 @@ class NativeSemanticCoverageTest {
         assertThrows(IllegalArgumentException.class, () -> new Construct(pair, List.of(new Constant(1))));
         assertThrows(IllegalArgumentException.class, () -> new Place(new Local("input", Primitive.I32)).project(new Field(0)));
         assertThrows(IllegalArgumentException.class, () -> new Read(new Place(new Local("input", new Slice(Primitive.I32)))
-                .project(new Index(new Local("offset", Primitive.I32)))));
+                .project(new Index(new Constant(0)))));
         assertThrows(IllegalArgumentException.class, () -> new Borrow(new Read(new Local("input", new Slice(Primitive.I32)))));
         assertTrue(new Binary(PrimitiveOperator.DIVIDE, new Constant(1), new Constant(0)).checksZero());
         assertThrows(IllegalArgumentException.class, () -> new StaticCall("helper",
@@ -173,6 +256,7 @@ class NativeSemanticCoverageTest {
         checkRegistry(registry, "initialization", Initialization.class);
         checkRegistry(registry, "projection", Projection.class);
         checkRegistry(registry, "terminator", ScalarFlow.Terminator.class);
+        checkRegistry(registry, "statement", ScalarFlow.Statement.class);
     }
 
     private static void checkRegistry(List<String> registry, String category, Class<?> sealed) {

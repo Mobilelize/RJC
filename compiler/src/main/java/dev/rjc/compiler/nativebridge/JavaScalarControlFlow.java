@@ -1,5 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
+import com.sun.source.tree.ArrayAccessTree;
 import com.sun.source.tree.AssignmentTree;
 import com.sun.source.tree.BlockTree;
 import com.sun.source.tree.BreakTree;
@@ -53,6 +54,10 @@ final class JavaScalarControlFlow {
     }
 
     Graph lower(BlockTree body) {
+        return lower(body.getStatements());
+    }
+
+    Graph lower(List<? extends StatementTree> body) {
         var parameters = List.copyOf(names.values());
         new TreeScanner<Void, Void>() {
             @Override public Void visitVariable(VariableTree declaration, Void ignored) {
@@ -67,7 +72,7 @@ final class JavaScalarControlFlow {
                 return null;
             }
         }.scan(body, null);
-        int entry = statements(body.getStatements(), -1, null);
+        int entry = statements(body, -1, null);
         return new Graph(new Signature(resultType, parameters.stream().map(Local::type).toList()),
                 parameters, locals, entry, blocks);
     }
@@ -83,7 +88,7 @@ final class JavaScalarControlFlow {
             case BlockTree block -> statements(block.getStatements(), next, loop);
             case EmptyStatementTree ignored -> next;
             case VariableTree declaration -> declaration.getInitializer() == null ? next
-                    : store(names.get(element.apply(declaration)), expression(declaration.getInitializer()), next);
+                    : store(new Place(names.get(element.apply(declaration))), null, expression(declaration.getInitializer()), next);
             case ExpressionStatementTree operation -> assignment(operation.getExpression(), next);
             case ReturnTree ret -> add(new Return(PrimitiveSemantics.convert(expression(ret.getExpression()), resultType)));
             case IfTree branch -> {
@@ -123,12 +128,11 @@ final class JavaScalarControlFlow {
 
     private int assignment(ExpressionTree statement, int next) {
         if (statement instanceof AssignmentTree assignment) {
-            return store(destination(assignment.getVariable()), expression(assignment.getExpression()), next);
+            return store(destination(assignment.getVariable()), null, expression(assignment.getExpression()), next);
         }
         if (statement instanceof CompoundAssignmentTree assignment) {
-            var local = destination(assignment.getVariable());
-            var operator = PrimitiveOperator.fromAssignment(assignment.getKind());
-            return store(local, PrimitiveSemantics.binary(operator, new Read(local), expression(assignment.getExpression())), next);
+            return update(destination(assignment.getVariable()), PrimitiveOperator.fromAssignment(assignment.getKind()),
+                    expression(assignment.getExpression()), next);
         }
         if (statement instanceof UnaryTree unary) {
             var operator = switch (unary.getKind()) {
@@ -137,28 +141,43 @@ final class JavaScalarControlFlow {
                 default -> null;
             };
             if (operator != null) {
-                var local = destination(unary.getExpression());
-                return store(local, PrimitiveSemantics.binary(operator, new Read(local), new Constant(1)), next);
+                return update(destination(unary.getExpression()), operator, new Constant(1), next);
             }
         }
         throw diagnostic.apply(statement, "expected a primitive local assignment or increment");
     }
 
-    private Local destination(ExpressionTree expression) {
+    private Place destination(ExpressionTree expression) {
         if (expression instanceof ParenthesizedTree grouped) return destination(grouped.getExpression());
-        var local = names.get(element.apply(expression));
-        if (!(expression instanceof IdentifierTree) || local == null) {
-            throw diagnostic.apply(expression, "assignment target must be a primitive local or parameter");
+        if (expression instanceof ArrayAccessTree access) {
+            var array = names.get(element.apply(access.getExpression()));
+            if (!(access.getExpression() instanceof IdentifierTree) || array == null
+                    || !(array.type() instanceof OwnedArray owned) || !(owned.element() instanceof Primitive)) {
+                throw diagnostic.apply(expression, "array assignment requires fresh owned primitive storage");
+            }
+            return new Place(array).project(new Index(PrimitiveSemantics.convert(expression(access.getIndex()), Primitive.I32)));
         }
-        return local;
+        var local = names.get(element.apply(expression));
+        if (!(expression instanceof IdentifierTree) || local == null || !(local.type() instanceof Primitive)) {
+            throw diagnostic.apply(expression, "assignment target must be a primitive local or an owned array element");
+        }
+        return new Place(local);
     }
 
     private Expr expression(ExpressionTree expression) { return scalar.apply(expression, names); }
 
-    private int store(Local local, Expr value, int next) {
+    private int update(Place place, PrimitiveOperator operator, Expr rhs, int next) {
+        var previous = place.ownedPrimitiveElement() ? new Local("previous", place.type()) : null;
+        var left = previous == null ? new Read(place) : new Read(previous);
+        return store(place, previous, PrimitiveSemantics.binary(operator, left, rhs), next);
+    }
+
+    private int store(Place place, Local previous, Expr value, int next) {
+        var converted = PrimitiveSemantics.convert(value, (Primitive) place.type());
+        Statement operation = place.ownedPrimitiveElement()
+                ? new WriteElement(place, previous, converted) : new Store(place.base(), converted);
         int id = reserve();
-        blocks.set(id, new Block(List.of(new Store(local, PrimitiveSemantics.convert(value, (Primitive) local.type()))),
-                new Jump(next)));
+        blocks.set(id, new Block(List.of(operation), new Jump(next)));
         return id;
     }
 

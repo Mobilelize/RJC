@@ -22,12 +22,12 @@ release. [Source pins and line ranges](RESEARCH-LEDGER.md)
 | Evaluation order | Arguments and field initializers are evaluated in source order, within verified pure operations | `scalar`, `constructRecord`, ordered IR operands; Rust call and struct expressions | `RustKernelEmitterTest` argument graphs, nested array comparison in `App` | Side effects, throwing arguments and arbitrary qualifiers |
 | Nullability | Nullable Java slice inputs use the authored body; inline fields are fresh and non-null before projection | Facade guard, `constructRecord`, complete array fill | `App` null test, `NativeSemanticCoverageTest` nested null rejection | Nullable native reference representations |
 | Initialization | Verified zero-initialization or a complete write before any read | `ownedArray`, `arrayFill`, sized Rust Vec | `App` zero-initialization case, allocator fixture, incomplete record-fill rejection | Arbitrary partial initialization and joins |
-| Bounds | A proven forward traversal reads exactly the current element | `checkIndexedReduction`, `Reduction`; Rust slice iteration | Three loop forms share one operation; negative offset, upper bound, prefix and missing increment tests; seeded `App` | General indexing and bounds facts |
+| Bounds | Verified reductions use bounded iteration. Fresh primitive storage and verified shared views use checked lookups | `Reduction`, typed indexed places, Rust `get` and `get_mut` | Reduction form tests, `PrimitiveFamilyApp`, direct Rust exports in `checked_owned_array.rs` | Dynamic indexing into JVM arrays and generalized bounds inference |
 | Identity | Only default record construction and component reads are admitted | `kernelType`, `recordProjection`; value representation requires confinement | `NativeJarPackagingTest` identity and custom behavior rejection · nested `App` cases | Identity, equality, monitors, reflection |
-| Aliasing and escape | A fresh owned array has one read-only consumer; record values stay inside the region | Structurally checked Java references, `NativeIr.Borrow`; the Rust receiver cannot mutate the slice | `NativeJarPackagingTest` alias, identity and unknown-call rejection | General alias tracking and escaping representations |
+| Aliasing and escape | A fresh array stays inside its region. Shared helpers can forward the array without changing its origin or writing through the borrow. | Attributed local operations, `NativeIr.Borrow`, copied-origin call graph and Rust scoped access | `NativeSemanticCoverageTest` origin and mutation rejection, `NativeJarPackagingTest` alias and escape rejection | General alias tracking and escaping representations |
 | Ownership and lifetimes | A local Vec owns its storage and can lend it for the dynamic call | Safe generated Rust Vec and slices; rustc checks ownership and lifetimes | Allocator probe, pinned Stage 2 Rust comparison for the separate JVM ownership analysis | General Java ownership inference and transferred values |
 | Destruction and cleanup | Vec release before return, scratch close on Java exit, DLL release on normal shutdown | rustc drop, `NativeIntKernel` confined arenas, `PackagedNative` shared library arena | Allocator and concurrent budget tests, native CI cleanup checks | Shutdown interrupted by process termination and general exceptional cleanup |
-| Exceptions | Arithmetic faults and existing array guards preserve the authored Java exception path | Rust Result propagation and a checked scalar ABI, null and size guards, fallible Vec reservation, budget denial | Divide-by-zero and short-circuit cases in `PrimitiveFamilyApp`, `App` negative length and heap limit | Catch and finally in native regions, faults inside array regions, general cross-language errors |
+| Exceptions | Bounds and arithmetic faults from verified regions preserve the authored Java exception path | Rust Result, checked scalar status and budgeted owned-array retry | Store ordering and bounds cases in `PrimitiveFamilyApp`, `App` negative length and heap limit | Catch and finally in native regions, general cross-language errors |
 | Threads | Each admitted operation owns its scratch or Vec; handles borrow through the applicable scope | FFM shared or confined arenas; synchronized admission | `NativeMemoryBudgetTest`, `NativeArrayInterop`, concurrent `App` | Explicit shared children, thread transfer and callbacks |
 | Memory accounting | Outstanding requested payload is capped for compiler-placed arrays | `NativeMemoryBudget`, generated layout width assertions, `PackagedNative.invokeOwnedArray` | Admission/denial and release on exceptional downcall tests | Per-process aggregation across class loaders and allocator overhead |
 | External effects | Direct calls require a verified source graph or an enrolled trusted library symbol | `scalar` and `NativeLibraryMappings` | Unselected call, source impostor and recursion rejections | External effect summaries and Cargo mappings |
@@ -37,7 +37,7 @@ release. [Source pins and line ranges](RESEARCH-LEDGER.md)
 ## Operation coverage gate
 
 `NativeSemanticCoverageTest` checks that every sealed expression, projection,
-initialization and scalar terminator has a registry row and that malformed
+initialization, statement and terminator has a registry row and that malformed
 typed operations are rejected. The Rust
 renderer has exhaustive switches over sealed operations and types.
 
@@ -46,16 +46,19 @@ renderer has exhaustive switches over sealed operations and types.
 | Category | Operation | Checked invariant |
 |---|---|---|
 | IR expression | Constant | Literal carrier matches its primitive type |
-| IR expression | Read | Attributed local and typed field projections; indexed reads require separate checked lowering |
+| IR expression | Read | Reads a typed local or record field, with checked indexing on owned or stable borrowed storage |
+| IR expression | ArrayLength | Returns the length of the owned or stable borrowed array in Java int units |
 | IR expression | Binary | Promoted operands and operation types checked; dynamic integral faults propagate as Rust Result |
 | IR expression | Unary | Unary numeric promotion and operation domain checked |
 | IR expression | Convert | Boolean and numeric domains are separate; float narrowing to a small integral carrier first converts to int |
 | IR expression | Select | Condition is boolean, branches have the same promoted result type, and evaluation is lazy |
 | IR expression | StaticCall | Selected target and ordered arguments checked against parameter types |
 | IR expression | Construct | Every field receives a value of the required type |
-| IR expression | Borrow | A Rust-owned array is projected to its matching borrowed slice |
+| IR expression | Borrow | A Rust-owned array provides a scoped shared slice; the call graph checks the stable origin |
 | IR projection | Field | Projection follows a validated value-record field |
-| IR projection | Index | An int index identifies an array element; the full-fill lowering proves the iteration range |
+| IR projection | Index | An int index identifies an array element and uses a bounds check or a proven full-fill range |
+| IR statement | Store | Stores a matching primitive in an attributed local |
+| IR statement | WriteElement | Checks an owned element before a compound right operand and after a simple right operand |
 | IR terminator | Jump | Reachable jump targets exist in the scalar graph |
 | IR terminator | Branch | A boolean selects one reachable successor or exits on a checked fault |
 | IR terminator | Return | The value matches the declared function result and uses the region's checked return when required |
