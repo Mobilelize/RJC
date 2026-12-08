@@ -6,12 +6,8 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 
 /** Loads and binds the ABI embedded by the native JAR packager. */
 public final class PackagedNative {
@@ -28,7 +24,7 @@ public final class PackagedNative {
         String os = System.getProperty("os.name", "");
         String arch = System.getProperty("os.arch", "");
         var platform = NativeTarget.detect(os, arch);
-        if (platform.isEmpty()) throw missing(os + "/" + arch);
+        if (platform.isEmpty()) throw NativeLibraryFile.missing(os + "/" + arch);
         NativeTarget target = platform.orElseThrow();
         // Use the same code source as the generated binding, even if another
         // JAR defines the same resource path on the application classpath.
@@ -42,7 +38,7 @@ public final class PackagedNative {
             var manifest = jar.getManifest();
             if (manifest == null) throw new IllegalStateException("missing RJC native JAR manifest");
             if (manifest.getAttributes(target.resource()) == null && jar.getJarEntry(target.resource()) == null) {
-                throw missing(target.triple());
+                throw NativeLibraryFile.missing(target.triple());
             }
             var symbols = load(jar, manifest, target, target.resource(), stamp);
             // The baseline library runs on every processor of the target and says what this one has.
@@ -62,29 +58,11 @@ public final class PackagedNative {
     /** Extracts one library of the JAR, checks its digest and its ABI version, and loads it. */
     private static SymbolLookup load(java.util.jar.JarFile jar, java.util.jar.Manifest manifest, NativeTarget target,
                                      String resource, long stamp) throws IOException, NoSuchAlgorithmException {
-        var metadata = manifest.getAttributes(resource);
-        var entry = jar.getJarEntry(resource);
-        String digest = metadata == null ? null : metadata.getValue("RJC-SHA-256");
-        if (entry == null || digest == null || !digest.matches("[0-9a-f]{64}")) {
-            throw new IllegalStateException("missing library or SHA-256 for " + resource);
-        }
-        stamp = elapsed("manifest-and-entry", stamp);
-        var directory = Files.createTempDirectory("rjc-native-");
-        directory.toFile().deleteOnExit();
-        var library = directory.resolve(target.libraryName());
-        library.toFile().deleteOnExit();
-        stamp = elapsed("scratch-path", stamp);
+        var library = NativeLibraryFile.extract(jar, manifest, target, resource);
+        var directory = library.getParent();
+        stamp = elapsed("extract-and-verify", stamp);
         boolean loaded = false;
         try {
-            var sha = MessageDigest.getInstance("SHA-256");
-            try (var input = new java.security.DigestInputStream(jar.getInputStream(entry), sha);
-                 var output = Files.newOutputStream(library, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
-                input.transferTo(output);
-            }
-            if (!digest.equals(HexFormat.of().formatHex(sha.digest()))) {
-                throw new IllegalStateException("SHA-256 mismatch for " + resource);
-            }
-            stamp = elapsed("extract-and-verify", stamp);
             var scope = Arena.ofShared();
             try {
                 var symbols = SymbolLookup.libraryLookup(library, scope);
@@ -101,7 +79,7 @@ public final class PackagedNative {
                 throw failure;
             }
         } finally {
-            if (!loaded) deleteExtraction(library, directory);
+            if (!loaded) NativeLibraryFile.delete(library);
         }
     }
 
@@ -162,21 +140,7 @@ public final class PackagedNative {
                 java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
             }
         }
-        deleteExtraction(library, directory);
-    }
-
-    private static void deleteExtraction(Path library, Path directory) {
-        try {
-            Files.deleteIfExists(library);
-            Files.deleteIfExists(directory);
-        } catch (IOException failure) {
-            System.err.println("RJC could not clean " + directory + ": " + failure.getMessage());
-        }
-    }
-
-    private static IllegalStateException missing(String target) {
-        return new IllegalStateException("no packaged RJC native library for " + target
-                + "; this JAR requires native execution and has no JVM fallback");
+        NativeLibraryFile.delete(library);
     }
 
     public static MethodHandle bind(SymbolLookup symbols, NativeSignature signature, String name) {

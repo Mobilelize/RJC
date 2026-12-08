@@ -14,27 +14,19 @@ import java.lang.foreign.SegmentAllocator;
  * method that cannot promise it sets the limit to 0, and every array is then copied.
  */
 public final class NativeSlices {
-    /** Arrays of at most this many elements are lent; 0 copies every array. */
-    private static final long BORROW_LIMIT = Math.max(0, Long.getLong("rjc.native.borrowLimitElements", 4096L));
     /** A thread keeps its copy buffer up to this size; a larger copy has its own memory for one call. */
     private static final long RETAINED_BYTES = 1L << 24;
     private static final ThreadLocal<MemorySegment> BUFFER = new ThreadLocal<>();
 
     private NativeSlices() {}
 
+    /** The rule of {@link SliceRules}, for bindings generated before it existed. */
     public static boolean borrows(long elements) {
-        return elements <= BORROW_LIMIT;
+        return SliceRules.borrows(elements);
     }
 
-    /**
-     * Rejects two slices of one array that share an element, when native code may write one of
-     * them: Rust requires that nothing else refers to memory it may write.
-     */
     public static void exclusive(Object first, int firstOffset, int firstLength, Object second, int secondOffset, int secondLength) {
-        if (first == second && firstLength > 0 && secondLength > 0
-                && firstOffset < (long) secondOffset + secondLength && secondOffset < (long) firstOffset + firstLength) {
-            throw new IllegalArgumentException("a slice that native code may write overlaps another slice argument");
-        }
+        SliceRules.exclusive(first, firstOffset, firstLength, second, secondOffset, secondLength);
     }
 
     /** Native memory of at least the given size for one call. Native code never calls Java, so calls do not nest. */

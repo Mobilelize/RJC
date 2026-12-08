@@ -31,6 +31,8 @@ class NativeExecutionTest {
     private static final String RUST_INTEGERS = "RustIntegers.java";
     private static final String RUST_SLICES = "RustSlices.java";
     private static final String PARTICLES = "Particles.java";
+    /** Examples whose int[] parameters use the first array ABI, which the JNI boundary does not carry yet. */
+    private static final java.util.Set<String> JNI_PENDING = java.util.Set.of("PrimitiveFamily.java", "Arithmetic.java");
 
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
         @Override public String toString() { return source; }
@@ -85,6 +87,41 @@ class NativeExecutionTest {
         // There is no JVM fallback, so a native library that fails to load fails this run.
         assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
                 "-jar", jar.toString())));
+        // The same program with the JNI boundary, on a Java 21 JVM, which has no foreign-function API.
+        String java21 = System.getProperty("rjc.java21", "");
+        assertTrue(Files.isRegularFile(Path.of(java21)), "a Java 21 launcher is required for the JNI boundary: " + java21);
+        if (JNI_PENDING.contains(example.source())) {
+            // int[] parameters of the first array ABI have no JNI form yet: the build fails, nothing falls back.
+            var refused = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> NativeJarPackager.build(source, directory.resolve("packaged-jni"), System.getProperty("rjc.rustc", ""),
+                            List.of(host), example.main(), false, helpers, application, NativeJarPackager.JNI));
+            assertTrue(refused.getMessage().contains("the JNI boundary passes primitives, slices and native objects"), refused::getMessage);
+        } else {
+            Path jni = NativeJarPackager.build(source, directory.resolve("packaged-jni"), System.getProperty("rjc.rustc", ""),
+                    List.of(host), example.main(), false, helpers, application, NativeJarPackager.JNI);
+            try (var packaged = new java.util.jar.JarFile(jni.toFile())) {
+                assertEquals("jni", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
+                assertTrue(packaged.stream().noneMatch(entry -> entry.getName().endsWith("PackagedNative.class")),
+                        "a JNI native JAR carries no class that needs the foreign-function API");
+            }
+            assertEquals(expected, run(directory, 0, List.of(java21, "-Xverify:all", "-jar", jni.toString())));
+            if (example.source().equals(RUST_SLICES) || example.source().equals(PARTICLES)) {
+                // Arrays copied instead of lent.
+                assertEquals(expected, run(directory, 0, List.of(java21, "-Drjc.native.borrowLimitElements=0", "-jar", jni.toString())));
+            }
+            if (example.source().equals(RUST_SLICES)) {
+                assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "overlap"))
+                        .contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument"));
+            }
+            if (example.source().equals(PARTICLES)) {
+                assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "closed"))
+                        .contains("IllegalStateException: the native object is closed"));
+                assertEquals("java.lang.WrongThreadException: a native object is used only by the thread that created it",
+                        run(directory, 0, List.of(java21, "-jar", jni.toString(), "thread")).strip());
+                assertTrue(run(directory, 1, List.of(java21, "-jar", jni.toString(), "twice"))
+                        .contains("IllegalArgumentException: a native object is passed twice to one native call"));
+            }
+        }
         if (example.source().equals(RUST_INTEGERS)) {
             // The native run above printed the same lines, so this compares native code with rustc's own results.
             var printed = expected.lines().toList();

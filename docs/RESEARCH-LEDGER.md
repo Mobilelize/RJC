@@ -2373,4 +2373,22 @@ is MIT OR Apache-2.0; no implementation was copied.
   each): 16 per entry 0.78 / 0.91 / 0.87 / 5.7; 100,000 per entry
   0.775 / 0.78 / 0.78 / 5.8. Negative results kept: no gain over the
   JIT for this kernel; per-element boundary calls 7 times slower.
+- D080 (implementation and measurement, 2026-12-08): JNI boundary,
+  D-2026-12-08-09. Source evidence: OpenJDK `jni.h` of Temurin
+  22.0.2 (`include/jni.h`, GPLv2 with Classpath exception), `struct
+  JNINativeInterface_` lines 214 to 778; indices counted by script:
+  FindClass 6 (line 225), ThrowNew 14 (line 246),
+  GetPrimitiveArrayCritical 222 (line 739),
+  ReleasePrimitiveArrayCritical 223 (line 741); `JNI_ABORT` line 173.
+  Verified on Temurin 21.0.4: seven examples equal to a plain JVM
+  (among them 152,871 lines of integer results and panics), slices
+  lent and copied, four refusal rules. Measured (`Bodies`, best ns):
+  call that may fail 4.6 (foreign-function API 8.3), call that cannot
+  4.2 to 4.8 (5.7); indexed loop per element 0.12 at 1,000 and 0.16
+  at 100,000 (0.077 and 0.12 with the x86-64-v3 library, which the
+  JNI JAR lacks). Negative results kept: baseline-only library is 1.3
+  to 1.6 times slower in that loop; two examples with `int[]`
+  parameters do not build for JNI. Hypothesis, not verified: holding
+  an array with GetPrimitiveArrayCritical delays garbage collection
+  on Java 21's G1 (region pinning is JEP 423, Java 22).
 

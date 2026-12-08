@@ -2,8 +2,59 @@ plugins {
     id 'maven-publish'
 }
 
+// Classes that use java.lang.foreign need Java 22. Everything else is compiled for Java 21, so that
+// a native JAR with the JNI boundary runs on Java 21 with the same runtime classes.
+def ffmSources = [
+    'dev/rjc/runtime/NativeIntKernel.java',
+    'dev/rjc/runtime/NativeSignature.java',
+    'dev/rjc/runtime/NativeSlices.java',
+    'dev/rjc/runtime/PackagedNative.java',
+    'dev/rjc/runtime/RjcBuffer.java',
+    'dev/rjc/runtime/RjcOwnedBuffer.java',
+]
+
+sourceSets {
+    main {
+        java {
+            exclude ffmSources
+        }
+    }
+    ffm {
+        java {
+            srcDirs = ['src/main/java']
+            include ffmSources
+        }
+        compileClasspath += files(sourceSets.main.java.classesDirectory)
+    }
+}
+
 tasks.named('compileJava', JavaCompile) {
+    options.release = 21
+}
+
+tasks.named('compileFfmJava', JavaCompile) {
     options.release = 22
+}
+
+// Tasks that read the runtime's class directories get both sets.
+sourceSets.main.output.classesDirs.from(tasks.named('compileFfmJava').flatMap { it.destinationDirectory })
+tasks.named('classes') {
+    dependsOn 'compileFfmJava'
+}
+
+// One runtime for consumers: the JAR and the class directories other projects compile against hold both sets.
+tasks.named('jar', Jar) {
+    from sourceSets.ffm.output
+}
+['apiElements', 'runtimeElements'].each { name ->
+    configurations.named(name) {
+        outgoing.variants.named('classes') {
+            artifact(tasks.named('compileFfmJava').flatMap { it.destinationDirectory }) {
+                type = ArtifactTypeDefinition.JVM_CLASS_DIRECTORY
+                builtBy tasks.named('compileFfmJava')
+            }
+        }
+    }
 }
 
 publishing {

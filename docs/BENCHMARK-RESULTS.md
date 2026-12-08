@@ -1,6 +1,34 @@
 # Exploratory benchmark results
 
 
+## JNI boundary on Java 21 (2026-12-08)
+
+[`Bodies`](../benchmarks/current/demo/bench/Bodies.java) built with
+`-PrjcNativeBoundary=jni`, run on Temurin 21.0.4 and, the same JAR, on
+Temurin 25.0.3. Foreign-function numbers are those of the two sections
+below (Temurin 25.0.3, x86-64-v3 library). Best of two rounds, ns.
+
+| Kernel | Java (JIT) | Foreign-function API | JNI, Java 21 | JNI, Java 25 |
+|---|---:|---:|---:|---:|
+| one call, may fail (`first`) | 0.58 | 8.3 | 4.6 | 4.3–4.7 |
+| one call, cannot fail (`Cell.mix`) | 0.78 | 5.7 | 4.2–4.6 | 4.6–4.8 |
+| `step`, 16 elements, per element | 0.24 | 0.83 | 0.78–1.34 | 0.76 |
+| `step`, 1,000 elements, per element | 0.075 | 0.077 | 0.12 | 0.12 |
+| `step`, 100,000 elements, per element | 0.13 | 0.12 | 0.16 | 0.16 |
+| `held`, 100,000 calls inside, per call | 0.78 | 0.78 | 0.78–0.86 | 0.78 |
+
+- A JNI call is cheaper than a foreign-function call here: about 4.5 ns
+  against 5.7 ns, and against 8.3 ns when the function may fail (JNI
+  throws from native code; the other boundary returns a structure
+  through memory).
+- **Negative result:** the JNI JAR has the baseline library only, and
+  the indexed float loop is 1.3 to 1.6 times slower than with the
+  x86-64-v3 library.
+- Not compared: slice calls, startup, other platforms.
+
+Raw output: `bodies-jni-java21-*.txt`, `bodies-jni-java25-*.txt` in
+[results](../benchmarks/results/2026-12-08/).
+
 ## Native object held by native code (2026-12-08)
 
 [`Bodies`](../benchmarks/current/demo/bench/Bodies.java) holds a

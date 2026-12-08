@@ -35,6 +35,9 @@ tasks.register('packageNativeJar', JavaExec) {
         if (nativeHelpers) args nativeHelpers.split(',').collect { '--native-helper=' + rootProject.file(it.trim()).absolutePath }
         def config = providers.gradleProperty('rjcConfig')
         if (config.present) args '--config=' + rootProject.file(config.get()).absolutePath
+        // ffm: Java 22 and later (default). jni: Java 21.
+        def boundary = providers.gradleProperty('rjcNativeBoundary')
+        if (boundary.present) args '--boundary=' + boundary.get()
         if (providers.gradleProperty('rjcNativeMethods').present) {
             throw new GradleException('rjcNativeMethods was removed: methods are native unless marked @dev.rjc.runtime.Jvm')
         }
@@ -70,6 +73,11 @@ tasks.named('test') {
     inputs.property 'rjcSkipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
     systemProperty 'rjc.rustc', providers.gradleProperty('rjcRustc').getOrElse('')
     systemProperty 'rjc.skipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
+    // NativeExecutionTest runs the JNI native JARs on a Java 21 JVM. A missing one fails the gate.
+    def java21 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    doFirst {
+        systemProperty 'rjc.java21', java21.get().executablePath.asFile.absolutePath
+    }
 }
 
 tasks.register('rjcDevToolTest', Exec) {

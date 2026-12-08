@@ -15,6 +15,18 @@ Updated: 2026-12-06
   tests, the ten Stage 2 borrow fixtures and the Vec mapping signature
   check.
 
+### JNI boundary for Java 21 (2026-12-08)
+
+- `-PrjcNativeBoundary=jni` builds a native JAR for Java 21
+  ([decision D-2026-12-08-09](ARCHITECTURE.md#d-2026-12-08-09--a-jni-boundary-for-java-21)).
+- Verified on Temurin 21.0.4: `RustIntegers`, `RustValues`,
+  `RustVectors`, `RustIterators`, `RustSlices`, `Particles`,
+  `MixedBoundary` equal to a plain JVM; slices lent and copied; the
+  rules of native objects and slices throw as on the other boundary.
+- Measured: [a call 4.5 ns; baseline library only](BENCHMARK-RESULTS.md#jni-boundary-on-java-21-2026-12-08).
+- Limits: Java 21 only; no x86-64-v3 library; `int[]` parameters of
+  the first array ABI fail the build; one boundary per JAR.
+
 ### Native objects (2026-12-08)
 
 - A class that implements `NativeObject` is a Rust struct in a native

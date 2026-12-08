@@ -381,6 +381,74 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-09 — a JNI boundary for Java 21
+
+Implemented 2026-12-08, first slice. Owner requirement: Minecraft JVMs
+are Java 21 and lower, and the foreign-function API is final only in
+Java 22. `-PrjcNativeBoundary=jni` (packager `--boundary=jni`) builds
+the same program as a native JAR that runs on Java 21; the default
+stays `ffm`.
+
+What is the same on both boundaries: the generated Rust of the program,
+its exported functions, the fault values, the classes JVM code sees
+(native objects, handles, slice rules), the library extraction and its
+digest check (`NativeLibraryFile`), and the slice rules (`SliceRules`).
+
+What the JNI boundary adds (`JniBoundary`):
+
+- In the library, one JNI function per exported function
+  (`Java_<binding class>_n_<name>`). It calls the exported function.
+  A fault result becomes a pending Java exception of the class and
+  message the other boundary throws (`FindClass`, `ThrowNew`).
+- In the binding class, one `native` method per exported function; the
+  class loads the library with `System.load`.
+- A slice parameter arrives as array, offset and length. Lent (at most
+  4,096 elements, the same limit): the array is held with
+  `GetPrimitiveArrayCritical` for the call. Copied: it is held only
+  while it is copied to native memory and, if writable, back.
+- Class files of version 65. The runtime is compiled in two sets:
+  classes that use `java.lang.foreign` for Java 22
+  (`runtime/build.gradle`, set `ffm`), every other for Java 21. A JNI
+  JAR carries none of the first set.
+
+Evidence: OpenJDK `jni.h` (Temurin 22.0.2 `include/jni.h`, GPLv2 with
+Classpath exception; read, nothing copied): `struct
+JNINativeInterface_` lines 214 to 778, entries `FindClass` 6,
+`ThrowNew` 14, `GetPrimitiveArrayCritical` 222,
+`ReleasePrimitiveArrayCritical` 223; `JNI_ABORT` 2 at line 173. The
+indices were counted from the header by script. `unsafe` code: the
+calls through that table and the JNI functions themselves; each states
+its condition.
+
+Verified (`NativeExecutionTest`, Temurin 21.0.4, Windows x86-64): seven
+of the nine examples print the same as a plain JVM, among them the
+1,369 integer functions with rustc's own values and panics, slices
+lent and copied, native objects with the closed, thread, twice and
+overlap rules.
+
+Measured: a call costs less than over the foreign-function API (4.3 to
+4.7 ns against 5.7 to 8.3 ns), see BENCHMARK-RESULTS.
+
+Limits:
+
+- Java 21 only. Java 17 and Java 8 are not attempted
+  (`WrongThreadException` is Java 19; the generated library classes
+  are not checked against older releases).
+- One library per target: the baseline one. The JVM resolves a native
+  method in the first loaded library that has it, so the x86-64-v3
+  library cannot replace it this way. Measured cost: indexed float
+  loop 0.12 ns per element against 0.077.
+- `int[]` parameters of the first array ABI (`PrimitiveFamily`,
+  `Arithmetic`) have no JNI form: the build fails.
+- One boundary per JAR; no JAR that picks by JVM version yet.
+- A lent array blocks garbage collection for the call on collectors
+  without region pinning; not measured.
+- A library loaded by JNI is not unloaded; its extracted file may stay
+  in the temporary directory where the system locks it. Not verified.
+- The fault messages exist twice (`PackagedNative.fault`, generated
+  Rust); the tests compare the two.
+- Linux and macOS not verified.
+
 ### D-2026-12-08-08 — a panic is caught once, at the exported function
 
 Implemented 2026-12-08 after a measurement. Every wrapper of a Rust

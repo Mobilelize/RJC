@@ -50,8 +50,13 @@ public final class NativeJarPackager {
                     : Arrays.stream(args[4].split(",", -1)).map(String::strip).map(NativeTarget::parse).distinct().toList();
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
+            String boundary = FFM;
             for (int index = 7; index < args.length; index++) {
                 String arg = args[index];
+                if (arg.startsWith("--boundary=")) {
+                    boundary = arg.substring("--boundary=".length());
+                    continue;
+                }
                 if (arg.startsWith("--native-method=")) {
                     throw new IllegalArgumentException("native method selection was removed: every method in the native "
                             + "source is native unless it is marked @dev.rjc.runtime.Jvm");
@@ -65,7 +70,7 @@ public final class NativeJarPackager {
                 }
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
-                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional);
+                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary);
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -76,10 +81,27 @@ public final class NativeJarPackager {
         }
     }
 
+    /** The boundary of Java 22 and later: the foreign-function API. */
+    static final String FFM = "ffm";
+    /** The boundary for Java 21 and lower: JNI. */
+    static final String JNI = "jni";
+
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional)
             throws IOException, InterruptedException {
+        return build(source, output, rustc, targets, main, installRust, helpers, additional, FFM);
+    }
+
+    static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary)
+            throws IOException, InterruptedException {
+        if (!List.of(FFM, JNI).contains(boundary)) {
+            throw new IllegalArgumentException("unknown boundary " + boundary + ": use ffm (Java 22 and later) or jni (Java "
+                    + JniBoundary.RELEASE + ")");
+        }
+        boolean jni = boundary.equals(JNI);
         var translation = RustKernelEmitter.translate(source, true, helpers, additional);
+        String binding = "__RjcNative_" + translation.className();
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {
             throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
@@ -87,7 +109,8 @@ public final class NativeJarPackager {
         Path root = Files.createDirectories(output.toAbsolutePath());
         Path work = Files.createTempDirectory(root, "work-");
         System.out.println("RJC generated build files: " + work);
-        Path rust = Files.writeString(work.resolve("kernels.rs"), translation.rust());
+        Path rust = Files.writeString(work.resolve("kernels.rs"), translation.rust()
+                + (jni ? JniBoundary.rust(translation.packageName(), binding, translation.bindings()) : ""));
         if (rustc.isBlank()) {
             if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
             rustc = rustCommand(work, "rustup-which", "rustup", "which", "--toolchain", "stable", "rustc").strip();
@@ -124,7 +147,9 @@ public final class NativeJarPackager {
             // The JIT uses what the processor has; the baseline library uses SSE2 only. A second
             // library for x86-64-v3 is loaded where the processor has those features (measured:
             // docs/BENCHMARK-RESULTS.md).
-            if (target.advancedResource() != null) {
+            // The JNI boundary loads one library: the JVM resolves a native method in the first
+            // loaded library that has it, so a second library cannot replace the baseline one.
+            if (target.advancedResource() != null && !jni) {
                 Path advancedDir = Files.createDirectory(targetDir.resolve(NativeTarget.ADVANCED_LEVEL));
                 Path advanced = advancedDir.resolve(target.libraryName());
                 var advancedCommand = new ArrayList<>(command);
@@ -139,10 +164,10 @@ public final class NativeJarPackager {
         Path generated = Files.createDirectory(work.resolve("generated-java"));
         Path classes = Files.createDirectory(work.resolve("classes"));
         Path support = Files.createDirectory(work.resolve("packaged-runtime"));
-        stageRuntime(support);
-        String binding = "__RjcNative_" + translation.className();
+        stageRuntime(support, jni);
         Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, binding));
-        Path helper = Files.writeString(generated.resolve(binding + ".java"), bindings(translation, binding));
+        Path helper = Files.writeString(generated.resolve(binding + ".java"),
+                jni ? JniBoundary.bindings(translation, binding) : bindings(translation, binding));
         // Helper sources are in the native scope. Their native method bodies must not exist as JVM code.
         var application = new ArrayList<Path>();
         Path helperSources = Files.createDirectory(generated.resolve("helpers"));
@@ -156,14 +181,14 @@ public final class NativeJarPackager {
                             unit.nativeBodies(), binding, unit.edits())));
         }
         application.addAll(additional);
-        compileJava(primary, helper, application, classes, support);
+        compileJava(primary, helper, application, classes, support, jni ? JniBoundary.RELEASE : 22);
         Path nativeJar = work.resolve("application.jar");
         var sourceDigests = new StringBuilder(sourceDigest(translation.java()));
         for (Path dependency : helpers) sourceDigests.append(sourceDigest(Files.readString(dependency)));
         for (Path applicationSource : additional) sourceDigests.append(sourceDigest(Files.readString(applicationSource)));
         String fingerprint = helpers.isEmpty() && additional.isEmpty() ? sourceDigests.toString()
                 : sha256(sourceDigests.toString().getBytes(StandardCharsets.UTF_8));
-        jar(nativeJar, classes, support, libraries, digests, main, fingerprint);
+        jar(nativeJar, classes, support, libraries, digests, main, fingerprint, jni);
         Path finalJar = root.resolve(translation.className() + ".jar");
         try {
             Files.move(nativeJar, finalJar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -450,7 +475,7 @@ public final class NativeJarPackager {
                 .append("  }\n");
     }
 
-    private static String toBits(Primitive type, String value) {
+    static String toBits(Primitive type, String value) {
         return switch (type) {
             case BOOL -> "(" + value + " ? 1L : 0L)";
             case F32 -> "(long) java.lang.Float.floatToRawIntBits(" + value + ")";
@@ -459,7 +484,7 @@ public final class NativeJarPackager {
         };
     }
 
-    private static String fromBits(Primitive type) {
+    static String fromBits(Primitive type) {
         return switch (type) {
             case BOOL -> "bits == 1L";
             case F32 -> "java.lang.Float.intBitsToFloat((int) bits)";
@@ -468,16 +493,23 @@ public final class NativeJarPackager {
         };
     }
 
-    private static List<Class<?>> supportClasses() {
+    /**
+     * The runtime classes a native JAR carries. With the JNI boundary none of them uses the
+     * foreign-function API, so the JAR loads on Java 21.
+     */
+    private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
-        for (Class<?> helper : List.of(PackagedNative.class, NativeTarget.class, NativeSignature.class, NativeIntKernel.class,
-                dev.rjc.runtime.NativeSlices.class, dev.rjc.runtime.NativeHandle.class, dev.rjc.runtime.NativeObject.class,
-                NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class)) {
+        var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class));
+        helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)
+                : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.NativeSlices.class));
+        for (Class<?> helper : helpers) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));
         }
         // The generated Rust library classes, for JVM code in the JAR, and the Option they return.
         try {
+            classes.add(Class.forName("dev.rjc.runtime.NativeLibraryFile"));
             for (String name : RustIntrinsic.RUNTIME_CLASSES) {
                 var generated = Class.forName(name);
                 classes.add(generated);
@@ -489,8 +521,8 @@ public final class NativeJarPackager {
         return classes;
     }
 
-    private static void stageRuntime(Path support) throws IOException {
-        for (Class<?> runtime : supportClasses()) {
+    private static void stageRuntime(Path support, boolean jni) throws IOException {
+        for (Class<?> runtime : supportClasses(jni)) {
             String name = runtime.getName().replace('.', '/') + ".class";
             Path output = support.resolve(name);
             Files.createDirectories(output.getParent());
@@ -501,13 +533,14 @@ public final class NativeJarPackager {
         }
     }
 
-    private static void compileJava(Path primary, Path helper, List<Path> additional, Path classes, Path support) throws IOException {
+    private static void compileJava(Path primary, Path helper, List<Path> additional, Path classes, Path support, int release)
+            throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         try (var files = compiler.getStandardFileManager(null, null, java.nio.charset.StandardCharsets.UTF_8)) {
             var sources = new ArrayList<>(List.of(primary, helper));
             sources.addAll(additional);
-            var options = List.of("--release", "22", "-proc:none", "-classpath", support.toString(),
+            var options = List.of("--release", Integer.toString(release), "-proc:none", "-classpath", support.toString(),
                     "-sourcepath", "", "-d", classes.toString());
             if (!compiler.getTask(null, files, null, options, null, files.getJavaFileObjectsFromPaths(sources)).call()) {
                 throw new IllegalArgumentException("javac rejected generated bindings or application sources");
@@ -516,11 +549,12 @@ public final class NativeJarPackager {
     }
 
     private static void jar(Path output, Path classes, Path support, Map<String, Path> libraries,
-                            Map<String, String> digests, String main, String sourceDigest) throws IOException {
+                            Map<String, String> digests, String main, String sourceDigest, boolean jni) throws IOException {
         var manifest = new Manifest();
         var attributes = manifest.getMainAttributes();
         attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0");
         attributes.putValue("RJC-Format", "native-2");
+        attributes.putValue("RJC-Boundary", jni ? JNI : FFM);
         attributes.putValue("RJC-Source-SHA-256", sourceDigest);
         for (var entry : digests.entrySet()) {
             var nativeAttributes = new Attributes();
@@ -537,7 +571,7 @@ public final class NativeJarPackager {
         }
         try (var jar = new JarOutputStream(Files.newOutputStream(output), manifest);
              var sources = Files.walk(classes)) {
-            for (Class<?> runtime : supportClasses()) {
+            for (Class<?> runtime : supportClasses(jni)) {
                 String entry = runtime.getName().replace('.', '/') + ".class";
                 if (Files.exists(classes.resolve(entry))) throw new IllegalArgumentException("source shadows packaged runtime: " + entry);
                 add(jar, entry, support.resolve(entry));
