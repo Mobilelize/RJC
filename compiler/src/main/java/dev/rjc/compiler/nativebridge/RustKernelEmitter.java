@@ -1154,7 +1154,7 @@ public final class RustKernelEmitter {
                 arguments.add(value);
                 parameters.add(expected);
             }
-            return new StaticCall(intrinsic.rustName, new Signature(result, parameters), arguments, intrinsic.fallible);
+            return new StaticCall(intrinsic.rustName, new Signature(result, parameters), arguments, intrinsic.fallible, intrinsic.moves);
         }
 
         private Place indexedPlace(ArrayAccessTree access, Map<Element, Local> names,

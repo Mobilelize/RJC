@@ -26,11 +26,11 @@ in 76 types: ten integer classes (`I8` … `USize`, 1,035 functions), `F32` and
 ten slice iterators (`IterI8` …, 130), `SaturatingI8` … and `NonZeroI8` …
 and `WrappingI8` … (1,033, with operators, comparison and `Clone` as methods) and `Panic`. Java signatures come from
 `tools/rust_signature.py`, panic facts from `tools/rust_effects.py`.
-1,629 Rust items have a Java counterpart. `Iterator` and `DoubleEndedIterator` are generated interfaces whose default methods are the trait's provided functions, with nine adapter classes (`Skip`, `Take`, `StepBy`, `Chain`, `Zip`, `Enumerate`, `Map`, `Filter`, `Rev`); these run on the JVM only, and native code that calls them fails the build. Classes are in packages that follow
+1,629 Rust items have a Java counterpart. `Iterator` and `DoubleEndedIterator` are generated interfaces whose default methods are the trait's provided functions, with nine adapter classes (`Skip`, `Take`, `StepBy`, `Chain`, `Zip`, `Enumerate`, `Map`, `Filter`, `Rev`); in native code a chain is the Rust iterator itself (`Skip<Integer, IterI32>` is `core::iter::Skip<core::slice::Iter<'_, i32>>`), a Rust function that takes `self` moves the Java local, and rustc rejects a later use. The functions that take a closure (`map`, `filter`, `fold`, ...) run on the JVM only: native code that calls one fails the build. Classes are in packages that follow
 Rust's module tree (`dev.rjc.rust.primitive`, `.core.option`,
 `.alloc.vec`, …); see DEVELOPMENT-INFRASTRUCTURE.
 
-Native code: 2,839 members are in the generated compiler table
+Native code: 2,861 members are in the generated compiler table
 `RustIntrinsic` and are lowered to calls of the real Rust functions.
 Library values (`Option`, `Result`, tuples, `Ordering`, `FpCategory`)
 are Copy Rust values in locals and expressions of one native method; a
@@ -49,9 +49,9 @@ Verified on x86_64 Windows with rustc 1.94.1:
   capacity and panics) `RustSliceTest` (10,000 cases) and `RustIterTest` (5,040 cases of chained iterator functions): JVM bodies against values a rustc-compiled
   program printed.
 - `NativeExecutionTest`: 1,202 functions run natively and compared with
-  the same values; `RustValues` and `RustVectors` compare native runs
+  the same values; `RustValues`, `RustVectors` and `RustIterators` compare native runs
   with plain Java runs.
-- All 2,839 native Rust functions compile under rustc with `-D warnings`.
+- All 2,861 native Rust functions compile under rustc with `-D warnings`.
 - The gate checks that generated files are current and that each of 2,714
   tagged methods has the structure of its Rust item (2,704; trait functions
   through the implementation rows of the snapshot) or states the

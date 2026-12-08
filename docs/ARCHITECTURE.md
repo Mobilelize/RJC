@@ -370,8 +370,12 @@ alternative of tracking Rust types inside the native compiler, apart
 from Java types, was not taken now: the compiler derives a Rust type
 from the Java type and its type arguments, and this design keeps that.
 
-Not decided: the native form (see DEVELOPMENT-INFRASTRUCTURE.md,
-"Iterators"). Cost accepted: long generic types that callers hide with
+Native form (implemented for the functions without a closure, see
+DEVELOPMENT-INFRASTRUCTURE.md, "Native form of iterators"): a default
+method is one Rust function generic over the implementor, and a call of
+a Rust function that takes `self` passes the Java local by value, so
+that rustc checks the move. The compiler does not check moves itself.
+Cost accepted: long generic types that callers hide with
 `var`; conditional implementations (`Skip` is double-ended when its
 source is) are not expressible.
 

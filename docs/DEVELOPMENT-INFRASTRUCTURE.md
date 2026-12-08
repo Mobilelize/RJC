@@ -346,14 +346,13 @@ long count = odd.count();
 
 Limits:
 
-- JVM only for now. The adapters and the functions written in the
-  interfaces have no native form; native code that calls one fails the
-  build (`NativeExecutionTest#anIteratorAdapterInNativeCodeFailsTheBuild`).
-  A native form needs three things the compiler does not have: a call
-  that moves its receiver (Rust's `skip(self)`), wrappers generic over
-  the iterator type, and one conversion from any Rust item (`&i32`,
-  `(usize, &i32)`) to its Java value. The slice iterators' own functions
-  stay native as before.
+- Native form: `count`, `last`, `nth`, `next`, `skip`, `take`,
+  `step_by`, `chain`, `zip`, `enumerate`, `rev`, `next_back`, `nth_back`,
+  and `next` of the seven adapter classes without a closure. See "Native
+  form of iterators" below. The functions that take a closure (`map`,
+  `filter`, `all`, `any`, `position`, `find`, `fold`, `reduce`,
+  `for_each`) have none: native code that calls one fails the build
+  (`NativeExecutionTest#anIteratorClosureInNativeCodeFailsTheBuild`).
 - The Java signatures of the interface functions are written in the
   rules, not translated from the snapshot: the translator has no form
   for `Skip<Self>` with the extra item parameter. The structure gate
@@ -374,6 +373,58 @@ Limits:
   order of their items), `sum`, `product`, `collect`, `peekable`,
   `take_while`, `skip_while`, `flat_map`, `cycle`, `fuse`, `inspect`,
   `copied`, `cloned`, the `try_` functions.
+
+### Native form of iterators
+
+In native code an iterator is the Rust iterator, with no object of the
+Java class. Three parts, all in the generated table:
+
+1. **Type.** The Java type gives the Rust type through the type table:
+   `Skip<Integer, IterI32>` is `core::iter::Skip<{1}>` with `{1}` the
+   Rust type of the second type argument, so
+   `core::iter::Skip<core::slice::Iter<'_, i32>>`. This is why the Java
+   type names the whole chain.
+2. **One wrapper per function, generic over the iterator.** A default
+   method of the Java interface is one Rust function, and rustc makes
+   the instance for each chain:
+
+   ```rust
+   fn __rjc_iterator_skip<I: Iterator>(a0: I, a1: i64) -> Result<core::iter::Skip<I>, JavaFault> {
+       __rjc_catch(move || a0.skip(a1 as usize))
+   }
+   ```
+
+   Every wrapper is fallible: an iterator may panic (`step_by(0)`), and
+   no proof says these do not.
+3. **Items.** `next` yields `&i32`, `(usize, &i32)`, `(&i32, &i32)`; Java
+   has `Integer` and `Tuple2`. The trait `RjcItem` in the generated Rust
+   gives the Java value of an item: a reference is read, an unsigned
+   integer is carried by the signed type of its width, `usize` by
+   `long`, a pair item by item. `next` is `a0.next().map(RjcItem::java)`.
+
+**Moves.** A Rust function that takes `self` takes the iterator. A table
+row has a `moves` column; the call (`StaticCall.moves` in the IR) then
+passes an owned argument by value. A local is named without `&mut`, so
+rustc sees the move and rejects a later use
+(`NativeExecutionTest#anIteratorUsedAfterAnAdapterTookItFailsTheBuild`,
+E0382). The compiler adds no check of its own for this. On the JVM the
+same code runs, because Java cannot move a value: code that passes in
+native code is correct on both, code that reuses a moved iterator runs
+only on the JVM.
+
+Evidence: the example `RustIterators` (three functions, 42 inputs,
+including chains with a panic) prints the same lines in a plain Java run
+and in the native run.
+
+Limits of the native form:
+
+- No closure functions, as above. The compiler has no native form for a
+  Java lambda.
+- A method that returns an iterator, or takes one as a parameter, is not
+  supported: an owned Rust value still has one local in a method.
+- Items of slice iterators over the integer types and of adapters over
+  them. `RjcItem` has no form for `&mut T`, `char` or 128-bit integers.
+- The native wrappers were checked on `i32` slices only.
 
 ### How far the rules reach: `ports --reach`
 
@@ -458,7 +509,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (2,839 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (2,861 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -563,10 +614,10 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   functions natively on the host and compares the output with the same
   rustc values. Results that are not primitives are reduced inside native
   code (`isSome` and `unwrapOr`, tuple components, `isLt` and `isGt`).
-  `RustValues` and `RustVectors` are written by hand and compare the
+  `RustValues`, `RustVectors` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 2,839 native Rust functions
+- `generate_families.py --rustc` compiles all 2,861 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.

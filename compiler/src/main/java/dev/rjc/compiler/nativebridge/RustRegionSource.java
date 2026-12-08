@@ -169,8 +169,8 @@ final class RustRegionSource {
     private static String call(StaticCall call, Set<String> checkedCalls) {
         String suffix = call.fallible() || checkedCalls != null && checkedCalls.contains(call.target()) ? "?" : "";
         var arguments = call.arguments();
-        if (arguments.stream().noneMatch(RustRegionSource::borrowsOwned)) {
-            return call.target() + "(" + arguments.stream().map(arg -> expression(arg, checkedCalls))
+        if (call.moves() || arguments.stream().noneMatch(RustRegionSource::borrowsOwned)) {
+            return call.target() + "(" + arguments.stream().map(arg -> argument(call, arg, checkedCalls))
                     .collect(Collectors.joining(", ")) + ")" + suffix;
         }
         var block = new StringBuilder("{ ");
@@ -178,12 +178,26 @@ final class RustRegionSource {
         for (int index = 0; index < arguments.size(); index++) {
             if (borrowsOwned(arguments.get(index))) {
                 passed.add(expression(arguments.get(index), checkedCalls));
+            } else if (arguments.get(index).type() instanceof RustValue value && value.owned()) {
+                block.append("let mut argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
+                passed.add("&mut argument" + index);
             } else {
                 block.append("let argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
                 passed.add("argument" + index);
             }
         }
         return block.append(call.target()).append("(").append(String.join(", ", passed)).append(")").append(suffix).append(" }").toString();
+    }
+
+    /**
+     * One argument of a call. An owned Rust value is borrowed as {@code &mut}, also when it is the
+     * result of another call; a call that moves its arguments takes it by value, and a local is
+     * then named without a borrow, so that rustc sees the move.
+     */
+    private static String argument(StaticCall call, Expr argument, Set<String> checkedCalls) {
+        if (!(argument.type() instanceof RustValue value) || !value.owned()) return expression(argument, checkedCalls);
+        if (argument instanceof Read read) return call.moves() ? read.place().base().name() : expression(argument, checkedCalls);
+        return call.moves() ? expression(argument, checkedCalls) : "&mut " + expression(argument, checkedCalls);
     }
 
     private static String place(Place place, Set<String> checkedCalls) {

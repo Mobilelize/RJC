@@ -484,6 +484,85 @@ class RustIterTest {{
 """
 
 
+# ---- native form -----------------------------------------------------------------------------
+#
+# In native code an iterator is the Rust iterator. A function written once in the Java interface
+# is one Rust function generic over the iterator type, and rustc makes the instance for each chain.
+# A Rust function that takes `self` moves the Java local: rustc rejects a later use of it.
+
+# What a Java value of an iterator's item is: a reference is read, an unsigned integer is carried
+# by the signed Java type of its width, usize and isize by long.
+ITEM_TRAIT = """/// The Java value of an item a Rust iterator yields.
+#[allow(dead_code)]
+trait RjcItem { type Java; fn java(self) -> Self::Java; }
+""" + "".join(f"impl RjcItem for {rust} {{ type Java = {java}; #[inline] fn java(self) -> {java} {{ self{'' if rust == java else f' as {java}'} }} }}\n"
+              for rust, java in (("i8", "i8"), ("u8", "i8"), ("i16", "i16"), ("u16", "u16"), ("i32", "i32"), ("u32", "i32"),
+                                 ("i64", "i64"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"), ("f32", "f32"),
+                                 ("f64", "f64"), ("bool", "bool"))) + """impl<T: RjcItem + Copy> RjcItem for &T { type Java = T::Java; #[inline] fn java(self) -> T::Java { RjcItem::java(*self) } }
+impl<A: RjcItem, B: RjcItem> RjcItem for (A, B) { type Java = (A::Java, B::Java); #[inline] fn java(self) -> Self::Java { (RjcItem::java(self.0), RjcItem::java(self.1)) } }
+"""
+ITEMS_OF = "Iterator<Item: RjcItem>"
+SOME = "Option<<I::Item as RjcItem>::Java>"
+CARRY = ".map(|item| RjcItem::java(item))"
+# Java class -> (Rust type, the value a local starts with); {n} is the n-th Java type argument.
+NATIVE_TYPES = {
+    "Skip": ("core::iter::Skip<{1}>", "Iterator::skip({1}, 0)"),
+    "Take": ("core::iter::Take<{1}>", "Iterator::take({1}, 0)"),
+    "StepBy": ("core::iter::StepBy<{1}>", "Iterator::step_by({1}, 1)"),
+    "Chain": ("core::iter::Chain<{1}, {2}>", "Iterator::chain({1}, {2})"),
+    "Enumerate": ("core::iter::Enumerate<{1}>", "Iterator::enumerate({1})"),
+    "Zip": ("core::iter::Zip<{2}, {3}>", "Iterator::zip({2}, {3})"),
+    "Rev": ("core::iter::Rev<{1}>", "Iterator::rev({1})"),
+}
+# Function of the Java interface -> (Java parameter count, moves, generics, Rust parameters, result, body).
+NATIVE_ITERATOR = {
+    "next": (0, False, [f"I: {ITEMS_OF}"], ["a0: &mut I"], SOME, f"a0.next(){CARRY}"),
+    "nth": (1, False, [f"I: {ITEMS_OF}"], ["a0: &mut I", "a1: i64"], SOME, f"a0.nth(a1 as usize){CARRY}"),
+    "count": (0, True, ["I: Iterator"], ["a0: I"], "i64", "a0.count() as i64"),
+    "last": (0, True, [f"I: {ITEMS_OF}"], ["a0: I"], SOME, f"a0.last(){CARRY}"),
+    "skip": (1, True, ["I: Iterator"], ["a0: I", "a1: i64"], "core::iter::Skip<I>", "a0.skip(a1 as usize)"),
+    "take": (1, True, ["I: Iterator"], ["a0: I", "a1: i64"], "core::iter::Take<I>", "a0.take(a1 as usize)"),
+    "stepBy": (1, True, ["I: Iterator"], ["a0: I", "a1: i64"], "core::iter::StepBy<I>", "a0.step_by(a1 as usize)"),
+    "enumerate": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Enumerate<I>", "a0.enumerate()"),
+    "chain": (1, True, ["I: Iterator", "U: Iterator<Item = I::Item>"], ["a0: I", "a1: U"], "core::iter::Chain<I, U>", "a0.chain(a1)"),
+    "zip": (1, True, ["I: Iterator", "U: Iterator"], ["a0: I", "a1: U"], "core::iter::Zip<I, U>", "a0.zip(a1)"),
+}
+BACK = "DoubleEndedIterator<Item: RjcItem>"
+NATIVE_DOUBLE_ENDED = {
+    "nextBack": (0, False, [f"I: {BACK}"], ["a0: &mut I"], SOME, f"a0.next_back(){CARRY}"),
+    "nthBack": (1, False, [f"I: {BACK}"], ["a0: &mut I", "a1: i64"], SOME, f"a0.nth_back(a1 as usize){CARRY}"),
+    "rev": (0, True, ["I: DoubleEndedIterator"], ["a0: I"], "core::iter::Rev<I>", "a0.rev()"),
+}
+
+
+def native_rows():
+    """Table rows: the functions of the interfaces, next of every adapter class, and the item trait."""
+    rows = []
+
+    def add(owner, java_name, rule):
+        parameters, moves, generics, inputs, result, body = rule
+        name = f"__rjc_{owner.lower()}_{java_name.lower()}"
+        # Every one is fallible: an iterator may panic, and no proof says these do not.
+        rows.append(families.Row(f"dev.rjc.rust.{owner}", java_name, parameters, True, True, name,
+                                 families.wrapper(name, generics, inputs, result, body, True), moves))
+
+    for java_name, rule in NATIVE_ITERATOR.items():
+        add("Iterator", java_name, rule)
+    for java_name, rule in NATIVE_DOUBLE_ENDED.items():
+        add("DoubleEndedIterator", java_name, rule)
+    # An adapter class declares next itself, so javac names the class as the owner of the call.
+    for name in NATIVE_TYPES:
+        add(name, "next", NATIVE_ITERATOR["next"])
+    add("Rev", "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
+    # After the wrappers: the compiler adds a table entry when the code before it names it.
+    rows.append(families.Row("dev.rjc.rust.Iterator", "<item>", -2, False, False, "RjcItem::java", ITEM_TRAIT))
+    return rows
+
+
+def native_types():
+    return tuple((f"dev.rjc.rust.{name}", (rust, initial, "owned")) for name, (rust, initial) in NATIVE_TYPES.items())
+
+
 class Generated:
     """Everything the iterator rules produce, for tools/generate_families.py."""
 
@@ -500,6 +579,7 @@ class Generated:
         self.rules = len(CONSUMERS) + len(ADAPTERS) + 3 + len(ADAPTERS) + 2
         self.count = self.rules + 1         # next of Iterator itself
         self.classes = len(self.rust_types)
+        self.rows, self.types = native_rows(), native_types()
 
     def rust_program(self):
         return rust_program()

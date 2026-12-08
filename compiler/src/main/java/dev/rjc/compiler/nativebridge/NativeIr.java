@@ -19,7 +19,9 @@ final class NativeIr {
      * <li>COPY: the value is Copy and a read copies it.
      * <li>OWNED: the value has one local for its whole life. The frontend creates a read of that
      * local only as the receiver or an argument of a Rust library function, and the read is a
-     * {@code &mut} borrow for that call. It is never copied or moved.
+     * {@code &mut} borrow for that call. It is never copied. Only a call whose
+     * {@link StaticCall#moves()} is set takes it by value, as a Rust function with a {@code self}
+     * receiver does; rustc then rejects a later use of the local.
      * <li>REBORROW: the value is a mutable reference such as {@code &mut [i32]}. A read reborrows
      * it, so the local stays usable; rustc rejects two reborrows that overlap.
      * </ul>
@@ -259,9 +261,14 @@ final class NativeIr {
             checks = {
             "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
             "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter"})
-    record StaticCall(String target, Signature signature, List<Expr> arguments, boolean fallible) implements Expr {
+    record StaticCall(String target, Signature signature, List<Expr> arguments, boolean fallible, boolean moves) implements Expr {
         /** A call that cannot fail by itself. */
-        StaticCall(String target, Signature signature, List<Expr> arguments) { this(target, signature, arguments, false); }
+        StaticCall(String target, Signature signature, List<Expr> arguments) { this(target, signature, arguments, false, false); }
+
+        /** A call that borrows its owned arguments. */
+        StaticCall(String target, Signature signature, List<Expr> arguments, boolean fallible) {
+            this(target, signature, arguments, fallible, false);
+        }
 
         StaticCall {
             arguments = List.copyOf(arguments);

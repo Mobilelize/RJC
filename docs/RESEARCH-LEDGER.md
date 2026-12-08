@@ -2151,3 +2151,13 @@ is MIT OR Apache-2.0; no implementation was copied.
   full gate with every task rerun 2 min (`NativeExecutionTest` 38 s).
   Not verified: side-effect order of closures where Rust specializes an
   adapter (`Zip` of two slice iterators); the tests observe results only.
+- D060 (verified finding, 2026-12-08): native form of the iterator
+  adapters. The generated Rust calls `core::iter::Iterator` functions of
+  Rust 1.94.1 directly, in wrappers generic over the iterator
+  (`tools/generate_iter.py`, `native_rows`); rustc with `-D warnings`
+  accepts all of them. Execution evidence: `NativeExecutionTest`, example
+  `RustIterators`, same output in a plain Java run and the packaged
+  native run for 6 lengths x 7 arguments x 3 functions, including
+  `step_by(0)` as a panic. Negative evidence: an iterator used after
+  `skip` took it fails the build with rustc's E0382; a closure function
+  fails the build before rustc. Not measured: speed against a Java loop.

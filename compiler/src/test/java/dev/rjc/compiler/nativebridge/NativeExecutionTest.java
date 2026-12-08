@@ -47,7 +47,9 @@ class NativeExecutionTest {
                 new Example("RustValues.java", "demo.nativejar.RustValuesApp", List.of(),
                         List.of("RustValuesApp.java"), false),
                 new Example("RustVectors.java", "demo.nativejar.RustVectorsApp", List.of(),
-                        List.of("RustVectorsApp.java"), false));
+                        List.of("RustVectorsApp.java"), false),
+                new Example("RustIterators.java", "demo.nativejar.RustIteratorsApp", List.of(),
+                        List.of("RustIteratorsApp.java"), false));
     }
 
     @ParameterizedTest
@@ -127,33 +129,48 @@ class NativeExecutionTest {
     }
 
     /**
-     * The iterator adapters and the functions written once in Iterator have no native form yet.
-     * Native code that calls one does not run it on the JVM instead: the build fails.
+     * An iterator function that takes a closure has no native form yet. Native code that calls one
+     * does not run it on the JVM instead: the build fails.
      */
     @org.junit.jupiter.api.Test
-    void anIteratorAdapterInNativeCodeFailsTheBuild(@TempDir Path directory) throws Exception {
+    void anIteratorClosureInNativeCodeFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().filter(v -> v > 0).count();");
+        assertTrue(failure.getMessage().contains("could not be compiled to native code"), failure::getMessage);
+    }
+
+    /** Rust's skip takes the iterator. In native code the Java local is moved too: a later use is rustc's error. */
+    @org.junit.jupiter.api.Test
+    void anIteratorUsedAfterAnAdapterTookItFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                dev.rjc.rust.core.slice.IterI32 items = values.asSlice().iter();
+                long rest = items.skip(1L).count();
+                return rest + items.count();""");
+        assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
+    }
+
+    private static RuntimeException iteratorBuildFailure(Path directory, String body) {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
-        Path source = Files.writeString(directory.resolve("Adapted.java"), """
-                import dev.rjc.rust.alloc.vec.VecI32;
-                public final class Adapted {
-                    public static long adapted(int x) {
-                        VecI32 values = new VecI32();
-                        values.push(x);
-                        values.push(x);
-                        return values.asSlice().iter().skip(1L).count();
+        return org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> {
+            Path source = Files.writeString(directory.resolve("Adapted.java"), """
+                    import dev.rjc.rust.alloc.vec.VecI32;
+                    public final class Adapted {
+                        public static long adapted(int x) {
+                            VecI32 values = new VecI32();
+                            values.push(x);
+                            values.push(x);
+                            %s
+                        }
                     }
-                }
-                """);
-        Path app = Files.writeString(directory.resolve("AdaptedApp.java"), """
-                public final class AdaptedApp {
-                    public static void main(String[] args) { System.out.println(Adapted.adapted(1)); }
-                }
-                """);
-        var failure = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
-                () -> NativeJarPackager.build(source, directory.resolve("packaged"), System.getProperty("rjc.rustc", ""),
-                        List.of(host), "AdaptedApp", false, List.of(), List.of(app)));
-        assertTrue(failure.getMessage().contains("could not be compiled to native code"), failure::getMessage);
+                    """.formatted(body));
+            Path app = Files.writeString(directory.resolve("AdaptedApp.java"), """
+                    public final class AdaptedApp {
+                        public static void main(String[] args) { System.out.println(Adapted.adapted(1)); }
+                    }
+                    """);
+            NativeJarPackager.build(source, directory.resolve("packaged"), System.getProperty("rjc.rustc", ""),
+                    List.of(host), "AdaptedApp", false, List.of(), List.of(app));
+        });
     }
 
     private static String tool(String name) {
