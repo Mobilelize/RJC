@@ -140,7 +140,7 @@ final class ScalarFlow {
                     if (!enclosing.contains(exit.label())) throw new InvalidIr("break leaves no enclosing loop or scope");
                 }
                 case Return output -> {
-                    if (output.value().type() != result) throw new InvalidIr("return must match the scalar signature");
+                    if (!output.value().type().equals(result)) throw new InvalidIr("return must match the scalar signature");
                 }
             }
         }

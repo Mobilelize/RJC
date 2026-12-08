@@ -179,14 +179,22 @@ final class RustRegionSource {
      * `?` works inside it, and __rjc_raise turns a fault into unwinding.
      */
     private static String closure(Closure closure, Set<String> checkedCalls) {
-        String result = type(closure.body().type());
+        String result = type(closure.result());
+        String head = "|" + closure.parameters().stream().map(local -> local.name() + ": " + type(local.type()))
+                .collect(Collectors.joining(", ")) + "| -> " + result + " { ";
+        if (closure.block() != null) {
+            // The statements of a method body, as the function that yields a Result. `return`
+            // leaves this function only, as Java's return leaves the lambda.
+            String function = flow("|| -> Result<" + result + ", JavaFault>", closure.block(),
+                    checkedCalls == null ? Set.of() : checkedCalls, true).stripTrailing();
+            return head + "__rjc_raise((" + function + ")()) }";
+        }
         String body = expression(closure.body(), checkedCalls == null ? Set.of() : checkedCalls);
         // The body leaves early when an operation of its own may fail (a checked division or read,
         // a fallible Rust function), or when it calls a method of the program that may: that call
         // is written with `?`, which nothing else in an expression is.
         if (ScalarRegion.mayFail(closure.body()) || body.contains("?")) body = "__rjc_raise((|| -> Result<" + result + ", JavaFault> { Ok(" + body + ") })())";
-        return "|" + closure.parameters().stream().map(local -> local.name() + ": " + type(local.type()))
-                .collect(Collectors.joining(", ")) + "| -> " + result + " { " + body + " }";
+        return head + body + " }";
     }
 
     private static boolean borrowsOwned(Expr expression) {

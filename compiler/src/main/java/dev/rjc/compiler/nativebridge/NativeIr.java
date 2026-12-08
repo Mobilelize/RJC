@@ -332,18 +332,31 @@ final class NativeIr {
         @Override public Type type() { return new Slice(((OwnedArray) array.type()).element(), true); }
     }
     @IrOperation(kind = "expression",
-            invariant = "A Rust closure from a Java lambda: typed parameters and one expression; rustc checks what it "
-                    + "borrows from the enclosing function. A fault in the body unwinds to the fallible call that "
-                    + "took the closure, which returns it",
+            invariant = "A Rust closure from a Java lambda or method reference: typed parameters and one expression "
+                    + "or a block of checked statements; rustc checks what it borrows from the enclosing function. "
+                    + "A fault in the body unwinds to the fallible call that took the closure, which returns it",
             checks = {
             "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
             "NativeExecutionTest#packagedNativeRunMatchesPlainJava"})
-    record Closure(List<Local> parameters, Expr body) implements Expr {
+    record Closure(List<Local> parameters, Expr body, ScalarFlow.Graph block) implements Expr {
+        /** A closure whose body is one expression. */
+        Closure(List<Local> parameters, Expr body) { this(parameters, body, null); }
+
+        /** A closure whose body is a block of statements. Its graph may also read locals of the function around it. */
+        Closure(List<Local> parameters, ScalarFlow.Graph block) { this(parameters, null, block); }
+
         Closure {
             parameters = List.copyOf(parameters);
+            if ((body == null) == (block == null)) throw new InvalidIr("a closure has an expression or a block");
+            if (block != null && !block.parameters().containsAll(parameters)) {
+                throw new InvalidIr("a closure's block must know the closure's parameters");
+            }
         }
+
+        Type result() { return body != null ? body.type() : block.signature().result(); }
+
         @Override public Type type() {
-            return RustValue.function(parameters.stream().map(Local::type).toList(), body.type());
+            return RustValue.function(parameters.stream().map(Local::type).toList(), result());
         }
     }
     record Let(Local local, Expr value) {

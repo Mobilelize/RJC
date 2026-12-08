@@ -212,4 +212,49 @@ public final class RustIterators {
         long last = out.pop().unwrapOr(-9);
         return seen + highest * 3L + called * 5 + divided * 7 + read * 11 + length * 13 + last * 17;
     }
+
+    /** A method of the program, named by a method reference. */
+    public static int clamped(int value) {
+        return value < 0 ? 0 : value;
+    }
+
+    /**
+     * Lambdas with a block of statements, and method references: to a method of the program, to a
+     * function of the Rust library, and to a method of a local.
+     */
+    public static long blocks(int count, long n) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 - 7);
+        }
+        SliceI32 view = values.asSlice();
+        VecI32 out = new VecI32();
+        view.iter().forEach(v -> {
+            if (v > n) {
+                out.push(v);
+            } else if (v == n) {
+                return;
+            }
+            int twice = v * 2;
+            out.push(twice);
+        });
+        long even = view.iter().filter(v -> {
+            int shifted = v + (int) n;
+            return shifted > 0 && (shifted & 1) == 0;
+        }).count();
+        // n == 0 and n == -1 divide by zero inside the loop of the lambda.
+        long weighed = view.iter().map(v -> {
+            long weight = 1;
+            for (int step = 0; step < 3; step++) {
+                weight = weight * 3 + v / (step + (int) n);
+            }
+            return weight;
+        }).fold(0L, (sum, v) -> sum * 5 + v);
+        long kept = view.iter().map(RustIterators::clamped).fold(0L, (sum, v) -> sum * 3 + v);
+        int greatest = view.iter().maxBy(I32::cmp).unwrapOr(-1);
+        VecI32 copy = new VecI32();
+        view.iter().rev().forEach(copy::push);
+        return even + weighed * 3 + kept * 5 + greatest * 7L + out.len() * 11 + out.pop().unwrapOr(-2) * 13L
+                + copy.len() * 17 + copy.pop().unwrapOr(-3) * 19L;
+    }
 }

@@ -2205,4 +2205,12 @@ is MIT OR Apache-2.0; no implementation was copied.
   plain Java run (4 and 18 of 42). Not tested: other targets; a fault
   while a `Vec::extend` loop runs (covered by the same `__rjc_catch`,
   not by a test).
+- D065 (verified finding, 2026-12-08): block lambdas and method
+  references in native code. javac's `MemberReferenceTree` gives the
+  referenced method through `Trees.getElement`, as for an invocation;
+  `getMode()` separates `Foo::new`. Rust 1.94.1 accepts a closure whose
+  body is an immediately called closure with `return`, loops and labels
+  inside. Evidence: `NativeExecutionTest`, example
+  `RustIterators.blocks`, plain Java and native runs equal for 42 inputs
+  (32 values, 10 `ArithmeticException` from inside a loop in a lambda).
 

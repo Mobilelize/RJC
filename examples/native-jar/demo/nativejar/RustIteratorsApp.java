@@ -18,7 +18,8 @@ public final class RustIteratorsApp {
                         .append(guard(() -> RustIterators.closures(count, n))).append(' ')
                         .append(guard(() -> RustIterators.searched(count, n))).append(' ')
                         .append(guard(() -> RustIterators.sources(count, n))).append(' ')
-                        .append(guard(() -> RustIterators.effects(count, n))).append('\n');
+                        .append(guard(() -> RustIterators.effects(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.blocks(count, n))).append('\n');
             }
         }
         System.out.print(text);

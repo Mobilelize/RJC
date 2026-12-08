@@ -358,13 +358,14 @@ Open: the native representation of `Option`, tuples, `Ordering` and
 Proposed design, implemented. Native code has no function values. A
 lambda written as the argument of a Rust library function is lowered to
 a Rust closure expression at that place (`NativeIr.Closure`); rustc
-monomorphizes it into the callee. Nothing else that has a function type
-is accepted: no method reference, no function in a local, a field or a
-parameter. Reason: each of those needs a representation of a function
+monomorphizes it into the callee. A method reference written there is
+the closure that calls the method (amended 2026-12-08). Nothing else
+that has a function type is accepted: no function in a local, a field or
+a parameter. Reason: each of those needs a representation of a function
 value (a type name, a lifetime, an owner), and the closure at the call
 needs none.
 
-The body is one expression. A fault in it unwinds to the Rust library
+The body is one expression or a block of statements. A fault in it unwinds to the Rust library
 function that called the closure, which returns the fault (amended
 2026-12-08; before, a body that may fail was rejected). The fault is the
 payload of `std::panic::resume_unwind`, and `__rjc_catch`, inside which

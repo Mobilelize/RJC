@@ -521,7 +521,8 @@ __rjc_iterator_fold(__rjc_iterator_map(__rjc_iterator_filter(..., |lambda3_0: i3
 
 How it works:
 
-- **IR.** `Closure(parameters, body)` is an expression (`NativeIr`).
+- **IR.** `Closure(parameters, body)` is an expression (`NativeIr`);
+  the body is one expression or a block (a `ScalarFlow.Graph`).
   Its type is the text `impl FnMut(i32) -> bool`; the Rust wrapper is
   generic over `F: FnMut(...)`, so rustc checks the real type.
 - **Which Java types.** `Predicate<T>`, `Function<T, R>`,
@@ -569,14 +570,52 @@ an effect such as `out.push(v)`. The closure borrows `out` for as long
 as it lives; using `out` while an adapter still holds the closure is
 rustc's error E0499 (`aLambdaThatHoldsAVectorWhileItIsUsedFailsTheBuild`).
 
+**A lambda with a block.** The statements of the block are lowered as
+the statements of a method are (`JavaScalarControlFlow`): locals, `if`,
+loops, `break`, `continue`, `return`. The result is the body of the
+function that yields `Result`, so `return` leaves the lambda only. A
+block that yields nothing (`Consumer`) may end without `return`. The
+locals of a lambda have their own names (`lambda4_local0`), because a
+Rust closure reads the method's locals by name.
+
+```java
+view.iter().forEach(v -> {
+    if (v > n) out.push(v); else if (v == n) return;
+    out.push(v * 2);
+});
+```
+
+**A method reference** is the closure that calls the method with the
+function's parameters. Three forms (`RustKernelEmitter.referenced`):
+
+| Java | Refers to |
+|---|---|
+| `RustIterators::clamped` | a static method of the program with primitive parameters |
+| `I32::cmp` | a static function of the Rust library |
+| `out::push` | a method of a Rust library value held by a local |
+
+A referenced Rust function must have parameter and result types without
+a type parameter (`Option::unwrapOr` does not); write a lambda for
+those.
+
 Fails the build (tests in `NativeExecutionTest`):
 
-- Anything but a lambda with one expression: a method reference
-  (`aFunctionValueInNativeCodeFailsTheBuild`), a lambda with a block
-  (`aLambdaWithABlockInNativeCodeFailsTheBuild`), a function held in a
-  variable.
+- A function that is not written at the call: held in a variable
+  (`aFunctionHeldInAVariableFailsTheBuild`), a field or a parameter.
+  Native code has no function values.
+- A method reference to anything else: a JDK method
+  (`aMethodReferenceToAJdkMethodFailsTheBuild`), a constructor
+  (`Foo::new`), a method of the first parameter (`Type::method` for an
+  instance method), a method of a value that is not a local.
+- In a block, what a native method body also cannot have: `try`,
+  `switch`, a local of a type without a native form.
 - A conditional `a > b ? a : b` on boxed lambda parameters: the native
   compiler has no boxed conditional. Unrelated to closures, found here.
+
+`RustIterators.blocks` runs block lambdas with `if`/`else`, an early
+`return`, locals and a `for` loop that may divide by zero, and the three
+forms of method reference: 32 numbers and 10 `ArithmeticException` of 42
+inputs, the same in both runs.
 
 Java's functional interfaces for primitives (`IntPredicate`, ...) are
 not in the table: the generated Rust library does not use them.

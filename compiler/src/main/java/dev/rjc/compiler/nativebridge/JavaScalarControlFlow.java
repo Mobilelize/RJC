@@ -60,7 +60,9 @@ final class JavaScalarControlFlow {
     private final Function<Tree, Element> element;
     private final BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar;
     private final BiFunction<Tree, String, IllegalArgumentException> diagnostic;
-    private final Primitive resultType;
+    private final Type resultType;
+    /** Starts the name of every local made here: a lambda's locals must not hide those of its method. */
+    private final String prefix;
     /** The native type of a declared local: a primitive or a Copy Rust value, else null. */
     private final java.util.function.Function<javax.lang.model.type.TypeMirror, Type> localType;
     private int labels;
@@ -69,6 +71,15 @@ final class JavaScalarControlFlow {
                           BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar,
                           BiFunction<Tree, String, IllegalArgumentException> diagnostic, Primitive resultType,
                           java.util.function.Function<javax.lang.model.type.TypeMirror, Type> localType) {
+        this(parameters, element, scalar, diagnostic, resultType, localType, "");
+    }
+
+    /** For the block of a lambda: any result type, and a prefix for its locals. */
+    JavaScalarControlFlow(Map<Element, Local> parameters, Function<Tree, Element> element,
+                          BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar,
+                          BiFunction<Tree, String, IllegalArgumentException> diagnostic, Type resultType,
+                          java.util.function.Function<javax.lang.model.type.TypeMirror, Type> localType, String prefix) {
+        this.prefix = prefix;
         this.localType = localType;
         names = new LinkedHashMap<>(parameters);
         this.element = element;
@@ -96,7 +107,7 @@ final class JavaScalarControlFlow {
                     throw diagnostic.apply(declaration,
                             "scalar control-flow locals require unannotated primitive or Rust library value types");
                 }
-                var local = new Local("local" + locals.size(), type);
+                var local = new Local(prefix + "local" + locals.size(), type);
                 locals.add(local);
                 names.put(symbol, local);
                 return null;
@@ -104,8 +115,19 @@ final class JavaScalarControlFlow {
         }.scan(body, null);
         var statements = new ArrayList<Statement>();
         for (var item : body) statement(item, null, statements);
+        // A block that yields nothing may end without a return statement.
+        if (unit() && ScalarFlow.completes(statements)) statements.add(new Return(nothing()));
         return new Graph(new Signature(resultType, parameters.stream().map(Local::type).toList()),
                 parameters, locals, statements);
+    }
+
+    private boolean unit() {
+        return resultType instanceof RustValue value && value.rust().equals("()");
+    }
+
+    /** Rust's unit value, for a return without a value. */
+    private Expr nothing() {
+        return new StaticCall("<()>::default", new Signature(resultType, List.of()), List.of());
     }
 
     private List<Statement> nested(StatementTree statement) {
@@ -156,14 +178,26 @@ final class JavaScalarControlFlow {
                     // A call for its effect, such as Vec::push: the result goes to a local nothing reads.
                     var value = expression(call);
                     if (!(value instanceof StaticCall)) throw diagnostic.apply(statement, "expected a native call");
-                    var discarded = new Local("discarded" + locals.size(), value.type());
+                    var discarded = new Local(prefix + "discarded" + locals.size(), value.type());
                     locals.add(discarded);
                     output.add(new Store(discarded, value));
                 } else {
                     output.add(assignment(operation.getExpression()));
                 }
             }
-            case ReturnTree ret -> output.add(new Return(PrimitiveSemantics.convert(expression(ret.getExpression()), resultType)));
+            case ReturnTree ret -> {
+                if (ret.getExpression() == null) {
+                    if (!unit()) throw diagnostic.apply(statement, "this return needs a value");
+                    output.add(new Return(nothing()));
+                    break;
+                }
+                var value = expression(ret.getExpression());
+                if (resultType instanceof Primitive primitive && value.type() instanceof Primitive) {
+                    value = PrimitiveSemantics.convert(value, primitive);
+                }
+                if (!resultType.equals(value.type())) throw diagnostic.apply(statement, "the returned value disagrees with the result type");
+                output.add(new Return(value));
+            }
             case IfTree branch -> {
                 var condition = expression(branch.getCondition());
                 if (condition instanceof Constant constant && constant.value() instanceof Boolean known) {

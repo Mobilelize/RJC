@@ -128,13 +128,6 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
     }
 
-    /** A lambda with a block as its body has no native form. */
-    @org.junit.jupiter.api.Test
-    void aLambdaWithABlockInNativeCodeFailsTheBuild(@TempDir Path directory) {
-        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().filter(v -> { return v > 0; }).count();");
-        assertTrue(failure.getMessage().contains("only as a lambda with one expression"), failure::getMessage);
-    }
-
     /** A lambda that keeps a borrow of a vector while the vector is used is rustc's error. */
     @org.junit.jupiter.api.Test
     void aLambdaThatHoldsAVectorWhileItIsUsedFailsTheBuild(@TempDir Path directory) {
@@ -146,11 +139,20 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
     }
 
-    /** A function that is not written as a lambda at the call has no native form. */
+    /** A function held in a variable has no native form: native code has no function values. */
     @org.junit.jupiter.api.Test
-    void aFunctionValueInNativeCodeFailsTheBuild(@TempDir Path directory) {
-        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().filter(Adapted::positive).count();");
-        assertTrue(failure.getMessage().contains("only as a lambda with one expression"), failure::getMessage);
+    void aFunctionHeldInAVariableFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                java.util.function.Predicate<Integer> wanted = v -> v > 0;
+                return values.asSlice().iter().filter(wanted).count();""");
+        assertTrue(failure.getMessage().contains("could not be compiled to native code"), failure::getMessage);
+    }
+
+    /** A method reference to a method that is neither of the program nor of the Rust library has no native form. */
+    @org.junit.jupiter.api.Test
+    void aMethodReferenceToAJdkMethodFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().map(Math::abs).count();");
+        assertTrue(failure.getMessage().contains("names a static method of the program or a Rust library function"), failure::getMessage);
     }
 
     /** Rust's skip takes the iterator. In native code the Java local is moved too: a later use is rustc's error. */
@@ -185,7 +187,6 @@ class NativeExecutionTest {
                             values.push(x);
                             %s
                         }
-                        static boolean positive(int value) { return value > 0; }
                     }
                     """.formatted(body));
             Path app = Files.writeString(directory.resolve("AdaptedApp.java"), """

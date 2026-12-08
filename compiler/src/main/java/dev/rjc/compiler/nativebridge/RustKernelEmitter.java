@@ -1169,40 +1169,127 @@ public final class RustKernelEmitter {
                 "java.util.function.Consumer", new int[] {0, -2});
 
         /**
-         * A lambda passed to a Rust library function, as a Rust closure. Null when the parameter
-         * is not a function. The lambda has one expression as its body. It may read locals of the
-         * method: Java requires them to be effectively final, and rustc checks the borrow. A
-         * fault in the body ends the method with that fault, as the Java exception would.
+         * A lambda or method reference passed to a Rust library function, as a Rust closure. Null
+         * when the parameter is not a function. A lambda may read locals of the method: Java
+         * requires them to be effectively final, and rustc checks the borrow. A fault in the body
+         * ends the method with that fault, as the Java exception would.
          */
         private Closure closure(ExpressionTree argument, TypeMirror parameter, Map<Element, Local> names,
                                 Collection<ExecutableElement> callees) {
             if (!(parameter instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)
                     || !FUNCTIONS.containsKey(type.getQualifiedName().toString())) return null;
             while (argument instanceof ParenthesizedTree grouped) argument = grouped.getExpression();
-            if (!(argument instanceof com.sun.source.tree.LambdaExpressionTree lambda)
-                    || lambda.getBodyKind() != com.sun.source.tree.LambdaExpressionTree.BodyKind.EXPRESSION) {
-                throw unsupported(argument, "native code takes a function only as a lambda with one expression: x -> expression");
-            }
             int[] shape = FUNCTIONS.get(type.getQualifiedName().toString());
-            if (declared.getTypeArguments().size() != type.getTypeParameters().size() || lambda.getParameters().size() != shape.length - 1) {
+            if (declared.getTypeArguments().size() != type.getTypeParameters().size()) {
                 throw unsupported(argument, "javac gave no complete type for this function");
             }
-            var scope = new java.util.HashMap<>(names);
             var locals = new ArrayList<Local>();
             for (int index = 0; index < shape.length - 1; index++) {
                 var item = valueType(declared.getTypeArguments().get(shape[index]));
-                if (item == null) throw unsupported(lambda.getParameters().get(index), "this lambda parameter type has no native form");
-                var local = new Local("lambda" + names.size() + "_" + index, item);
-                locals.add(local);
-                scope.put(element(lambda.getParameters().get(index)), local);
+                if (item == null) throw unsupported(argument, "a parameter type of this function has no native form");
+                locals.add(new Local("lambda" + names.size() + "_" + index, item));
             }
             int last = shape[shape.length - 1];
             Type result = last == -1 ? Primitive.BOOL : last == -2 ? UNIT : valueType(declared.getTypeArguments().get(last));
-            if (result == null) throw unsupported(lambda, "the result type of this lambda has no native form");
-            var body = scalar((ExpressionTree) lambda.getBody(), scope, callees);
+            if (result == null) throw unsupported(argument, "the result type of this function has no native form");
+            if (argument instanceof com.sun.source.tree.MemberReferenceTree reference) {
+                return new Closure(locals, yielding(reference, referenced(reference, locals, names, callees), result));
+            }
+            if (!(argument instanceof com.sun.source.tree.LambdaExpressionTree lambda) || lambda.getParameters().size() != locals.size()) {
+                throw unsupported(argument, "native code takes a function only as a lambda or a method reference written at the call");
+            }
+            var scope = new LinkedHashMap<>(names);
+            for (int index = 0; index < locals.size(); index++) scope.put(element(lambda.getParameters().get(index)), locals.get(index));
+            if (lambda.getBody() instanceof BlockTree block) {
+                // The statements are lowered as a method body is. Locals get their own names:
+                // a Rust closure reads the method's locals by name.
+                return new Closure(locals, new JavaScalarControlFlow(scope, this::element,
+                        (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported, result,
+                        this::localType, "lambda" + names.size() + "_").lower(block));
+            }
+            return new Closure(locals, yielding(lambda, scalar((ExpressionTree) lambda.getBody(), scope, callees), result));
+        }
+
+        /** The value of a function's body as the result type the Rust function expects. */
+        private Expr yielding(Tree function, Expr body, Type result) {
             if (result instanceof Primitive primitive && body.type() instanceof Primitive) body = PrimitiveSemantics.convert(body, primitive);
-            if (!result.equals(body.type())) throw unsupported(lambda, "the lambda's value disagrees with the result type the Rust function expects");
-            return new Closure(locals, body);
+            if (!result.equals(body.type())) {
+                throw unsupported(function, "the function's value disagrees with the result type the Rust function expects");
+            }
+            return body;
+        }
+
+        /**
+         * The call a method reference stands for, with the function's parameters as arguments:
+         * a static method of the program ({@code Maths::twice}), a static function of the Rust
+         * library ({@code I32::cmp}), or a method of a Rust library value held by a local
+         * ({@code out::push}).
+         */
+        private Expr referenced(com.sun.source.tree.MemberReferenceTree reference, List<Local> locals, Map<Element, Local> names,
+                                Collection<ExecutableElement> callees) {
+            if (reference.getMode() != com.sun.source.tree.MemberReferenceTree.ReferenceMode.INVOKE
+                    || !(element(reference) instanceof ExecutableElement target) || target.isVarArgs()
+                    || !(target.getEnclosingElement() instanceof TypeElement owner)) {
+                throw unsupported(reference, "this method reference has no native form; write a lambda");
+            }
+            boolean onType = element(reference.getQualifierExpression()) instanceof TypeElement;
+            boolean isStatic = target.getModifiers().contains(Modifier.STATIC);
+            var arguments = new ArrayList<Expr>();
+            var parameters = new ArrayList<Type>();
+            if (rustNames.containsKey(target) && isStatic && onType) {
+                if (arrayParameter(target) != null || target.getParameters().size() != locals.size()
+                        || !(trees.getTree(target) instanceof MethodTree declaration) || declaration.getBody() == null
+                        || declaration.getBody().getStatements().stream().anyMatch(statement -> statement instanceof TryTree
+                                || statement instanceof VariableTree local && local.getInitializer() instanceof NewArrayTree)) {
+                    throw unsupported(reference, "native scalar dependency must return a supported primitive expression");
+                }
+                var returned = Primitive.from(target.getReturnType().getKind());
+                if (returned == null) throw unsupported(reference, "the referenced method must return a primitive");
+                for (int index = 0; index < locals.size(); index++) {
+                    var expected = Primitive.from(target.getParameters().get(index).asType().getKind());
+                    if (expected == null || !(locals.get(index).type() instanceof Primitive)) {
+                        throw unsupported(reference, "native scalar call requires primitive parameters");
+                    }
+                    arguments.add(PrimitiveSemantics.convert(new Read(locals.get(index)), expected));
+                    parameters.add(expected);
+                }
+                callees.add(target);
+                return new StaticCall(rustNames.get(target), new Signature(returned, parameters), arguments);
+            }
+            if (!rustClass(owner, reference)) {
+                throw unsupported(reference, "a method reference in native code names a static method of the program or a Rust library function");
+            }
+            var intrinsic = RustIntrinsic.find(owner.getQualifiedName().toString(), target.getSimpleName().toString(),
+                    target.getParameters().size());
+            if (intrinsic == null || intrinsic.receiver == isStatic) {
+                throw unsupported(reference, owner.getSimpleName() + "." + target.getSimpleName() + " has no native form yet");
+            }
+            if (intrinsic.receiver) {
+                // Type::method, where the function's first parameter is the receiver, is not provided.
+                var held = !onType && reference.getQualifierExpression() instanceof IdentifierTree name ? names.get(element(name)) : null;
+                if (held == null) throw unsupported(reference, "a method reference to a method of a value needs a local: local::method");
+                Expr receiver = new Read(held);
+                if (!(receiver.type() instanceof RustValue)) throw unsupported(reference, "the receiver is not a Rust library value");
+                arguments.add(receiver);
+                parameters.add(receiver.type());
+            }
+            if (target.getParameters().size() != locals.size()) {
+                throw unsupported(reference, "this method reference does not take the function's parameters");
+            }
+            for (int index = 0; index < target.getParameters().size(); index++) {
+                // The declared type: a type parameter of the method or its class has no native form here.
+                var expected = valueType(target.getParameters().get(index).asType());
+                Expr value = new Read(locals.get(index));
+                if (expected instanceof Primitive primitive && value.type() instanceof Primitive) value = PrimitiveSemantics.convert(value, primitive);
+                if (expected == null || !expected.equals(value.type())) {
+                    throw unsupported(reference, "a parameter of the referenced Rust function is generic or of another type; write a lambda");
+                }
+                arguments.add(value);
+                parameters.add(expected);
+            }
+            var returned = valueType(target.getReturnType());
+            if (returned == null) throw unsupported(reference, "the result of the referenced Rust function is generic; write a lambda");
+            return new StaticCall(intrinsic.rustName, new Signature(returned, parameters), arguments, intrinsic.fallible, intrinsic.moves);
         }
 
         private Place indexedPlace(ArrayAccessTree access, Map<Element, Local> names,
