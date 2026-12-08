@@ -28,6 +28,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 class NativeExecutionTest {
     private static final Path EXAMPLES = Path.of(System.getProperty("rjc.projectRoot"), "examples", "native-jar", "demo", "nativejar");
 
+    private static final String RUST_INTEGERS = "RustIntegers.java";
+
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
         @Override public String toString() { return source; }
     }
@@ -39,7 +41,13 @@ class NativeExecutionTest {
                 new Example("Arithmetic.java", "demo.nativejar.App", List.of("BatchMath.java", "Point.java", "TaggedPoint.java"),
                         List.of("App.java"), true),
                 new Example("MixedBoundary.java", "demo.nativejar.MixedBoundaryApp", List.of(),
-                        List.of("MixedBoundaryApp.java"), false));
+                        List.of("MixedBoundaryApp.java"), false),
+                new Example(RUST_INTEGERS, "demo.nativejar.RustIntegersApp", List.of(),
+                        List.of("RustIntegersApp.java"), false),
+                new Example("RustValues.java", "demo.nativejar.RustValuesApp", List.of(),
+                        List.of("RustValuesApp.java"), false),
+                new Example("RustVectors.java", "demo.nativejar.RustVectorsApp", List.of(),
+                        List.of("RustVectorsApp.java"), false));
     }
 
     @ParameterizedTest
@@ -69,6 +77,16 @@ class NativeExecutionTest {
         // There is no JVM fallback, so a native library that fails to load fails this run.
         assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
                 "-jar", jar.toString())));
+        if (example.source().equals(RUST_INTEGERS)) {
+            // The native run above printed the same lines, so this compares native code with rustc's own results.
+            var printed = expected.lines().toList();
+            var functions = printed.stream().map(line -> line.substring(0, line.indexOf('\t'))).collect(java.util.stream.Collectors.toSet());
+            var rustc = Files.readAllLines(Path.of(System.getProperty("rjc.projectRoot"),
+                            "runtime/src/test/resources/dev/rjc/rust/rust-families.tsv")).stream()
+                    .filter(line -> functions.contains(line.substring(0, line.indexOf('\t')))).toList();
+            assertEquals(RustIntrinsic.EXAMPLE_FUNCTIONS, functions.size(), "every probed native Rust function must run");
+            assertEquals(rustc, printed);
+        }
         // Without a native memory budget an allocating kernel fails. It does not run the authored Java body.
         var starved = List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Drjc.native.memoryBudgetBytes=0",
                 "-jar", jar.toString());
@@ -77,6 +95,35 @@ class NativeExecutionTest {
         } else {
             assertEquals(expected, run(directory, 0, starved));
         }
+    }
+
+    /** A slice is a real borrow in native code: using it after the vector changed is rustc's error, and the build fails. */
+    @org.junit.jupiter.api.Test
+    void aViewUsedAfterItsVectorChangesFailsTheBuild(@TempDir Path directory) throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
+        Path source = Files.writeString(directory.resolve("Stale.java"), """
+                import dev.rjc.rust.SliceI32;
+                import dev.rjc.rust.VecI32;
+                public final class Stale {
+                    public static long stale(int x) {
+                        VecI32 values = new VecI32();
+                        values.push(x);
+                        SliceI32 view = values.asSlice();
+                        values.push(x);
+                        return view.len();
+                    }
+                }
+                """);
+        Path app = Files.writeString(directory.resolve("StaleApp.java"), """
+                public final class StaleApp {
+                    public static void main(String[] args) { System.out.println(Stale.stale(1)); }
+                }
+                """);
+        var failure = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> NativeJarPackager.build(source, directory.resolve("packaged"), System.getProperty("rjc.rustc", ""),
+                        List.of(host), "StaleApp", false, List.of(), List.of(app)));
+        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
     }
 
     private static String tool(String name) {

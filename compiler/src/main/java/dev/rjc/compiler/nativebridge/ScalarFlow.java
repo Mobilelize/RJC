@@ -16,15 +16,24 @@ final class ScalarFlow {
 
     sealed interface Statement permits Store, WriteElement, If, Loop, Scope, Break, Return {}
 
+    @IrOperation(kind = "statement",
+            invariant = "Stores a matching primitive or Copy Rust value in an attributed local",
+            checks = {
+            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
     record Store(Local destination, Expr value) implements Statement {
         Store {
-            if (destination.type() != value.type() || !(destination.type() instanceof Primitive)) {
-                throw new InvalidIr("scalar store requires a matching primitive local");
+            if (!destination.type().equals(value.type())
+                    || !(destination.type() instanceof Primitive || destination.type() instanceof RustValue)) {
+                throw new InvalidIr("scalar store requires a matching primitive or Rust value local");
             }
         }
     }
 
     /** The optional previous-value local is scoped to evaluation of the compound assignment. */
+    @IrOperation(kind = "statement",
+            invariant = "Checks an owned element before a compound right operand and after a simple right operand",
+            checks = {
+            "NativeSemanticCoverageTest#checksOwnedArrayReadsAndPreservesStoreEvaluationOrder"})
     record WriteElement(Place target, Local previous, Expr value) implements Statement {
         WriteElement {
             if (!target.ownedPrimitiveElement() || target.type() != value.type()
@@ -34,6 +43,10 @@ final class ScalarFlow {
         }
     }
 
+    @IrOperation(kind = "statement",
+            invariant = "A boolean selects one statement list or exits on a checked fault",
+            checks = {
+            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
     record If(Expr condition, List<Statement> onTrue, List<Statement> onFalse) implements Statement {
         If {
             if (condition.type() != Primitive.BOOL) throw new InvalidIr("branch requires boolean");
@@ -43,17 +56,34 @@ final class ScalarFlow {
     }
 
     /** Repeats until a {@link Break} names this label or the body returns. */
+    @IrOperation(kind = "statement",
+            invariant = "Repeats its body until a break names its unique label or the body returns",
+            checks = {
+            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
     record Loop(int label, List<Statement> body) implements Statement {
         Loop { body = List.copyOf(body); }
     }
 
     /** A block that a {@link Break} with this label leaves early. Java continue targets a scope around the loop body. */
+    @IrOperation(kind = "statement",
+            invariant = "A uniquely labeled block that a break leaves early; Java continue targets the scope around a loop body",
+            checks = {
+            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
     record Scope(int label, List<Statement> body) implements Statement {
         Scope { body = List.copyOf(body); }
     }
 
+    @IrOperation(kind = "statement",
+            invariant = "Names an enclosing loop or scope",
+            checks = {
+            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
     record Break(int label) implements Statement {}
 
+    @IrOperation(kind = "statement",
+            invariant = "The value matches the declared function result and uses the region's checked return when required",
+            checks = {
+            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects",
+            "NativeSemanticCoverageTest#promotesPrimitivesAndPropagatesArithmeticFailureThroughTypedCalls"})
     record Return(Expr value) implements Statement {}
 
     record Graph(Signature signature, List<Local> parameters, List<Local> locals, List<Statement> body)

@@ -20,8 +20,8 @@ class OutcomeTest {
         Result<Integer, String> err = Result.err("bad");
         assertEquals(Result.ok(14), ok.map(value -> value * 2));
         assertEquals(Result.err("bad"), err.map(value -> fail("mapped an error")));
-        assertEquals(Result.err(3), err.mapError(String::length));
-        assertEquals(Result.ok(7), ok.mapError(error -> fail("mapped a success as an error")));
+        assertEquals(Result.err(3), err.mapErr(String::length));
+        assertEquals(Result.ok(7), ok.mapErr(error -> fail("mapped a success as an error")));
         assertThrows(NullPointerException.class, () -> Result.err(null));
     }
 

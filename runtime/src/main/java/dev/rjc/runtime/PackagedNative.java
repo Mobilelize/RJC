@@ -174,6 +174,7 @@ public final class PackagedNative {
             return new OutOfMemoryError("RJC native allocation failed" + (value < 0 ? "" : " for " + value + " bytes"));
         }
         if (status == NativeSignature.STATUS_DIVIDE_BY_ZERO) return new ArithmeticException("/ by zero");
+        if (status == NativeSignature.STATUS_PANIC) return new dev.rjc.rust.Panic("a Rust library function panicked in native code");
         if (status == NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS) {
             return new ArrayIndexOutOfBoundsException("Index " + (int) value + " out of bounds for length " + (int) (value >>> 32));
         }

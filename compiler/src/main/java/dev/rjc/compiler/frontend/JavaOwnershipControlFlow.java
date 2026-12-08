@@ -285,14 +285,6 @@ public final class JavaOwnershipControlFlow {
         private boolean purePrimitiveArguments(List<? extends ExpressionTree> args) {
             return args.stream().allMatch(this::purePrimitive);
         }
-        private boolean arrayTransferArguments(List<? extends ExpressionTree> args) {
-            if (args.isEmpty() || !(args.get(0) instanceof IdentifierTree)) return false;
-            Element array = element(args.get(0));
-            if (array == null || (array.getKind() != ElementKind.LOCAL_VARIABLE && array.getKind() != ElementKind.PARAMETER)
-                    || !(array.asType() instanceof javax.lang.model.type.ArrayType type)
-                    || type.getComponentType().getKind() != TypeKind.INT) return false;
-            return purePrimitiveArguments(args.subList(1, args.size()));
-        }
         private boolean methodIs(MethodInvocationTree call, String owner, String name) {
             return element(call) instanceof ExecutableElement method
                     && method.getSimpleName().contentEquals(name)
@@ -307,30 +299,16 @@ public final class JavaOwnershipControlFlow {
             return type.getEnclosedElements().stream().anyMatch(contracts::closesWithoutThrowWhenValid);
         }
         private boolean ownerType(String type) {
-            return type.equals("dev.rjc.runtime.RjcBuffer") || type.equals("dev.rjc.runtime.RjcOwnedBuffer") || type.equals("dev.rjc.runtime.RjcIntVector");
+            return type.equals("dev.rjc.runtime.RjcBuffer") || type.equals("dev.rjc.runtime.RjcOwnedBuffer");
         }
         private boolean loanType(String type) {
-            return type.equals("dev.rjc.runtime.RjcBuffer.View") || type.equals("dev.rjc.runtime.RjcOwnedBuffer.View") || type.equals("dev.rjc.runtime.RjcIntVector.Slice")
-                    || type.equals("dev.rjc.runtime.RjcIntVector.Split");
+            return type.equals("dev.rjc.runtime.RjcBuffer.View") || type.equals("dev.rjc.runtime.RjcOwnedBuffer.View");
         }
         private boolean ownerClose(MethodInvocationTree call) {
-            return methodIs(call, "dev.rjc.runtime.RjcBuffer", "close") || methodIs(call, "dev.rjc.runtime.RjcOwnedBuffer", "close") || methodIs(call, "dev.rjc.runtime.RjcIntVector", "close");
+            return methodIs(call, "dev.rjc.runtime.RjcBuffer", "close") || methodIs(call, "dev.rjc.runtime.RjcOwnedBuffer", "close");
         }
         private boolean loanClose(MethodInvocationTree call) {
-            return methodIs(call, "dev.rjc.runtime.RjcBuffer.View", "close") || methodIs(call, "dev.rjc.runtime.RjcOwnedBuffer.View", "close") || methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "close")
-                    || methodIs(call, "dev.rjc.runtime.RjcIntVector.Split", "close");
-        }
-        private String loanReceiver(ExpressionTree expression) {
-            Element direct = element(expression);
-            if (loans.containsKey(direct)) return loans.get(direct);
-            if (expression instanceof MethodInvocationTree half && half.getArguments().isEmpty()
-                    && (methodIs(half, "dev.rjc.runtime.RjcIntVector.Split", "left")
-                        || methodIs(half, "dev.rjc.runtime.RjcIntVector.Split", "right"))
-                    && half.getMethodSelect() instanceof MemberSelectTree select) {
-                Element split = element(select.getExpression());
-                if (split != null && split.asType().toString().equals("dev.rjc.runtime.RjcIntVector.Split")) return loans.get(split);
-            }
-            return null;
+            return methodIs(call, "dev.rjc.runtime.RjcBuffer.View", "close") || methodIs(call, "dev.rjc.runtime.RjcOwnedBuffer.View", "close");
         }
         private OwnershipAnalysis.Access bufferAccess(Element receiver, MethodInvocationTree call,
                                                        OwnershipAnalysis.AccessKind kind, int line) {
@@ -368,15 +346,6 @@ public final class JavaOwnershipControlFlow {
                 return bufferAccess(receiver, call, OwnershipAnalysis.AccessKind.READ_EXCLUSIVE, location);
             if (loans.containsKey(receiver) && (methodIs(call, "dev.rjc.runtime.RjcBuffer.View", "readInt") || methodIs(call, "dev.rjc.runtime.RjcOwnedBuffer.View", "readInt")))
                 return new OwnershipAnalysis.LoanAccess(loans.get(receiver), OwnershipAnalysis.LoanAccessKind.READ, location);
-            if (owners.containsKey(receiver) && (methodIs(call, "dev.rjc.runtime.RjcIntVector", "get")
-                    || methodIs(call, "dev.rjc.runtime.RjcIntVector", "size") || methodIs(call, "dev.rjc.runtime.RjcIntVector", "capacity")))
-                return new OwnershipAnalysis.Access(owners.get(receiver), OwnershipAnalysis.AccessKind.READ_EXCLUSIVE, location);
-            if (owners.containsKey(receiver) && (methodIs(call, "dev.rjc.runtime.RjcIntVector", "pop")
-                    || methodIs(call, "dev.rjc.runtime.RjcIntVector", "remove")))
-                return new OwnershipAnalysis.Access(owners.get(receiver), OwnershipAnalysis.AccessKind.WRITE, location);
-            if (loanReceiver(select.getExpression()) != null && (methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "get")
-                    || methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "size")))
-                return new OwnershipAnalysis.LoanAccess(loanReceiver(select.getExpression()), OwnershipAnalysis.LoanAccessKind.READ, location);
             return null;
         }
         private List<OwnershipAnalysis.Op> newOwner(NewClassTree created, String place, int location) {
@@ -467,15 +436,6 @@ public final class JavaOwnershipControlFlow {
                                 mutable ? OwnershipAnalysis.Kind.EXCLUSIVE : OwnershipAnalysis.Kind.SHARED, location));
             if (tree instanceof VariableTree variable && variable.getInitializer() instanceof MethodInvocationTree call
                     && loans.containsKey(element(variable)) && call.getMethodSelect() instanceof MemberSelectTree select
-                    && methodIs(call, "dev.rjc.runtime.RjcIntVector", "splitAtMutable")
-                    && call.getArguments().size() == 1 && purePrimitiveArguments(call.getArguments())
-                    && owners.containsKey(element(select.getExpression())))
-                return List.of(new OwnershipAnalysis.Allocation("vector split at offset " + trees.getSourcePositions().getStartPosition(unit, call),
-                                OwnershipAnalysis.AllocationKind.UNRESOLVED, "split wrapper allocations not verified", location),
-                        new OwnershipAnalysis.Borrow(loans.get(element(variable)), owners.get(element(select.getExpression())),
-                                OwnershipAnalysis.Kind.EXCLUSIVE, location));
-            if (tree instanceof VariableTree variable && variable.getInitializer() instanceof MethodInvocationTree call
-                    && loans.containsKey(element(variable)) && call.getMethodSelect() instanceof MemberSelectTree select
                     && (methodIs(call, "dev.rjc.runtime.RjcBuffer.View", "borrow") || methodIs(call, "dev.rjc.runtime.RjcOwnedBuffer.View", "borrow"))
                     && call.getArguments().size() == 1 && call.getArguments().get(0) instanceof LiteralTree literal
                     && literal.getValue() instanceof Boolean mutable && loans.containsKey(element(select.getExpression())))
@@ -483,38 +443,9 @@ public final class JavaOwnershipControlFlow {
                                 OwnershipAnalysis.AllocationKind.UNRESOLVED, "reborrow wrapper allocation not verified", location),
                         new OwnershipAnalysis.Reborrow(loans.get(element(variable)), loans.get(element(select.getExpression())),
                                 mutable ? OwnershipAnalysis.Kind.EXCLUSIVE : OwnershipAnalysis.Kind.SHARED, location));
-            if (tree instanceof VariableTree variable && variable.getInitializer() instanceof MethodInvocationTree call
-                    && loans.containsKey(element(variable)) && call.getMethodSelect() instanceof MemberSelectTree select
-                    && methodIs(call, "dev.rjc.runtime.RjcIntVector", "borrow") && call.getArguments().size() == 3
-                    && purePrimitiveArguments(call.getArguments()) && call.getArguments().get(2) instanceof LiteralTree literal
-                    && literal.getValue() instanceof Boolean mutable && owners.containsKey(element(select.getExpression())))
-                return List.of(new OwnershipAnalysis.Allocation("vector slice at offset " + trees.getSourcePositions().getStartPosition(unit, call),
-                                OwnershipAnalysis.AllocationKind.UNRESOLVED, "slice wrapper allocation not verified", location),
-                        new OwnershipAnalysis.Borrow(loans.get(element(variable)), owners.get(element(select.getExpression())),
-                                mutable ? OwnershipAnalysis.Kind.EXCLUSIVE : OwnershipAnalysis.Kind.SHARED, location));
-            if (tree instanceof VariableTree variable && variable.getInitializer() instanceof MethodInvocationTree call
-                    && loans.containsKey(element(variable)) && call.getMethodSelect() instanceof MemberSelectTree select
-                    && methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "borrow") && call.getArguments().size() == 3
-                    && purePrimitiveArguments(call.getArguments()) && call.getArguments().get(2) instanceof LiteralTree literal
-                    && literal.getValue() instanceof Boolean mutable && loanReceiver(select.getExpression()) != null)
-                return List.of(new OwnershipAnalysis.Allocation("slice reborrow at offset " + trees.getSourcePositions().getStartPosition(unit, call),
-                                OwnershipAnalysis.AllocationKind.UNRESOLVED, "reborrow wrapper allocation not verified", location),
-                        new OwnershipAnalysis.Reborrow(loans.get(element(variable)), loanReceiver(select.getExpression()),
-                                mutable ? OwnershipAnalysis.Kind.EXCLUSIVE : OwnershipAnalysis.Kind.SHARED, location));
             if (tree instanceof VariableTree variable && owners.containsKey(element(variable))
                     && variable.getInitializer() instanceof IdentifierTree identifier && owners.containsKey(element(identifier)))
                 return List.of(new OwnershipAnalysis.UnknownEffect("reference alias requires verified immutable bindings", location));
-            if (tree instanceof ExpressionStatementTree statement && statement.getExpression() instanceof MethodInvocationTree call
-                    && call.getMethodSelect() instanceof MemberSelectTree select && owners.containsKey(element(select.getExpression()))
-                    && arrayTransferArguments(call.getArguments())
-                    && (methodIs(call, "dev.rjc.runtime.RjcIntVector", "extendFrom") || methodIs(call, "dev.rjc.runtime.RjcIntVector", "copyInto"))) {
-                boolean extending = methodIs(call, "dev.rjc.runtime.RjcIntVector", "extendFrom");
-                return List.of(new OwnershipAnalysis.Access(owners.get(element(select.getExpression())), extending
-                                ? OwnershipAnalysis.AccessKind.WRITE : OwnershipAnalysis.AccessKind.READ_EXCLUSIVE, location),
-                        new OwnershipAnalysis.Allocation("array segment wrapper at offset " + trees.getSourcePositions().getStartPosition(unit, call),
-                                OwnershipAnalysis.AllocationKind.UNRESOLVED, "managed array wrapper and transfer effects are unverified", location),
-                        new OwnershipAnalysis.UnknownEffect("managed array transfer effects unresolved", location));
-            }
             if (tree instanceof ExpressionStatementTree statement && statement.getExpression() instanceof MethodInvocationTree call
                     && call.getMethodSelect() instanceof MemberSelectTree select && purePrimitiveArguments(call.getArguments())) {
                 Element receiver = element(select.getExpression());
@@ -528,14 +459,6 @@ public final class JavaOwnershipControlFlow {
                         return List.of(bufferAccess(receiver, call, OwnershipAnalysis.AccessKind.WRITE, location));
                     if (methodIs(call, "dev.rjc.runtime.RjcBuffer", "readInt") || methodIs(call, "dev.rjc.runtime.RjcOwnedBuffer", "readInt"))
                         return List.of(bufferAccess(receiver, call, OwnershipAnalysis.AccessKind.READ_EXCLUSIVE, location));
-                    if (methodIs(call, "dev.rjc.runtime.RjcIntVector", "push") || methodIs(call, "dev.rjc.runtime.RjcIntVector", "pop")
-                            || methodIs(call, "dev.rjc.runtime.RjcIntVector", "set") || methodIs(call, "dev.rjc.runtime.RjcIntVector", "clear")
-                            || methodIs(call, "dev.rjc.runtime.RjcIntVector", "reserve") || methodIs(call, "dev.rjc.runtime.RjcIntVector", "insert")
-                            || methodIs(call, "dev.rjc.runtime.RjcIntVector", "remove") || methodIs(call, "dev.rjc.runtime.RjcIntVector", "truncate"))
-                        return List.of(new OwnershipAnalysis.Access(place, OwnershipAnalysis.AccessKind.WRITE, location));
-                    if (methodIs(call, "dev.rjc.runtime.RjcIntVector", "get") || methodIs(call, "dev.rjc.runtime.RjcIntVector", "size")
-                            || methodIs(call, "dev.rjc.runtime.RjcIntVector", "capacity"))
-                        return List.of(new OwnershipAnalysis.Access(place, OwnershipAnalysis.AccessKind.READ_EXCLUSIVE, location));
                 }
                 if (loans.containsKey(receiver)) {
                     String id = loans.get(receiver);
@@ -545,17 +468,6 @@ public final class JavaOwnershipControlFlow {
                         return List.of(new OwnershipAnalysis.LoanAccess(id, OwnershipAnalysis.LoanAccessKind.WRITE, location));
                     if (methodIs(call, "dev.rjc.runtime.RjcBuffer.View", "readInt") || methodIs(call, "dev.rjc.runtime.RjcOwnedBuffer.View", "readInt"))
                         return List.of(new OwnershipAnalysis.LoanAccess(id, OwnershipAnalysis.LoanAccessKind.READ, location));
-                    if (methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "set"))
-                        return List.of(new OwnershipAnalysis.LoanAccess(id, OwnershipAnalysis.LoanAccessKind.WRITE, location));
-                    if (methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "get") || methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "size"))
-                        return List.of(new OwnershipAnalysis.LoanAccess(id, OwnershipAnalysis.LoanAccessKind.READ, location));
-                }
-                String splitLoan = loanReceiver(select.getExpression());
-                if (splitLoan != null && !loans.containsKey(receiver)) {
-                    if (methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "set"))
-                        return List.of(new OwnershipAnalysis.LoanAccess(splitLoan, OwnershipAnalysis.LoanAccessKind.WRITE, location));
-                    if (methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "get") || methodIs(call, "dev.rjc.runtime.RjcIntVector.Slice", "size"))
-                        return List.of(new OwnershipAnalysis.LoanAccess(splitLoan, OwnershipAnalysis.LoanAccessKind.READ, location));
                 }
             }
             if (tree instanceof ExpressionStatementTree statement && statement.getExpression() instanceof MethodInvocationTree)

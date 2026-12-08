@@ -3,39 +3,85 @@
   "license": "Item names and signatures are facts extracted from the Rust standard library (MIT OR Apache-2.0). No documentation text or source code is copied.",
   "release": "1.94.1",
   "commit": "e408947bfd200af42db322daf0fadfe7e26d3bd1",
-  "target": "x86_64-pc-windows-msvc",
+  "targets": [
+    "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin"
+  ],
   "formatVersion": 57,
   "columns": [
     "id",
     "kind",
     "stability",
+    "targets",
     "signature",
     "source"
   ],
   "crates": {
-    "core": 31250,
+    "core": 31333,
     "alloc": 1852,
-    "std": 3261
+    "std": 3329
   },
-  "aliases": 774,
+  "aliases": 790,
+  "targetSpecific": 14960,
   "limits": [
-    "Items compiled out for other targets are absent.",
+    "Only the listed targets were documented.",
     "Blanket and auto-trait implementations are not listed.",
     "Trait implementations are one row each; their methods are the trait's rows.",
-    "Items hidden from documentation are absent."
+    "Items hidden from documentation are absent.",
+    "The source location is the first listed target's.",
+    "Items of std::os::<platform> and core::arch::<architecture> get their targets from the module name, because rustdoc documents those modules on every target. \"none\" means no packaged target has the item."
   ],
   "incomplete": {
-    "core": {
+    "x86_64-pc-windows-msvc": {
+      "glob re-export of an external module": 10,
       "item kind variant": 6,
+      "re-export of an item no extracted crate declares publicly": 29,
       "re-export of an unknown external item": 1,
       "re-export without a target": 17
     },
-    "alloc": {
-      "glob re-export of an external module": 1
+    "aarch64-pc-windows-msvc": {
+      "glob re-export of an external module": 10,
+      "item kind variant": 6,
+      "re-export of an item no extracted crate declares publicly": 29,
+      "re-export of an unknown external item": 1,
+      "re-export without a target": 17,
+      "signature differs between targets; the first target's is kept": 11
     },
-    "std": {
-      "glob re-export of an external module": 9,
-      "re-export of an item no extracted crate declares publicly": 29
+    "x86_64-unknown-linux-gnu": {
+      "glob re-export of an external module": 10,
+      "item kind variant": 6,
+      "re-export of an item no extracted crate declares publicly": 29,
+      "re-export of an unknown external item": 1,
+      "re-export without a target": 17,
+      "signature differs between targets; the first target's is kept": 2
+    },
+    "aarch64-unknown-linux-gnu": {
+      "glob re-export of an external module": 10,
+      "item kind variant": 6,
+      "re-export of an item no extracted crate declares publicly": 29,
+      "re-export of an unknown external item": 1,
+      "re-export without a target": 17,
+      "signature differs between targets; the first target's is kept": 14
+    },
+    "x86_64-apple-darwin": {
+      "glob re-export of an external module": 10,
+      "item kind variant": 6,
+      "re-export of an item no extracted crate declares publicly": 29,
+      "re-export of an unknown external item": 1,
+      "re-export without a target": 17,
+      "signature differs between targets; the first target's is kept": 3
+    },
+    "aarch64-apple-darwin": {
+      "glob re-export of an external module": 10,
+      "item kind variant": 6,
+      "re-export of an item no extracted crate declares publicly": 29,
+      "re-export of an unknown external item": 1,
+      "re-export without a target": 17,
+      "signature differs between targets; the first target's is kept": 14
     }
   }
 }

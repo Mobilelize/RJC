@@ -15,6 +15,52 @@ Updated: 2026-12-06
   tests, the ten Stage 2 borrow fixtures and the Vec mapping signature
   check.
 
+### Generated Rust library (2026-12-07)
+
+`tools/generate_families.py` generates, from 149 rules, 1,259 functions
+in 46 types: ten integer classes (`I8` … `USize`, 625 functions), `F32` and
+`F64` (60), the enums `Ordering` and `FpCategory`, `Option` and `Result`
+(25, in `dev.rjc.runtime`), `Tuple2`–`Tuple4`, ten vector classes
+(`VecI8` … `VecUSize`, 240), twenty slice classes (`SliceI8` … for
+`&[T]`, `SliceMutI8` … for `&mut [T]`, 300) and `Panic`. Java signatures come from
+`tools/rust_signature.py`, panic facts from `tools/rust_effects.py`.
+810 Rust items have a Java counterpart.
+
+Native code: 1,219 members are in the generated compiler table
+`RustIntrinsic` and are lowered to calls of the real Rust functions.
+Library values (`Option`, `Result`, tuples, `Ordering`, `FpCategory`)
+are Copy Rust values in locals and expressions of one native method; a
+`Vec*` is an owned `Vec<T>` with one local; a slice is a real Rust
+reference, so rustc rejects a view used after its vector changed and the
+build fails. A Rust panic in native code
+reaches the JVM as `dev.rjc.rust.Panic` (status 5, ABI version 2). A
+`Vec` function that may allocate reserves with `try_reserve` first and
+reports failure as `OutOfMemoryError`. Anything without a table row is a
+build error in native code.
+[How it works](DEVELOPMENT-INFRASTRUCTURE.md#family-generator)
+
+Verified on x86_64 Windows with rustc 1.94.1:
+
+- `RustFamiliesTest` (75,159 cases), `RustVecTest` (4,030 cases, with
+  capacity and panics) and `RustSliceTest` (5,250 cases): JVM bodies against values a rustc-compiled
+  program printed.
+- `NativeExecutionTest`: 671 functions run natively and compared with
+  the same values; `RustValues` and `RustVectors` compare native runs
+  with plain Java runs.
+- All 1,219 native Rust functions compile under rustc with `-D warnings`.
+- The gate checks that generated files are current and that each of 1,119
+  tagged methods has the structure of its Rust item (1,098) or states the
+  difference (21, among them `slice::get` fixed to a `usize` index).
+- 337 JUnit tests and 25 tool tests pass.
+
+Not claimed: correctness outside the listed values; the other five
+targets (unrun); a memory budget for native `Vec` growth; panic
+messages from native code; library values across a native method
+boundary; closures in native code; borrow rules for `Vec*` and slices on the JVM (`RjcIntVector` and its
+model in the JVM ownership checker are deleted; rustc checks these
+borrows in native code).
+The cost of `catch_unwind` on fallible calls is not measured.
+
 ### Typed native faults (2026-12-07)
 
 - Native code reports a Java exception as a typed fault. Rust kernels
@@ -238,7 +284,7 @@ Updated: 2026-12-06
 - `AGENTS.md` records the read-only Javelin reference, permission to reuse
   original Javelin tooling, and the RJC automation workflow.
   [Reference audit and decisions](DEVELOPMENT-INFRASTRUCTURE.md)
-- `tools/native-ir.json` is the canonical input for the sealed-operation
+- The `@IrOperation` annotations (earlier `tools/native-ir.json`) are the canonical input for the sealed-operation
   rows in the native safety registry. `rjc_dev.py` supports concise status,
   focused inspection, JSON coverage, generation, and stale-output checks.
   Gradle runs the registry gate and its tests. JUnit still compares the
@@ -411,8 +457,8 @@ Updated: 2026-12-06
   input that Java fills directly. Wrong-thread and closed-buffer or closed-library
   calls fail. The raw Rust slice is confined to the generated ABI shim.
 - The emitter accepts attributed, acyclic same-class scalar calls. It also
-  maps a local `RjcIntVector` with proved constant indexing to actual Rust
-  `Vec<i32>`. The compiled example passed FFM checks for raw integer results,
+  mapped a local `RjcIntVector` with proved constant indexing to actual Rust
+  `Vec<i32>` (replaced by `VecI32`; `RjcIntVector` is deleted). The compiled example passed FFM checks for raw integer results,
   helper graphs, and Vec. Emitted MIR shows destruction. Injecting a move-then-use
   into a generated-file copy produced rustc E0382 mapped to the Java method.
 - In the boundary benchmark, all paths matched checksums. Medians were

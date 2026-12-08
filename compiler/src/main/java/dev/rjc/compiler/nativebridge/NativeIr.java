@@ -7,7 +7,34 @@ import java.util.Objects;
 final class NativeIr {
     private NativeIr() {}
 
-    sealed interface Type permits Primitive, ValueRecord, Slice, OwnedArray {}
+    sealed interface Type permits Primitive, ValueRecord, Slice, OwnedArray, RustValue {}
+    /**
+     * A value of a generated Rust library type, such as {@code Option<i32>}, a tuple or
+     * {@code core::cmp::Ordering}, or an owned one such as {@code Vec<i32>}. It lives in locals and
+     * expressions of one native function. It has no Java layout: it cannot be an array element, a
+     * record field or part of an exported signature. rustc checks its uses.
+     *
+     * <p>How a read of a local behaves depends on the access:
+     * <ul>
+     * <li>COPY: the value is Copy and a read copies it.
+     * <li>OWNED: the value has one local for its whole life. The frontend creates a read of that
+     * local only as the receiver or an argument of a Rust library function, and the read is a
+     * {@code &mut} borrow for that call. It is never copied or moved.
+     * <li>REBORROW: the value is a mutable reference such as {@code &mut [i32]}. A read reborrows
+     * it, so the local stays usable; rustc rejects two reborrows that overlap.
+     * </ul>
+     */
+    record RustValue(String rust, String initial, Access access) implements Type {
+        enum Access { COPY, OWNED, REBORROW }
+
+        RustValue(String rust, String initial) { this(rust, initial, Access.COPY); }
+
+        boolean owned() { return access == Access.OWNED; }
+
+        RustValue {
+            if (rust.isBlank() || initial.isBlank()) throw new InvalidIr("a Rust value needs a type and an initial value");
+        }
+    }
     record ValueRecord(String name, List<Type> fields, int bytes) implements Type {
         private static final int MAX_INLINE_BYTES = 4096;
 
@@ -61,6 +88,11 @@ final class NativeIr {
         Type type();
     }
 
+    @IrOperation(kind = "expression",
+            invariant = "Literal carrier matches its primitive type",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter"})
     record Constant(Primitive type, Object value) implements Expr {
         Constant(int value) { this(Primitive.I32, value); }
 
@@ -81,6 +113,12 @@ final class NativeIr {
     sealed interface Projection permits Field, Index {
         Type apply(Type input);
     }
+    @IrOperation(kind = "projection",
+            invariant = "Projection follows a validated value-record field",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeSemanticCoverageTest#nestedRecordsRequireFreshNonNullConstructionAtEveryLevel",
+            "NativeSemanticCoverageTest#composesPrimitiveRecordLayoutWithArrayPlacement"})
     record Field(int index) implements Projection {
         @Override public Type apply(Type input) {
             if (!(input instanceof ValueRecord record) || index < 0 || index >= record.fields().size()) {
@@ -89,6 +127,12 @@ final class NativeIr {
             return record.fields().get(index);
         }
     }
+    @IrOperation(kind = "projection",
+            invariant = "An int index identifies an array element and uses a bounds check or a proven full-fill range",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter",
+            "NativeSemanticCoverageTest#checksOwnedArrayReadsAndPreservesStoreEvaluationOrder"})
     record Index(Expr index) implements Projection {
         Index {
             requireType(index, Primitive.I32);
@@ -133,6 +177,14 @@ final class NativeIr {
             return current;
         }
     }
+    @IrOperation(kind = "expression",
+            invariant = "Reads a typed local or record field, with checked indexing on owned or stable borrowed storage",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeSemanticCoverageTest#arrayLoopSyntaxConvergesOnOneCheckedReduction",
+            "NativeSemanticCoverageTest#composesPrimitiveRecordLayoutWithArrayPlacement",
+            "NativeSemanticCoverageTest#checksOwnedArrayReadsAndPreservesStoreEvaluationOrder",
+            "NativeSemanticCoverageTest#checksBorrowedRecordIndexBeforeProjectingNestedPrimitiveFields"})
     record Read(Place place) implements Expr {
         Read(Local local) { this(new Place(local)); }
         Read {
@@ -142,6 +194,11 @@ final class NativeIr {
         }
         @Override public Type type() { return place.type(); }
     }
+    @IrOperation(kind = "expression",
+            invariant = "Returns the length of the owned or stable borrowed array in Java int units",
+            checks = {
+            "NativeSemanticCoverageTest#checksOwnedArrayReadsAndPreservesStoreEvaluationOrder",
+            "NativeSemanticCoverageTest#forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"})
     record ArrayLength(Local array) implements Expr {
         ArrayLength {
             if (!(array.type() instanceof OwnedArray) && !(array.type() instanceof Slice slice && slice.stableStorage())) {
@@ -150,15 +207,28 @@ final class NativeIr {
         }
         @Override public Type type() { return Primitive.I32; }
     }
+    @IrOperation(kind = "expression",
+            invariant = "Promoted operands and operation types checked; dynamic integral faults propagate as Rust Result",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeSemanticCoverageTest#promotesPrimitivesAndPropagatesArithmeticFailureThroughTypedCalls"})
     record Binary(PrimitiveOperator operator, Expr left, Expr right) implements Expr {
         Binary { PrimitiveSemantics.binaryResult(operator, left, right); }
         @Override public Primitive type() { return PrimitiveSemantics.binaryResult(operator, left, right); }
         boolean checksZero() { return PrimitiveSemantics.needsZeroCheck(operator, left, right); }
     }
+    @IrOperation(kind = "expression",
+            invariant = "Unary numeric promotion and operation domain checked",
+            checks = {
+            "NativeSemanticCoverageTest#promotesPrimitivesAndPropagatesArithmeticFailureThroughTypedCalls"})
     record Unary(PrimitiveOperator operator, Expr operand) implements Expr {
         Unary { PrimitiveSemantics.unaryResult(operator, operand); }
         @Override public Primitive type() { return PrimitiveSemantics.unaryResult(operator, operand); }
     }
+    @IrOperation(kind = "expression",
+            invariant = "Boolean and numeric domains are separate; float narrowing to a small integral carrier first converts to int",
+            checks = {
+            "NativeSemanticCoverageTest#promotesPrimitivesAndPropagatesArithmeticFailureThroughTypedCalls"})
     record Convert(Primitive type, Expr operand) implements Expr {
         Convert {
             var source = PrimitiveSemantics.primitive(operand);
@@ -167,10 +237,14 @@ final class NativeIr {
             }
         }
     }
+    @IrOperation(kind = "expression",
+            invariant = "Condition is boolean, branches have the same promoted result type, and evaluation is lazy",
+            checks = {
+            "NativeSemanticCoverageTest#promotesPrimitivesAndPropagatesArithmeticFailureThroughTypedCalls"})
     record Select(Expr condition, Expr onTrue, Expr onFalse) implements Expr {
         Select {
             requireType(condition, Primitive.BOOL);
-            requireType(onFalse, PrimitiveSemantics.primitive(onTrue));
+            requireType(onFalse, onTrue.type() instanceof RustValue value ? value : PrimitiveSemantics.primitive(onTrue));
         }
         @Override public Type type() { return onTrue.type(); }
     }
@@ -180,19 +254,38 @@ final class NativeIr {
             parameters = List.copyOf(parameters);
         }
     }
-    record StaticCall(String target, Signature signature, List<Expr> arguments) implements Expr {
+    @IrOperation(kind = "expression",
+            invariant = "Selected target and ordered arguments checked against parameter types",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter"})
+    record StaticCall(String target, Signature signature, List<Expr> arguments, boolean fallible) implements Expr {
+        /** A call that cannot fail by itself. */
+        StaticCall(String target, Signature signature, List<Expr> arguments) { this(target, signature, arguments, false); }
+
         StaticCall {
             arguments = List.copyOf(arguments);
             requireArguments(signature.parameters(), arguments);
         }
         @Override public Type type() { return signature.result(); }
     }
+    @IrOperation(kind = "expression",
+            invariant = "Every field receives a value of the required type",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeSemanticCoverageTest#nestedRecordsRequireFreshNonNullConstructionAtEveryLevel"})
     record Construct(ValueRecord type, List<Expr> arguments) implements Expr {
         Construct {
             arguments = List.copyOf(arguments);
             requireArguments(type.fields(), arguments);
         }
     }
+    @IrOperation(kind = "expression",
+            invariant = "A Rust-owned array provides a scoped shared slice; the call graph checks the stable origin",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter",
+            "NativeSemanticCoverageTest#forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"})
     record Borrow(Read array) implements Expr {
         Borrow {
             if (!(array.type() instanceof OwnedArray)) throw new InvalidIr("borrow requires an owned array");
@@ -228,7 +321,7 @@ final class NativeIr {
                 case Unary unary -> mayFail(unary.operand());
                 case Convert convert -> mayFail(convert.operand());
                 case Select select -> mayFail(select.condition()) || mayFail(select.onTrue()) || mayFail(select.onFalse());
-                case StaticCall call -> call.arguments().stream().anyMatch(ScalarRegion::mayFail);
+                case StaticCall call -> call.fallible() || call.arguments().stream().anyMatch(ScalarRegion::mayFail);
                 case Construct record -> record.arguments().stream().anyMatch(ScalarRegion::mayFail);
                 case Borrow ignored -> false;
                 case Constant ignored -> false;
@@ -245,7 +338,17 @@ final class NativeIr {
     }
 
     sealed interface Initialization permits Zeroed, FullFill {}
+    @IrOperation(kind = "initialization",
+            invariant = "Default initialization is allowed for primitive elements",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "benchmarks/native-kernel/owned_array_bench.rs#checks_size_before_allocating_and_zeroes_unwritten_elements"})
     enum Zeroed implements Initialization { PRIMITIVES }
+    @IrOperation(kind = "initialization",
+            invariant = "The frontend proves all indices are written and the IR checks the target place and element type",
+            checks = {
+            "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter",
+            "NativeSemanticCoverageTest#composesPrimitiveRecordLayoutWithArrayPlacement"})
     record FullFill(Place target, Expr value) implements Initialization {
         FullFill {
             if (target.projections().size() != 1 || !(target.projections().getFirst() instanceof Index index)

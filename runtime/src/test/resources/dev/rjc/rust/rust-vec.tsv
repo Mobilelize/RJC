@@ -1,0 +1,4030 @@
+Vec<i8>::new		0~[]
+Vec<i8>::with_capacity	0	0~[]
+Vec<i8>::with_capacity	1	1~[]
+Vec<i8>::with_capacity	2	2~[]
+Vec<i8>::with_capacity	3	3~[]
+Vec<i8>::with_capacity	5	5~[]
+Vec<i8>::with_capacity	9	9~[]
+Vec<i8>::len	0:	0~0~[]
+Vec<i8>::len	1:5	1~1~[5]
+Vec<i8>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<i8>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<i8>::capacity	0:	0~0~[]
+Vec<i8>::capacity	1:5	1~1~[5]
+Vec<i8>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<i8>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<i8>::is_empty	0:	true~0~[]
+Vec<i8>::is_empty	1:5	false~1~[5]
+Vec<i8>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<i8>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<i8>::push	0:,1	8~[1]
+Vec<i8>::push	0:,7	8~[7]
+Vec<i8>::push	0:,127	8~[127]
+Vec<i8>::push	1:5,1	8~[5, 1]
+Vec<i8>::push	1:5,7	8~[5, 7]
+Vec<i8>::push	1:5,127	8~[5, 127]
+Vec<i8>::push	3:1;2;3,1	8~[1, 2, 3, 1]
+Vec<i8>::push	3:1;2;3,7	8~[1, 2, 3, 7]
+Vec<i8>::push	3:1;2;3,127	8~[1, 2, 3, 127]
+Vec<i8>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<i8>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<i8>::push	8:7;7;9,127	8~[7, 7, 9, 127]
+Vec<i8>::pop	0:	none~0~[]
+Vec<i8>::pop	1:5	5~1~[]
+Vec<i8>::pop	3:1;2;3	3~3~[1, 2]
+Vec<i8>::pop	8:7;7;9	9~8~[7, 7]
+Vec<i8>::insert	0:,0,1	8~[1]
+Vec<i8>::insert	0:,0,7	8~[7]
+Vec<i8>::insert	0:,0,127	8~[127]
+Vec<i8>::insert	0:,1,1	panic
+Vec<i8>::insert	0:,1,7	panic
+Vec<i8>::insert	0:,1,127	panic
+Vec<i8>::insert	0:,2,1	panic
+Vec<i8>::insert	0:,2,7	panic
+Vec<i8>::insert	0:,2,127	panic
+Vec<i8>::insert	0:,3,1	panic
+Vec<i8>::insert	0:,3,7	panic
+Vec<i8>::insert	0:,3,127	panic
+Vec<i8>::insert	0:,5,1	panic
+Vec<i8>::insert	0:,5,7	panic
+Vec<i8>::insert	0:,5,127	panic
+Vec<i8>::insert	0:,9,1	panic
+Vec<i8>::insert	0:,9,7	panic
+Vec<i8>::insert	0:,9,127	panic
+Vec<i8>::insert	1:5,0,1	8~[1, 5]
+Vec<i8>::insert	1:5,0,7	8~[7, 5]
+Vec<i8>::insert	1:5,0,127	8~[127, 5]
+Vec<i8>::insert	1:5,1,1	8~[5, 1]
+Vec<i8>::insert	1:5,1,7	8~[5, 7]
+Vec<i8>::insert	1:5,1,127	8~[5, 127]
+Vec<i8>::insert	1:5,2,1	panic
+Vec<i8>::insert	1:5,2,7	panic
+Vec<i8>::insert	1:5,2,127	panic
+Vec<i8>::insert	1:5,3,1	panic
+Vec<i8>::insert	1:5,3,7	panic
+Vec<i8>::insert	1:5,3,127	panic
+Vec<i8>::insert	1:5,5,1	panic
+Vec<i8>::insert	1:5,5,7	panic
+Vec<i8>::insert	1:5,5,127	panic
+Vec<i8>::insert	1:5,9,1	panic
+Vec<i8>::insert	1:5,9,7	panic
+Vec<i8>::insert	1:5,9,127	panic
+Vec<i8>::insert	3:1;2;3,0,1	8~[1, 1, 2, 3]
+Vec<i8>::insert	3:1;2;3,0,7	8~[7, 1, 2, 3]
+Vec<i8>::insert	3:1;2;3,0,127	8~[127, 1, 2, 3]
+Vec<i8>::insert	3:1;2;3,1,1	8~[1, 1, 2, 3]
+Vec<i8>::insert	3:1;2;3,1,7	8~[1, 7, 2, 3]
+Vec<i8>::insert	3:1;2;3,1,127	8~[1, 127, 2, 3]
+Vec<i8>::insert	3:1;2;3,2,1	8~[1, 2, 1, 3]
+Vec<i8>::insert	3:1;2;3,2,7	8~[1, 2, 7, 3]
+Vec<i8>::insert	3:1;2;3,2,127	8~[1, 2, 127, 3]
+Vec<i8>::insert	3:1;2;3,3,1	8~[1, 2, 3, 1]
+Vec<i8>::insert	3:1;2;3,3,7	8~[1, 2, 3, 7]
+Vec<i8>::insert	3:1;2;3,3,127	8~[1, 2, 3, 127]
+Vec<i8>::insert	3:1;2;3,5,1	panic
+Vec<i8>::insert	3:1;2;3,5,7	panic
+Vec<i8>::insert	3:1;2;3,5,127	panic
+Vec<i8>::insert	3:1;2;3,9,1	panic
+Vec<i8>::insert	3:1;2;3,9,7	panic
+Vec<i8>::insert	3:1;2;3,9,127	panic
+Vec<i8>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<i8>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<i8>::insert	8:7;7;9,0,127	8~[127, 7, 7, 9]
+Vec<i8>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<i8>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<i8>::insert	8:7;7;9,1,127	8~[7, 127, 7, 9]
+Vec<i8>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<i8>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<i8>::insert	8:7;7;9,2,127	8~[7, 7, 127, 9]
+Vec<i8>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<i8>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<i8>::insert	8:7;7;9,3,127	8~[7, 7, 9, 127]
+Vec<i8>::insert	8:7;7;9,5,1	panic
+Vec<i8>::insert	8:7;7;9,5,7	panic
+Vec<i8>::insert	8:7;7;9,5,127	panic
+Vec<i8>::insert	8:7;7;9,9,1	panic
+Vec<i8>::insert	8:7;7;9,9,7	panic
+Vec<i8>::insert	8:7;7;9,9,127	panic
+Vec<i8>::remove	0:,0	panic
+Vec<i8>::remove	0:,1	panic
+Vec<i8>::remove	0:,2	panic
+Vec<i8>::remove	0:,3	panic
+Vec<i8>::remove	0:,5	panic
+Vec<i8>::remove	0:,9	panic
+Vec<i8>::remove	1:5,0	5~1~[]
+Vec<i8>::remove	1:5,1	panic
+Vec<i8>::remove	1:5,2	panic
+Vec<i8>::remove	1:5,3	panic
+Vec<i8>::remove	1:5,5	panic
+Vec<i8>::remove	1:5,9	panic
+Vec<i8>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<i8>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<i8>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<i8>::remove	3:1;2;3,3	panic
+Vec<i8>::remove	3:1;2;3,5	panic
+Vec<i8>::remove	3:1;2;3,9	panic
+Vec<i8>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<i8>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<i8>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<i8>::remove	8:7;7;9,3	panic
+Vec<i8>::remove	8:7;7;9,5	panic
+Vec<i8>::remove	8:7;7;9,9	panic
+Vec<i8>::swap_remove	0:,0	panic
+Vec<i8>::swap_remove	0:,1	panic
+Vec<i8>::swap_remove	0:,2	panic
+Vec<i8>::swap_remove	0:,3	panic
+Vec<i8>::swap_remove	0:,5	panic
+Vec<i8>::swap_remove	0:,9	panic
+Vec<i8>::swap_remove	1:5,0	5~1~[]
+Vec<i8>::swap_remove	1:5,1	panic
+Vec<i8>::swap_remove	1:5,2	panic
+Vec<i8>::swap_remove	1:5,3	panic
+Vec<i8>::swap_remove	1:5,5	panic
+Vec<i8>::swap_remove	1:5,9	panic
+Vec<i8>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<i8>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<i8>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<i8>::swap_remove	3:1;2;3,3	panic
+Vec<i8>::swap_remove	3:1;2;3,5	panic
+Vec<i8>::swap_remove	3:1;2;3,9	panic
+Vec<i8>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<i8>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<i8>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<i8>::swap_remove	8:7;7;9,3	panic
+Vec<i8>::swap_remove	8:7;7;9,5	panic
+Vec<i8>::swap_remove	8:7;7;9,9	panic
+Vec<i8>::truncate	0:,0	0~[]
+Vec<i8>::truncate	0:,1	0~[]
+Vec<i8>::truncate	0:,2	0~[]
+Vec<i8>::truncate	0:,3	0~[]
+Vec<i8>::truncate	0:,5	0~[]
+Vec<i8>::truncate	0:,9	0~[]
+Vec<i8>::truncate	1:5,0	1~[]
+Vec<i8>::truncate	1:5,1	1~[5]
+Vec<i8>::truncate	1:5,2	1~[5]
+Vec<i8>::truncate	1:5,3	1~[5]
+Vec<i8>::truncate	1:5,5	1~[5]
+Vec<i8>::truncate	1:5,9	1~[5]
+Vec<i8>::truncate	3:1;2;3,0	3~[]
+Vec<i8>::truncate	3:1;2;3,1	3~[1]
+Vec<i8>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<i8>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<i8>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<i8>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<i8>::truncate	8:7;7;9,0	8~[]
+Vec<i8>::truncate	8:7;7;9,1	8~[7]
+Vec<i8>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<i8>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<i8>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<i8>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<i8>::clear	0:	0~[]
+Vec<i8>::clear	1:5	1~[]
+Vec<i8>::clear	3:1;2;3	3~[]
+Vec<i8>::clear	8:7;7;9	8~[]
+Vec<i8>::reserve	0:,0	0~[]
+Vec<i8>::reserve	0:,1	8~[]
+Vec<i8>::reserve	0:,2	8~[]
+Vec<i8>::reserve	0:,3	8~[]
+Vec<i8>::reserve	0:,5	8~[]
+Vec<i8>::reserve	0:,9	9~[]
+Vec<i8>::reserve	1:5,0	1~[5]
+Vec<i8>::reserve	1:5,1	8~[5]
+Vec<i8>::reserve	1:5,2	8~[5]
+Vec<i8>::reserve	1:5,3	8~[5]
+Vec<i8>::reserve	1:5,5	8~[5]
+Vec<i8>::reserve	1:5,9	10~[5]
+Vec<i8>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<i8>::reserve	3:1;2;3,1	8~[1, 2, 3]
+Vec<i8>::reserve	3:1;2;3,2	8~[1, 2, 3]
+Vec<i8>::reserve	3:1;2;3,3	8~[1, 2, 3]
+Vec<i8>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<i8>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<i8>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<i8>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<i8>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<i8>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<i8>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<i8>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<i8>::reserve_exact	0:,0	0~[]
+Vec<i8>::reserve_exact	0:,1	1~[]
+Vec<i8>::reserve_exact	0:,2	2~[]
+Vec<i8>::reserve_exact	0:,3	3~[]
+Vec<i8>::reserve_exact	0:,5	5~[]
+Vec<i8>::reserve_exact	0:,9	9~[]
+Vec<i8>::reserve_exact	1:5,0	1~[5]
+Vec<i8>::reserve_exact	1:5,1	2~[5]
+Vec<i8>::reserve_exact	1:5,2	3~[5]
+Vec<i8>::reserve_exact	1:5,3	4~[5]
+Vec<i8>::reserve_exact	1:5,5	6~[5]
+Vec<i8>::reserve_exact	1:5,9	10~[5]
+Vec<i8>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<i8>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<i8>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<i8>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<i8>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<i8>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<i8>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<i8>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<i8>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<i8>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<i8>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<i8>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<i8>::shrink_to_fit	0:	0~[]
+Vec<i8>::shrink_to_fit	1:5	1~[5]
+Vec<i8>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<i8>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<i8>::shrink_to	0:,0	0~[]
+Vec<i8>::shrink_to	0:,1	0~[]
+Vec<i8>::shrink_to	0:,2	0~[]
+Vec<i8>::shrink_to	0:,3	0~[]
+Vec<i8>::shrink_to	0:,5	0~[]
+Vec<i8>::shrink_to	0:,9	0~[]
+Vec<i8>::shrink_to	1:5,0	1~[5]
+Vec<i8>::shrink_to	1:5,1	1~[5]
+Vec<i8>::shrink_to	1:5,2	1~[5]
+Vec<i8>::shrink_to	1:5,3	1~[5]
+Vec<i8>::shrink_to	1:5,5	1~[5]
+Vec<i8>::shrink_to	1:5,9	1~[5]
+Vec<i8>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<i8>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<i8>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<i8>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<i8>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<i8>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<i8>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<i8>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<i8>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<i8>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<i8>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<i8>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<i8>::resize	0:,0,1	0~[]
+Vec<i8>::resize	0:,0,7	0~[]
+Vec<i8>::resize	0:,0,127	0~[]
+Vec<i8>::resize	0:,1,1	8~[1]
+Vec<i8>::resize	0:,1,7	8~[7]
+Vec<i8>::resize	0:,1,127	8~[127]
+Vec<i8>::resize	0:,2,1	8~[1, 1]
+Vec<i8>::resize	0:,2,7	8~[7, 7]
+Vec<i8>::resize	0:,2,127	8~[127, 127]
+Vec<i8>::resize	0:,3,1	8~[1, 1, 1]
+Vec<i8>::resize	0:,3,7	8~[7, 7, 7]
+Vec<i8>::resize	0:,3,127	8~[127, 127, 127]
+Vec<i8>::resize	0:,5,1	8~[1, 1, 1, 1, 1]
+Vec<i8>::resize	0:,5,7	8~[7, 7, 7, 7, 7]
+Vec<i8>::resize	0:,5,127	8~[127, 127, 127, 127, 127]
+Vec<i8>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<i8>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<i8>::resize	0:,9,127	9~[127, 127, 127, 127, 127, 127, 127, 127, 127]
+Vec<i8>::resize	1:5,0,1	1~[]
+Vec<i8>::resize	1:5,0,7	1~[]
+Vec<i8>::resize	1:5,0,127	1~[]
+Vec<i8>::resize	1:5,1,1	1~[5]
+Vec<i8>::resize	1:5,1,7	1~[5]
+Vec<i8>::resize	1:5,1,127	1~[5]
+Vec<i8>::resize	1:5,2,1	8~[5, 1]
+Vec<i8>::resize	1:5,2,7	8~[5, 7]
+Vec<i8>::resize	1:5,2,127	8~[5, 127]
+Vec<i8>::resize	1:5,3,1	8~[5, 1, 1]
+Vec<i8>::resize	1:5,3,7	8~[5, 7, 7]
+Vec<i8>::resize	1:5,3,127	8~[5, 127, 127]
+Vec<i8>::resize	1:5,5,1	8~[5, 1, 1, 1, 1]
+Vec<i8>::resize	1:5,5,7	8~[5, 7, 7, 7, 7]
+Vec<i8>::resize	1:5,5,127	8~[5, 127, 127, 127, 127]
+Vec<i8>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<i8>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<i8>::resize	1:5,9,127	9~[5, 127, 127, 127, 127, 127, 127, 127, 127]
+Vec<i8>::resize	3:1;2;3,0,1	3~[]
+Vec<i8>::resize	3:1;2;3,0,7	3~[]
+Vec<i8>::resize	3:1;2;3,0,127	3~[]
+Vec<i8>::resize	3:1;2;3,1,1	3~[1]
+Vec<i8>::resize	3:1;2;3,1,7	3~[1]
+Vec<i8>::resize	3:1;2;3,1,127	3~[1]
+Vec<i8>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<i8>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<i8>::resize	3:1;2;3,2,127	3~[1, 2]
+Vec<i8>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<i8>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<i8>::resize	3:1;2;3,3,127	3~[1, 2, 3]
+Vec<i8>::resize	3:1;2;3,5,1	8~[1, 2, 3, 1, 1]
+Vec<i8>::resize	3:1;2;3,5,7	8~[1, 2, 3, 7, 7]
+Vec<i8>::resize	3:1;2;3,5,127	8~[1, 2, 3, 127, 127]
+Vec<i8>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<i8>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<i8>::resize	3:1;2;3,9,127	9~[1, 2, 3, 127, 127, 127, 127, 127, 127]
+Vec<i8>::resize	8:7;7;9,0,1	8~[]
+Vec<i8>::resize	8:7;7;9,0,7	8~[]
+Vec<i8>::resize	8:7;7;9,0,127	8~[]
+Vec<i8>::resize	8:7;7;9,1,1	8~[7]
+Vec<i8>::resize	8:7;7;9,1,7	8~[7]
+Vec<i8>::resize	8:7;7;9,1,127	8~[7]
+Vec<i8>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<i8>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<i8>::resize	8:7;7;9,2,127	8~[7, 7]
+Vec<i8>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<i8>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<i8>::resize	8:7;7;9,3,127	8~[7, 7, 9]
+Vec<i8>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<i8>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<i8>::resize	8:7;7;9,5,127	8~[7, 7, 9, 127, 127]
+Vec<i8>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<i8>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<i8>::resize	8:7;7;9,9,127	16~[7, 7, 9, 127, 127, 127, 127, 127, 127]
+Vec<i8>::append	0:,0:	0~[]~0~[]
+Vec<i8>::append	0:,1:5	8~[5]~1~[]
+Vec<i8>::append	0:,3:1;2;3	8~[1, 2, 3]~3~[]
+Vec<i8>::append	0:,8:7;7;9	8~[7, 7, 9]~8~[]
+Vec<i8>::append	1:5,0:	1~[5]~0~[]
+Vec<i8>::append	1:5,1:5	8~[5, 5]~1~[]
+Vec<i8>::append	1:5,3:1;2;3	8~[5, 1, 2, 3]~3~[]
+Vec<i8>::append	1:5,8:7;7;9	8~[5, 7, 7, 9]~8~[]
+Vec<i8>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<i8>::append	3:1;2;3,1:5	8~[1, 2, 3, 5]~1~[]
+Vec<i8>::append	3:1;2;3,3:1;2;3	8~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<i8>::append	3:1;2;3,8:7;7;9	8~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<i8>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<i8>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<i8>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<i8>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<i8>::split_off	0:,0	0~[]~0~[]
+Vec<i8>::split_off	0:,1	panic
+Vec<i8>::split_off	0:,2	panic
+Vec<i8>::split_off	0:,3	panic
+Vec<i8>::split_off	0:,5	panic
+Vec<i8>::split_off	0:,9	panic
+Vec<i8>::split_off	1:5,0	1~[5]~1~[]
+Vec<i8>::split_off	1:5,1	0~[]~1~[5]
+Vec<i8>::split_off	1:5,2	panic
+Vec<i8>::split_off	1:5,3	panic
+Vec<i8>::split_off	1:5,5	panic
+Vec<i8>::split_off	1:5,9	panic
+Vec<i8>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<i8>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<i8>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<i8>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<i8>::split_off	3:1;2;3,5	panic
+Vec<i8>::split_off	3:1;2;3,9	panic
+Vec<i8>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<i8>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<i8>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<i8>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<i8>::split_off	8:7;7;9,5	panic
+Vec<i8>::split_off	8:7;7;9,9	panic
+Vec<i8>::extend_from_slice	0:,	0~[]
+Vec<i8>::extend_from_slice	0:,4	8~[4]
+Vec<i8>::extend_from_slice	0:,4;5;6	8~[4, 5, 6]
+Vec<i8>::extend_from_slice	1:5,	1~[5]
+Vec<i8>::extend_from_slice	1:5,4	8~[5, 4]
+Vec<i8>::extend_from_slice	1:5,4;5;6	8~[5, 4, 5, 6]
+Vec<i8>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<i8>::extend_from_slice	3:1;2;3,4	8~[1, 2, 3, 4]
+Vec<i8>::extend_from_slice	3:1;2;3,4;5;6	8~[1, 2, 3, 4, 5, 6]
+Vec<i8>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<i8>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<i8>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<i8>::as_slice	0:	[]~0~[]
+Vec<i8>::as_slice	1:5	[5]~1~[5]
+Vec<i8>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<i8>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<i8>::as_mut_slice	0:	[]~0~[]
+Vec<i8>::as_mut_slice	1:5	[5]~1~[5]
+Vec<i8>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<i8>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<i8>::dedup	0:	0~[]
+Vec<i8>::dedup	1:5	1~[5]
+Vec<i8>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<i8>::dedup	8:7;7;9	8~[7, 9]
+Vec<i8>::retain	0:,gt2	0~[]
+Vec<i8>::retain	0:,even	0~[]
+Vec<i8>::retain	1:5,gt2	1~[5]
+Vec<i8>::retain	1:5,even	1~[]
+Vec<i8>::retain	3:1;2;3,gt2	3~[3]
+Vec<i8>::retain	3:1;2;3,even	3~[2]
+Vec<i8>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<i8>::retain	8:7;7;9,even	8~[]
+Vec<i16>::new		0~[]
+Vec<i16>::with_capacity	0	0~[]
+Vec<i16>::with_capacity	1	1~[]
+Vec<i16>::with_capacity	2	2~[]
+Vec<i16>::with_capacity	3	3~[]
+Vec<i16>::with_capacity	5	5~[]
+Vec<i16>::with_capacity	9	9~[]
+Vec<i16>::len	0:	0~0~[]
+Vec<i16>::len	1:5	1~1~[5]
+Vec<i16>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<i16>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<i16>::capacity	0:	0~0~[]
+Vec<i16>::capacity	1:5	1~1~[5]
+Vec<i16>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<i16>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<i16>::is_empty	0:	true~0~[]
+Vec<i16>::is_empty	1:5	false~1~[5]
+Vec<i16>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<i16>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<i16>::push	0:,1	4~[1]
+Vec<i16>::push	0:,7	4~[7]
+Vec<i16>::push	0:,32767	4~[32767]
+Vec<i16>::push	1:5,1	4~[5, 1]
+Vec<i16>::push	1:5,7	4~[5, 7]
+Vec<i16>::push	1:5,32767	4~[5, 32767]
+Vec<i16>::push	3:1;2;3,1	6~[1, 2, 3, 1]
+Vec<i16>::push	3:1;2;3,7	6~[1, 2, 3, 7]
+Vec<i16>::push	3:1;2;3,32767	6~[1, 2, 3, 32767]
+Vec<i16>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<i16>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<i16>::push	8:7;7;9,32767	8~[7, 7, 9, 32767]
+Vec<i16>::pop	0:	none~0~[]
+Vec<i16>::pop	1:5	5~1~[]
+Vec<i16>::pop	3:1;2;3	3~3~[1, 2]
+Vec<i16>::pop	8:7;7;9	9~8~[7, 7]
+Vec<i16>::insert	0:,0,1	4~[1]
+Vec<i16>::insert	0:,0,7	4~[7]
+Vec<i16>::insert	0:,0,32767	4~[32767]
+Vec<i16>::insert	0:,1,1	panic
+Vec<i16>::insert	0:,1,7	panic
+Vec<i16>::insert	0:,1,32767	panic
+Vec<i16>::insert	0:,2,1	panic
+Vec<i16>::insert	0:,2,7	panic
+Vec<i16>::insert	0:,2,32767	panic
+Vec<i16>::insert	0:,3,1	panic
+Vec<i16>::insert	0:,3,7	panic
+Vec<i16>::insert	0:,3,32767	panic
+Vec<i16>::insert	0:,5,1	panic
+Vec<i16>::insert	0:,5,7	panic
+Vec<i16>::insert	0:,5,32767	panic
+Vec<i16>::insert	0:,9,1	panic
+Vec<i16>::insert	0:,9,7	panic
+Vec<i16>::insert	0:,9,32767	panic
+Vec<i16>::insert	1:5,0,1	4~[1, 5]
+Vec<i16>::insert	1:5,0,7	4~[7, 5]
+Vec<i16>::insert	1:5,0,32767	4~[32767, 5]
+Vec<i16>::insert	1:5,1,1	4~[5, 1]
+Vec<i16>::insert	1:5,1,7	4~[5, 7]
+Vec<i16>::insert	1:5,1,32767	4~[5, 32767]
+Vec<i16>::insert	1:5,2,1	panic
+Vec<i16>::insert	1:5,2,7	panic
+Vec<i16>::insert	1:5,2,32767	panic
+Vec<i16>::insert	1:5,3,1	panic
+Vec<i16>::insert	1:5,3,7	panic
+Vec<i16>::insert	1:5,3,32767	panic
+Vec<i16>::insert	1:5,5,1	panic
+Vec<i16>::insert	1:5,5,7	panic
+Vec<i16>::insert	1:5,5,32767	panic
+Vec<i16>::insert	1:5,9,1	panic
+Vec<i16>::insert	1:5,9,7	panic
+Vec<i16>::insert	1:5,9,32767	panic
+Vec<i16>::insert	3:1;2;3,0,1	6~[1, 1, 2, 3]
+Vec<i16>::insert	3:1;2;3,0,7	6~[7, 1, 2, 3]
+Vec<i16>::insert	3:1;2;3,0,32767	6~[32767, 1, 2, 3]
+Vec<i16>::insert	3:1;2;3,1,1	6~[1, 1, 2, 3]
+Vec<i16>::insert	3:1;2;3,1,7	6~[1, 7, 2, 3]
+Vec<i16>::insert	3:1;2;3,1,32767	6~[1, 32767, 2, 3]
+Vec<i16>::insert	3:1;2;3,2,1	6~[1, 2, 1, 3]
+Vec<i16>::insert	3:1;2;3,2,7	6~[1, 2, 7, 3]
+Vec<i16>::insert	3:1;2;3,2,32767	6~[1, 2, 32767, 3]
+Vec<i16>::insert	3:1;2;3,3,1	6~[1, 2, 3, 1]
+Vec<i16>::insert	3:1;2;3,3,7	6~[1, 2, 3, 7]
+Vec<i16>::insert	3:1;2;3,3,32767	6~[1, 2, 3, 32767]
+Vec<i16>::insert	3:1;2;3,5,1	panic
+Vec<i16>::insert	3:1;2;3,5,7	panic
+Vec<i16>::insert	3:1;2;3,5,32767	panic
+Vec<i16>::insert	3:1;2;3,9,1	panic
+Vec<i16>::insert	3:1;2;3,9,7	panic
+Vec<i16>::insert	3:1;2;3,9,32767	panic
+Vec<i16>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<i16>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<i16>::insert	8:7;7;9,0,32767	8~[32767, 7, 7, 9]
+Vec<i16>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<i16>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<i16>::insert	8:7;7;9,1,32767	8~[7, 32767, 7, 9]
+Vec<i16>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<i16>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<i16>::insert	8:7;7;9,2,32767	8~[7, 7, 32767, 9]
+Vec<i16>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<i16>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<i16>::insert	8:7;7;9,3,32767	8~[7, 7, 9, 32767]
+Vec<i16>::insert	8:7;7;9,5,1	panic
+Vec<i16>::insert	8:7;7;9,5,7	panic
+Vec<i16>::insert	8:7;7;9,5,32767	panic
+Vec<i16>::insert	8:7;7;9,9,1	panic
+Vec<i16>::insert	8:7;7;9,9,7	panic
+Vec<i16>::insert	8:7;7;9,9,32767	panic
+Vec<i16>::remove	0:,0	panic
+Vec<i16>::remove	0:,1	panic
+Vec<i16>::remove	0:,2	panic
+Vec<i16>::remove	0:,3	panic
+Vec<i16>::remove	0:,5	panic
+Vec<i16>::remove	0:,9	panic
+Vec<i16>::remove	1:5,0	5~1~[]
+Vec<i16>::remove	1:5,1	panic
+Vec<i16>::remove	1:5,2	panic
+Vec<i16>::remove	1:5,3	panic
+Vec<i16>::remove	1:5,5	panic
+Vec<i16>::remove	1:5,9	panic
+Vec<i16>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<i16>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<i16>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<i16>::remove	3:1;2;3,3	panic
+Vec<i16>::remove	3:1;2;3,5	panic
+Vec<i16>::remove	3:1;2;3,9	panic
+Vec<i16>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<i16>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<i16>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<i16>::remove	8:7;7;9,3	panic
+Vec<i16>::remove	8:7;7;9,5	panic
+Vec<i16>::remove	8:7;7;9,9	panic
+Vec<i16>::swap_remove	0:,0	panic
+Vec<i16>::swap_remove	0:,1	panic
+Vec<i16>::swap_remove	0:,2	panic
+Vec<i16>::swap_remove	0:,3	panic
+Vec<i16>::swap_remove	0:,5	panic
+Vec<i16>::swap_remove	0:,9	panic
+Vec<i16>::swap_remove	1:5,0	5~1~[]
+Vec<i16>::swap_remove	1:5,1	panic
+Vec<i16>::swap_remove	1:5,2	panic
+Vec<i16>::swap_remove	1:5,3	panic
+Vec<i16>::swap_remove	1:5,5	panic
+Vec<i16>::swap_remove	1:5,9	panic
+Vec<i16>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<i16>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<i16>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<i16>::swap_remove	3:1;2;3,3	panic
+Vec<i16>::swap_remove	3:1;2;3,5	panic
+Vec<i16>::swap_remove	3:1;2;3,9	panic
+Vec<i16>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<i16>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<i16>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<i16>::swap_remove	8:7;7;9,3	panic
+Vec<i16>::swap_remove	8:7;7;9,5	panic
+Vec<i16>::swap_remove	8:7;7;9,9	panic
+Vec<i16>::truncate	0:,0	0~[]
+Vec<i16>::truncate	0:,1	0~[]
+Vec<i16>::truncate	0:,2	0~[]
+Vec<i16>::truncate	0:,3	0~[]
+Vec<i16>::truncate	0:,5	0~[]
+Vec<i16>::truncate	0:,9	0~[]
+Vec<i16>::truncate	1:5,0	1~[]
+Vec<i16>::truncate	1:5,1	1~[5]
+Vec<i16>::truncate	1:5,2	1~[5]
+Vec<i16>::truncate	1:5,3	1~[5]
+Vec<i16>::truncate	1:5,5	1~[5]
+Vec<i16>::truncate	1:5,9	1~[5]
+Vec<i16>::truncate	3:1;2;3,0	3~[]
+Vec<i16>::truncate	3:1;2;3,1	3~[1]
+Vec<i16>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<i16>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<i16>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<i16>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<i16>::truncate	8:7;7;9,0	8~[]
+Vec<i16>::truncate	8:7;7;9,1	8~[7]
+Vec<i16>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<i16>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<i16>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<i16>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<i16>::clear	0:	0~[]
+Vec<i16>::clear	1:5	1~[]
+Vec<i16>::clear	3:1;2;3	3~[]
+Vec<i16>::clear	8:7;7;9	8~[]
+Vec<i16>::reserve	0:,0	0~[]
+Vec<i16>::reserve	0:,1	4~[]
+Vec<i16>::reserve	0:,2	4~[]
+Vec<i16>::reserve	0:,3	4~[]
+Vec<i16>::reserve	0:,5	5~[]
+Vec<i16>::reserve	0:,9	9~[]
+Vec<i16>::reserve	1:5,0	1~[5]
+Vec<i16>::reserve	1:5,1	4~[5]
+Vec<i16>::reserve	1:5,2	4~[5]
+Vec<i16>::reserve	1:5,3	4~[5]
+Vec<i16>::reserve	1:5,5	6~[5]
+Vec<i16>::reserve	1:5,9	10~[5]
+Vec<i16>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<i16>::reserve	3:1;2;3,1	6~[1, 2, 3]
+Vec<i16>::reserve	3:1;2;3,2	6~[1, 2, 3]
+Vec<i16>::reserve	3:1;2;3,3	6~[1, 2, 3]
+Vec<i16>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<i16>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<i16>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<i16>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<i16>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<i16>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<i16>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<i16>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<i16>::reserve_exact	0:,0	0~[]
+Vec<i16>::reserve_exact	0:,1	1~[]
+Vec<i16>::reserve_exact	0:,2	2~[]
+Vec<i16>::reserve_exact	0:,3	3~[]
+Vec<i16>::reserve_exact	0:,5	5~[]
+Vec<i16>::reserve_exact	0:,9	9~[]
+Vec<i16>::reserve_exact	1:5,0	1~[5]
+Vec<i16>::reserve_exact	1:5,1	2~[5]
+Vec<i16>::reserve_exact	1:5,2	3~[5]
+Vec<i16>::reserve_exact	1:5,3	4~[5]
+Vec<i16>::reserve_exact	1:5,5	6~[5]
+Vec<i16>::reserve_exact	1:5,9	10~[5]
+Vec<i16>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<i16>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<i16>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<i16>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<i16>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<i16>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<i16>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<i16>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<i16>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<i16>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<i16>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<i16>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<i16>::shrink_to_fit	0:	0~[]
+Vec<i16>::shrink_to_fit	1:5	1~[5]
+Vec<i16>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<i16>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<i16>::shrink_to	0:,0	0~[]
+Vec<i16>::shrink_to	0:,1	0~[]
+Vec<i16>::shrink_to	0:,2	0~[]
+Vec<i16>::shrink_to	0:,3	0~[]
+Vec<i16>::shrink_to	0:,5	0~[]
+Vec<i16>::shrink_to	0:,9	0~[]
+Vec<i16>::shrink_to	1:5,0	1~[5]
+Vec<i16>::shrink_to	1:5,1	1~[5]
+Vec<i16>::shrink_to	1:5,2	1~[5]
+Vec<i16>::shrink_to	1:5,3	1~[5]
+Vec<i16>::shrink_to	1:5,5	1~[5]
+Vec<i16>::shrink_to	1:5,9	1~[5]
+Vec<i16>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<i16>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<i16>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<i16>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<i16>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<i16>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<i16>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<i16>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<i16>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<i16>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<i16>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<i16>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<i16>::resize	0:,0,1	0~[]
+Vec<i16>::resize	0:,0,7	0~[]
+Vec<i16>::resize	0:,0,32767	0~[]
+Vec<i16>::resize	0:,1,1	4~[1]
+Vec<i16>::resize	0:,1,7	4~[7]
+Vec<i16>::resize	0:,1,32767	4~[32767]
+Vec<i16>::resize	0:,2,1	4~[1, 1]
+Vec<i16>::resize	0:,2,7	4~[7, 7]
+Vec<i16>::resize	0:,2,32767	4~[32767, 32767]
+Vec<i16>::resize	0:,3,1	4~[1, 1, 1]
+Vec<i16>::resize	0:,3,7	4~[7, 7, 7]
+Vec<i16>::resize	0:,3,32767	4~[32767, 32767, 32767]
+Vec<i16>::resize	0:,5,1	5~[1, 1, 1, 1, 1]
+Vec<i16>::resize	0:,5,7	5~[7, 7, 7, 7, 7]
+Vec<i16>::resize	0:,5,32767	5~[32767, 32767, 32767, 32767, 32767]
+Vec<i16>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<i16>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<i16>::resize	0:,9,32767	9~[32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767]
+Vec<i16>::resize	1:5,0,1	1~[]
+Vec<i16>::resize	1:5,0,7	1~[]
+Vec<i16>::resize	1:5,0,32767	1~[]
+Vec<i16>::resize	1:5,1,1	1~[5]
+Vec<i16>::resize	1:5,1,7	1~[5]
+Vec<i16>::resize	1:5,1,32767	1~[5]
+Vec<i16>::resize	1:5,2,1	4~[5, 1]
+Vec<i16>::resize	1:5,2,7	4~[5, 7]
+Vec<i16>::resize	1:5,2,32767	4~[5, 32767]
+Vec<i16>::resize	1:5,3,1	4~[5, 1, 1]
+Vec<i16>::resize	1:5,3,7	4~[5, 7, 7]
+Vec<i16>::resize	1:5,3,32767	4~[5, 32767, 32767]
+Vec<i16>::resize	1:5,5,1	5~[5, 1, 1, 1, 1]
+Vec<i16>::resize	1:5,5,7	5~[5, 7, 7, 7, 7]
+Vec<i16>::resize	1:5,5,32767	5~[5, 32767, 32767, 32767, 32767]
+Vec<i16>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<i16>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<i16>::resize	1:5,9,32767	9~[5, 32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767]
+Vec<i16>::resize	3:1;2;3,0,1	3~[]
+Vec<i16>::resize	3:1;2;3,0,7	3~[]
+Vec<i16>::resize	3:1;2;3,0,32767	3~[]
+Vec<i16>::resize	3:1;2;3,1,1	3~[1]
+Vec<i16>::resize	3:1;2;3,1,7	3~[1]
+Vec<i16>::resize	3:1;2;3,1,32767	3~[1]
+Vec<i16>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<i16>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<i16>::resize	3:1;2;3,2,32767	3~[1, 2]
+Vec<i16>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<i16>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<i16>::resize	3:1;2;3,3,32767	3~[1, 2, 3]
+Vec<i16>::resize	3:1;2;3,5,1	6~[1, 2, 3, 1, 1]
+Vec<i16>::resize	3:1;2;3,5,7	6~[1, 2, 3, 7, 7]
+Vec<i16>::resize	3:1;2;3,5,32767	6~[1, 2, 3, 32767, 32767]
+Vec<i16>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<i16>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<i16>::resize	3:1;2;3,9,32767	9~[1, 2, 3, 32767, 32767, 32767, 32767, 32767, 32767]
+Vec<i16>::resize	8:7;7;9,0,1	8~[]
+Vec<i16>::resize	8:7;7;9,0,7	8~[]
+Vec<i16>::resize	8:7;7;9,0,32767	8~[]
+Vec<i16>::resize	8:7;7;9,1,1	8~[7]
+Vec<i16>::resize	8:7;7;9,1,7	8~[7]
+Vec<i16>::resize	8:7;7;9,1,32767	8~[7]
+Vec<i16>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<i16>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<i16>::resize	8:7;7;9,2,32767	8~[7, 7]
+Vec<i16>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<i16>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<i16>::resize	8:7;7;9,3,32767	8~[7, 7, 9]
+Vec<i16>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<i16>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<i16>::resize	8:7;7;9,5,32767	8~[7, 7, 9, 32767, 32767]
+Vec<i16>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<i16>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<i16>::resize	8:7;7;9,9,32767	16~[7, 7, 9, 32767, 32767, 32767, 32767, 32767, 32767]
+Vec<i16>::append	0:,0:	0~[]~0~[]
+Vec<i16>::append	0:,1:5	4~[5]~1~[]
+Vec<i16>::append	0:,3:1;2;3	4~[1, 2, 3]~3~[]
+Vec<i16>::append	0:,8:7;7;9	4~[7, 7, 9]~8~[]
+Vec<i16>::append	1:5,0:	1~[5]~0~[]
+Vec<i16>::append	1:5,1:5	4~[5, 5]~1~[]
+Vec<i16>::append	1:5,3:1;2;3	4~[5, 1, 2, 3]~3~[]
+Vec<i16>::append	1:5,8:7;7;9	4~[5, 7, 7, 9]~8~[]
+Vec<i16>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<i16>::append	3:1;2;3,1:5	6~[1, 2, 3, 5]~1~[]
+Vec<i16>::append	3:1;2;3,3:1;2;3	6~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<i16>::append	3:1;2;3,8:7;7;9	6~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<i16>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<i16>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<i16>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<i16>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<i16>::split_off	0:,0	0~[]~0~[]
+Vec<i16>::split_off	0:,1	panic
+Vec<i16>::split_off	0:,2	panic
+Vec<i16>::split_off	0:,3	panic
+Vec<i16>::split_off	0:,5	panic
+Vec<i16>::split_off	0:,9	panic
+Vec<i16>::split_off	1:5,0	1~[5]~1~[]
+Vec<i16>::split_off	1:5,1	0~[]~1~[5]
+Vec<i16>::split_off	1:5,2	panic
+Vec<i16>::split_off	1:5,3	panic
+Vec<i16>::split_off	1:5,5	panic
+Vec<i16>::split_off	1:5,9	panic
+Vec<i16>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<i16>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<i16>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<i16>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<i16>::split_off	3:1;2;3,5	panic
+Vec<i16>::split_off	3:1;2;3,9	panic
+Vec<i16>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<i16>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<i16>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<i16>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<i16>::split_off	8:7;7;9,5	panic
+Vec<i16>::split_off	8:7;7;9,9	panic
+Vec<i16>::extend_from_slice	0:,	0~[]
+Vec<i16>::extend_from_slice	0:,4	4~[4]
+Vec<i16>::extend_from_slice	0:,4;5;6	4~[4, 5, 6]
+Vec<i16>::extend_from_slice	1:5,	1~[5]
+Vec<i16>::extend_from_slice	1:5,4	4~[5, 4]
+Vec<i16>::extend_from_slice	1:5,4;5;6	4~[5, 4, 5, 6]
+Vec<i16>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<i16>::extend_from_slice	3:1;2;3,4	6~[1, 2, 3, 4]
+Vec<i16>::extend_from_slice	3:1;2;3,4;5;6	6~[1, 2, 3, 4, 5, 6]
+Vec<i16>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<i16>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<i16>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<i16>::as_slice	0:	[]~0~[]
+Vec<i16>::as_slice	1:5	[5]~1~[5]
+Vec<i16>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<i16>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<i16>::as_mut_slice	0:	[]~0~[]
+Vec<i16>::as_mut_slice	1:5	[5]~1~[5]
+Vec<i16>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<i16>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<i16>::dedup	0:	0~[]
+Vec<i16>::dedup	1:5	1~[5]
+Vec<i16>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<i16>::dedup	8:7;7;9	8~[7, 9]
+Vec<i16>::retain	0:,gt2	0~[]
+Vec<i16>::retain	0:,even	0~[]
+Vec<i16>::retain	1:5,gt2	1~[5]
+Vec<i16>::retain	1:5,even	1~[]
+Vec<i16>::retain	3:1;2;3,gt2	3~[3]
+Vec<i16>::retain	3:1;2;3,even	3~[2]
+Vec<i16>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<i16>::retain	8:7;7;9,even	8~[]
+Vec<i32>::new		0~[]
+Vec<i32>::with_capacity	0	0~[]
+Vec<i32>::with_capacity	1	1~[]
+Vec<i32>::with_capacity	2	2~[]
+Vec<i32>::with_capacity	3	3~[]
+Vec<i32>::with_capacity	5	5~[]
+Vec<i32>::with_capacity	9	9~[]
+Vec<i32>::len	0:	0~0~[]
+Vec<i32>::len	1:5	1~1~[5]
+Vec<i32>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<i32>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<i32>::capacity	0:	0~0~[]
+Vec<i32>::capacity	1:5	1~1~[5]
+Vec<i32>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<i32>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<i32>::is_empty	0:	true~0~[]
+Vec<i32>::is_empty	1:5	false~1~[5]
+Vec<i32>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<i32>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<i32>::push	0:,1	4~[1]
+Vec<i32>::push	0:,7	4~[7]
+Vec<i32>::push	0:,2147483647	4~[2147483647]
+Vec<i32>::push	1:5,1	4~[5, 1]
+Vec<i32>::push	1:5,7	4~[5, 7]
+Vec<i32>::push	1:5,2147483647	4~[5, 2147483647]
+Vec<i32>::push	3:1;2;3,1	6~[1, 2, 3, 1]
+Vec<i32>::push	3:1;2;3,7	6~[1, 2, 3, 7]
+Vec<i32>::push	3:1;2;3,2147483647	6~[1, 2, 3, 2147483647]
+Vec<i32>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<i32>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<i32>::push	8:7;7;9,2147483647	8~[7, 7, 9, 2147483647]
+Vec<i32>::pop	0:	none~0~[]
+Vec<i32>::pop	1:5	5~1~[]
+Vec<i32>::pop	3:1;2;3	3~3~[1, 2]
+Vec<i32>::pop	8:7;7;9	9~8~[7, 7]
+Vec<i32>::insert	0:,0,1	4~[1]
+Vec<i32>::insert	0:,0,7	4~[7]
+Vec<i32>::insert	0:,0,2147483647	4~[2147483647]
+Vec<i32>::insert	0:,1,1	panic
+Vec<i32>::insert	0:,1,7	panic
+Vec<i32>::insert	0:,1,2147483647	panic
+Vec<i32>::insert	0:,2,1	panic
+Vec<i32>::insert	0:,2,7	panic
+Vec<i32>::insert	0:,2,2147483647	panic
+Vec<i32>::insert	0:,3,1	panic
+Vec<i32>::insert	0:,3,7	panic
+Vec<i32>::insert	0:,3,2147483647	panic
+Vec<i32>::insert	0:,5,1	panic
+Vec<i32>::insert	0:,5,7	panic
+Vec<i32>::insert	0:,5,2147483647	panic
+Vec<i32>::insert	0:,9,1	panic
+Vec<i32>::insert	0:,9,7	panic
+Vec<i32>::insert	0:,9,2147483647	panic
+Vec<i32>::insert	1:5,0,1	4~[1, 5]
+Vec<i32>::insert	1:5,0,7	4~[7, 5]
+Vec<i32>::insert	1:5,0,2147483647	4~[2147483647, 5]
+Vec<i32>::insert	1:5,1,1	4~[5, 1]
+Vec<i32>::insert	1:5,1,7	4~[5, 7]
+Vec<i32>::insert	1:5,1,2147483647	4~[5, 2147483647]
+Vec<i32>::insert	1:5,2,1	panic
+Vec<i32>::insert	1:5,2,7	panic
+Vec<i32>::insert	1:5,2,2147483647	panic
+Vec<i32>::insert	1:5,3,1	panic
+Vec<i32>::insert	1:5,3,7	panic
+Vec<i32>::insert	1:5,3,2147483647	panic
+Vec<i32>::insert	1:5,5,1	panic
+Vec<i32>::insert	1:5,5,7	panic
+Vec<i32>::insert	1:5,5,2147483647	panic
+Vec<i32>::insert	1:5,9,1	panic
+Vec<i32>::insert	1:5,9,7	panic
+Vec<i32>::insert	1:5,9,2147483647	panic
+Vec<i32>::insert	3:1;2;3,0,1	6~[1, 1, 2, 3]
+Vec<i32>::insert	3:1;2;3,0,7	6~[7, 1, 2, 3]
+Vec<i32>::insert	3:1;2;3,0,2147483647	6~[2147483647, 1, 2, 3]
+Vec<i32>::insert	3:1;2;3,1,1	6~[1, 1, 2, 3]
+Vec<i32>::insert	3:1;2;3,1,7	6~[1, 7, 2, 3]
+Vec<i32>::insert	3:1;2;3,1,2147483647	6~[1, 2147483647, 2, 3]
+Vec<i32>::insert	3:1;2;3,2,1	6~[1, 2, 1, 3]
+Vec<i32>::insert	3:1;2;3,2,7	6~[1, 2, 7, 3]
+Vec<i32>::insert	3:1;2;3,2,2147483647	6~[1, 2, 2147483647, 3]
+Vec<i32>::insert	3:1;2;3,3,1	6~[1, 2, 3, 1]
+Vec<i32>::insert	3:1;2;3,3,7	6~[1, 2, 3, 7]
+Vec<i32>::insert	3:1;2;3,3,2147483647	6~[1, 2, 3, 2147483647]
+Vec<i32>::insert	3:1;2;3,5,1	panic
+Vec<i32>::insert	3:1;2;3,5,7	panic
+Vec<i32>::insert	3:1;2;3,5,2147483647	panic
+Vec<i32>::insert	3:1;2;3,9,1	panic
+Vec<i32>::insert	3:1;2;3,9,7	panic
+Vec<i32>::insert	3:1;2;3,9,2147483647	panic
+Vec<i32>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<i32>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<i32>::insert	8:7;7;9,0,2147483647	8~[2147483647, 7, 7, 9]
+Vec<i32>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<i32>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<i32>::insert	8:7;7;9,1,2147483647	8~[7, 2147483647, 7, 9]
+Vec<i32>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<i32>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<i32>::insert	8:7;7;9,2,2147483647	8~[7, 7, 2147483647, 9]
+Vec<i32>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<i32>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<i32>::insert	8:7;7;9,3,2147483647	8~[7, 7, 9, 2147483647]
+Vec<i32>::insert	8:7;7;9,5,1	panic
+Vec<i32>::insert	8:7;7;9,5,7	panic
+Vec<i32>::insert	8:7;7;9,5,2147483647	panic
+Vec<i32>::insert	8:7;7;9,9,1	panic
+Vec<i32>::insert	8:7;7;9,9,7	panic
+Vec<i32>::insert	8:7;7;9,9,2147483647	panic
+Vec<i32>::remove	0:,0	panic
+Vec<i32>::remove	0:,1	panic
+Vec<i32>::remove	0:,2	panic
+Vec<i32>::remove	0:,3	panic
+Vec<i32>::remove	0:,5	panic
+Vec<i32>::remove	0:,9	panic
+Vec<i32>::remove	1:5,0	5~1~[]
+Vec<i32>::remove	1:5,1	panic
+Vec<i32>::remove	1:5,2	panic
+Vec<i32>::remove	1:5,3	panic
+Vec<i32>::remove	1:5,5	panic
+Vec<i32>::remove	1:5,9	panic
+Vec<i32>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<i32>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<i32>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<i32>::remove	3:1;2;3,3	panic
+Vec<i32>::remove	3:1;2;3,5	panic
+Vec<i32>::remove	3:1;2;3,9	panic
+Vec<i32>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<i32>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<i32>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<i32>::remove	8:7;7;9,3	panic
+Vec<i32>::remove	8:7;7;9,5	panic
+Vec<i32>::remove	8:7;7;9,9	panic
+Vec<i32>::swap_remove	0:,0	panic
+Vec<i32>::swap_remove	0:,1	panic
+Vec<i32>::swap_remove	0:,2	panic
+Vec<i32>::swap_remove	0:,3	panic
+Vec<i32>::swap_remove	0:,5	panic
+Vec<i32>::swap_remove	0:,9	panic
+Vec<i32>::swap_remove	1:5,0	5~1~[]
+Vec<i32>::swap_remove	1:5,1	panic
+Vec<i32>::swap_remove	1:5,2	panic
+Vec<i32>::swap_remove	1:5,3	panic
+Vec<i32>::swap_remove	1:5,5	panic
+Vec<i32>::swap_remove	1:5,9	panic
+Vec<i32>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<i32>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<i32>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<i32>::swap_remove	3:1;2;3,3	panic
+Vec<i32>::swap_remove	3:1;2;3,5	panic
+Vec<i32>::swap_remove	3:1;2;3,9	panic
+Vec<i32>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<i32>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<i32>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<i32>::swap_remove	8:7;7;9,3	panic
+Vec<i32>::swap_remove	8:7;7;9,5	panic
+Vec<i32>::swap_remove	8:7;7;9,9	panic
+Vec<i32>::truncate	0:,0	0~[]
+Vec<i32>::truncate	0:,1	0~[]
+Vec<i32>::truncate	0:,2	0~[]
+Vec<i32>::truncate	0:,3	0~[]
+Vec<i32>::truncate	0:,5	0~[]
+Vec<i32>::truncate	0:,9	0~[]
+Vec<i32>::truncate	1:5,0	1~[]
+Vec<i32>::truncate	1:5,1	1~[5]
+Vec<i32>::truncate	1:5,2	1~[5]
+Vec<i32>::truncate	1:5,3	1~[5]
+Vec<i32>::truncate	1:5,5	1~[5]
+Vec<i32>::truncate	1:5,9	1~[5]
+Vec<i32>::truncate	3:1;2;3,0	3~[]
+Vec<i32>::truncate	3:1;2;3,1	3~[1]
+Vec<i32>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<i32>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<i32>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<i32>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<i32>::truncate	8:7;7;9,0	8~[]
+Vec<i32>::truncate	8:7;7;9,1	8~[7]
+Vec<i32>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<i32>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<i32>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<i32>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<i32>::clear	0:	0~[]
+Vec<i32>::clear	1:5	1~[]
+Vec<i32>::clear	3:1;2;3	3~[]
+Vec<i32>::clear	8:7;7;9	8~[]
+Vec<i32>::reserve	0:,0	0~[]
+Vec<i32>::reserve	0:,1	4~[]
+Vec<i32>::reserve	0:,2	4~[]
+Vec<i32>::reserve	0:,3	4~[]
+Vec<i32>::reserve	0:,5	5~[]
+Vec<i32>::reserve	0:,9	9~[]
+Vec<i32>::reserve	1:5,0	1~[5]
+Vec<i32>::reserve	1:5,1	4~[5]
+Vec<i32>::reserve	1:5,2	4~[5]
+Vec<i32>::reserve	1:5,3	4~[5]
+Vec<i32>::reserve	1:5,5	6~[5]
+Vec<i32>::reserve	1:5,9	10~[5]
+Vec<i32>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<i32>::reserve	3:1;2;3,1	6~[1, 2, 3]
+Vec<i32>::reserve	3:1;2;3,2	6~[1, 2, 3]
+Vec<i32>::reserve	3:1;2;3,3	6~[1, 2, 3]
+Vec<i32>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<i32>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<i32>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<i32>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<i32>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<i32>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<i32>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<i32>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<i32>::reserve_exact	0:,0	0~[]
+Vec<i32>::reserve_exact	0:,1	1~[]
+Vec<i32>::reserve_exact	0:,2	2~[]
+Vec<i32>::reserve_exact	0:,3	3~[]
+Vec<i32>::reserve_exact	0:,5	5~[]
+Vec<i32>::reserve_exact	0:,9	9~[]
+Vec<i32>::reserve_exact	1:5,0	1~[5]
+Vec<i32>::reserve_exact	1:5,1	2~[5]
+Vec<i32>::reserve_exact	1:5,2	3~[5]
+Vec<i32>::reserve_exact	1:5,3	4~[5]
+Vec<i32>::reserve_exact	1:5,5	6~[5]
+Vec<i32>::reserve_exact	1:5,9	10~[5]
+Vec<i32>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<i32>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<i32>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<i32>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<i32>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<i32>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<i32>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<i32>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<i32>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<i32>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<i32>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<i32>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<i32>::shrink_to_fit	0:	0~[]
+Vec<i32>::shrink_to_fit	1:5	1~[5]
+Vec<i32>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<i32>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<i32>::shrink_to	0:,0	0~[]
+Vec<i32>::shrink_to	0:,1	0~[]
+Vec<i32>::shrink_to	0:,2	0~[]
+Vec<i32>::shrink_to	0:,3	0~[]
+Vec<i32>::shrink_to	0:,5	0~[]
+Vec<i32>::shrink_to	0:,9	0~[]
+Vec<i32>::shrink_to	1:5,0	1~[5]
+Vec<i32>::shrink_to	1:5,1	1~[5]
+Vec<i32>::shrink_to	1:5,2	1~[5]
+Vec<i32>::shrink_to	1:5,3	1~[5]
+Vec<i32>::shrink_to	1:5,5	1~[5]
+Vec<i32>::shrink_to	1:5,9	1~[5]
+Vec<i32>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<i32>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<i32>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<i32>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<i32>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<i32>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<i32>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<i32>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<i32>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<i32>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<i32>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<i32>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<i32>::resize	0:,0,1	0~[]
+Vec<i32>::resize	0:,0,7	0~[]
+Vec<i32>::resize	0:,0,2147483647	0~[]
+Vec<i32>::resize	0:,1,1	4~[1]
+Vec<i32>::resize	0:,1,7	4~[7]
+Vec<i32>::resize	0:,1,2147483647	4~[2147483647]
+Vec<i32>::resize	0:,2,1	4~[1, 1]
+Vec<i32>::resize	0:,2,7	4~[7, 7]
+Vec<i32>::resize	0:,2,2147483647	4~[2147483647, 2147483647]
+Vec<i32>::resize	0:,3,1	4~[1, 1, 1]
+Vec<i32>::resize	0:,3,7	4~[7, 7, 7]
+Vec<i32>::resize	0:,3,2147483647	4~[2147483647, 2147483647, 2147483647]
+Vec<i32>::resize	0:,5,1	5~[1, 1, 1, 1, 1]
+Vec<i32>::resize	0:,5,7	5~[7, 7, 7, 7, 7]
+Vec<i32>::resize	0:,5,2147483647	5~[2147483647, 2147483647, 2147483647, 2147483647, 2147483647]
+Vec<i32>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<i32>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<i32>::resize	0:,9,2147483647	9~[2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647]
+Vec<i32>::resize	1:5,0,1	1~[]
+Vec<i32>::resize	1:5,0,7	1~[]
+Vec<i32>::resize	1:5,0,2147483647	1~[]
+Vec<i32>::resize	1:5,1,1	1~[5]
+Vec<i32>::resize	1:5,1,7	1~[5]
+Vec<i32>::resize	1:5,1,2147483647	1~[5]
+Vec<i32>::resize	1:5,2,1	4~[5, 1]
+Vec<i32>::resize	1:5,2,7	4~[5, 7]
+Vec<i32>::resize	1:5,2,2147483647	4~[5, 2147483647]
+Vec<i32>::resize	1:5,3,1	4~[5, 1, 1]
+Vec<i32>::resize	1:5,3,7	4~[5, 7, 7]
+Vec<i32>::resize	1:5,3,2147483647	4~[5, 2147483647, 2147483647]
+Vec<i32>::resize	1:5,5,1	5~[5, 1, 1, 1, 1]
+Vec<i32>::resize	1:5,5,7	5~[5, 7, 7, 7, 7]
+Vec<i32>::resize	1:5,5,2147483647	5~[5, 2147483647, 2147483647, 2147483647, 2147483647]
+Vec<i32>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<i32>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<i32>::resize	1:5,9,2147483647	9~[5, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647]
+Vec<i32>::resize	3:1;2;3,0,1	3~[]
+Vec<i32>::resize	3:1;2;3,0,7	3~[]
+Vec<i32>::resize	3:1;2;3,0,2147483647	3~[]
+Vec<i32>::resize	3:1;2;3,1,1	3~[1]
+Vec<i32>::resize	3:1;2;3,1,7	3~[1]
+Vec<i32>::resize	3:1;2;3,1,2147483647	3~[1]
+Vec<i32>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<i32>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<i32>::resize	3:1;2;3,2,2147483647	3~[1, 2]
+Vec<i32>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<i32>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<i32>::resize	3:1;2;3,3,2147483647	3~[1, 2, 3]
+Vec<i32>::resize	3:1;2;3,5,1	6~[1, 2, 3, 1, 1]
+Vec<i32>::resize	3:1;2;3,5,7	6~[1, 2, 3, 7, 7]
+Vec<i32>::resize	3:1;2;3,5,2147483647	6~[1, 2, 3, 2147483647, 2147483647]
+Vec<i32>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<i32>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<i32>::resize	3:1;2;3,9,2147483647	9~[1, 2, 3, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647]
+Vec<i32>::resize	8:7;7;9,0,1	8~[]
+Vec<i32>::resize	8:7;7;9,0,7	8~[]
+Vec<i32>::resize	8:7;7;9,0,2147483647	8~[]
+Vec<i32>::resize	8:7;7;9,1,1	8~[7]
+Vec<i32>::resize	8:7;7;9,1,7	8~[7]
+Vec<i32>::resize	8:7;7;9,1,2147483647	8~[7]
+Vec<i32>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<i32>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<i32>::resize	8:7;7;9,2,2147483647	8~[7, 7]
+Vec<i32>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<i32>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<i32>::resize	8:7;7;9,3,2147483647	8~[7, 7, 9]
+Vec<i32>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<i32>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<i32>::resize	8:7;7;9,5,2147483647	8~[7, 7, 9, 2147483647, 2147483647]
+Vec<i32>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<i32>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<i32>::resize	8:7;7;9,9,2147483647	16~[7, 7, 9, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647]
+Vec<i32>::append	0:,0:	0~[]~0~[]
+Vec<i32>::append	0:,1:5	4~[5]~1~[]
+Vec<i32>::append	0:,3:1;2;3	4~[1, 2, 3]~3~[]
+Vec<i32>::append	0:,8:7;7;9	4~[7, 7, 9]~8~[]
+Vec<i32>::append	1:5,0:	1~[5]~0~[]
+Vec<i32>::append	1:5,1:5	4~[5, 5]~1~[]
+Vec<i32>::append	1:5,3:1;2;3	4~[5, 1, 2, 3]~3~[]
+Vec<i32>::append	1:5,8:7;7;9	4~[5, 7, 7, 9]~8~[]
+Vec<i32>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<i32>::append	3:1;2;3,1:5	6~[1, 2, 3, 5]~1~[]
+Vec<i32>::append	3:1;2;3,3:1;2;3	6~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<i32>::append	3:1;2;3,8:7;7;9	6~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<i32>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<i32>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<i32>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<i32>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<i32>::split_off	0:,0	0~[]~0~[]
+Vec<i32>::split_off	0:,1	panic
+Vec<i32>::split_off	0:,2	panic
+Vec<i32>::split_off	0:,3	panic
+Vec<i32>::split_off	0:,5	panic
+Vec<i32>::split_off	0:,9	panic
+Vec<i32>::split_off	1:5,0	1~[5]~1~[]
+Vec<i32>::split_off	1:5,1	0~[]~1~[5]
+Vec<i32>::split_off	1:5,2	panic
+Vec<i32>::split_off	1:5,3	panic
+Vec<i32>::split_off	1:5,5	panic
+Vec<i32>::split_off	1:5,9	panic
+Vec<i32>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<i32>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<i32>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<i32>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<i32>::split_off	3:1;2;3,5	panic
+Vec<i32>::split_off	3:1;2;3,9	panic
+Vec<i32>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<i32>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<i32>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<i32>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<i32>::split_off	8:7;7;9,5	panic
+Vec<i32>::split_off	8:7;7;9,9	panic
+Vec<i32>::extend_from_slice	0:,	0~[]
+Vec<i32>::extend_from_slice	0:,4	4~[4]
+Vec<i32>::extend_from_slice	0:,4;5;6	4~[4, 5, 6]
+Vec<i32>::extend_from_slice	1:5,	1~[5]
+Vec<i32>::extend_from_slice	1:5,4	4~[5, 4]
+Vec<i32>::extend_from_slice	1:5,4;5;6	4~[5, 4, 5, 6]
+Vec<i32>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<i32>::extend_from_slice	3:1;2;3,4	6~[1, 2, 3, 4]
+Vec<i32>::extend_from_slice	3:1;2;3,4;5;6	6~[1, 2, 3, 4, 5, 6]
+Vec<i32>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<i32>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<i32>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<i32>::as_slice	0:	[]~0~[]
+Vec<i32>::as_slice	1:5	[5]~1~[5]
+Vec<i32>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<i32>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<i32>::as_mut_slice	0:	[]~0~[]
+Vec<i32>::as_mut_slice	1:5	[5]~1~[5]
+Vec<i32>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<i32>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<i32>::dedup	0:	0~[]
+Vec<i32>::dedup	1:5	1~[5]
+Vec<i32>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<i32>::dedup	8:7;7;9	8~[7, 9]
+Vec<i32>::retain	0:,gt2	0~[]
+Vec<i32>::retain	0:,even	0~[]
+Vec<i32>::retain	1:5,gt2	1~[5]
+Vec<i32>::retain	1:5,even	1~[]
+Vec<i32>::retain	3:1;2;3,gt2	3~[3]
+Vec<i32>::retain	3:1;2;3,even	3~[2]
+Vec<i32>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<i32>::retain	8:7;7;9,even	8~[]
+Vec<i64>::new		0~[]
+Vec<i64>::with_capacity	0	0~[]
+Vec<i64>::with_capacity	1	1~[]
+Vec<i64>::with_capacity	2	2~[]
+Vec<i64>::with_capacity	3	3~[]
+Vec<i64>::with_capacity	5	5~[]
+Vec<i64>::with_capacity	9	9~[]
+Vec<i64>::len	0:	0~0~[]
+Vec<i64>::len	1:5	1~1~[5]
+Vec<i64>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<i64>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<i64>::capacity	0:	0~0~[]
+Vec<i64>::capacity	1:5	1~1~[5]
+Vec<i64>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<i64>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<i64>::is_empty	0:	true~0~[]
+Vec<i64>::is_empty	1:5	false~1~[5]
+Vec<i64>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<i64>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<i64>::push	0:,1	4~[1]
+Vec<i64>::push	0:,7	4~[7]
+Vec<i64>::push	0:,9223372036854775807	4~[9223372036854775807]
+Vec<i64>::push	1:5,1	4~[5, 1]
+Vec<i64>::push	1:5,7	4~[5, 7]
+Vec<i64>::push	1:5,9223372036854775807	4~[5, 9223372036854775807]
+Vec<i64>::push	3:1;2;3,1	6~[1, 2, 3, 1]
+Vec<i64>::push	3:1;2;3,7	6~[1, 2, 3, 7]
+Vec<i64>::push	3:1;2;3,9223372036854775807	6~[1, 2, 3, 9223372036854775807]
+Vec<i64>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<i64>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<i64>::push	8:7;7;9,9223372036854775807	8~[7, 7, 9, 9223372036854775807]
+Vec<i64>::pop	0:	none~0~[]
+Vec<i64>::pop	1:5	5~1~[]
+Vec<i64>::pop	3:1;2;3	3~3~[1, 2]
+Vec<i64>::pop	8:7;7;9	9~8~[7, 7]
+Vec<i64>::insert	0:,0,1	4~[1]
+Vec<i64>::insert	0:,0,7	4~[7]
+Vec<i64>::insert	0:,0,9223372036854775807	4~[9223372036854775807]
+Vec<i64>::insert	0:,1,1	panic
+Vec<i64>::insert	0:,1,7	panic
+Vec<i64>::insert	0:,1,9223372036854775807	panic
+Vec<i64>::insert	0:,2,1	panic
+Vec<i64>::insert	0:,2,7	panic
+Vec<i64>::insert	0:,2,9223372036854775807	panic
+Vec<i64>::insert	0:,3,1	panic
+Vec<i64>::insert	0:,3,7	panic
+Vec<i64>::insert	0:,3,9223372036854775807	panic
+Vec<i64>::insert	0:,5,1	panic
+Vec<i64>::insert	0:,5,7	panic
+Vec<i64>::insert	0:,5,9223372036854775807	panic
+Vec<i64>::insert	0:,9,1	panic
+Vec<i64>::insert	0:,9,7	panic
+Vec<i64>::insert	0:,9,9223372036854775807	panic
+Vec<i64>::insert	1:5,0,1	4~[1, 5]
+Vec<i64>::insert	1:5,0,7	4~[7, 5]
+Vec<i64>::insert	1:5,0,9223372036854775807	4~[9223372036854775807, 5]
+Vec<i64>::insert	1:5,1,1	4~[5, 1]
+Vec<i64>::insert	1:5,1,7	4~[5, 7]
+Vec<i64>::insert	1:5,1,9223372036854775807	4~[5, 9223372036854775807]
+Vec<i64>::insert	1:5,2,1	panic
+Vec<i64>::insert	1:5,2,7	panic
+Vec<i64>::insert	1:5,2,9223372036854775807	panic
+Vec<i64>::insert	1:5,3,1	panic
+Vec<i64>::insert	1:5,3,7	panic
+Vec<i64>::insert	1:5,3,9223372036854775807	panic
+Vec<i64>::insert	1:5,5,1	panic
+Vec<i64>::insert	1:5,5,7	panic
+Vec<i64>::insert	1:5,5,9223372036854775807	panic
+Vec<i64>::insert	1:5,9,1	panic
+Vec<i64>::insert	1:5,9,7	panic
+Vec<i64>::insert	1:5,9,9223372036854775807	panic
+Vec<i64>::insert	3:1;2;3,0,1	6~[1, 1, 2, 3]
+Vec<i64>::insert	3:1;2;3,0,7	6~[7, 1, 2, 3]
+Vec<i64>::insert	3:1;2;3,0,9223372036854775807	6~[9223372036854775807, 1, 2, 3]
+Vec<i64>::insert	3:1;2;3,1,1	6~[1, 1, 2, 3]
+Vec<i64>::insert	3:1;2;3,1,7	6~[1, 7, 2, 3]
+Vec<i64>::insert	3:1;2;3,1,9223372036854775807	6~[1, 9223372036854775807, 2, 3]
+Vec<i64>::insert	3:1;2;3,2,1	6~[1, 2, 1, 3]
+Vec<i64>::insert	3:1;2;3,2,7	6~[1, 2, 7, 3]
+Vec<i64>::insert	3:1;2;3,2,9223372036854775807	6~[1, 2, 9223372036854775807, 3]
+Vec<i64>::insert	3:1;2;3,3,1	6~[1, 2, 3, 1]
+Vec<i64>::insert	3:1;2;3,3,7	6~[1, 2, 3, 7]
+Vec<i64>::insert	3:1;2;3,3,9223372036854775807	6~[1, 2, 3, 9223372036854775807]
+Vec<i64>::insert	3:1;2;3,5,1	panic
+Vec<i64>::insert	3:1;2;3,5,7	panic
+Vec<i64>::insert	3:1;2;3,5,9223372036854775807	panic
+Vec<i64>::insert	3:1;2;3,9,1	panic
+Vec<i64>::insert	3:1;2;3,9,7	panic
+Vec<i64>::insert	3:1;2;3,9,9223372036854775807	panic
+Vec<i64>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<i64>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<i64>::insert	8:7;7;9,0,9223372036854775807	8~[9223372036854775807, 7, 7, 9]
+Vec<i64>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<i64>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<i64>::insert	8:7;7;9,1,9223372036854775807	8~[7, 9223372036854775807, 7, 9]
+Vec<i64>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<i64>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<i64>::insert	8:7;7;9,2,9223372036854775807	8~[7, 7, 9223372036854775807, 9]
+Vec<i64>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<i64>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<i64>::insert	8:7;7;9,3,9223372036854775807	8~[7, 7, 9, 9223372036854775807]
+Vec<i64>::insert	8:7;7;9,5,1	panic
+Vec<i64>::insert	8:7;7;9,5,7	panic
+Vec<i64>::insert	8:7;7;9,5,9223372036854775807	panic
+Vec<i64>::insert	8:7;7;9,9,1	panic
+Vec<i64>::insert	8:7;7;9,9,7	panic
+Vec<i64>::insert	8:7;7;9,9,9223372036854775807	panic
+Vec<i64>::remove	0:,0	panic
+Vec<i64>::remove	0:,1	panic
+Vec<i64>::remove	0:,2	panic
+Vec<i64>::remove	0:,3	panic
+Vec<i64>::remove	0:,5	panic
+Vec<i64>::remove	0:,9	panic
+Vec<i64>::remove	1:5,0	5~1~[]
+Vec<i64>::remove	1:5,1	panic
+Vec<i64>::remove	1:5,2	panic
+Vec<i64>::remove	1:5,3	panic
+Vec<i64>::remove	1:5,5	panic
+Vec<i64>::remove	1:5,9	panic
+Vec<i64>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<i64>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<i64>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<i64>::remove	3:1;2;3,3	panic
+Vec<i64>::remove	3:1;2;3,5	panic
+Vec<i64>::remove	3:1;2;3,9	panic
+Vec<i64>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<i64>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<i64>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<i64>::remove	8:7;7;9,3	panic
+Vec<i64>::remove	8:7;7;9,5	panic
+Vec<i64>::remove	8:7;7;9,9	panic
+Vec<i64>::swap_remove	0:,0	panic
+Vec<i64>::swap_remove	0:,1	panic
+Vec<i64>::swap_remove	0:,2	panic
+Vec<i64>::swap_remove	0:,3	panic
+Vec<i64>::swap_remove	0:,5	panic
+Vec<i64>::swap_remove	0:,9	panic
+Vec<i64>::swap_remove	1:5,0	5~1~[]
+Vec<i64>::swap_remove	1:5,1	panic
+Vec<i64>::swap_remove	1:5,2	panic
+Vec<i64>::swap_remove	1:5,3	panic
+Vec<i64>::swap_remove	1:5,5	panic
+Vec<i64>::swap_remove	1:5,9	panic
+Vec<i64>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<i64>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<i64>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<i64>::swap_remove	3:1;2;3,3	panic
+Vec<i64>::swap_remove	3:1;2;3,5	panic
+Vec<i64>::swap_remove	3:1;2;3,9	panic
+Vec<i64>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<i64>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<i64>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<i64>::swap_remove	8:7;7;9,3	panic
+Vec<i64>::swap_remove	8:7;7;9,5	panic
+Vec<i64>::swap_remove	8:7;7;9,9	panic
+Vec<i64>::truncate	0:,0	0~[]
+Vec<i64>::truncate	0:,1	0~[]
+Vec<i64>::truncate	0:,2	0~[]
+Vec<i64>::truncate	0:,3	0~[]
+Vec<i64>::truncate	0:,5	0~[]
+Vec<i64>::truncate	0:,9	0~[]
+Vec<i64>::truncate	1:5,0	1~[]
+Vec<i64>::truncate	1:5,1	1~[5]
+Vec<i64>::truncate	1:5,2	1~[5]
+Vec<i64>::truncate	1:5,3	1~[5]
+Vec<i64>::truncate	1:5,5	1~[5]
+Vec<i64>::truncate	1:5,9	1~[5]
+Vec<i64>::truncate	3:1;2;3,0	3~[]
+Vec<i64>::truncate	3:1;2;3,1	3~[1]
+Vec<i64>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<i64>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<i64>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<i64>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<i64>::truncate	8:7;7;9,0	8~[]
+Vec<i64>::truncate	8:7;7;9,1	8~[7]
+Vec<i64>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<i64>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<i64>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<i64>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<i64>::clear	0:	0~[]
+Vec<i64>::clear	1:5	1~[]
+Vec<i64>::clear	3:1;2;3	3~[]
+Vec<i64>::clear	8:7;7;9	8~[]
+Vec<i64>::reserve	0:,0	0~[]
+Vec<i64>::reserve	0:,1	4~[]
+Vec<i64>::reserve	0:,2	4~[]
+Vec<i64>::reserve	0:,3	4~[]
+Vec<i64>::reserve	0:,5	5~[]
+Vec<i64>::reserve	0:,9	9~[]
+Vec<i64>::reserve	1:5,0	1~[5]
+Vec<i64>::reserve	1:5,1	4~[5]
+Vec<i64>::reserve	1:5,2	4~[5]
+Vec<i64>::reserve	1:5,3	4~[5]
+Vec<i64>::reserve	1:5,5	6~[5]
+Vec<i64>::reserve	1:5,9	10~[5]
+Vec<i64>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<i64>::reserve	3:1;2;3,1	6~[1, 2, 3]
+Vec<i64>::reserve	3:1;2;3,2	6~[1, 2, 3]
+Vec<i64>::reserve	3:1;2;3,3	6~[1, 2, 3]
+Vec<i64>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<i64>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<i64>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<i64>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<i64>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<i64>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<i64>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<i64>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<i64>::reserve_exact	0:,0	0~[]
+Vec<i64>::reserve_exact	0:,1	1~[]
+Vec<i64>::reserve_exact	0:,2	2~[]
+Vec<i64>::reserve_exact	0:,3	3~[]
+Vec<i64>::reserve_exact	0:,5	5~[]
+Vec<i64>::reserve_exact	0:,9	9~[]
+Vec<i64>::reserve_exact	1:5,0	1~[5]
+Vec<i64>::reserve_exact	1:5,1	2~[5]
+Vec<i64>::reserve_exact	1:5,2	3~[5]
+Vec<i64>::reserve_exact	1:5,3	4~[5]
+Vec<i64>::reserve_exact	1:5,5	6~[5]
+Vec<i64>::reserve_exact	1:5,9	10~[5]
+Vec<i64>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<i64>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<i64>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<i64>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<i64>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<i64>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<i64>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<i64>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<i64>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<i64>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<i64>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<i64>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<i64>::shrink_to_fit	0:	0~[]
+Vec<i64>::shrink_to_fit	1:5	1~[5]
+Vec<i64>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<i64>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<i64>::shrink_to	0:,0	0~[]
+Vec<i64>::shrink_to	0:,1	0~[]
+Vec<i64>::shrink_to	0:,2	0~[]
+Vec<i64>::shrink_to	0:,3	0~[]
+Vec<i64>::shrink_to	0:,5	0~[]
+Vec<i64>::shrink_to	0:,9	0~[]
+Vec<i64>::shrink_to	1:5,0	1~[5]
+Vec<i64>::shrink_to	1:5,1	1~[5]
+Vec<i64>::shrink_to	1:5,2	1~[5]
+Vec<i64>::shrink_to	1:5,3	1~[5]
+Vec<i64>::shrink_to	1:5,5	1~[5]
+Vec<i64>::shrink_to	1:5,9	1~[5]
+Vec<i64>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<i64>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<i64>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<i64>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<i64>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<i64>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<i64>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<i64>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<i64>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<i64>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<i64>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<i64>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<i64>::resize	0:,0,1	0~[]
+Vec<i64>::resize	0:,0,7	0~[]
+Vec<i64>::resize	0:,0,9223372036854775807	0~[]
+Vec<i64>::resize	0:,1,1	4~[1]
+Vec<i64>::resize	0:,1,7	4~[7]
+Vec<i64>::resize	0:,1,9223372036854775807	4~[9223372036854775807]
+Vec<i64>::resize	0:,2,1	4~[1, 1]
+Vec<i64>::resize	0:,2,7	4~[7, 7]
+Vec<i64>::resize	0:,2,9223372036854775807	4~[9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	0:,3,1	4~[1, 1, 1]
+Vec<i64>::resize	0:,3,7	4~[7, 7, 7]
+Vec<i64>::resize	0:,3,9223372036854775807	4~[9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	0:,5,1	5~[1, 1, 1, 1, 1]
+Vec<i64>::resize	0:,5,7	5~[7, 7, 7, 7, 7]
+Vec<i64>::resize	0:,5,9223372036854775807	5~[9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<i64>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<i64>::resize	0:,9,9223372036854775807	9~[9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	1:5,0,1	1~[]
+Vec<i64>::resize	1:5,0,7	1~[]
+Vec<i64>::resize	1:5,0,9223372036854775807	1~[]
+Vec<i64>::resize	1:5,1,1	1~[5]
+Vec<i64>::resize	1:5,1,7	1~[5]
+Vec<i64>::resize	1:5,1,9223372036854775807	1~[5]
+Vec<i64>::resize	1:5,2,1	4~[5, 1]
+Vec<i64>::resize	1:5,2,7	4~[5, 7]
+Vec<i64>::resize	1:5,2,9223372036854775807	4~[5, 9223372036854775807]
+Vec<i64>::resize	1:5,3,1	4~[5, 1, 1]
+Vec<i64>::resize	1:5,3,7	4~[5, 7, 7]
+Vec<i64>::resize	1:5,3,9223372036854775807	4~[5, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	1:5,5,1	5~[5, 1, 1, 1, 1]
+Vec<i64>::resize	1:5,5,7	5~[5, 7, 7, 7, 7]
+Vec<i64>::resize	1:5,5,9223372036854775807	5~[5, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<i64>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<i64>::resize	1:5,9,9223372036854775807	9~[5, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	3:1;2;3,0,1	3~[]
+Vec<i64>::resize	3:1;2;3,0,7	3~[]
+Vec<i64>::resize	3:1;2;3,0,9223372036854775807	3~[]
+Vec<i64>::resize	3:1;2;3,1,1	3~[1]
+Vec<i64>::resize	3:1;2;3,1,7	3~[1]
+Vec<i64>::resize	3:1;2;3,1,9223372036854775807	3~[1]
+Vec<i64>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<i64>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<i64>::resize	3:1;2;3,2,9223372036854775807	3~[1, 2]
+Vec<i64>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<i64>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<i64>::resize	3:1;2;3,3,9223372036854775807	3~[1, 2, 3]
+Vec<i64>::resize	3:1;2;3,5,1	6~[1, 2, 3, 1, 1]
+Vec<i64>::resize	3:1;2;3,5,7	6~[1, 2, 3, 7, 7]
+Vec<i64>::resize	3:1;2;3,5,9223372036854775807	6~[1, 2, 3, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<i64>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<i64>::resize	3:1;2;3,9,9223372036854775807	9~[1, 2, 3, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	8:7;7;9,0,1	8~[]
+Vec<i64>::resize	8:7;7;9,0,7	8~[]
+Vec<i64>::resize	8:7;7;9,0,9223372036854775807	8~[]
+Vec<i64>::resize	8:7;7;9,1,1	8~[7]
+Vec<i64>::resize	8:7;7;9,1,7	8~[7]
+Vec<i64>::resize	8:7;7;9,1,9223372036854775807	8~[7]
+Vec<i64>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<i64>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<i64>::resize	8:7;7;9,2,9223372036854775807	8~[7, 7]
+Vec<i64>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<i64>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<i64>::resize	8:7;7;9,3,9223372036854775807	8~[7, 7, 9]
+Vec<i64>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<i64>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<i64>::resize	8:7;7;9,5,9223372036854775807	8~[7, 7, 9, 9223372036854775807, 9223372036854775807]
+Vec<i64>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<i64>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<i64>::resize	8:7;7;9,9,9223372036854775807	16~[7, 7, 9, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<i64>::append	0:,0:	0~[]~0~[]
+Vec<i64>::append	0:,1:5	4~[5]~1~[]
+Vec<i64>::append	0:,3:1;2;3	4~[1, 2, 3]~3~[]
+Vec<i64>::append	0:,8:7;7;9	4~[7, 7, 9]~8~[]
+Vec<i64>::append	1:5,0:	1~[5]~0~[]
+Vec<i64>::append	1:5,1:5	4~[5, 5]~1~[]
+Vec<i64>::append	1:5,3:1;2;3	4~[5, 1, 2, 3]~3~[]
+Vec<i64>::append	1:5,8:7;7;9	4~[5, 7, 7, 9]~8~[]
+Vec<i64>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<i64>::append	3:1;2;3,1:5	6~[1, 2, 3, 5]~1~[]
+Vec<i64>::append	3:1;2;3,3:1;2;3	6~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<i64>::append	3:1;2;3,8:7;7;9	6~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<i64>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<i64>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<i64>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<i64>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<i64>::split_off	0:,0	0~[]~0~[]
+Vec<i64>::split_off	0:,1	panic
+Vec<i64>::split_off	0:,2	panic
+Vec<i64>::split_off	0:,3	panic
+Vec<i64>::split_off	0:,5	panic
+Vec<i64>::split_off	0:,9	panic
+Vec<i64>::split_off	1:5,0	1~[5]~1~[]
+Vec<i64>::split_off	1:5,1	0~[]~1~[5]
+Vec<i64>::split_off	1:5,2	panic
+Vec<i64>::split_off	1:5,3	panic
+Vec<i64>::split_off	1:5,5	panic
+Vec<i64>::split_off	1:5,9	panic
+Vec<i64>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<i64>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<i64>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<i64>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<i64>::split_off	3:1;2;3,5	panic
+Vec<i64>::split_off	3:1;2;3,9	panic
+Vec<i64>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<i64>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<i64>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<i64>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<i64>::split_off	8:7;7;9,5	panic
+Vec<i64>::split_off	8:7;7;9,9	panic
+Vec<i64>::extend_from_slice	0:,	0~[]
+Vec<i64>::extend_from_slice	0:,4	4~[4]
+Vec<i64>::extend_from_slice	0:,4;5;6	4~[4, 5, 6]
+Vec<i64>::extend_from_slice	1:5,	1~[5]
+Vec<i64>::extend_from_slice	1:5,4	4~[5, 4]
+Vec<i64>::extend_from_slice	1:5,4;5;6	4~[5, 4, 5, 6]
+Vec<i64>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<i64>::extend_from_slice	3:1;2;3,4	6~[1, 2, 3, 4]
+Vec<i64>::extend_from_slice	3:1;2;3,4;5;6	6~[1, 2, 3, 4, 5, 6]
+Vec<i64>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<i64>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<i64>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<i64>::as_slice	0:	[]~0~[]
+Vec<i64>::as_slice	1:5	[5]~1~[5]
+Vec<i64>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<i64>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<i64>::as_mut_slice	0:	[]~0~[]
+Vec<i64>::as_mut_slice	1:5	[5]~1~[5]
+Vec<i64>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<i64>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<i64>::dedup	0:	0~[]
+Vec<i64>::dedup	1:5	1~[5]
+Vec<i64>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<i64>::dedup	8:7;7;9	8~[7, 9]
+Vec<i64>::retain	0:,gt2	0~[]
+Vec<i64>::retain	0:,even	0~[]
+Vec<i64>::retain	1:5,gt2	1~[5]
+Vec<i64>::retain	1:5,even	1~[]
+Vec<i64>::retain	3:1;2;3,gt2	3~[3]
+Vec<i64>::retain	3:1;2;3,even	3~[2]
+Vec<i64>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<i64>::retain	8:7;7;9,even	8~[]
+Vec<isize>::new		0~[]
+Vec<isize>::with_capacity	0	0~[]
+Vec<isize>::with_capacity	1	1~[]
+Vec<isize>::with_capacity	2	2~[]
+Vec<isize>::with_capacity	3	3~[]
+Vec<isize>::with_capacity	5	5~[]
+Vec<isize>::with_capacity	9	9~[]
+Vec<isize>::len	0:	0~0~[]
+Vec<isize>::len	1:5	1~1~[5]
+Vec<isize>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<isize>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<isize>::capacity	0:	0~0~[]
+Vec<isize>::capacity	1:5	1~1~[5]
+Vec<isize>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<isize>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<isize>::is_empty	0:	true~0~[]
+Vec<isize>::is_empty	1:5	false~1~[5]
+Vec<isize>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<isize>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<isize>::push	0:,1	4~[1]
+Vec<isize>::push	0:,7	4~[7]
+Vec<isize>::push	0:,9223372036854775807	4~[9223372036854775807]
+Vec<isize>::push	1:5,1	4~[5, 1]
+Vec<isize>::push	1:5,7	4~[5, 7]
+Vec<isize>::push	1:5,9223372036854775807	4~[5, 9223372036854775807]
+Vec<isize>::push	3:1;2;3,1	6~[1, 2, 3, 1]
+Vec<isize>::push	3:1;2;3,7	6~[1, 2, 3, 7]
+Vec<isize>::push	3:1;2;3,9223372036854775807	6~[1, 2, 3, 9223372036854775807]
+Vec<isize>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<isize>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<isize>::push	8:7;7;9,9223372036854775807	8~[7, 7, 9, 9223372036854775807]
+Vec<isize>::pop	0:	none~0~[]
+Vec<isize>::pop	1:5	5~1~[]
+Vec<isize>::pop	3:1;2;3	3~3~[1, 2]
+Vec<isize>::pop	8:7;7;9	9~8~[7, 7]
+Vec<isize>::insert	0:,0,1	4~[1]
+Vec<isize>::insert	0:,0,7	4~[7]
+Vec<isize>::insert	0:,0,9223372036854775807	4~[9223372036854775807]
+Vec<isize>::insert	0:,1,1	panic
+Vec<isize>::insert	0:,1,7	panic
+Vec<isize>::insert	0:,1,9223372036854775807	panic
+Vec<isize>::insert	0:,2,1	panic
+Vec<isize>::insert	0:,2,7	panic
+Vec<isize>::insert	0:,2,9223372036854775807	panic
+Vec<isize>::insert	0:,3,1	panic
+Vec<isize>::insert	0:,3,7	panic
+Vec<isize>::insert	0:,3,9223372036854775807	panic
+Vec<isize>::insert	0:,5,1	panic
+Vec<isize>::insert	0:,5,7	panic
+Vec<isize>::insert	0:,5,9223372036854775807	panic
+Vec<isize>::insert	0:,9,1	panic
+Vec<isize>::insert	0:,9,7	panic
+Vec<isize>::insert	0:,9,9223372036854775807	panic
+Vec<isize>::insert	1:5,0,1	4~[1, 5]
+Vec<isize>::insert	1:5,0,7	4~[7, 5]
+Vec<isize>::insert	1:5,0,9223372036854775807	4~[9223372036854775807, 5]
+Vec<isize>::insert	1:5,1,1	4~[5, 1]
+Vec<isize>::insert	1:5,1,7	4~[5, 7]
+Vec<isize>::insert	1:5,1,9223372036854775807	4~[5, 9223372036854775807]
+Vec<isize>::insert	1:5,2,1	panic
+Vec<isize>::insert	1:5,2,7	panic
+Vec<isize>::insert	1:5,2,9223372036854775807	panic
+Vec<isize>::insert	1:5,3,1	panic
+Vec<isize>::insert	1:5,3,7	panic
+Vec<isize>::insert	1:5,3,9223372036854775807	panic
+Vec<isize>::insert	1:5,5,1	panic
+Vec<isize>::insert	1:5,5,7	panic
+Vec<isize>::insert	1:5,5,9223372036854775807	panic
+Vec<isize>::insert	1:5,9,1	panic
+Vec<isize>::insert	1:5,9,7	panic
+Vec<isize>::insert	1:5,9,9223372036854775807	panic
+Vec<isize>::insert	3:1;2;3,0,1	6~[1, 1, 2, 3]
+Vec<isize>::insert	3:1;2;3,0,7	6~[7, 1, 2, 3]
+Vec<isize>::insert	3:1;2;3,0,9223372036854775807	6~[9223372036854775807, 1, 2, 3]
+Vec<isize>::insert	3:1;2;3,1,1	6~[1, 1, 2, 3]
+Vec<isize>::insert	3:1;2;3,1,7	6~[1, 7, 2, 3]
+Vec<isize>::insert	3:1;2;3,1,9223372036854775807	6~[1, 9223372036854775807, 2, 3]
+Vec<isize>::insert	3:1;2;3,2,1	6~[1, 2, 1, 3]
+Vec<isize>::insert	3:1;2;3,2,7	6~[1, 2, 7, 3]
+Vec<isize>::insert	3:1;2;3,2,9223372036854775807	6~[1, 2, 9223372036854775807, 3]
+Vec<isize>::insert	3:1;2;3,3,1	6~[1, 2, 3, 1]
+Vec<isize>::insert	3:1;2;3,3,7	6~[1, 2, 3, 7]
+Vec<isize>::insert	3:1;2;3,3,9223372036854775807	6~[1, 2, 3, 9223372036854775807]
+Vec<isize>::insert	3:1;2;3,5,1	panic
+Vec<isize>::insert	3:1;2;3,5,7	panic
+Vec<isize>::insert	3:1;2;3,5,9223372036854775807	panic
+Vec<isize>::insert	3:1;2;3,9,1	panic
+Vec<isize>::insert	3:1;2;3,9,7	panic
+Vec<isize>::insert	3:1;2;3,9,9223372036854775807	panic
+Vec<isize>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<isize>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<isize>::insert	8:7;7;9,0,9223372036854775807	8~[9223372036854775807, 7, 7, 9]
+Vec<isize>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<isize>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<isize>::insert	8:7;7;9,1,9223372036854775807	8~[7, 9223372036854775807, 7, 9]
+Vec<isize>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<isize>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<isize>::insert	8:7;7;9,2,9223372036854775807	8~[7, 7, 9223372036854775807, 9]
+Vec<isize>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<isize>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<isize>::insert	8:7;7;9,3,9223372036854775807	8~[7, 7, 9, 9223372036854775807]
+Vec<isize>::insert	8:7;7;9,5,1	panic
+Vec<isize>::insert	8:7;7;9,5,7	panic
+Vec<isize>::insert	8:7;7;9,5,9223372036854775807	panic
+Vec<isize>::insert	8:7;7;9,9,1	panic
+Vec<isize>::insert	8:7;7;9,9,7	panic
+Vec<isize>::insert	8:7;7;9,9,9223372036854775807	panic
+Vec<isize>::remove	0:,0	panic
+Vec<isize>::remove	0:,1	panic
+Vec<isize>::remove	0:,2	panic
+Vec<isize>::remove	0:,3	panic
+Vec<isize>::remove	0:,5	panic
+Vec<isize>::remove	0:,9	panic
+Vec<isize>::remove	1:5,0	5~1~[]
+Vec<isize>::remove	1:5,1	panic
+Vec<isize>::remove	1:5,2	panic
+Vec<isize>::remove	1:5,3	panic
+Vec<isize>::remove	1:5,5	panic
+Vec<isize>::remove	1:5,9	panic
+Vec<isize>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<isize>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<isize>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<isize>::remove	3:1;2;3,3	panic
+Vec<isize>::remove	3:1;2;3,5	panic
+Vec<isize>::remove	3:1;2;3,9	panic
+Vec<isize>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<isize>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<isize>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<isize>::remove	8:7;7;9,3	panic
+Vec<isize>::remove	8:7;7;9,5	panic
+Vec<isize>::remove	8:7;7;9,9	panic
+Vec<isize>::swap_remove	0:,0	panic
+Vec<isize>::swap_remove	0:,1	panic
+Vec<isize>::swap_remove	0:,2	panic
+Vec<isize>::swap_remove	0:,3	panic
+Vec<isize>::swap_remove	0:,5	panic
+Vec<isize>::swap_remove	0:,9	panic
+Vec<isize>::swap_remove	1:5,0	5~1~[]
+Vec<isize>::swap_remove	1:5,1	panic
+Vec<isize>::swap_remove	1:5,2	panic
+Vec<isize>::swap_remove	1:5,3	panic
+Vec<isize>::swap_remove	1:5,5	panic
+Vec<isize>::swap_remove	1:5,9	panic
+Vec<isize>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<isize>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<isize>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<isize>::swap_remove	3:1;2;3,3	panic
+Vec<isize>::swap_remove	3:1;2;3,5	panic
+Vec<isize>::swap_remove	3:1;2;3,9	panic
+Vec<isize>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<isize>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<isize>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<isize>::swap_remove	8:7;7;9,3	panic
+Vec<isize>::swap_remove	8:7;7;9,5	panic
+Vec<isize>::swap_remove	8:7;7;9,9	panic
+Vec<isize>::truncate	0:,0	0~[]
+Vec<isize>::truncate	0:,1	0~[]
+Vec<isize>::truncate	0:,2	0~[]
+Vec<isize>::truncate	0:,3	0~[]
+Vec<isize>::truncate	0:,5	0~[]
+Vec<isize>::truncate	0:,9	0~[]
+Vec<isize>::truncate	1:5,0	1~[]
+Vec<isize>::truncate	1:5,1	1~[5]
+Vec<isize>::truncate	1:5,2	1~[5]
+Vec<isize>::truncate	1:5,3	1~[5]
+Vec<isize>::truncate	1:5,5	1~[5]
+Vec<isize>::truncate	1:5,9	1~[5]
+Vec<isize>::truncate	3:1;2;3,0	3~[]
+Vec<isize>::truncate	3:1;2;3,1	3~[1]
+Vec<isize>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<isize>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<isize>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<isize>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<isize>::truncate	8:7;7;9,0	8~[]
+Vec<isize>::truncate	8:7;7;9,1	8~[7]
+Vec<isize>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<isize>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<isize>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<isize>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<isize>::clear	0:	0~[]
+Vec<isize>::clear	1:5	1~[]
+Vec<isize>::clear	3:1;2;3	3~[]
+Vec<isize>::clear	8:7;7;9	8~[]
+Vec<isize>::reserve	0:,0	0~[]
+Vec<isize>::reserve	0:,1	4~[]
+Vec<isize>::reserve	0:,2	4~[]
+Vec<isize>::reserve	0:,3	4~[]
+Vec<isize>::reserve	0:,5	5~[]
+Vec<isize>::reserve	0:,9	9~[]
+Vec<isize>::reserve	1:5,0	1~[5]
+Vec<isize>::reserve	1:5,1	4~[5]
+Vec<isize>::reserve	1:5,2	4~[5]
+Vec<isize>::reserve	1:5,3	4~[5]
+Vec<isize>::reserve	1:5,5	6~[5]
+Vec<isize>::reserve	1:5,9	10~[5]
+Vec<isize>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<isize>::reserve	3:1;2;3,1	6~[1, 2, 3]
+Vec<isize>::reserve	3:1;2;3,2	6~[1, 2, 3]
+Vec<isize>::reserve	3:1;2;3,3	6~[1, 2, 3]
+Vec<isize>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<isize>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<isize>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<isize>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<isize>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<isize>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<isize>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<isize>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<isize>::reserve_exact	0:,0	0~[]
+Vec<isize>::reserve_exact	0:,1	1~[]
+Vec<isize>::reserve_exact	0:,2	2~[]
+Vec<isize>::reserve_exact	0:,3	3~[]
+Vec<isize>::reserve_exact	0:,5	5~[]
+Vec<isize>::reserve_exact	0:,9	9~[]
+Vec<isize>::reserve_exact	1:5,0	1~[5]
+Vec<isize>::reserve_exact	1:5,1	2~[5]
+Vec<isize>::reserve_exact	1:5,2	3~[5]
+Vec<isize>::reserve_exact	1:5,3	4~[5]
+Vec<isize>::reserve_exact	1:5,5	6~[5]
+Vec<isize>::reserve_exact	1:5,9	10~[5]
+Vec<isize>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<isize>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<isize>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<isize>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<isize>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<isize>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<isize>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<isize>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<isize>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<isize>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<isize>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<isize>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<isize>::shrink_to_fit	0:	0~[]
+Vec<isize>::shrink_to_fit	1:5	1~[5]
+Vec<isize>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<isize>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<isize>::shrink_to	0:,0	0~[]
+Vec<isize>::shrink_to	0:,1	0~[]
+Vec<isize>::shrink_to	0:,2	0~[]
+Vec<isize>::shrink_to	0:,3	0~[]
+Vec<isize>::shrink_to	0:,5	0~[]
+Vec<isize>::shrink_to	0:,9	0~[]
+Vec<isize>::shrink_to	1:5,0	1~[5]
+Vec<isize>::shrink_to	1:5,1	1~[5]
+Vec<isize>::shrink_to	1:5,2	1~[5]
+Vec<isize>::shrink_to	1:5,3	1~[5]
+Vec<isize>::shrink_to	1:5,5	1~[5]
+Vec<isize>::shrink_to	1:5,9	1~[5]
+Vec<isize>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<isize>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<isize>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<isize>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<isize>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<isize>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<isize>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<isize>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<isize>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<isize>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<isize>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<isize>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<isize>::resize	0:,0,1	0~[]
+Vec<isize>::resize	0:,0,7	0~[]
+Vec<isize>::resize	0:,0,9223372036854775807	0~[]
+Vec<isize>::resize	0:,1,1	4~[1]
+Vec<isize>::resize	0:,1,7	4~[7]
+Vec<isize>::resize	0:,1,9223372036854775807	4~[9223372036854775807]
+Vec<isize>::resize	0:,2,1	4~[1, 1]
+Vec<isize>::resize	0:,2,7	4~[7, 7]
+Vec<isize>::resize	0:,2,9223372036854775807	4~[9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	0:,3,1	4~[1, 1, 1]
+Vec<isize>::resize	0:,3,7	4~[7, 7, 7]
+Vec<isize>::resize	0:,3,9223372036854775807	4~[9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	0:,5,1	5~[1, 1, 1, 1, 1]
+Vec<isize>::resize	0:,5,7	5~[7, 7, 7, 7, 7]
+Vec<isize>::resize	0:,5,9223372036854775807	5~[9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<isize>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<isize>::resize	0:,9,9223372036854775807	9~[9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	1:5,0,1	1~[]
+Vec<isize>::resize	1:5,0,7	1~[]
+Vec<isize>::resize	1:5,0,9223372036854775807	1~[]
+Vec<isize>::resize	1:5,1,1	1~[5]
+Vec<isize>::resize	1:5,1,7	1~[5]
+Vec<isize>::resize	1:5,1,9223372036854775807	1~[5]
+Vec<isize>::resize	1:5,2,1	4~[5, 1]
+Vec<isize>::resize	1:5,2,7	4~[5, 7]
+Vec<isize>::resize	1:5,2,9223372036854775807	4~[5, 9223372036854775807]
+Vec<isize>::resize	1:5,3,1	4~[5, 1, 1]
+Vec<isize>::resize	1:5,3,7	4~[5, 7, 7]
+Vec<isize>::resize	1:5,3,9223372036854775807	4~[5, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	1:5,5,1	5~[5, 1, 1, 1, 1]
+Vec<isize>::resize	1:5,5,7	5~[5, 7, 7, 7, 7]
+Vec<isize>::resize	1:5,5,9223372036854775807	5~[5, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<isize>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<isize>::resize	1:5,9,9223372036854775807	9~[5, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	3:1;2;3,0,1	3~[]
+Vec<isize>::resize	3:1;2;3,0,7	3~[]
+Vec<isize>::resize	3:1;2;3,0,9223372036854775807	3~[]
+Vec<isize>::resize	3:1;2;3,1,1	3~[1]
+Vec<isize>::resize	3:1;2;3,1,7	3~[1]
+Vec<isize>::resize	3:1;2;3,1,9223372036854775807	3~[1]
+Vec<isize>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<isize>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<isize>::resize	3:1;2;3,2,9223372036854775807	3~[1, 2]
+Vec<isize>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<isize>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<isize>::resize	3:1;2;3,3,9223372036854775807	3~[1, 2, 3]
+Vec<isize>::resize	3:1;2;3,5,1	6~[1, 2, 3, 1, 1]
+Vec<isize>::resize	3:1;2;3,5,7	6~[1, 2, 3, 7, 7]
+Vec<isize>::resize	3:1;2;3,5,9223372036854775807	6~[1, 2, 3, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<isize>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<isize>::resize	3:1;2;3,9,9223372036854775807	9~[1, 2, 3, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	8:7;7;9,0,1	8~[]
+Vec<isize>::resize	8:7;7;9,0,7	8~[]
+Vec<isize>::resize	8:7;7;9,0,9223372036854775807	8~[]
+Vec<isize>::resize	8:7;7;9,1,1	8~[7]
+Vec<isize>::resize	8:7;7;9,1,7	8~[7]
+Vec<isize>::resize	8:7;7;9,1,9223372036854775807	8~[7]
+Vec<isize>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<isize>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<isize>::resize	8:7;7;9,2,9223372036854775807	8~[7, 7]
+Vec<isize>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<isize>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<isize>::resize	8:7;7;9,3,9223372036854775807	8~[7, 7, 9]
+Vec<isize>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<isize>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<isize>::resize	8:7;7;9,5,9223372036854775807	8~[7, 7, 9, 9223372036854775807, 9223372036854775807]
+Vec<isize>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<isize>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<isize>::resize	8:7;7;9,9,9223372036854775807	16~[7, 7, 9, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]
+Vec<isize>::append	0:,0:	0~[]~0~[]
+Vec<isize>::append	0:,1:5	4~[5]~1~[]
+Vec<isize>::append	0:,3:1;2;3	4~[1, 2, 3]~3~[]
+Vec<isize>::append	0:,8:7;7;9	4~[7, 7, 9]~8~[]
+Vec<isize>::append	1:5,0:	1~[5]~0~[]
+Vec<isize>::append	1:5,1:5	4~[5, 5]~1~[]
+Vec<isize>::append	1:5,3:1;2;3	4~[5, 1, 2, 3]~3~[]
+Vec<isize>::append	1:5,8:7;7;9	4~[5, 7, 7, 9]~8~[]
+Vec<isize>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<isize>::append	3:1;2;3,1:5	6~[1, 2, 3, 5]~1~[]
+Vec<isize>::append	3:1;2;3,3:1;2;3	6~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<isize>::append	3:1;2;3,8:7;7;9	6~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<isize>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<isize>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<isize>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<isize>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<isize>::split_off	0:,0	0~[]~0~[]
+Vec<isize>::split_off	0:,1	panic
+Vec<isize>::split_off	0:,2	panic
+Vec<isize>::split_off	0:,3	panic
+Vec<isize>::split_off	0:,5	panic
+Vec<isize>::split_off	0:,9	panic
+Vec<isize>::split_off	1:5,0	1~[5]~1~[]
+Vec<isize>::split_off	1:5,1	0~[]~1~[5]
+Vec<isize>::split_off	1:5,2	panic
+Vec<isize>::split_off	1:5,3	panic
+Vec<isize>::split_off	1:5,5	panic
+Vec<isize>::split_off	1:5,9	panic
+Vec<isize>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<isize>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<isize>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<isize>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<isize>::split_off	3:1;2;3,5	panic
+Vec<isize>::split_off	3:1;2;3,9	panic
+Vec<isize>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<isize>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<isize>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<isize>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<isize>::split_off	8:7;7;9,5	panic
+Vec<isize>::split_off	8:7;7;9,9	panic
+Vec<isize>::extend_from_slice	0:,	0~[]
+Vec<isize>::extend_from_slice	0:,4	4~[4]
+Vec<isize>::extend_from_slice	0:,4;5;6	4~[4, 5, 6]
+Vec<isize>::extend_from_slice	1:5,	1~[5]
+Vec<isize>::extend_from_slice	1:5,4	4~[5, 4]
+Vec<isize>::extend_from_slice	1:5,4;5;6	4~[5, 4, 5, 6]
+Vec<isize>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<isize>::extend_from_slice	3:1;2;3,4	6~[1, 2, 3, 4]
+Vec<isize>::extend_from_slice	3:1;2;3,4;5;6	6~[1, 2, 3, 4, 5, 6]
+Vec<isize>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<isize>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<isize>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<isize>::as_slice	0:	[]~0~[]
+Vec<isize>::as_slice	1:5	[5]~1~[5]
+Vec<isize>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<isize>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<isize>::as_mut_slice	0:	[]~0~[]
+Vec<isize>::as_mut_slice	1:5	[5]~1~[5]
+Vec<isize>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<isize>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<isize>::dedup	0:	0~[]
+Vec<isize>::dedup	1:5	1~[5]
+Vec<isize>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<isize>::dedup	8:7;7;9	8~[7, 9]
+Vec<isize>::retain	0:,gt2	0~[]
+Vec<isize>::retain	0:,even	0~[]
+Vec<isize>::retain	1:5,gt2	1~[5]
+Vec<isize>::retain	1:5,even	1~[]
+Vec<isize>::retain	3:1;2;3,gt2	3~[3]
+Vec<isize>::retain	3:1;2;3,even	3~[2]
+Vec<isize>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<isize>::retain	8:7;7;9,even	8~[]
+Vec<u8>::new		0~[]
+Vec<u8>::with_capacity	0	0~[]
+Vec<u8>::with_capacity	1	1~[]
+Vec<u8>::with_capacity	2	2~[]
+Vec<u8>::with_capacity	3	3~[]
+Vec<u8>::with_capacity	5	5~[]
+Vec<u8>::with_capacity	9	9~[]
+Vec<u8>::len	0:	0~0~[]
+Vec<u8>::len	1:5	1~1~[5]
+Vec<u8>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<u8>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<u8>::capacity	0:	0~0~[]
+Vec<u8>::capacity	1:5	1~1~[5]
+Vec<u8>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<u8>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<u8>::is_empty	0:	true~0~[]
+Vec<u8>::is_empty	1:5	false~1~[5]
+Vec<u8>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<u8>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<u8>::push	0:,1	8~[1]
+Vec<u8>::push	0:,7	8~[7]
+Vec<u8>::push	0:,-1	8~[255]
+Vec<u8>::push	1:5,1	8~[5, 1]
+Vec<u8>::push	1:5,7	8~[5, 7]
+Vec<u8>::push	1:5,-1	8~[5, 255]
+Vec<u8>::push	3:1;2;3,1	8~[1, 2, 3, 1]
+Vec<u8>::push	3:1;2;3,7	8~[1, 2, 3, 7]
+Vec<u8>::push	3:1;2;3,-1	8~[1, 2, 3, 255]
+Vec<u8>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<u8>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<u8>::push	8:7;7;9,-1	8~[7, 7, 9, 255]
+Vec<u8>::pop	0:	none~0~[]
+Vec<u8>::pop	1:5	5~1~[]
+Vec<u8>::pop	3:1;2;3	3~3~[1, 2]
+Vec<u8>::pop	8:7;7;9	9~8~[7, 7]
+Vec<u8>::insert	0:,0,1	8~[1]
+Vec<u8>::insert	0:,0,7	8~[7]
+Vec<u8>::insert	0:,0,-1	8~[255]
+Vec<u8>::insert	0:,1,1	panic
+Vec<u8>::insert	0:,1,7	panic
+Vec<u8>::insert	0:,1,-1	panic
+Vec<u8>::insert	0:,2,1	panic
+Vec<u8>::insert	0:,2,7	panic
+Vec<u8>::insert	0:,2,-1	panic
+Vec<u8>::insert	0:,3,1	panic
+Vec<u8>::insert	0:,3,7	panic
+Vec<u8>::insert	0:,3,-1	panic
+Vec<u8>::insert	0:,5,1	panic
+Vec<u8>::insert	0:,5,7	panic
+Vec<u8>::insert	0:,5,-1	panic
+Vec<u8>::insert	0:,9,1	panic
+Vec<u8>::insert	0:,9,7	panic
+Vec<u8>::insert	0:,9,-1	panic
+Vec<u8>::insert	1:5,0,1	8~[1, 5]
+Vec<u8>::insert	1:5,0,7	8~[7, 5]
+Vec<u8>::insert	1:5,0,-1	8~[255, 5]
+Vec<u8>::insert	1:5,1,1	8~[5, 1]
+Vec<u8>::insert	1:5,1,7	8~[5, 7]
+Vec<u8>::insert	1:5,1,-1	8~[5, 255]
+Vec<u8>::insert	1:5,2,1	panic
+Vec<u8>::insert	1:5,2,7	panic
+Vec<u8>::insert	1:5,2,-1	panic
+Vec<u8>::insert	1:5,3,1	panic
+Vec<u8>::insert	1:5,3,7	panic
+Vec<u8>::insert	1:5,3,-1	panic
+Vec<u8>::insert	1:5,5,1	panic
+Vec<u8>::insert	1:5,5,7	panic
+Vec<u8>::insert	1:5,5,-1	panic
+Vec<u8>::insert	1:5,9,1	panic
+Vec<u8>::insert	1:5,9,7	panic
+Vec<u8>::insert	1:5,9,-1	panic
+Vec<u8>::insert	3:1;2;3,0,1	8~[1, 1, 2, 3]
+Vec<u8>::insert	3:1;2;3,0,7	8~[7, 1, 2, 3]
+Vec<u8>::insert	3:1;2;3,0,-1	8~[255, 1, 2, 3]
+Vec<u8>::insert	3:1;2;3,1,1	8~[1, 1, 2, 3]
+Vec<u8>::insert	3:1;2;3,1,7	8~[1, 7, 2, 3]
+Vec<u8>::insert	3:1;2;3,1,-1	8~[1, 255, 2, 3]
+Vec<u8>::insert	3:1;2;3,2,1	8~[1, 2, 1, 3]
+Vec<u8>::insert	3:1;2;3,2,7	8~[1, 2, 7, 3]
+Vec<u8>::insert	3:1;2;3,2,-1	8~[1, 2, 255, 3]
+Vec<u8>::insert	3:1;2;3,3,1	8~[1, 2, 3, 1]
+Vec<u8>::insert	3:1;2;3,3,7	8~[1, 2, 3, 7]
+Vec<u8>::insert	3:1;2;3,3,-1	8~[1, 2, 3, 255]
+Vec<u8>::insert	3:1;2;3,5,1	panic
+Vec<u8>::insert	3:1;2;3,5,7	panic
+Vec<u8>::insert	3:1;2;3,5,-1	panic
+Vec<u8>::insert	3:1;2;3,9,1	panic
+Vec<u8>::insert	3:1;2;3,9,7	panic
+Vec<u8>::insert	3:1;2;3,9,-1	panic
+Vec<u8>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<u8>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<u8>::insert	8:7;7;9,0,-1	8~[255, 7, 7, 9]
+Vec<u8>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<u8>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<u8>::insert	8:7;7;9,1,-1	8~[7, 255, 7, 9]
+Vec<u8>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<u8>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<u8>::insert	8:7;7;9,2,-1	8~[7, 7, 255, 9]
+Vec<u8>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<u8>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<u8>::insert	8:7;7;9,3,-1	8~[7, 7, 9, 255]
+Vec<u8>::insert	8:7;7;9,5,1	panic
+Vec<u8>::insert	8:7;7;9,5,7	panic
+Vec<u8>::insert	8:7;7;9,5,-1	panic
+Vec<u8>::insert	8:7;7;9,9,1	panic
+Vec<u8>::insert	8:7;7;9,9,7	panic
+Vec<u8>::insert	8:7;7;9,9,-1	panic
+Vec<u8>::remove	0:,0	panic
+Vec<u8>::remove	0:,1	panic
+Vec<u8>::remove	0:,2	panic
+Vec<u8>::remove	0:,3	panic
+Vec<u8>::remove	0:,5	panic
+Vec<u8>::remove	0:,9	panic
+Vec<u8>::remove	1:5,0	5~1~[]
+Vec<u8>::remove	1:5,1	panic
+Vec<u8>::remove	1:5,2	panic
+Vec<u8>::remove	1:5,3	panic
+Vec<u8>::remove	1:5,5	panic
+Vec<u8>::remove	1:5,9	panic
+Vec<u8>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<u8>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<u8>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<u8>::remove	3:1;2;3,3	panic
+Vec<u8>::remove	3:1;2;3,5	panic
+Vec<u8>::remove	3:1;2;3,9	panic
+Vec<u8>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<u8>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<u8>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<u8>::remove	8:7;7;9,3	panic
+Vec<u8>::remove	8:7;7;9,5	panic
+Vec<u8>::remove	8:7;7;9,9	panic
+Vec<u8>::swap_remove	0:,0	panic
+Vec<u8>::swap_remove	0:,1	panic
+Vec<u8>::swap_remove	0:,2	panic
+Vec<u8>::swap_remove	0:,3	panic
+Vec<u8>::swap_remove	0:,5	panic
+Vec<u8>::swap_remove	0:,9	panic
+Vec<u8>::swap_remove	1:5,0	5~1~[]
+Vec<u8>::swap_remove	1:5,1	panic
+Vec<u8>::swap_remove	1:5,2	panic
+Vec<u8>::swap_remove	1:5,3	panic
+Vec<u8>::swap_remove	1:5,5	panic
+Vec<u8>::swap_remove	1:5,9	panic
+Vec<u8>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<u8>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<u8>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<u8>::swap_remove	3:1;2;3,3	panic
+Vec<u8>::swap_remove	3:1;2;3,5	panic
+Vec<u8>::swap_remove	3:1;2;3,9	panic
+Vec<u8>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<u8>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<u8>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<u8>::swap_remove	8:7;7;9,3	panic
+Vec<u8>::swap_remove	8:7;7;9,5	panic
+Vec<u8>::swap_remove	8:7;7;9,9	panic
+Vec<u8>::truncate	0:,0	0~[]
+Vec<u8>::truncate	0:,1	0~[]
+Vec<u8>::truncate	0:,2	0~[]
+Vec<u8>::truncate	0:,3	0~[]
+Vec<u8>::truncate	0:,5	0~[]
+Vec<u8>::truncate	0:,9	0~[]
+Vec<u8>::truncate	1:5,0	1~[]
+Vec<u8>::truncate	1:5,1	1~[5]
+Vec<u8>::truncate	1:5,2	1~[5]
+Vec<u8>::truncate	1:5,3	1~[5]
+Vec<u8>::truncate	1:5,5	1~[5]
+Vec<u8>::truncate	1:5,9	1~[5]
+Vec<u8>::truncate	3:1;2;3,0	3~[]
+Vec<u8>::truncate	3:1;2;3,1	3~[1]
+Vec<u8>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<u8>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<u8>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<u8>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<u8>::truncate	8:7;7;9,0	8~[]
+Vec<u8>::truncate	8:7;7;9,1	8~[7]
+Vec<u8>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<u8>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<u8>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<u8>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<u8>::clear	0:	0~[]
+Vec<u8>::clear	1:5	1~[]
+Vec<u8>::clear	3:1;2;3	3~[]
+Vec<u8>::clear	8:7;7;9	8~[]
+Vec<u8>::reserve	0:,0	0~[]
+Vec<u8>::reserve	0:,1	8~[]
+Vec<u8>::reserve	0:,2	8~[]
+Vec<u8>::reserve	0:,3	8~[]
+Vec<u8>::reserve	0:,5	8~[]
+Vec<u8>::reserve	0:,9	9~[]
+Vec<u8>::reserve	1:5,0	1~[5]
+Vec<u8>::reserve	1:5,1	8~[5]
+Vec<u8>::reserve	1:5,2	8~[5]
+Vec<u8>::reserve	1:5,3	8~[5]
+Vec<u8>::reserve	1:5,5	8~[5]
+Vec<u8>::reserve	1:5,9	10~[5]
+Vec<u8>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<u8>::reserve	3:1;2;3,1	8~[1, 2, 3]
+Vec<u8>::reserve	3:1;2;3,2	8~[1, 2, 3]
+Vec<u8>::reserve	3:1;2;3,3	8~[1, 2, 3]
+Vec<u8>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<u8>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<u8>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<u8>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<u8>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<u8>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<u8>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<u8>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<u8>::reserve_exact	0:,0	0~[]
+Vec<u8>::reserve_exact	0:,1	1~[]
+Vec<u8>::reserve_exact	0:,2	2~[]
+Vec<u8>::reserve_exact	0:,3	3~[]
+Vec<u8>::reserve_exact	0:,5	5~[]
+Vec<u8>::reserve_exact	0:,9	9~[]
+Vec<u8>::reserve_exact	1:5,0	1~[5]
+Vec<u8>::reserve_exact	1:5,1	2~[5]
+Vec<u8>::reserve_exact	1:5,2	3~[5]
+Vec<u8>::reserve_exact	1:5,3	4~[5]
+Vec<u8>::reserve_exact	1:5,5	6~[5]
+Vec<u8>::reserve_exact	1:5,9	10~[5]
+Vec<u8>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<u8>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<u8>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<u8>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<u8>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<u8>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<u8>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<u8>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<u8>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<u8>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<u8>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<u8>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<u8>::shrink_to_fit	0:	0~[]
+Vec<u8>::shrink_to_fit	1:5	1~[5]
+Vec<u8>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<u8>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<u8>::shrink_to	0:,0	0~[]
+Vec<u8>::shrink_to	0:,1	0~[]
+Vec<u8>::shrink_to	0:,2	0~[]
+Vec<u8>::shrink_to	0:,3	0~[]
+Vec<u8>::shrink_to	0:,5	0~[]
+Vec<u8>::shrink_to	0:,9	0~[]
+Vec<u8>::shrink_to	1:5,0	1~[5]
+Vec<u8>::shrink_to	1:5,1	1~[5]
+Vec<u8>::shrink_to	1:5,2	1~[5]
+Vec<u8>::shrink_to	1:5,3	1~[5]
+Vec<u8>::shrink_to	1:5,5	1~[5]
+Vec<u8>::shrink_to	1:5,9	1~[5]
+Vec<u8>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<u8>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<u8>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<u8>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<u8>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<u8>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<u8>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<u8>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<u8>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<u8>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<u8>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<u8>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<u8>::resize	0:,0,1	0~[]
+Vec<u8>::resize	0:,0,7	0~[]
+Vec<u8>::resize	0:,0,-1	0~[]
+Vec<u8>::resize	0:,1,1	8~[1]
+Vec<u8>::resize	0:,1,7	8~[7]
+Vec<u8>::resize	0:,1,-1	8~[255]
+Vec<u8>::resize	0:,2,1	8~[1, 1]
+Vec<u8>::resize	0:,2,7	8~[7, 7]
+Vec<u8>::resize	0:,2,-1	8~[255, 255]
+Vec<u8>::resize	0:,3,1	8~[1, 1, 1]
+Vec<u8>::resize	0:,3,7	8~[7, 7, 7]
+Vec<u8>::resize	0:,3,-1	8~[255, 255, 255]
+Vec<u8>::resize	0:,5,1	8~[1, 1, 1, 1, 1]
+Vec<u8>::resize	0:,5,7	8~[7, 7, 7, 7, 7]
+Vec<u8>::resize	0:,5,-1	8~[255, 255, 255, 255, 255]
+Vec<u8>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<u8>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<u8>::resize	0:,9,-1	9~[255, 255, 255, 255, 255, 255, 255, 255, 255]
+Vec<u8>::resize	1:5,0,1	1~[]
+Vec<u8>::resize	1:5,0,7	1~[]
+Vec<u8>::resize	1:5,0,-1	1~[]
+Vec<u8>::resize	1:5,1,1	1~[5]
+Vec<u8>::resize	1:5,1,7	1~[5]
+Vec<u8>::resize	1:5,1,-1	1~[5]
+Vec<u8>::resize	1:5,2,1	8~[5, 1]
+Vec<u8>::resize	1:5,2,7	8~[5, 7]
+Vec<u8>::resize	1:5,2,-1	8~[5, 255]
+Vec<u8>::resize	1:5,3,1	8~[5, 1, 1]
+Vec<u8>::resize	1:5,3,7	8~[5, 7, 7]
+Vec<u8>::resize	1:5,3,-1	8~[5, 255, 255]
+Vec<u8>::resize	1:5,5,1	8~[5, 1, 1, 1, 1]
+Vec<u8>::resize	1:5,5,7	8~[5, 7, 7, 7, 7]
+Vec<u8>::resize	1:5,5,-1	8~[5, 255, 255, 255, 255]
+Vec<u8>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<u8>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<u8>::resize	1:5,9,-1	9~[5, 255, 255, 255, 255, 255, 255, 255, 255]
+Vec<u8>::resize	3:1;2;3,0,1	3~[]
+Vec<u8>::resize	3:1;2;3,0,7	3~[]
+Vec<u8>::resize	3:1;2;3,0,-1	3~[]
+Vec<u8>::resize	3:1;2;3,1,1	3~[1]
+Vec<u8>::resize	3:1;2;3,1,7	3~[1]
+Vec<u8>::resize	3:1;2;3,1,-1	3~[1]
+Vec<u8>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<u8>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<u8>::resize	3:1;2;3,2,-1	3~[1, 2]
+Vec<u8>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<u8>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<u8>::resize	3:1;2;3,3,-1	3~[1, 2, 3]
+Vec<u8>::resize	3:1;2;3,5,1	8~[1, 2, 3, 1, 1]
+Vec<u8>::resize	3:1;2;3,5,7	8~[1, 2, 3, 7, 7]
+Vec<u8>::resize	3:1;2;3,5,-1	8~[1, 2, 3, 255, 255]
+Vec<u8>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<u8>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<u8>::resize	3:1;2;3,9,-1	9~[1, 2, 3, 255, 255, 255, 255, 255, 255]
+Vec<u8>::resize	8:7;7;9,0,1	8~[]
+Vec<u8>::resize	8:7;7;9,0,7	8~[]
+Vec<u8>::resize	8:7;7;9,0,-1	8~[]
+Vec<u8>::resize	8:7;7;9,1,1	8~[7]
+Vec<u8>::resize	8:7;7;9,1,7	8~[7]
+Vec<u8>::resize	8:7;7;9,1,-1	8~[7]
+Vec<u8>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<u8>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<u8>::resize	8:7;7;9,2,-1	8~[7, 7]
+Vec<u8>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<u8>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<u8>::resize	8:7;7;9,3,-1	8~[7, 7, 9]
+Vec<u8>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<u8>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<u8>::resize	8:7;7;9,5,-1	8~[7, 7, 9, 255, 255]
+Vec<u8>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<u8>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<u8>::resize	8:7;7;9,9,-1	16~[7, 7, 9, 255, 255, 255, 255, 255, 255]
+Vec<u8>::append	0:,0:	0~[]~0~[]
+Vec<u8>::append	0:,1:5	8~[5]~1~[]
+Vec<u8>::append	0:,3:1;2;3	8~[1, 2, 3]~3~[]
+Vec<u8>::append	0:,8:7;7;9	8~[7, 7, 9]~8~[]
+Vec<u8>::append	1:5,0:	1~[5]~0~[]
+Vec<u8>::append	1:5,1:5	8~[5, 5]~1~[]
+Vec<u8>::append	1:5,3:1;2;3	8~[5, 1, 2, 3]~3~[]
+Vec<u8>::append	1:5,8:7;7;9	8~[5, 7, 7, 9]~8~[]
+Vec<u8>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<u8>::append	3:1;2;3,1:5	8~[1, 2, 3, 5]~1~[]
+Vec<u8>::append	3:1;2;3,3:1;2;3	8~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<u8>::append	3:1;2;3,8:7;7;9	8~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<u8>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<u8>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<u8>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<u8>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<u8>::split_off	0:,0	0~[]~0~[]
+Vec<u8>::split_off	0:,1	panic
+Vec<u8>::split_off	0:,2	panic
+Vec<u8>::split_off	0:,3	panic
+Vec<u8>::split_off	0:,5	panic
+Vec<u8>::split_off	0:,9	panic
+Vec<u8>::split_off	1:5,0	1~[5]~1~[]
+Vec<u8>::split_off	1:5,1	0~[]~1~[5]
+Vec<u8>::split_off	1:5,2	panic
+Vec<u8>::split_off	1:5,3	panic
+Vec<u8>::split_off	1:5,5	panic
+Vec<u8>::split_off	1:5,9	panic
+Vec<u8>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<u8>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<u8>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<u8>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<u8>::split_off	3:1;2;3,5	panic
+Vec<u8>::split_off	3:1;2;3,9	panic
+Vec<u8>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<u8>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<u8>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<u8>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<u8>::split_off	8:7;7;9,5	panic
+Vec<u8>::split_off	8:7;7;9,9	panic
+Vec<u8>::extend_from_slice	0:,	0~[]
+Vec<u8>::extend_from_slice	0:,4	8~[4]
+Vec<u8>::extend_from_slice	0:,4;5;6	8~[4, 5, 6]
+Vec<u8>::extend_from_slice	1:5,	1~[5]
+Vec<u8>::extend_from_slice	1:5,4	8~[5, 4]
+Vec<u8>::extend_from_slice	1:5,4;5;6	8~[5, 4, 5, 6]
+Vec<u8>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<u8>::extend_from_slice	3:1;2;3,4	8~[1, 2, 3, 4]
+Vec<u8>::extend_from_slice	3:1;2;3,4;5;6	8~[1, 2, 3, 4, 5, 6]
+Vec<u8>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<u8>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<u8>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<u8>::as_slice	0:	[]~0~[]
+Vec<u8>::as_slice	1:5	[5]~1~[5]
+Vec<u8>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<u8>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<u8>::as_mut_slice	0:	[]~0~[]
+Vec<u8>::as_mut_slice	1:5	[5]~1~[5]
+Vec<u8>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<u8>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<u8>::dedup	0:	0~[]
+Vec<u8>::dedup	1:5	1~[5]
+Vec<u8>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<u8>::dedup	8:7;7;9	8~[7, 9]
+Vec<u8>::retain	0:,gt2	0~[]
+Vec<u8>::retain	0:,even	0~[]
+Vec<u8>::retain	1:5,gt2	1~[5]
+Vec<u8>::retain	1:5,even	1~[]
+Vec<u8>::retain	3:1;2;3,gt2	3~[3]
+Vec<u8>::retain	3:1;2;3,even	3~[2]
+Vec<u8>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<u8>::retain	8:7;7;9,even	8~[]
+Vec<u16>::new		0~[]
+Vec<u16>::with_capacity	0	0~[]
+Vec<u16>::with_capacity	1	1~[]
+Vec<u16>::with_capacity	2	2~[]
+Vec<u16>::with_capacity	3	3~[]
+Vec<u16>::with_capacity	5	5~[]
+Vec<u16>::with_capacity	9	9~[]
+Vec<u16>::len	0:	0~0~[]
+Vec<u16>::len	1:5	1~1~[5]
+Vec<u16>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<u16>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<u16>::capacity	0:	0~0~[]
+Vec<u16>::capacity	1:5	1~1~[5]
+Vec<u16>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<u16>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<u16>::is_empty	0:	true~0~[]
+Vec<u16>::is_empty	1:5	false~1~[5]
+Vec<u16>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<u16>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<u16>::push	0:,1	4~[1]
+Vec<u16>::push	0:,7	4~[7]
+Vec<u16>::push	0:,65535	4~[65535]
+Vec<u16>::push	1:5,1	4~[5, 1]
+Vec<u16>::push	1:5,7	4~[5, 7]
+Vec<u16>::push	1:5,65535	4~[5, 65535]
+Vec<u16>::push	3:1;2;3,1	6~[1, 2, 3, 1]
+Vec<u16>::push	3:1;2;3,7	6~[1, 2, 3, 7]
+Vec<u16>::push	3:1;2;3,65535	6~[1, 2, 3, 65535]
+Vec<u16>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<u16>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<u16>::push	8:7;7;9,65535	8~[7, 7, 9, 65535]
+Vec<u16>::pop	0:	none~0~[]
+Vec<u16>::pop	1:5	5~1~[]
+Vec<u16>::pop	3:1;2;3	3~3~[1, 2]
+Vec<u16>::pop	8:7;7;9	9~8~[7, 7]
+Vec<u16>::insert	0:,0,1	4~[1]
+Vec<u16>::insert	0:,0,7	4~[7]
+Vec<u16>::insert	0:,0,65535	4~[65535]
+Vec<u16>::insert	0:,1,1	panic
+Vec<u16>::insert	0:,1,7	panic
+Vec<u16>::insert	0:,1,65535	panic
+Vec<u16>::insert	0:,2,1	panic
+Vec<u16>::insert	0:,2,7	panic
+Vec<u16>::insert	0:,2,65535	panic
+Vec<u16>::insert	0:,3,1	panic
+Vec<u16>::insert	0:,3,7	panic
+Vec<u16>::insert	0:,3,65535	panic
+Vec<u16>::insert	0:,5,1	panic
+Vec<u16>::insert	0:,5,7	panic
+Vec<u16>::insert	0:,5,65535	panic
+Vec<u16>::insert	0:,9,1	panic
+Vec<u16>::insert	0:,9,7	panic
+Vec<u16>::insert	0:,9,65535	panic
+Vec<u16>::insert	1:5,0,1	4~[1, 5]
+Vec<u16>::insert	1:5,0,7	4~[7, 5]
+Vec<u16>::insert	1:5,0,65535	4~[65535, 5]
+Vec<u16>::insert	1:5,1,1	4~[5, 1]
+Vec<u16>::insert	1:5,1,7	4~[5, 7]
+Vec<u16>::insert	1:5,1,65535	4~[5, 65535]
+Vec<u16>::insert	1:5,2,1	panic
+Vec<u16>::insert	1:5,2,7	panic
+Vec<u16>::insert	1:5,2,65535	panic
+Vec<u16>::insert	1:5,3,1	panic
+Vec<u16>::insert	1:5,3,7	panic
+Vec<u16>::insert	1:5,3,65535	panic
+Vec<u16>::insert	1:5,5,1	panic
+Vec<u16>::insert	1:5,5,7	panic
+Vec<u16>::insert	1:5,5,65535	panic
+Vec<u16>::insert	1:5,9,1	panic
+Vec<u16>::insert	1:5,9,7	panic
+Vec<u16>::insert	1:5,9,65535	panic
+Vec<u16>::insert	3:1;2;3,0,1	6~[1, 1, 2, 3]
+Vec<u16>::insert	3:1;2;3,0,7	6~[7, 1, 2, 3]
+Vec<u16>::insert	3:1;2;3,0,65535	6~[65535, 1, 2, 3]
+Vec<u16>::insert	3:1;2;3,1,1	6~[1, 1, 2, 3]
+Vec<u16>::insert	3:1;2;3,1,7	6~[1, 7, 2, 3]
+Vec<u16>::insert	3:1;2;3,1,65535	6~[1, 65535, 2, 3]
+Vec<u16>::insert	3:1;2;3,2,1	6~[1, 2, 1, 3]
+Vec<u16>::insert	3:1;2;3,2,7	6~[1, 2, 7, 3]
+Vec<u16>::insert	3:1;2;3,2,65535	6~[1, 2, 65535, 3]
+Vec<u16>::insert	3:1;2;3,3,1	6~[1, 2, 3, 1]
+Vec<u16>::insert	3:1;2;3,3,7	6~[1, 2, 3, 7]
+Vec<u16>::insert	3:1;2;3,3,65535	6~[1, 2, 3, 65535]
+Vec<u16>::insert	3:1;2;3,5,1	panic
+Vec<u16>::insert	3:1;2;3,5,7	panic
+Vec<u16>::insert	3:1;2;3,5,65535	panic
+Vec<u16>::insert	3:1;2;3,9,1	panic
+Vec<u16>::insert	3:1;2;3,9,7	panic
+Vec<u16>::insert	3:1;2;3,9,65535	panic
+Vec<u16>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<u16>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<u16>::insert	8:7;7;9,0,65535	8~[65535, 7, 7, 9]
+Vec<u16>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<u16>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<u16>::insert	8:7;7;9,1,65535	8~[7, 65535, 7, 9]
+Vec<u16>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<u16>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<u16>::insert	8:7;7;9,2,65535	8~[7, 7, 65535, 9]
+Vec<u16>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<u16>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<u16>::insert	8:7;7;9,3,65535	8~[7, 7, 9, 65535]
+Vec<u16>::insert	8:7;7;9,5,1	panic
+Vec<u16>::insert	8:7;7;9,5,7	panic
+Vec<u16>::insert	8:7;7;9,5,65535	panic
+Vec<u16>::insert	8:7;7;9,9,1	panic
+Vec<u16>::insert	8:7;7;9,9,7	panic
+Vec<u16>::insert	8:7;7;9,9,65535	panic
+Vec<u16>::remove	0:,0	panic
+Vec<u16>::remove	0:,1	panic
+Vec<u16>::remove	0:,2	panic
+Vec<u16>::remove	0:,3	panic
+Vec<u16>::remove	0:,5	panic
+Vec<u16>::remove	0:,9	panic
+Vec<u16>::remove	1:5,0	5~1~[]
+Vec<u16>::remove	1:5,1	panic
+Vec<u16>::remove	1:5,2	panic
+Vec<u16>::remove	1:5,3	panic
+Vec<u16>::remove	1:5,5	panic
+Vec<u16>::remove	1:5,9	panic
+Vec<u16>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<u16>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<u16>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<u16>::remove	3:1;2;3,3	panic
+Vec<u16>::remove	3:1;2;3,5	panic
+Vec<u16>::remove	3:1;2;3,9	panic
+Vec<u16>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<u16>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<u16>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<u16>::remove	8:7;7;9,3	panic
+Vec<u16>::remove	8:7;7;9,5	panic
+Vec<u16>::remove	8:7;7;9,9	panic
+Vec<u16>::swap_remove	0:,0	panic
+Vec<u16>::swap_remove	0:,1	panic
+Vec<u16>::swap_remove	0:,2	panic
+Vec<u16>::swap_remove	0:,3	panic
+Vec<u16>::swap_remove	0:,5	panic
+Vec<u16>::swap_remove	0:,9	panic
+Vec<u16>::swap_remove	1:5,0	5~1~[]
+Vec<u16>::swap_remove	1:5,1	panic
+Vec<u16>::swap_remove	1:5,2	panic
+Vec<u16>::swap_remove	1:5,3	panic
+Vec<u16>::swap_remove	1:5,5	panic
+Vec<u16>::swap_remove	1:5,9	panic
+Vec<u16>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<u16>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<u16>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<u16>::swap_remove	3:1;2;3,3	panic
+Vec<u16>::swap_remove	3:1;2;3,5	panic
+Vec<u16>::swap_remove	3:1;2;3,9	panic
+Vec<u16>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<u16>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<u16>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<u16>::swap_remove	8:7;7;9,3	panic
+Vec<u16>::swap_remove	8:7;7;9,5	panic
+Vec<u16>::swap_remove	8:7;7;9,9	panic
+Vec<u16>::truncate	0:,0	0~[]
+Vec<u16>::truncate	0:,1	0~[]
+Vec<u16>::truncate	0:,2	0~[]
+Vec<u16>::truncate	0:,3	0~[]
+Vec<u16>::truncate	0:,5	0~[]
+Vec<u16>::truncate	0:,9	0~[]
+Vec<u16>::truncate	1:5,0	1~[]
+Vec<u16>::truncate	1:5,1	1~[5]
+Vec<u16>::truncate	1:5,2	1~[5]
+Vec<u16>::truncate	1:5,3	1~[5]
+Vec<u16>::truncate	1:5,5	1~[5]
+Vec<u16>::truncate	1:5,9	1~[5]
+Vec<u16>::truncate	3:1;2;3,0	3~[]
+Vec<u16>::truncate	3:1;2;3,1	3~[1]
+Vec<u16>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<u16>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<u16>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<u16>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<u16>::truncate	8:7;7;9,0	8~[]
+Vec<u16>::truncate	8:7;7;9,1	8~[7]
+Vec<u16>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<u16>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<u16>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<u16>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<u16>::clear	0:	0~[]
+Vec<u16>::clear	1:5	1~[]
+Vec<u16>::clear	3:1;2;3	3~[]
+Vec<u16>::clear	8:7;7;9	8~[]
+Vec<u16>::reserve	0:,0	0~[]
+Vec<u16>::reserve	0:,1	4~[]
+Vec<u16>::reserve	0:,2	4~[]
+Vec<u16>::reserve	0:,3	4~[]
+Vec<u16>::reserve	0:,5	5~[]
+Vec<u16>::reserve	0:,9	9~[]
+Vec<u16>::reserve	1:5,0	1~[5]
+Vec<u16>::reserve	1:5,1	4~[5]
+Vec<u16>::reserve	1:5,2	4~[5]
+Vec<u16>::reserve	1:5,3	4~[5]
+Vec<u16>::reserve	1:5,5	6~[5]
+Vec<u16>::reserve	1:5,9	10~[5]
+Vec<u16>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<u16>::reserve	3:1;2;3,1	6~[1, 2, 3]
+Vec<u16>::reserve	3:1;2;3,2	6~[1, 2, 3]
+Vec<u16>::reserve	3:1;2;3,3	6~[1, 2, 3]
+Vec<u16>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<u16>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<u16>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<u16>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<u16>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<u16>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<u16>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<u16>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<u16>::reserve_exact	0:,0	0~[]
+Vec<u16>::reserve_exact	0:,1	1~[]
+Vec<u16>::reserve_exact	0:,2	2~[]
+Vec<u16>::reserve_exact	0:,3	3~[]
+Vec<u16>::reserve_exact	0:,5	5~[]
+Vec<u16>::reserve_exact	0:,9	9~[]
+Vec<u16>::reserve_exact	1:5,0	1~[5]
+Vec<u16>::reserve_exact	1:5,1	2~[5]
+Vec<u16>::reserve_exact	1:5,2	3~[5]
+Vec<u16>::reserve_exact	1:5,3	4~[5]
+Vec<u16>::reserve_exact	1:5,5	6~[5]
+Vec<u16>::reserve_exact	1:5,9	10~[5]
+Vec<u16>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<u16>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<u16>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<u16>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<u16>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<u16>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<u16>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<u16>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<u16>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<u16>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<u16>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<u16>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<u16>::shrink_to_fit	0:	0~[]
+Vec<u16>::shrink_to_fit	1:5	1~[5]
+Vec<u16>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<u16>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<u16>::shrink_to	0:,0	0~[]
+Vec<u16>::shrink_to	0:,1	0~[]
+Vec<u16>::shrink_to	0:,2	0~[]
+Vec<u16>::shrink_to	0:,3	0~[]
+Vec<u16>::shrink_to	0:,5	0~[]
+Vec<u16>::shrink_to	0:,9	0~[]
+Vec<u16>::shrink_to	1:5,0	1~[5]
+Vec<u16>::shrink_to	1:5,1	1~[5]
+Vec<u16>::shrink_to	1:5,2	1~[5]
+Vec<u16>::shrink_to	1:5,3	1~[5]
+Vec<u16>::shrink_to	1:5,5	1~[5]
+Vec<u16>::shrink_to	1:5,9	1~[5]
+Vec<u16>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<u16>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<u16>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<u16>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<u16>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<u16>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<u16>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<u16>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<u16>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<u16>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<u16>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<u16>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<u16>::resize	0:,0,1	0~[]
+Vec<u16>::resize	0:,0,7	0~[]
+Vec<u16>::resize	0:,0,65535	0~[]
+Vec<u16>::resize	0:,1,1	4~[1]
+Vec<u16>::resize	0:,1,7	4~[7]
+Vec<u16>::resize	0:,1,65535	4~[65535]
+Vec<u16>::resize	0:,2,1	4~[1, 1]
+Vec<u16>::resize	0:,2,7	4~[7, 7]
+Vec<u16>::resize	0:,2,65535	4~[65535, 65535]
+Vec<u16>::resize	0:,3,1	4~[1, 1, 1]
+Vec<u16>::resize	0:,3,7	4~[7, 7, 7]
+Vec<u16>::resize	0:,3,65535	4~[65535, 65535, 65535]
+Vec<u16>::resize	0:,5,1	5~[1, 1, 1, 1, 1]
+Vec<u16>::resize	0:,5,7	5~[7, 7, 7, 7, 7]
+Vec<u16>::resize	0:,5,65535	5~[65535, 65535, 65535, 65535, 65535]
+Vec<u16>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<u16>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<u16>::resize	0:,9,65535	9~[65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535]
+Vec<u16>::resize	1:5,0,1	1~[]
+Vec<u16>::resize	1:5,0,7	1~[]
+Vec<u16>::resize	1:5,0,65535	1~[]
+Vec<u16>::resize	1:5,1,1	1~[5]
+Vec<u16>::resize	1:5,1,7	1~[5]
+Vec<u16>::resize	1:5,1,65535	1~[5]
+Vec<u16>::resize	1:5,2,1	4~[5, 1]
+Vec<u16>::resize	1:5,2,7	4~[5, 7]
+Vec<u16>::resize	1:5,2,65535	4~[5, 65535]
+Vec<u16>::resize	1:5,3,1	4~[5, 1, 1]
+Vec<u16>::resize	1:5,3,7	4~[5, 7, 7]
+Vec<u16>::resize	1:5,3,65535	4~[5, 65535, 65535]
+Vec<u16>::resize	1:5,5,1	5~[5, 1, 1, 1, 1]
+Vec<u16>::resize	1:5,5,7	5~[5, 7, 7, 7, 7]
+Vec<u16>::resize	1:5,5,65535	5~[5, 65535, 65535, 65535, 65535]
+Vec<u16>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<u16>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<u16>::resize	1:5,9,65535	9~[5, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535]
+Vec<u16>::resize	3:1;2;3,0,1	3~[]
+Vec<u16>::resize	3:1;2;3,0,7	3~[]
+Vec<u16>::resize	3:1;2;3,0,65535	3~[]
+Vec<u16>::resize	3:1;2;3,1,1	3~[1]
+Vec<u16>::resize	3:1;2;3,1,7	3~[1]
+Vec<u16>::resize	3:1;2;3,1,65535	3~[1]
+Vec<u16>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<u16>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<u16>::resize	3:1;2;3,2,65535	3~[1, 2]
+Vec<u16>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<u16>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<u16>::resize	3:1;2;3,3,65535	3~[1, 2, 3]
+Vec<u16>::resize	3:1;2;3,5,1	6~[1, 2, 3, 1, 1]
+Vec<u16>::resize	3:1;2;3,5,7	6~[1, 2, 3, 7, 7]
+Vec<u16>::resize	3:1;2;3,5,65535	6~[1, 2, 3, 65535, 65535]
+Vec<u16>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<u16>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<u16>::resize	3:1;2;3,9,65535	9~[1, 2, 3, 65535, 65535, 65535, 65535, 65535, 65535]
+Vec<u16>::resize	8:7;7;9,0,1	8~[]
+Vec<u16>::resize	8:7;7;9,0,7	8~[]
+Vec<u16>::resize	8:7;7;9,0,65535	8~[]
+Vec<u16>::resize	8:7;7;9,1,1	8~[7]
+Vec<u16>::resize	8:7;7;9,1,7	8~[7]
+Vec<u16>::resize	8:7;7;9,1,65535	8~[7]
+Vec<u16>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<u16>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<u16>::resize	8:7;7;9,2,65535	8~[7, 7]
+Vec<u16>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<u16>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<u16>::resize	8:7;7;9,3,65535	8~[7, 7, 9]
+Vec<u16>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<u16>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<u16>::resize	8:7;7;9,5,65535	8~[7, 7, 9, 65535, 65535]
+Vec<u16>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<u16>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<u16>::resize	8:7;7;9,9,65535	16~[7, 7, 9, 65535, 65535, 65535, 65535, 65535, 65535]
+Vec<u16>::append	0:,0:	0~[]~0~[]
+Vec<u16>::append	0:,1:5	4~[5]~1~[]
+Vec<u16>::append	0:,3:1;2;3	4~[1, 2, 3]~3~[]
+Vec<u16>::append	0:,8:7;7;9	4~[7, 7, 9]~8~[]
+Vec<u16>::append	1:5,0:	1~[5]~0~[]
+Vec<u16>::append	1:5,1:5	4~[5, 5]~1~[]
+Vec<u16>::append	1:5,3:1;2;3	4~[5, 1, 2, 3]~3~[]
+Vec<u16>::append	1:5,8:7;7;9	4~[5, 7, 7, 9]~8~[]
+Vec<u16>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<u16>::append	3:1;2;3,1:5	6~[1, 2, 3, 5]~1~[]
+Vec<u16>::append	3:1;2;3,3:1;2;3	6~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<u16>::append	3:1;2;3,8:7;7;9	6~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<u16>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<u16>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<u16>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<u16>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<u16>::split_off	0:,0	0~[]~0~[]
+Vec<u16>::split_off	0:,1	panic
+Vec<u16>::split_off	0:,2	panic
+Vec<u16>::split_off	0:,3	panic
+Vec<u16>::split_off	0:,5	panic
+Vec<u16>::split_off	0:,9	panic
+Vec<u16>::split_off	1:5,0	1~[5]~1~[]
+Vec<u16>::split_off	1:5,1	0~[]~1~[5]
+Vec<u16>::split_off	1:5,2	panic
+Vec<u16>::split_off	1:5,3	panic
+Vec<u16>::split_off	1:5,5	panic
+Vec<u16>::split_off	1:5,9	panic
+Vec<u16>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<u16>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<u16>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<u16>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<u16>::split_off	3:1;2;3,5	panic
+Vec<u16>::split_off	3:1;2;3,9	panic
+Vec<u16>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<u16>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<u16>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<u16>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<u16>::split_off	8:7;7;9,5	panic
+Vec<u16>::split_off	8:7;7;9,9	panic
+Vec<u16>::extend_from_slice	0:,	0~[]
+Vec<u16>::extend_from_slice	0:,4	4~[4]
+Vec<u16>::extend_from_slice	0:,4;5;6	4~[4, 5, 6]
+Vec<u16>::extend_from_slice	1:5,	1~[5]
+Vec<u16>::extend_from_slice	1:5,4	4~[5, 4]
+Vec<u16>::extend_from_slice	1:5,4;5;6	4~[5, 4, 5, 6]
+Vec<u16>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<u16>::extend_from_slice	3:1;2;3,4	6~[1, 2, 3, 4]
+Vec<u16>::extend_from_slice	3:1;2;3,4;5;6	6~[1, 2, 3, 4, 5, 6]
+Vec<u16>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<u16>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<u16>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<u16>::as_slice	0:	[]~0~[]
+Vec<u16>::as_slice	1:5	[5]~1~[5]
+Vec<u16>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<u16>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<u16>::as_mut_slice	0:	[]~0~[]
+Vec<u16>::as_mut_slice	1:5	[5]~1~[5]
+Vec<u16>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<u16>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<u16>::dedup	0:	0~[]
+Vec<u16>::dedup	1:5	1~[5]
+Vec<u16>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<u16>::dedup	8:7;7;9	8~[7, 9]
+Vec<u16>::retain	0:,gt2	0~[]
+Vec<u16>::retain	0:,even	0~[]
+Vec<u16>::retain	1:5,gt2	1~[5]
+Vec<u16>::retain	1:5,even	1~[]
+Vec<u16>::retain	3:1;2;3,gt2	3~[3]
+Vec<u16>::retain	3:1;2;3,even	3~[2]
+Vec<u16>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<u16>::retain	8:7;7;9,even	8~[]
+Vec<u32>::new		0~[]
+Vec<u32>::with_capacity	0	0~[]
+Vec<u32>::with_capacity	1	1~[]
+Vec<u32>::with_capacity	2	2~[]
+Vec<u32>::with_capacity	3	3~[]
+Vec<u32>::with_capacity	5	5~[]
+Vec<u32>::with_capacity	9	9~[]
+Vec<u32>::len	0:	0~0~[]
+Vec<u32>::len	1:5	1~1~[5]
+Vec<u32>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<u32>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<u32>::capacity	0:	0~0~[]
+Vec<u32>::capacity	1:5	1~1~[5]
+Vec<u32>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<u32>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<u32>::is_empty	0:	true~0~[]
+Vec<u32>::is_empty	1:5	false~1~[5]
+Vec<u32>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<u32>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<u32>::push	0:,1	4~[1]
+Vec<u32>::push	0:,7	4~[7]
+Vec<u32>::push	0:,64	4~[64]
+Vec<u32>::push	1:5,1	4~[5, 1]
+Vec<u32>::push	1:5,7	4~[5, 7]
+Vec<u32>::push	1:5,64	4~[5, 64]
+Vec<u32>::push	3:1;2;3,1	6~[1, 2, 3, 1]
+Vec<u32>::push	3:1;2;3,7	6~[1, 2, 3, 7]
+Vec<u32>::push	3:1;2;3,64	6~[1, 2, 3, 64]
+Vec<u32>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<u32>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<u32>::push	8:7;7;9,64	8~[7, 7, 9, 64]
+Vec<u32>::pop	0:	none~0~[]
+Vec<u32>::pop	1:5	5~1~[]
+Vec<u32>::pop	3:1;2;3	3~3~[1, 2]
+Vec<u32>::pop	8:7;7;9	9~8~[7, 7]
+Vec<u32>::insert	0:,0,1	4~[1]
+Vec<u32>::insert	0:,0,7	4~[7]
+Vec<u32>::insert	0:,0,64	4~[64]
+Vec<u32>::insert	0:,1,1	panic
+Vec<u32>::insert	0:,1,7	panic
+Vec<u32>::insert	0:,1,64	panic
+Vec<u32>::insert	0:,2,1	panic
+Vec<u32>::insert	0:,2,7	panic
+Vec<u32>::insert	0:,2,64	panic
+Vec<u32>::insert	0:,3,1	panic
+Vec<u32>::insert	0:,3,7	panic
+Vec<u32>::insert	0:,3,64	panic
+Vec<u32>::insert	0:,5,1	panic
+Vec<u32>::insert	0:,5,7	panic
+Vec<u32>::insert	0:,5,64	panic
+Vec<u32>::insert	0:,9,1	panic
+Vec<u32>::insert	0:,9,7	panic
+Vec<u32>::insert	0:,9,64	panic
+Vec<u32>::insert	1:5,0,1	4~[1, 5]
+Vec<u32>::insert	1:5,0,7	4~[7, 5]
+Vec<u32>::insert	1:5,0,64	4~[64, 5]
+Vec<u32>::insert	1:5,1,1	4~[5, 1]
+Vec<u32>::insert	1:5,1,7	4~[5, 7]
+Vec<u32>::insert	1:5,1,64	4~[5, 64]
+Vec<u32>::insert	1:5,2,1	panic
+Vec<u32>::insert	1:5,2,7	panic
+Vec<u32>::insert	1:5,2,64	panic
+Vec<u32>::insert	1:5,3,1	panic
+Vec<u32>::insert	1:5,3,7	panic
+Vec<u32>::insert	1:5,3,64	panic
+Vec<u32>::insert	1:5,5,1	panic
+Vec<u32>::insert	1:5,5,7	panic
+Vec<u32>::insert	1:5,5,64	panic
+Vec<u32>::insert	1:5,9,1	panic
+Vec<u32>::insert	1:5,9,7	panic
+Vec<u32>::insert	1:5,9,64	panic
+Vec<u32>::insert	3:1;2;3,0,1	6~[1, 1, 2, 3]
+Vec<u32>::insert	3:1;2;3,0,7	6~[7, 1, 2, 3]
+Vec<u32>::insert	3:1;2;3,0,64	6~[64, 1, 2, 3]
+Vec<u32>::insert	3:1;2;3,1,1	6~[1, 1, 2, 3]
+Vec<u32>::insert	3:1;2;3,1,7	6~[1, 7, 2, 3]
+Vec<u32>::insert	3:1;2;3,1,64	6~[1, 64, 2, 3]
+Vec<u32>::insert	3:1;2;3,2,1	6~[1, 2, 1, 3]
+Vec<u32>::insert	3:1;2;3,2,7	6~[1, 2, 7, 3]
+Vec<u32>::insert	3:1;2;3,2,64	6~[1, 2, 64, 3]
+Vec<u32>::insert	3:1;2;3,3,1	6~[1, 2, 3, 1]
+Vec<u32>::insert	3:1;2;3,3,7	6~[1, 2, 3, 7]
+Vec<u32>::insert	3:1;2;3,3,64	6~[1, 2, 3, 64]
+Vec<u32>::insert	3:1;2;3,5,1	panic
+Vec<u32>::insert	3:1;2;3,5,7	panic
+Vec<u32>::insert	3:1;2;3,5,64	panic
+Vec<u32>::insert	3:1;2;3,9,1	panic
+Vec<u32>::insert	3:1;2;3,9,7	panic
+Vec<u32>::insert	3:1;2;3,9,64	panic
+Vec<u32>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<u32>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<u32>::insert	8:7;7;9,0,64	8~[64, 7, 7, 9]
+Vec<u32>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<u32>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<u32>::insert	8:7;7;9,1,64	8~[7, 64, 7, 9]
+Vec<u32>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<u32>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<u32>::insert	8:7;7;9,2,64	8~[7, 7, 64, 9]
+Vec<u32>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<u32>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<u32>::insert	8:7;7;9,3,64	8~[7, 7, 9, 64]
+Vec<u32>::insert	8:7;7;9,5,1	panic
+Vec<u32>::insert	8:7;7;9,5,7	panic
+Vec<u32>::insert	8:7;7;9,5,64	panic
+Vec<u32>::insert	8:7;7;9,9,1	panic
+Vec<u32>::insert	8:7;7;9,9,7	panic
+Vec<u32>::insert	8:7;7;9,9,64	panic
+Vec<u32>::remove	0:,0	panic
+Vec<u32>::remove	0:,1	panic
+Vec<u32>::remove	0:,2	panic
+Vec<u32>::remove	0:,3	panic
+Vec<u32>::remove	0:,5	panic
+Vec<u32>::remove	0:,9	panic
+Vec<u32>::remove	1:5,0	5~1~[]
+Vec<u32>::remove	1:5,1	panic
+Vec<u32>::remove	1:5,2	panic
+Vec<u32>::remove	1:5,3	panic
+Vec<u32>::remove	1:5,5	panic
+Vec<u32>::remove	1:5,9	panic
+Vec<u32>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<u32>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<u32>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<u32>::remove	3:1;2;3,3	panic
+Vec<u32>::remove	3:1;2;3,5	panic
+Vec<u32>::remove	3:1;2;3,9	panic
+Vec<u32>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<u32>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<u32>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<u32>::remove	8:7;7;9,3	panic
+Vec<u32>::remove	8:7;7;9,5	panic
+Vec<u32>::remove	8:7;7;9,9	panic
+Vec<u32>::swap_remove	0:,0	panic
+Vec<u32>::swap_remove	0:,1	panic
+Vec<u32>::swap_remove	0:,2	panic
+Vec<u32>::swap_remove	0:,3	panic
+Vec<u32>::swap_remove	0:,5	panic
+Vec<u32>::swap_remove	0:,9	panic
+Vec<u32>::swap_remove	1:5,0	5~1~[]
+Vec<u32>::swap_remove	1:5,1	panic
+Vec<u32>::swap_remove	1:5,2	panic
+Vec<u32>::swap_remove	1:5,3	panic
+Vec<u32>::swap_remove	1:5,5	panic
+Vec<u32>::swap_remove	1:5,9	panic
+Vec<u32>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<u32>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<u32>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<u32>::swap_remove	3:1;2;3,3	panic
+Vec<u32>::swap_remove	3:1;2;3,5	panic
+Vec<u32>::swap_remove	3:1;2;3,9	panic
+Vec<u32>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<u32>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<u32>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<u32>::swap_remove	8:7;7;9,3	panic
+Vec<u32>::swap_remove	8:7;7;9,5	panic
+Vec<u32>::swap_remove	8:7;7;9,9	panic
+Vec<u32>::truncate	0:,0	0~[]
+Vec<u32>::truncate	0:,1	0~[]
+Vec<u32>::truncate	0:,2	0~[]
+Vec<u32>::truncate	0:,3	0~[]
+Vec<u32>::truncate	0:,5	0~[]
+Vec<u32>::truncate	0:,9	0~[]
+Vec<u32>::truncate	1:5,0	1~[]
+Vec<u32>::truncate	1:5,1	1~[5]
+Vec<u32>::truncate	1:5,2	1~[5]
+Vec<u32>::truncate	1:5,3	1~[5]
+Vec<u32>::truncate	1:5,5	1~[5]
+Vec<u32>::truncate	1:5,9	1~[5]
+Vec<u32>::truncate	3:1;2;3,0	3~[]
+Vec<u32>::truncate	3:1;2;3,1	3~[1]
+Vec<u32>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<u32>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<u32>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<u32>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<u32>::truncate	8:7;7;9,0	8~[]
+Vec<u32>::truncate	8:7;7;9,1	8~[7]
+Vec<u32>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<u32>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<u32>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<u32>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<u32>::clear	0:	0~[]
+Vec<u32>::clear	1:5	1~[]
+Vec<u32>::clear	3:1;2;3	3~[]
+Vec<u32>::clear	8:7;7;9	8~[]
+Vec<u32>::reserve	0:,0	0~[]
+Vec<u32>::reserve	0:,1	4~[]
+Vec<u32>::reserve	0:,2	4~[]
+Vec<u32>::reserve	0:,3	4~[]
+Vec<u32>::reserve	0:,5	5~[]
+Vec<u32>::reserve	0:,9	9~[]
+Vec<u32>::reserve	1:5,0	1~[5]
+Vec<u32>::reserve	1:5,1	4~[5]
+Vec<u32>::reserve	1:5,2	4~[5]
+Vec<u32>::reserve	1:5,3	4~[5]
+Vec<u32>::reserve	1:5,5	6~[5]
+Vec<u32>::reserve	1:5,9	10~[5]
+Vec<u32>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<u32>::reserve	3:1;2;3,1	6~[1, 2, 3]
+Vec<u32>::reserve	3:1;2;3,2	6~[1, 2, 3]
+Vec<u32>::reserve	3:1;2;3,3	6~[1, 2, 3]
+Vec<u32>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<u32>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<u32>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<u32>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<u32>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<u32>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<u32>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<u32>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<u32>::reserve_exact	0:,0	0~[]
+Vec<u32>::reserve_exact	0:,1	1~[]
+Vec<u32>::reserve_exact	0:,2	2~[]
+Vec<u32>::reserve_exact	0:,3	3~[]
+Vec<u32>::reserve_exact	0:,5	5~[]
+Vec<u32>::reserve_exact	0:,9	9~[]
+Vec<u32>::reserve_exact	1:5,0	1~[5]
+Vec<u32>::reserve_exact	1:5,1	2~[5]
+Vec<u32>::reserve_exact	1:5,2	3~[5]
+Vec<u32>::reserve_exact	1:5,3	4~[5]
+Vec<u32>::reserve_exact	1:5,5	6~[5]
+Vec<u32>::reserve_exact	1:5,9	10~[5]
+Vec<u32>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<u32>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<u32>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<u32>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<u32>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<u32>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<u32>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<u32>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<u32>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<u32>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<u32>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<u32>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<u32>::shrink_to_fit	0:	0~[]
+Vec<u32>::shrink_to_fit	1:5	1~[5]
+Vec<u32>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<u32>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<u32>::shrink_to	0:,0	0~[]
+Vec<u32>::shrink_to	0:,1	0~[]
+Vec<u32>::shrink_to	0:,2	0~[]
+Vec<u32>::shrink_to	0:,3	0~[]
+Vec<u32>::shrink_to	0:,5	0~[]
+Vec<u32>::shrink_to	0:,9	0~[]
+Vec<u32>::shrink_to	1:5,0	1~[5]
+Vec<u32>::shrink_to	1:5,1	1~[5]
+Vec<u32>::shrink_to	1:5,2	1~[5]
+Vec<u32>::shrink_to	1:5,3	1~[5]
+Vec<u32>::shrink_to	1:5,5	1~[5]
+Vec<u32>::shrink_to	1:5,9	1~[5]
+Vec<u32>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<u32>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<u32>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<u32>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<u32>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<u32>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<u32>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<u32>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<u32>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<u32>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<u32>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<u32>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<u32>::resize	0:,0,1	0~[]
+Vec<u32>::resize	0:,0,7	0~[]
+Vec<u32>::resize	0:,0,64	0~[]
+Vec<u32>::resize	0:,1,1	4~[1]
+Vec<u32>::resize	0:,1,7	4~[7]
+Vec<u32>::resize	0:,1,64	4~[64]
+Vec<u32>::resize	0:,2,1	4~[1, 1]
+Vec<u32>::resize	0:,2,7	4~[7, 7]
+Vec<u32>::resize	0:,2,64	4~[64, 64]
+Vec<u32>::resize	0:,3,1	4~[1, 1, 1]
+Vec<u32>::resize	0:,3,7	4~[7, 7, 7]
+Vec<u32>::resize	0:,3,64	4~[64, 64, 64]
+Vec<u32>::resize	0:,5,1	5~[1, 1, 1, 1, 1]
+Vec<u32>::resize	0:,5,7	5~[7, 7, 7, 7, 7]
+Vec<u32>::resize	0:,5,64	5~[64, 64, 64, 64, 64]
+Vec<u32>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<u32>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<u32>::resize	0:,9,64	9~[64, 64, 64, 64, 64, 64, 64, 64, 64]
+Vec<u32>::resize	1:5,0,1	1~[]
+Vec<u32>::resize	1:5,0,7	1~[]
+Vec<u32>::resize	1:5,0,64	1~[]
+Vec<u32>::resize	1:5,1,1	1~[5]
+Vec<u32>::resize	1:5,1,7	1~[5]
+Vec<u32>::resize	1:5,1,64	1~[5]
+Vec<u32>::resize	1:5,2,1	4~[5, 1]
+Vec<u32>::resize	1:5,2,7	4~[5, 7]
+Vec<u32>::resize	1:5,2,64	4~[5, 64]
+Vec<u32>::resize	1:5,3,1	4~[5, 1, 1]
+Vec<u32>::resize	1:5,3,7	4~[5, 7, 7]
+Vec<u32>::resize	1:5,3,64	4~[5, 64, 64]
+Vec<u32>::resize	1:5,5,1	5~[5, 1, 1, 1, 1]
+Vec<u32>::resize	1:5,5,7	5~[5, 7, 7, 7, 7]
+Vec<u32>::resize	1:5,5,64	5~[5, 64, 64, 64, 64]
+Vec<u32>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<u32>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<u32>::resize	1:5,9,64	9~[5, 64, 64, 64, 64, 64, 64, 64, 64]
+Vec<u32>::resize	3:1;2;3,0,1	3~[]
+Vec<u32>::resize	3:1;2;3,0,7	3~[]
+Vec<u32>::resize	3:1;2;3,0,64	3~[]
+Vec<u32>::resize	3:1;2;3,1,1	3~[1]
+Vec<u32>::resize	3:1;2;3,1,7	3~[1]
+Vec<u32>::resize	3:1;2;3,1,64	3~[1]
+Vec<u32>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<u32>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<u32>::resize	3:1;2;3,2,64	3~[1, 2]
+Vec<u32>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<u32>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<u32>::resize	3:1;2;3,3,64	3~[1, 2, 3]
+Vec<u32>::resize	3:1;2;3,5,1	6~[1, 2, 3, 1, 1]
+Vec<u32>::resize	3:1;2;3,5,7	6~[1, 2, 3, 7, 7]
+Vec<u32>::resize	3:1;2;3,5,64	6~[1, 2, 3, 64, 64]
+Vec<u32>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<u32>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<u32>::resize	3:1;2;3,9,64	9~[1, 2, 3, 64, 64, 64, 64, 64, 64]
+Vec<u32>::resize	8:7;7;9,0,1	8~[]
+Vec<u32>::resize	8:7;7;9,0,7	8~[]
+Vec<u32>::resize	8:7;7;9,0,64	8~[]
+Vec<u32>::resize	8:7;7;9,1,1	8~[7]
+Vec<u32>::resize	8:7;7;9,1,7	8~[7]
+Vec<u32>::resize	8:7;7;9,1,64	8~[7]
+Vec<u32>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<u32>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<u32>::resize	8:7;7;9,2,64	8~[7, 7]
+Vec<u32>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<u32>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<u32>::resize	8:7;7;9,3,64	8~[7, 7, 9]
+Vec<u32>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<u32>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<u32>::resize	8:7;7;9,5,64	8~[7, 7, 9, 64, 64]
+Vec<u32>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<u32>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<u32>::resize	8:7;7;9,9,64	16~[7, 7, 9, 64, 64, 64, 64, 64, 64]
+Vec<u32>::append	0:,0:	0~[]~0~[]
+Vec<u32>::append	0:,1:5	4~[5]~1~[]
+Vec<u32>::append	0:,3:1;2;3	4~[1, 2, 3]~3~[]
+Vec<u32>::append	0:,8:7;7;9	4~[7, 7, 9]~8~[]
+Vec<u32>::append	1:5,0:	1~[5]~0~[]
+Vec<u32>::append	1:5,1:5	4~[5, 5]~1~[]
+Vec<u32>::append	1:5,3:1;2;3	4~[5, 1, 2, 3]~3~[]
+Vec<u32>::append	1:5,8:7;7;9	4~[5, 7, 7, 9]~8~[]
+Vec<u32>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<u32>::append	3:1;2;3,1:5	6~[1, 2, 3, 5]~1~[]
+Vec<u32>::append	3:1;2;3,3:1;2;3	6~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<u32>::append	3:1;2;3,8:7;7;9	6~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<u32>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<u32>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<u32>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<u32>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<u32>::split_off	0:,0	0~[]~0~[]
+Vec<u32>::split_off	0:,1	panic
+Vec<u32>::split_off	0:,2	panic
+Vec<u32>::split_off	0:,3	panic
+Vec<u32>::split_off	0:,5	panic
+Vec<u32>::split_off	0:,9	panic
+Vec<u32>::split_off	1:5,0	1~[5]~1~[]
+Vec<u32>::split_off	1:5,1	0~[]~1~[5]
+Vec<u32>::split_off	1:5,2	panic
+Vec<u32>::split_off	1:5,3	panic
+Vec<u32>::split_off	1:5,5	panic
+Vec<u32>::split_off	1:5,9	panic
+Vec<u32>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<u32>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<u32>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<u32>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<u32>::split_off	3:1;2;3,5	panic
+Vec<u32>::split_off	3:1;2;3,9	panic
+Vec<u32>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<u32>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<u32>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<u32>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<u32>::split_off	8:7;7;9,5	panic
+Vec<u32>::split_off	8:7;7;9,9	panic
+Vec<u32>::extend_from_slice	0:,	0~[]
+Vec<u32>::extend_from_slice	0:,4	4~[4]
+Vec<u32>::extend_from_slice	0:,4;5;6	4~[4, 5, 6]
+Vec<u32>::extend_from_slice	1:5,	1~[5]
+Vec<u32>::extend_from_slice	1:5,4	4~[5, 4]
+Vec<u32>::extend_from_slice	1:5,4;5;6	4~[5, 4, 5, 6]
+Vec<u32>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<u32>::extend_from_slice	3:1;2;3,4	6~[1, 2, 3, 4]
+Vec<u32>::extend_from_slice	3:1;2;3,4;5;6	6~[1, 2, 3, 4, 5, 6]
+Vec<u32>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<u32>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<u32>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<u32>::as_slice	0:	[]~0~[]
+Vec<u32>::as_slice	1:5	[5]~1~[5]
+Vec<u32>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<u32>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<u32>::as_mut_slice	0:	[]~0~[]
+Vec<u32>::as_mut_slice	1:5	[5]~1~[5]
+Vec<u32>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<u32>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<u32>::dedup	0:	0~[]
+Vec<u32>::dedup	1:5	1~[5]
+Vec<u32>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<u32>::dedup	8:7;7;9	8~[7, 9]
+Vec<u32>::retain	0:,gt2	0~[]
+Vec<u32>::retain	0:,even	0~[]
+Vec<u32>::retain	1:5,gt2	1~[5]
+Vec<u32>::retain	1:5,even	1~[]
+Vec<u32>::retain	3:1;2;3,gt2	3~[3]
+Vec<u32>::retain	3:1;2;3,even	3~[2]
+Vec<u32>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<u32>::retain	8:7;7;9,even	8~[]
+Vec<u64>::new		0~[]
+Vec<u64>::with_capacity	0	0~[]
+Vec<u64>::with_capacity	1	1~[]
+Vec<u64>::with_capacity	2	2~[]
+Vec<u64>::with_capacity	3	3~[]
+Vec<u64>::with_capacity	5	5~[]
+Vec<u64>::with_capacity	9	9~[]
+Vec<u64>::len	0:	0~0~[]
+Vec<u64>::len	1:5	1~1~[5]
+Vec<u64>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<u64>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<u64>::capacity	0:	0~0~[]
+Vec<u64>::capacity	1:5	1~1~[5]
+Vec<u64>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<u64>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<u64>::is_empty	0:	true~0~[]
+Vec<u64>::is_empty	1:5	false~1~[5]
+Vec<u64>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<u64>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<u64>::push	0:,1	4~[1]
+Vec<u64>::push	0:,7	4~[7]
+Vec<u64>::push	0:,-1	4~[18446744073709551615]
+Vec<u64>::push	1:5,1	4~[5, 1]
+Vec<u64>::push	1:5,7	4~[5, 7]
+Vec<u64>::push	1:5,-1	4~[5, 18446744073709551615]
+Vec<u64>::push	3:1;2;3,1	6~[1, 2, 3, 1]
+Vec<u64>::push	3:1;2;3,7	6~[1, 2, 3, 7]
+Vec<u64>::push	3:1;2;3,-1	6~[1, 2, 3, 18446744073709551615]
+Vec<u64>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<u64>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<u64>::push	8:7;7;9,-1	8~[7, 7, 9, 18446744073709551615]
+Vec<u64>::pop	0:	none~0~[]
+Vec<u64>::pop	1:5	5~1~[]
+Vec<u64>::pop	3:1;2;3	3~3~[1, 2]
+Vec<u64>::pop	8:7;7;9	9~8~[7, 7]
+Vec<u64>::insert	0:,0,1	4~[1]
+Vec<u64>::insert	0:,0,7	4~[7]
+Vec<u64>::insert	0:,0,-1	4~[18446744073709551615]
+Vec<u64>::insert	0:,1,1	panic
+Vec<u64>::insert	0:,1,7	panic
+Vec<u64>::insert	0:,1,-1	panic
+Vec<u64>::insert	0:,2,1	panic
+Vec<u64>::insert	0:,2,7	panic
+Vec<u64>::insert	0:,2,-1	panic
+Vec<u64>::insert	0:,3,1	panic
+Vec<u64>::insert	0:,3,7	panic
+Vec<u64>::insert	0:,3,-1	panic
+Vec<u64>::insert	0:,5,1	panic
+Vec<u64>::insert	0:,5,7	panic
+Vec<u64>::insert	0:,5,-1	panic
+Vec<u64>::insert	0:,9,1	panic
+Vec<u64>::insert	0:,9,7	panic
+Vec<u64>::insert	0:,9,-1	panic
+Vec<u64>::insert	1:5,0,1	4~[1, 5]
+Vec<u64>::insert	1:5,0,7	4~[7, 5]
+Vec<u64>::insert	1:5,0,-1	4~[18446744073709551615, 5]
+Vec<u64>::insert	1:5,1,1	4~[5, 1]
+Vec<u64>::insert	1:5,1,7	4~[5, 7]
+Vec<u64>::insert	1:5,1,-1	4~[5, 18446744073709551615]
+Vec<u64>::insert	1:5,2,1	panic
+Vec<u64>::insert	1:5,2,7	panic
+Vec<u64>::insert	1:5,2,-1	panic
+Vec<u64>::insert	1:5,3,1	panic
+Vec<u64>::insert	1:5,3,7	panic
+Vec<u64>::insert	1:5,3,-1	panic
+Vec<u64>::insert	1:5,5,1	panic
+Vec<u64>::insert	1:5,5,7	panic
+Vec<u64>::insert	1:5,5,-1	panic
+Vec<u64>::insert	1:5,9,1	panic
+Vec<u64>::insert	1:5,9,7	panic
+Vec<u64>::insert	1:5,9,-1	panic
+Vec<u64>::insert	3:1;2;3,0,1	6~[1, 1, 2, 3]
+Vec<u64>::insert	3:1;2;3,0,7	6~[7, 1, 2, 3]
+Vec<u64>::insert	3:1;2;3,0,-1	6~[18446744073709551615, 1, 2, 3]
+Vec<u64>::insert	3:1;2;3,1,1	6~[1, 1, 2, 3]
+Vec<u64>::insert	3:1;2;3,1,7	6~[1, 7, 2, 3]
+Vec<u64>::insert	3:1;2;3,1,-1	6~[1, 18446744073709551615, 2, 3]
+Vec<u64>::insert	3:1;2;3,2,1	6~[1, 2, 1, 3]
+Vec<u64>::insert	3:1;2;3,2,7	6~[1, 2, 7, 3]
+Vec<u64>::insert	3:1;2;3,2,-1	6~[1, 2, 18446744073709551615, 3]
+Vec<u64>::insert	3:1;2;3,3,1	6~[1, 2, 3, 1]
+Vec<u64>::insert	3:1;2;3,3,7	6~[1, 2, 3, 7]
+Vec<u64>::insert	3:1;2;3,3,-1	6~[1, 2, 3, 18446744073709551615]
+Vec<u64>::insert	3:1;2;3,5,1	panic
+Vec<u64>::insert	3:1;2;3,5,7	panic
+Vec<u64>::insert	3:1;2;3,5,-1	panic
+Vec<u64>::insert	3:1;2;3,9,1	panic
+Vec<u64>::insert	3:1;2;3,9,7	panic
+Vec<u64>::insert	3:1;2;3,9,-1	panic
+Vec<u64>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<u64>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<u64>::insert	8:7;7;9,0,-1	8~[18446744073709551615, 7, 7, 9]
+Vec<u64>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<u64>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<u64>::insert	8:7;7;9,1,-1	8~[7, 18446744073709551615, 7, 9]
+Vec<u64>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<u64>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<u64>::insert	8:7;7;9,2,-1	8~[7, 7, 18446744073709551615, 9]
+Vec<u64>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<u64>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<u64>::insert	8:7;7;9,3,-1	8~[7, 7, 9, 18446744073709551615]
+Vec<u64>::insert	8:7;7;9,5,1	panic
+Vec<u64>::insert	8:7;7;9,5,7	panic
+Vec<u64>::insert	8:7;7;9,5,-1	panic
+Vec<u64>::insert	8:7;7;9,9,1	panic
+Vec<u64>::insert	8:7;7;9,9,7	panic
+Vec<u64>::insert	8:7;7;9,9,-1	panic
+Vec<u64>::remove	0:,0	panic
+Vec<u64>::remove	0:,1	panic
+Vec<u64>::remove	0:,2	panic
+Vec<u64>::remove	0:,3	panic
+Vec<u64>::remove	0:,5	panic
+Vec<u64>::remove	0:,9	panic
+Vec<u64>::remove	1:5,0	5~1~[]
+Vec<u64>::remove	1:5,1	panic
+Vec<u64>::remove	1:5,2	panic
+Vec<u64>::remove	1:5,3	panic
+Vec<u64>::remove	1:5,5	panic
+Vec<u64>::remove	1:5,9	panic
+Vec<u64>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<u64>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<u64>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<u64>::remove	3:1;2;3,3	panic
+Vec<u64>::remove	3:1;2;3,5	panic
+Vec<u64>::remove	3:1;2;3,9	panic
+Vec<u64>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<u64>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<u64>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<u64>::remove	8:7;7;9,3	panic
+Vec<u64>::remove	8:7;7;9,5	panic
+Vec<u64>::remove	8:7;7;9,9	panic
+Vec<u64>::swap_remove	0:,0	panic
+Vec<u64>::swap_remove	0:,1	panic
+Vec<u64>::swap_remove	0:,2	panic
+Vec<u64>::swap_remove	0:,3	panic
+Vec<u64>::swap_remove	0:,5	panic
+Vec<u64>::swap_remove	0:,9	panic
+Vec<u64>::swap_remove	1:5,0	5~1~[]
+Vec<u64>::swap_remove	1:5,1	panic
+Vec<u64>::swap_remove	1:5,2	panic
+Vec<u64>::swap_remove	1:5,3	panic
+Vec<u64>::swap_remove	1:5,5	panic
+Vec<u64>::swap_remove	1:5,9	panic
+Vec<u64>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<u64>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<u64>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<u64>::swap_remove	3:1;2;3,3	panic
+Vec<u64>::swap_remove	3:1;2;3,5	panic
+Vec<u64>::swap_remove	3:1;2;3,9	panic
+Vec<u64>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<u64>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<u64>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<u64>::swap_remove	8:7;7;9,3	panic
+Vec<u64>::swap_remove	8:7;7;9,5	panic
+Vec<u64>::swap_remove	8:7;7;9,9	panic
+Vec<u64>::truncate	0:,0	0~[]
+Vec<u64>::truncate	0:,1	0~[]
+Vec<u64>::truncate	0:,2	0~[]
+Vec<u64>::truncate	0:,3	0~[]
+Vec<u64>::truncate	0:,5	0~[]
+Vec<u64>::truncate	0:,9	0~[]
+Vec<u64>::truncate	1:5,0	1~[]
+Vec<u64>::truncate	1:5,1	1~[5]
+Vec<u64>::truncate	1:5,2	1~[5]
+Vec<u64>::truncate	1:5,3	1~[5]
+Vec<u64>::truncate	1:5,5	1~[5]
+Vec<u64>::truncate	1:5,9	1~[5]
+Vec<u64>::truncate	3:1;2;3,0	3~[]
+Vec<u64>::truncate	3:1;2;3,1	3~[1]
+Vec<u64>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<u64>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<u64>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<u64>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<u64>::truncate	8:7;7;9,0	8~[]
+Vec<u64>::truncate	8:7;7;9,1	8~[7]
+Vec<u64>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<u64>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<u64>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<u64>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<u64>::clear	0:	0~[]
+Vec<u64>::clear	1:5	1~[]
+Vec<u64>::clear	3:1;2;3	3~[]
+Vec<u64>::clear	8:7;7;9	8~[]
+Vec<u64>::reserve	0:,0	0~[]
+Vec<u64>::reserve	0:,1	4~[]
+Vec<u64>::reserve	0:,2	4~[]
+Vec<u64>::reserve	0:,3	4~[]
+Vec<u64>::reserve	0:,5	5~[]
+Vec<u64>::reserve	0:,9	9~[]
+Vec<u64>::reserve	1:5,0	1~[5]
+Vec<u64>::reserve	1:5,1	4~[5]
+Vec<u64>::reserve	1:5,2	4~[5]
+Vec<u64>::reserve	1:5,3	4~[5]
+Vec<u64>::reserve	1:5,5	6~[5]
+Vec<u64>::reserve	1:5,9	10~[5]
+Vec<u64>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<u64>::reserve	3:1;2;3,1	6~[1, 2, 3]
+Vec<u64>::reserve	3:1;2;3,2	6~[1, 2, 3]
+Vec<u64>::reserve	3:1;2;3,3	6~[1, 2, 3]
+Vec<u64>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<u64>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<u64>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<u64>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<u64>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<u64>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<u64>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<u64>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<u64>::reserve_exact	0:,0	0~[]
+Vec<u64>::reserve_exact	0:,1	1~[]
+Vec<u64>::reserve_exact	0:,2	2~[]
+Vec<u64>::reserve_exact	0:,3	3~[]
+Vec<u64>::reserve_exact	0:,5	5~[]
+Vec<u64>::reserve_exact	0:,9	9~[]
+Vec<u64>::reserve_exact	1:5,0	1~[5]
+Vec<u64>::reserve_exact	1:5,1	2~[5]
+Vec<u64>::reserve_exact	1:5,2	3~[5]
+Vec<u64>::reserve_exact	1:5,3	4~[5]
+Vec<u64>::reserve_exact	1:5,5	6~[5]
+Vec<u64>::reserve_exact	1:5,9	10~[5]
+Vec<u64>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<u64>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<u64>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<u64>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<u64>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<u64>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<u64>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<u64>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<u64>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<u64>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<u64>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<u64>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<u64>::shrink_to_fit	0:	0~[]
+Vec<u64>::shrink_to_fit	1:5	1~[5]
+Vec<u64>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<u64>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<u64>::shrink_to	0:,0	0~[]
+Vec<u64>::shrink_to	0:,1	0~[]
+Vec<u64>::shrink_to	0:,2	0~[]
+Vec<u64>::shrink_to	0:,3	0~[]
+Vec<u64>::shrink_to	0:,5	0~[]
+Vec<u64>::shrink_to	0:,9	0~[]
+Vec<u64>::shrink_to	1:5,0	1~[5]
+Vec<u64>::shrink_to	1:5,1	1~[5]
+Vec<u64>::shrink_to	1:5,2	1~[5]
+Vec<u64>::shrink_to	1:5,3	1~[5]
+Vec<u64>::shrink_to	1:5,5	1~[5]
+Vec<u64>::shrink_to	1:5,9	1~[5]
+Vec<u64>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<u64>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<u64>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<u64>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<u64>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<u64>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<u64>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<u64>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<u64>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<u64>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<u64>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<u64>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<u64>::resize	0:,0,1	0~[]
+Vec<u64>::resize	0:,0,7	0~[]
+Vec<u64>::resize	0:,0,-1	0~[]
+Vec<u64>::resize	0:,1,1	4~[1]
+Vec<u64>::resize	0:,1,7	4~[7]
+Vec<u64>::resize	0:,1,-1	4~[18446744073709551615]
+Vec<u64>::resize	0:,2,1	4~[1, 1]
+Vec<u64>::resize	0:,2,7	4~[7, 7]
+Vec<u64>::resize	0:,2,-1	4~[18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	0:,3,1	4~[1, 1, 1]
+Vec<u64>::resize	0:,3,7	4~[7, 7, 7]
+Vec<u64>::resize	0:,3,-1	4~[18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	0:,5,1	5~[1, 1, 1, 1, 1]
+Vec<u64>::resize	0:,5,7	5~[7, 7, 7, 7, 7]
+Vec<u64>::resize	0:,5,-1	5~[18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<u64>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<u64>::resize	0:,9,-1	9~[18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	1:5,0,1	1~[]
+Vec<u64>::resize	1:5,0,7	1~[]
+Vec<u64>::resize	1:5,0,-1	1~[]
+Vec<u64>::resize	1:5,1,1	1~[5]
+Vec<u64>::resize	1:5,1,7	1~[5]
+Vec<u64>::resize	1:5,1,-1	1~[5]
+Vec<u64>::resize	1:5,2,1	4~[5, 1]
+Vec<u64>::resize	1:5,2,7	4~[5, 7]
+Vec<u64>::resize	1:5,2,-1	4~[5, 18446744073709551615]
+Vec<u64>::resize	1:5,3,1	4~[5, 1, 1]
+Vec<u64>::resize	1:5,3,7	4~[5, 7, 7]
+Vec<u64>::resize	1:5,3,-1	4~[5, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	1:5,5,1	5~[5, 1, 1, 1, 1]
+Vec<u64>::resize	1:5,5,7	5~[5, 7, 7, 7, 7]
+Vec<u64>::resize	1:5,5,-1	5~[5, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<u64>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<u64>::resize	1:5,9,-1	9~[5, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	3:1;2;3,0,1	3~[]
+Vec<u64>::resize	3:1;2;3,0,7	3~[]
+Vec<u64>::resize	3:1;2;3,0,-1	3~[]
+Vec<u64>::resize	3:1;2;3,1,1	3~[1]
+Vec<u64>::resize	3:1;2;3,1,7	3~[1]
+Vec<u64>::resize	3:1;2;3,1,-1	3~[1]
+Vec<u64>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<u64>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<u64>::resize	3:1;2;3,2,-1	3~[1, 2]
+Vec<u64>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<u64>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<u64>::resize	3:1;2;3,3,-1	3~[1, 2, 3]
+Vec<u64>::resize	3:1;2;3,5,1	6~[1, 2, 3, 1, 1]
+Vec<u64>::resize	3:1;2;3,5,7	6~[1, 2, 3, 7, 7]
+Vec<u64>::resize	3:1;2;3,5,-1	6~[1, 2, 3, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<u64>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<u64>::resize	3:1;2;3,9,-1	9~[1, 2, 3, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	8:7;7;9,0,1	8~[]
+Vec<u64>::resize	8:7;7;9,0,7	8~[]
+Vec<u64>::resize	8:7;7;9,0,-1	8~[]
+Vec<u64>::resize	8:7;7;9,1,1	8~[7]
+Vec<u64>::resize	8:7;7;9,1,7	8~[7]
+Vec<u64>::resize	8:7;7;9,1,-1	8~[7]
+Vec<u64>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<u64>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<u64>::resize	8:7;7;9,2,-1	8~[7, 7]
+Vec<u64>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<u64>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<u64>::resize	8:7;7;9,3,-1	8~[7, 7, 9]
+Vec<u64>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<u64>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<u64>::resize	8:7;7;9,5,-1	8~[7, 7, 9, 18446744073709551615, 18446744073709551615]
+Vec<u64>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<u64>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<u64>::resize	8:7;7;9,9,-1	16~[7, 7, 9, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<u64>::append	0:,0:	0~[]~0~[]
+Vec<u64>::append	0:,1:5	4~[5]~1~[]
+Vec<u64>::append	0:,3:1;2;3	4~[1, 2, 3]~3~[]
+Vec<u64>::append	0:,8:7;7;9	4~[7, 7, 9]~8~[]
+Vec<u64>::append	1:5,0:	1~[5]~0~[]
+Vec<u64>::append	1:5,1:5	4~[5, 5]~1~[]
+Vec<u64>::append	1:5,3:1;2;3	4~[5, 1, 2, 3]~3~[]
+Vec<u64>::append	1:5,8:7;7;9	4~[5, 7, 7, 9]~8~[]
+Vec<u64>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<u64>::append	3:1;2;3,1:5	6~[1, 2, 3, 5]~1~[]
+Vec<u64>::append	3:1;2;3,3:1;2;3	6~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<u64>::append	3:1;2;3,8:7;7;9	6~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<u64>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<u64>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<u64>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<u64>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<u64>::split_off	0:,0	0~[]~0~[]
+Vec<u64>::split_off	0:,1	panic
+Vec<u64>::split_off	0:,2	panic
+Vec<u64>::split_off	0:,3	panic
+Vec<u64>::split_off	0:,5	panic
+Vec<u64>::split_off	0:,9	panic
+Vec<u64>::split_off	1:5,0	1~[5]~1~[]
+Vec<u64>::split_off	1:5,1	0~[]~1~[5]
+Vec<u64>::split_off	1:5,2	panic
+Vec<u64>::split_off	1:5,3	panic
+Vec<u64>::split_off	1:5,5	panic
+Vec<u64>::split_off	1:5,9	panic
+Vec<u64>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<u64>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<u64>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<u64>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<u64>::split_off	3:1;2;3,5	panic
+Vec<u64>::split_off	3:1;2;3,9	panic
+Vec<u64>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<u64>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<u64>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<u64>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<u64>::split_off	8:7;7;9,5	panic
+Vec<u64>::split_off	8:7;7;9,9	panic
+Vec<u64>::extend_from_slice	0:,	0~[]
+Vec<u64>::extend_from_slice	0:,4	4~[4]
+Vec<u64>::extend_from_slice	0:,4;5;6	4~[4, 5, 6]
+Vec<u64>::extend_from_slice	1:5,	1~[5]
+Vec<u64>::extend_from_slice	1:5,4	4~[5, 4]
+Vec<u64>::extend_from_slice	1:5,4;5;6	4~[5, 4, 5, 6]
+Vec<u64>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<u64>::extend_from_slice	3:1;2;3,4	6~[1, 2, 3, 4]
+Vec<u64>::extend_from_slice	3:1;2;3,4;5;6	6~[1, 2, 3, 4, 5, 6]
+Vec<u64>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<u64>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<u64>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<u64>::as_slice	0:	[]~0~[]
+Vec<u64>::as_slice	1:5	[5]~1~[5]
+Vec<u64>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<u64>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<u64>::as_mut_slice	0:	[]~0~[]
+Vec<u64>::as_mut_slice	1:5	[5]~1~[5]
+Vec<u64>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<u64>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<u64>::dedup	0:	0~[]
+Vec<u64>::dedup	1:5	1~[5]
+Vec<u64>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<u64>::dedup	8:7;7;9	8~[7, 9]
+Vec<u64>::retain	0:,gt2	0~[]
+Vec<u64>::retain	0:,even	0~[]
+Vec<u64>::retain	1:5,gt2	1~[5]
+Vec<u64>::retain	1:5,even	1~[]
+Vec<u64>::retain	3:1;2;3,gt2	3~[3]
+Vec<u64>::retain	3:1;2;3,even	3~[2]
+Vec<u64>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<u64>::retain	8:7;7;9,even	8~[]
+Vec<usize>::new		0~[]
+Vec<usize>::with_capacity	0	0~[]
+Vec<usize>::with_capacity	1	1~[]
+Vec<usize>::with_capacity	2	2~[]
+Vec<usize>::with_capacity	3	3~[]
+Vec<usize>::with_capacity	5	5~[]
+Vec<usize>::with_capacity	9	9~[]
+Vec<usize>::len	0:	0~0~[]
+Vec<usize>::len	1:5	1~1~[5]
+Vec<usize>::len	3:1;2;3	3~3~[1, 2, 3]
+Vec<usize>::len	8:7;7;9	3~8~[7, 7, 9]
+Vec<usize>::capacity	0:	0~0~[]
+Vec<usize>::capacity	1:5	1~1~[5]
+Vec<usize>::capacity	3:1;2;3	3~3~[1, 2, 3]
+Vec<usize>::capacity	8:7;7;9	8~8~[7, 7, 9]
+Vec<usize>::is_empty	0:	true~0~[]
+Vec<usize>::is_empty	1:5	false~1~[5]
+Vec<usize>::is_empty	3:1;2;3	false~3~[1, 2, 3]
+Vec<usize>::is_empty	8:7;7;9	false~8~[7, 7, 9]
+Vec<usize>::push	0:,1	4~[1]
+Vec<usize>::push	0:,7	4~[7]
+Vec<usize>::push	0:,-1	4~[18446744073709551615]
+Vec<usize>::push	1:5,1	4~[5, 1]
+Vec<usize>::push	1:5,7	4~[5, 7]
+Vec<usize>::push	1:5,-1	4~[5, 18446744073709551615]
+Vec<usize>::push	3:1;2;3,1	6~[1, 2, 3, 1]
+Vec<usize>::push	3:1;2;3,7	6~[1, 2, 3, 7]
+Vec<usize>::push	3:1;2;3,-1	6~[1, 2, 3, 18446744073709551615]
+Vec<usize>::push	8:7;7;9,1	8~[7, 7, 9, 1]
+Vec<usize>::push	8:7;7;9,7	8~[7, 7, 9, 7]
+Vec<usize>::push	8:7;7;9,-1	8~[7, 7, 9, 18446744073709551615]
+Vec<usize>::pop	0:	none~0~[]
+Vec<usize>::pop	1:5	5~1~[]
+Vec<usize>::pop	3:1;2;3	3~3~[1, 2]
+Vec<usize>::pop	8:7;7;9	9~8~[7, 7]
+Vec<usize>::insert	0:,0,1	4~[1]
+Vec<usize>::insert	0:,0,7	4~[7]
+Vec<usize>::insert	0:,0,-1	4~[18446744073709551615]
+Vec<usize>::insert	0:,1,1	panic
+Vec<usize>::insert	0:,1,7	panic
+Vec<usize>::insert	0:,1,-1	panic
+Vec<usize>::insert	0:,2,1	panic
+Vec<usize>::insert	0:,2,7	panic
+Vec<usize>::insert	0:,2,-1	panic
+Vec<usize>::insert	0:,3,1	panic
+Vec<usize>::insert	0:,3,7	panic
+Vec<usize>::insert	0:,3,-1	panic
+Vec<usize>::insert	0:,5,1	panic
+Vec<usize>::insert	0:,5,7	panic
+Vec<usize>::insert	0:,5,-1	panic
+Vec<usize>::insert	0:,9,1	panic
+Vec<usize>::insert	0:,9,7	panic
+Vec<usize>::insert	0:,9,-1	panic
+Vec<usize>::insert	1:5,0,1	4~[1, 5]
+Vec<usize>::insert	1:5,0,7	4~[7, 5]
+Vec<usize>::insert	1:5,0,-1	4~[18446744073709551615, 5]
+Vec<usize>::insert	1:5,1,1	4~[5, 1]
+Vec<usize>::insert	1:5,1,7	4~[5, 7]
+Vec<usize>::insert	1:5,1,-1	4~[5, 18446744073709551615]
+Vec<usize>::insert	1:5,2,1	panic
+Vec<usize>::insert	1:5,2,7	panic
+Vec<usize>::insert	1:5,2,-1	panic
+Vec<usize>::insert	1:5,3,1	panic
+Vec<usize>::insert	1:5,3,7	panic
+Vec<usize>::insert	1:5,3,-1	panic
+Vec<usize>::insert	1:5,5,1	panic
+Vec<usize>::insert	1:5,5,7	panic
+Vec<usize>::insert	1:5,5,-1	panic
+Vec<usize>::insert	1:5,9,1	panic
+Vec<usize>::insert	1:5,9,7	panic
+Vec<usize>::insert	1:5,9,-1	panic
+Vec<usize>::insert	3:1;2;3,0,1	6~[1, 1, 2, 3]
+Vec<usize>::insert	3:1;2;3,0,7	6~[7, 1, 2, 3]
+Vec<usize>::insert	3:1;2;3,0,-1	6~[18446744073709551615, 1, 2, 3]
+Vec<usize>::insert	3:1;2;3,1,1	6~[1, 1, 2, 3]
+Vec<usize>::insert	3:1;2;3,1,7	6~[1, 7, 2, 3]
+Vec<usize>::insert	3:1;2;3,1,-1	6~[1, 18446744073709551615, 2, 3]
+Vec<usize>::insert	3:1;2;3,2,1	6~[1, 2, 1, 3]
+Vec<usize>::insert	3:1;2;3,2,7	6~[1, 2, 7, 3]
+Vec<usize>::insert	3:1;2;3,2,-1	6~[1, 2, 18446744073709551615, 3]
+Vec<usize>::insert	3:1;2;3,3,1	6~[1, 2, 3, 1]
+Vec<usize>::insert	3:1;2;3,3,7	6~[1, 2, 3, 7]
+Vec<usize>::insert	3:1;2;3,3,-1	6~[1, 2, 3, 18446744073709551615]
+Vec<usize>::insert	3:1;2;3,5,1	panic
+Vec<usize>::insert	3:1;2;3,5,7	panic
+Vec<usize>::insert	3:1;2;3,5,-1	panic
+Vec<usize>::insert	3:1;2;3,9,1	panic
+Vec<usize>::insert	3:1;2;3,9,7	panic
+Vec<usize>::insert	3:1;2;3,9,-1	panic
+Vec<usize>::insert	8:7;7;9,0,1	8~[1, 7, 7, 9]
+Vec<usize>::insert	8:7;7;9,0,7	8~[7, 7, 7, 9]
+Vec<usize>::insert	8:7;7;9,0,-1	8~[18446744073709551615, 7, 7, 9]
+Vec<usize>::insert	8:7;7;9,1,1	8~[7, 1, 7, 9]
+Vec<usize>::insert	8:7;7;9,1,7	8~[7, 7, 7, 9]
+Vec<usize>::insert	8:7;7;9,1,-1	8~[7, 18446744073709551615, 7, 9]
+Vec<usize>::insert	8:7;7;9,2,1	8~[7, 7, 1, 9]
+Vec<usize>::insert	8:7;7;9,2,7	8~[7, 7, 7, 9]
+Vec<usize>::insert	8:7;7;9,2,-1	8~[7, 7, 18446744073709551615, 9]
+Vec<usize>::insert	8:7;7;9,3,1	8~[7, 7, 9, 1]
+Vec<usize>::insert	8:7;7;9,3,7	8~[7, 7, 9, 7]
+Vec<usize>::insert	8:7;7;9,3,-1	8~[7, 7, 9, 18446744073709551615]
+Vec<usize>::insert	8:7;7;9,5,1	panic
+Vec<usize>::insert	8:7;7;9,5,7	panic
+Vec<usize>::insert	8:7;7;9,5,-1	panic
+Vec<usize>::insert	8:7;7;9,9,1	panic
+Vec<usize>::insert	8:7;7;9,9,7	panic
+Vec<usize>::insert	8:7;7;9,9,-1	panic
+Vec<usize>::remove	0:,0	panic
+Vec<usize>::remove	0:,1	panic
+Vec<usize>::remove	0:,2	panic
+Vec<usize>::remove	0:,3	panic
+Vec<usize>::remove	0:,5	panic
+Vec<usize>::remove	0:,9	panic
+Vec<usize>::remove	1:5,0	5~1~[]
+Vec<usize>::remove	1:5,1	panic
+Vec<usize>::remove	1:5,2	panic
+Vec<usize>::remove	1:5,3	panic
+Vec<usize>::remove	1:5,5	panic
+Vec<usize>::remove	1:5,9	panic
+Vec<usize>::remove	3:1;2;3,0	1~3~[2, 3]
+Vec<usize>::remove	3:1;2;3,1	2~3~[1, 3]
+Vec<usize>::remove	3:1;2;3,2	3~3~[1, 2]
+Vec<usize>::remove	3:1;2;3,3	panic
+Vec<usize>::remove	3:1;2;3,5	panic
+Vec<usize>::remove	3:1;2;3,9	panic
+Vec<usize>::remove	8:7;7;9,0	7~8~[7, 9]
+Vec<usize>::remove	8:7;7;9,1	7~8~[7, 9]
+Vec<usize>::remove	8:7;7;9,2	9~8~[7, 7]
+Vec<usize>::remove	8:7;7;9,3	panic
+Vec<usize>::remove	8:7;7;9,5	panic
+Vec<usize>::remove	8:7;7;9,9	panic
+Vec<usize>::swap_remove	0:,0	panic
+Vec<usize>::swap_remove	0:,1	panic
+Vec<usize>::swap_remove	0:,2	panic
+Vec<usize>::swap_remove	0:,3	panic
+Vec<usize>::swap_remove	0:,5	panic
+Vec<usize>::swap_remove	0:,9	panic
+Vec<usize>::swap_remove	1:5,0	5~1~[]
+Vec<usize>::swap_remove	1:5,1	panic
+Vec<usize>::swap_remove	1:5,2	panic
+Vec<usize>::swap_remove	1:5,3	panic
+Vec<usize>::swap_remove	1:5,5	panic
+Vec<usize>::swap_remove	1:5,9	panic
+Vec<usize>::swap_remove	3:1;2;3,0	1~3~[3, 2]
+Vec<usize>::swap_remove	3:1;2;3,1	2~3~[1, 3]
+Vec<usize>::swap_remove	3:1;2;3,2	3~3~[1, 2]
+Vec<usize>::swap_remove	3:1;2;3,3	panic
+Vec<usize>::swap_remove	3:1;2;3,5	panic
+Vec<usize>::swap_remove	3:1;2;3,9	panic
+Vec<usize>::swap_remove	8:7;7;9,0	7~8~[9, 7]
+Vec<usize>::swap_remove	8:7;7;9,1	7~8~[7, 9]
+Vec<usize>::swap_remove	8:7;7;9,2	9~8~[7, 7]
+Vec<usize>::swap_remove	8:7;7;9,3	panic
+Vec<usize>::swap_remove	8:7;7;9,5	panic
+Vec<usize>::swap_remove	8:7;7;9,9	panic
+Vec<usize>::truncate	0:,0	0~[]
+Vec<usize>::truncate	0:,1	0~[]
+Vec<usize>::truncate	0:,2	0~[]
+Vec<usize>::truncate	0:,3	0~[]
+Vec<usize>::truncate	0:,5	0~[]
+Vec<usize>::truncate	0:,9	0~[]
+Vec<usize>::truncate	1:5,0	1~[]
+Vec<usize>::truncate	1:5,1	1~[5]
+Vec<usize>::truncate	1:5,2	1~[5]
+Vec<usize>::truncate	1:5,3	1~[5]
+Vec<usize>::truncate	1:5,5	1~[5]
+Vec<usize>::truncate	1:5,9	1~[5]
+Vec<usize>::truncate	3:1;2;3,0	3~[]
+Vec<usize>::truncate	3:1;2;3,1	3~[1]
+Vec<usize>::truncate	3:1;2;3,2	3~[1, 2]
+Vec<usize>::truncate	3:1;2;3,3	3~[1, 2, 3]
+Vec<usize>::truncate	3:1;2;3,5	3~[1, 2, 3]
+Vec<usize>::truncate	3:1;2;3,9	3~[1, 2, 3]
+Vec<usize>::truncate	8:7;7;9,0	8~[]
+Vec<usize>::truncate	8:7;7;9,1	8~[7]
+Vec<usize>::truncate	8:7;7;9,2	8~[7, 7]
+Vec<usize>::truncate	8:7;7;9,3	8~[7, 7, 9]
+Vec<usize>::truncate	8:7;7;9,5	8~[7, 7, 9]
+Vec<usize>::truncate	8:7;7;9,9	8~[7, 7, 9]
+Vec<usize>::clear	0:	0~[]
+Vec<usize>::clear	1:5	1~[]
+Vec<usize>::clear	3:1;2;3	3~[]
+Vec<usize>::clear	8:7;7;9	8~[]
+Vec<usize>::reserve	0:,0	0~[]
+Vec<usize>::reserve	0:,1	4~[]
+Vec<usize>::reserve	0:,2	4~[]
+Vec<usize>::reserve	0:,3	4~[]
+Vec<usize>::reserve	0:,5	5~[]
+Vec<usize>::reserve	0:,9	9~[]
+Vec<usize>::reserve	1:5,0	1~[5]
+Vec<usize>::reserve	1:5,1	4~[5]
+Vec<usize>::reserve	1:5,2	4~[5]
+Vec<usize>::reserve	1:5,3	4~[5]
+Vec<usize>::reserve	1:5,5	6~[5]
+Vec<usize>::reserve	1:5,9	10~[5]
+Vec<usize>::reserve	3:1;2;3,0	3~[1, 2, 3]
+Vec<usize>::reserve	3:1;2;3,1	6~[1, 2, 3]
+Vec<usize>::reserve	3:1;2;3,2	6~[1, 2, 3]
+Vec<usize>::reserve	3:1;2;3,3	6~[1, 2, 3]
+Vec<usize>::reserve	3:1;2;3,5	8~[1, 2, 3]
+Vec<usize>::reserve	3:1;2;3,9	12~[1, 2, 3]
+Vec<usize>::reserve	8:7;7;9,0	8~[7, 7, 9]
+Vec<usize>::reserve	8:7;7;9,1	8~[7, 7, 9]
+Vec<usize>::reserve	8:7;7;9,2	8~[7, 7, 9]
+Vec<usize>::reserve	8:7;7;9,3	8~[7, 7, 9]
+Vec<usize>::reserve	8:7;7;9,5	8~[7, 7, 9]
+Vec<usize>::reserve	8:7;7;9,9	16~[7, 7, 9]
+Vec<usize>::reserve_exact	0:,0	0~[]
+Vec<usize>::reserve_exact	0:,1	1~[]
+Vec<usize>::reserve_exact	0:,2	2~[]
+Vec<usize>::reserve_exact	0:,3	3~[]
+Vec<usize>::reserve_exact	0:,5	5~[]
+Vec<usize>::reserve_exact	0:,9	9~[]
+Vec<usize>::reserve_exact	1:5,0	1~[5]
+Vec<usize>::reserve_exact	1:5,1	2~[5]
+Vec<usize>::reserve_exact	1:5,2	3~[5]
+Vec<usize>::reserve_exact	1:5,3	4~[5]
+Vec<usize>::reserve_exact	1:5,5	6~[5]
+Vec<usize>::reserve_exact	1:5,9	10~[5]
+Vec<usize>::reserve_exact	3:1;2;3,0	3~[1, 2, 3]
+Vec<usize>::reserve_exact	3:1;2;3,1	4~[1, 2, 3]
+Vec<usize>::reserve_exact	3:1;2;3,2	5~[1, 2, 3]
+Vec<usize>::reserve_exact	3:1;2;3,3	6~[1, 2, 3]
+Vec<usize>::reserve_exact	3:1;2;3,5	8~[1, 2, 3]
+Vec<usize>::reserve_exact	3:1;2;3,9	12~[1, 2, 3]
+Vec<usize>::reserve_exact	8:7;7;9,0	8~[7, 7, 9]
+Vec<usize>::reserve_exact	8:7;7;9,1	8~[7, 7, 9]
+Vec<usize>::reserve_exact	8:7;7;9,2	8~[7, 7, 9]
+Vec<usize>::reserve_exact	8:7;7;9,3	8~[7, 7, 9]
+Vec<usize>::reserve_exact	8:7;7;9,5	8~[7, 7, 9]
+Vec<usize>::reserve_exact	8:7;7;9,9	12~[7, 7, 9]
+Vec<usize>::shrink_to_fit	0:	0~[]
+Vec<usize>::shrink_to_fit	1:5	1~[5]
+Vec<usize>::shrink_to_fit	3:1;2;3	3~[1, 2, 3]
+Vec<usize>::shrink_to_fit	8:7;7;9	3~[7, 7, 9]
+Vec<usize>::shrink_to	0:,0	0~[]
+Vec<usize>::shrink_to	0:,1	0~[]
+Vec<usize>::shrink_to	0:,2	0~[]
+Vec<usize>::shrink_to	0:,3	0~[]
+Vec<usize>::shrink_to	0:,5	0~[]
+Vec<usize>::shrink_to	0:,9	0~[]
+Vec<usize>::shrink_to	1:5,0	1~[5]
+Vec<usize>::shrink_to	1:5,1	1~[5]
+Vec<usize>::shrink_to	1:5,2	1~[5]
+Vec<usize>::shrink_to	1:5,3	1~[5]
+Vec<usize>::shrink_to	1:5,5	1~[5]
+Vec<usize>::shrink_to	1:5,9	1~[5]
+Vec<usize>::shrink_to	3:1;2;3,0	3~[1, 2, 3]
+Vec<usize>::shrink_to	3:1;2;3,1	3~[1, 2, 3]
+Vec<usize>::shrink_to	3:1;2;3,2	3~[1, 2, 3]
+Vec<usize>::shrink_to	3:1;2;3,3	3~[1, 2, 3]
+Vec<usize>::shrink_to	3:1;2;3,5	3~[1, 2, 3]
+Vec<usize>::shrink_to	3:1;2;3,9	3~[1, 2, 3]
+Vec<usize>::shrink_to	8:7;7;9,0	3~[7, 7, 9]
+Vec<usize>::shrink_to	8:7;7;9,1	3~[7, 7, 9]
+Vec<usize>::shrink_to	8:7;7;9,2	3~[7, 7, 9]
+Vec<usize>::shrink_to	8:7;7;9,3	3~[7, 7, 9]
+Vec<usize>::shrink_to	8:7;7;9,5	5~[7, 7, 9]
+Vec<usize>::shrink_to	8:7;7;9,9	8~[7, 7, 9]
+Vec<usize>::resize	0:,0,1	0~[]
+Vec<usize>::resize	0:,0,7	0~[]
+Vec<usize>::resize	0:,0,-1	0~[]
+Vec<usize>::resize	0:,1,1	4~[1]
+Vec<usize>::resize	0:,1,7	4~[7]
+Vec<usize>::resize	0:,1,-1	4~[18446744073709551615]
+Vec<usize>::resize	0:,2,1	4~[1, 1]
+Vec<usize>::resize	0:,2,7	4~[7, 7]
+Vec<usize>::resize	0:,2,-1	4~[18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	0:,3,1	4~[1, 1, 1]
+Vec<usize>::resize	0:,3,7	4~[7, 7, 7]
+Vec<usize>::resize	0:,3,-1	4~[18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	0:,5,1	5~[1, 1, 1, 1, 1]
+Vec<usize>::resize	0:,5,7	5~[7, 7, 7, 7, 7]
+Vec<usize>::resize	0:,5,-1	5~[18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	0:,9,1	9~[1, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<usize>::resize	0:,9,7	9~[7, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<usize>::resize	0:,9,-1	9~[18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	1:5,0,1	1~[]
+Vec<usize>::resize	1:5,0,7	1~[]
+Vec<usize>::resize	1:5,0,-1	1~[]
+Vec<usize>::resize	1:5,1,1	1~[5]
+Vec<usize>::resize	1:5,1,7	1~[5]
+Vec<usize>::resize	1:5,1,-1	1~[5]
+Vec<usize>::resize	1:5,2,1	4~[5, 1]
+Vec<usize>::resize	1:5,2,7	4~[5, 7]
+Vec<usize>::resize	1:5,2,-1	4~[5, 18446744073709551615]
+Vec<usize>::resize	1:5,3,1	4~[5, 1, 1]
+Vec<usize>::resize	1:5,3,7	4~[5, 7, 7]
+Vec<usize>::resize	1:5,3,-1	4~[5, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	1:5,5,1	5~[5, 1, 1, 1, 1]
+Vec<usize>::resize	1:5,5,7	5~[5, 7, 7, 7, 7]
+Vec<usize>::resize	1:5,5,-1	5~[5, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	1:5,9,1	9~[5, 1, 1, 1, 1, 1, 1, 1, 1]
+Vec<usize>::resize	1:5,9,7	9~[5, 7, 7, 7, 7, 7, 7, 7, 7]
+Vec<usize>::resize	1:5,9,-1	9~[5, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	3:1;2;3,0,1	3~[]
+Vec<usize>::resize	3:1;2;3,0,7	3~[]
+Vec<usize>::resize	3:1;2;3,0,-1	3~[]
+Vec<usize>::resize	3:1;2;3,1,1	3~[1]
+Vec<usize>::resize	3:1;2;3,1,7	3~[1]
+Vec<usize>::resize	3:1;2;3,1,-1	3~[1]
+Vec<usize>::resize	3:1;2;3,2,1	3~[1, 2]
+Vec<usize>::resize	3:1;2;3,2,7	3~[1, 2]
+Vec<usize>::resize	3:1;2;3,2,-1	3~[1, 2]
+Vec<usize>::resize	3:1;2;3,3,1	3~[1, 2, 3]
+Vec<usize>::resize	3:1;2;3,3,7	3~[1, 2, 3]
+Vec<usize>::resize	3:1;2;3,3,-1	3~[1, 2, 3]
+Vec<usize>::resize	3:1;2;3,5,1	6~[1, 2, 3, 1, 1]
+Vec<usize>::resize	3:1;2;3,5,7	6~[1, 2, 3, 7, 7]
+Vec<usize>::resize	3:1;2;3,5,-1	6~[1, 2, 3, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	3:1;2;3,9,1	9~[1, 2, 3, 1, 1, 1, 1, 1, 1]
+Vec<usize>::resize	3:1;2;3,9,7	9~[1, 2, 3, 7, 7, 7, 7, 7, 7]
+Vec<usize>::resize	3:1;2;3,9,-1	9~[1, 2, 3, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	8:7;7;9,0,1	8~[]
+Vec<usize>::resize	8:7;7;9,0,7	8~[]
+Vec<usize>::resize	8:7;7;9,0,-1	8~[]
+Vec<usize>::resize	8:7;7;9,1,1	8~[7]
+Vec<usize>::resize	8:7;7;9,1,7	8~[7]
+Vec<usize>::resize	8:7;7;9,1,-1	8~[7]
+Vec<usize>::resize	8:7;7;9,2,1	8~[7, 7]
+Vec<usize>::resize	8:7;7;9,2,7	8~[7, 7]
+Vec<usize>::resize	8:7;7;9,2,-1	8~[7, 7]
+Vec<usize>::resize	8:7;7;9,3,1	8~[7, 7, 9]
+Vec<usize>::resize	8:7;7;9,3,7	8~[7, 7, 9]
+Vec<usize>::resize	8:7;7;9,3,-1	8~[7, 7, 9]
+Vec<usize>::resize	8:7;7;9,5,1	8~[7, 7, 9, 1, 1]
+Vec<usize>::resize	8:7;7;9,5,7	8~[7, 7, 9, 7, 7]
+Vec<usize>::resize	8:7;7;9,5,-1	8~[7, 7, 9, 18446744073709551615, 18446744073709551615]
+Vec<usize>::resize	8:7;7;9,9,1	16~[7, 7, 9, 1, 1, 1, 1, 1, 1]
+Vec<usize>::resize	8:7;7;9,9,7	16~[7, 7, 9, 7, 7, 7, 7, 7, 7]
+Vec<usize>::resize	8:7;7;9,9,-1	16~[7, 7, 9, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615]
+Vec<usize>::append	0:,0:	0~[]~0~[]
+Vec<usize>::append	0:,1:5	4~[5]~1~[]
+Vec<usize>::append	0:,3:1;2;3	4~[1, 2, 3]~3~[]
+Vec<usize>::append	0:,8:7;7;9	4~[7, 7, 9]~8~[]
+Vec<usize>::append	1:5,0:	1~[5]~0~[]
+Vec<usize>::append	1:5,1:5	4~[5, 5]~1~[]
+Vec<usize>::append	1:5,3:1;2;3	4~[5, 1, 2, 3]~3~[]
+Vec<usize>::append	1:5,8:7;7;9	4~[5, 7, 7, 9]~8~[]
+Vec<usize>::append	3:1;2;3,0:	3~[1, 2, 3]~0~[]
+Vec<usize>::append	3:1;2;3,1:5	6~[1, 2, 3, 5]~1~[]
+Vec<usize>::append	3:1;2;3,3:1;2;3	6~[1, 2, 3, 1, 2, 3]~3~[]
+Vec<usize>::append	3:1;2;3,8:7;7;9	6~[1, 2, 3, 7, 7, 9]~8~[]
+Vec<usize>::append	8:7;7;9,0:	8~[7, 7, 9]~0~[]
+Vec<usize>::append	8:7;7;9,1:5	8~[7, 7, 9, 5]~1~[]
+Vec<usize>::append	8:7;7;9,3:1;2;3	8~[7, 7, 9, 1, 2, 3]~3~[]
+Vec<usize>::append	8:7;7;9,8:7;7;9	8~[7, 7, 9, 7, 7, 9]~8~[]
+Vec<usize>::split_off	0:,0	0~[]~0~[]
+Vec<usize>::split_off	0:,1	panic
+Vec<usize>::split_off	0:,2	panic
+Vec<usize>::split_off	0:,3	panic
+Vec<usize>::split_off	0:,5	panic
+Vec<usize>::split_off	0:,9	panic
+Vec<usize>::split_off	1:5,0	1~[5]~1~[]
+Vec<usize>::split_off	1:5,1	0~[]~1~[5]
+Vec<usize>::split_off	1:5,2	panic
+Vec<usize>::split_off	1:5,3	panic
+Vec<usize>::split_off	1:5,5	panic
+Vec<usize>::split_off	1:5,9	panic
+Vec<usize>::split_off	3:1;2;3,0	3~[1, 2, 3]~3~[]
+Vec<usize>::split_off	3:1;2;3,1	2~[2, 3]~3~[1]
+Vec<usize>::split_off	3:1;2;3,2	1~[3]~3~[1, 2]
+Vec<usize>::split_off	3:1;2;3,3	0~[]~3~[1, 2, 3]
+Vec<usize>::split_off	3:1;2;3,5	panic
+Vec<usize>::split_off	3:1;2;3,9	panic
+Vec<usize>::split_off	8:7;7;9,0	3~[7, 7, 9]~8~[]
+Vec<usize>::split_off	8:7;7;9,1	2~[7, 9]~8~[7]
+Vec<usize>::split_off	8:7;7;9,2	1~[9]~8~[7, 7]
+Vec<usize>::split_off	8:7;7;9,3	0~[]~8~[7, 7, 9]
+Vec<usize>::split_off	8:7;7;9,5	panic
+Vec<usize>::split_off	8:7;7;9,9	panic
+Vec<usize>::extend_from_slice	0:,	0~[]
+Vec<usize>::extend_from_slice	0:,4	4~[4]
+Vec<usize>::extend_from_slice	0:,4;5;6	4~[4, 5, 6]
+Vec<usize>::extend_from_slice	1:5,	1~[5]
+Vec<usize>::extend_from_slice	1:5,4	4~[5, 4]
+Vec<usize>::extend_from_slice	1:5,4;5;6	4~[5, 4, 5, 6]
+Vec<usize>::extend_from_slice	3:1;2;3,	3~[1, 2, 3]
+Vec<usize>::extend_from_slice	3:1;2;3,4	6~[1, 2, 3, 4]
+Vec<usize>::extend_from_slice	3:1;2;3,4;5;6	6~[1, 2, 3, 4, 5, 6]
+Vec<usize>::extend_from_slice	8:7;7;9,	8~[7, 7, 9]
+Vec<usize>::extend_from_slice	8:7;7;9,4	8~[7, 7, 9, 4]
+Vec<usize>::extend_from_slice	8:7;7;9,4;5;6	8~[7, 7, 9, 4, 5, 6]
+Vec<usize>::as_slice	0:	[]~0~[]
+Vec<usize>::as_slice	1:5	[5]~1~[5]
+Vec<usize>::as_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<usize>::as_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<usize>::as_mut_slice	0:	[]~0~[]
+Vec<usize>::as_mut_slice	1:5	[5]~1~[5]
+Vec<usize>::as_mut_slice	3:1;2;3	[1, 2, 3]~3~[1, 2, 3]
+Vec<usize>::as_mut_slice	8:7;7;9	[7, 7, 9]~8~[7, 7, 9]
+Vec<usize>::dedup	0:	0~[]
+Vec<usize>::dedup	1:5	1~[5]
+Vec<usize>::dedup	3:1;2;3	3~[1, 2, 3]
+Vec<usize>::dedup	8:7;7;9	8~[7, 9]
+Vec<usize>::retain	0:,gt2	0~[]
+Vec<usize>::retain	0:,even	0~[]
+Vec<usize>::retain	1:5,gt2	1~[5]
+Vec<usize>::retain	1:5,even	1~[]
+Vec<usize>::retain	3:1;2;3,gt2	3~[3]
+Vec<usize>::retain	3:1;2;3,even	3~[2]
+Vec<usize>::retain	8:7;7;9,gt2	8~[7, 7, 9]
+Vec<usize>::retain	8:7;7;9,even	8~[]

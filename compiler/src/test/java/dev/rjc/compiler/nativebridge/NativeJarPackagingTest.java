@@ -107,6 +107,18 @@ class NativeJarPackagingTest {
         cases.put("@Jvm static int managed(int x) { return Managed.add(x, 1); } public static int viaJvm(int x) { return managed(x); }",
                 "native code calls @Jvm method managed");
         cases.put("@Jvm @NativeOnly public static int both(int x) { return x; }", "@Jvm and @NativeOnly cannot both apply");
+        // A Rust library function without a native form is an error in native code, never a JVM call.
+        cases.put("public static int mapped(int x, int y) { return dev.rjc.rust.I32.checkedAdd(x, y).map(v -> v + 1).unwrapOr(0); }",
+                "Option.map has no native form yet");
+        // Rust library values stay inside one native function, and Java reference semantics are not given a value meaning.
+        cases.put("public static boolean same(int x, int y) { return dev.rjc.rust.I32.checkedAdd(x, y).unwrap() == dev.rjc.rust.I32.checkedSub(x, y).unwrap(); }",
+                "native operators require primitive operands");
+        cases.put("public static int nulled(int x, int y) { return dev.rjc.rust.I32.checkedAdd(x, y) == null ? 0 : 1; }",
+                "native operators require primitive operands");
+        cases.put("public static int boxed(int x, int y) { Integer sum = dev.rjc.rust.I32.checkedAdd(x, y).unwrap(); if (sum > 0) { return sum; } return 0; }",
+                "locals require unannotated primitive or Rust library value types");
+        cases.put("public static dev.rjc.rust.Ordering exported(int x, int y) { return dev.rjc.rust.I32.cmp(x, y); }",
+                "expected a static primitive kernel");
         // JVM code may only enter native code through a binding.
         cases.put("private static int hidden(int x) { return x + 1; } @Jvm public static int leak(int x) { return hidden(x); }",
                 "JVM code calls native method Mixed.hidden");

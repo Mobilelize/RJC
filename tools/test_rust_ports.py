@@ -31,6 +31,25 @@ class SnapshotTest(unittest.TestCase):
         self.assertIn("core::option::Option<&T>::copied", self.items)
         self.assertIn("core::option::Option<&mut T>::copied", self.items)
 
+    def test_items_record_the_targets_they_exist_on(self):
+        self.assertEqual(6, len(self.header["targets"]))
+        self.assertEqual("all", self.items["alloc::vec::Vec::push"]["targets"])
+        unix = self.items["std::os::unix::fs::MetadataExt"]["targets"].split(",")
+        self.assertTrue(all("linux" in triple or "darwin" in triple for triple in unix) and len(unix) == 4)
+        windows = self.items["std::os::windows::fs::MetadataExt"]["targets"].split(",")
+        self.assertTrue(all("windows" in triple for triple in windows) and len(windows) == 2)
+        self.assertEqual(3, len(self.items["core::arch::x86::_mm_add_epi8"]["targets"].split(",")))
+        self.assertEqual("none", self.items["core::arch::wasm32::i32x4_add"]["targets"])
+        # The x86_64 module re-exports the x86 items.
+        self.assertEqual("core::arch::x86::_mm_add_epi8",
+                         rust_snapshot.resolve("std::arch::x86_64::_mm_add_epi8", self.items, self.aliases))
+
+    def test_families_group_one_operation_across_types(self):
+        rows = rust_ports.families(self.items, set(), minimum=10)
+        wrapping = next(row for row in rows if row[0] == "wrapping_add")
+        owners = {identifier.rsplit("::", 1)[0] for identifier in wrapping[2]}
+        self.assertTrue({"i8", "i32", "i64", "u16", "usize"} <= owners)
+
     def test_reexports_resolve_to_the_defining_crate(self):
         resolve = lambda tag: rust_snapshot.resolve(tag, self.items, self.aliases)
         self.assertEqual("alloc::vec::Vec::push", resolve("std::vec::Vec::push"))
@@ -110,8 +129,9 @@ class ScannerTest(unittest.TestCase):
 class RepositoryTest(unittest.TestCase):
     def test_generated_document_is_current_and_annotations_are_read(self):
         self.assertTrue(rust_ports.generate(ROOT, True), "run python tools/rjc_dev.py generate")
-        tags = {port.tag: port.java for port in rust_ports.collect(ROOT)}
-        self.assertEqual("dev.rjc.runtime.RjcIntVector.push", tags["alloc::vec::Vec::push"])
+        tags = {(port.tag, port.part): port.java for port in rust_ports.collect(ROOT)}
+        # One generic Rust type has a Java class per instance; the part keeps their tags apart.
+        self.assertEqual("dev.rjc.rust.VecI32.push", tags[("alloc::vec::Vec::push", "Vec<i32>")])
 
 
 if __name__ == "__main__":

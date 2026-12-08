@@ -36,6 +36,15 @@ public @interface Rust {
      */
     String part() default "";
 
+    /**
+     * The concrete Rust form when the item is generic and this Java declaration stands for one
+     * instantiation. On a class it is the type, for example {@code "Vec<i32>"}; a member of that
+     * class then stands for {@code <Vec<i32>>::name}. On a member it is the whole path, for
+     * example {@code "<[i32]>::get::<usize>"}. Generated compiler tables and the rustc check of
+     * each mapping use it.
+     */
+    String instance() default "";
+
     /** Where the Java differs from Rust for good: a language, platform or JVM reason. Empty means the same behavior. */
     String adapted() default "";
 

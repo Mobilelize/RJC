@@ -1,0 +1,489 @@
+"""Generate Rust's slice [T] for every integer element type, with tests against real Rust.
+
+A Rust slice is only ever used behind a reference, so there are two Java classes per element type:
+SliceI32 is `&[i32]` and SliceMutI32 is `&mut [i32]`. Both are views of a range of a Java array.
+A function that takes `&self` is in both classes, because Rust lets a `&mut [T]` be used where a
+`&[T]` is expected; a function that takes `&mut self` is only in the mutable class. A rule gives
+the Java body once; the generator applies it to every element type.
+
+Called by tools/generate_families.py; it has no command line of its own.
+"""
+
+import generate_families as families
+import generate_vec
+import rust_signature
+
+JAVA = families.JAVA
+TEST = families.TEST.with_name("RustSliceTest.java")
+VECTORS = families.VECTORS.with_name("rust-slice.tsv")
+SLICE = "slice"
+
+
+def shared_class(integer):
+    return "Slice" + integer.java_class
+
+
+def mut_class(integer):
+    return "SliceMut" + integer.java_class
+
+
+def slices():
+    """Element type -> (class of &[T], class of &mut [T]), for the signature translator."""
+    return {integer.rust: (shared_class(integer), mut_class(integer)) for integer in families.INTEGERS}
+
+
+def panic(message):
+    return f'throw new Panic("{message}")'
+
+
+def unsigned_sort(t):
+    """Arrays.sort orders the signed carrier; flipping the sign bit before and after gives the unsigned order."""
+    if t.signed or t.carrier == "char":
+        return "Arrays.sort(data, offset, offset + length);"
+    flip = ("for (int index = offset; index < offset + length; index++) "
+            f"data[index] ^= {t.wrapper}.MIN_VALUE;")
+    return f"{flip}\n        Arrays.sort(data, offset, offset + length);\n        {flip}"
+
+
+# Rust function -> rule(element type) giving the Java body. {C} is the element carrier, {S} the
+# class of &[T], {M} the class of &mut [T].
+SHARED_RULES = {
+    "len": lambda t: "return length;",
+    "is_empty": lambda t: "return length == 0;",
+    "first": lambda t: "return length == 0 ? Option.none() : Option.some(data[offset]);",
+    "last": lambda t: "return length == 0 ? Option.none() : Option.some(data[offset + length - 1]);",
+    "get": lambda t: "return Long.compareUnsigned(index, length) < 0 ? Option.some(data[offset + (int) index]) : Option.none();",
+    "contains": lambda t: """for (int index = 0; index < length; index++) {
+            if (data[offset + index] == x) return true;
+        }
+        return false;""",
+    "starts_with": lambda t: """if (needle.length > length) return false;
+        for (int index = 0; index < needle.length; index++) {
+            if (data[offset + index] != needle.data[needle.offset + index]) return false;
+        }
+        return true;""",
+    "ends_with": lambda t: """if (needle.length > length) return false;
+        for (int index = 0; index < needle.length; index++) {
+            if (data[offset + length - needle.length + index] != needle.data[needle.offset + index]) return false;
+        }
+        return true;""",
+    "is_sorted": lambda t: f"""for (int index = 1; index < length; index++) {{
+            if ({t.compare('data[offset + index - 1]', 'data[offset + index]')} > 0) return false;
+        }}
+        return true;""",
+    "split_at": lambda t: f"""if (Long.compareUnsigned(mid, length) > 0) {panic('mid > len')};
+        return new Tuple2<>(new {{S}}(data, offset, (int) mid), new {{S}}(data, offset + (int) mid, length - (int) mid));""",
+    "split_at_checked": lambda t: """if (Long.compareUnsigned(mid, length) > 0) return Option.none();
+        return Option.some(new Tuple2<>(new {S}(data, offset, (int) mid), new {S}(data, offset + (int) mid, length - (int) mid)));""",
+}
+MUT_RULES = {
+    "swap": lambda t: f"""if (Long.compareUnsigned(a, length) >= 0 || Long.compareUnsigned(b, length) >= 0) {panic('index out of bounds')};
+        {{C}} value = data[offset + (int) a];
+        data[offset + (int) a] = data[offset + (int) b];
+        data[offset + (int) b] = value;""",
+    "reverse": lambda t: """for (int low = offset, high = offset + length - 1; low < high; low++, high--) {
+            {C} value = data[low];
+            data[low] = data[high];
+            data[high] = value;
+        }""",
+    "fill": lambda t: "Arrays.fill(data, offset, offset + length, value);",
+    "rotate_left": lambda t: f"""if (Long.compareUnsigned(mid, length) > 0) {panic('mid > len')};
+        {{C}}[] rotated = new {{C}}[length];
+        System.arraycopy(data, offset + (int) mid, rotated, 0, length - (int) mid);
+        System.arraycopy(data, offset, rotated, length - (int) mid, (int) mid);
+        System.arraycopy(rotated, 0, data, offset, length);""",
+    "rotate_right": lambda t: f"""if (Long.compareUnsigned(k, length) > 0) {panic('k > len')};
+        {{C}}[] rotated = new {{C}}[length];
+        System.arraycopy(data, offset + length - (int) k, rotated, 0, (int) k);
+        System.arraycopy(data, offset, rotated, (int) k, length - (int) k);
+        System.arraycopy(rotated, 0, data, offset, length);""",
+    "copy_from_slice": lambda t: f"""if (src.length != length) {panic('source slice length does not match destination slice length')};
+        System.arraycopy(src.data, src.offset, data, offset, length);""",
+    "sort_unstable": unsigned_sort,
+    "split_at_mut": lambda t: f"""if (Long.compareUnsigned(mid, length) > 0) {panic('mid > len')};
+        return new Tuple2<>(new {{M}}(data, offset, (int) mid), new {{M}}(data, offset + (int) mid, length - (int) mid));""",
+}
+# A Java method stands for one instance of a generic Rust function: the method's own parameters.
+FIXED = {"get": {"I": "usize", "I::Output": "T"}}
+ADAPTED = {"get": "the index is a usize; Rust's get also takes a range"}
+
+# Test inputs: the elements of the slice. Each slice is the middle of a longer array, so that a
+# function which reads or writes outside its range is caught.
+STATES = [[], [5], [1, 2, 3], [3, 1, 2, 2], [7, 7, 9, 4, 1]]
+SIZES = [0, 1, 2, 3, 5, 9]
+OTHERS = [[], [3], [1, 2], [2, 2], [1, 2, 3], [4, 5, 6, 7]]
+GUARD = 9
+
+
+def text(values):
+    return ";".join(str(value) for value in values)
+
+
+class Member:
+    """One Rust slice function for one element type, in the shared or the mutable class."""
+
+    def __init__(self, integer, name, items, rules, mutable_class):
+        self.integer, self.name, self.mutable_class = integer, name, mutable_class
+        self.mutating = name in MUT_RULES
+        self.java_class = mut_class(integer) if mutable_class else shared_class(integer)
+        self.reference = f"&mut [{integer.rust}]" if mutable_class else f"&[{integer.rust}]"
+        self.instance = f"[{integer.rust}]"
+        self.identifier = f"{self.instance}::{name}"
+        self.item = items[f"{SLICE}::{name}"]
+        self.translation = rules.translate(f"{SLICE}::{name}", self.item, self.instance, self.java_class, fixed=FIXED.get(name))
+        if self.translation.reasons:
+            raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
+        self.signature = rust_signature.parse(self.item["signature"])
+
+    def fill(self, body):
+        return body.replace("{C}", self.integer.carrier).replace("{S}", shared_class(self.integer)) \
+            .replace("{M}", mut_class(self.integer))
+
+    def java(self):
+        if self.mutable_class and not self.mutating:
+            # The same function on the shared view: Rust reborrows a &mut [T] as a &[T] for it.
+            arguments = ", ".join(name for name, _ in self.translation.parameters)
+            body = f"return shared().{self.translation.name}({arguments});"
+        else:
+            body = self.fill((MUT_RULES if self.mutating else SHARED_RULES)[self.name](self.integer))
+        adapted = f', adapted = "{ADAPTED[self.name]}"' if self.name in ADAPTED else ""
+        return (f"    /**\n     * {{@code {SLICE}::{self.name}}}: {{@code {self.item['signature']}}}.\n     */\n"
+                f"    @Rust(value = \"#{self.name}\", part = \"{self.reference}\"{adapted})\n"
+                f"    public {self.translation.java(self.java_class)} {{\n        {body}\n    }}\n")
+
+    # -- inputs after the receiver: (kind, name) --
+
+    def inputs(self):
+        inputs = []
+        for index, (_, kind) in enumerate(self.signature.parameters):
+            name = f"a{index + 1}"
+            if kind.text == "usize" or kind.kind == "generic" and kind.name in FIXED.get(self.name, {}):
+                inputs.append(("size", name))
+            elif kind.text in ("T", "&T"):
+                inputs.append(("element", name, kind.text == "&T"))
+            elif kind.text == "&[T]":
+                inputs.append(("slice", name))
+            else:
+                raise ValueError(f"{self.identifier}: no test values for a parameter of type {kind.text}")
+        return inputs
+
+    def result_kind(self):
+        result = self.signature.result
+        return None if result is None else result.text.replace("I::Output", "T")
+
+    # -- test cases --
+
+    def rust_cases(self):
+        t = self.integer.rust
+        literal = lambda value: families.rust_literal(self.integer, value)
+        array = lambda values: f"&[{', '.join(literal(value) for value in values)}] as &[{t}]"
+        rows = ", ".join(f'("{text(values)}", {array(values)})' for values in STATES)
+        code = f"    for &(t_v, i_v) in &[{rows}] {{\n"
+        texts, arguments = ["t_v"], []
+        for entry in self.inputs():
+            kind, name = entry[0], entry[1]
+            texts.append(f"t_{name}")
+            if kind == "size":
+                code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in SIZES)}] {{\n"
+                arguments.append(name)
+            elif kind == "element":
+                values = [1, 2, 7, GUARD]
+                rows = ", ".join(f'("{self.integer.carried(value)}", {literal(value)})' for value in values)
+                code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
+                arguments.append(("&" if entry[2] else "") + name)
+            else:
+                rows = ", ".join(f'("{text(values)}", {array(values)})' for values in OTHERS)
+                code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
+                arguments.append(name)
+        code += (f"        let out = catch_unwind(AssertUnwindSafe(|| {{\n"
+                 f"            let mut backing: Vec<{t}> = middle(i_v, {literal(GUARD)});\n"
+                 f"            let end = backing.len() - 1;\n"
+                 f"            let v = &mut backing[1..end];\n"
+                 f"            let r = <[{t}]>::{self.name}(v{''.join(', ' + argument for argument in arguments)});\n"
+                 f"            let shown = {self.rust_result()};\n"
+                 f"            [shown, format!(\"{{:?}}\", backing)].join(\"~\")\n"
+                 f"        }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
+                 f"        println!(\"{self.identifier}\\t{{}}\\t{{}}\", [{', '.join(texts)}].join(\",\"), out);\n")
+        return code + "    }\n" * len(texts)
+
+    def rust_result(self):
+        kind = self.result_kind()
+        carrier = families.CARRIER[self.integer.carrier][0]
+        pair = 'format!("{:?}|{:?}", pair.0, pair.1)'
+        formats = {
+            None: "String::new()", "usize": "(r as i64).to_string()", "bool": "r.to_string()",
+            "Option<&T>": f'match r {{ Some(value) => (*value as {carrier}).to_string(), None => String::from("none") }}',
+            "(&[T], &[T])": f"{{ let pair = r; {pair} }}", "(&mut [T], &mut [T])": f"{{ let pair = r; {pair} }}",
+            "Option<(&[T], &[T])>": f'match r {{ Some(pair) => {pair}, None => String::from("none") }}',
+        }
+        if kind not in formats:
+            raise ValueError(f"{self.identifier}: no test format for the result type {kind}")
+        return formats[kind]
+
+    def java_case(self):
+        suffix = self.integer.java_class
+        arguments = []
+        for position, entry in enumerate(self.inputs(), 1):
+            kind, value = entry[0], f"a[{position}]"
+            if kind == "size":
+                arguments.append(f"Long.parseLong({value})")
+            elif kind == "element":
+                arguments.append(families.java_parse(self.integer.carrier, value))
+            else:
+                arguments.append(f"{shared_class(self.integer)}.of(elements{suffix}({value}))")
+        call = f"v.{self.translation.name}({', '.join(arguments)})"
+        result = "\"\"" if self.signature.result is None else "show(r)"
+        statement = f"{call}; " if self.signature.result is None else f"var r = {call}; "
+        return (f'            case "{self.identifier}" -> guard(() -> {{ var backing = middle{suffix}(a[0]); '
+                f"var v = new {self.java_class}(backing, 1, backing.length - 2); {statement}"
+                f"return {result} + \"~\" + new {shared_class(self.integer)}(backing, 0, backing.length); }});\n")
+
+    # -- native form --
+
+    def native_reason(self):
+        kind = self.result_kind()
+        if kind is not None and "&mut" in kind:
+            return "the result holds two mutable borrows, which a native tuple value cannot give out one at a time"
+        return None
+
+    def row(self):
+        """The table entry and the Rust function native code calls."""
+        t, carrier = self.integer.rust, families.CARRIER[self.integer.carrier][0]
+        rust_name = f"__rjc_{self.java_class.lower()}_{self.name}"
+        parameters = [f"a0: {self.reference}"]
+        arguments = ["a0"]
+        for entry in self.inputs():
+            kind, name = entry[0], entry[1]
+            if kind == "size":
+                parameters.append(f"{name}: i64")
+                arguments.append(f"{name} as usize")
+            elif kind == "element":
+                parameters.append(f"{name}: {carrier}")
+                arguments.append(("&" if entry[2] else "") + (name if carrier == t else f"({name} as {t})"))
+            else:
+                parameters.append(f"{name}: &[{t}]")
+                arguments.append(name)
+        call = f"<[{t}]>::{self.name}({', '.join(arguments)})"
+        kind = self.result_kind()
+        results = {
+            None: ("()", call), "usize": ("i64", f"{call} as i64"), "bool": ("bool", call),
+            "Option<&T>": (f"Option<{carrier}>", f"{call}.map(|value| *value as {carrier})"),
+            "(&[T], &[T])": (f"(&[{t}], &[{t}])", call),
+            "Option<(&[T], &[T])>": (f"Option<(&[{t}], &[{t}])>", call),
+        }
+        result, body = results[kind]
+        source = (f"#[inline]\nfn {rust_name}({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
+                  f"    __rjc_catch(move || {body})\n}}\n")
+        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters),
+                            True, True, rust_name, source)
+
+
+def translator(items):
+    option = rust_signature.class_map({families.OPTION: "Option"}, items)
+    return rust_signature.Translator(option, families.TUPLES, slices())
+
+
+def build(items):
+    """element type -> (members of the shared class, members of the mutable class)."""
+    rules = translator(items)
+    for name in list(SHARED_RULES) + list(MUT_RULES):
+        if not families.usable(items, f"{SLICE}::{name}"):
+            raise ValueError(f"{SLICE}::{name} has a rule but is not a stable function on every packaged target")
+    groups = {}
+    for integer in families.INTEGERS:
+        shared = [Member(integer, name, items, rules, False) for name in SHARED_RULES]
+        mutable = [Member(integer, name, items, rules, True) for name in list(SHARED_RULES) + list(MUT_RULES)]
+        groups[integer.rust] = (shared, mutable)
+    return groups
+
+
+def slice_class(integer, group, mutable):
+    name = mut_class(integer) if mutable else shared_class(integer)
+    carrier, reference = integer.carrier, f"&mut [{integer.rust}]" if mutable else f"&[{integer.rust}]"
+    reborrow = f"""
+    /** This view as a {{@code &[{integer.rust}]}}: Rust's implicit reborrow of a mutable slice. Not a Rust function. */
+    public {shared_class(integer)} shared() {{
+        return new {shared_class(integer)}(data, offset, length);
+    }}
+""" if mutable else ""
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.util.Arrays;
+
+/**
+ * Rust's {{@code {reference}}}: a {"mutable" if mutable else "shared"} view of a range of {{@code {carrier}}} values. It does not own them.
+ *
+ * <p>On the JVM the view is a range of a Java array. Rust's borrow rules are not enforced here: a
+ * view of a vector is stale once the vector grows. In native code the view is a real Rust
+ * reference and rustc enforces the rules. Where Rust panics, these methods throw {{@link Panic}}.
+ */
+@Rust(value = "{SLICE}", instance = "[{integer.rust}]", part = "{reference}")
+public final class {name} {{
+    final {carrier}[] data;
+    final int offset;
+    final int length;
+
+    {name}({carrier}[] data, int offset, int length) {{
+        this.data = data;
+        this.offset = offset;
+        this.length = length;
+    }}
+
+    /** A view of a whole Java array, which is not copied. Not a Rust function. */
+    public static {name} of({carrier}... values) {{
+        return new {name}(values, 0, values.length);
+    }}
+{reborrow}
+    /** The elements as Rust's {{@code Debug}} prints them. */
+    @Override public String toString() {{
+        var text = new StringBuilder("[");
+        for (int index = 0; index < length; index++) {{
+            if (index != 0) text.append(", ");
+            text.append({generate_vec.shown(integer, "data[offset + index]")});
+        }}
+        return text.append(']').toString();
+    }}
+
+{chr(10).join(member.java() for member in group)}}}
+"""
+
+
+def test_class(groups):
+    dispatch = "".join(f'                    case "[{rust}]" -> call{families.BY_RUST[rust].java_class}(fields[0], arguments);\n'
+                       for rust in groups)
+    methods = ""
+    for rust, (_, mutable) in groups.items():
+        integer = families.BY_RUST[rust]
+        suffix, carrier = integer.java_class, integer.carrier
+        methods += f"""
+    private static {carrier}[] elements{suffix}(String text) {{
+        String[] texts = text.isEmpty() ? new String[0] : text.split(";");
+        var elements = new {carrier}[texts.length];
+        for (int index = 0; index < texts.length; index++) elements[index] = ({carrier}) Long.parseLong(texts[index]);
+        return elements;
+    }}
+
+    /** The elements between two guard values, so that the slice under test is the middle of an array. */
+    private static {carrier}[] middle{suffix}(String text) {{
+        var elements = elements{suffix}(text);
+        var backing = new {carrier}[elements.length + 2];
+        backing[0] = {GUARD};
+        backing[backing.length - 1] = {GUARD};
+        System.arraycopy(elements, 0, backing, 1, elements.length);
+        return backing;
+    }}
+
+    private static String call{suffix}(String function, String[] a) {{
+        return switch (function) {{
+{''.join(member.java_case() for member in mutable)}            default -> throw new AssertionError("no generated function for " + function);
+        }};
+    }}
+"""
+    count = sum(len(mutable) for _, mutable in groups.values())
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.rjc.runtime.Option;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.TreeSet;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Runs every generated slice function on the middle of a longer array and compares the result and
+ * the whole array afterwards with the real Rust slice. A case that panics in Rust must throw Panic
+ * here. The functions are called on the mutable view; for a function that only reads, that view
+ * calls the shared one. The expected values in rust-slice.tsv were printed by a program compiled
+ * with rustc.
+ */
+class RustSliceTest {{
+    static final int FUNCTIONS = {count};
+
+    @Test void everyGeneratedSliceFunctionAgreesWithRust() throws Exception {{
+        var seen = new TreeSet<String>();
+        int cases = 0;
+        try (var reader = new BufferedReader(new InputStreamReader(
+                RustSliceTest.class.getResourceAsStream("rust-slice.tsv"), StandardCharsets.UTF_8))) {{
+            for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
+                String[] fields = line.split("\\t", -1);
+                String[] arguments = fields[1].split(",", -1);
+                String owner = fields[0].substring(0, fields[0].lastIndexOf("::"));
+                String actual = switch (owner) {{
+{dispatch}                    default -> throw new AssertionError("no generated type for " + owner);
+                }};
+                assertEquals(fields[2], actual, line);
+                seen.add(fields[0]);
+                cases++;
+            }}
+        }}
+        assertEquals(FUNCTIONS, seen.size(), "every generated function needs cases");
+        assertTrue(cases > FUNCTIONS);
+    }}
+
+    private static String guard(Supplier<String> body) {{
+        try {{
+            return body.get();
+        }} catch (Panic panic) {{
+            return "panic";
+        }}
+    }}
+
+    private static String show(Object value) {{
+        return switch (value) {{
+            case Character character -> String.valueOf((int) character);
+            case Option.Some<?> some -> show(some.value());
+            case Option.None<?> none -> "none";
+            case Tuple2<?, ?> pair -> show(pair._0()) + "|" + show(pair._1());
+            default -> String.valueOf(value);
+        }};
+    }}
+{methods}}}
+"""
+
+
+def rust_program(groups):
+    return ("""#![allow(unused_parens, unused_mut, unused_variables, overflowing_literals, clippy::all)]
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+fn middle<T: Copy>(items: &[T], guard: T) -> Vec<T> {
+    let mut vector = vec![guard];
+    vector.extend_from_slice(items);
+    vector.push(guard);
+    vector
+}
+
+fn main() {
+    std::panic::set_hook(Box::new(|_| {}));
+""" + "".join(member.rust_cases() for _, mutable in groups.values() for member in mutable) + "}\n")
+
+
+class Generated:
+    """Everything the slice rules produce, for tools/generate_families.py."""
+
+    def __init__(self, items):
+        self.groups = build(items)
+        self.files, self.rows, types = {}, [], []
+        for rust, (shared, mutable) in self.groups.items():
+            integer = families.BY_RUST[rust]
+            self.files[JAVA / f"{shared_class(integer)}.java"] = slice_class(integer, shared, False)
+            self.files[JAVA / f"{mut_class(integer)}.java"] = slice_class(integer, mutable, True)
+            self.rows += [member.row() for member in shared + mutable if member.native_reason() is None]
+            # The implicit reborrow, as a function.
+            name = f"__rjc_{mut_class(integer).lower()}_shared"
+            self.rows.append(families.Row(f"dev.rjc.rust.{mut_class(integer)}", "shared", 0, True, False, name,
+                                          f"#[inline]\nfn {name}(a0: &mut [{rust}]) -> &[{rust}] {{\n    a0\n}}\n"))
+            # Java class -> (Rust type, the value a local starts with, how a local is read).
+            types.append((f"dev.rjc.rust.{shared_class(integer)}", (f"&[{rust}]", "&[]", "copy")))
+            types.append((f"dev.rjc.rust.{mut_class(integer)}", (f"&mut [{rust}]", "&mut []", "reborrow")))
+        self.files[TEST] = test_class(self.groups)
+        self.types = tuple(types)
+        self.count = sum(len(shared) + len(mutable) for shared, mutable in self.groups.values())
+
+    def rust_program(self):
+        return rust_program(self.groups)

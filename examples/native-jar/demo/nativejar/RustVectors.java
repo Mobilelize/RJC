@@ -1,0 +1,96 @@
+package demo.nativejar;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.rust.SliceI32;
+import dev.rjc.rust.SliceMutI32;
+import dev.rjc.rust.Tuple2;
+import dev.rjc.rust.VecI32;
+import dev.rjc.rust.VecU8;
+
+/**
+ * Native methods that use Rust's Vec. In native code a VecI32 is a real {@code Vec<i32>}: it has
+ * one local, its methods are the Rust functions, and Rust frees it when the method returns.
+ */
+public final class RustVectors {
+    private RustVectors() {}
+
+    /** Pushes count values, then folds them from the back with pop. */
+    public static long pushAndPop(int count, int seed) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push(seed + index * 31);
+        }
+        long sum = values.capacity();
+        Option<Integer> last = values.pop();
+        while (last.isSome()) {
+            sum = sum * 3 + last.unwrap();
+            last = values.pop();
+        }
+        return sum + values.len();
+    }
+
+    /** insert, remove, swapRemove, truncate, resize and dedup; an argument reads the vector it changes. */
+    public static long edit(int count, long at) {
+        VecI32 values = VecI32.withCapacity(2);
+        for (int index = 0; index < count; index++) {
+            values.push((int) values.len() / 2);
+        }
+        values.insert(at, -5);
+        values.dedup();
+        values.resize(values.len() + 3, 9);
+        int removed = values.remove(at);
+        int swapped = values.swapRemove(0);
+        values.truncate(4);
+        return removed * 1000003L + swapped * 1009L + values.len() * 17 + values.capacity();
+    }
+
+    /** Two vectors: splitOff makes the second, append moves it back. */
+    public static long splitAndAppend(int count, long at) {
+        VecI32 head = new VecI32();
+        for (int index = 0; index < count; index++) {
+            head.push(index);
+        }
+        VecI32 tail = head.splitOff(at);
+        long lengths = head.len() * 100 + tail.len();
+        tail.reserve(10);
+        tail.append(head);
+        boolean emptied = head.isEmpty();
+        head.clear();
+        return lengths * 1000 + tail.len() * 10 + (emptied ? 1 : 0) + tail.capacity() * 100000;
+    }
+
+    /** An unsigned element type: a u8 is carried in a byte. */
+    public static int bytes(byte first, byte second) {
+        VecU8 values = new VecU8();
+        values.push(first);
+        values.push(second);
+        values.reserveExact(5);
+        return values.pop().unwrapOr((byte) 0) * 256 + values.swapRemove(0) + (int) values.capacity() * 65536;
+    }
+
+    /**
+     * Slices borrow the vector: first a shared view, split in two, then a mutable view that sorts
+     * and rotates in place. In native code these are Rust references and rustc checks the borrows.
+     */
+    public static long slices(int count, long mid) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push((index * 7) % 5);
+        }
+        SliceI32 view = values.asSlice();
+        Tuple2<SliceI32, SliceI32> halves = view.splitAt(mid);
+        long sum = halves._0().len() * 100 + halves._1().first().unwrapOr(-1) + (view.contains(3) ? 1000 : 0);
+        SliceMutI32 all = values.asMutSlice();
+        all.sortUnstable();
+        boolean sorted = all.isSorted();
+        all.reverse();
+        all.rotateLeft(mid);
+        all.swap(0, mid);
+        long edited = all.get(0).unwrapOr(-7) * 31L + all.last().unwrapOr(-9);
+        // A shared view of the mutable one is a value: it can be used twice in one expression.
+        SliceI32 whole = all.shared();
+        boolean prefixed = whole.startsWith(whole.splitAt(1)._0());
+        values.push(1);
+        return sum * 1000 + edited * 4 + (sorted ? 2 : 0) + (prefixed ? 1 : 0) + values.len() * 1000000;
+    }
+}

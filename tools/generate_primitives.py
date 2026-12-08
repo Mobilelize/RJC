@@ -56,11 +56,19 @@ def operator_source(rows):
     families = ", ".join(dict.fromkeys(item[2] for item in rows))
     compound = [(name, kind + "_ASSIGNMENT") for name, kind, family, *_ in rows
                 if family in ("ARITHMETIC", "BITWISE", "SHIFT")]
+    def constant(name, kind, family, token, method, check):
+        # Java computes on int and long after promotion. The unsigned shift is rendered on the unsigned type.
+        owners = ("u32", "u64") if name == "UNSIGNED_RIGHT_SHIFT" else ("i32", "i64")
+        # The part separates this use, the Java operator in native code, from the library method of the same Rust item.
+        tag = ("@Rust(value = {" + ", ".join(f'"{owner}::{method}"' for owner in owners) + '}, part = "Java operator") '
+               if method else "")
+        return f'{tag}{name}(Family.{family}, "{token}", "{method}", {str(check).lower()})'
+
     return HEADER + """import com.sun.source.tree.Tree.Kind;
+import dev.rjc.upstream.Rust;
 
 enum PrimitiveOperator {
-""" + enum_rows(rows, lambda name, kind, family, token, method, check:
-                  f'{name}(Family.{family}, "{token}", "{method}", {str(check).lower()})') + f"""
+""" + enum_rows(rows, constant) + f"""
     enum Family {{ {families} }}
 
 """ + """    final Family family;

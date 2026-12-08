@@ -11,7 +11,9 @@ import rust_ports
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = Path("tools/native-ir.json")
+IR_SOURCES = Path("compiler/src/main/java/dev/rjc/compiler/nativebridge")
+IR_SCOPE = "Native IR expressions, places, initialization and scalar control flow"
+TEST_ROOTS = ("compiler/src/test/java", "runtime/src/test/java")
 INTEROP = Path("tools/interop-contracts.json")
 RESEARCH = Path("tools/research-topics.json")
 ROADMAP = Path("definitions/roadmap.json")
@@ -109,8 +111,45 @@ def verify_evidence(root, evidence):
             raise ValueError(f"stale evidence {name}: {check['file']}::{check['test']}")
 
 
+def evidence_reference(root, check):
+    """Resolves "TestClass#method" or "path/to/file#function" to a file and a test name."""
+    if check.count("#") != 1:
+        raise ValueError(f"evidence must be Class#method or path#function: {check}")
+    owner, test = check.split("#")
+    if "/" in owner or "." in owner:
+        return {"file": owner, "test": test}
+    found = sorted(path.relative_to(root).as_posix() for tests in TEST_ROOTS if (root / tests).is_dir()
+                   for path in (root / tests).rglob(owner + ".java"))
+    if len(found) != 1:
+        raise ValueError(f"stale evidence {check}: {len(found)} test classes named {owner}")
+    return {"file": found[0], "test": test}
+
+
+def registry_from_annotations(root):
+    """Reads the @IrOperation annotations on the IR declarations. They are the registry."""
+    operations, evidence, implementation = [], {}, None
+    directory = root / IR_SOURCES
+    for path in sorted(directory.rglob("*.java")) if directory.is_dir() else []:
+        found = {"IrOperation": []}
+        rust_ports.scan(path, path.relative_to(root).as_posix(), found)
+        for values, symbol, _ in found["IrOperation"]:
+            implementation = implementation or path.relative_to(root).as_posix()
+            checks = values.get("checks", [])
+            for check in checks:
+                evidence.setdefault(check, evidence_reference(root, check))
+            operations.append({"kind": "".join(values.get("kind", [])), "symbol": symbol,
+                               "file": path.relative_to(root).as_posix(),
+                               "status": "".join(values.get("status", ["verified"])),
+                               "invariant": "".join(values.get("invariant", [])), "checks": checks})
+    if implementation is None:
+        raise ValueError("empty native IR scope")
+    order = {kind: position for position, kind in enumerate(("expression", "projection", "statement", "initialization"))}
+    operations.sort(key=lambda row: order.get(row["kind"], len(order)))
+    return {"scope": IR_SCOPE, "implementation": implementation, "evidence": evidence, "operations": operations}
+
+
 def load_registry(root):
-    data = json.loads(source(root, REGISTRY).read_text(encoding="utf-8"))
+    data = registry_from_annotations(root)
     source(root, data["implementation"])
     evidence = data["evidence"]
     verify_evidence(root, evidence)
@@ -129,8 +168,6 @@ def load_registry(root):
         checks = row["checks"]
         if (row["status"] == "verified" and not checks) or any(check not in evidence for check in checks):
             raise ValueError(f"missing or unknown evidence: {identifier}")
-    if not identifiers:
-        raise ValueError("empty native IR scope")
     return data
 
 
@@ -230,11 +267,11 @@ def main():
             row = next((item for item in operations if operation_id(item) == args.id), None)
             if row is None:
                 raise ValueError(f"unknown operation: {args.id}")
-            result = dict(row, id=args.id, implementation=data["implementation"],
+            result = dict(row, id=args.id, implementation=row["file"],
                           evidence=[data["evidence"][key] for key in row["checks"]],
                           verification={"implementation_file": "present", "test_references": "checked",
                                         "latest_test_result": "not checked", "revision_match": "not checked"})
-            lines = [f"{args.id} ({row['status']})", row["invariant"], data["implementation"]]
+            lines = [f"{args.id} ({row['status']})", row["invariant"], row["file"]]
             lines.extend(f"{check['file']}::{check['test']}" for check in result["evidence"])
             lines.append("Referenced tests were found in source. Execution and revision freshness are separate checks.")
         else:
@@ -250,6 +287,11 @@ def main():
             if args.command in ("coverage", "generate") and not rust_ports.generate(
                     ROOT, args.command == "coverage" or args.check):
                 raise ValueError(f"stale {rust_ports.DOCUMENT.as_posix()}; run python tools/rjc_dev.py generate")
+            if args.command == "coverage":
+                failures = rust_ports.structure_failures(ROOT)
+                if failures:
+                    raise ValueError("tagged Java methods differ from their Rust items without adapted or revisit: "
+                                     + "; ".join(failures))
             result = {"scope": data["scope"], "classified": len(operations), "statuses": dict(counts),
                       "interop_contracts": len(contracts),
                       "phases": list(phases.values()),

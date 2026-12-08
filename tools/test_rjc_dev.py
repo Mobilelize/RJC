@@ -12,20 +12,23 @@ class DevRegistryTest(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve()
-        self.registry = self.root / rjc_dev.REGISTRY
-        self.registry.parent.mkdir()
+        self.registry = self.root / rjc_dev.IR_SOURCES / "Ir.java"
+        self.registry.parent.mkdir(parents=True)
+        (self.root / "tools").mkdir()
         (self.root / "Compiler.java").write_text("class Compiler {}", encoding="utf-8")
         (self.root / "Check.java").write_text("class Check { void provesConstant() {} }", encoding="utf-8")
         self.data = {
-            "scope": "test scope",
-            "implementation": "Compiler.java",
-            "evidence": {"constant": {"file": "Check.java", "test": "provesConstant"}},
             "operations": [{"kind": "expression", "symbol": "Constant", "status": "verified",
-                            "invariant": "integer literal", "checks": ["constant"]}],
+                            "invariant": "integer literal", "checks": ["Check.java#provesConstant"]}],
         }
 
     def load(self):
-        self.registry.write_text(json.dumps(self.data), encoding="utf-8")
+        # The registry is the @IrOperation annotations on the IR declarations.
+        records = "".join(
+            '@IrOperation(kind = "%s", status = "%s", invariant = "%s", checks = {%s}) record %s() {} ' % (
+                row["kind"], row["status"], row["invariant"], ", ".join('"%s"' % check for check in row["checks"]),
+                row["symbol"]) for row in self.data["operations"])
+        self.registry.write_text("final class Ir { " + records + "}", encoding="utf-8")
         return rjc_dev.load_registry(self.root)
 
     def test_regeneration_is_idempotent_and_keeps_handwritten_sections(self):
@@ -53,7 +56,7 @@ class DevRegistryTest(unittest.TestCase):
             self.load()
 
     def test_rejects_stale_evidence(self):
-        self.data["evidence"]["constant"]["test"] = "renamedMethod"
+        self.data["operations"][0]["checks"] = ["Check.java#renamedMethod"]
         with self.assertRaisesRegex(ValueError, "stale evidence"):
             self.load()
 
@@ -62,7 +65,8 @@ class DevRegistryTest(unittest.TestCase):
         (self.root / "Compiler.java").write_text(f'class Compiler {{ String id = "{identifier}"; }}', encoding="utf-8")
         row = dict.fromkeys(rjc_dev.EFFECTS, "Unspecified")
         row.update(id=identifier, checks=["constant"])
-        data = {**self.data, "contracts": [row]}
+        data = {"implementation": "Compiler.java", "contracts": [row],
+                "evidence": {"constant": {"file": "Check.java", "test": "provesConstant"}}}
         inventory = self.root / rjc_dev.INTEROP
         inventory.write_text(json.dumps(data), encoding="utf-8")
         contracts = rjc_dev.load_contracts(self.root)

@@ -2,16 +2,17 @@
 package dev.rjc.compiler.nativebridge;
 
 import com.sun.source.tree.Tree.Kind;
+import dev.rjc.upstream.Rust;
 
 enum PrimitiveOperator {
-    ADD(Family.ARITHMETIC, "+", "wrapping_add", false),
-    SUBTRACT(Family.ARITHMETIC, "-", "wrapping_sub", false),
-    MULTIPLY(Family.ARITHMETIC, "*", "wrapping_mul", false),
-    DIVIDE(Family.ARITHMETIC, "/", "wrapping_div", true),
-    REMAINDER(Family.ARITHMETIC, "%", "wrapping_rem", true),
-    LEFT_SHIFT(Family.SHIFT, "<<", "wrapping_shl", false),
-    RIGHT_SHIFT(Family.SHIFT, ">>", "wrapping_shr", false),
-    UNSIGNED_RIGHT_SHIFT(Family.SHIFT, ">>>", "wrapping_shr", false),
+    @Rust(value = {"i32::wrapping_add", "i64::wrapping_add"}, part = "Java operator") ADD(Family.ARITHMETIC, "+", "wrapping_add", false),
+    @Rust(value = {"i32::wrapping_sub", "i64::wrapping_sub"}, part = "Java operator") SUBTRACT(Family.ARITHMETIC, "-", "wrapping_sub", false),
+    @Rust(value = {"i32::wrapping_mul", "i64::wrapping_mul"}, part = "Java operator") MULTIPLY(Family.ARITHMETIC, "*", "wrapping_mul", false),
+    @Rust(value = {"i32::wrapping_div", "i64::wrapping_div"}, part = "Java operator") DIVIDE(Family.ARITHMETIC, "/", "wrapping_div", true),
+    @Rust(value = {"i32::wrapping_rem", "i64::wrapping_rem"}, part = "Java operator") REMAINDER(Family.ARITHMETIC, "%", "wrapping_rem", true),
+    @Rust(value = {"i32::wrapping_shl", "i64::wrapping_shl"}, part = "Java operator") LEFT_SHIFT(Family.SHIFT, "<<", "wrapping_shl", false),
+    @Rust(value = {"i32::wrapping_shr", "i64::wrapping_shr"}, part = "Java operator") RIGHT_SHIFT(Family.SHIFT, ">>", "wrapping_shr", false),
+    @Rust(value = {"u32::wrapping_shr", "u64::wrapping_shr"}, part = "Java operator") UNSIGNED_RIGHT_SHIFT(Family.SHIFT, ">>>", "wrapping_shr", false),
     AND(Family.BITWISE, "&", "", false),
     OR(Family.BITWISE, "|", "", false),
     XOR(Family.BITWISE, "^", "", false),
@@ -24,7 +25,7 @@ enum PrimitiveOperator {
     CONDITIONAL_AND(Family.LOGICAL, "&&", "", false),
     CONDITIONAL_OR(Family.LOGICAL, "||", "", false),
     POSITIVE(Family.SIGN, "+", "", false),
-    NEGATE(Family.SIGN, "-", "wrapping_neg", false),
+    @Rust(value = {"i32::wrapping_neg", "i64::wrapping_neg"}, part = "Java operator") NEGATE(Family.SIGN, "-", "wrapping_neg", false),
     COMPLEMENT(Family.COMPLEMENT, "!", "", false),
     NOT(Family.NOT, "!", "", false);
 

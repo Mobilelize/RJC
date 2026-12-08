@@ -69,24 +69,33 @@ class RustKernelEmitterTest {
         assertTrue(failure.getMessage().contains("recursive native calls"));
     }
 
-    @Test void lowersAConfinedVectorToActualRustVecAndRejectsUnprovenBounds() throws Exception {
+    @Test void lowersAVecToActualRustVecAndKeepsItInOneLocal() throws Exception {
         String source = """
-                import dev.rjc.runtime.RjcIntVector;
+                import dev.rjc.rust.VecI32;
                 class Kernels {
                     public static int pick(int x, int y) {
-                        try (var values = new RjcIntVector()) {
-                            values.push(x);
-                            values.push(y);
-                            return values.get(1);
-                        }
+                        VecI32 values = new VecI32();
+                        values.push(x);
+                        values.push((int) values.len() + y);
+                        return values.pop().unwrapOr(-1);
                     }
                 }
                 """;
         String rust = emit(source);
-        assertTrue(rust.contains("Vec::<i32>::new()"), rust);
-        assertTrue(rust.contains("try_reserve_exact(2)"), rust);
-        assertTrue(rust.contains("values.get(1).copied()"), rust);
-        assertThrows(IllegalArgumentException.class, () -> emit(source.replace("values.get(1)", "values.get(2)")));
+        assertTrue(rust.contains("let mut local0: Vec<i32> = Vec::new();"), rust);
+        // An allocating function reserves first, so a failed allocation is a fault and not an abort.
+        assertTrue(rust.contains("__rjc_reserve(a0, 1, false)?;"), rust);
+        // An argument that reads the vector is evaluated before the vector is borrowed.
+        assertTrue(rust.contains("let argument1 = "), rust);
+        assertTrue(rust.contains("__rjc_veci32_push(&mut local0, argument1)?"), rust);
+        // A Vec has one local: no copy, no second borrow in one call, and only functions with a native form.
+        for (var rejected : java.util.Map.of(
+                "return values.pop().unwrapOr(-1);", "VecI32 alias = values; return (int) alias.len();",
+                "values.push(x);", "values.append(values);",
+                "values.push((int) values.len() + y);", "values.shrinkToFit();").entrySet()) {
+            assertThrows(IllegalArgumentException.class, () -> emit(source.replace(rejected.getKey(), rejected.getValue())),
+                    rejected.getValue());
+        }
     }
 
     private String emit(String source) throws Exception {

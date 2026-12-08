@@ -31,7 +31,7 @@ release. [Source pins and line ranges](RESEARCH-LEDGER.md)
 | Exceptions | Bounds and arithmetic faults from verified regions throw the Java exception class and message from the generated binding; the authored body is not re-run. Stack traces start in the binding, not at the faulting source line | Rust `Result<T, JavaFault>`, result status and operand payload, `PackagedNative.result` | Message, store-ordering and bounds cases in `PrimitiveFamilyApp`; `tests/checked_owned_array.rs`; `NativeMemoryBudgetTest`; `App` negative length and heap limit (still JVM fallback) | Catch and finally in native regions, general cross-language errors |
 | Threads | Each admitted operation owns its scratch or Vec; handles borrow through the applicable scope | FFM shared or confined arenas; synchronized admission | `NativeMemoryBudgetTest`, `NativeArrayInterop`, concurrent `App` | Explicit shared children, thread transfer and callbacks |
 | Memory accounting | Outstanding requested payload is capped for compiler-placed arrays | `NativeMemoryBudget`, generated layout width assertions, `PackagedNative.invokeOwnedArray` | Admission/denial and release on exceptional downcall tests | Per-process aggregation across class loaders and allocator overhead |
-| External effects | Direct calls require a verified source graph or an enrolled trusted library symbol | `scalar` and `NativeLibraryMappings` | Unselected call, source impostor and recursion rejections | External effect summaries and Cargo mappings |
+| External effects | Direct calls require a verified source graph or an enrolled trusted library symbol | `scalar` and `rustLibrary` with the generated `RustIntrinsic` | Unselected call, source impostor and recursion rejections | External effect summaries and Cargo mappings |
 | Native ABI | Generated carriers preserve primitive data; checked scalar status is separate from the 64-bit result | `NativeSignature`, generated facade and FFM handles | `PrimitiveFamilyApp`, ABI packaging and allocator status tests | Arbitrary reference ABI, direct record carriers and callbacks |
 | Unsafe Rust | The generated raw-slice shim checks alignment, range and length; Java owns the matching live, initialized allocation and holds its read-only borrow through return | `sliceBridge`, `NativeIntKernel`, `NativeSignature`; Rust `core::slice::from_raw_parts` | Empty, overflow and wrong-thread/closed-memory fixtures; owned-array tests assert absence of raw slices in owned-only output | General unsafe operations and unrestricted pointers |
 
@@ -58,7 +58,7 @@ renderer has exhaustive switches over sealed operations and types.
 | IR expression | Borrow | A Rust-owned array provides a scoped shared slice; the call graph checks the stable origin |
 | IR projection | Field | Projection follows a validated value-record field |
 | IR projection | Index | An int index identifies an array element and uses a bounds check or a proven full-fill range |
-| IR statement | Store | Stores a matching primitive in an attributed local |
+| IR statement | Store | Stores a matching primitive or Copy Rust value in an attributed local |
 | IR statement | WriteElement | Checks an owned element before a compound right operand and after a simple right operand |
 | IR statement | If | A boolean selects one statement list or exits on a checked fault |
 | IR statement | Loop | Repeats its body until a break names its unique label or the body returns |

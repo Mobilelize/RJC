@@ -11,13 +11,6 @@ tasks.named('check') {
     dependsOn 'nativeDemoClasses'
 }
 
-tasks.register('runIntVectorExample', JavaExec) {
-    group = 'application'
-    description = 'Runs the growable native integer vector example.'
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = 'dev.rjc.examples.IntVectorExample'
-}
-
 tasks.register('runOwnedBufferExample', JavaExec) {
     group = 'application'
     description = 'Runs the explicit Java ownership and move example.'

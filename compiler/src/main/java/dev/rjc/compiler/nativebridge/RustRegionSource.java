@@ -25,6 +25,36 @@ final class RustRegionSource {
                 IndexOutOfBounds(i32, i32),
                 NegativeArraySize(i32),
                 OutOfMemory(i64),
+                Panic,
+            }
+
+            /**
+             * Runs a Rust library function that may panic. A panic stops at this boundary and
+             * becomes a fault, so it never unwinds into the JVM. The panic message is not carried.
+             */
+            #[allow(dead_code)]
+            fn __rjc_catch<T>(body: impl FnOnce() -> T) -> Result<T, JavaFault> {
+                static QUIET: std::sync::Once = std::sync::Once::new();
+                QUIET.call_once(|| std::panic::set_hook(Box::new(|_| {})));
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)).map_err(|_| JavaFault::Panic)
+            }
+
+            /**
+             * Reserves room before a Vec function that would otherwise allocate inside std, where a
+             * failed allocation aborts the process. The growth rule is the one the function uses.
+             * A size Rust rejects as "capacity overflow" is a panic; any other failure is out of memory.
+             */
+            #[allow(dead_code)]
+            fn __rjc_reserve<T>(vector: &mut Vec<T>, additional: usize, exact: bool) -> Result<(), JavaFault> {
+                let result = if exact { vector.try_reserve_exact(additional) } else { vector.try_reserve(additional) };
+                result.map_err(|_| {
+                    let bytes = vector.len().checked_add(additional)
+                        .and_then(|count| count.checked_mul(std::mem::size_of::<T>()));
+                    match bytes {
+                        Some(bytes) if bytes <= isize::MAX as usize => JavaFault::OutOfMemory(bytes as i64),
+                        _ => JavaFault::Panic,
+                    }
+                })
             }
 
             #[repr(C)]
@@ -49,12 +79,13 @@ final class RustRegionSource {
                         },
                         JavaFault::NegativeArraySize(size) => RjcResult { value: i64::from(size), status: %d },
                         JavaFault::OutOfMemory(bytes) => RjcResult { value: bytes, status: %d },
+                        JavaFault::Panic => RjcResult { value: 0, status: %d },
                     }
                 }
             }
             """.formatted(NativeSignature.STATUS_OK, NativeSignature.STATUS_DIVIDE_BY_ZERO,
                     NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS, NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE,
-                    NativeSignature.STATUS_OUT_OF_MEMORY);
+                    NativeSignature.STATUS_OUT_OF_MEMORY, NativeSignature.STATUS_PANIC);
 
     static String scalarExport(NativeSignature abi, String method, String target, Signature signature) {
         int arity = signature.parameters().size();
@@ -99,6 +130,7 @@ final class RustRegionSource {
             case ValueRecord record -> record.name();
             case Slice slice -> "&[" + type(slice.element()) + "]";
             case OwnedArray array -> "Vec<" + type(array.element()) + ">";
+            case RustValue value -> value.rust();
         };
     }
 
@@ -118,16 +150,46 @@ final class RustRegionSource {
             case Select select -> "(if " + expression(select.condition(), checkedCalls) + " { "
                     + expression(select.onTrue(), checkedCalls) + " } else { "
                     + expression(select.onFalse(), checkedCalls) + " })";
-            case StaticCall call -> call.target() + "(" + call.arguments().stream()
-                    .map(arg -> expression(arg, checkedCalls)).collect(Collectors.joining(", ")) + ")"
-                    + (checkedCalls != null && checkedCalls.contains(call.target()) ? "?" : "");
+            case StaticCall call -> call(call, checkedCalls);
             case Construct record -> record.type().name() + " { " + IntStream.range(0, record.arguments().size())
                     .mapToObj(index -> "field" + index + ": " + expression(record.arguments().get(index), checkedCalls))
                     .collect(Collectors.joining(", ")) + " }";
         };
     }
 
+    private static boolean borrowsOwned(Expr expression) {
+        return expression instanceof Read read && read.place().base().type() instanceof RustValue value && value.owned();
+    }
+
+    /**
+     * A call. When an argument borrows an owned value, the other arguments are evaluated first, in
+     * order, so that an argument which uses the same value does not overlap the borrow. Java
+     * evaluates the receiver reference first, which has no effect, and then the arguments in order.
+     */
+    private static String call(StaticCall call, Set<String> checkedCalls) {
+        String suffix = call.fallible() || checkedCalls != null && checkedCalls.contains(call.target()) ? "?" : "";
+        var arguments = call.arguments();
+        if (arguments.stream().noneMatch(RustRegionSource::borrowsOwned)) {
+            return call.target() + "(" + arguments.stream().map(arg -> expression(arg, checkedCalls))
+                    .collect(Collectors.joining(", ")) + ")" + suffix;
+        }
+        var block = new StringBuilder("{ ");
+        var passed = new java.util.ArrayList<String>();
+        for (int index = 0; index < arguments.size(); index++) {
+            if (borrowsOwned(arguments.get(index))) {
+                passed.add(expression(arguments.get(index), checkedCalls));
+            } else {
+                block.append("let argument").append(index).append(" = ").append(expression(arguments.get(index), checkedCalls)).append("; ");
+                passed.add("argument" + index);
+            }
+        }
+        return block.append(call.target()).append("(").append(String.join(", ", passed)).append(")").append(suffix).append(" }").toString();
+    }
+
     private static String place(Place place, Set<String> checkedCalls) {
+        if (place.base().type() instanceof RustValue value && value.access() != RustValue.Access.COPY) {
+            return (value.owned() ? "&mut " : "&mut *") + place.base().name();
+        }
         var rust = new StringBuilder(place.base().name());
         int fieldStart = 0;
         if (place.indexedPrimitiveRead()) {
@@ -208,7 +270,8 @@ final class RustRegionSource {
     static String scalar(String declaration, ScalarRegion region, Set<String> checkedCalls, boolean checked) {
         var code = new StringBuilder(declaration).append(" {\n");
         for (var local : region.locals()) {
-            code.append("    let ").append(local.local().name()).append(": ").append(type(local.local().type()))
+            code.append(local.local().type() instanceof RustValue value && value.owned() ? "    let mut " : "    let ")
+                    .append(local.local().name()).append(": ").append(type(local.local().type()))
                     .append(" = ").append(expression(local.value(), checkedCalls)).append(";\n");
         }
         String result = expression(region.result(), checkedCalls);
@@ -224,9 +287,10 @@ final class RustRegionSource {
             }
         }
         for (var local : graph.locals()) {
-            code.append(assigned.contains(local) ? "    let mut " : "    let ").append(local.name())
+            code.append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned()
+                            ? "    let mut " : "    let ").append(local.name())
                     .append(": ").append(type(local.type())).append(" = ")
-                    .append(zero((Primitive) local.type())).append(";\n");
+                    .append(initial(local.type())).append(";\n");
         }
         statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked);
         return code.append("}\n").toString();
@@ -375,6 +439,15 @@ final class RustRegionSource {
                 }
                 """.formatted(declaration, length, length, length, array,
                 type(component), array, size(component), initialization, result);
+    }
+
+    /** The value a local holds before its first store; Java's definite assignment makes it unobservable. */
+    static String initial(Type type) {
+        return switch (type) {
+            case Primitive primitive -> zero(primitive);
+            case RustValue value -> value.initial();
+            default -> throw new InvalidIr("a local requires a primitive or a Rust value");
+        };
     }
 
     private static String zero(Primitive type) {

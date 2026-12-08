@@ -1,4 +1,4 @@
-import dev.rjc.runtime.RjcIntVector;
+import dev.rjc.rust.VecI32;
 
 public final class NativeKernels {
     public static int sum(int[] values) {
@@ -22,10 +22,9 @@ public final class NativeKernels {
     }
 
     public static int vectorLookup(int left, int right) {
-        try (var values = new RjcIntVector()) {
-            values.push(left);
-            values.push(right);
-            return values.get(1);
-        }
+        VecI32 values = new VecI32();
+        values.push(left);
+        values.push(right);
+        return values.swapRemove(1);
     }
 }

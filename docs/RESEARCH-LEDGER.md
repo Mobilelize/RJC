@@ -1960,3 +1960,108 @@ is MIT OR Apache-2.0; no implementation was copied.
   overrides and ownership/effect contracts remain pending. The marker opts code
   into the existing narrow checker; it conveys no ownership/effect guarantee.
   RJC-authored code only; no upstream source was copied.
+
+- D049 (verified finding, 2026-12-07): panic paths of the 24 signed integer
+  functions the family generator marks callable from native code. Source:
+  Rust 1.94.1 (`e408947bfd200af42db322daf0fadfe7e26d3bd1`),
+  `library/core/src/num/int_macros.rs`, sha256
+  `2bdbc036b206e53558533ca7f761327a6619b841fb84a63e20753cd953b21d51`, MIT OR Apache-2.0; read, not copied. Bodies at lines
+  76, 90, 112, 130, 148, 166 (`count_*`, `leading_*`, `trailing_*`), 298, 326
+  (`rotate_*`), 346, 367 (`swap_bytes`, `reverse_bits`), 1894, 1936
+  (`saturating_add/sub`), 2100, 2136, 2172, 2298, 2331, 2368, 2397
+  (`wrapping_*`), 2421 (`unsigned_abs`), 3626 (`abs_diff`), 3665 (`signum`),
+  3687, 3702 (`is_positive`, `is_negative`). Each body is an intrinsic call,
+  a comparison, a cast, or a call to another function of this list or to
+  the unsigned counterpart of the same name; none contains `panic`,
+  `assert`, `unwrap`, `expect`, indexing, division or remainder. The two
+  shifts mask the count before `unchecked_shl`/`unchecked_shr`. Scope of
+  the finding: the signed bodies only. The unsigned counterparts they
+  delegate to (`uint_macros.rs`) were not read; the claim for those rests
+  on the execution evidence below. Execution evidence: 4,710 cases built
+  with `-C overflow-checks=on` ran to completion, and the packaged native
+  run reproduced the same values on x86_64 Windows. A scan script, not a
+  repository tool, produced the line list; a tool that derives
+  panic-freedom is pending.
+
+- D050 (verified finding, 2026-12-07): panic facts are now derived by
+  `tools/rust_effects.py`, which supersedes the manual scan of D049. Sources,
+  Rust 1.94.1 (`e408947bfd200af42db322daf0fadfe7e26d3bd1`), MIT OR Apache-2.0,
+  read and not copied: `library/core/src/num/int_macros.rs` (sha256 in D049)
+  and `library/core/src/num/uint_macros.rs`, sha256
+  `ff30a284097cb163dbc983e3f1ebfe078e8150944689c61d9b61220eb9842465`. Result
+  in `definitions/rust-effects/integers.tsv`: 106 functions proved not to
+  panic, 149 unproved with the reason. The scan is syntactic. It accepts the
+  intrinsics listed in the tool and `unchecked_*` calls, whose precondition
+  it does not check. Execution evidence for the proved functions that have a
+  rule: 265 native functions reproduced rustc's values on x86_64 Windows.
+- D051 (verified finding, 2026-12-07): `Vec` capacity growth, used by the
+  generated `Vec*` classes. `library/alloc/src/raw_vec/mod.rs`, sha256
+  `0c006d1bedcc8c1aa6d8f37ad5553e1b14c452c732745612cf23c4663c090965`:
+  `min_non_zero_cap` lines 158-166 (8 for a one-byte element, 4 up to 1024
+  bytes), `grow_amortized` lines 486-507 (`max(cap * 2, required)`, then at
+  least the minimum). `library/alloc/src/vec/mod.rs`, sha256
+  `4a27ab4bcce0908cb3338cb0c94983a00fb01bb3b25f70d37f62750eff3fd5ae`:
+  `split_off` panic and exact capacity of the tail, lines 2997-3016. The
+  growth rule is an implementation detail of this Rust release, not a
+  documented guarantee. `RustVecTest` compares capacity with the real Vec
+  on 3,950 cases, so a change in a later release is detected when the
+  vectors are recomputed.
+- D052 (verified finding, 2026-12-07): sources behind the native forms of
+  the generated library. Rust 1.94.1
+  (`e408947bfd200af42db322daf0fadfe7e26d3bd1`), MIT OR Apache-2.0, read and
+  not copied.
+  - Allocation. `library/alloc/src/raw_vec/mod.rs` (sha256 in D051):
+    `try_reserve` lines 667-682 calls `grow_amortized`, the function that
+    `grow_one` (line 474) and `reserve` use, so reserving before `push`,
+    `insert`, `reserve`, `resize` or `append` gives the capacity the
+    function itself would. `library/alloc/src/vec/mod.rs` (sha256 in D051):
+    `push_mut` lines 1028-1036 grows only when `len == capacity`;
+    `split_off` lines 2990-3016 panics for `at > len` and allocates the tail
+    with `with_capacity_in(len - at)` inside std, which is why its native
+    form is written from `try_reserve_exact`, `drain` and `extend`.
+    Verified by execution, not by proof: `RustVectors` compares capacities
+    of the native run with the JVM bodies, which `RustVecTest` compares
+    with the real `Vec`.
+  - Panic boundary. `library/std/src/panic.rs`, sha256 `c03ecff00c1986fd6d68410343a0419d412d13d3c37abd4217a6fc54d94dd0ba`,
+    `catch_unwind` line 358. `NativeJarPackager` passes `-C panic=unwind`
+    explicitly, because with `panic=abort` a panic would end the JVM.
+    A library built by hand from emitted Rust (`emitRustKernel`) must do
+    the same; nothing checks that.
+  - Floats. `library/core/src/num/f64.rs`, sha256 `64c9e8d6ac22dbad43b0cb8855d5722611bb8356e3e0139bb1a2a15292de732f`
+    (`total_cmp` line 1368, `clamp` lines 1431-1446, `div_euclid` 1874,
+    `rem_euclid` 1909); `library/core/src/num/f32.rs`, sha256
+    `5619d3fcec3636305633a14a78a51f15e6b63209e8e8e06ade94ac91a83cf58f`; `library/std/src/num/f64.rs`, sha256
+    `4411b037541cdac8ae6ee8d2c4bca776ffa97552f843e1aa1dad6b1ef5758f06`; `library/std/src/num/f32.rs`, sha256
+    `be822f25b2b9f6e6b3daf72bf4e0e09a159265c06bacb60f655952a7fba46218`. Only the lines named were read. The Java
+    bodies were written from the documented result and are accepted on
+    execution evidence: 17 values per parameter (zeros, ties, edges, a
+    subnormal, infinities, a NaN), compared by bits. NaN results are
+    compared as NaN because Rust does not fix their bits. Hypothesis, not
+    verified: that `(float) Math.sqrt(double)` and `Math.fma` equal Rust's
+    results for all inputs; they agree on the listed values.
+  - `Option` and `Result`: `library/core/src/option.rs`, sha256
+    `296e9937df5c429a4c7370e1bb6e5a1a6052ba549754e6fdef754db103a0b002`; `library/core/src/result.rs`, sha256
+    `4b8826db56f83239d45b3c510969f1f20a425447a2f678f37aa0d0bf83851acc`. Signatures come from the snapshot; bodies
+    were not read. 25 functions agree with rustc on the generated cases.
+  - Negative results kept: float `min`/`max`, `powi` and the transcendental
+    functions have no rule (result not fixed by Rust); `abs`, `pow` and
+    `next_power_of_two` for integers have none (overflow depends on the
+    build profile); `shrink_to_fit` and `shrink_to` have no native form
+    (reallocation inside std); native `Vec` growth is outside the native
+    memory budget; the cost of `catch_unwind` per fallible call is not
+    measured, so no performance claim is made for the native library.
+- D053 (verified finding, 2026-12-07): slices. `library/core/src/slice/mod.rs`
+  of Rust 1.94.1, lines from the snapshot: `len` 116, `first` 155, `get`
+  572, `swap` 905, `reverse` 978, `split_at` 1952, `split_at_mut` 1986,
+  `split_at_checked` 2153, `contains` 2589, `sort_unstable` 3133,
+  `rotate_left` 3884, `fill` 3953, `copy_from_slice` 4107, `is_sorted`
+  4517. Signatures come from the snapshot; bodies were not read. Execution
+  evidence: 190 functions, 5,250 cases, each on the middle of a longer
+  array with the whole array compared afterwards. Native evidence:
+  `RustVectors.slices` equals the plain Java run, and rustc rejects a view
+  used after its vector changed with `E0499`. Negative results:
+  `binary_search` has no rule (the reported index among equal elements is
+  not fixed); `split_at_mut` has no native form; the JVM classes do not
+  enforce borrow rules. Finding about RJC, not Rust: the JVM ownership
+  checker's loans end only at `close()`, so it cannot model generated
+  slices without last-use liveness.

@@ -333,6 +333,91 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-07-05 — facts are derived, rules are the only hand-written part
+
+For the generated library, a person writes one rule per pattern.
+Signatures, availability, enum shape, native eligibility and expected
+values are derived by tools from the snapshot, the Rust source and
+rustc. Consequences decided here:
+
+- Native eligibility comes from `tools/rust_effects.py` and fails closed:
+  a function the scan cannot prove is JVM-only.
+- A generic Rust type has one Java class per primitive instance
+  (`Vec<i32>` is `VecI32`), tagged with `instance` and `part`.
+- A Rust panic on the JVM is `dev.rjc.rust.Panic`.
+- A Rust tuple is a `TupleN` record with boxed components; a native
+  representation is undecided.
+- A type name that several Rust types share is written with its full
+  path in the snapshot, and the translator never matches it by short name.
+
+Open: the native representation of `Option`, tuples, `Ordering` and
+`Vec*`; replacing `RjcIntVector` in the native compiler.
+
+### D-2026-12-07-07 — `RjcIntVector` and its JVM borrow model are removed
+
+Owner decision. The hand-written `RjcIntVector` duplicated the generated
+`Vec*` and slice classes. The JVM ownership checker modelled its slices
+through explicit `close()` calls, which generated slices do not have.
+rustc checks `Vec` and slice borrows in native code, so the JVM model is
+deleted, not ported. Consequence: on the JVM nothing checks borrows of
+`Vec*` or slices; the checker still covers `RjcBuffer` and
+`RjcOwnedBuffer`. The vector benchmark results of 2026-12-05 stay as
+history and cannot be rerun.
+
+### D-2026-12-07-06 — library values in native code are Rust values; panics are typed faults
+
+Decided while lowering the generated library natively.
+
+- A value of a generated library type inside a native method is the Rust
+  value itself (`NativeIr.RustValue`), typed from the javac type. It has
+  no Java layout and does not cross a native method boundary. rustc
+  checks every use; the frontend adds the Java-specific rules (no boxes
+  in locals, no reference comparison).
+- An owned value (`Vec<T>`) has exactly one local and is only ever
+  borrowed as `&mut` for a library call. Java aliasing of it is rejected,
+  so Java reference semantics and Rust ownership cannot disagree.
+- A library function that is not proved free of panics is called through
+  `catch_unwind`; a panic is the typed fault `Panic` and the JVM receives
+  `dev.rjc.rust.Panic`. No unwinding crosses the C boundary. The native
+  ABI version is 2.
+- An allocation failure must not abort the JVM. A `Vec` function that may
+  allocate is preceded by `try_reserve`; functions that allocate inside
+  std in a way that cannot be preceded have a native body written in the
+  generator or no native form.
+- Only runtime classes on the compiler's restricted class path are the
+  Rust library; a same-named source class is an error. This replaces the
+  `NativeLibraryMappings` trust check, which is deleted with the old
+  `RjcIntVector` lowering.
+- The table of native functions is generated from Rust signatures and is
+  compiled by rustc before it is written. `Option` and `Result` are
+  generated like every other library type.
+
+Not decided: a native-side memory budget; carrying panic messages;
+library values in native method signatures.
+
+### D-2026-12-07-04 — library functions are generated per family
+
+One rule per Rust function produces the Java member, the compiler's
+intrinsic row and the differential cases for every type of the family.
+In native code a call to a generated member is lowered to the Rust
+function itself; the Java body exists for JVM execution only and is
+held to the same rustc-computed results. Only functions without a panic
+path are callable from native code, because a panic cannot cross the C
+boundary. Members whose types have no native representation fail the
+build when called from native code.
+
+### D-2026-12-07-03 — signatures are translated by rule, structure is gated
+
+Carrier rules confirmed by the owner on 2026-12-07 and used by the
+family generator (D-2026-12-07-04). Originally proposed as a checking tool only. Java signatures
+for Rust items come from explicit rules in `tools/rust_signature.py`;
+anything without a rule is reported with its reason. Every tagged Java
+method is compared with the translation, and an unstated difference
+fails the gate. Open decisions before code is generated from the rules:
+unsigned integers and `usize` in signed Java carriers, `char` as `int`,
+tuples as records. No effect claim (allocation, panic, retention) is
+derived from a signature.
+
 ### D-2026-12-07-02 — Rust provenance lives in annotations
 
 Owner decision: what a Java declaration provides of Rust is recorded by

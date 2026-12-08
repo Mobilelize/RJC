@@ -14,13 +14,16 @@
    outside the renderer. Runtime layout belongs on the type representation
    and ABI carriers belong in `NativeSignature`. `NativeJarPackager`, the
    assembler, and runtime manage linking, distribution, and loading.
-4. For a Rust library binding, record the trusted Java declaration, resolved
-   signature and Rust function path in `definitions/rust-libraries.json`.
-   Generate registrations and verify the function signatures with pinned
-   rustc. Verify alias,
-   exception, and return behavior at the call site. Cargo dependencies and
-   lifetimes in mappings remain open.
-5. Update `tools/native-ir.json` for a new expression, initialization, projection or statement
+4. For a Rust library function, add a rule to `tools/generate_families.py`
+   or `tools/generate_vec.py` and run
+   `python tools/generate_families.py --rustc <rustc>`. It generates the
+   Java, the compiler table `RustIntrinsic` with the Rust function native
+   code calls, and the rustc-computed test values; rustc compiles every
+   native function before the table is written. Do not write the Java or a
+   table row by hand. Library values in native code follow the rules in
+   [Rust values in native code](DEVELOPMENT-INFRASTRUCTURE.md#rust-values-in-native-code).
+   Cargo dependencies and lifetimes remain open.
+5. Put `@IrOperation` on a new expression, initialization, projection or statement
    and run `python tools/rjc_dev.py generate`. Update the applicable
    guarantees in the [safety registry](NATIVE-SAFETY.md) and add acceptance and
    rejection tests tied to the guarantee. Use the same Java inputs on both

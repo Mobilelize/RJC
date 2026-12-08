@@ -111,6 +111,8 @@ public final class NativeJarPackager {
             Path library = targetDir.resolve(target.libraryName());
             var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=cdylib", "--crate-name=rjc_kernel",
                     "-O", "--target", target.triple(), "-o", library.toString(), rust.toString()));
+            // A Rust panic is caught at the library call and reported as a fault; that needs unwinding.
+            command.addAll(List.of("-C", "panic=unwind"));
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
             rustCommand(targetDir, "link", rustc, command.toArray(String[]::new));
@@ -268,6 +270,16 @@ public final class NativeJarPackager {
                 NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class)) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));
+        }
+        // The generated Rust library classes, for JVM code in the JAR, and the Option they return.
+        try {
+            for (String name : RustIntrinsic.RUNTIME_CLASSES) {
+                var generated = Class.forName(name);
+                classes.add(generated);
+                classes.addAll(List.of(generated.getDeclaredClasses()));
+            }
+        } catch (ClassNotFoundException missing) {
+            throw new IllegalStateException("the runtime lacks a generated Rust library class", missing);
         }
         return classes;
     }

@@ -12,16 +12,21 @@ public final class NativeInterop {
             var linker = java.lang.foreign.Linker.nativeLinker();
             var add = NativeSignature.TWO_INTS.bind(symbols, "add");
             var combine = NativeSignature.TWO_INTS.bind(symbols, "combine");
-            var vectorLookup = linker.downcallHandle(symbols.find("__rjc_vectorLookup_vec").orElseThrow(),
-                    FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
+            // A method that uses a Vec may fail: it returns the result structure.
+            var vectorLookup = linker.downcallHandle(symbols.find(NativeSignature.CHECKED_SCALAR.symbol("vectorLookup")).orElseThrow(),
+                    FunctionDescriptor.of(NativeSignature.RESULT_LAYOUT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
             for (int[] pair : new int[][]{{0, 0}, {1, -2}, {Integer.MAX_VALUE, 1}, {Integer.MIN_VALUE, -1}}) {
                 int observed = (int) add.invokeExact(pair[0], pair[1]);
                 int expected = NativeKernels.add(pair[0], pair[1]);
                 if (observed != expected) throw new AssertionError(observed + " != " + expected);
                 int combined = (int) combine.invokeExact(pair[0], pair[1]);
                 if (combined != NativeKernels.combine(pair[0], pair[1])) throw new AssertionError("native helper graph");
-                long lookedUp = (long) vectorLookup.invokeExact(pair[0], pair[1]);
-                if (lookedUp == (1L << 32)) throw new OutOfMemoryError("native vector reservation failed");
+                var result = (java.lang.foreign.MemorySegment) vectorLookup.invokeExact(
+                        (java.lang.foreign.SegmentAllocator) library, (long) pair[0], (long) pair[1]);
+                if (result.get(ValueLayout.JAVA_LONG, Long.BYTES) != NativeSignature.STATUS_OK) {
+                    throw new AssertionError("native Vec lookup reported status " + result.get(ValueLayout.JAVA_LONG, Long.BYTES));
+                }
+                long lookedUp = result.get(ValueLayout.JAVA_LONG, 0);
                 if (Math.toIntExact(lookedUp) != NativeKernels.vectorLookup(pair[0], pair[1])) {
                     throw new AssertionError("native Vec lookup");
                 }

@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import sys
 
+import rust_signature
 import rust_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,9 @@ class Port:
     part: str = ""
     adapted: str = ""
     revisit: str = ""
+    instance: str = ""  # the concrete Rust type (on a class) or path (on a member) for a generic item
+    result: str = ""    # Java result type of a method; empty for a constructor
+    parameters: tuple = ()
     item: str = ""      # snapshot id, empty when the snapshot does not contain the tag
     problem: str = ""
 
@@ -101,8 +105,12 @@ def arguments(stream):
     return result
 
 
-def scan(path, relative):
-    """Returns the ports that one Java source declares."""
+def scan(path, relative, others=None):
+    """Returns the ports that one Java source declares.
+
+    `others` maps the simple name of another annotation to a list; each use is appended to it as
+    (values, declaration name, line), so that other tools read their annotations the same way.
+    """
     stream = tokens(path.read_text(encoding="utf-8"))
     package = ""
     for index, (token, _) in enumerate(stream):
@@ -127,7 +135,9 @@ def scan(path, relative):
                 after = closing(stream, after)
             if name == ("Rust",) or name == ANNOTATION:
                 values = arguments(stream[end + 2:after - 1]) if has_arguments else {}
-                target, keyword = declaration(stream, after)
+                target, keyword, shape = declaration(stream, after)
+                if target[1] == "method" and shape[0] == "" and (not stack or stack[-1][1] != target[0]):
+                    target, shape = (target[0], "field"), ("", ())      # an enum constant with arguments
                 owner = ".".join([package] + [entry[1] for entry in stack]).strip(".")
                 base = next((entry[2] for entry in reversed(stack) if entry[2]), "")
                 first = ""
@@ -141,9 +151,13 @@ def scan(path, relative):
                     first = first or tag
                     ports.append(Port(tag, f"{owner}.{target[0]}".strip("."), relative, line, target[1],
                                       "".join(values.get("part", [])), "".join(values.get("adapted", [])),
-                                      "".join(values.get("revisit", [])), problem=problem))
+                                      "".join(values.get("revisit", [])), "".join(values.get("instance", [])),
+                                      shape[0], shape[1], problem=problem))
                 if keyword is not None:
                     tagged[keyword] = first
+            elif others is not None and name[-1] in others:
+                values = arguments(stream[end + 2:after - 1]) if has_arguments else {}
+                others[name[-1]].append((values, declaration(stream, after)[0][0], line))
             index = after
             continue
         if token in TYPE_WORDS and index + 1 < len(stream) and re.fullmatch(r"[A-Za-z_$][\w$]*", stream[index + 1][0]) \
@@ -165,9 +179,16 @@ def scan(path, relative):
     return ports
 
 
+MODIFIERS = {"public", "protected", "private", "static", "final", "abstract", "default", "synchronized", "native",
+             "strictfp", "sealed", "non", "-", "transient", "volatile"}
+
+
 def declaration(stream, index):
-    """Finds what an annotation applies to. Returns ((name, kind), index of the type keyword or None)."""
-    last = "?"
+    """Finds what an annotation applies to.
+
+    Returns ((name, kind), index of the type keyword or None, (result type, parameter types)).
+    """
+    seen = []
     while index < len(stream):
         token = stream[index][0]
         if token == "@":
@@ -179,15 +200,53 @@ def declaration(stream, index):
                 index = closing(stream, index)
             continue
         if token in TYPE_WORDS and index + 1 < len(stream) and re.fullmatch(r"[A-Za-z_$][\w$]*", stream[index + 1][0]):
-            return (stream[index + 1][0], "type"), index
+            return (stream[index + 1][0], "type"), index, ("", ())
         if token == "(":
-            return (last, "method"), None
+            return (seen[-1] if seen else "?", "method"), None, (java_type(seen[:-1]), parameters(stream, index))
         if token in ("{", ";", "=", ",", "}"):
-            return (last, "field"), None
-        if re.fullmatch(r"[A-Za-z_$][\w$]*", token):
-            last = token
+            return (seen[-1] if seen else "?", "field"), None, ("", ())
+        seen.append(token)
         index += 1
-    return (last, "field"), None
+    return (seen[-1] if seen else "?", "field"), None, ("", ())
+
+
+def java_type(words):
+    """The type text of a declaration prefix: modifiers and a leading type-parameter list are dropped."""
+    words = [word for word in words if word not in MODIFIERS]
+    if words and words[0] == "<":
+        depth = 0
+        for position, word in enumerate(words):
+            depth += word == "<"
+            depth -= word == ">"
+            if depth == 0:
+                words = words[position + 1:]
+                break
+    return "".join(words)
+
+
+def parameters(stream, start):
+    end = closing(stream, start) - 1
+    groups, current, depth, index = [], [], 0, start + 1
+    while index < end:
+        token = stream[index][0]
+        if token == "@":
+            index += 2
+            while index < end and stream[index][0] == ".":
+                index += 2
+            if index < end and stream[index][0] == "(":
+                index = closing(stream, index)
+            continue
+        depth += token == "<"
+        depth -= token == ">"
+        if token == "," and depth == 0:
+            groups.append(current)
+            current = []
+        else:
+            current.append(token)
+        index += 1
+    if current:
+        groups.append(current)
+    return tuple(java_type(group[:-1]) for group in groups)
 
 
 def collect(root=ROOT):
@@ -233,16 +292,164 @@ def coverage(ports, items):
     return rows
 
 
+BUCKETS = (
+    ("provided", "has a Java counterpart (@Rust)"),
+    ("no packaged target", "exists on none of the targets RJC packages for"),
+    ("deprecated", "deprecated in Rust"),
+    ("unstable", "needs a nightly feature; not usable from the stable toolchain"),
+    ("trait implementation", "one row per impl; usable from generated Rust without a Java counterpart"),
+    ("unsafe", "unsafe fn; exposing it needs verified safety conditions"),
+    ("target-specific", "exists on some packaged targets only"),
+    ("open", "stable, safe, on every target, no Java counterpart yet"),
+)
+
+
+def bucket(identifier, item, provided):
+    """One mechanical bucket per item, by the first fact that applies. A bucket is a fact, not a decision."""
+    if identifier in provided:
+        return "provided"
+    if item["targets"] == "none":
+        return "no packaged target"
+    if "deprecated" in item["stability"]:
+        return "deprecated"
+    if item["stability"].startswith("unstable"):
+        return "unstable"
+    if item["kind"] in ("impl", "negative impl"):
+        return "trait implementation"
+    if rust_signature.unsafe(item):
+        return "unsafe"
+    if item["targets"] != "all":
+        return "target-specific"
+    return "open"
+
+
+def accounting(ports, items):
+    provided = {port.item for port in ports if port.item}
+    counts = defaultdict(int)
+    for identifier, item in items.items():
+        counts[bucket(identifier, item, provided)] += 1
+    return counts
+
+
+PRIMITIVE_NAMES = r"\b(?:[iu](?:8|16|32|64|128|size)|f(?:16|32|64|128))\b"
+
+
+def shape(signature):
+    """A signature with the type and width removed, so that i32::wrapping_add and u64::wrapping_add agree."""
+    return re.sub(r"\d+", "N", re.sub(PRIMITIVE_NAMES, "Self", signature))
+
+
+def families(items, provided, prefix="", minimum=2):
+    """Groups members with the same name, kind and signature shape across types: one rule can cover a group."""
+    groups = defaultdict(list)
+    for identifier, item in items.items():
+        if identifier.startswith("impl ") or "::" not in identifier or item["kind"] not in (
+                "method", "assoc fn", "assoc const"):
+            continue
+        owner, name = identifier.rsplit("::", 1)
+        if owner.startswith(prefix):
+            groups[(name.split("#")[0], item["kind"], shape(item["signature"]))].append(identifier)
+    rows = [(name, kind, members, signature, sum(identifier in provided for identifier in members))
+            for (name, kind, signature), members in groups.items() if len(members) >= minimum]
+    return sorted(rows, key=lambda row: (-len(row[2]), row[0], row[3]))
+
+
+def translator(ports, items):
+    """A translator that knows the Java class tagged for each Rust type."""
+    tagged, tuples, slices = {}, set(), {}
+    for port in ports:
+        if port.member != "type" or not port.item:
+            continue
+        java = port.java.rsplit(".", 1)[-1]
+        if port.item == "slice" and re.fullmatch(r"\[\w+\]", port.instance):
+            # The classes for &[T] and &mut [T] of one element type; the part names the reference.
+            pair = slices.setdefault(port.instance[1:-1], ["", ""])
+            pair[1 if port.part.startswith("&mut") else 0] = java
+        elif port.item == "tuple":
+            if re.fullmatch(r"Tuple\d+", java):
+                tuples.add(int(java[5:]))
+        elif items[port.item]["kind"] in CONTAINERS and not port.instance:
+            # A class for one instance of a generic Rust type (Vec<i32>) is not the class of the type.
+            tagged[port.item] = java
+    complete = {element: tuple(pair) for element, pair in slices.items() if all(pair)}
+    return rust_signature.Translator(rust_signature.class_map(tagged, items), tuples, complete)
+
+
+def translations(ports, items, prefix=""):
+    """(id, translation) for every function row under a prefix."""
+    rules = translator(ports, items)
+    return [(identifier, rules.translate(identifier, item)) for identifier, item in items.items()
+            if identifier.startswith(prefix) and rust_signature.function(item)]
+
+
+def blockers(translated):
+    """Rust types without a Java class, by the number of functions each one alone keeps from translating."""
+    counts = defaultdict(int)
+    for _, translation in translated:
+        suffix = ": no Java class is tagged for this Rust type"
+        missing = {reason[:-len(suffix)] for reason in translation.reasons if reason.endswith(suffix)}
+        if len(translation.reasons) == len(missing) == 1:
+            counts[next(iter(missing))] += 1
+    return sorted(counts.items(), key=lambda entry: (-entry[1], entry[0]))
+
+
+def structure(ports, items):
+    """Compares each tagged Java method with the translation of its Rust item.
+
+    Returns rows (port, expected, actual, same, declared). `declared` means the method or its
+    class states a difference with adapted or revisit, so a difference is on record.
+    """
+    rules = translator(ports, items)
+    owners = {port.java: port for port in ports if port.member == "type"}
+    rows = []
+    for port in ports:
+        if port.member != "method" or not port.item or not rust_signature.function(items[port.item]):
+            continue
+        owner = owners.get(port.java.rsplit(".", 1)[0])
+        # A trait function tagged inside the class of an implementing type is that type's implementation.
+        trait_function = "trait" in items[port.item]["kind"]
+        implementor = owner.item if owner and owner.item and trait_function and owner.item != port.item.rsplit("::", 1)[0] else ""
+        expected = rules.translate(port.item, items[port.item], owner.instance if owner else "",
+                                   owner.java.rsplit(".", 1)[-1] if owner and owner.instance else "", implementor)
+        actual = f"{port.result or 'new'}({', '.join(port.parameters)})"
+        if expected.reasons:
+            rows.append((port, "no rule: " + "; ".join(expected.reasons), actual, False,
+                         bool(port.adapted or port.revisit or owner and (owner.adapted or owner.revisit))))
+            continue
+        wanted = [kind for _, kind in expected.parameters]
+        # A Java constructor stands for any Rust function that makes the owner type.
+        owner_class = owner.java.rsplit(".", 1)[-1] if owner else rules.owner_class(port.item.rsplit("::", 1)[0])
+        makes_owner = expected.constructor or expected.static and expected.result == owner_class
+        wanted_result = "new" if port.result == "" and makes_owner else expected.result
+        same = [rust_signature.normalize(kind) for kind in wanted] == [rust_signature.normalize(kind) for kind in port.parameters] \
+            and rust_signature.normalize(wanted_result) == rust_signature.normalize(port.result or "new")
+        rows.append((port, f"{wanted_result}({', '.join(wanted)})", actual, same,
+                     bool(port.adapted or port.revisit or owner and (owner.adapted or owner.revisit))))
+    return rows
+
+
+def undeclared(ports, items):
+    """Tagged methods whose structure differs from the Rust item without a stated reason."""
+    return [row for row in structure(ports, items) if not row[3] and not row[4]]
+
+
 def document(header, ports, items):
     escape = lambda text: text.replace("|", "\\|")
     lines = ["# Rust library coverage", "",
              "Generated by `python tools/rjc_dev.py generate` from the `@Rust` annotations in the Java sources",
              "and the snapshot in `definitions/rust-snapshot`. Do not edit this file; annotate the code.", "",
-             f"Snapshot: Rust {header['release']} (`{header['commit']}`), `{header['target']}`, "
-             f"{len(items)} public items in core, alloc and std.",
+             f"Snapshot: Rust {header['release']} (`{header['commit']}`), {len(items)} public items in core, alloc and std,",
+             f"documented for {len(header['targets'])} targets: " + ", ".join(f"`{triple}`" for triple in header["targets"]) + ".",
              "An annotation records where an API comes from. It is not a test result.", "",
-             "## Tagged Rust types", "",
-             "| Rust type | Stable members provided | All members provided |", "|---|---|---|"]
+             "## Every snapshot item, by the first fact that applies", "",
+             "| Items | Bucket | Meaning |", "|---|---|---|"]
+    counts = accounting(ports, items)
+    lines += [f"| {counts[name]} | {name} | {meaning} |" for name, meaning in BUCKETS]
+    lines += ["", "The buckets are mechanical facts from the snapshot. Deciding how an open item is provided",
+              "(direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.", "",
+             ]
+    lines += ["## Tagged Rust types", "",
+              "| Rust type | Stable members provided | All members provided |", "|---|---|---|"]
     for container, stable_done, stable, done, total in coverage(ports, items):
         lines.append(f"| `{escape(container)}` | {stable_done} of {stable} | {done} of {total} |")
     lines += ["", "List what is missing with `python tools/rjc_dev.py ports --missing <type>`.", "",
@@ -251,8 +458,29 @@ def document(header, ports, items):
         notes = [f"part: {port.part}" if port.part else "", f"adapted: {port.adapted}" if port.adapted else "",
                  f"revisit: {port.revisit}" if port.revisit else "",
                  items[port.item]["stability"] if not items[port.item]["stability"].startswith("stable") else "",
+                 f"targets: {items[port.item]['targets']}" if items[port.item]["targets"] != "all" else "",
                  port.problem]
         lines.append(f"| `{escape(port.item)}` | `{port.java}` | {escape('; '.join(note for note in notes if note))} |")
+    rows = structure(ports, items)
+    lines += ["", "## Structure of tagged methods", "",
+              "Each tagged Java method is compared with the rule-based translation of its Rust signature:",
+              "parameter types and result type. A difference must be stated with `adapted` or `revisit` on",
+              "the method or its class; an unstated difference fails the gate.", "",
+              "| Rust item | Java | Translated | Declared | Verdict |", "|---|---|---|---|---|"]
+    for port, expected, actual, same, declared in sorted(rows, key=lambda row: (row[0].item, row[0].java)):
+        verdict = "same" if same else "differs, stated" if declared else "DIFFERS, NOT STATED"
+        lines.append(f"| `{escape(port.item)}` | `{port.java}` | `{escape(expected)}` | `{escape(actual)}` | {verdict} |")
+    translated = translations(ports, items)
+    counts = defaultdict(int)
+    for _, translation in translated:
+        counts[translation.status] += 1
+    lines += ["", "## Signature translation", "",
+              f"Of {len(translated)} function rows, the rules in `tools/rust_signature.py` translate "
+              f"{counts['exact']} exactly and {counts['partial']} with notes; {counts['none']} have no translation yet.",
+              "A translation is structure only: name, receiver, parameter and result types.", "",
+              "Rust types without a Java class, by the functions that only that type keeps from translating:", "",
+              "| Rust type | Functions |", "|---|---|"]
+    lines += [f"| `{escape(name)}` | {count} |" for name, count in blockers(translated)[:20]]
     unknown = [port for port in ports if not port.item]
     lines += ["", "## Tags the snapshot does not contain", ""]
     if unknown:
@@ -277,10 +505,19 @@ def generate(root, check):
     return current
 
 
+def structure_failures(root):
+    """For the gate: the tagged methods whose structure differs from Rust without a stated reason."""
+    _, items, aliases = rust_snapshot.load(root / "definitions" / "rust-snapshot")
+    ports = analyse(collect(root), items, aliases)
+    return [f"{port.java} declares {actual}, {port.item} translates to {expected}"
+            for port, expected, actual, _, _ in undeclared(ports, items)]
+
+
 def describe(identifier, items):
     item = items[identifier]
     signature = "" if item["signature"] == "-" else f"  {item['signature']}"
-    return f"{identifier}  [{item['kind']}, {item['stability']}]{signature}"
+    targets = "" if item["targets"] == "all" else f", targets: {item['targets']}"
+    return f"{identifier}  [{item['kind']}, {item['stability']}{targets}]{signature}"
 
 
 def run(arguments):
@@ -308,6 +545,39 @@ def run(arguments):
             for identifier in implementations:
                 print("  " + describe(identifier, items))
         return 0
+    if arguments.translate is not None:
+        translated = translations(ports, items, rust_snapshot.resolve(arguments.translate, items, aliases) or arguments.translate)
+        counts = defaultdict(int)
+        for identifier, translation in translated:
+            counts[translation.status] += 1
+            if arguments.status and translation.status != arguments.status:
+                continue
+            owner = identifier.rsplit("::", 1)[0].rsplit("::", 1)[-1]
+            text = translation.java(owner) or "no translation"
+            print(f"{identifier}\n    {items[identifier]['signature']}\n    -> {text}")
+            for line in translation.reasons + translation.notes:
+                print(f"       {'!' if line in translation.reasons else '~'} {line}")
+        print(f"{len(translated)} functions: {counts['exact']} exact, {counts['partial']} with notes, {counts['none']} without a translation")
+        return 0
+    if arguments.structure:
+        rows = structure(ports, items)
+        for port, expected, actual, same, declared in rows:
+            verdict = "same" if same else "differs, stated" if declared else "DIFFERS, NOT STATED"
+            print(f"{verdict:20} {port.item} -> {port.java}\n{'':20} translated {expected}\n{'':20} declared   {actual}")
+        print(f"{len(rows)} tagged methods: {sum(row[3] for row in rows)} same, "
+              f"{sum(not row[3] and row[4] for row in rows)} differ with a stated reason, "
+              f"{sum(not row[3] and not row[4] for row in rows)} differ without one")
+        return 1 if any(not row[3] and not row[4] for row in rows) else 0
+    if arguments.families is not None:
+        rows = families(items, set(by_item), arguments.families, arguments.minimum)
+        for name, kind, group, shapes, done in rows[:arguments.limit]:
+            owners = sorted({identifier.rsplit("::", 1)[0] for identifier in group})
+            shown = ", ".join(owners[:8]) + (f", … {len(owners) - 8} more" if len(owners) > 8 else "")
+            print(f"{name}  [{kind}]  {shapes}")
+            print(f"    {len(group)} members, {done} provided: {shown}")
+        covered = sum(len(row[2]) for row in rows)
+        print(f"{len(rows)} families cover {covered} members" + (f"; first {arguments.limit} shown" if len(rows) > arguments.limit else ""))
+        return 0
     if arguments.find:
         found = [identifier for identifier in items if arguments.find in identifier]
         for identifier in found[:arguments.limit]:
@@ -324,8 +594,21 @@ def run(arguments):
     provided = len(by_item)
     print(f"Rust {header['release']} snapshot: {len(items)} items. Provided in Java: {provided} "
           f"({sum(1 for port in ports if port.adapted)} adapted, {sum(1 for port in ports if port.revisit)} to revisit).")
+    counts = accounting(ports, items)
+    for name, meaning in BUCKETS:
+        print(f"  {counts[name]:6}  {name}: {meaning}")
     for container, stable_done, stable, done, total in coverage(ports, items):
         print(f"  {container}: {stable_done} of {stable} stable members, {done} of {total} in all")
+    translated = translations(ports, items)
+    status = defaultdict(int)
+    for _, translation in translated:
+        status[translation.status] += 1
+    print(f"  signatures: {status['exact']} translate exactly, {status['partial']} with notes, {status['none']} not yet")
+    print("  most blocking Rust types without a Java class: "
+          + ", ".join(f"{name} ({count})" for name, count in blockers(translated)[:6]))
+    for port, expected, actual, _, _ in undeclared(ports, items):
+        print(f"  STRUCTURE: {port.java} declares {actual} but {port.item} translates to {expected}; "
+              "fix it or state the difference with adapted or revisit")
     problems = [port for port in ports if port.problem]
     for port in problems:
         print(f"  note: {port.tag} on {port.java} ({port.file}:{port.line}): {port.problem}")
@@ -338,6 +621,12 @@ def add_arguments(parser):
     parser.add_argument("--missing", metavar="TYPE", help="list the members of a Rust type that Java does not provide")
     parser.add_argument("--unstable", action="store_true", help="with --missing: include unstable members")
     parser.add_argument("--impls", action="store_true", help="with --missing: include trait implementations")
+    parser.add_argument("--families", metavar="PREFIX", nargs="?", const="",
+                        help="group members that share a name across types, optionally under an id prefix")
+    parser.add_argument("--minimum", type=int, default=2, help="with --families: smallest group to show")
+    parser.add_argument("--translate", metavar="PREFIX", help="show the Java signature the rules give each function under an id prefix")
+    parser.add_argument("--status", choices=("exact", "partial", "none"), help="with --translate: only this outcome")
+    parser.add_argument("--structure", action="store_true", help="compare tagged Java methods with the translated Rust signatures")
     parser.add_argument("--find", metavar="TEXT", help="search snapshot ids")
     parser.add_argument("--limit", type=int, default=40)
     parser.add_argument("--list", action="store_true", help="list every annotation")

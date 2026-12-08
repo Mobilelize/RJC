@@ -1,0 +1,62 @@
+package demo.nativejar;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Result;
+import dev.rjc.rust.I32;
+import dev.rjc.rust.Ordering;
+import dev.rjc.rust.Tuple2;
+
+/**
+ * Native methods that keep Rust library values in locals, pass them between Rust functions and
+ * build them from their variants. Every value is reduced to a primitive before the method returns.
+ */
+public final class RustValues {
+    private RustValues() {}
+
+    /** A checked sum of three values: an Option in a local, read twice, across a branch. */
+    public static int checkedSum(int a, int b, int c) {
+        Option<Integer> first = I32.checkedAdd(a, b);
+        if (first.isNone()) return -1;
+        Option<Integer> second = I32.checkedAdd(first.unwrap(), c);
+        return second.unwrapOr(-2);
+    }
+
+    /** Variant constructors, and a local assigned on both branches. */
+    public static int choose(int value, boolean present) {
+        Option<Integer> chosen;
+        if (present) {
+            chosen = Option.some(value);
+        } else {
+            chosen = Option.none();
+        }
+        Option<Integer> other = Option.some(7);
+        return chosen.xor(other).or(Option.some(-1)).unwrap();
+    }
+
+    /** Two Options zipped to an Option of a tuple. */
+    public static int zipped(int a, int b) {
+        Option<Tuple2<Integer, Integer>> pair = I32.checkedMul(a, b).zip(I32.checkedSub(a, b));
+        if (pair.isNone()) return 0;
+        Tuple2<Integer, Integer> both = pair.unwrap();
+        return both._0() ^ both._1();
+    }
+
+    /** An Ordering compared with an enum constant through its methods, and chained. */
+    public static int ordered(int a, int b, int c) {
+        Ordering order = I32.cmp(a, b).then(I32.cmp(b, c)).reverse();
+        Ordering fallback = order.isEq() ? Ordering.Less : order;
+        return fallback.isLt() ? -1 : fallback.isGt() ? 1 : 0;
+    }
+
+    /** An Option turned into a Result and back. */
+    public static int resulted(int a, int b) {
+        Result<Integer, Integer> result = I32.checkedDiv(a, b).okOr(-9);
+        if (result.isErr()) return result.err().unwrap();
+        return result.ok().unwrapOr(0) + result.unwrapOr(0);
+    }
+
+    /** Unwrapping None panics in Rust; the JVM receives dev.rjc.rust.Panic. */
+    public static int unwrapped(int a, int b) {
+        return I32.checkedRem(a, b).unwrap();
+    }
+}

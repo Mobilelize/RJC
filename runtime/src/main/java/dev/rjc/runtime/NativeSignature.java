@@ -28,12 +28,14 @@ public enum NativeSignature {
      * Version of the contract between generated bindings, this runtime and the generated library:
      * export names, signatures, the result structure and the status codes. Change it with any of them.
      */
-    public static final long ABI_VERSION = 1;
+    public static final long ABI_VERSION = 2;
     public static final String ABI_VERSION_EXPORT = "rjc_abi_version";
     /** Value: the requested array length. */
     public static final long STATUS_NEGATIVE_ARRAY_SIZE = 3;
     /** Value: the requested payload bytes, or -1 when the element count itself overflowed. */
     public static final long STATUS_OUT_OF_MEMORY = 4;
+    /** A Rust library function panicked. The value is unused: the panic message is not carried. */
+    public static final long STATUS_PANIC = 5;
     public static final MemoryLayout RESULT_LAYOUT = MemoryLayout.structLayout(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG);
     // Each carrier uses two JVM slots. A checked downcall can also use two native address
     // carriers for the callee and the return buffer.

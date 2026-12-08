@@ -1,0 +1,552 @@
+"""Generate Rust's Vec<T> for every primitive element type, with tests against real Rust.
+
+Java generics cannot hold primitives, so one generic Rust type becomes one Java class per element
+type: Vec<i32> is VecI32. A rule gives the Java body of a Vec function once; the generator applies
+it to every element type. As for the integer families, the Java signature comes from the signature
+translator and the expected test values from a program compiled with rustc.
+
+A Rust panic is a dev.rjc.rust.Panic on the JVM. The capacity follows Rust's growth rule, which the
+differential test compares with the real Vec on every case.
+
+Called by tools/generate_families.py; it has no command line of its own.
+"""
+
+import re
+
+import generate_families as families
+import rust_signature
+
+JAVA = families.JAVA
+TEST = families.TEST.with_name("RustVecTest.java")
+VECTORS = families.VECTORS.with_name("rust-vec.tsv")
+VEC = "alloc::vec::Vec"
+
+# Rust function -> Java body. {C} is the element carrier, {V} the class.
+RULES = {
+    "new": "this(0);",
+    "with_capacity": "return new {V}(checked(capacity));",
+    "len": "return length;",
+    "capacity": "return data.length;",
+    "is_empty": "return length == 0;",
+    "push": "if (length == data.length) grow(length + 1L); data[length++] = value;",
+    "pop": "return length == 0 ? Option.none() : Option.some(data[--length]);",
+    "insert": """if (Long.compareUnsigned(index, length) > 0) throw new Panic("insertion index (is " + Long.toUnsignedString(index) + ") should be <= len (is " + length + ")");
+        if (length == data.length) grow(length + 1L);
+        System.arraycopy(data, (int) index, data, (int) index + 1, length - (int) index);
+        data[(int) index] = element;
+        length++;""",
+    "remove": """if (Long.compareUnsigned(index, length) >= 0) throw new Panic("removal index (is " + Long.toUnsignedString(index) + ") should be < len (is " + length + ")");
+        {C} value = data[(int) index];
+        System.arraycopy(data, (int) index + 1, data, (int) index, length - (int) index - 1);
+        length--;
+        return value;""",
+    "swap_remove": """if (Long.compareUnsigned(index, length) >= 0) throw new Panic("swap_remove index (is " + Long.toUnsignedString(index) + ") should be < len (is " + length + ")");
+        {C} value = data[(int) index];
+        data[(int) index] = data[--length];
+        return value;""",
+    "truncate": "if (Long.compareUnsigned(len, length) < 0) length = (int) len;",
+    "clear": "length = 0;",
+    "reserve": "if (Long.compareUnsigned(additional, data.length - length) > 0) grow(required(additional));",
+    "reserve_exact": "if (Long.compareUnsigned(additional, data.length - length) > 0) data = Arrays.copyOf(data, checked(required(additional)));",
+    "shrink_to_fit": "if (data.length > length) data = Arrays.copyOf(data, length);",
+    "shrink_to": "if (Long.compareUnsigned(data.length, minCapacity) > 0) data = Arrays.copyOf(data, (int) Math.max(length, minCapacity));",
+    "resize": """if (Long.compareUnsigned(newLen, length) > 0) {
+            reserve(newLen - length);
+            Arrays.fill(data, length, (int) newLen, value);
+        }
+        length = (int) newLen;""",
+    "append": """if (other == this) throw new IllegalArgumentException("a vector cannot be appended to itself");
+        reserve(other.length);
+        System.arraycopy(other.data, 0, data, length, other.length);
+        length += other.length;
+        other.length = 0;""",
+    "split_off": """if (Long.compareUnsigned(at, length) > 0) throw new Panic("`at` split index (is " + Long.toUnsignedString(at) + ") should be <= len (is " + length + ")");
+        {V} tail = new {V}(length - (int) at);
+        tail.length = tail.data.length;
+        System.arraycopy(data, (int) at, tail.data, 0, tail.length);
+        length = (int) at;
+        return tail;""",
+    "extend_from_slice": """reserve(other.length);
+        System.arraycopy(other.data, other.offset, data, length, other.length);
+        length += other.length;""",
+    "as_slice": "return new {S}(data, 0, length);",
+    "as_mut_slice": "return new {M}(data, 0, length);",
+    "dedup": """if (length < 2) return;
+        int kept = 1;
+        for (int index = 1; index < length; index++) {
+            if (data[index] != data[kept - 1]) data[kept++] = data[index];
+        }
+        length = kept;""",
+    "retain": """int kept = 0;
+        for (int index = 0; index < length; index++) {
+            if (f.test(data[index])) data[kept++] = data[index];
+        }
+        length = kept;""",
+}
+
+# ---- native forms ---------------------------------------------------------------------------------
+# Native code calls the real Vec function. Rust aborts the process when an allocation fails, so a
+# function that may allocate first reserves with try_reserve, which reports the failure instead.
+# try_reserve grows by the same rule as the function it precedes, so the capacity is unchanged.
+# Rust function -> (additional elements, exact). a0 is the receiver.
+RESERVE = {
+    "push": ("1", False), "insert": ("1", False),
+    "reserve": ("a1 as usize", False), "reserve_exact": ("a1 as usize", True),
+    "resize": ("(a1 as usize).saturating_sub(a0.len())", False),
+    "append": ("a1.len()", False),
+    "extend_from_slice": ("a1.len()", False),
+}
+# Functions whose allocation is inside the std function, so the native form is written here from
+# calls that cannot allocate after the reservation. The JVM tests pin the same results and capacities.
+NATIVE_BODIES = {
+    "with_capacity": "let mut vector = Vec::new();\n    __rjc_reserve(&mut vector, a0 as usize, true)?;\n    Ok(vector)",
+    "split_off": ("let mut tail = Vec::new();\n    __rjc_reserve(&mut tail, a0.len().saturating_sub(a1 as usize), true)?;\n"
+                  "    __rjc_catch(move || { tail.extend(a0.drain(a1 as usize..)); tail })"),
+}
+# No native form: shrinking reallocates inside std and a failure there aborts the process.
+NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std"}
+
+# Test inputs. A vector state is written capacity:elements.
+STATES = [("0:", 0, []), ("1:5", 1, [5]), ("3:1;2;3", 3, [1, 2, 3]), ("8:7;7;9", 8, [7, 7, 9])]
+SIZES = [0, 1, 2, 3, 5, 9]
+SLICES = [[], [4], [4, 5, 6]]
+PREDICATES = {"gt2": ("*x > 2", "x > 2"), "even": ("*x % 2 == 0", "x % 2 == 0")}
+
+
+def class_name(integer):
+    return "Vec" + integer.java_class
+
+
+def shown(integer, expression):
+    """Java that appends an element the way Rust's Debug prints it."""
+    if integer.signed:
+        return expression
+    if integer.width == 64:
+        return f"Long.toUnsignedString({expression})"
+    return f"({expression} & {integer.mask:#x}{'L' if integer.width == 32 else ''})" if integer.carrier != "char" else f"(int) {expression}"
+
+
+class Member:
+    def __init__(self, integer, name, items, rules):
+        self.integer, self.name = integer, name
+        self.java_class = class_name(integer)
+        self.instance = f"Vec<{integer.rust}>"
+        self.identifier = f"{self.instance}::{name}"
+        self.item = items[f"{VEC}::{name}"]
+        self.translation = rules.translate(f"{VEC}::{name}", self.item, self.instance, self.java_class)
+        if self.translation.reasons:
+            raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
+        self.signature = rust_signature.parse(self.item["signature"])
+
+    def java(self):
+        body = RULES[self.name].replace("{C}", self.integer.carrier).replace("{V}", self.java_class) \
+            .replace("{S}", "Slice" + self.integer.java_class).replace("{M}", "SliceMut" + self.integer.java_class)
+        notes = "".join(f"\n     * <p>{note}." for note in self.translation.notes if "Allocator" not in note)
+        return (f"    /**\n     * {{@code {VEC}::{self.name}}}: {{@code {self.item['signature']}}}.{notes}\n     */\n"
+                f"    @Rust(value = \"#{self.name}\", part = \"{self.instance}\")\n"
+                f"    public {self.translation.java(self.java_class)} {{\n        {body}\n    }}\n")
+
+    # -- native form --
+
+    def native_reason(self):
+        """Why native code cannot call this function, or None."""
+        if self.name in NOT_NATIVE:
+            return NOT_NATIVE[self.name]
+        for _, kind in self.signature.parameters:
+            if kind.text not in ("usize", "T", "&mut Self", "&[T]"):
+                return f"parameter of type {kind.text}"
+        return None
+
+    def row(self):
+        """The table entry and the Rust function native code calls. Every vector is passed as &mut."""
+        t, vec = self.integer.rust, f"Vec<{self.integer.rust}>"
+        carrier = families.CARRIER[self.integer.carrier][0]
+        rust_name = f"__rjc_{self.java_class.lower()}_{self.name}"
+        parameters, arguments = [], []
+        if self.signature.receiver:
+            parameters.append(f"a0: &mut {vec}")
+            arguments.append("a0")
+        for _, kind in self.signature.parameters:
+            name = f"a{len(parameters)}"
+            if kind.text == "usize":
+                parameters.append(f"{name}: i64")
+                arguments.append(f"{name} as usize")
+            elif kind.text == "T":
+                parameters.append(f"{name}: {carrier}")
+                arguments.append(name if carrier == t else f"{name} as {t}")
+            elif kind.text == "&[T]":
+                parameters.append(f"{name}: &[{t}]")
+                arguments.append(name)
+            else:
+                parameters.append(f"{name}: &mut {vec}")
+                arguments.append(name)
+        result = self.signature.result
+        call = f"Vec::<{t}>::{self.name}({', '.join(arguments)})"
+        if result is None:
+            kind = "()"
+        elif result.text == "Self":
+            kind = vec
+        elif result.text == "T":
+            kind, call = carrier, call if carrier == t else f"{call} as {carrier}"
+        elif result.text == "Option<T>":
+            kind, call = f"Option<{carrier}>", call if carrier == t else f"{call}.map(|value| value as {carrier})"
+        elif result.text == "usize":
+            kind, call = "i64", f"{call} as i64"
+        elif result.text == "bool":
+            kind = "bool"
+        elif result.text in ("&[T]", "&mut [T]"):
+            kind = result.text.replace("T", t)
+        else:
+            raise ValueError(f"{self.identifier}: no native result of type {result.text}")
+        if self.name in NATIVE_BODIES:
+            body = NATIVE_BODIES[self.name]
+        else:
+            reserve = RESERVE.get(self.name)
+            body = (f"__rjc_reserve(a0, {reserve[0]}, {str(reserve[1]).lower()})?;\n    " if reserve else "") \
+                + f"__rjc_catch(move || {call})"
+        source = (f"#[inline]\nfn {rust_name}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
+                  f"    {body}\n}}\n")
+        java_name = "<init>" if self.translation.constructor else self.translation.name
+        receiver = bool(self.signature.receiver)
+        return families.Row(f"dev.rjc.rust.{self.java_class}", java_name, len(self.translation.parameters),
+                            receiver, True, rust_name, source)
+
+    # -- test cases: (kind, name) per input, receiver first --
+
+    def inputs(self):
+        inputs = [("state", "v")] if self.signature.receiver else []
+        for index, (_, kind) in enumerate(self.signature.parameters):
+            name = f"a{index}"
+            if kind.text == "usize":
+                inputs.append(("size", name))
+            elif kind.kind == "generic" and kind.name == "T":
+                inputs.append(("element", name))
+            elif kind.text == "&mut Self":
+                inputs.append(("state", name))
+            elif kind.text == "&[T]":
+                inputs.append(("slice", name))
+            elif kind.kind == "generic" and " ".join(self.signature.generics.get(kind.name, [])) == "FnMut(&T) -> bool":
+                inputs.append(("predicate", name))
+            else:
+                raise ValueError(f"{self.identifier}: no test values for a parameter of type {kind.text}")
+        return inputs
+
+    def elements(self):
+        values = self.integer.values()
+        return [1, 7, values[-2] if not self.integer.signed else values[-2]]
+
+    def rust_cases(self):
+        t, code, texts, setup, arguments = self.integer.rust, "", [], "", []
+        literal = lambda value: families.rust_literal(self.integer, value)
+        for kind, name in self.inputs():
+            texts.append(f"t_{name}")
+            if kind == "state":
+                rows = ", ".join(f'("{text}", {capacity}usize, &[{", ".join(literal(e) for e in elements)}] as &[{t}])'
+                                 for text, capacity, elements in STATES)
+                code += f"    for &(t_{name}, c_{name}, i_{name}) in &[{rows}] {{\n"
+                setup += f"            let mut {name} = make::<{t}>(c_{name}, i_{name});\n"
+                if name != "v":
+                    arguments.append(f"&mut {name}")
+            elif kind == "size":
+                code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in SIZES)}] {{\n"
+                arguments.append(name)
+            elif kind == "element":
+                rows = ", ".join(f'("{self.integer.carried(value)}", {literal(value)})' for value in self.elements())
+                code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
+                arguments.append(name)
+            elif kind == "slice":
+                rows = ", ".join(f'("{";".join(map(str, values))}", &[{", ".join(literal(e) for e in values)}] as &[{t}])'
+                                 for values in SLICES)
+                code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
+                arguments.append(name)
+            else:
+                rows = ", ".join(f'("{text}", (|x: &{t}| {rust}) as fn(&{t}) -> bool)' for text, (rust, _) in PREDICATES.items())
+                code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
+                arguments.append(name)
+        call = f"v.{self.name}({', '.join(arguments)})" if self.signature.receiver \
+            else f"Vec::<{t}>::{self.name}({', '.join(arguments)})"
+        parts = []
+        result = self.signature.result
+        if result is not None:
+            parts.append(self.rust_result(result))
+        parts += [f"state(&{name})" for kind, name in self.inputs() if kind == "state"]
+        code += (f"        let out = catch_unwind(AssertUnwindSafe(|| {{\n{setup}"
+                 f"            let r = {call};\n            [{', '.join(parts)}].join(\"~\")\n"
+                 f"        }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
+                 f"        println!(\"{self.identifier}\\t{{}}\\t{{}}\", [{', '.join(texts) or 'String::new().as_str()'}].join(\",\"), out);\n")
+        return code + "    }\n" * len(self.inputs())
+
+    def rust_result(self, kind):
+        carrier = families.CARRIER[self.integer.carrier][0]
+        if kind.kind == "generic" and kind.name == "Self":
+            return "state(&r)"
+        if kind.kind == "generic" and kind.name == "T":
+            return f"(r as {carrier}).to_string()"
+        if kind.text == "usize":
+            return "(r as i64).to_string()"
+        if kind.text == "bool":
+            return "r.to_string()"
+        if kind.text in ("&[T]", "&mut [T]"):
+            return 'format!("{:?}", r)'
+        if kind.text == "Option<T>":
+            return f'match r {{ Some(value) => (value as {carrier}).to_string(), None => String::from("none") }}'
+        raise ValueError(f"{self.identifier}: no test format for the result type {kind.text}")
+
+    def java_case(self):
+        carrier, statements, arguments, states = self.integer.carrier, "", [], []
+        for position, (kind, name) in enumerate(self.inputs()):
+            text = f"a[{position}]"
+            if kind == "state":
+                statements += f"{self.java_class} {name} = make{self.integer.java_class}({text}); "
+                states.append(name)
+                if name != "v":
+                    arguments.append(name)
+            elif kind == "size":
+                arguments.append(f"Long.parseLong({text})")
+            elif kind == "element":
+                arguments.append(families.java_parse(carrier, text))
+            elif kind == "slice":
+                arguments.append(f"Slice{self.integer.java_class}.of(make{self.integer.java_class}(\"0:\" + {text}, "
+                                 f"{text}.isEmpty() ? 0 : {text}.split(\";\").length))")
+            else:
+                arguments.append(f"predicate{self.integer.java_class}({text})")
+        if self.translation.constructor:
+            call = f"new {self.java_class}({', '.join(arguments)})"
+        elif self.translation.static:
+            call = f"{self.java_class}.{self.translation.name}({', '.join(arguments)})"
+        else:
+            call = f"v.{self.translation.name}({', '.join(arguments)})"
+        parts = [f"state({name})" for name in states]
+        if self.signature.result is not None:
+            statements += f"var r = {call}; "
+            parts.insert(0, "state(r)" if self.translation.result == self.java_class or self.translation.constructor else "show(r)")
+        else:
+            statements += f"{call}; "
+        return f'            case "{self.identifier}" -> guard(() -> {{ {statements}return String.join("~", {", ".join(parts)}); }});\n'
+
+
+def build(items):
+    """element type -> members."""
+    import generate_slice       # it imports this module
+    rules = generate_slice.translator(items)
+    groups = {}
+    for integer in families.INTEGERS:
+        for name in RULES:
+            if not families.usable(items, f"{VEC}::{name}"):
+                raise ValueError(f"{VEC}::{name} has a rule but is not a stable function on every packaged target")
+        groups[integer.rust] = [Member(integer, name, items, rules) for name in RULES]
+    return groups
+
+
+def vec_class(integer, group):
+    name, carrier = class_name(integer), integer.carrier
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.util.Arrays;
+import java.util.function.Predicate;
+
+/**
+ * Rust's {{@code Vec<{integer.rust}>}}: a growable array of {{@code {carrier}}}. Java generics cannot hold a
+ * primitive, so each element type has its own class.
+ *
+ * <p>A length or index is a {{@code long}} because Rust's is a {{@code usize}}; a Java array holds at most
+ * {{@code Integer.MAX_VALUE - 8}} elements, and asking for more panics with "capacity overflow". Where
+ * Rust panics, these methods throw {{@link Panic}}. The capacity grows by Rust's rule.
+ */
+@Rust(value = "{VEC}", instance = "Vec<{integer.rust}>", part = "Vec<{integer.rust}>")
+public final class {name} {{
+    /** Rust's smallest non-zero capacity for an element of this size. */
+    private static final int MIN_CAPACITY = {8 if integer.width == 8 else 4};
+
+    private {carrier}[] data;
+    private int length;
+
+    private {name}(int capacity) {{
+        data = new {carrier}[capacity];
+    }}
+
+    private static int checked(long capacity) {{
+        if (capacity < 0 || capacity > Integer.MAX_VALUE - 8) throw new Panic("capacity overflow");
+        return (int) capacity;
+    }}
+
+    private long required(long additional) {{
+        if (additional < 0) throw new Panic("capacity overflow");
+        return length + additional;
+    }}
+
+    /** Rust's amortized growth: at least double, at least the smallest non-zero capacity. */
+    private void grow(long required) {{
+        data = Arrays.copyOf(data, checked(Math.max(Math.max(data.length * 2L, required), MIN_CAPACITY)));
+    }}
+
+    /** The elements as Rust's {{@code Debug}} prints them. */
+    @Override public String toString() {{
+        var text = new StringBuilder("[");
+        for (int index = 0; index < length; index++) {{
+            if (index != 0) text.append(", ");
+            text.append({shown(integer, "data[index]")});
+        }}
+        return text.append(']').toString();
+    }}
+
+{chr(10).join(member.java() for member in group)}}}
+"""
+
+
+def panic_class():
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import java.io.Serial;
+
+/** A Rust panic, raised by a generated library method that runs on the JVM. */
+public final class Panic extends RuntimeException {{
+    @Serial private static final long serialVersionUID = 1L;
+
+    public Panic(String message) {{
+        super(message);
+    }}
+}}
+"""
+
+
+def test_class(groups):
+    dispatch = "".join(f'                    case "Vec<{rust}>" -> call{families.BY_RUST[rust].java_class}(fields[0], arguments);\n'
+                       for rust in groups)
+    methods = ""
+    for rust, group in groups.items():
+        integer = families.BY_RUST[rust]
+        vec, suffix, boxed = class_name(integer), integer.java_class, integer.wrapper
+        java_predicates = "".join(f'            case "{text}" -> x -> {java};\n' for text, (_, java) in PREDICATES.items())
+        methods += f"""
+    private static {vec} make{suffix}(String state) {{
+        String[] parts = state.split(":", -1);
+        {vec} vector = {vec}.withCapacity(Long.parseLong(parts[0]));
+        for ({integer.carrier} element : make{suffix}(state, parts[1].isEmpty() ? 0 : parts[1].split(";").length)) vector.push(element);
+        return vector;
+    }}
+
+    private static {integer.carrier}[] make{suffix}(String state, int count) {{
+        String[] texts = state.substring(state.indexOf(':') + 1).split(";");
+        var elements = new {integer.carrier}[count];
+        for (int index = 0; index < count; index++) elements[index] = ({integer.carrier}) Long.parseLong(texts[index]);
+        return elements;
+    }}
+
+    private static Predicate<{boxed}> predicate{suffix}(String name) {{
+        return switch (name) {{
+{java_predicates}            default -> throw new AssertionError(name);
+        }};
+    }}
+
+    private static String state({vec} vector) {{
+        return vector.capacity() + "~" + vector;
+    }}
+
+    private static String call{suffix}(String function, String[] a) {{
+        return switch (function) {{
+{''.join(member.java_case() for member in group)}            default -> throw new AssertionError("no generated function for " + function);
+        }};
+    }}
+"""
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.rjc.runtime.Option;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.TreeSet;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Runs every generated Vec function from several starting states and compares the result, the
+ * resulting elements and the capacity with the real Rust Vec. A case that panics in Rust must
+ * throw Panic here. The expected values in rust-vec.tsv were printed by a program compiled with rustc.
+ */
+class RustVecTest {{
+    static final int FUNCTIONS = {sum(len(group) for group in groups.values())};
+
+    @Test void everyGeneratedVecFunctionAgreesWithRust() throws Exception {{
+        var seen = new TreeSet<String>();
+        int cases = 0;
+        try (var reader = new BufferedReader(new InputStreamReader(
+                RustVecTest.class.getResourceAsStream("rust-vec.tsv"), StandardCharsets.UTF_8))) {{
+            for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
+                String[] fields = line.split("\\t", -1);
+                String[] arguments = fields[1].isEmpty() ? new String[0] : fields[1].split(",", -1);
+                String owner = fields[0].substring(0, fields[0].lastIndexOf("::"));
+                String actual = switch (owner) {{
+{dispatch}                    default -> throw new AssertionError("no generated type for " + owner);
+                }};
+                assertEquals(fields[2], actual, line);
+                seen.add(fields[0]);
+                cases++;
+            }}
+        }}
+        assertEquals(FUNCTIONS, seen.size(), "every generated function needs cases");
+        assertTrue(cases > FUNCTIONS);
+    }}
+
+    private static String guard(Supplier<String> body) {{
+        try {{
+            return body.get();
+        }} catch (Panic panic) {{
+            return "panic";
+        }}
+    }}
+
+    private static String show(Object value) {{
+        return switch (value) {{
+            case Character character -> String.valueOf((int) character);
+            case Option.Some<?> some -> show(some.value());
+            case Option.None<?> none -> "none";
+            default -> String.valueOf(value);
+        }};
+    }}
+{methods}}}
+"""
+
+
+def rust_program(groups):
+    return ("""#![allow(unused_parens, unused_mut, unused_variables, overflowing_literals, clippy::all)]
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+fn make<T: Clone>(capacity: usize, items: &[T]) -> Vec<T> {
+    let mut vector = Vec::with_capacity(capacity);
+    vector.extend_from_slice(items);
+    vector
+}
+
+fn state<T: std::fmt::Debug>(vector: &Vec<T>) -> String {
+    format!("{}~{:?}", vector.capacity(), vector)
+}
+
+fn main() {
+    std::panic::set_hook(Box::new(|_| {}));
+""" + "".join(member.rust_cases() for group in groups.values() for member in group) + "}\n")
+
+
+class Generated:
+    """Everything the Vec rules produce, for tools/generate_families.py."""
+
+    def __init__(self, items):
+        self.groups = build(items)
+        self.files = {JAVA / f"{class_name(families.BY_RUST[rust])}.java": vec_class(families.BY_RUST[rust], group)
+                      for rust, group in self.groups.items()}
+        self.files[JAVA / "Panic.java"] = panic_class()
+        self.files[TEST] = test_class(self.groups)
+        self.count = sum(len(group) for group in self.groups.values())
+        self.rows = [member.row() for group in self.groups.values() for member in group if member.native_reason() is None]
+        # Java class -> (Rust type, the value a local starts with). A Vec is owned: it is never copied.
+        self.types = tuple((f"dev.rjc.rust.{class_name(families.BY_RUST[rust])}", (f"Vec<{rust}>", "Vec::new()", "owned"))
+                           for rust in self.groups)
+
+    def rust_program(self):
+        return rust_program(self.groups)

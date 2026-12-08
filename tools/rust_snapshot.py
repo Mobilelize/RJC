@@ -21,7 +21,52 @@ ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "definitions" / "rust-snapshot"
 CRATES = ("core", "alloc", "std")
 FORMATS = {57}
-COLUMNS = ("id", "kind", "stability", "signature", "source")
+COLUMNS = ("id", "kind", "stability", "targets", "signature", "source")
+TARGET_SOURCE = ROOT / "runtime/src/main/java/dev/rjc/runtime/NativeTarget.java"
+
+
+def targets():
+    """The target triples RJC packages for, from the runtime's own list."""
+    found = re.findall(r'^\s+[A-Z0-9_]+\("([a-z0-9_\-]+)", "', TARGET_SOURCE.read_text(encoding="utf-8"), re.M)
+    if not found:
+        raise ValueError("no native targets found in NativeTarget.java")
+    return found
+
+
+# The library compiles its platform modules for every target when it is documented (cfg(doc)), so
+# rustdoc reports them everywhere. Their real availability follows from the module name.
+PLATFORM_MODULES = (
+    ("std::os::windows", lambda triple: "-windows-" in triple),
+    ("std::os::unix", lambda triple: "-linux-" in triple or "-darwin" in triple),
+    ("std::os::fd", lambda triple: "-linux-" in triple or "-darwin" in triple),
+    ("std::os::linux", lambda triple: "-linux-" in triple),
+    ("std::os::darwin", lambda triple: "-darwin" in triple),
+    ("std::os::macos", lambda triple: "-darwin" in triple),
+    ("std::os::raw", lambda triple: True),
+    ("std::os::", lambda triple: False),
+    ("core::arch::x86_64", lambda triple: triple.startswith("x86_64-")),
+    # The x86_64 module re-exports every item of the x86 module; the snapshot id keeps the x86 name
+    # and aliases.tsv maps core::arch::x86_64 to it.
+    ("core::arch::x86::", lambda triple: triple.startswith("x86_64-")),
+    ("core::arch::aarch64", lambda triple: triple.startswith("aarch64-")),
+    ("core::arch::", lambda triple: False),
+)
+
+
+def platform_targets(identifier, triples):
+    """The targets a platform module's item exists on, or None when the id is not in such a module."""
+    subject = identifier.rsplit(" for ", 1)[-1] if identifier.startswith("impl ") else identifier
+    for prefix, applies in PLATFORM_MODULES:
+        if subject.startswith(prefix) and subject not in ("std::os", "core::arch"):
+            if prefix in ("std::os::", "core::arch::") and "::" not in subject[len(prefix):]:
+                return None     # the module row of an unlisted platform, or a function directly in the parent
+            return [triple for triple in triples if applies(triple)]
+    return None
+
+
+def available(item, target=None):
+    """Whether the item exists on a target, or on every target when none is given."""
+    return item["targets"] == "all" or (target is not None and target in item["targets"].split(","))
 
 
 # ---- reading -------------------------------------------------------------------------------
@@ -47,18 +92,18 @@ def load(directory=SNAPSHOT):
 
 
 def resolve(identifier, items, aliases):
-    """The snapshot id for a tag, following a re-export such as std::vec::Vec. None when unknown."""
-    if identifier in items:
-        return identifier
-    best = None
-    for alias, target in aliases.items():
-        if identifier == alias or identifier.startswith(alias + "::") or identifier.startswith(alias + "<"):
-            if best is None or len(alias) > len(best[0]):
-                best = (alias, target)
-    if best:
-        candidate = best[1] + identifier[len(best[0]):]
-        if candidate in items:
-            return candidate
+    """The snapshot id for a tag, following re-exports such as std::vec::Vec. None when unknown."""
+    for _ in range(4):      # a re-export may name another re-export
+        if identifier in items:
+            return identifier
+        best = None
+        for alias, target in aliases.items():
+            if identifier == alias or identifier.startswith(alias + "::") or identifier.startswith(alias + "<"):
+                if best is None or len(alias) > len(best[0]):
+                    best = (alias, target)
+        if best is None:
+            return None
+        identifier = best[1] + identifier[len(best[0]):]
     return None
 
 
@@ -107,11 +152,34 @@ def render_bound(bound):
     return "use<..>"
 
 
+# Type names that more than one definition shares, such as Ordering (core::cmp, core::sync::atomic).
+# A signature writes these with their full path, so a reader never has to guess which one is meant.
+AMBIGUOUS = set()
+CURRENT = None      # the crate whose items are being rendered
+NAMED_TYPES = ("struct", "enum", "union", "trait", "type_alias", "typedef")
+
+
+def type_names(document):
+    """name -> definition paths of the named types a rustdoc document mentions."""
+    names = {}
+    for entry in document["paths"].values():
+        if entry["kind"] in NAMED_TYPES:
+            names.setdefault(entry["path"][-1], set()).add("::".join(entry["path"]))
+    return names
+
+
+def render_path(resolved):
+    written = resolved["path"]
+    if written.rsplit("::", 1)[-1] in AMBIGUOUS and CURRENT is not None:
+        return CURRENT.path_of(resolved["id"]) or written
+    return written
+
+
 def render(kind):
     if kind is None:
         return "()"
     if "resolved_path" in kind:
-        return kind["resolved_path"]["path"] + render_args(kind["resolved_path"].get("args"))
+        return render_path(kind["resolved_path"]) + render_args(kind["resolved_path"].get("args"))
     if "generic" in kind:
         return kind["generic"]
     if "primitive" in kind:
@@ -143,7 +211,7 @@ def render(kind):
             traits.append(kind["dyn_trait"]["lifetime"])
         return "dyn " + " + ".join(traits)
     if "function_pointer" in kind:
-        return signature(kind["function_pointer"], "")
+        return signature(kind["function_pointer"])
     if "pat" in kind:
         return render(kind["pat"]["type"])
     if "infer" in kind or kind == "infer":
@@ -152,12 +220,38 @@ def render(kind):
 
 
 def generics(parameters):
-    names = [parameter["name"] for parameter in parameters.get("params", [])
-             if not parameter["name"].startswith("impl ")]
-    return f"<{', '.join(names)}>" if names else ""
+    """Type and const parameters with their trait bounds; returns (parameters, remaining where clauses).
+
+    Bounds from a where clause are merged into the parameter they constrain. Lifetimes are omitted.
+    """
+    names, bounds, extra = [], {}, []
+    for parameter in parameters.get("params", []):
+        name, kind = parameter["name"], parameter["kind"]
+        if "lifetime" in kind or name.startswith("impl "):
+            continue
+        if "const" in kind:
+            names.append(f"const {name}: {render(kind['const']['type'])}")
+            continue
+        names.append(name)
+        bounds[name] = [render_bound(bound) for bound in kind["type"]["bounds"] if "outlives" not in bound]
+    for predicate in parameters.get("where_predicates", []):
+        bound = predicate.get("bound_predicate")
+        if not bound:
+            continue
+        found = [render_bound(entry) for entry in bound["bounds"] if "outlives" not in entry]
+        subject = render(bound["type"])
+        if not found:
+            continue
+        if subject in bounds:
+            bounds[subject] += found
+        else:
+            extra.append(f"{subject}: {' + '.join(found)}")
+    rendered = [name if not bounds.get(name) else f"{name}: {' + '.join(bounds[name])}" for name in names]
+    return rendered, extra
 
 
-def signature(function, parameters):
+def signature(function, own=((), ()), outer=((), ())):
+    """`[impl<…> ][const ][unsafe ]fn[<…>](…)[ -> …][ where …]`; impl<…> holds the enclosing impl's or trait's parameters."""
     header = function.get("header", {})
     prefix = "".join(word + " " for word, flag in (("const", "is_const"), ("async", "is_async"), ("unsafe", "is_unsafe"))
                      if header.get(flag))
@@ -170,7 +264,11 @@ def signature(function, parameters):
         else:
             inputs.append(f"{name}: {text}")
     output = f" -> {render(sig['output'])}" if sig.get("output") else ""
-    return f"{prefix}fn{parameters}({', '.join(inputs)}){output}"
+    enclosing = f"impl<{', '.join(outer[0])}> " if outer[0] else ""
+    parameters = f"<{', '.join(own[0])}>" if own[0] else ""
+    clauses = list(outer[1]) + list(own[1])
+    where = f" where {', '.join(clauses)}" if clauses else ""
+    return f"{enclosing}{prefix}fn{parameters}({', '.join(inputs)}){output}{where}"
 
 
 def stability(item):
@@ -205,6 +303,8 @@ class Crate:
         self.aliases = {}
         self.definitions = {}
         self.incomplete = Counter()
+        global CURRENT
+        CURRENT = self
         self.walk(document["root"])
         for identifier, path in self.public.items():
             entry = self.paths.get(identifier)
@@ -218,12 +318,15 @@ class Crate:
 
     def walk(self, root):
         queue = deque([(str(root), self.name)])
-        modules = set()
+        modules, first = set(), {}
         while queue:
             module, path = queue.popleft()
             if (module, path) in modules:
                 continue
             modules.add((module, path))
+            if first.setdefault(module, path) != path:
+                # The same module is public under a second path; its items keep the first.
+                self.aliases.setdefault(path, first[module])
             for child in self.index[module]["inner"]["module"]["items"]:
                 item = self.index.get(str(child))
                 if item is None:
@@ -291,7 +394,7 @@ class Crate:
         while identifier in self.rows:
             number += 1
             identifier = f"{base}#{number}"
-        self.rows[identifier] = (identifier, kind, stability(item), " ".join(text.split()) or "-", source)
+        self.rows[identifier] = [identifier, kind, stability(item), "", " ".join(text.split()) or "-", source]
 
     def emit(self, item, path):
         kind, inner = next(iter(item["inner"].items()))
@@ -307,7 +410,7 @@ class Crate:
             self.row(path, kind, item)
         elif kind == "trait":
             self.row(path, "trait", item, " ".join(word for word, flag in (("unsafe", "is_unsafe"), ("auto", "is_auto")) if inner.get(flag)))
-            self.members(inner["items"], path, "trait ")
+            self.members(inner["items"], path, "trait ", outer=generics(inner["generics"]))
         elif kind in ("struct", "union", "enum", "primitive"):
             self.row(path, kind, item)
             if kind == "struct":
@@ -320,10 +423,23 @@ class Crate:
                 for variant in inner["variants"]:
                     entry = self.index.get(str(variant))
                     if entry:
-                        self.row(f"{path}::{entry['name']}", "variant", entry)
+                        self.row(f"{path}::{entry['name']}", "variant", entry,
+                                 self.variant(inner["variants"].index(variant), entry["inner"]["variant"]))
             self.impls(inner["impls"], path)
         else:
             self.incomplete[f"item kind {kind}"] += 1
+
+    def variant(self, position, variant):
+        """`#<declaration position>`, the field types of a tuple variant, and an explicit discriminant."""
+        text, shape = f"#{position}", variant["kind"]
+        if isinstance(shape, dict) and "tuple" in shape:
+            fields = [self.index.get(str(field)) if field is not None else None for field in shape["tuple"]]
+            text += "(" + ", ".join(render(field["inner"]["struct_field"]) if field else "_" for field in fields) + ")"
+        elif isinstance(shape, dict) and "struct" in shape:
+            text += " {..}"
+        if variant.get("discriminant"):
+            text += f" = {variant['discriminant']['value']}"
+        return text
 
     def fields(self, identifiers, path):
         for identifier in identifiers:
@@ -331,7 +447,7 @@ class Crate:
             if field and field["visibility"] == "public":
                 self.row(f"{path}::{field['name']}", "field", field, render(field["inner"]["struct_field"]))
 
-    def members(self, identifiers, path, prefix, public_only=False):
+    def members(self, identifiers, path, prefix, public_only=False, outer=((), ())):
         for identifier in identifiers:
             member = self.index.get(str(identifier))
             if member is None:
@@ -346,7 +462,7 @@ class Crate:
                 label = "method" if receiver else "assoc fn"
                 if prefix:
                     label = f"{'provided' if inner['has_body'] else 'required'} {prefix}{label}"
-                self.row(name, label, member, signature(inner, generics(inner["generics"])))
+                self.row(name, label, member, signature(inner, generics(inner["generics"]), outer))
             elif kind == "assoc_const":
                 self.row(name, f"{prefix}assoc const", member, render(inner["type"]))
             elif kind == "assoc_type":
@@ -382,8 +498,9 @@ class Crate:
                           if (self.index.get(str(identifier)) or {}).get("name") in names
                           and names[self.index[str(identifier)]["name"]] > 1]
                 unique = [identifier for identifier in inner["items"] if identifier not in shared]
-                self.members(unique, path, "", public_only=True)
-                self.members(shared, path + arguments, "", public_only=True)
+                outer = generics(inner["generics"])
+                self.members(unique, path, "", public_only=True, outer=outer)
+                self.members(shared, path + arguments, "", public_only=True, outer=outer)
             else:
                 trait = inner["trait"]
                 name = self.path_of(trait["id"]) or trait["path"]
@@ -394,48 +511,79 @@ class Crate:
 
 # ---- building ------------------------------------------------------------------------------
 
-def document(rustc, work):
-    """Runs rustdoc on core, alloc and std. Returns the JSON paths by crate."""
+def document(rustc, work, triples):
+    """Runs rustdoc on core, alloc and std for each target. Returns the JSON paths by target and crate."""
     sysroot = Path(subprocess.run([rustc, "--print", "sysroot"], check=True, capture_output=True, text=True).stdout.strip())
     manifest = sysroot / "lib" / "rustlib" / "src" / "rust" / "library" / "Cargo.toml"
     if not manifest.is_file():
         raise SystemExit("the rust-src component is required: rustup component add rust-src")
     cargo = Path(rustc).with_name("cargo" + Path(rustc).suffix)
     environment = dict(os.environ, RUSTC_BOOTSTRAP="1", RUSTC=str(rustc), RUSTDOC=str(Path(rustc).with_name("rustdoc" + Path(rustc).suffix)))
-    for crate in CRATES:
-        subprocess.run([str(cargo), "rustdoc", "-p", crate, "--lib", "--manifest-path", str(manifest),
-                        "--target-dir", str(work), "--", "-Zunstable-options", "--output-format", "json"],
-                       check=True, env=environment)
-    return {crate: work / "doc" / f"{crate}.json" for crate in CRATES}
+    for triple in triples:
+        for crate in CRATES:
+            # Documenting needs no linker and no installed standard library for the target.
+            subprocess.run([str(cargo), "rustdoc", "-p", crate, "--lib", "--target", triple, "--manifest-path", str(manifest),
+                            "--target-dir", str(work), "--", "-Zunstable-options", "--output-format", "json"],
+                           check=True, env=environment)
+    return {triple: {crate: work / triple / "doc" / f"{crate}.json" for crate in CRATES} for triple in triples}
 
 
 def extract(documents, toolchain):
-    known, aliases, files, counts, incomplete, target = {}, {}, {}, {}, {}, None
-    seen = set()
+    """Merges the items of every target. An item records the targets it exists on."""
+    triples = list(documents)
+    merged = {crate: {} for crate in CRATES}     # crate -> id -> row
+    present = {}                                 # id -> targets
+    aliases, incomplete = {}, {}
+    names = {}
+    for triple in triples:
+        for crate in CRATES:
+            for name, paths in type_names(json.loads(Path(documents[triple][crate]).read_text(encoding="utf-8"))).items():
+                names.setdefault(name, set()).update(paths)
+    AMBIGUOUS.clear()
+    AMBIGUOUS.update(name for name, paths in names.items() if len(paths) > 1)
+    for triple in triples:
+        known, reasons = {}, Counter()
+        for crate in CRATES:
+            extracted = Crate(crate, json.loads(Path(documents[triple][crate]).read_text(encoding="utf-8")), known)
+            known.update(extracted.definitions)
+            reasons.update(extracted.incomplete)
+            for identifier, row in extracted.rows.items():
+                if identifier not in present:
+                    # A primitive is documented by each crate that adds methods to it; the first crate keeps the row.
+                    merged[crate][identifier] = row
+                    present[identifier] = []
+                elif identifier in merged[crate] and merged[crate][identifier][4] != row[4]:
+                    reasons["signature differs between targets; the first target's is kept"] += 1
+                if triple not in present[identifier]:
+                    present[identifier].append(triple)
+            for alias, canonical in extracted.aliases.items():
+                aliases.setdefault(alias, canonical)
+        incomplete[triple] = dict(sorted(reasons.items()))
+    files, counts = {}, {}
     for crate in CRATES:
-        data = json.loads(Path(documents[crate]).read_text(encoding="utf-8"))
-        target = target or data.get("target", {}).get("triple")
-        extracted = Crate(crate, data, known)
-        known.update(extracted.definitions)
-        # A primitive is documented by each crate that adds methods to it; the first crate keeps the type row.
-        rows = [row for identifier, row in sorted(extracted.rows.items()) if identifier not in seen]
-        seen.update(row[0] for row in rows)
-        files[crate] = "".join("\t".join(row) + "\n" for row in rows)
-        counts[crate] = len(rows)
-        incomplete[crate] = dict(sorted(extracted.incomplete.items()))
-        for alias, canonical in extracted.aliases.items():
-            aliases.setdefault(alias, canonical)
+        for identifier, row in merged[crate].items():
+            found = present[identifier]
+            platform = platform_targets(identifier, triples)
+            if platform is not None:
+                found = present[identifier] = [triple for triple in found if triple in platform]
+            row[3] = "all" if len(found) == len(triples) else ",".join(found) or "none"
+        files[crate] = "".join("\t".join(row) + "\n" for _, row in sorted(merged[crate].items()))
+        counts[crate] = len(merged[crate])
     header = {
         "source": "rustdoc JSON of the rust-src component (RUSTC_BOOTSTRAP=1; tooling only)",
         "license": "Item names and signatures are facts extracted from the Rust standard library (MIT OR Apache-2.0). "
                    "No documentation text or source code is copied.",
-        "release": toolchain["release"], "commit": toolchain["commit"], "target": target,
+        "release": toolchain["release"], "commit": toolchain["commit"], "targets": triples,
         "formatVersion": sorted(FORMATS)[-1], "columns": list(COLUMNS),
         "crates": counts, "aliases": len(aliases),
-        "limits": ["Items compiled out for other targets are absent.",
+        "targetSpecific": sum(len(found) != len(triples) for found in present.values()),
+        "limits": ["Only the listed targets were documented.",
                    "Blanket and auto-trait implementations are not listed.",
                    "Trait implementations are one row each; their methods are the trait's rows.",
-                   "Items hidden from documentation are absent."],
+                   "Items hidden from documentation are absent.",
+                   "The source location is the first listed target's.",
+                   "Items of std::os::<platform> and core::arch::<architecture> get their targets from the module name, "
+                   "because rustdoc documents those modules on every target. \"none\" means no packaged target has the item."],
         "incomplete": incomplete,
     }
     files["aliases"] = "".join(f"{alias}\t{canonical}\n" for alias, canonical in sorted(aliases.items()))
@@ -460,11 +608,12 @@ def main():
     parser.add_argument("command", choices=("build", "check", "stats"))
     parser.add_argument("--rustc", default="")
     parser.add_argument("--work", default=str(ROOT / "build" / "rjc" / "rustdoc"))
-    parser.add_argument("--json", default="", help="directory with core.json, alloc.json and std.json; skips rustdoc")
+    parser.add_argument("--json", default="", help="rustdoc output directory with <target>/doc/<crate>.json; skips rustdoc")
     arguments = parser.parse_args()
     if arguments.command == "stats":
         header, items, aliases = load()
-        print(f"Rust {header['release']} ({header['commit'][:12]}), {header['target']}: {len(items)} items, {len(aliases)} re-exports")
+        print(f"Rust {header['release']} ({header['commit'][:12]}), {len(header['targets'])} targets: {len(items)} items, "
+              f"{header['targetSpecific']} target-specific, {len(aliases)} re-exports")
         for kind, count in Counter(item["kind"] for item in items.values()).most_common():
             print(f"  {count:6} {kind}")
         return
@@ -472,8 +621,9 @@ def main():
                                              check=True, capture_output=True, text=True).stdout.strip()
     release, commit = rust_toolchain.check(rustc)
     toolchain = {"release": release, "commit": commit}
-    documents = ({crate: Path(arguments.json) / f"{crate}.json" for crate in CRATES} if arguments.json
-                 else document(rustc, Path(arguments.work)))
+    triples = targets()
+    documents = ({triple: {crate: Path(arguments.json) / triple / "doc" / f"{crate}.json" for crate in CRATES}
+                  for triple in triples} if arguments.json else document(rustc, Path(arguments.work), triples))
     header, files = extract(documents, toolchain)
     stale = write(SNAPSHOT, header, files, arguments.command == "check")
     total = sum(header["crates"].values())
@@ -481,9 +631,8 @@ def main():
         raise SystemExit(f"Rust snapshot is stale for {toolchain['release']}: {', '.join(stale)}")
     print(f"Rust snapshot {toolchain['release']}: {total} items, {header['aliases']} re-exports; "
           + ("current" if not stale else f"wrote {', '.join(stale)}"))
-    for crate, reasons in header["incomplete"].items():
-        for reason, count in reasons.items():
-            print(f"  incomplete in {crate}: {count} × {reason}", file=sys.stderr)
+    for reason, count in sorted(header["incomplete"][triples[0]].items()):
+        print(f"  incomplete on {triples[0]}: {count} x {reason}", file=sys.stderr)
 
 
 if __name__ == "__main__":

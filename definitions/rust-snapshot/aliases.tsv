@@ -97,6 +97,18 @@ alloc::str::from_utf8_mut	core::str::from_utf8_mut
 alloc::str::from_utf8_unchecked	core::str::from_utf8_unchecked
 alloc::str::from_utf8_unchecked_mut	core::str::from_utf8_unchecked_mut
 alloc::str::pattern	core::str::pattern
+core::arch::aarch64	core::arch::arm
+core::arch::loongarch64	core::arch::loongarch32
+core::arch::mips64	core::arch::mips
+core::arch::powerpc64	core::arch::powerpc
+core::arch::riscv64	core::arch::riscv32
+core::arch::wasm	core::arch::wasm32
+core::arch::wasm64	core::arch::wasm32
+core::arch::x86_64	core::arch::x86
+core::prelude::rust_2015	core::prelude::v1
+core::prelude::rust_2018	core::prelude::v1
+core::prelude::rust_2021	core::prelude::v1
+core::prelude::rust_2024	core::prelude::v1
 std::alloc	alloc::alloc
 std::any	core::any
 std::arch	core::arch
@@ -265,6 +277,8 @@ std::num::ZeroablePrimitive	core::num::ZeroablePrimitive
 std::ops	core::ops
 std::option	core::option
 std::option_env	core::option_env
+std::os::unix::io	std::os::fd
+std::os::wasi::io	std::os::fd
 std::panic::AssertUnwindSafe	core::panic::AssertUnwindSafe
 std::panic::Location	core::panic::Location
 std::panic::RefUnwindSafe	core::panic::RefUnwindSafe
@@ -272,6 +286,7 @@ std::panic::UnwindSafe	core::panic::UnwindSafe
 std::panic::abort_unwind	core::panic::abort_unwind
 std::pat::pattern_type	core::pattern_type
 std::pin	core::pin
+std::prelude::rust_2015	std::prelude::v1
 std::prelude::rust_2015::AsMut	core::convert::AsMut
 std::prelude::rust_2015::AsRef	core::convert::AsRef
 std::prelude::rust_2015::AsyncFn	core::ops::AsyncFn
@@ -366,6 +381,7 @@ std::prelude::rust_2015::unsafe_eii	core::prelude::v1::unsafe_eii
 std::prelude::rust_2015::vec	alloc::vec
 std::prelude::rust_2015::write	core::write
 std::prelude::rust_2015::writeln	core::writeln
+std::prelude::rust_2018	std::prelude::v1
 std::prelude::rust_2018::AsMut	core::convert::AsMut
 std::prelude::rust_2018::AsRef	core::convert::AsRef
 std::prelude::rust_2018::AsyncFn	core::ops::AsyncFn

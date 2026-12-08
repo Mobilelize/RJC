@@ -286,27 +286,23 @@ class NativeSemanticCoverageTest {
         assertTrue(recursive.getMessage().contains("recursive record layout"));
     }
 
-    @Test void libraryBindingsRefuseEvenAnExactSourceImpostor() throws Exception {
-        Path source = Files.writeString(directory.resolve("RjcIntVector.java"), """
-                package dev.rjc.runtime;
-                public class RjcIntVector {
-                    public RjcIntVector() {}
-                    public void push(int value) {}
-                    public int get(int index) { return 99; }
+    @Test void rustLibraryClassesAreTrustedOnlyFromTheRuntime() throws Exception {
+        // A source file with the name of a Rust library class could give its methods any body.
+        Path impostor = Files.createDirectories(directory.resolve("dev/rjc/rust")).resolve("I32.java");
+        Files.writeString(impostor, """
+                package dev.rjc.rust;
+                public final class I32 {
+                    public static int wrappingAdd(int self, int rhs) { return 99; }
                 }
                 """);
-        var compiler = ToolProvider.getSystemJavaCompiler();
-        try (var files = compiler.getStandardFileManager(null, null, null)) {
-            var task = (JavacTask) compiler.getTask(null, files, null, List.of("-proc:none"), null,
-                    files.getJavaFileObjects(source));
-            task.analyze();
-            var bindings = new NativeLibraryMappings(task.getElements(), Trees.instance(task));
-            var type = task.getElements().getTypeElement("dev.rjc.runtime.RjcIntVector");
-            var constructor = type.getEnclosedElements().stream().filter(e -> e.getKind() == ElementKind.CONSTRUCTOR)
-                    .map(ExecutableElement.class::cast).findFirst().orElseThrow();
-            assertFalse(bindings.matches(VectorOperation.CREATE, constructor,
-                    NativeLibraryMappings.Access.OWNED));
-        }
+        Path entry = Files.writeString(directory.resolve("Uses.java"), """
+                class Uses {
+                    public static int add(int x, int y) { return dev.rjc.rust.I32.wrappingAdd(x, y); }
+                }
+                """);
+        var failure = assertThrows(IllegalArgumentException.class,
+                () -> RustKernelEmitter.translate(entry, true, List.of(impostor)));
+        assertTrue(failure.getMessage().contains("only the RJC runtime's class is the Rust library"), failure::getMessage);
     }
 
     @Test void irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry() throws Exception {

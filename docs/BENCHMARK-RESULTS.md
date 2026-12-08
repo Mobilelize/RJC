@@ -456,6 +456,8 @@ Reproduce from the repository root with:
 
 ## Growable integer vector, 2026-12-05
 
+Removed 2026-12-07 (D-2026-12-07-07): `RjcIntVector`, its tests, example and benchmark are deleted; `dev.rjc.rust.VecI32` and the generated slices replace it. These results can no longer be reproduced from this revision; the Rust side still can.
+
 `RjcIntVector` adapts Rust's amortized growth strategy to checked FFM storage.
 The workload appends 256 changing `int` values and sums them. The reuse case
 retains capacity across invocations; the growth case starts empty and includes

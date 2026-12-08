@@ -117,6 +117,8 @@ selected calls and tests compare representative cases with rustc.
 
 2026-12-05: Selected vector/array transfers are checked for vector borrow conflicts;
 their managed-array effects and potential wrapper allocations remain unresolved.
+Removed 2026-12-07 (D-2026-12-07-07): `RjcIntVector`, its tests, example and benchmark are deleted; `dev.rjc.rust.VecI32` and the generated slices replace it. The text below is history.
+
 `RjcIntVector` implements a growable, confined integer vector with
 checked operations, shared/mutable slices, disjoint mutable splitting, and deterministic native-storage cleanup. Its example and
 correctness tests pass; exploratory reuse and growth benchmark results are recorded

@@ -61,11 +61,15 @@ final class JavaScalarControlFlow {
     private final BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar;
     private final BiFunction<Tree, String, IllegalArgumentException> diagnostic;
     private final Primitive resultType;
+    /** The native type of a declared local: a primitive or a Copy Rust value, else null. */
+    private final java.util.function.Function<javax.lang.model.type.TypeMirror, Type> localType;
     private int labels;
 
     JavaScalarControlFlow(Map<Element, Local> parameters, Function<Tree, Element> element,
                           BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar,
-                          BiFunction<Tree, String, IllegalArgumentException> diagnostic, Primitive resultType) {
+                          BiFunction<Tree, String, IllegalArgumentException> diagnostic, Primitive resultType,
+                          java.util.function.Function<javax.lang.model.type.TypeMirror, Type> localType) {
+        this.localType = localType;
         names = new LinkedHashMap<>(parameters);
         this.element = element;
         this.scalar = scalar;
@@ -82,9 +86,10 @@ final class JavaScalarControlFlow {
         new TreeScanner<Void, Void>() {
             @Override public Void visitVariable(VariableTree declaration, Void ignored) {
                 var symbol = element.apply(declaration);
-                var type = Primitive.from(symbol.asType().getKind());
+                var type = localType.apply(symbol.asType());
                 if (type == null || !declaration.getModifiers().getAnnotations().isEmpty()) {
-                    throw diagnostic.apply(declaration, "scalar control-flow locals require unannotated primitive types");
+                    throw diagnostic.apply(declaration,
+                            "scalar control-flow locals require unannotated primitive or Rust library value types");
                 }
                 var local = new Local("local" + locals.size(), type);
                 locals.add(local);
@@ -141,7 +146,18 @@ final class JavaScalarControlFlow {
                             expression(declaration.getInitializer())));
                 }
             }
-            case ExpressionStatementTree operation -> output.add(assignment(operation.getExpression()));
+            case ExpressionStatementTree operation -> {
+                if (operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call) {
+                    // A call for its effect, such as Vec::push: the result goes to a local nothing reads.
+                    var value = expression(call);
+                    if (!(value instanceof StaticCall)) throw diagnostic.apply(statement, "expected a native call");
+                    var discarded = new Local("discarded" + locals.size(), value.type());
+                    locals.add(discarded);
+                    output.add(new Store(discarded, value));
+                } else {
+                    output.add(assignment(operation.getExpression()));
+                }
+            }
             case ReturnTree ret -> output.add(new Return(PrimitiveSemantics.convert(expression(ret.getExpression()), resultType)));
             case IfTree branch -> {
                 var condition = expression(branch.getCondition());
@@ -232,8 +248,9 @@ final class JavaScalarControlFlow {
             return new Place(array).project(new Index(PrimitiveSemantics.convert(expression(access.getIndex()), Primitive.I32)));
         }
         var local = names.get(element.apply(expression));
-        if (!(expression instanceof IdentifierTree) || local == null || !(local.type() instanceof Primitive)) {
-            throw diagnostic.apply(expression, "assignment target must be a primitive local or an owned array element");
+        if (!(expression instanceof IdentifierTree) || local == null
+                || !(local.type() instanceof Primitive || local.type() instanceof RustValue)) {
+            throw diagnostic.apply(expression, "assignment target must be a primitive or Rust value local or an owned array element");
         }
         return new Place(local);
     }
@@ -247,6 +264,10 @@ final class JavaScalarControlFlow {
     }
 
     private Statement store(Place place, Local previous, Expr value) {
+        if (place.type() instanceof RustValue) {
+            if (!place.type().equals(value.type())) throw new InvalidIr("Rust value store requires the same type");
+            return new Store(place.base(), value);
+        }
         var converted = PrimitiveSemantics.convert(value, (Primitive) place.type());
         return place.ownedPrimitiveElement() ? new WriteElement(place, previous, converted) : new Store(place.base(), converted);
     }
