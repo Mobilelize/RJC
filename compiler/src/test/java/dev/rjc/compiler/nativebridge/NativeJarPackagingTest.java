@@ -298,6 +298,31 @@ class NativeJarPackagingTest {
                 + "private long total; public Box(int x) { total = x; } public void close() { total = 0; } }");
         failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(main, true, List.of(closing)));
         assertTrue(failure.getMessage().contains("close() of a native object is generated"), failure::getMessage);
+        // A native object held by another is a field of its struct; `new` in native code makes a value.
+        Path inner = Files.writeString(dir.resolve("Box.java"), head
+                + "private long total; public Box(int x) { total = 10 / x; } public long get() { return total; } }");
+        String outerHead = "import dev.rjc.runtime.NativeObject; public final class Outer implements NativeObject { ";
+        Path outer = Files.writeString(dir.resolve("Outer.java"), outerHead + "private final Box box; private long seen; "
+                + "public Outer(int x) { box = new Box(x); seen = 0; } "
+                + "public long read(int x) { Box once = new Box(x); seen = seen + 1; return box.get() + once.get(); } }");
+        var nested = RustKernelEmitter.translate(outer, true, List.of(inner));
+        assertTrue(nested.rust().contains("pub struct RjcObject {\n    f0: RjcObject1,\n    f1: i64,\n}"), nested::rust);
+        // The constructor divides, so creating the object may fail and the caller passes the fault on.
+        assertTrue(nested.rust().contains("_make(arg0)?"), nested::rust);
+        assertFalse(NativeJarPackager.facade(nested, "__RjcNative_Outer").contains("Box box;"));
+        var holding = new java.util.LinkedHashMap<String, String>();
+        holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public long read() { Box other = box; return other.get(); }",
+                "an owned Rust value");
+        holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public void end() { box.close(); }", "");
+        holding.put("private final Outer self; public Outer(int x) { self = new Outer(x); } public long read() { return 1; }",
+                "a native object cannot hold an object of its own class");
+        holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public static long apart(int x) { return new Box(x).get(); }",
+                "a method of a native object is called on a local or a field");
+        for (var test : holding.entrySet()) {
+            Path source = Files.writeString(dir.resolve("Outer.java"), outerHead + test.getKey() + " }");
+            var refused = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true, List.of(inner)), test.getKey());
+            assertTrue(refused.getMessage().contains(test.getValue()), refused::getMessage);
+        }
         // The rules hold: fields become a Rust struct and the class the JVM sees holds a handle.
         Path valid = Files.writeString(dir.resolve("Box.java"), head
                 + "private final VecI32 values; private long total; public Box(int x) { values = new VecI32(); total = x; } "

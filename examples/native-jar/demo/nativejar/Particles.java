@@ -13,6 +13,8 @@ public final class Particles implements NativeObject {
     private final VecF64 positions;
     private final VecF64 velocities;
     private long steps;
+    /** A native object held by another: part of this object's Rust value, freed with it. */
+    private final Tally tally;
 
     public Particles(int count, double spread) {
         this.positions = new VecF64();
@@ -22,6 +24,7 @@ public final class Particles implements NativeObject {
             velocities.push((count - index) * 0.25);
         }
         steps = 0;
+        tally = new Tally(count);
     }
 
     /** Moves every particle; the data stays where it is between calls. */
@@ -31,6 +34,20 @@ public final class Particles implements NativeObject {
             positions.asMutSlice().set(index, moved);
         }
         this.steps = this.steps + 1;
+    }
+
+    /** Calls on the held object and on one that lives for this call only. */
+    public long record(int value) {
+        tally.add(value);
+        this.tally.add(1);
+        Tally scratch = new Tally(value);
+        scratch.add(2);
+        return tally.total() * 1000 + scratch.total();
+    }
+
+    /** Rust panics when the position is past the end of the held object's data. */
+    public int recorded(int position) {
+        return tally.at(position);
     }
 
     /** A method calls other methods of the object, public and private. */

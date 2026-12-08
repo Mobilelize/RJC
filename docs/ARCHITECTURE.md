@@ -466,9 +466,20 @@ wrong natively and is told so.
 `close`. Its conditions are the two checks above plus the fact that
 native code never calls back into Java.
 
-Not yet (build fails): slices in the constructor; other objects as
-parameters; object fields of object type; a native object created or
-called from native code (it is used from JVM code only); a static method calling a method of the object; sharing
+Native objects inside native code (2026-12-08). A native object class
+is a value type there, like `Vec`: a field of that type is part of the
+holder's struct and is freed with it; `new X(..)` in a native method
+makes a value owned by the local or field it is assigned to, dropped
+at the end of its scope; its methods are called on that local or
+field. As for every owned value, a second name for it (`X other =
+field`) fails the build, so the one-owner rule of Rust holds and the
+Java program cannot observe the difference between a reference and a
+value. No handle, no thread check and no boundary call are involved.
+A class may not hold itself, directly or through another class.
+
+Not yet (build fails): slices in the constructor; objects as
+parameters or results of methods; a method call on a fresh object
+without a local (`new X(1).get()`); a static method calling a method of the object; sharing
 between threads.
 Not verified: the cleaner path under memory pressure; a field read
 before the constructor assigns it sees Rust's first value (empty

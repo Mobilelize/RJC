@@ -79,6 +79,17 @@ public final class ParticlesApp {
             }
             text.append('\n');
         }
+        // An object held inside another, and one created and dropped inside a native method.
+        try (var particles = new Particles(3, 1.0)) {
+            text.append(particles.record(7)).append(' ').append(particles.record(-2)).append(' ')
+                    .append(particles.recorded(0)).append(' ').append(particles.recorded(4)).append(' ');
+            try {
+                text.append(particles.recorded(5));
+            } catch (Panic panic) {
+                text.append("panic");
+            }
+            text.append(System.lineSeparator().isEmpty() ? "" : "|");
+        }
         // Two objects at once keep their own data.
         try (var first = new Particles(2, 1.0); var second = new Particles(4, 3.0)) {
             first.step(2.0);

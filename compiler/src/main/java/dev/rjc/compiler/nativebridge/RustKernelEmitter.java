@@ -184,6 +184,12 @@ public final class RustKernelEmitter {
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
                     new LinkedHashMap<>(), new LinkedHashMap<>());
             var unitEdits = new ArrayList<List<SourceEdit>>();
+            // Every object class is known before the fields of any are read: a field may hold another object.
+            for (int index = 0; index < nativeUnits; index++) {
+                if (types.get(index).getImplementsClause().isEmpty()) continue;
+                emitter.in(units.get(index)).registerObject(types.get(index),
+                        index == 0 ? "RjcObject" : "RjcObject" + index, index == 0 ? "" : types.get(index).getSimpleName() + "_");
+            }
             for (int index = 0; index < nativeUnits; index++) {
                 unitEdits.add(new ArrayList<>());
                 if (types.get(index).getImplementsClause().isEmpty()) continue;
@@ -191,8 +197,10 @@ public final class RustKernelEmitter {
                     throw emitter.in(units.get(index)).unsupported(types.get(index),
                             "a native object class is in the package of the primary native source");
                 }
-                emitter.in(units.get(index)).declareObject(types.get(index), unitEdits.get(index),
-                        index == 0 ? "RjcObject" : "RjcObject" + index, index == 0 ? "" : types.get(index).getSimpleName() + "_");
+                emitter.in(units.get(index)).declareObject(types.get(index), unitEdits.get(index));
+            }
+            for (int index = 0; index < nativeUnits; index++) {
+                if (!types.get(index).getImplementsClause().isEmpty()) emitter.in(units.get(index)).checkNesting(types.get(index));
             }
             boolean object = !types.getFirst().getImplementsClause().isEmpty();
             var objectEdits = unitEdits.getFirst();
@@ -334,7 +342,10 @@ public final class RustKernelEmitter {
             }
             emitter.verifySliceOrigins(kernels, packaged);
             var checked = emitter.checkedEffects(kernels, packaged);
-            var checkedNames = checked.stream().map(emitter.rustNames()::get).collect(Collectors.toSet());
+            var checkedNames = checked.stream().map(emitter.rustNames()::get).collect(Collectors.toCollection(HashSet::new));
+            for (var method : checked) {
+                if (method.getKind() == javax.lang.model.element.ElementKind.CONSTRUCTOR) checkedNames.add(emitter.rustNames().get(method) + "_make");
+            }
             if (!emitter.objects().isEmpty() || !checked.isEmpty() || kernels.values().stream().anyMatch(kernel -> kernel.owned() != null || kernel.ownedFlow())) {
                 generated.append(RustRegionSource.FAULTS);
             }
@@ -480,8 +491,31 @@ public final class RustKernelEmitter {
          * JVM sees, which holds a handle instead. The prefix keeps the exported names of two
          * classes apart.
          */
-        void declareObject(ClassTree type, List<SourceEdit> edits, String struct, String prefix) {
-            var members = new LinkedHashMap<Element, Local>();
+        void registerObject(ClassTree type, String struct, String prefix) {
+            objects.put(element(type), new ObjectClass(struct, prefix, new LinkedHashMap<>()));
+        }
+
+        /** A struct that held itself, directly or through another, would have no size. */
+        void checkNesting(ClassTree type) {
+            var seen = new HashSet<String>();
+            var open = new ArrayList<>(List.of(objects.get(element(type))));
+            String struct = open.getFirst().struct();
+            while (!open.isEmpty()) {
+                for (var field : open.removeLast().members().values()) {
+                    if (field.name().equals("this") || !(field.type() instanceof RustValue value)) continue;
+                    if (value.rust().equals(struct)) {
+                        throw unsupported(type, "a native object cannot hold an object of its own class, directly or through a field");
+                    }
+                    for (var other : objects.values()) {
+                        if (other.struct().equals(value.rust()) && seen.add(other.struct())) open.add(other);
+                    }
+                }
+            }
+        }
+
+        void declareObject(ClassTree type, List<SourceEdit> edits) {
+            String struct = objects.get(element(type)).struct();
+            var members = objects.get(element(type)).members();
             // The object itself, for a method that calls another method of it.
             members.put(element(type), new Local("this", new RustValue("&mut " + struct, "<this>", RustValue.Access.REBORROW)));
             int count = 0;
@@ -496,7 +530,7 @@ public final class RustKernelEmitter {
                         || !Set.of(Modifier.PRIVATE, Modifier.FINAL).containsAll(symbol.getModifiers())
                         || declaration.getInitializer() != null || !declaration.getModifiers().getAnnotations().isEmpty() || !stored) {
                     throw unsupported(declaration, "a field of a native object is private, not static, has no initializer, "
-                            + "and holds a primitive or a Rust library value that owns its data (such as VecF64)");
+                            + "and holds a primitive, a Rust library value that owns its data (such as VecF64) or a native object");
                 }
                 members.put(symbol, new Local("this.f" + count++, value));
                 edits.add(new SourceEdit(Math.toIntExact(positions.getStartPosition(unit, declaration)),
@@ -511,7 +545,6 @@ public final class RustKernelEmitter {
             int brace = source.indexOf('{', Math.toIntExact(positions.getEndPosition(unit, type.getImplementsClause().getFirst())));
             edits.add(new SourceEdit(brace + 1, brace + 1, " private final dev.rjc.runtime.NativeHandle __rjc;"
                     + " @Override public void close() { __rjc.close(); }"));
-            objects.put(element(type), new ObjectClass(struct, prefix, members));
         }
 
         /** The Rust struct of a native object and the export that frees one. */
@@ -522,7 +555,15 @@ public final class RustKernelEmitter {
                 code.append("    ").append(field.name().substring("this.".length())).append(": ")
                         .append(RustRegionSource.type(field.type())).append(",\n");
             }
+            code.append("}\n\nimpl ").append(object.struct()).append(" {\n    /** The fields before the constructor runs. */\n")
+                    .append("    fn rjc_initial() -> Self {\n        ").append(object.struct()).append(" { ");
+            for (var field : object.members().values()) {
+                if (field.name().equals("this")) continue;
+                code.append(field.name().substring("this.".length())).append(": ").append(RustRegionSource.initial(field.type())).append(", ");
+            }
             return code.append("""
+                    }
+                        }
                     }
 
                     // Safety: the handle is the address a constructor returned, and the binding passes it here once.
@@ -579,14 +620,21 @@ public final class RustKernelEmitter {
                     .map(parameter -> ", " + parameter.name() + ": " + RustRegionSource.type(parameter.type())).collect(Collectors.joining())
                     + ") -> " + (fallible ? "Result<" + result + ", JavaFault>" : result);
             generated.append(RustRegionSource.flow(declaration, graph, checked, fallible));
+            if (constructor) {
+                // `new` in native code: the object is a value, owned by the local or field it is assigned to.
+                String passed = own.stream().map(parameter -> ", " + parameter.name()).collect(Collectors.joining());
+                generated.append("\n#[allow(dead_code)]\nfn ").append(rustName).append("_make(").append(own.stream()
+                        .map(parameter -> parameter.name() + ": " + RustRegionSource.type(parameter.type())).collect(Collectors.joining(", ")))
+                        .append(") -> ").append(fallible ? "Result<" + object.struct() + ", JavaFault>" : object.struct())
+                        .append(" {\n    let mut value = ").append(object.struct()).append("::rjc_initial();\n    ")
+                        .append(rustName).append("(&mut value").append(passed).append(")").append(fallible ? "?" : "")
+                        .append(";\n    ").append(fallible ? "Ok(value)" : "value").append("\n}\n");
+            }
             if (!kernel.entry()) return;
             String name = object.prefix() + (constructor ? "new" : method.getName().toString());
             var abi = constructor || fallible ? NativeSignature.CHECKED_SCALAR : NativeSignature.SCALAR;
             var signature = new Signature(graph.signature().result(), own.stream().map(Local::type).toList());
-            String initial = !constructor ? null : object.struct() + " { " + object.members().values().stream()
-                    .filter(field -> !field.name().equals("this"))
-                    .map(field -> field.name().substring("this.".length()) + ": " + RustRegionSource.initial(field.type()))
-                    .collect(Collectors.joining(", ")) + " }";
+            String initial = !constructor ? null : object.struct() + "::rjc_initial()";
             var javaTypes = new ArrayList<>(symbol.getParameters().stream().map(parameter -> parameter.asType().toString()).toList());
             if (RustRegionSource.hasSlices(signature)) {
                 // The address of the object goes first, as one more primitive, and the arrays follow the slice rules.
@@ -1145,15 +1193,46 @@ public final class RustKernelEmitter {
             }
             var library = rustLibrary(expression, names, callees);
             if (library != null) return library;
-            // A method of the native object calls another one: the object is passed on.
+            // `new` of a native object class in native code.
+            if (expression instanceof NewClassTree creation && element(creation) instanceof ExecutableElement constructor
+                    && objects.containsKey(constructor.getEnclosingElement()) && rustNames.containsKey(constructor)) {
+                if (creation.getClassBody() != null || creation.getEnclosingExpression() != null) {
+                    throw unsupported(creation, "a native object is created with its constructor and no class body");
+                }
+                var arguments = new ArrayList<Expr>();
+                var parameters = new ArrayList<Type>();
+                for (int index = 0; index < creation.getArguments().size(); index++) {
+                    var type = Primitive.from(constructor.getParameters().get(index).asType().getKind());
+                    if (type == null) throw unsupported(creation, "the constructor of a native object takes primitives");
+                    arguments.add(PrimitiveSemantics.convert(scalar(creation.getArguments().get(index), names, callees), type));
+                    parameters.add(type);
+                }
+                callees.add(constructor);
+                return new StaticCall(rustNames.get(constructor) + "_make",
+                        new Signature(valueType(constructor.getEnclosingElement().asType()), parameters), arguments);
+            }
+            // A method of a native object: of this one (the object is passed on) or of one held in a local or field.
             if (expression instanceof MethodInvocationTree call && element(call) instanceof ExecutableElement target
                     && rustNames.containsKey(target) && ofObject(target)
-                    && target.getKind() == javax.lang.model.element.ElementKind.METHOD && !target.isVarArgs()
-                    && (call.getMethodSelect() instanceof IdentifierTree || JavaScalarControlFlow.thisField(call.getMethodSelect()))) {
-                var self = names.values().stream().filter(local -> local.name().equals("this")).findFirst().orElse(null);
-                if (self == null) throw unsupported(call, "a static method has no native object to call this method on");
-                var arguments = new ArrayList<Expr>(List.of(new Read(self)));
-                var parameters = new ArrayList<Type>(List.of(self.type()));
+                    && target.getKind() == javax.lang.model.element.ElementKind.METHOD && !target.isVarArgs()) {
+                Expr receiver;
+                if (call.getMethodSelect() instanceof IdentifierTree || JavaScalarControlFlow.thisField(call.getMethodSelect())) {
+                    var self = names.values().stream().filter(local -> local.name().equals("this")).findFirst().orElse(null);
+                    if (self == null || !self.type().equals(objects.get(target.getEnclosingElement()).members().values().iterator().next().type())) {
+                        throw unsupported(call, "a static method has no native object to call this method on");
+                    }
+                    receiver = new Read(self);
+                } else {
+                    var holder = ((MemberSelectTree) call.getMethodSelect()).getExpression();
+                    while (holder instanceof ParenthesizedTree grouped) holder = grouped.getExpression();
+                    var local = holder instanceof IdentifierTree || JavaScalarControlFlow.thisField(holder) ? names.get(element(holder)) : null;
+                    if (local == null || !local.type().equals(valueType(target.getEnclosingElement().asType()))) {
+                        throw unsupported(call, "a method of a native object is called on a local or a field that holds the object");
+                    }
+                    receiver = new Read(local);
+                }
+                var arguments = new ArrayList<Expr>(List.of(receiver));
+                var parameters = new ArrayList<Type>(List.of(receiver.type()));
                 for (int index = 0; index < call.getArguments().size(); index++) {
                     var declared = target.getParameters().get(index).asType();
                     var type = Primitive.from(declared.getKind());
@@ -1319,6 +1398,9 @@ public final class RustKernelEmitter {
             if (mirror.getKind() == TypeKind.VOID) return UNIT;
             if (!(mirror instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)) return null;
             String name = type.getQualifiedName().toString();
+            // A native object held by native code is a value: its struct, owned where it is stored.
+            var object = objects.get(type);
+            if (object != null) return new RustValue(object.struct(), object.struct() + "::rjc_initial()", RustValue.Access.OWNED);
             if (BOXES.containsKey(name)) return BOXES.get(name);
             var rust = RustIntrinsic.TYPES.get(name);
             if (rust == null || trees.getPath(type) != null || declared.getTypeArguments().size() != type.getTypeParameters().size()) return null;

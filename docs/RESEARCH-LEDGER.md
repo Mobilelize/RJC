@@ -2353,4 +2353,14 @@ is MIT OR Apache-2.0; no implementation was copied.
   libraries; a helper object without constructor or with a written
   `close()` fails the build. Not verified: two helper object classes;
   an object class in another package is refused, untested.
+- D078 (implementation, 2026-12-08): a native object held by native
+  code is a Rust value. Verified: `Particles` with a `Tally` field and
+  a `Tally` local inside a method (calls, panic of the held object)
+  prints the same on a plain JVM and natively; a constructor that may
+  fail is called with `?`; a second name for the object, `close()` on
+  it, a class holding itself and a call on an unnamed fresh object fail
+  the build. Not measured: speed of calls on a held object (plain Rust
+  calls, expected to inline; no benchmark yet). Not verified: a
+  non-final object field assigned a second time; object locals in
+  static native methods beyond the rule tests.
 

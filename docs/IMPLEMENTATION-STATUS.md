@@ -37,8 +37,11 @@ Updated: 2026-12-06
   arguments are evaluated before the reborrow, as for owned values).
 - Several native object classes in one JAR (`Particles` with helper
   `Tally`, both kinds alive at once, equal on the JVM).
-- Limits: listed in the decision; a native object is created and
-  called from JVM code only.
+- A native object as a field or local of native code
+  (`Particles.tally`, `Particles.record`): held by value, equal on the
+  JVM; four misuse cases fail the build.
+- Limits: listed in the decision; objects are not yet parameters or
+  results.
 
 ### Processor levels (2026-12-08)
 
