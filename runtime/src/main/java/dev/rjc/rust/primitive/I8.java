@@ -887,6 +887,78 @@ public final class I8 {
     }
 
     /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "i8")
+    public static boolean eq(byte self, byte other) {
+        return self == other;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "i8")
+    public static boolean ne(byte self, byte other) {
+        return self != other;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "i8")
+    public static Option<Ordering> partialCmp(byte self, byte other) {
+        int order = Long.compare((long) self, (long) other); return Option.some(order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "i8")
+    public static boolean lt(byte self, byte other) {
+        return Long.compare((long) self, (long) other) < 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "i8")
+    public static boolean le(byte self, byte other) {
+        return Long.compare((long) self, (long) other) <= 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "i8")
+    public static boolean gt(byte self, byte other) {
+        return Long.compare((long) self, (long) other) > 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "i8")
+    public static boolean ge(byte self, byte other) {
+        return Long.compare((long) self, (long) other) >= 0;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "i8")
+    public static byte clone(byte self) {
+        return self;
+    }
+
+    /**
+     * {@code core::default::Default::default}: {@code fn() -> Self}.
+     */
+    @Rust(value = "core::default::Default::default", part = "i8")
+    public static byte default_() {
+        return 0;
+    }
+
+    /**
      * {@code core::cmp::Ord::cmp}: {@code fn(&self, other: &Self) -> core::cmp::Ordering}.
      */
     @Rust(value = "core::cmp::Ord::cmp", part = "i8")
@@ -908,5 +980,13 @@ public final class I8 {
     @Rust(value = "core::cmp::Ord::min", part = "i8")
     public static byte min(byte self, byte other) {
         return Long.compare((long) self, (long) other) > 0 ? other : self;
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "i8", instance = "From<bool>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static byte fromBool(boolean value) {
+        return (byte) (value ? 1 : 0);
     }
 }

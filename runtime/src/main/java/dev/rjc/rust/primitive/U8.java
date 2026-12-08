@@ -1086,6 +1086,87 @@ public final class U8 {
     }
 
     /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "u8")
+    public static boolean eq(byte self, byte other) {
+        return self == other;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "u8")
+    public static boolean ne(byte self, byte other) {
+        return self != other;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "u8")
+    public static Option<Ordering> partialCmp(byte self, byte other) {
+        int order = Long.compare((self & 0xffL), (other & 0xffL)); return Option.some(order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "u8")
+    public static boolean lt(byte self, byte other) {
+        return Long.compare((self & 0xffL), (other & 0xffL)) < 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "u8")
+    public static boolean le(byte self, byte other) {
+        return Long.compare((self & 0xffL), (other & 0xffL)) <= 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "u8")
+    public static boolean gt(byte self, byte other) {
+        return Long.compare((self & 0xffL), (other & 0xffL)) > 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "u8")
+    public static boolean ge(byte self, byte other) {
+        return Long.compare((self & 0xffL), (other & 0xffL)) >= 0;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "u8")
+    public static byte clone(byte self) {
+        return self;
+    }
+
+    /**
+     * {@code core::default::Default::default}: {@code fn() -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::default::Default::default", part = "u8")
+    public static byte default_() {
+        return 0;
+    }
+
+    /**
      * {@code core::cmp::Ord::cmp}: {@code fn(&self, other: &Self) -> core::cmp::Ordering}.
      * <p>u8 is carried in byte: same bits, unsigned meaning.
      */
@@ -1110,5 +1191,14 @@ public final class U8 {
     @Rust(value = "core::cmp::Ord::min", part = "u8")
     public static byte min(byte self, byte other) {
         return Long.compare((self & 0xffL), (other & 0xffL)) > 0 ? other : self;
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::convert::From::from", part = "u8", instance = "From<bool>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static byte fromBool(boolean value) {
+        return (byte) (value ? 1 : 0);
     }
 }

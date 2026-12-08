@@ -329,7 +329,13 @@ class Translator:
                 return self.self_java
             if kind.name in self.bindings:
                 self.consumed.add(kind.name)
-                return self.java(self.bindings[kind.name], out, generics, boxed)
+                # A fixed type may name a parameter of its implementation that has the trait's
+                # own parameter name: From<T> for Option<T>. It is read once, not through itself.
+                bound = self.bindings.pop(kind.name)
+                try:
+                    return self.java(bound, out, generics, boxed)
+                finally:
+                    self.bindings[kind.name] = bound
             bounds = generics.get(kind.name, [])
             closure = next((found for found in (self.closure(bound, out, generics) for bound in bounds) if found), None)
             if closure:
@@ -412,7 +418,7 @@ class Translator:
         """The concrete type an impl parameter stands for in this instance, or the type itself."""
         return self.bindings.get(kind.name, kind) if kind.kind == "generic" else kind
 
-    def translate(self, identifier, item, instance="", self_class="", self_type="", fixed=None):
+    def translate(self, identifier, item, instance="", self_class="", self_type="", fixed=None, parameters=()):
         """Translates one snapshot function row. Syntax without a rule is a reason, never a guess.
 
         `instance` is the concrete Rust type a Java class stands for, such as "Vec<i32>"; its
@@ -424,6 +430,7 @@ class Translator:
         """
         out = Translation()
         self.fixed = fixed or {}
+        self.parameters = tuple(parameters)
         self.instance, self.self_class, self.implementor = instance, self_class, self_type
         try:
             self.fill(out, identifier, item, parse(item["signature"]))
@@ -441,6 +448,9 @@ class Translator:
             out.reasons.append(f"const generic parameter {', '.join(signature.constants)}")
         generics = dict(signature.outer)
         generics.update(signature.generics)
+        # Type parameters of the implementation a fixed type may name: the T of Iterator for IntoIter<T>.
+        for parameter in self.parameters:
+            generics.setdefault(parameter, [])
         self.bindings = {}
         if self.instance:
             concrete = parse_type(self.instance)
@@ -628,9 +638,12 @@ def project(items, text):
             continue                                    # the arguments of a path
         end = group(text, start)
         inner, name = text[start + 1:end - 1], re.match(r"::(\w+)", text[end:])
-        if " as " not in inner or not name:
+        # The " as " outside every bracket: the subject may itself be a projection.
+        cut = next((at.start() for at in re.finditer(" as ", inner)
+                    if inner[:at.start()].replace("->", "").count("<") == inner[:at.start()].replace("->", "").count(">")), -1)
+        if cut < 0 or not name:
             continue
-        subject, _, trait = inner.partition(" as ")
+        subject, trait = inner[:cut], inner[cut + 4:]
         subject = project(items, subject.strip())
         path, arguments = type_arguments(trait)
         trait_id = named(items, path, True)

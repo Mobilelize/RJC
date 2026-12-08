@@ -134,5 +134,19 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual("dev.rjc.rust.alloc.vec.VecI32.push", tags[("alloc::vec::Vec::push", "Vec<i32>")])
 
 
+class TraitReachTest(unittest.TestCase):
+    def test_counts_each_implementation_of_a_trait_function(self):
+        _, items, aliases = rust_snapshot.load()
+        ports = rust_ports.analyse(rust_ports.collect(ROOT), items, aliases)
+        one = {identifier: item for identifier, item in items.items()
+               if item["kind"] != "impl" or identifier.endswith(" for core::num::Saturating<i32>")}
+        found = rust_ports.trait_reach(ports, one)
+        self.assertEqual(found["implementations"], found["pairs"])       # an operator trait has one function
+        self.assertEqual(found["pairs"], found["native"])
+        # The ten operators Java provides; Add<&Saturating<i32>> and AddAssign are other implementations.
+        self.assertEqual(10, found["provided"])
+        self.assertIn("core::ops::AddAssign", dict(found["traits"]))
+
+
 if __name__ == "__main__":
     unittest.main()

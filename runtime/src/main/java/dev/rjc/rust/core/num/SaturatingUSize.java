@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.primitive.USize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -219,5 +220,101 @@ public final class SaturatingUSize {
     @Rust(value = "core::ops::BitXor::bitxor", part = "Saturating<usize>")
     public SaturatingUSize bitxor(SaturatingUSize rhs) {
         return new SaturatingUSize((long) (_0 ^ rhs._0));
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Saturating<usize>")
+    public boolean eq(SaturatingUSize other) {
+        return USize.eq(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Saturating<usize>")
+    public boolean ne(SaturatingUSize other) {
+        return USize.ne(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "Saturating<usize>")
+    public Option<Ordering> partialCmp(SaturatingUSize other) {
+        return USize.partialCmp(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "Saturating<usize>")
+    public boolean lt(SaturatingUSize other) {
+        return USize.lt(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "Saturating<usize>")
+    public boolean le(SaturatingUSize other) {
+        return USize.le(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "Saturating<usize>")
+    public boolean gt(SaturatingUSize other) {
+        return USize.gt(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "Saturating<usize>")
+    public boolean ge(SaturatingUSize other) {
+        return USize.ge(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp}: {@code fn(&self, other: &Self) -> core::cmp::Ordering}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "Saturating<usize>")
+    public Ordering cmp(SaturatingUSize other) {
+        return USize.cmp(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::Ord::max}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "Saturating<usize>")
+    public SaturatingUSize max(SaturatingUSize other) {
+        return new SaturatingUSize(USize.max(_0, other._0));
+    }
+
+    /**
+     * {@code core::cmp::Ord::min}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "Saturating<usize>")
+    public SaturatingUSize min(SaturatingUSize other) {
+        return new SaturatingUSize(USize.min(_0, other._0));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Saturating<usize>")
+    public SaturatingUSize clone() {
+        return new SaturatingUSize(_0);
+    }
+
+    /**
+     * {@code core::default::Default::default}: {@code fn() -> Self}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Saturating<usize>")
+    public static SaturatingUSize default_() {
+        return new SaturatingUSize((long) (0));
     }
 }

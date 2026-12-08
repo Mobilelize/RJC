@@ -3,9 +3,12 @@ package demo.nativejar;
 import dev.rjc.rust.core.num.NonZeroI32;
 import dev.rjc.rust.core.num.NonZeroU32;
 import dev.rjc.rust.core.num.SaturatingI32;
+import dev.rjc.rust.core.num.WrappingI32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.I32;
+import dev.rjc.rust.primitive.F64;
+import dev.rjc.rust.primitive.I64;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.primitive.Tuple2;
 
@@ -77,5 +80,17 @@ public final class RustValues {
         NonZeroI32 product = value.saturatingMul(value).wrappingNeg();
         NonZeroU32 ones = product.countOnes();
         return power.signum()._0() + sum.div(new SaturatingI32(b))._0() + product.get() / 3 + ones.get() + value.leadingZeros() + (value.checkedAbs().isSome() ? 1000 : 0);
+    }
+
+    /**
+     * Wrapping<i32>, the comparison traits and From. Rust's a < b is PartialOrd::lt(&a, &b) and
+     * i64::from(x) is From<i32>::from(x), which Java names by the source type.
+     */
+    public static int converted(int a, int b) {
+        WrappingI32 mixed = new WrappingI32(a).add(new WrappingI32(b)).mul(new WrappingI32(a)).shl(3L).neg();
+        long wide = I64.fromI32(mixed._0()) + I64.fromBool(I32.lt(a, b));
+        Option<Ordering> order = F64.partialCmp(F64.fromI32(a), F64.fromI32(b));
+        int rank = order.isSome() && order.unwrap().isLt() ? 1 : 0;
+        return (int) (wide ^ (wide >>> 32)) + rank + (mixed.gt(WrappingI32.default_()) ? 7 : 0) + I32.clone(b);
     }
 }

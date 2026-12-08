@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.primitive.U32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -219,5 +220,101 @@ public final class SaturatingU32 {
     @Rust(value = "core::ops::BitXor::bitxor", part = "Saturating<u32>")
     public SaturatingU32 bitxor(SaturatingU32 rhs) {
         return new SaturatingU32((int) (_0 ^ rhs._0));
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Saturating<u32>")
+    public boolean eq(SaturatingU32 other) {
+        return U32.eq(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Saturating<u32>")
+    public boolean ne(SaturatingU32 other) {
+        return U32.ne(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "Saturating<u32>")
+    public Option<Ordering> partialCmp(SaturatingU32 other) {
+        return U32.partialCmp(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "Saturating<u32>")
+    public boolean lt(SaturatingU32 other) {
+        return U32.lt(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "Saturating<u32>")
+    public boolean le(SaturatingU32 other) {
+        return U32.le(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "Saturating<u32>")
+    public boolean gt(SaturatingU32 other) {
+        return U32.gt(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "Saturating<u32>")
+    public boolean ge(SaturatingU32 other) {
+        return U32.ge(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp}: {@code fn(&self, other: &Self) -> core::cmp::Ordering}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "Saturating<u32>")
+    public Ordering cmp(SaturatingU32 other) {
+        return U32.cmp(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::Ord::max}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "Saturating<u32>")
+    public SaturatingU32 max(SaturatingU32 other) {
+        return new SaturatingU32(U32.max(_0, other._0));
+    }
+
+    /**
+     * {@code core::cmp::Ord::min}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "Saturating<u32>")
+    public SaturatingU32 min(SaturatingU32 other) {
+        return new SaturatingU32(U32.min(_0, other._0));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Saturating<u32>")
+    public SaturatingU32 clone() {
+        return new SaturatingU32(_0);
+    }
+
+    /**
+     * {@code core::default::Default::default}: {@code fn() -> Self}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Saturating<u32>")
+    public static SaturatingU32 default_() {
+        return new SaturatingU32((int) (0));
     }
 }

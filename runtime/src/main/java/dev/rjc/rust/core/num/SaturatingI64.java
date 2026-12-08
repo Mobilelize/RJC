@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.primitive.I64;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -259,5 +260,101 @@ public final class SaturatingI64 {
     @Rust(value = "core::ops::BitXor::bitxor", part = "Saturating<i64>")
     public SaturatingI64 bitxor(SaturatingI64 rhs) {
         return new SaturatingI64((long) (_0 ^ rhs._0));
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Saturating<i64>")
+    public boolean eq(SaturatingI64 other) {
+        return I64.eq(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Saturating<i64>")
+    public boolean ne(SaturatingI64 other) {
+        return I64.ne(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "Saturating<i64>")
+    public Option<Ordering> partialCmp(SaturatingI64 other) {
+        return I64.partialCmp(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "Saturating<i64>")
+    public boolean lt(SaturatingI64 other) {
+        return I64.lt(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "Saturating<i64>")
+    public boolean le(SaturatingI64 other) {
+        return I64.le(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "Saturating<i64>")
+    public boolean gt(SaturatingI64 other) {
+        return I64.gt(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "Saturating<i64>")
+    public boolean ge(SaturatingI64 other) {
+        return I64.ge(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp}: {@code fn(&self, other: &Self) -> core::cmp::Ordering}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "Saturating<i64>")
+    public Ordering cmp(SaturatingI64 other) {
+        return I64.cmp(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::Ord::max}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "Saturating<i64>")
+    public SaturatingI64 max(SaturatingI64 other) {
+        return new SaturatingI64(I64.max(_0, other._0));
+    }
+
+    /**
+     * {@code core::cmp::Ord::min}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "Saturating<i64>")
+    public SaturatingI64 min(SaturatingI64 other) {
+        return new SaturatingI64(I64.min(_0, other._0));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Saturating<i64>")
+    public SaturatingI64 clone() {
+        return new SaturatingI64(_0);
+    }
+
+    /**
+     * {@code core::default::Default::default}: {@code fn() -> Self}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Saturating<i64>")
+    public static SaturatingI64 default_() {
+        return new SaturatingI64((long) (0));
     }
 }

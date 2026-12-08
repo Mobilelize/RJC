@@ -21,12 +21,12 @@
     "source"
   ],
   "crates": {
-    "core": 31333,
-    "alloc": 1852,
-    "std": 3329
+    "core": 28598,
+    "alloc": 1745,
+    "std": 3109
   },
   "aliases": 790,
-  "targetSpecific": 14957,
+  "targetSpecific": 14819,
   "limits": [
     "Only the listed targets were documented.",
     "Blanket and auto-trait implementations are not listed.",

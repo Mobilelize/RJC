@@ -143,9 +143,7 @@ impl alloc::slice::Join<&OsStr> for slice	impl	unstable slice_concat_ext	all	imp
 impl alloc::slice::Join<&OsStr> for std::ffi::OsStr	impl	unstable slice_concat_ext	all	impl<S: Borrow<OsStr>> type Output = OsString	std/src/ffi/os_str.rs:1661
 impl core::alloc::Allocator for std::alloc::System	impl	unstable allocator_api	all	-	std/src/alloc.rs:211
 impl core::alloc::GlobalAlloc for std::alloc::System	impl	stable 1.28.0	all	-	std/src/sys/alloc/windows.rs:161
-impl core::borrow::Borrow<OsStr> for std::ffi::OsStr	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1678
 impl core::borrow::Borrow<OsStr> for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1678
-impl core::borrow::Borrow<Path> for std::path::Path	impl	stable 1.0.0	all	-	std/src/path.rs:2066
 impl core::borrow::Borrow<Path> for std::path::PathBuf	impl	stable 1.0.0	all	-	std/src/path.rs:2066
 impl core::clone::Clone for std::alloc::System	impl	stable 1.28.0	all	-	std/src/alloc.rs:138
 impl core::clone::Clone for std::collections::HashMap<K, V, S, A>	impl	stable 1.0.0	all	impl<K: Clone, V: Clone, S: Clone, A: Allocator + Clone>	std/src/collections/hash/map.rs:1389
@@ -159,7 +157,6 @@ impl core::clone::Clone for std::collections::hash_set::Iter<'_, K>	impl	stable 
 impl core::clone::Clone for std::collections::hash_set::SymmetricDifference<'_, T, S, A>	impl	stable 1.0.0	all	impl<T, S, A: Allocator>	std/src/collections/hash/set.rs:1952
 impl core::clone::Clone for std::collections::hash_set::Union<'_, T, S, A>	impl	stable 1.0.0	all	impl<T, S, A: Allocator>	std/src/collections/hash/set.rs:2008
 impl core::clone::Clone for std::env::VarError	impl	stable 1.0.0	all	-	std/src/env.rs:271
-impl core::clone::Clone for std::ffi::OsStr<OsStr>	impl	stable 1.29.0	all	-	std/src/ffi/os_str.rs:1345
 impl core::clone::Clone for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:697
 impl core::clone::Clone for std::fs::FileTimes	impl	stable 1.75.0	all	-	std/src/fs.rs:278
 impl core::clone::Clone for std::fs::FileType	impl	stable 1.1.0	all	-	std/src/fs.rs:298
@@ -192,7 +189,6 @@ impl core::clone::Clone for std::path::Ancestors<'a>	impl	stable 1.28.0	all	-	st
 impl core::clone::Clone for std::path::Component<'a>	impl	stable 1.0.0	all	-	std/src/path.rs:500
 impl core::clone::Clone for std::path::Components<'a>	impl	stable 1.0.0	all	-	std/src/path.rs:593
 impl core::clone::Clone for std::path::Iter<'a>	impl	stable 1.0.0	all	-	std/src/path.rs:620
-impl core::clone::Clone for std::path::Path<Path>	impl	stable 1.29.0	all	-	std/src/path.rs:1932
 impl core::clone::Clone for std::path::PathBuf	impl	stable 1.0.0	all	-	std/src/path.rs:1858
 impl core::clone::Clone for std::path::Prefix<'a>	impl	stable 1.0.0	all	-	std/src/path.rs:135
 impl core::clone::Clone for std::path::PrefixComponent<'a>	impl	stable 1.0.0	all	-	std/src/path.rs:417
@@ -311,22 +307,12 @@ impl core::cmp::PartialEq for std::thread::AccessError	impl	stable 1.26.0	all	-	
 impl core::cmp::PartialEq for std::thread::ThreadId	impl	stable 1.19.0	all	-	std/src/thread/id.rs:30
 impl core::cmp::PartialEq for std::time::Instant	impl	stable 1.8.0	all	-	std/src/time.rs:154
 impl core::cmp::PartialEq for std::time::SystemTime	impl	stable 1.8.0	all	-	std/src/time.rs:248
-impl core::cmp::PartialEq<&'a OsStr> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1602
-impl core::cmp::PartialEq<&'a OsStr> for std::ffi::OsStr#2	impl	stable 1.8.0	all	-	std/src/path.rs:3908
-impl core::cmp::PartialEq<&'a OsStr> for std::ffi::OsStr#3	impl	stable 1.8.0	all	-	std/src/path.rs:3912
 impl core::cmp::PartialEq<&'a OsStr> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1602
 impl core::cmp::PartialEq<&'a OsStr> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3912
 impl core::cmp::PartialEq<&'a OsStr> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3908
 impl core::cmp::PartialEq<&'a Path> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3915
 impl core::cmp::PartialEq<&'a Path> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/path.rs:3917
-impl core::cmp::PartialEq<&'a Path> for std::path::Path	impl	stable 1.6.0	all	-	std/src/path.rs:3866
-impl core::cmp::PartialEq<&'a Path> for std::path::Path#2	impl	stable 1.8.0	all	-	std/src/path.rs:3915
-impl core::cmp::PartialEq<&'a Path> for std::path::Path#3	impl	stable 1.8.0	all	-	std/src/path.rs:3917
-impl core::cmp::PartialEq<&'a Path> for std::path::Path<'b, crate::ffi::OsStr>	impl	stable 1.8.0	all	-	std/src/path.rs:3916
 impl core::cmp::PartialEq<&'a Path> for std::path::PathBuf	impl	stable 1.6.0	all	-	std/src/path.rs:3866
-impl core::cmp::PartialEq<&'b OsStr> for std::ffi::OsStr<'a, OsStr>	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1604
-impl core::cmp::PartialEq<&'b OsStr> for std::ffi::OsStr<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3919
-impl core::cmp::PartialEq<&'b Path> for std::path::Path<'a, Path>	impl	stable 1.6.0	all	-	std/src/path.rs:3868
 impl core::cmp::PartialEq<&str> for std::ffi::OsString	impl	stable 1.29.0	all	-	std/src/ffi/os_str.rs:745
 impl core::cmp::PartialEq<Cow<'a, OsStr>> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1604
 impl core::cmp::PartialEq<Cow<'a, OsStr>> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1603
@@ -340,61 +326,28 @@ impl core::cmp::PartialEq<Cow<'a, Path>> for std::ffi::OsString	impl	stable 1.8.
 impl core::cmp::PartialEq<Cow<'a, Path>> for std::path::Path	impl	stable 1.6.0	all	-	std/src/path.rs:3867
 impl core::cmp::PartialEq<Cow<'a, Path>> for std::path::PathBuf	impl	stable 1.6.0	all	-	std/src/path.rs:3869
 impl core::cmp::PartialEq<Cow<'b, OsStr>> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3916
-impl core::cmp::PartialEq<OsStr> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3915
 impl core::cmp::PartialEq<OsStr> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3915
-impl core::cmp::PartialEq<OsStr> for std::ffi::OsStr	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1512
-impl core::cmp::PartialEq<OsStr> for std::ffi::OsStr#2	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1601
-impl core::cmp::PartialEq<OsStr> for std::ffi::OsStr#3	impl	stable 1.8.0	all	-	std/src/path.rs:3907
-impl core::cmp::PartialEq<OsStr> for std::ffi::OsStr#4	impl	stable 1.8.0	all	-	std/src/path.rs:3911
-impl core::cmp::PartialEq<OsStr> for std::ffi::OsStr<'a, OsStr>	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1603
-impl core::cmp::PartialEq<OsStr> for std::ffi::OsStr<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3918
 impl core::cmp::PartialEq<OsStr> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1601
 impl core::cmp::PartialEq<OsStr> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3911
 impl core::cmp::PartialEq<OsStr> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3907
 impl core::cmp::PartialEq<OsStr> for str	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1512
 impl core::cmp::PartialEq<OsString> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1602
-impl core::cmp::PartialEq<OsString> for &std::ffi::OsString	impl	stable 1.29.0	all	-	std/src/ffi/os_str.rs:753
-impl core::cmp::PartialEq<OsString> for &std::ffi::OsString#2	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1602
-impl core::cmp::PartialEq<OsString> for &std::ffi::OsString#3	impl	stable 1.8.0	all	-	std/src/path.rs:3917
 impl core::cmp::PartialEq<OsString> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3917
 impl core::cmp::PartialEq<OsString> for &str	impl	stable 1.29.0	all	-	std/src/ffi/os_str.rs:753
 impl core::cmp::PartialEq<OsString> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1601
-impl core::cmp::PartialEq<OsString> for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:737
-impl core::cmp::PartialEq<OsString> for std::ffi::OsString#2	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1601
-impl core::cmp::PartialEq<OsString> for std::ffi::OsString#3	impl	stable 1.8.0	all	-	std/src/path.rs:3910
-impl core::cmp::PartialEq<OsString> for std::ffi::OsString#4	impl	stable 1.8.0	all	-	std/src/path.rs:3914
-impl core::cmp::PartialEq<OsString> for std::ffi::OsString<'a, OsStr>	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1605
-impl core::cmp::PartialEq<OsString> for std::ffi::OsString<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3920
 impl core::cmp::PartialEq<OsString> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3914
 impl core::cmp::PartialEq<OsString> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3910
 impl core::cmp::PartialEq<OsString> for str	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:737
 impl core::cmp::PartialEq<Path> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3912
-impl core::cmp::PartialEq<Path> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3912
 impl core::cmp::PartialEq<Path> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3911
 impl core::cmp::PartialEq<Path> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/path.rs:3914
-impl core::cmp::PartialEq<Path> for std::path::Path	impl	stable 1.91.0	all	-	std/src/path.rs:3653
-impl core::cmp::PartialEq<Path> for std::path::Path#2	impl	stable 1.91.0	all	-	std/src/path.rs:3669
-impl core::cmp::PartialEq<Path> for std::path::Path#3	impl	stable 1.6.0	all	-	std/src/path.rs:3865
-impl core::cmp::PartialEq<Path> for std::path::Path#4	impl	stable 1.8.0	all	-	std/src/path.rs:3911
-impl core::cmp::PartialEq<Path> for std::path::Path#5	impl	stable 1.8.0	all	-	std/src/path.rs:3914
-impl core::cmp::PartialEq<Path> for std::path::Path<'a, Path>	impl	stable 1.6.0	all	-	std/src/path.rs:3867
-impl core::cmp::PartialEq<Path> for std::path::Path<'a, crate::ffi::OsStr>	impl	stable 1.8.0	all	-	std/src/path.rs:3913
 impl core::cmp::PartialEq<Path> for std::path::PathBuf	impl	stable 1.6.0	all	-	std/src/path.rs:3865
 impl core::cmp::PartialEq<Path> for str	impl	stable 1.91.0	all	-	std/src/path.rs:3653
 impl core::cmp::PartialEq<PathBuf> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3908
 impl core::cmp::PartialEq<PathBuf> for &std::path::Path	impl	stable 1.6.0	all	-	std/src/path.rs:3866
-impl core::cmp::PartialEq<PathBuf> for &std::path::PathBuf	impl	stable 1.6.0	all	-	std/src/path.rs:3866
-impl core::cmp::PartialEq<PathBuf> for &std::path::PathBuf#2	impl	stable 1.8.0	all	-	std/src/path.rs:3908
 impl core::cmp::PartialEq<PathBuf> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3907
 impl core::cmp::PartialEq<PathBuf> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/path.rs:3910
 impl core::cmp::PartialEq<PathBuf> for std::path::Path	impl	stable 1.6.0	all	-	std/src/path.rs:3865
-impl core::cmp::PartialEq<PathBuf> for std::path::PathBuf	impl	stable 1.91.0	all	-	std/src/path.rs:2218
-impl core::cmp::PartialEq<PathBuf> for std::path::PathBuf#2	impl	stable 1.91.0	all	-	std/src/path.rs:2234
-impl core::cmp::PartialEq<PathBuf> for std::path::PathBuf#3	impl	stable 1.6.0	all	-	std/src/path.rs:3865
-impl core::cmp::PartialEq<PathBuf> for std::path::PathBuf#4	impl	stable 1.8.0	all	-	std/src/path.rs:3907
-impl core::cmp::PartialEq<PathBuf> for std::path::PathBuf#5	impl	stable 1.8.0	all	-	std/src/path.rs:3910
-impl core::cmp::PartialEq<PathBuf> for std::path::PathBuf<'a, Path>	impl	stable 1.6.0	all	-	std/src/path.rs:3869
-impl core::cmp::PartialEq<PathBuf> for std::path::PathBuf<'a, crate::ffi::OsStr>	impl	stable 1.8.0	all	-	std/src/path.rs:3909
 impl core::cmp::PartialEq<PathBuf> for str	impl	stable 1.91.0	all	-	std/src/path.rs:2218
 impl core::cmp::PartialEq<String> for std::path::Path	impl	stable 1.91.0	all	-	std/src/path.rs:3661
 impl core::cmp::PartialEq<String> for std::path::PathBuf	impl	stable 1.91.0	all	-	std/src/path.rs:2226
@@ -402,9 +355,6 @@ impl core::cmp::PartialEq<str> for std::ffi::OsStr	impl	stable 1.0.0	all	-	std/s
 impl core::cmp::PartialEq<str> for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:729
 impl core::cmp::PartialEq<str> for std::path::Path	impl	stable 1.91.0	all	-	std/src/path.rs:3644
 impl core::cmp::PartialEq<str> for std::path::PathBuf	impl	stable 1.91.0	all	-	std/src/path.rs:2210
-impl core::cmp::PartialEq<str> for str#2	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1504
-impl core::cmp::PartialEq<str> for str#3	impl	stable 1.91.0	all	-	std/src/path.rs:2210
-impl core::cmp::PartialEq<str> for str#4	impl	stable 1.91.0	all	-	std/src/path.rs:3644
 impl core::cmp::PartialOrd for std::ffi::OsStr	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1523
 impl core::cmp::PartialOrd for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:764
 impl core::cmp::PartialOrd for std::io::ErrorKind	impl	stable 1.0.0	all	-	std/src/io/error.rs:230
@@ -416,22 +366,12 @@ impl core::cmp::PartialOrd for std::path::Prefix<'a>	impl	stable 1.0.0	all	-	std
 impl core::cmp::PartialOrd for std::path::PrefixComponent<'a>	impl	stable 1.0.0	all	-	std/src/path.rs:456
 impl core::cmp::PartialOrd for std::time::Instant	impl	stable 1.8.0	all	-	std/src/time.rs:154
 impl core::cmp::PartialOrd for std::time::SystemTime	impl	stable 1.8.0	all	-	std/src/time.rs:248
-impl core::cmp::PartialOrd<&'a OsStr> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1602
-impl core::cmp::PartialOrd<&'a OsStr> for std::ffi::OsStr#2	impl	stable 1.8.0	all	-	std/src/path.rs:3908
-impl core::cmp::PartialOrd<&'a OsStr> for std::ffi::OsStr#3	impl	stable 1.8.0	all	-	std/src/path.rs:3912
 impl core::cmp::PartialOrd<&'a OsStr> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1602
 impl core::cmp::PartialOrd<&'a OsStr> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3912
 impl core::cmp::PartialOrd<&'a OsStr> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3908
 impl core::cmp::PartialOrd<&'a Path> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3915
 impl core::cmp::PartialOrd<&'a Path> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/path.rs:3917
-impl core::cmp::PartialOrd<&'a Path> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3866
-impl core::cmp::PartialOrd<&'a Path> for std::path::Path#2	impl	stable 1.8.0	all	-	std/src/path.rs:3915
-impl core::cmp::PartialOrd<&'a Path> for std::path::Path#3	impl	stable 1.8.0	all	-	std/src/path.rs:3917
-impl core::cmp::PartialOrd<&'a Path> for std::path::Path<'b, crate::ffi::OsStr>	impl	stable 1.8.0	all	-	std/src/path.rs:3916
 impl core::cmp::PartialOrd<&'a Path> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3866
-impl core::cmp::PartialOrd<&'b OsStr> for std::ffi::OsStr<'a, OsStr>	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1604
-impl core::cmp::PartialOrd<&'b OsStr> for std::ffi::OsStr<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3919
-impl core::cmp::PartialOrd<&'b Path> for std::path::Path<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3868
 impl core::cmp::PartialOrd<Cow<'a, OsStr>> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1604
 impl core::cmp::PartialOrd<Cow<'a, OsStr>> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1603
 impl core::cmp::PartialOrd<Cow<'a, OsStr>> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1605
@@ -444,63 +384,27 @@ impl core::cmp::PartialOrd<Cow<'a, Path>> for std::ffi::OsString	impl	stable 1.8
 impl core::cmp::PartialOrd<Cow<'a, Path>> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3867
 impl core::cmp::PartialOrd<Cow<'a, Path>> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3869
 impl core::cmp::PartialOrd<Cow<'b, OsStr>> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3916
-impl core::cmp::PartialOrd<OsStr> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3915
 impl core::cmp::PartialOrd<OsStr> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3915
-impl core::cmp::PartialOrd<OsStr> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1601
-impl core::cmp::PartialOrd<OsStr> for std::ffi::OsStr#2	impl	stable 1.8.0	all	-	std/src/path.rs:3907
-impl core::cmp::PartialOrd<OsStr> for std::ffi::OsStr#3	impl	stable 1.8.0	all	-	std/src/path.rs:3911
-impl core::cmp::PartialOrd<OsStr> for std::ffi::OsStr<'a, OsStr>	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1603
-impl core::cmp::PartialOrd<OsStr> for std::ffi::OsStr<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3918
 impl core::cmp::PartialOrd<OsStr> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1601
 impl core::cmp::PartialOrd<OsStr> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3911
 impl core::cmp::PartialOrd<OsStr> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3907
 impl core::cmp::PartialOrd<OsString> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1602
-impl core::cmp::PartialOrd<OsString> for &std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1602
-impl core::cmp::PartialOrd<OsString> for &std::ffi::OsString#2	impl	stable 1.8.0	all	-	std/src/path.rs:3917
 impl core::cmp::PartialOrd<OsString> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3917
 impl core::cmp::PartialOrd<OsString> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1601
-impl core::cmp::PartialOrd<OsString> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1601
-impl core::cmp::PartialOrd<OsString> for std::ffi::OsString#2	impl	stable 1.8.0	all	-	std/src/path.rs:3910
-impl core::cmp::PartialOrd<OsString> for std::ffi::OsString#3	impl	stable 1.8.0	all	-	std/src/path.rs:3914
-impl core::cmp::PartialOrd<OsString> for std::ffi::OsString<'a, OsStr>	impl	stable 1.8.0	all	-	std/src/ffi/os_str.rs:1605
-impl core::cmp::PartialOrd<OsString> for std::ffi::OsString<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3920
 impl core::cmp::PartialOrd<OsString> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3914
 impl core::cmp::PartialOrd<OsString> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3910
 impl core::cmp::PartialOrd<Path> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3912
-impl core::cmp::PartialOrd<Path> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3912
 impl core::cmp::PartialOrd<Path> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3911
 impl core::cmp::PartialOrd<Path> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/path.rs:3914
-impl core::cmp::PartialOrd<Path> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3865
-impl core::cmp::PartialOrd<Path> for std::path::Path#2	impl	stable 1.8.0	all	-	std/src/path.rs:3911
-impl core::cmp::PartialOrd<Path> for std::path::Path#3	impl	stable 1.8.0	all	-	std/src/path.rs:3914
-impl core::cmp::PartialOrd<Path> for std::path::Path<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3867
-impl core::cmp::PartialOrd<Path> for std::path::Path<'a, crate::ffi::OsStr>	impl	stable 1.8.0	all	-	std/src/path.rs:3913
 impl core::cmp::PartialOrd<Path> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3865
 impl core::cmp::PartialOrd<PathBuf> for &std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3908
 impl core::cmp::PartialOrd<PathBuf> for &std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3866
-impl core::cmp::PartialOrd<PathBuf> for &std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3866
-impl core::cmp::PartialOrd<PathBuf> for &std::path::PathBuf#2	impl	stable 1.8.0	all	-	std/src/path.rs:3908
 impl core::cmp::PartialOrd<PathBuf> for std::ffi::OsStr	impl	stable 1.8.0	all	-	std/src/path.rs:3907
 impl core::cmp::PartialOrd<PathBuf> for std::ffi::OsString	impl	stable 1.8.0	all	-	std/src/path.rs:3910
 impl core::cmp::PartialOrd<PathBuf> for std::path::Path	impl	stable 1.8.0	all	-	std/src/path.rs:3865
-impl core::cmp::PartialOrd<PathBuf> for std::path::PathBuf	impl	stable 1.8.0	all	-	std/src/path.rs:3865
-impl core::cmp::PartialOrd<PathBuf> for std::path::PathBuf#2	impl	stable 1.8.0	all	-	std/src/path.rs:3907
-impl core::cmp::PartialOrd<PathBuf> for std::path::PathBuf#3	impl	stable 1.8.0	all	-	std/src/path.rs:3910
-impl core::cmp::PartialOrd<PathBuf> for std::path::PathBuf<'a, Path>	impl	stable 1.8.0	all	-	std/src/path.rs:3869
-impl core::cmp::PartialOrd<PathBuf> for std::path::PathBuf<'a, crate::ffi::OsStr>	impl	stable 1.8.0	all	-	std/src/path.rs:3909
 impl core::cmp::PartialOrd<str> for std::ffi::OsStr	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1547
 impl core::cmp::PartialOrd<str> for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:788
-impl core::cmp::PartialOrd<str> for str	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:788
-impl core::cmp::PartialOrd<str> for str#2	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1547
 impl core::convert::AsRef<OsStr> for std::ffi::OsStr	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1700
-impl core::convert::AsRef<OsStr> for std::ffi::OsStr#2	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1708
-impl core::convert::AsRef<OsStr> for std::ffi::OsStr#3	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1716
-impl core::convert::AsRef<OsStr> for std::ffi::OsStr#4	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1724
-impl core::convert::AsRef<OsStr> for std::ffi::OsStr#5	impl	stable 1.0.0	all	-	std/src/path.rs:2268
-impl core::convert::AsRef<OsStr> for std::ffi::OsStr#6	impl	stable 1.0.0	all	-	std/src/path.rs:3582
-impl core::convert::AsRef<OsStr> for std::ffi::OsStr<'_>	impl	stable 1.0.0	all	-	std/src/path.rs:560
-impl core::convert::AsRef<OsStr> for std::ffi::OsStr<'_>#2	impl	stable 1.0.0	all	-	std/src/path.rs:813
-impl core::convert::AsRef<OsStr> for std::ffi::OsStr<'_>#3	impl	stable 1.0.0	all	-	std/src/path.rs:866
 impl core::convert::AsRef<OsStr> for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:1708
 impl core::convert::AsRef<OsStr> for std::path::Component<'_>	impl	stable 1.0.0	all	-	std/src/path.rs:560
 impl core::convert::AsRef<OsStr> for std::path::Components<'_>	impl	stable 1.0.0	all	-	std/src/path.rs:813
@@ -514,88 +418,35 @@ impl core::convert::AsRef<Path> for std::path::Component<'_>	impl	stable 1.25.0	
 impl core::convert::AsRef<Path> for std::path::Components<'_>	impl	stable 1.0.0	all	-	std/src/path.rs:805
 impl core::convert::AsRef<Path> for std::path::Iter<'_>	impl	stable 1.0.0	all	-	std/src/path.rs:858
 impl core::convert::AsRef<Path> for std::path::Path	impl	stable 1.0.0	all	-	std/src/path.rs:3753
-impl core::convert::AsRef<Path> for std::path::Path#2	impl	stable 1.0.0	all	-	std/src/path.rs:3762
-impl core::convert::AsRef<Path> for std::path::Path#3	impl	stable 1.0.0	all	-	std/src/path.rs:3778
-impl core::convert::AsRef<Path> for std::path::Path#4	impl	stable 1.0.0	all	-	std/src/path.rs:3786
-impl core::convert::AsRef<Path> for std::path::Path#5	impl	stable 1.0.0	all	-	std/src/path.rs:3794
-impl core::convert::AsRef<Path> for std::path::Path#6	impl	stable 1.0.0	all	-	std/src/path.rs:3802
-impl core::convert::AsRef<Path> for std::path::Path<'_, crate::ffi::OsStr>	impl	stable 1.8.0	all	-	std/src/path.rs:3770
-impl core::convert::AsRef<Path> for std::path::Path<'_>	impl	stable 1.25.0	all	-	std/src/path.rs:568
-impl core::convert::AsRef<Path> for std::path::Path<'_>#2	impl	stable 1.0.0	all	-	std/src/path.rs:805
-impl core::convert::AsRef<Path> for std::path::Path<'_>#3	impl	stable 1.0.0	all	-	std/src/path.rs:858
 impl core::convert::AsRef<Path> for std::path::PathBuf	impl	stable 1.0.0	all	-	std/src/path.rs:3802
 impl core::convert::AsRef<Path> for str	impl	stable 1.0.0	all	-	std/src/path.rs:3786
-impl core::convert::From<&'a OsStr> for std::ffi::OsStr<'a, OsStr>	impl	stable 1.28.0	all	-	std/src/ffi/os_str.rs:1432
-impl core::convert::From<&'a OsString> for std::ffi::OsString<'a, OsStr>	impl	stable 1.28.0	all	-	std/src/ffi/os_str.rs:1441
-impl core::convert::From<&'a Path> for std::path::Path<'a, Path>	impl	stable 1.6.0	all	-	std/src/path.rs:2082
-impl core::convert::From<&'a PathBuf> for std::path::PathBuf<'a, Path>	impl	stable 1.28.0	all	-	std/src/path.rs:2106
-impl core::convert::From<&OsStr> for std::ffi::OsStr<OsStr>	impl	stable 1.17.0	all	-	std/src/ffi/os_str.rs:1295
-impl core::convert::From<&OsStr> for std::ffi::OsStr<OsStr>#2	impl	stable 1.24.0	all	-	std/src/ffi/os_str.rs:1374
-impl core::convert::From<&OsStr> for std::ffi::OsStr<OsStr>#3	impl	stable 1.24.0	all	-	std/src/ffi/os_str.rs:1404
-impl core::convert::From<&Path> for std::path::Path<Path>	impl	stable 1.17.0	all	-	std/src/path.rs:1875
-impl core::convert::From<&Path> for std::path::Path<Path>#2	impl	stable 1.24.0	all	-	std/src/path.rs:2140
-impl core::convert::From<&Path> for std::path::Path<Path>#3	impl	stable 1.24.0	all	-	std/src/path.rs:2170
-impl core::convert::From<&T> for reference	impl	stable 1.0.0	all	impl<T: ?Sized + AsRef<OsStr>>	std/src/ffi/os_str.rs:620
-impl core::convert::From<&T> for reference#2	impl	stable 1.0.0	all	impl<T: ?Sized + AsRef<crate::ffi::OsStr>>	std/src/path.rs:1940
 impl core::convert::From<&T> for std::ffi::OsString	impl	stable 1.0.0	all	impl<T: ?Sized + AsRef<OsStr>>	std/src/ffi/os_str.rs:620
 impl core::convert::From<&T> for std::path::PathBuf	impl	stable 1.0.0	all	impl<T: ?Sized + AsRef<crate::ffi::OsStr>>	std/src/path.rs:1940
-impl core::convert::From<&mut OsStr> for std::ffi::OsStr<OsStr>	impl	stable 1.84.0	all	-	std/src/ffi/os_str.rs:1304
-impl core::convert::From<&mut OsStr> for std::ffi::OsStr<OsStr>#2	impl	stable 1.84.0	all	-	std/src/ffi/os_str.rs:1384
-impl core::convert::From<&mut OsStr> for std::ffi::OsStr<OsStr>#3	impl	stable 1.84.0	all	-	std/src/ffi/os_str.rs:1414
-impl core::convert::From<&mut Path> for std::path::Path<Path>	impl	stable 1.84.0	all	-	std/src/path.rs:1885
-impl core::convert::From<&mut Path> for std::path::Path<Path>#2	impl	stable 1.84.0	all	-	std/src/path.rs:2150
-impl core::convert::From<&mut Path> for std::path::Path<Path>#3	impl	stable 1.84.0	all	-	std/src/path.rs:2180
 impl core::convert::From<Box<OsStr>> for std::ffi::OsString	impl	stable 1.18.0	all	-	std/src/ffi/os_str.rs:1326
 impl core::convert::From<Box<Path>> for std::path::PathBuf	impl	stable 1.18.0	all	-	std/src/path.rs:1909
 impl core::convert::From<Child> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/process.rs:60
-impl core::convert::From<Child> for std::process::Child	impl	stable 1.63.0	all	-	std/src/os/windows/process.rs:60
 impl core::convert::From<ChildStderr> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/process.rs:571
 impl core::convert::From<ChildStderr> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:639
-impl core::convert::From<ChildStderr> for std::process::ChildStderr	impl	stable 1.63.0	all	-	std/src/os/unix/process.rs:571
-impl core::convert::From<ChildStderr> for std::process::ChildStderr#2	impl	stable 1.63.0	all	-	std/src/os/windows/io/handle.rs:639
-impl core::convert::From<ChildStderr> for std::process::ChildStderr#3	impl	stable 1.20.0	all	-	std/src/process.rs:1652
 impl core::convert::From<ChildStderr> for std::process::Stdio	impl	stable 1.20.0	all	-	std/src/process.rs:1652
 impl core::convert::From<ChildStdin> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/process.rs:511
 impl core::convert::From<ChildStdin> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:605
-impl core::convert::From<ChildStdin> for std::process::ChildStdin	impl	stable 1.63.0	all	-	std/src/os/unix/process.rs:511
-impl core::convert::From<ChildStdin> for std::process::ChildStdin#2	impl	stable 1.63.0	all	-	std/src/os/windows/io/handle.rs:605
-impl core::convert::From<ChildStdin> for std::process::ChildStdin#3	impl	stable 1.20.0	all	-	std/src/process.rs:1594
 impl core::convert::From<ChildStdin> for std::process::Stdio	impl	stable 1.20.0	all	-	std/src/process.rs:1594
 impl core::convert::From<ChildStdout> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/process.rs:541
 impl core::convert::From<ChildStdout> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:622
-impl core::convert::From<ChildStdout> for std::process::ChildStdout	impl	stable 1.63.0	all	-	std/src/os/unix/process.rs:541
-impl core::convert::From<ChildStdout> for std::process::ChildStdout#2	impl	stable 1.63.0	all	-	std/src/os/windows/io/handle.rs:622
-impl core::convert::From<ChildStdout> for std::process::ChildStdout#3	impl	stable 1.20.0	all	-	std/src/process.rs:1623
 impl core::convert::From<ChildStdout> for std::process::Stdio	impl	stable 1.20.0	all	-	std/src/process.rs:1623
-impl core::convert::From<Cow<'_, OsStr>> for std::ffi::OsStr<OsStr>	impl	stable 1.45.0	all	-	std/src/ffi/os_str.rs:1313
-impl core::convert::From<Cow<'_, Path>> for std::path::Path<Path>	impl	stable 1.45.0	all	-	std/src/path.rs:1895
 impl core::convert::From<Cow<'a, OsStr>> for std::ffi::OsString	impl	stable 1.28.0	all	-	std/src/ffi/os_str.rs:1450
 impl core::convert::From<Cow<'a, Path>> for std::path::PathBuf	impl	stable 1.28.0	all	-	std/src/path.rs:2118
-impl core::convert::From<Dir> for std::fs::Dir	impl	unstable dirhandle	all	-	std/src/sys/fs/windows/dir.rs:142
 impl core::convert::From<Dir> for std::os::unix::prelude::OwnedFd	impl	unstable dirfd	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/sys/fs/unix/dir.rs:103
 impl core::convert::From<Dir> for std::os::windows::prelude::OwnedHandle	impl	unstable dirhandle	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/sys/fs/windows/dir.rs:142
 impl core::convert::From<E> for std::error::Report<E>	impl	unstable error_reporter	all	impl<E: Error>	std/src/error.rs:510
 impl core::convert::From<ErrorKind> for std::io::Error	impl	stable 1.14.0	all	-	std/src/io/error.rs:529
-impl core::convert::From<ErrorKind> for std::io::ErrorKind	impl	stable 1.14.0	all	-	std/src/io/error.rs:529
 impl core::convert::From<ExitStatusError> for std::process::ExitStatus	impl	unstable exit_status_error	all	-	std/src/process.rs:2032
-impl core::convert::From<ExitStatusError> for std::process::ExitStatusError	impl	unstable exit_status_error	all	-	std/src/process.rs:2032
-impl core::convert::From<File> for std::fs::File	impl	stable 1.63.0	all	-	std/src/os/fd/owned.rs:327
-impl core::convert::From<File> for std::fs::File#2	impl	stable 1.63.0	all	-	std/src/os/windows/io/handle.rs:531
-impl core::convert::From<File> for std::fs::File#3	impl	stable 1.20.0	all	-	std/src/process.rs:1683
 impl core::convert::From<File> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:327
 impl core::convert::From<File> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:531
 impl core::convert::From<File> for std::process::Stdio	impl	stable 1.20.0	all	-	std/src/process.rs:1683
 impl core::convert::From<IntoInnerError<W>> for std::io::Error	impl	stable 1.0.0	all	impl<W>	std/src/io/buffered/mod.rs:175
-impl core::convert::From<IntoInnerError<W>> for std::io::IntoInnerError	impl	stable 1.0.0	all	impl<W>	std/src/io/buffered/mod.rs:175
 impl core::convert::From<JoinHandle<T>> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	impl<T>	std/src/os/windows/io/handle.rs:656
-impl core::convert::From<JoinHandle<T>> for std::thread::JoinHandle	impl	stable 1.63.0	all	impl<T>	std/src/os/windows/io/handle.rs:656
 impl core::convert::From<NulError> for std::io::Error	impl	stable 1.0.0	all	-	std/src/io/error.rs:111
-impl core::convert::From<OsString> for std::ffi::OsStr<OsStr>	impl	stable 1.20.0	all	-	std/src/ffi/os_str.rs:1336
-impl core::convert::From<OsString> for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/path.rs:1951
-impl core::convert::From<OsString> for std::ffi::OsString<'a, OsStr>	impl	stable 1.28.0	all	-	std/src/ffi/os_str.rs:1423
-impl core::convert::From<OsString> for std::ffi::OsString<OsStr>	impl	stable 1.20.0	all	-	std/src/ffi/os_str.rs:1336
-impl core::convert::From<OsString> for std::ffi::OsString<OsStr>#2	impl	stable 1.24.0	all	-	std/src/ffi/os_str.rs:1363
-impl core::convert::From<OsString> for std::ffi::OsString<OsStr>#3	impl	stable 1.24.0	all	-	std/src/ffi/os_str.rs:1393
 impl core::convert::From<OsString> for std::path::PathBuf	impl	stable 1.0.0	all	-	std/src/path.rs:1951
 impl core::convert::From<OwnedFd> for std::fs::Dir	impl	unstable dirfd	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/sys/fs/unix/dir.rs:110
 impl core::convert::From<OwnedFd> for std::fs::File	impl	stable 1.63.0	all	-	std/src/os/fd/owned.rs:337
@@ -608,21 +459,6 @@ impl core::convert::From<OwnedFd> for std::os::linux::process::PidFd	impl	-	x86_
 impl core::convert::From<OwnedFd> for std::os::unix::net::UnixDatagram	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/datagram.rs:1006
 impl core::convert::From<OwnedFd> for std::os::unix::net::UnixListener	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/listener.rs:343
 impl core::convert::From<OwnedFd> for std::os::unix::net::UnixStream	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/stream.rs:737
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:337
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#10	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/stream.rs:737
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#11	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/process.rs:443
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#12	impl	stable 1.74.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/process.rs:524
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#13	impl	stable 1.74.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/process.rs:554
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#14	impl	stable 1.74.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/process.rs:584
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#15	impl	unstable dirfd	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/sys/fs/unix/dir.rs:110
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#2	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:367
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#3	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:397
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#4	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:427
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#5	impl	stable 1.87.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:568
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#6	impl	stable 1.87.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:576
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#7	impl	-	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/linux/process.rs:135
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#8	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/datagram.rs:1006
-impl core::convert::From<OwnedFd> for std::os::unix::prelude::OwnedFd#9	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/listener.rs:343
 impl core::convert::From<OwnedFd> for std::process::ChildStderr	impl	stable 1.74.0	all	-	std/src/os/unix/process.rs:584
 impl core::convert::From<OwnedFd> for std::process::ChildStdin	impl	stable 1.74.0	all	-	std/src/os/unix/process.rs:524
 impl core::convert::From<OwnedFd> for std::process::ChildStdout	impl	stable 1.74.0	all	-	std/src/os/unix/process.rs:554
@@ -631,14 +467,6 @@ impl core::convert::From<OwnedHandle> for std::fs::Dir	impl	unstable dirhandle	x
 impl core::convert::From<OwnedHandle> for std::fs::File	impl	stable 1.63.0	all	-	std/src/os/windows/io/handle.rs:540
 impl core::convert::From<OwnedHandle> for std::io::PipeReader	impl	stable 1.87.0	all	-	std/src/os/windows/io/handle.rs:692
 impl core::convert::From<OwnedHandle> for std::io::PipeWriter	impl	stable 1.87.0	all	-	std/src/os/windows/io/handle.rs:699
-impl core::convert::From<OwnedHandle> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:540
-impl core::convert::From<OwnedHandle> for std::os::windows::prelude::OwnedHandle#2	impl	stable 1.87.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:692
-impl core::convert::From<OwnedHandle> for std::os::windows::prelude::OwnedHandle#3	impl	stable 1.87.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:699
-impl core::convert::From<OwnedHandle> for std::os::windows::prelude::OwnedHandle#4	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/process.rs:26
-impl core::convert::From<OwnedHandle> for std::os::windows::prelude::OwnedHandle#5	impl	stable 1.74.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/process.rs:117
-impl core::convert::From<OwnedHandle> for std::os::windows::prelude::OwnedHandle#6	impl	stable 1.74.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/process.rs:130
-impl core::convert::From<OwnedHandle> for std::os::windows::prelude::OwnedHandle#7	impl	stable 1.74.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/process.rs:143
-impl core::convert::From<OwnedHandle> for std::os::windows::prelude::OwnedHandle#8	impl	unstable dirhandle	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/sys/fs/windows/dir.rs:149
 impl core::convert::From<OwnedHandle> for std::process::ChildStderr	impl	stable 1.74.0	all	-	std/src/os/windows/process.rs:143
 impl core::convert::From<OwnedHandle> for std::process::ChildStdin	impl	stable 1.74.0	all	-	std/src/os/windows/process.rs:117
 impl core::convert::From<OwnedHandle> for std::process::ChildStdout	impl	stable 1.74.0	all	-	std/src/os/windows/process.rs:130
@@ -646,47 +474,22 @@ impl core::convert::From<OwnedHandle> for std::process::Stdio	impl	stable 1.63.0
 impl core::convert::From<OwnedSocket> for std::net::TcpListener	impl	stable 1.63.0	all	-	std/src/os/windows/io/socket.rs:347
 impl core::convert::From<OwnedSocket> for std::net::TcpStream	impl	stable 1.63.0	all	-	std/src/os/windows/io/socket.rs:322
 impl core::convert::From<OwnedSocket> for std::net::UdpSocket	impl	stable 1.63.0	all	-	std/src/os/windows/io/socket.rs:372
-impl core::convert::From<OwnedSocket> for std::os::windows::prelude::OwnedSocket	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/socket.rs:322
-impl core::convert::From<OwnedSocket> for std::os::windows::prelude::OwnedSocket#2	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/socket.rs:347
-impl core::convert::From<OwnedSocket> for std::os::windows::prelude::OwnedSocket#3	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/socket.rs:372
 impl core::convert::From<PathBuf> for std::ffi::OsString	impl	stable 1.14.0	all	-	std/src/path.rs:1962
-impl core::convert::From<PathBuf> for std::path::Path<Path>	impl	stable 1.20.0	all	-	std/src/path.rs:1920
-impl core::convert::From<PathBuf> for std::path::PathBuf	impl	stable 1.14.0	all	-	std/src/path.rs:1962
-impl core::convert::From<PathBuf> for std::path::PathBuf<'a, Path>	impl	stable 1.6.0	all	-	std/src/path.rs:2094
-impl core::convert::From<PathBuf> for std::path::PathBuf<Path>	impl	stable 1.20.0	all	-	std/src/path.rs:1920
-impl core::convert::From<PathBuf> for std::path::PathBuf<Path>#2	impl	stable 1.24.0	all	-	std/src/path.rs:2129
-impl core::convert::From<PathBuf> for std::path::PathBuf<Path>#3	impl	stable 1.24.0	all	-	std/src/path.rs:2159
-impl core::convert::From<PidFd> for std::os::linux::process::PidFd	impl	-	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu	-	std/src/os/linux/process.rs:141
 impl core::convert::From<PidFd> for std::os::unix::prelude::OwnedFd	impl	-	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/linux/process.rs:141
-impl core::convert::From<PipeReader> for std::io::PipeReader	impl	stable 1.87.0	all	-	std/src/os/fd/owned.rs:544
-impl core::convert::From<PipeReader> for std::io::PipeReader#2	impl	stable 1.87.0	all	-	std/src/os/windows/io/handle.rs:671
-impl core::convert::From<PipeReader> for std::io::PipeReader#3	impl	stable 1.87.0	all	-	std/src/process.rs:1777
 impl core::convert::From<PipeReader> for std::os::unix::prelude::OwnedFd	impl	stable 1.87.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:544
 impl core::convert::From<PipeReader> for std::os::windows::prelude::OwnedHandle	impl	stable 1.87.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:671
 impl core::convert::From<PipeReader> for std::process::Stdio	impl	stable 1.87.0	all	-	std/src/process.rs:1777
-impl core::convert::From<PipeWriter> for std::io::PipeWriter	impl	stable 1.87.0	all	-	std/src/os/fd/owned.rs:560
-impl core::convert::From<PipeWriter> for std::io::PipeWriter#2	impl	stable 1.87.0	all	-	std/src/os/windows/io/handle.rs:685
-impl core::convert::From<PipeWriter> for std::io::PipeWriter#3	impl	stable 1.87.0	all	-	std/src/process.rs:1770
 impl core::convert::From<PipeWriter> for std::os::unix::prelude::OwnedFd	impl	stable 1.87.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:560
 impl core::convert::From<PipeWriter> for std::os::windows::prelude::OwnedHandle	impl	stable 1.87.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/handle.rs:685
 impl core::convert::From<PipeWriter> for std::process::Stdio	impl	stable 1.87.0	all	-	std/src/process.rs:1770
-impl core::convert::From<PoisonError<T>> for std::sync::PoisonError<T>	impl	stable 1.0.0	all	impl<T>	std/src/sync/poison.rs:333
 impl core::convert::From<PoisonError<T>> for std::sync::TryLockError<T>	impl	stable 1.0.0	all	impl<T>	std/src/sync/poison.rs:333
-impl core::convert::From<RecvError> for std::sync::mpsc::RecvError	impl	stable 1.24.0	all	-	std/src/sync/mpsc.rs:1176
-impl core::convert::From<RecvError> for std::sync::mpsc::RecvError#2	impl	stable 1.24.0	all	-	std/src/sync/mpsc.rs:1203
-impl core::convert::From<RecvError> for std::sync::mpsc::RecvError<T>	impl	unstable oneshot_channel	all	impl<T>	std/src/sync/oneshot.rs:421
-impl core::convert::From<RecvError> for std::sync::mpsc::RecvError<T>#2	impl	unstable oneshot_channel	all	impl<T>	std/src/sync/oneshot.rs:455
 impl core::convert::From<RecvError> for std::sync::mpsc::RecvTimeoutError	impl	stable 1.24.0	all	-	std/src/sync/mpsc.rs:1203
 impl core::convert::From<RecvError> for std::sync::mpsc::TryRecvError	impl	stable 1.24.0	all	-	std/src/sync/mpsc.rs:1176
 impl core::convert::From<RecvError> for std::sync::oneshot::RecvTimeoutError<T>	impl	unstable oneshot_channel	all	impl<T>	std/src/sync/oneshot.rs:455
 impl core::convert::From<RecvError> for std::sync::oneshot::TryRecvError<T>	impl	unstable oneshot_channel	all	impl<T>	std/src/sync/oneshot.rs:421
 impl core::convert::From<SendError<T>> for std::sync::mpmc::SendTimeoutError<T>	impl	unstable mpmc_channel	all	impl<T>	std/src/sync/mpmc/error.rs:43
-impl core::convert::From<SendError<T>> for std::sync::mpsc::SendError<T>	impl	unstable mpmc_channel	all	impl<T>	std/src/sync/mpmc/error.rs:43
-impl core::convert::From<SendError<T>> for std::sync::mpsc::SendError<T>#2	impl	stable 1.24.0	all	impl<T>	std/src/sync/mpsc.rs:1139
 impl core::convert::From<SendError<T>> for std::sync::mpsc::TrySendError<T>	impl	stable 1.24.0	all	impl<T>	std/src/sync/mpsc.rs:1139
-impl core::convert::From<Stderr> for std::io::Stderr	impl	stable 1.74.0	all	-	std/src/process.rs:1741
 impl core::convert::From<Stderr> for std::process::Stdio	impl	stable 1.74.0	all	-	std/src/process.rs:1741
-impl core::convert::From<Stdout> for std::io::Stdout	impl	stable 1.74.0	all	-	std/src/process.rs:1710
 impl core::convert::From<Stdout> for std::process::Stdio	impl	stable 1.74.0	all	-	std/src/process.rs:1710
 impl core::convert::From<String> for std::ffi::OsString	impl	stable 1.0.0	all	-	std/src/ffi/os_str.rs:609
 impl core::convert::From<String> for std::path::PathBuf	impl	stable 1.0.0	all	-	std/src/path.rs:1973
@@ -696,37 +499,22 @@ impl core::convert::From<T> for std::sync::ReentrantLock<T>	impl	unstable reentr
 impl core::convert::From<T> for std::sync::RwLock<T>	impl	stable 1.24.0	all	impl<T>	std/src/sync/poison/rwlock.rs:710
 impl core::convert::From<T> for std::sync::nonpoison::Mutex<T>	impl	unstable nonpoison_mutex	all	impl<T>	std/src/sync/nonpoison/mutex.rs:416
 impl core::convert::From<T> for std::sync::nonpoison::RwLock<T>	impl	unstable nonpoison_rwlock	all	impl<T>	std/src/sync/nonpoison/rwlock.rs:590
-impl core::convert::From<TcpListener> for std::net::TcpListener	impl	stable 1.63.0	all	-	std/src/os/fd/owned.rs:387
-impl core::convert::From<TcpListener> for std::net::TcpListener#2	impl	stable 1.63.0	all	-	std/src/os/windows/io/socket.rs:338
 impl core::convert::From<TcpListener> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:387
 impl core::convert::From<TcpListener> for std::os::windows::prelude::OwnedSocket	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/socket.rs:338
-impl core::convert::From<TcpStream> for std::net::TcpStream	impl	stable 1.63.0	all	-	std/src/os/fd/owned.rs:357
-impl core::convert::From<TcpStream> for std::net::TcpStream#2	impl	stable 1.63.0	all	-	std/src/os/windows/io/socket.rs:313
 impl core::convert::From<TcpStream> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:357
 impl core::convert::From<TcpStream> for std::os::windows::prelude::OwnedSocket	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/socket.rs:313
-impl core::convert::From<UdpSocket> for std::net::UdpSocket	impl	stable 1.63.0	all	-	std/src/os/fd/owned.rs:417
-impl core::convert::From<UdpSocket> for std::net::UdpSocket#2	impl	stable 1.63.0	all	-	std/src/os/windows/io/socket.rs:363
 impl core::convert::From<UdpSocket> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/fd/owned.rs:417
 impl core::convert::From<UdpSocket> for std::os::windows::prelude::OwnedSocket	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	-	std/src/os/windows/io/socket.rs:363
-impl core::convert::From<UnixDatagram> for std::os::unix::net::UnixDatagram	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/datagram.rs:997
 impl core::convert::From<UnixDatagram> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/datagram.rs:997
-impl core::convert::From<UnixListener> for std::os::unix::net::UnixListener	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/listener.rs:351
 impl core::convert::From<UnixListener> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/listener.rs:351
-impl core::convert::From<UnixStream> for std::os::unix::net::UnixStream	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/stream.rs:728
 impl core::convert::From<UnixStream> for std::os::unix::prelude::OwnedFd	impl	stable 1.63.0	x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin	-	std/src/os/unix/net/stream.rs:728
-impl core::convert::From<[(K, V); N]> for array<K, V, crate::hash::RandomState>	impl	stable 1.56.0	all	impl<K: Eq + Hash, V, const N: usize>	std/src/collections/hash/map.rs:1493
 impl core::convert::From<[(K, V); N]> for std::collections::HashMap<K, V, crate::hash::RandomState>	impl	stable 1.56.0	all	impl<K: Eq + Hash, V, const N: usize>	std/src/collections/hash/map.rs:1493
-impl core::convert::From<[T; N]> for array<T, crate::hash::RandomState>	impl	stable 1.56.0	all	impl<T: Eq + Hash, const N: usize>	std/src/collections/hash/set.rs:1169
 impl core::convert::From<[T; N]> for std::collections::HashSet<T, crate::hash::RandomState>	impl	stable 1.56.0	all	impl<T: Eq + Hash, const N: usize>	std/src/collections/hash/set.rs:1169
 impl core::convert::From<alloc::collections::TryReserveError> for std::io::Error	impl	stable 1.78.0	all	-	std/src/io/error.rs:119
-impl core::convert::From<std::fs::TryLockError> for std::fs::TryLockError	impl	stable 1.89.0	all	-	std/src/fs.rs:532
 impl core::convert::From<std::fs::TryLockError> for std::io::Error	impl	stable 1.89.0	all	-	std/src/fs.rs:532
 impl core::convert::From<u8> for std::process::ExitCode	impl	stable 1.61.0	all	-	std/src/process.rs:2197
-impl core::convert::TryFrom<&'a OsStr> for &std::ffi::OsStr	impl	stable 1.72.0	all	type Error = Utf8Error	std/src/ffi/os_str.rs:1460
 impl core::convert::TryFrom<&'a OsStr> for &str	impl	stable 1.72.0	all	type Error = Utf8Error	std/src/ffi/os_str.rs:1460
-impl core::convert::TryFrom<HandleOrInvalid> for std::os::windows::prelude::HandleOrInvalid	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	type Error = InvalidHandleError	std/src/os/windows/io/handle.rs:234
 impl core::convert::TryFrom<HandleOrInvalid> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	type Error = InvalidHandleError	std/src/os/windows/io/handle.rs:234
-impl core::convert::TryFrom<HandleOrNull> for std::os::windows::io::HandleOrNull	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	type Error = NullHandleError	std/src/os/windows/io/handle.rs:156
 impl core::convert::TryFrom<HandleOrNull> for std::os::windows::prelude::OwnedHandle	impl	stable 1.63.0	x86_64-pc-windows-msvc,aarch64-pc-windows-msvc	type Error = NullHandleError	std/src/os/windows/io/handle.rs:156
 impl core::default::Default for &std::ffi::OsStr	impl	stable 1.9.0	all	-	std/src/ffi/os_str.rs:1487
 impl core::default::Default for std::alloc::System	impl	stable 1.28.0	all	-	std/src/alloc.rs:138
@@ -742,7 +530,6 @@ impl core::default::Default for std::collections::hash_map::Values<'_, K, V>	imp
 impl core::default::Default for std::collections::hash_map::ValuesMut<'_, K, V>	impl	stable 1.83.0	all	impl<K, V>	std/src/collections/hash/map.rs:1827
 impl core::default::Default for std::collections::hash_set::IntoIter<K>	impl	stable 1.83.0	all	impl<K>	std/src/collections/hash/set.rs:1438
 impl core::default::Default for std::collections::hash_set::Iter<'_, K>	impl	stable 1.83.0	all	impl<K>	std/src/collections/hash/set.rs:1406
-impl core::default::Default for std::ffi::OsStr<OsStr>	impl	stable 1.17.0	all	-	std/src/ffi/os_str.rs:1478
 impl core::default::Default for std::ffi::OsString	impl	stable 1.9.0	all	-	std/src/ffi/os_str.rs:688
 impl core::default::Default for std::fs::FileTimes	impl	stable 1.75.0	all	-	std/src/fs.rs:278
 impl core::default::Default for std::hash::DefaultHasher	impl	stable 1.13.0	all	-	std/src/hash/random.rs:117
@@ -1066,22 +853,16 @@ impl core::iter::ExactSizeIterator for std::env::Args	impl	stable 1.0.0	all	-	st
 impl core::iter::ExactSizeIterator for std::env::ArgsOs	impl	stable 1.0.0	all	-	std/src/env.rs:980
 impl core::iter::ExactSizeIterator for std::process::CommandArgs<'a>	impl	stable 1.57.0	all	-	std/src/process.rs:1289
 impl core::iter::ExactSizeIterator for std::process::CommandEnvs<'a>	impl	stable 1.57.0	all	-	std/src/process.rs:1323
-impl core::iter::Extend<&'a OsStr> for std::ffi::OsStr	impl	stable 1.52.0	all	-	std/src/ffi/os_str.rs:1773
 impl core::iter::Extend<&'a OsStr> for std::ffi::OsString	impl	stable 1.52.0	all	-	std/src/ffi/os_str.rs:1773
-impl core::iter::Extend<&'a T> for reference<T, S, A>	impl	stable 1.4.0	all	impl<T: Eq + Hash + Copy, S: BuildHasher, A: Allocator>	std/src/collections/hash/set.rs:1216
 impl core::iter::Extend<&'a T> for std::collections::HashSet<T, S, A>	impl	stable 1.4.0	all	impl<T: Eq + Hash + Copy, S: BuildHasher, A: Allocator>	std/src/collections/hash/set.rs:1216
 impl core::iter::Extend<(&'a K, &'a V)> for std::collections::HashMap<K, V, S, A>	impl	stable 1.4.0	all	impl<K: Eq + Hash + Copy, V: Copy, S: BuildHasher, A: Allocator>	std/src/collections/hash/map.rs:2952
-impl core::iter::Extend<(&'a K, &'a V)> for tuple<K, V, S, A>	impl	stable 1.4.0	all	impl<K: Eq + Hash + Copy, V: Copy, S: BuildHasher, A: Allocator>	std/src/collections/hash/map.rs:2952
 impl core::iter::Extend<(K, V)> for std::collections::HashMap<K, V, S, A>	impl	stable 1.0.0	all	impl<K: Eq + Hash, V, S: BuildHasher, A: Allocator>	std/src/collections/hash/map.rs:2929
-impl core::iter::Extend<(K, V)> for tuple<K, V, S, A>	impl	stable 1.0.0	all	impl<K: Eq + Hash, V, S: BuildHasher, A: Allocator>	std/src/collections/hash/map.rs:2929
 impl core::iter::Extend<Cow<'a, OsStr>> for std::ffi::OsString	impl	stable 1.52.0	all	-	std/src/ffi/os_str.rs:1783
 impl core::iter::Extend<OsString> for std::ffi::OsString	impl	stable 1.52.0	all	-	std/src/ffi/os_str.rs:1763
 impl core::iter::Extend<P> for std::path::PathBuf	impl	stable 1.0.0	all	impl<P: AsRef<Path>>	std/src/path.rs:2016
 impl core::iter::Extend<T> for std::collections::HashSet<T, S, A>	impl	stable 1.0.0	all	impl<T: Eq + Hash, S: BuildHasher, A: Allocator>	std/src/collections/hash/set.rs:1193
-impl core::iter::FromIterator<&'a OsStr> for std::ffi::OsStr	impl	stable 1.52.0	all	-	std/src/ffi/os_str.rs:1812
 impl core::iter::FromIterator<&'a OsStr> for std::ffi::OsString	impl	stable 1.52.0	all	-	std/src/ffi/os_str.rs:1812
 impl core::iter::FromIterator<(K, V)> for std::collections::HashMap<K, V, S>	impl	stable 1.0.0	all	impl<K: Eq + Hash, V, S: BuildHasher + Default>	std/src/collections/hash/map.rs:2910
-impl core::iter::FromIterator<(K, V)> for tuple<K, V, S>	impl	stable 1.0.0	all	impl<K: Eq + Hash, V, S: BuildHasher + Default>	std/src/collections/hash/map.rs:2910
 impl core::iter::FromIterator<Cow<'a, OsStr>> for std::ffi::OsString	impl	stable 1.52.0	all	-	std/src/ffi/os_str.rs:1824
 impl core::iter::FromIterator<OsString> for std::ffi::OsString	impl	stable 1.52.0	all	-	std/src/ffi/os_str.rs:1793
 impl core::iter::FromIterator<P> for std::path::PathBuf	impl	stable 1.0.0	all	impl<P: AsRef<Path>>	std/src/path.rs:1994
@@ -1360,7 +1141,6 @@ impl core::ops::Drop for std::sync::nonpoison::MappedRwLockWriteGuard<'_, T>	imp
 impl core::ops::Drop for std::sync::nonpoison::MutexGuard<'_, T>	impl	unstable nonpoison_mutex	all	impl<T: ?Sized>	std/src/sync/nonpoison/mutex.rs:471
 impl core::ops::Drop for std::sync::nonpoison::RwLockReadGuard<'_, T>	impl	unstable nonpoison_rwlock	all	impl<T: ?Sized>	std/src/sync/nonpoison/rwlock.rs:977
 impl core::ops::Drop for std::sync::nonpoison::RwLockWriteGuard<'_, T>	impl	unstable nonpoison_rwlock	all	impl<T: ?Sized>	std/src/sync/nonpoison/rwlock.rs:987
-impl core::ops::Index<&Q> for reference<K, V, S, A>	impl	stable 1.0.0	all	impl<K: Eq + Hash + Borrow<Q>, Q: Eq + Hash + ?Sized, V, S: BuildHasher, A: Allocator> type Output = V	std/src/collections/hash/map.rs:1460
 impl core::ops::Index<&Q> for std::collections::HashMap<K, V, S, A>	impl	stable 1.0.0	all	impl<K: Eq + Hash + Borrow<Q>, Q: Eq + Hash + ?Sized, V, S: BuildHasher, A: Allocator> type Output = V	std/src/collections/hash/map.rs:1460
 impl core::ops::Index<RangeFull> for std::ffi::OsString	impl	stable 1.0.0	all	type Output = OsStr	std/src/ffi/os_str.rs:652
 impl core::ops::IndexMut<RangeFull> for std::ffi::OsString	impl	stable 1.44.0	all	-	std/src/ffi/os_str.rs:662

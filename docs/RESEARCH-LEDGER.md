@@ -2109,3 +2109,33 @@ is MIT OR Apache-2.0; no implementation was copied.
   slice `get` and `index` equal the ones stated by hand before.
   Negative result: blanket implementations are not in the snapshot, so
   types that reach a trait only through one are not resolved.
+- D057 (verified finding, 2026-12-08): reach of the signature rules into
+  trait implementations of Rust 1.94.1, by `python tools/rjc_dev.py ports
+  --reach` (second part; figures in DEVELOPMENT-INFRASTRUCTURE.md). The
+  figures are counts of translated signatures, not of working functions:
+  a pair counts as native-typed when its Java signature uses only types
+  with a native value, assuming a class for the implementor. Findings
+  while measuring: a fixed type can name an implementation parameter
+  with the trait's own parameter name (`From<T> for Option<T>`), which
+  made the translator recurse without end; a projection's subject can
+  itself be a projection (`<<P as Deref>::Target as Trait>::Name`).
+  Both are handled and the second is covered by the measurement running
+  over all 7,975 rows. Limit: blanket implementations are absent, so
+  `Into`, `ToOwned`, `ToString` for most types are not counted.
+- D058 (verified finding, 2026-12-08; corrects figures in D056 and D057):
+  rustdoc JSON lists an implementation in the `impls` of every type its
+  header names, not only of the implementing type: `impl From<i32> for i64`
+  is in the `impls` of the primitive `i32`. `tools/rust_snapshot.py` wrote
+  the row with the listing type as implementor (`impl From<i32> for i32`,
+  duplicates as `#2`, `#3`). It now compares the `for` type with the
+  listing type (primitive name, or item id) and writes the row only
+  with its real implementor. 2,735 rows of `core` removed, none added;
+  36,514 items become 33,452. The trait reach figures of D057 were
+  measured before this and are replaced in DEVELOPMENT-INFRASTRUCTURE.md.
+  Execution evidence for the new rules: 209,634 rustc cases, equal on the
+  JVM; 2,839 native wrappers compile with `-D warnings`; 1,202 functions
+  run natively. Measured: one `main` holding every test loop took rustc
+  more than 20 minutes at about 2,900 members (stopped); one function
+  per member takes 36 seconds for generation, compile and run together.
+  Negative result: `Shl`/`Shr` of plain integers have no rule (overflow
+  depends on the build).

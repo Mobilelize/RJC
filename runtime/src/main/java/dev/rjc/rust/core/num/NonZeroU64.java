@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.primitive.U64;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -193,5 +194,93 @@ public final class NonZeroU64 {
     @Rust("core::num::NonZero<u64>::midpoint")
     public NonZeroU64 midpoint(NonZeroU64 rhs) {
         return new NonZeroU64(U64.midpoint(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "NonZero<u64>")
+    public boolean eq(NonZeroU64 other) {
+        return U64.eq(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "NonZero<u64>")
+    public boolean ne(NonZeroU64 other) {
+        return U64.ne(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "NonZero<u64>")
+    public Option<Ordering> partialCmp(NonZeroU64 other) {
+        return U64.partialCmp(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "NonZero<u64>")
+    public boolean lt(NonZeroU64 other) {
+        return U64.lt(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "NonZero<u64>")
+    public boolean le(NonZeroU64 other) {
+        return U64.le(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "NonZero<u64>")
+    public boolean gt(NonZeroU64 other) {
+        return U64.gt(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "NonZero<u64>")
+    public boolean ge(NonZeroU64 other) {
+        return U64.ge(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp}: {@code fn(&self, other: &Self) -> core::cmp::Ordering}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "NonZero<u64>")
+    public Ordering cmp(NonZeroU64 other) {
+        return U64.cmp(_0, other._0);
+    }
+
+    /**
+     * {@code core::cmp::Ord::max}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "NonZero<u64>")
+    public NonZeroU64 max(NonZeroU64 other) {
+        return new NonZeroU64(U64.max(_0, other._0));
+    }
+
+    /**
+     * {@code core::cmp::Ord::min}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "NonZero<u64>")
+    public NonZeroU64 min(NonZeroU64 other) {
+        return new NonZeroU64(U64.min(_0, other._0));
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "NonZero<u64>")
+    public NonZeroU64 clone() {
+        return new NonZeroU64(_0);
     }
 }

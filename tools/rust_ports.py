@@ -482,6 +482,88 @@ def reach(ports, items):
     return len(rows), len(stable), status, native, sorted(waiting.items(), key=lambda entry: -entry[1]), order,         sorted(types.items(), key=lambda entry: (-entry[1], entry[0])), done,         sorted(owners.items(), key=lambda entry: (-entry[1], entry[0]))
 
 
+def trait_reach(ports, items):
+    """The same measurement for trait functions, one row per implementation and function.
+
+    `core::ops::Add::add` is one row of the snapshot, but a different Java method for every type
+    that implements Add. This counts each pair of a stable implementation row and a stable
+    function of its trait, with the types the implementation row fixes.
+
+    Returns a dictionary: implementations (rows counted), skipped (implementations for a
+    reference, which Java has no separate type for), pairs, status counts, native, waiting,
+    provided, traits (not provided, by trait), implementors (not provided, by type), blocked
+    (missing rules by pairs they block).
+    """
+    rules = translator(ports, items)
+    usable = lambda item: item["targets"] == "all" and item["stability"].startswith("stable")
+    functions = defaultdict(list)
+    for identifier, item in items.items():
+        if "trait" in item["kind"] and rust_signature.function(item) and usable(item):
+            functions[identifier.rsplit("::", 1)[0]].append(identifier)
+    owners = {port.java: port for port in ports if port.member == "type"}
+    provided = defaultdict(set)         # (function, implementor) -> the trait arguments the methods chose
+    for port in ports:
+        owner = owners.get(port.java.rsplit(".", 1)[0])
+        if port.member == "method" and port.item and owner and owner.item:
+            provided[(port.item, owner.item)].add(tuple(rust_signature.type_arguments(port.instance)[1]) if port.instance else ())
+    result = {"implementations": 0, "skipped": 0, "pairs": 0, "status": defaultdict(int), "native": 0, "provided": 0}
+    waiting, traits, implementors, blocked = defaultdict(int), defaultdict(int), defaultdict(int), defaultdict(int)
+    for identifier, item in items.items():
+        if item["kind"] != "impl" or not usable(item):
+            continue
+        trait = re.match(r"[\w:]+", identifier[5:]).group()
+        if trait not in functions:
+            continue
+        rest = identifier[5 + len(trait):]
+        wanted = None
+        if rest.startswith("<"):
+            end = rust_signature.group(rest, 0)
+            wanted = [part.strip() for part in rust_signature.split(rest[1:end - 1], ",") if not part.strip().startswith("'")]
+            rest = rest[end:]
+        target = rest[5:]
+        if target.startswith("&"):
+            result["skipped"] += 1
+            continue
+        implementor = rust_signature.type_arguments(target)[0]
+        if implementor not in items:
+            continue
+        result["implementations"] += 1
+        fixed = rust_signature.implementation(items, trait, implementor, target, wanted)
+        # An instance the row names in full (Saturating<i32>) is the Java class of that instance.
+        own = re.search(r"\bimpl<", item["signature"])
+        instance = target if "<" in target and not own else ""
+        parameters = [part.split(":")[0].strip() for part in rust_signature.split(
+            item["signature"][own.end():rust_signature.group(item["signature"], own.end() - 1) - 1], ",")] if own else []
+        parameters = [name for name in parameters if not name.startswith("const ")]
+        for function in functions[trait]:
+            result["pairs"] += 1
+            translation = rules.translate(function, items[function], instance, "", implementor, fixed, parameters)
+            result["status"][translation.status] += 1
+            if translation.reasons:
+                for rule in {reach_rule(reason) for reason in translation.reasons}:
+                    blocked[rule] += 1
+                continue
+            text = translation.java("Owner")
+            missing = [name for pattern, name in NOT_NATIVE if re.search(pattern, text)]
+            for name in missing:
+                waiting[name] += 1
+            if missing:
+                continue
+            result["native"] += 1
+            # Add<&Saturating<i32>> is another implementation than Add: a method provides the
+            # one whose trait arguments it names, or the one without arguments.
+            chosen = provided.get((function, implementor), ())
+            if any(len(arguments) == len(wanted or ()) and all(a == b or b in parameters for a, b in zip(arguments, wanted or ()))
+                   for arguments in chosen):
+                result["provided"] += 1
+            else:
+                traits[trait] += 1
+                implementors[implementor] += 1
+    order = lambda counts: sorted(counts.items(), key=lambda entry: (-entry[1], entry[0]))
+    result.update(waiting=order(waiting), traits=order(traits), implementors=order(implementors), blocked=order(blocked))
+    return result
+
+
 def structure(ports, items):
     """Compares each tagged Java method with the translation of its Rust item.
 
@@ -652,6 +734,21 @@ def run(arguments):
             print(f"  {unlocks:6} unlocks  {blocks:6} blocks  {rule}")
         print("Rust types without a Java class, by the functions each alone blocks: "
               + ", ".join(f"{name} ({count})" for name, count in types[:arguments.limit or 25]))
+        found, limit = trait_reach(ports, items), arguments.limit or 25
+        listed = lambda entries: ", ".join(f"{name} ({count})" for name, count in entries[:limit])
+        translated = found["status"]["exact"] + found["status"]["partial"]
+        print()
+        print("Trait functions, counted above once per trait, here once per implementation:")
+        print(f"{found['implementations']} stable implementations of traits with functions "
+              f"({found['skipped']} more are for a reference); {found['pairs']} pairs of implementation and function.")
+        print(f"Java signature: {translated} ({found['status']['exact']} exact, {found['status']['partial']} with notes); "
+              f"none: {found['status']['none']}.")
+        print(f"Of the {translated}, {found['native']} use only types native code has a value for; the others wait for: "
+              f"{listed(found['waiting'])}.")
+        print(f"Of those {found['native']}, {found['provided']} are provided in Java; {found['native'] - found['provided']} are not.")
+        print(f"  Their traits: {listed(found['traits'])}.")
+        print(f"  Their implementors: {listed(found['implementors'])}.")
+        print(f"Missing rules, by the pairs each blocks: {listed(found['blocked'])}.")
         return 0
     if arguments.translate is not None:
         translated = translations(ports, items, rust_snapshot.resolve(arguments.translate, items, aliases) or arguments.translate)

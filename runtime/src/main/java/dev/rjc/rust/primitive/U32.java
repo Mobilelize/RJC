@@ -931,6 +931,87 @@ public final class U32 {
     }
 
     /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "u32")
+    public static boolean eq(int self, int other) {
+        return self == other;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "u32")
+    public static boolean ne(int self, int other) {
+        return self != other;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "u32")
+    public static Option<Ordering> partialCmp(int self, int other) {
+        int order = Long.compare((self & 0xffffffffL), (other & 0xffffffffL)); return Option.some(order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "u32")
+    public static boolean lt(int self, int other) {
+        return Long.compare((self & 0xffffffffL), (other & 0xffffffffL)) < 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "u32")
+    public static boolean le(int self, int other) {
+        return Long.compare((self & 0xffffffffL), (other & 0xffffffffL)) <= 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "u32")
+    public static boolean gt(int self, int other) {
+        return Long.compare((self & 0xffffffffL), (other & 0xffffffffL)) > 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "u32")
+    public static boolean ge(int self, int other) {
+        return Long.compare((self & 0xffffffffL), (other & 0xffffffffL)) >= 0;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "u32")
+    public static int clone(int self) {
+        return self;
+    }
+
+    /**
+     * {@code core::default::Default::default}: {@code fn() -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::default::Default::default", part = "u32")
+    public static int default_() {
+        return 0;
+    }
+
+    /**
      * {@code core::cmp::Ord::cmp}: {@code fn(&self, other: &Self) -> core::cmp::Ordering}.
      * <p>u32 is carried in int: same bits, unsigned meaning.
      */
@@ -955,5 +1036,33 @@ public final class U32 {
     @Rust(value = "core::cmp::Ord::min", part = "u32")
     public static int min(int self, int other) {
         return Long.compare((self & 0xffffffffL), (other & 0xffffffffL)) > 0 ? other : self;
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::convert::From::from", part = "u32", instance = "From<bool>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static int fromBool(boolean value) {
+        return (int) (value ? 1 : 0);
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::convert::From::from", part = "u32", instance = "From<u8>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static int fromU8(byte value) {
+        return (int) ((value & 0xffL));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::convert::From::from", part = "u32", instance = "From<u16>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static int fromU16(char value) {
+        return (int) ((long) value);
     }
 }

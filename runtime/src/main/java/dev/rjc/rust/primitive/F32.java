@@ -4,6 +4,7 @@ package dev.rjc.rust.primitive;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.num.FpCategory;
+import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
 /**
@@ -293,5 +294,118 @@ public final class F32 {
     @Rust("#midpoint")
     public static float midpoint(float self, float other) {
         return (float) (((double) self + (double) other) / 2.0);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "f32")
+    public static boolean eq(float self, float other) {
+        return self == other;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "f32")
+    public static boolean ne(float self, float other) {
+        return self != other;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "f32")
+    public static Option<Ordering> partialCmp(float self, float other) {
+        return self < other ? Option.some(Ordering.Less) : self > other ? Option.some(Ordering.Greater) : self == other ? Option.some(Ordering.Equal) : Option.none();
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "f32")
+    public static boolean lt(float self, float other) {
+        return self < other;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "f32")
+    public static boolean le(float self, float other) {
+        return self <= other;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "f32")
+    public static boolean gt(float self, float other) {
+        return self > other;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "f32")
+    public static boolean ge(float self, float other) {
+        return self >= other;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "f32")
+    public static float clone(float self) {
+        return self;
+    }
+
+    /**
+     * {@code core::default::Default::default}: {@code fn() -> Self}.
+     */
+    @Rust(value = "core::default::Default::default", part = "f32")
+    public static float default_() {
+        return 0;
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "f32", instance = "From<bool>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static float fromBool(boolean value) {
+        return (float) (value ? 1 : 0);
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "f32", instance = "From<i8>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static float fromI8(byte value) {
+        return (float) (long) value;
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "f32", instance = "From<i16>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static float fromI16(short value) {
+        return (float) (long) value;
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::convert::From::from", part = "f32", instance = "From<u8>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static float fromU8(byte value) {
+        return (float) (value & 0xffL);
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "f32", instance = "From<u16>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static float fromU16(char value) {
+        return (float) (long) value;
     }
 }

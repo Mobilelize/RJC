@@ -189,6 +189,37 @@ reference or a plain integer on the right, the operators of `NonZero`,
 the constants `MIN`, `MAX`, `BITS` of both structs, `NonZero::abs`
 (overflow depends on the build), and the `i128`/`u128` instances.
 
+### Comparison, `Clone`, `Default`, `From`, and `Wrapping<T>`
+
+Rust's `a < b` is `PartialOrd::lt(&a, &b)` and `a == b` is
+`PartialEq::eq(&a, &b)`. Java's own operators already do this for
+primitives; the methods exist so that every Rust function has a Java
+name and so that the structs can be compared. Per integer and float:
+`eq`, `ne`, `partial_cmp`, `lt`, `le`, `gt`, `ge`, `clone`, `default`
+(Java name `default_`, zero). For a float, a NaN is equal to nothing and
+`partial_cmp` is `None`. `Saturating`, `Wrapping` and `NonZero` compare
+as the value inside (`NonZero` has no `Default`).
+
+`From<source> for target` is one rule for every pair the snapshot lists
+between `bool`, the integers and the floats: 46 functions. Rust chooses
+by the argument type; Java cannot, because `i8` and `u8` are both a
+`byte`. So the source type is in the name: `I32.fromU8(byte)`,
+`I32.fromI8(byte)`, `F64.fromF32(float)`. The tag carries
+`instance = "From<u8>"` and a stated adaptation.
+
+`core::num::Wrapping<T>` is the third struct: the same operators as
+`Saturating` with the integer's `wrapping_` functions, plus `shl` and
+`shr` by a `usize` (`Shl<usize>`), and `reverse_bits`, its only stable
+function. 250 functions on `WrappingI8` ….
+
+A rule may name the trait with the arguments that choose one
+implementation: `core::ops::Shl<usize>`, `core::convert::From<u8>`.
+
+Without a rule, on purpose: `Shl`/`Shr` of the integers themselves
+(`1i32 << 40` panics with overflow checks and masks without), the
+assigning operators (`+=`), `Clone::clone_from` (`&mut self`),
+`Ord::clamp`, `Hash`, `Sum`, `Product`.
+
 ### Trait functions: what `Self::Output` is
 
 A trait function is written once for every implementor:
@@ -228,9 +259,45 @@ Limits: only implementations the snapshot lists (no blanket
 implementations, so `Into` from `From` is not found); a `where` clause
 on an implementation is not checked; lifetimes are ignored; when
 several rows fit, the one without trait arguments is taken unless the
-caller chooses the arguments. `ports --reach` does not use
-implementation rows yet, so it still counts trait functions as having
-no Java signature.
+caller chooses the arguments.
+
+### Trait functions per implementation: second part of `ports --reach`
+
+The first part of `ports --reach` counts `core::ops::Add::add` once. In
+Java it is a different method for every type that implements `Add`. The
+second part counts each pair of a stable implementation row and a stable
+function of its trait, translated with the types that row fixes.
+Measured 2026-12-08 (Rust 1.94.1, about 25 seconds), after the
+snapshot correction below and the comparison, `From` and `Wrapping`
+rules:
+
+- 5,941 stable implementations of traits that have functions; 1,425
+  more are for a reference (`&T`) and are not counted, because Java has
+  no separate type for `&T`.
+- 17,986 pairs. 9,465 have a Java signature (2,637 exact), 8,521 none.
+- 7,015 of the 9,465 use only types native code has a value for. The
+  others wait for closures (2,220), strings (572), Java arrays (6).
+- 443 of the 7,015 are provided (134 before these rules). Not provided,
+  by trait: `Iterator` (3,141), `Clone` (465), `PartialOrd` (225),
+  `Shl` (210), `Shr` (210), `PartialEq` (208), `Ord` (201), `Default`
+  (114). By type: `Wrapping` (535) and `Saturating` (443), mostly the
+  assigning operators and the forms that take a reference; then `Box`
+  (70) and each integer (64 to 69).
+
+Correction: the first measurement (7,975 implementations, 20,219 pairs)
+was made on a snapshot that listed 2,735 implementation rows under the
+wrong type. rustdoc lists `impl From<i32> for i64` also with `i32`, and
+the snapshot wrote that copy as `impl From<i32> for i32`. Such copies
+are no longer written; the snapshot has 33,452 items, not 36,514.
+
+How to read it: "native-typed" assumes a class for the implementor will
+exist, as the first part does. `Iterator` is large because every one of
+its about 75 functions counts for each of about 150 iterator types; one
+generated iterator family would cover most of them. A generic
+implementation (`impl<T> Iterator for Iter<'a, T>`) is one row, however
+many Java instances exist. A method provides the implementation whose
+trait arguments its `instance` names, or the one without arguments:
+`SaturatingI32.add` provides `Add`, not `Add<&Saturating<i32>>`.
 
 ### Number functions without a rule, on purpose
 
@@ -302,7 +369,7 @@ Rules and what they produce (2026-12-07):
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-291 rules give 2,295 functions in 76 types. An integer operation is
+358 rules give 2,929 functions in 86 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -331,7 +398,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (2,245 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (2,839 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -418,7 +485,7 @@ Rules the compiler enforces:
 All expected values are computed by rustc 1.94.1 with overflow checks
 and debug assertions on. A case that panics in Rust prints `panic`.
 
-- `RustFamiliesTest`: 1,575 functions and 44 constants, 143,622 cases, for
+- `RustFamiliesTest`: 2,209 functions and 44 constants, 195,604 cases, for
   the JVM bodies. A float is compared by its bits; a NaN by name,
   because Rust does not fix the sign or payload of a NaN result.
 - `RustVecTest`: 240 `Vec` functions from four starting states, 4,030
@@ -429,14 +496,14 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   result and the whole array afterwards, so a read or write outside the
   range is caught. An iterator case starts after 0 or 1 calls of
   `next` and compares the result and the remaining elements.
-- `NativeExecutionTest`: packages the generated `RustIntegers`, runs 1,072
+- `NativeExecutionTest`: packages the generated `RustIntegers`, runs 1,202
   functions natively on the host and compares the output with the same
   rustc values. Results that are not primitives are reduced inside native
   code (`isSome` and `unwrapOr`, tuple components, `isLt` and `isGt`).
   `RustValues` and `RustVectors` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 2,245 native Rust functions
+- `generate_families.py --rustc` compiles all 2,839 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.

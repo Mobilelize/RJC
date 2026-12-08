@@ -22,6 +22,16 @@ import dev.rjc.rust.core.num.SaturatingU32;
 import dev.rjc.rust.core.num.SaturatingU64;
 import dev.rjc.rust.core.num.SaturatingU8;
 import dev.rjc.rust.core.num.SaturatingUSize;
+import dev.rjc.rust.core.num.WrappingI16;
+import dev.rjc.rust.core.num.WrappingI32;
+import dev.rjc.rust.core.num.WrappingI64;
+import dev.rjc.rust.core.num.WrappingI8;
+import dev.rjc.rust.core.num.WrappingISize;
+import dev.rjc.rust.core.num.WrappingU16;
+import dev.rjc.rust.core.num.WrappingU32;
+import dev.rjc.rust.core.num.WrappingU64;
+import dev.rjc.rust.core.num.WrappingU8;
+import dev.rjc.rust.core.num.WrappingUSize;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
 import dev.rjc.rust.primitive.I16;
@@ -52,7 +62,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 1619;
+    static final int FUNCTIONS = 2253;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -89,6 +99,16 @@ class RustFamiliesTest {
                     case "core::num::Saturating<u32>" -> callSaturatingU32(fields[0], arguments);
                     case "core::num::Saturating<u64>" -> callSaturatingU64(fields[0], arguments);
                     case "core::num::Saturating<usize>" -> callSaturatingUsize(fields[0], arguments);
+                    case "core::num::Wrapping<i8>" -> callWrappingI8(fields[0], arguments);
+                    case "core::num::Wrapping<i16>" -> callWrappingI16(fields[0], arguments);
+                    case "core::num::Wrapping<i32>" -> callWrappingI32(fields[0], arguments);
+                    case "core::num::Wrapping<i64>" -> callWrappingI64(fields[0], arguments);
+                    case "core::num::Wrapping<isize>" -> callWrappingIsize(fields[0], arguments);
+                    case "core::num::Wrapping<u8>" -> callWrappingU8(fields[0], arguments);
+                    case "core::num::Wrapping<u16>" -> callWrappingU16(fields[0], arguments);
+                    case "core::num::Wrapping<u32>" -> callWrappingU32(fields[0], arguments);
+                    case "core::num::Wrapping<u64>" -> callWrappingU64(fields[0], arguments);
+                    case "core::num::Wrapping<usize>" -> callWrappingUsize(fields[0], arguments);
                     case "core::num::NonZero<i8>" -> callNonzeroI8(fields[0], arguments);
                     case "core::num::NonZero<i16>" -> callNonzeroI16(fields[0], arguments);
                     case "core::num::NonZero<i32>" -> callNonzeroI32(fields[0], arguments);
@@ -157,6 +177,16 @@ class RustFamiliesTest {
             case SaturatingU32 wrapped -> show(wrapped._0());
             case SaturatingU64 wrapped -> show(wrapped._0());
             case SaturatingUSize wrapped -> show(wrapped._0());
+            case WrappingI8 wrapped -> show(wrapped._0());
+            case WrappingI16 wrapped -> show(wrapped._0());
+            case WrappingI32 wrapped -> show(wrapped._0());
+            case WrappingI64 wrapped -> show(wrapped._0());
+            case WrappingISize wrapped -> show(wrapped._0());
+            case WrappingU8 wrapped -> show(wrapped._0());
+            case WrappingU16 wrapped -> show(wrapped._0());
+            case WrappingU32 wrapped -> show(wrapped._0());
+            case WrappingU64 wrapped -> show(wrapped._0());
+            case WrappingUSize wrapped -> show(wrapped._0());
             case NonZeroI8 wrapped -> show(wrapped.get());
             case NonZeroI16 wrapped -> show(wrapped.get());
             case NonZeroI32 wrapped -> show(wrapped.get());
@@ -276,9 +306,19 @@ class RustFamiliesTest {
             case "i8::overflowing_rem_euclid" -> guard(() -> show(I8.overflowingRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::checked_rem_euclid" -> guard(() -> show(I8.checkedRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::strict_rem_euclid" -> guard(() -> show(I8.strictRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::eq" -> guard(() -> show(I8.eq((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::ne" -> guard(() -> show(I8.ne((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::partial_cmp" -> guard(() -> show(I8.partialCmp((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::lt" -> guard(() -> show(I8.lt((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::le" -> guard(() -> show(I8.le((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::gt" -> guard(() -> show(I8.gt((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::ge" -> guard(() -> show(I8.ge((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::clone" -> guard(() -> show(I8.clone((byte) Long.parseLong(a[0]))));
+            case "i8::default" -> guard(() -> show(I8.default_()));
             case "i8::cmp" -> guard(() -> show(I8.cmp((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::max" -> guard(() -> show(I8.max((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::min" -> guard(() -> show(I8.min((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::from<bool>" -> guard(() -> show(I8.fromBool(Boolean.parseBoolean(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -388,9 +428,21 @@ class RustFamiliesTest {
             case "i16::overflowing_rem_euclid" -> guard(() -> show(I16.overflowingRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::checked_rem_euclid" -> guard(() -> show(I16.checkedRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::strict_rem_euclid" -> guard(() -> show(I16.strictRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::eq" -> guard(() -> show(I16.eq((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::ne" -> guard(() -> show(I16.ne((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::partial_cmp" -> guard(() -> show(I16.partialCmp((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::lt" -> guard(() -> show(I16.lt((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::le" -> guard(() -> show(I16.le((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::gt" -> guard(() -> show(I16.gt((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::ge" -> guard(() -> show(I16.ge((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::clone" -> guard(() -> show(I16.clone((short) Long.parseLong(a[0]))));
+            case "i16::default" -> guard(() -> show(I16.default_()));
             case "i16::cmp" -> guard(() -> show(I16.cmp((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::max" -> guard(() -> show(I16.max((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::min" -> guard(() -> show(I16.min((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::from<bool>" -> guard(() -> show(I16.fromBool(Boolean.parseBoolean(a[0]))));
+            case "i16::from<i8>" -> guard(() -> show(I16.fromI8((byte) Long.parseLong(a[0]))));
+            case "i16::from<u8>" -> guard(() -> show(I16.fromU8((byte) Long.parseLong(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -500,9 +552,23 @@ class RustFamiliesTest {
             case "i32::overflowing_rem_euclid" -> guard(() -> show(I32.overflowingRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::checked_rem_euclid" -> guard(() -> show(I32.checkedRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::strict_rem_euclid" -> guard(() -> show(I32.strictRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::eq" -> guard(() -> show(I32.eq((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::ne" -> guard(() -> show(I32.ne((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::partial_cmp" -> guard(() -> show(I32.partialCmp((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::lt" -> guard(() -> show(I32.lt((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::le" -> guard(() -> show(I32.le((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::gt" -> guard(() -> show(I32.gt((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::ge" -> guard(() -> show(I32.ge((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::clone" -> guard(() -> show(I32.clone((int) Long.parseLong(a[0]))));
+            case "i32::default" -> guard(() -> show(I32.default_()));
             case "i32::cmp" -> guard(() -> show(I32.cmp((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::max" -> guard(() -> show(I32.max((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::min" -> guard(() -> show(I32.min((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::from<bool>" -> guard(() -> show(I32.fromBool(Boolean.parseBoolean(a[0]))));
+            case "i32::from<i8>" -> guard(() -> show(I32.fromI8((byte) Long.parseLong(a[0]))));
+            case "i32::from<i16>" -> guard(() -> show(I32.fromI16((short) Long.parseLong(a[0]))));
+            case "i32::from<u8>" -> guard(() -> show(I32.fromU8((byte) Long.parseLong(a[0]))));
+            case "i32::from<u16>" -> guard(() -> show(I32.fromU16((char) Integer.parseInt(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -612,9 +678,25 @@ class RustFamiliesTest {
             case "i64::overflowing_rem_euclid" -> guard(() -> show(I64.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::checked_rem_euclid" -> guard(() -> show(I64.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::strict_rem_euclid" -> guard(() -> show(I64.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::eq" -> guard(() -> show(I64.eq(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::ne" -> guard(() -> show(I64.ne(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::partial_cmp" -> guard(() -> show(I64.partialCmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::lt" -> guard(() -> show(I64.lt(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::le" -> guard(() -> show(I64.le(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::gt" -> guard(() -> show(I64.gt(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::ge" -> guard(() -> show(I64.ge(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::clone" -> guard(() -> show(I64.clone(Long.parseLong(a[0]))));
+            case "i64::default" -> guard(() -> show(I64.default_()));
             case "i64::cmp" -> guard(() -> show(I64.cmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::max" -> guard(() -> show(I64.max(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::min" -> guard(() -> show(I64.min(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::from<bool>" -> guard(() -> show(I64.fromBool(Boolean.parseBoolean(a[0]))));
+            case "i64::from<i8>" -> guard(() -> show(I64.fromI8((byte) Long.parseLong(a[0]))));
+            case "i64::from<i16>" -> guard(() -> show(I64.fromI16((short) Long.parseLong(a[0]))));
+            case "i64::from<i32>" -> guard(() -> show(I64.fromI32((int) Long.parseLong(a[0]))));
+            case "i64::from<u8>" -> guard(() -> show(I64.fromU8((byte) Long.parseLong(a[0]))));
+            case "i64::from<u16>" -> guard(() -> show(I64.fromU16((char) Integer.parseInt(a[0]))));
+            case "i64::from<u32>" -> guard(() -> show(I64.fromU32((int) Long.parseLong(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -724,9 +806,22 @@ class RustFamiliesTest {
             case "isize::overflowing_rem_euclid" -> guard(() -> show(ISize.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::checked_rem_euclid" -> guard(() -> show(ISize.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::strict_rem_euclid" -> guard(() -> show(ISize.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::eq" -> guard(() -> show(ISize.eq(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::ne" -> guard(() -> show(ISize.ne(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::partial_cmp" -> guard(() -> show(ISize.partialCmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::lt" -> guard(() -> show(ISize.lt(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::le" -> guard(() -> show(ISize.le(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::gt" -> guard(() -> show(ISize.gt(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::ge" -> guard(() -> show(ISize.ge(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::clone" -> guard(() -> show(ISize.clone(Long.parseLong(a[0]))));
+            case "isize::default" -> guard(() -> show(ISize.default_()));
             case "isize::cmp" -> guard(() -> show(ISize.cmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::max" -> guard(() -> show(ISize.max(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::min" -> guard(() -> show(ISize.min(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::from<bool>" -> guard(() -> show(ISize.fromBool(Boolean.parseBoolean(a[0]))));
+            case "isize::from<i8>" -> guard(() -> show(ISize.fromI8((byte) Long.parseLong(a[0]))));
+            case "isize::from<i16>" -> guard(() -> show(ISize.fromI16((short) Long.parseLong(a[0]))));
+            case "isize::from<u8>" -> guard(() -> show(ISize.fromU8((byte) Long.parseLong(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -848,9 +943,19 @@ class RustFamiliesTest {
             case "u8::to_ascii_lowercase" -> guard(() -> show(U8.toAsciiLowercase((byte) Long.parseLong(a[0]))));
             case "u8::to_ascii_uppercase" -> guard(() -> show(U8.toAsciiUppercase((byte) Long.parseLong(a[0]))));
             case "u8::eq_ignore_ascii_case" -> guard(() -> show(U8.eqIgnoreAsciiCase((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::eq" -> guard(() -> show(U8.eq((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::ne" -> guard(() -> show(U8.ne((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::partial_cmp" -> guard(() -> show(U8.partialCmp((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::lt" -> guard(() -> show(U8.lt((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::le" -> guard(() -> show(U8.le((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::gt" -> guard(() -> show(U8.gt((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::ge" -> guard(() -> show(U8.ge((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::clone" -> guard(() -> show(U8.clone((byte) Long.parseLong(a[0]))));
+            case "u8::default" -> guard(() -> show(U8.default_()));
             case "u8::cmp" -> guard(() -> show(U8.cmp((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "u8::max" -> guard(() -> show(U8.max((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "u8::min" -> guard(() -> show(U8.min((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::from<bool>" -> guard(() -> show(U8.fromBool(Boolean.parseBoolean(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -958,9 +1063,20 @@ class RustFamiliesTest {
             case "u16::overflowing_rem_euclid" -> guard(() -> show(U16.overflowingRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::checked_rem_euclid" -> guard(() -> show(U16.checkedRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::strict_rem_euclid" -> guard(() -> show(U16.strictRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::eq" -> guard(() -> show(U16.eq((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::ne" -> guard(() -> show(U16.ne((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::partial_cmp" -> guard(() -> show(U16.partialCmp((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::lt" -> guard(() -> show(U16.lt((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::le" -> guard(() -> show(U16.le((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::gt" -> guard(() -> show(U16.gt((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::ge" -> guard(() -> show(U16.ge((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::clone" -> guard(() -> show(U16.clone((char) Integer.parseInt(a[0]))));
+            case "u16::default" -> guard(() -> show(U16.default_()));
             case "u16::cmp" -> guard(() -> show(U16.cmp((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::max" -> guard(() -> show(U16.max((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::min" -> guard(() -> show(U16.min((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::from<bool>" -> guard(() -> show(U16.fromBool(Boolean.parseBoolean(a[0]))));
+            case "u16::from<u8>" -> guard(() -> show(U16.fromU8((byte) Long.parseLong(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1068,9 +1184,21 @@ class RustFamiliesTest {
             case "u32::overflowing_rem_euclid" -> guard(() -> show(U32.overflowingRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::checked_rem_euclid" -> guard(() -> show(U32.checkedRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::strict_rem_euclid" -> guard(() -> show(U32.strictRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::eq" -> guard(() -> show(U32.eq((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::ne" -> guard(() -> show(U32.ne((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::partial_cmp" -> guard(() -> show(U32.partialCmp((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::lt" -> guard(() -> show(U32.lt((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::le" -> guard(() -> show(U32.le((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::gt" -> guard(() -> show(U32.gt((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::ge" -> guard(() -> show(U32.ge((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::clone" -> guard(() -> show(U32.clone((int) Long.parseLong(a[0]))));
+            case "u32::default" -> guard(() -> show(U32.default_()));
             case "u32::cmp" -> guard(() -> show(U32.cmp((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::max" -> guard(() -> show(U32.max((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::min" -> guard(() -> show(U32.min((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::from<bool>" -> guard(() -> show(U32.fromBool(Boolean.parseBoolean(a[0]))));
+            case "u32::from<u8>" -> guard(() -> show(U32.fromU8((byte) Long.parseLong(a[0]))));
+            case "u32::from<u16>" -> guard(() -> show(U32.fromU16((char) Integer.parseInt(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1178,9 +1306,22 @@ class RustFamiliesTest {
             case "u64::overflowing_rem_euclid" -> guard(() -> show(U64.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::checked_rem_euclid" -> guard(() -> show(U64.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::strict_rem_euclid" -> guard(() -> show(U64.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::eq" -> guard(() -> show(U64.eq(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::ne" -> guard(() -> show(U64.ne(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::partial_cmp" -> guard(() -> show(U64.partialCmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::lt" -> guard(() -> show(U64.lt(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::le" -> guard(() -> show(U64.le(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::gt" -> guard(() -> show(U64.gt(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::ge" -> guard(() -> show(U64.ge(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::clone" -> guard(() -> show(U64.clone(Long.parseLong(a[0]))));
+            case "u64::default" -> guard(() -> show(U64.default_()));
             case "u64::cmp" -> guard(() -> show(U64.cmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::max" -> guard(() -> show(U64.max(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::min" -> guard(() -> show(U64.min(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::from<bool>" -> guard(() -> show(U64.fromBool(Boolean.parseBoolean(a[0]))));
+            case "u64::from<u8>" -> guard(() -> show(U64.fromU8((byte) Long.parseLong(a[0]))));
+            case "u64::from<u16>" -> guard(() -> show(U64.fromU16((char) Integer.parseInt(a[0]))));
+            case "u64::from<u32>" -> guard(() -> show(U64.fromU32((int) Long.parseLong(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1288,9 +1429,21 @@ class RustFamiliesTest {
             case "usize::overflowing_rem_euclid" -> guard(() -> show(USize.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::checked_rem_euclid" -> guard(() -> show(USize.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::strict_rem_euclid" -> guard(() -> show(USize.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::eq" -> guard(() -> show(USize.eq(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::ne" -> guard(() -> show(USize.ne(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::partial_cmp" -> guard(() -> show(USize.partialCmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::lt" -> guard(() -> show(USize.lt(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::le" -> guard(() -> show(USize.le(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::gt" -> guard(() -> show(USize.gt(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::ge" -> guard(() -> show(USize.ge(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::clone" -> guard(() -> show(USize.clone(Long.parseLong(a[0]))));
+            case "usize::default" -> guard(() -> show(USize.default_()));
             case "usize::cmp" -> guard(() -> show(USize.cmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::max" -> guard(() -> show(USize.max(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::min" -> guard(() -> show(USize.min(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::from<bool>" -> guard(() -> show(USize.fromBool(Boolean.parseBoolean(a[0]))));
+            case "usize::from<u8>" -> guard(() -> show(USize.fromU8((byte) Long.parseLong(a[0]))));
+            case "usize::from<u16>" -> guard(() -> show(USize.fromU16((char) Integer.parseInt(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1335,6 +1488,20 @@ class RustFamiliesTest {
             case "f32::next_up" -> guard(() -> show(F32.nextUp(f32(a[0]))));
             case "f32::next_down" -> guard(() -> show(F32.nextDown(f32(a[0]))));
             case "f32::midpoint" -> guard(() -> show(F32.midpoint(f32(a[0]), f32(a[1]))));
+            case "f32::eq" -> guard(() -> show(F32.eq(f32(a[0]), f32(a[1]))));
+            case "f32::ne" -> guard(() -> show(F32.ne(f32(a[0]), f32(a[1]))));
+            case "f32::partial_cmp" -> guard(() -> show(F32.partialCmp(f32(a[0]), f32(a[1]))));
+            case "f32::lt" -> guard(() -> show(F32.lt(f32(a[0]), f32(a[1]))));
+            case "f32::le" -> guard(() -> show(F32.le(f32(a[0]), f32(a[1]))));
+            case "f32::gt" -> guard(() -> show(F32.gt(f32(a[0]), f32(a[1]))));
+            case "f32::ge" -> guard(() -> show(F32.ge(f32(a[0]), f32(a[1]))));
+            case "f32::clone" -> guard(() -> show(F32.clone(f32(a[0]))));
+            case "f32::default" -> guard(() -> show(F32.default_()));
+            case "f32::from<bool>" -> guard(() -> show(F32.fromBool(Boolean.parseBoolean(a[0]))));
+            case "f32::from<i8>" -> guard(() -> show(F32.fromI8((byte) Long.parseLong(a[0]))));
+            case "f32::from<i16>" -> guard(() -> show(F32.fromI16((short) Long.parseLong(a[0]))));
+            case "f32::from<u8>" -> guard(() -> show(F32.fromU8((byte) Long.parseLong(a[0]))));
+            case "f32::from<u16>" -> guard(() -> show(F32.fromU16((char) Integer.parseInt(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1379,6 +1546,23 @@ class RustFamiliesTest {
             case "f64::next_up" -> guard(() -> show(F64.nextUp(f64(a[0]))));
             case "f64::next_down" -> guard(() -> show(F64.nextDown(f64(a[0]))));
             case "f64::midpoint" -> guard(() -> show(F64.midpoint(f64(a[0]), f64(a[1]))));
+            case "f64::eq" -> guard(() -> show(F64.eq(f64(a[0]), f64(a[1]))));
+            case "f64::ne" -> guard(() -> show(F64.ne(f64(a[0]), f64(a[1]))));
+            case "f64::partial_cmp" -> guard(() -> show(F64.partialCmp(f64(a[0]), f64(a[1]))));
+            case "f64::lt" -> guard(() -> show(F64.lt(f64(a[0]), f64(a[1]))));
+            case "f64::le" -> guard(() -> show(F64.le(f64(a[0]), f64(a[1]))));
+            case "f64::gt" -> guard(() -> show(F64.gt(f64(a[0]), f64(a[1]))));
+            case "f64::ge" -> guard(() -> show(F64.ge(f64(a[0]), f64(a[1]))));
+            case "f64::clone" -> guard(() -> show(F64.clone(f64(a[0]))));
+            case "f64::default" -> guard(() -> show(F64.default_()));
+            case "f64::from<bool>" -> guard(() -> show(F64.fromBool(Boolean.parseBoolean(a[0]))));
+            case "f64::from<i8>" -> guard(() -> show(F64.fromI8((byte) Long.parseLong(a[0]))));
+            case "f64::from<i16>" -> guard(() -> show(F64.fromI16((short) Long.parseLong(a[0]))));
+            case "f64::from<i32>" -> guard(() -> show(F64.fromI32((int) Long.parseLong(a[0]))));
+            case "f64::from<u8>" -> guard(() -> show(F64.fromU8((byte) Long.parseLong(a[0]))));
+            case "f64::from<u16>" -> guard(() -> show(F64.fromU16((char) Integer.parseInt(a[0]))));
+            case "f64::from<u32>" -> guard(() -> show(F64.fromU32((int) Long.parseLong(a[0]))));
+            case "f64::from<f32>" -> guard(() -> show(F64.fromF32(f32(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1464,6 +1648,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<i8>::bitand" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).bitand(new SaturatingI8((byte) Long.parseLong(a[1])))));
             case "core::num::Saturating<i8>::bitor" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).bitor(new SaturatingI8((byte) Long.parseLong(a[1])))));
             case "core::num::Saturating<i8>::bitxor" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).bitxor(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::eq" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).eq(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::ne" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).ne(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::partial_cmp" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).partialCmp(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::lt" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).lt(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::le" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).le(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::gt" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).gt(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::ge" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).ge(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::cmp" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).cmp(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::max" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).max(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::min" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).min(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::clone" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<i8>::default" -> guard(() -> show(SaturatingI8.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1497,6 +1693,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<i16>::bitand" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).bitand(new SaturatingI16((short) Long.parseLong(a[1])))));
             case "core::num::Saturating<i16>::bitor" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).bitor(new SaturatingI16((short) Long.parseLong(a[1])))));
             case "core::num::Saturating<i16>::bitxor" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).bitxor(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::eq" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).eq(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::ne" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).ne(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::partial_cmp" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).partialCmp(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::lt" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).lt(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::le" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).le(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::gt" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).gt(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::ge" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).ge(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::cmp" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).cmp(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::max" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).max(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::min" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).min(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::clone" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<i16>::default" -> guard(() -> show(SaturatingI16.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1530,6 +1738,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<i32>::bitand" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).bitand(new SaturatingI32((int) Long.parseLong(a[1])))));
             case "core::num::Saturating<i32>::bitor" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).bitor(new SaturatingI32((int) Long.parseLong(a[1])))));
             case "core::num::Saturating<i32>::bitxor" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).bitxor(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::eq" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).eq(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::ne" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).ne(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::partial_cmp" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).partialCmp(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::lt" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).lt(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::le" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).le(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::gt" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).gt(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::ge" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).ge(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::cmp" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).cmp(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::max" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).max(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::min" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).min(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::clone" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<i32>::default" -> guard(() -> show(SaturatingI32.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1563,6 +1783,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<i64>::bitand" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).bitand(new SaturatingI64(Long.parseLong(a[1])))));
             case "core::num::Saturating<i64>::bitor" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).bitor(new SaturatingI64(Long.parseLong(a[1])))));
             case "core::num::Saturating<i64>::bitxor" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).bitxor(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::eq" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).eq(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::ne" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).ne(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::partial_cmp" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).partialCmp(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::lt" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).lt(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::le" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).le(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::gt" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).gt(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::ge" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).ge(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::cmp" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).cmp(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::max" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).max(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::min" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).min(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::clone" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<i64>::default" -> guard(() -> show(SaturatingI64.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1596,6 +1828,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<isize>::bitand" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).bitand(new SaturatingISize(Long.parseLong(a[1])))));
             case "core::num::Saturating<isize>::bitor" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).bitor(new SaturatingISize(Long.parseLong(a[1])))));
             case "core::num::Saturating<isize>::bitxor" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).bitxor(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::eq" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).eq(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::ne" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).ne(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::partial_cmp" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).partialCmp(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::lt" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).lt(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::le" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).le(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::gt" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).gt(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::ge" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).ge(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::cmp" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).cmp(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::max" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).max(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::min" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).min(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::clone" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<isize>::default" -> guard(() -> show(SaturatingISize.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1624,6 +1868,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<u8>::bitand" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).bitand(new SaturatingU8((byte) Long.parseLong(a[1])))));
             case "core::num::Saturating<u8>::bitor" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).bitor(new SaturatingU8((byte) Long.parseLong(a[1])))));
             case "core::num::Saturating<u8>::bitxor" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).bitxor(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::eq" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).eq(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::ne" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).ne(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::partial_cmp" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).partialCmp(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::lt" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).lt(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::le" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).le(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::gt" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).gt(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::ge" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).ge(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::cmp" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).cmp(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::max" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).max(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::min" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).min(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::clone" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<u8>::default" -> guard(() -> show(SaturatingU8.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1652,6 +1908,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<u16>::bitand" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).bitand(new SaturatingU16((char) Integer.parseInt(a[1])))));
             case "core::num::Saturating<u16>::bitor" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).bitor(new SaturatingU16((char) Integer.parseInt(a[1])))));
             case "core::num::Saturating<u16>::bitxor" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).bitxor(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::eq" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).eq(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::ne" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).ne(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::partial_cmp" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).partialCmp(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::lt" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).lt(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::le" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).le(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::gt" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).gt(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::ge" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).ge(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::cmp" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).cmp(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::max" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).max(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::min" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).min(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::clone" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).clone()));
+            case "core::num::Saturating<u16>::default" -> guard(() -> show(SaturatingU16.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1680,6 +1948,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<u32>::bitand" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).bitand(new SaturatingU32((int) Long.parseLong(a[1])))));
             case "core::num::Saturating<u32>::bitor" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).bitor(new SaturatingU32((int) Long.parseLong(a[1])))));
             case "core::num::Saturating<u32>::bitxor" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).bitxor(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::eq" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).eq(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::ne" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).ne(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::partial_cmp" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).partialCmp(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::lt" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).lt(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::le" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).le(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::gt" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).gt(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::ge" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).ge(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::cmp" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).cmp(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::max" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).max(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::min" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).min(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::clone" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<u32>::default" -> guard(() -> show(SaturatingU32.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1708,6 +1988,18 @@ class RustFamiliesTest {
             case "core::num::Saturating<u64>::bitand" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).bitand(new SaturatingU64(Long.parseLong(a[1])))));
             case "core::num::Saturating<u64>::bitor" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).bitor(new SaturatingU64(Long.parseLong(a[1])))));
             case "core::num::Saturating<u64>::bitxor" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).bitxor(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::eq" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).eq(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::ne" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).ne(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::partial_cmp" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).partialCmp(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::lt" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).lt(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::le" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).le(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::gt" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).gt(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::ge" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).ge(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::cmp" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).cmp(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::max" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).max(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::min" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).min(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::clone" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<u64>::default" -> guard(() -> show(SaturatingU64.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1736,6 +2028,328 @@ class RustFamiliesTest {
             case "core::num::Saturating<usize>::bitand" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).bitand(new SaturatingUSize(Long.parseLong(a[1])))));
             case "core::num::Saturating<usize>::bitor" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).bitor(new SaturatingUSize(Long.parseLong(a[1])))));
             case "core::num::Saturating<usize>::bitxor" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).bitxor(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::eq" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).eq(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::ne" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).ne(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::partial_cmp" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).partialCmp(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::lt" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).lt(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::le" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).le(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::gt" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).gt(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::ge" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).ge(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::cmp" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).cmp(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::max" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).max(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::min" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).min(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::clone" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).clone()));
+            case "core::num::Saturating<usize>::default" -> guard(() -> show(SaturatingUSize.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingI8(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<i8>::reverse_bits" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<i8>::add" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).add(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::sub" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).sub(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::mul" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).mul(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::div" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).div(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::rem" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).rem(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::neg" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<i8>::not" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<i8>::bitand" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).bitand(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::bitor" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).bitor(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::bitxor" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).bitxor(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::shl" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i8>::shr" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i8>::eq" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).eq(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::ne" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).ne(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::partial_cmp" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).partialCmp(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::lt" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).lt(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::le" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).le(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::gt" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).gt(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::ge" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).ge(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::cmp" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).cmp(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::max" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).max(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::min" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).min(new WrappingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i8>::clone" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<i8>::default" -> guard(() -> show(WrappingI8.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingI16(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<i16>::reverse_bits" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<i16>::add" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).add(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::sub" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).sub(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::mul" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).mul(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::div" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).div(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::rem" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).rem(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::neg" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<i16>::not" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<i16>::bitand" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).bitand(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::bitor" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).bitor(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::bitxor" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).bitxor(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::shl" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i16>::shr" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i16>::eq" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).eq(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::ne" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).ne(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::partial_cmp" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).partialCmp(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::lt" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).lt(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::le" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).le(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::gt" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).gt(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::ge" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).ge(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::cmp" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).cmp(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::max" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).max(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::min" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).min(new WrappingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i16>::clone" -> guard(() -> show(new WrappingI16((short) Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<i16>::default" -> guard(() -> show(WrappingI16.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingI32(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<i32>::reverse_bits" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<i32>::add" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).add(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::sub" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).sub(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::mul" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).mul(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::div" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).div(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::rem" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).rem(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::neg" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<i32>::not" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<i32>::bitand" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).bitand(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::bitor" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).bitor(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::bitxor" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).bitxor(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::shl" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i32>::shr" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i32>::eq" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).eq(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::ne" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).ne(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::partial_cmp" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).partialCmp(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::lt" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).lt(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::le" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).le(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::gt" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).gt(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::ge" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).ge(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::cmp" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).cmp(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::max" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).max(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::min" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).min(new WrappingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i32>::clone" -> guard(() -> show(new WrappingI32((int) Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<i32>::default" -> guard(() -> show(WrappingI32.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingI64(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<i64>::reverse_bits" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<i64>::add" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).add(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::sub" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).sub(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::mul" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).mul(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::div" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).div(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::rem" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).rem(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::neg" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<i64>::not" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<i64>::bitand" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).bitand(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::bitor" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).bitor(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::bitxor" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).bitxor(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::shl" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i64>::shr" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i64>::eq" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).eq(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::ne" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).ne(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::partial_cmp" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).partialCmp(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::lt" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).lt(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::le" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).le(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::gt" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).gt(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::ge" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).ge(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::cmp" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).cmp(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::max" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).max(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::min" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).min(new WrappingI64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<i64>::clone" -> guard(() -> show(new WrappingI64(Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<i64>::default" -> guard(() -> show(WrappingI64.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingIsize(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<isize>::reverse_bits" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<isize>::add" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).add(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::sub" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).sub(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::mul" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).mul(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::div" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).div(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::rem" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).rem(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::neg" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<isize>::not" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<isize>::bitand" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).bitand(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::bitor" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).bitor(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::bitxor" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).bitxor(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::shl" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<isize>::shr" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<isize>::eq" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).eq(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::ne" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).ne(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::partial_cmp" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).partialCmp(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::lt" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).lt(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::le" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).le(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::gt" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).gt(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::ge" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).ge(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::cmp" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).cmp(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::max" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).max(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::min" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).min(new WrappingISize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<isize>::clone" -> guard(() -> show(new WrappingISize(Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<isize>::default" -> guard(() -> show(WrappingISize.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingU8(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<u8>::reverse_bits" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<u8>::add" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).add(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::sub" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).sub(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::mul" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).mul(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::div" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).div(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::rem" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).rem(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::neg" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<u8>::not" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<u8>::bitand" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).bitand(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::bitor" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).bitor(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::bitxor" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).bitxor(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::shl" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u8>::shr" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u8>::eq" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).eq(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::ne" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).ne(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::partial_cmp" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).partialCmp(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::lt" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).lt(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::le" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).le(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::gt" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).gt(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::ge" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).ge(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::cmp" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).cmp(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::max" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).max(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::min" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).min(new WrappingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u8>::clone" -> guard(() -> show(new WrappingU8((byte) Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<u8>::default" -> guard(() -> show(WrappingU8.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingU16(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<u16>::reverse_bits" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).reverseBits()));
+            case "core::num::Wrapping<u16>::add" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).add(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::sub" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).sub(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::mul" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).mul(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::div" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).div(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::rem" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).rem(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::neg" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).neg()));
+            case "core::num::Wrapping<u16>::not" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).not()));
+            case "core::num::Wrapping<u16>::bitand" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).bitand(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::bitor" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).bitor(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::bitxor" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).bitxor(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::shl" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u16>::shr" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u16>::eq" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).eq(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::ne" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).ne(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::partial_cmp" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).partialCmp(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::lt" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).lt(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::le" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).le(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::gt" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).gt(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::ge" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).ge(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::cmp" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).cmp(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::max" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).max(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::min" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).min(new WrappingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Wrapping<u16>::clone" -> guard(() -> show(new WrappingU16((char) Integer.parseInt(a[0])).clone()));
+            case "core::num::Wrapping<u16>::default" -> guard(() -> show(WrappingU16.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingU32(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<u32>::reverse_bits" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<u32>::add" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).add(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::sub" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).sub(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::mul" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).mul(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::div" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).div(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::rem" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).rem(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::neg" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<u32>::not" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<u32>::bitand" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).bitand(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::bitor" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).bitor(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::bitxor" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).bitxor(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::shl" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u32>::shr" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u32>::eq" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).eq(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::ne" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).ne(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::partial_cmp" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).partialCmp(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::lt" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).lt(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::le" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).le(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::gt" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).gt(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::ge" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).ge(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::cmp" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).cmp(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::max" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).max(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::min" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).min(new WrappingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u32>::clone" -> guard(() -> show(new WrappingU32((int) Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<u32>::default" -> guard(() -> show(WrappingU32.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingU64(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<u64>::reverse_bits" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<u64>::add" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).add(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::sub" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).sub(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::mul" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).mul(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::div" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).div(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::rem" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).rem(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::neg" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<u64>::not" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<u64>::bitand" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).bitand(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::bitor" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).bitor(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::bitxor" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).bitxor(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::shl" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u64>::shr" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u64>::eq" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).eq(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::ne" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).ne(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::partial_cmp" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).partialCmp(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::lt" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).lt(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::le" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).le(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::gt" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).gt(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::ge" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).ge(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::cmp" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).cmp(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::max" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).max(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::min" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).min(new WrappingU64(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<u64>::clone" -> guard(() -> show(new WrappingU64(Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<u64>::default" -> guard(() -> show(WrappingU64.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingUsize(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<usize>::reverse_bits" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).reverseBits()));
+            case "core::num::Wrapping<usize>::add" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).add(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::sub" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).sub(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::mul" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).mul(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::div" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).div(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::rem" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).rem(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::neg" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).neg()));
+            case "core::num::Wrapping<usize>::not" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).not()));
+            case "core::num::Wrapping<usize>::bitand" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).bitand(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::bitor" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).bitor(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::bitxor" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).bitxor(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::shl" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<usize>::shr" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<usize>::eq" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).eq(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::ne" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).ne(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::partial_cmp" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).partialCmp(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::lt" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).lt(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::le" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).le(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::gt" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).gt(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::ge" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).ge(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::cmp" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).cmp(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::max" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).max(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::min" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).min(new WrappingUSize(Long.parseLong(a[1])))));
+            case "core::num::Wrapping<usize>::clone" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).clone()));
+            case "core::num::Wrapping<usize>::default" -> guard(() -> show(WrappingUSize.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1763,6 +2377,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<i8>::trailing_zeros" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<i8>::is_negative" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<i8>::is_positive" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<i8>::eq" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().eq(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::ne" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().ne(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::partial_cmp" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().partialCmp(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::lt" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().lt(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::le" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().le(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::gt" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().gt(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::ge" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().ge(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::cmp" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().cmp(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::max" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().max(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::min" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().min(NonZeroI8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i8>::clone" -> guard(() -> show(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1790,6 +2415,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<i16>::trailing_zeros" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<i16>::is_negative" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<i16>::is_positive" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<i16>::eq" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().eq(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::ne" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().ne(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::partial_cmp" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().partialCmp(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::lt" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().lt(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::le" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().le(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::gt" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().gt(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::ge" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().ge(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::cmp" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().cmp(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::max" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().max(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::min" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().min(NonZeroI16.new_((short) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i16>::clone" -> guard(() -> show(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1817,6 +2453,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<i32>::trailing_zeros" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<i32>::is_negative" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<i32>::is_positive" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<i32>::eq" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().eq(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::ne" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().ne(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::partial_cmp" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().partialCmp(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::lt" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().lt(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::le" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().le(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::gt" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().gt(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::ge" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().ge(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::cmp" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().cmp(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::max" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().max(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::min" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().min(NonZeroI32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i32>::clone" -> guard(() -> show(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1844,6 +2491,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<i64>::trailing_zeros" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<i64>::is_negative" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<i64>::is_positive" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<i64>::eq" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().eq(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::ne" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().ne(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::partial_cmp" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().partialCmp(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::lt" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().lt(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::le" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().le(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::gt" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().gt(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::ge" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().ge(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::cmp" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().cmp(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::max" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().max(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::min" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().min(NonZeroI64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<i64>::clone" -> guard(() -> show(NonZeroI64.new_(Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1871,6 +2529,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<isize>::trailing_zeros" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().trailingZeros()));
             case "core::num::NonZero<isize>::is_negative" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().isNegative()));
             case "core::num::NonZero<isize>::is_positive" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().isPositive()));
+            case "core::num::NonZero<isize>::eq" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().eq(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::ne" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().ne(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::partial_cmp" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().partialCmp(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::lt" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().lt(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::le" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().le(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::gt" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().gt(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::ge" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().ge(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::cmp" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().cmp(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::max" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().max(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::min" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().min(NonZeroISize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<isize>::clone" -> guard(() -> show(NonZeroISize.new_(Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1896,6 +2565,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<u8>::ilog10" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().ilog10()));
             case "core::num::NonZero<u8>::isqrt" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().isqrt()));
             case "core::num::NonZero<u8>::midpoint" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().midpoint(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::eq" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().eq(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::ne" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().ne(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::partial_cmp" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().partialCmp(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::lt" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().lt(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::le" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().le(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::gt" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().gt(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::ge" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().ge(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::cmp" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().cmp(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::max" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().max(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::min" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().min(NonZeroU8.new_((byte) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u8>::clone" -> guard(() -> show(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1921,6 +2601,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<u16>::ilog10" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().ilog10()));
             case "core::num::NonZero<u16>::isqrt" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().isqrt()));
             case "core::num::NonZero<u16>::midpoint" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().midpoint(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::eq" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().eq(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::ne" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().ne(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::partial_cmp" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().partialCmp(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::lt" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().lt(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::le" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().le(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::gt" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().gt(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::ge" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().ge(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::cmp" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().cmp(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::max" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().max(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::min" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().min(NonZeroU16.new_((char) Integer.parseInt(a[1])).unwrap())));
+            case "core::num::NonZero<u16>::clone" -> guard(() -> show(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1946,6 +2637,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<u32>::ilog10" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().ilog10()));
             case "core::num::NonZero<u32>::isqrt" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().isqrt()));
             case "core::num::NonZero<u32>::midpoint" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().midpoint(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::eq" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().eq(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::ne" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().ne(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::partial_cmp" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().partialCmp(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::lt" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().lt(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::le" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().le(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::gt" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().gt(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::ge" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().ge(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::cmp" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().cmp(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::max" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().max(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::min" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().min(NonZeroU32.new_((int) Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u32>::clone" -> guard(() -> show(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1971,6 +2673,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<u64>::ilog10" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().ilog10()));
             case "core::num::NonZero<u64>::isqrt" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().isqrt()));
             case "core::num::NonZero<u64>::midpoint" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().midpoint(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::eq" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().eq(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::ne" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().ne(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::partial_cmp" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().partialCmp(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::lt" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().lt(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::le" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().le(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::gt" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().gt(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::ge" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().ge(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::cmp" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().cmp(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::max" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().max(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::min" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().min(NonZeroU64.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<u64>::clone" -> guard(() -> show(NonZeroU64.new_(Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1996,6 +2709,17 @@ class RustFamiliesTest {
             case "core::num::NonZero<usize>::ilog10" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().ilog10()));
             case "core::num::NonZero<usize>::isqrt" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().isqrt()));
             case "core::num::NonZero<usize>::midpoint" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().midpoint(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::eq" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().eq(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::ne" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().ne(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::partial_cmp" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().partialCmp(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::lt" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().lt(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::le" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().le(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::gt" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().gt(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::ge" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().ge(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::cmp" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().cmp(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::max" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().max(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::min" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().min(NonZeroUSize.new_(Long.parseLong(a[1])).unwrap())));
+            case "core::num::NonZero<usize>::clone" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

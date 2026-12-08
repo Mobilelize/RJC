@@ -446,7 +446,7 @@ class Crate:
                     if entry:
                         self.row(f"{path}::{entry['name']}", "variant", entry,
                                  self.variant(inner["variants"].index(variant), entry["inner"]["variant"]))
-            self.impls(inner["impls"], path)
+            self.impls(inner["impls"], path, item["id"])
         else:
             self.incomplete[f"item kind {kind}"] += 1
 
@@ -491,7 +491,7 @@ class Crate:
             else:
                 self.incomplete[f"member kind {kind}"] += 1
 
-    def impls(self, identifiers, path):
+    def impls(self, identifiers, path, listed=None):
         blocks = []
         for identifier in identifiers:
             block = self.index.get(str(identifier))
@@ -528,6 +528,11 @@ class Crate:
                 self.members(unique, path, "", public_only=True, outer=outer)
                 self.members(shared, path + arguments, "", public_only=True, outer=outer)
             else:
+                # rustdoc also lists, with a type, the implementations that only name it as an
+                # argument: `impl From<i32> for i64` with i32. That row belongs to i64.
+                foreign = target["primitive"] != path if "primitive" in target                     else "resolved_path" in target and listed is not None and target["resolved_path"]["id"] != listed
+                if foreign:
+                    continue
                 trait = inner["trait"]
                 name = self.path_of(trait["id"]) or trait["path"]
                 # `[unsafe ][impl<T> ][type Item = &'a T; ...]`: what the trait's functions need to

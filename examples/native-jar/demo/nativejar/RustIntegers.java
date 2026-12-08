@@ -551,6 +551,38 @@ public final class RustIntegers {
         return I8.strictRemEuclid(a0, a1);
     }
 
+    public static boolean i8Eq(byte a0, byte a1) {
+        return I8.eq(a0, a1);
+    }
+
+    public static boolean i8Ne(byte a0, byte a1) {
+        return I8.ne(a0, a1);
+    }
+
+    public static boolean i8Lt(byte a0, byte a1) {
+        return I8.lt(a0, a1);
+    }
+
+    public static boolean i8Le(byte a0, byte a1) {
+        return I8.le(a0, a1);
+    }
+
+    public static boolean i8Gt(byte a0, byte a1) {
+        return I8.gt(a0, a1);
+    }
+
+    public static boolean i8Ge(byte a0, byte a1) {
+        return I8.ge(a0, a1);
+    }
+
+    public static byte i8Clone(byte a0) {
+        return I8.clone(a0);
+    }
+
+    public static byte i8Default() {
+        return I8.default_();
+    }
+
     public static boolean i8CmpIsLt(byte a0, byte a1) {
         return I8.cmp(a0, a1).isLt();
     }
@@ -1087,12 +1119,52 @@ public final class RustIntegers {
         return I16.strictRemEuclid(a0, a1);
     }
 
+    public static boolean i16Eq(short a0, short a1) {
+        return I16.eq(a0, a1);
+    }
+
+    public static boolean i16Ne(short a0, short a1) {
+        return I16.ne(a0, a1);
+    }
+
+    public static boolean i16Lt(short a0, short a1) {
+        return I16.lt(a0, a1);
+    }
+
+    public static boolean i16Le(short a0, short a1) {
+        return I16.le(a0, a1);
+    }
+
+    public static boolean i16Gt(short a0, short a1) {
+        return I16.gt(a0, a1);
+    }
+
+    public static boolean i16Ge(short a0, short a1) {
+        return I16.ge(a0, a1);
+    }
+
+    public static short i16Clone(short a0) {
+        return I16.clone(a0);
+    }
+
+    public static short i16Default() {
+        return I16.default_();
+    }
+
     public static boolean i16CmpIsLt(short a0, short a1) {
         return I16.cmp(a0, a1).isLt();
     }
 
     public static boolean i16CmpIsGt(short a0, short a1) {
         return I16.cmp(a0, a1).isGt();
+    }
+
+    public static short i16FromI8(byte a0) {
+        return I16.fromI8(a0);
+    }
+
+    public static short i16FromU8(byte a0) {
+        return I16.fromU8(a0);
     }
 
     public static int i32WrappingAdd(int a0, int a1) {
@@ -1623,12 +1695,60 @@ public final class RustIntegers {
         return I32.strictRemEuclid(a0, a1);
     }
 
+    public static boolean i32Eq(int a0, int a1) {
+        return I32.eq(a0, a1);
+    }
+
+    public static boolean i32Ne(int a0, int a1) {
+        return I32.ne(a0, a1);
+    }
+
+    public static boolean i32Lt(int a0, int a1) {
+        return I32.lt(a0, a1);
+    }
+
+    public static boolean i32Le(int a0, int a1) {
+        return I32.le(a0, a1);
+    }
+
+    public static boolean i32Gt(int a0, int a1) {
+        return I32.gt(a0, a1);
+    }
+
+    public static boolean i32Ge(int a0, int a1) {
+        return I32.ge(a0, a1);
+    }
+
+    public static int i32Clone(int a0) {
+        return I32.clone(a0);
+    }
+
+    public static int i32Default() {
+        return I32.default_();
+    }
+
     public static boolean i32CmpIsLt(int a0, int a1) {
         return I32.cmp(a0, a1).isLt();
     }
 
     public static boolean i32CmpIsGt(int a0, int a1) {
         return I32.cmp(a0, a1).isGt();
+    }
+
+    public static int i32FromI8(byte a0) {
+        return I32.fromI8(a0);
+    }
+
+    public static int i32FromI16(short a0) {
+        return I32.fromI16(a0);
+    }
+
+    public static int i32FromU8(byte a0) {
+        return I32.fromU8(a0);
+    }
+
+    public static int i32FromU16(char a0) {
+        return I32.fromU16(a0);
     }
 
     public static long i64WrappingAdd(long a0, long a1) {
@@ -2159,12 +2279,68 @@ public final class RustIntegers {
         return I64.strictRemEuclid(a0, a1);
     }
 
+    public static boolean i64Eq(long a0, long a1) {
+        return I64.eq(a0, a1);
+    }
+
+    public static boolean i64Ne(long a0, long a1) {
+        return I64.ne(a0, a1);
+    }
+
+    public static boolean i64Lt(long a0, long a1) {
+        return I64.lt(a0, a1);
+    }
+
+    public static boolean i64Le(long a0, long a1) {
+        return I64.le(a0, a1);
+    }
+
+    public static boolean i64Gt(long a0, long a1) {
+        return I64.gt(a0, a1);
+    }
+
+    public static boolean i64Ge(long a0, long a1) {
+        return I64.ge(a0, a1);
+    }
+
+    public static long i64Clone(long a0) {
+        return I64.clone(a0);
+    }
+
+    public static long i64Default() {
+        return I64.default_();
+    }
+
     public static boolean i64CmpIsLt(long a0, long a1) {
         return I64.cmp(a0, a1).isLt();
     }
 
     public static boolean i64CmpIsGt(long a0, long a1) {
         return I64.cmp(a0, a1).isGt();
+    }
+
+    public static long i64FromI8(byte a0) {
+        return I64.fromI8(a0);
+    }
+
+    public static long i64FromI16(short a0) {
+        return I64.fromI16(a0);
+    }
+
+    public static long i64FromI32(int a0) {
+        return I64.fromI32(a0);
+    }
+
+    public static long i64FromU8(byte a0) {
+        return I64.fromU8(a0);
+    }
+
+    public static long i64FromU16(char a0) {
+        return I64.fromU16(a0);
+    }
+
+    public static long i64FromU32(int a0) {
+        return I64.fromU32(a0);
     }
 
     public static long isizeWrappingAdd(long a0, long a1) {
@@ -2695,12 +2871,56 @@ public final class RustIntegers {
         return ISize.strictRemEuclid(a0, a1);
     }
 
+    public static boolean isizeEq(long a0, long a1) {
+        return ISize.eq(a0, a1);
+    }
+
+    public static boolean isizeNe(long a0, long a1) {
+        return ISize.ne(a0, a1);
+    }
+
+    public static boolean isizeLt(long a0, long a1) {
+        return ISize.lt(a0, a1);
+    }
+
+    public static boolean isizeLe(long a0, long a1) {
+        return ISize.le(a0, a1);
+    }
+
+    public static boolean isizeGt(long a0, long a1) {
+        return ISize.gt(a0, a1);
+    }
+
+    public static boolean isizeGe(long a0, long a1) {
+        return ISize.ge(a0, a1);
+    }
+
+    public static long isizeClone(long a0) {
+        return ISize.clone(a0);
+    }
+
+    public static long isizeDefault() {
+        return ISize.default_();
+    }
+
     public static boolean isizeCmpIsLt(long a0, long a1) {
         return ISize.cmp(a0, a1).isLt();
     }
 
     public static boolean isizeCmpIsGt(long a0, long a1) {
         return ISize.cmp(a0, a1).isGt();
+    }
+
+    public static long isizeFromI8(byte a0) {
+        return ISize.fromI8(a0);
+    }
+
+    public static long isizeFromI16(short a0) {
+        return ISize.fromI16(a0);
+    }
+
+    public static long isizeFromU8(byte a0) {
+        return ISize.fromU8(a0);
     }
 
     public static byte u8WrappingAdd(byte a0, byte a1) {
@@ -3275,6 +3495,38 @@ public final class RustIntegers {
         return U8.eqIgnoreAsciiCase(a0, a1);
     }
 
+    public static boolean u8Eq(byte a0, byte a1) {
+        return U8.eq(a0, a1);
+    }
+
+    public static boolean u8Ne(byte a0, byte a1) {
+        return U8.ne(a0, a1);
+    }
+
+    public static boolean u8Lt(byte a0, byte a1) {
+        return U8.lt(a0, a1);
+    }
+
+    public static boolean u8Le(byte a0, byte a1) {
+        return U8.le(a0, a1);
+    }
+
+    public static boolean u8Gt(byte a0, byte a1) {
+        return U8.gt(a0, a1);
+    }
+
+    public static boolean u8Ge(byte a0, byte a1) {
+        return U8.ge(a0, a1);
+    }
+
+    public static byte u8Clone(byte a0) {
+        return U8.clone(a0);
+    }
+
+    public static byte u8Default() {
+        return U8.default_();
+    }
+
     public static boolean u8CmpIsLt(byte a0, byte a1) {
         return U8.cmp(a0, a1).isLt();
     }
@@ -3799,12 +4051,48 @@ public final class RustIntegers {
         return U16.strictRemEuclid(a0, a1);
     }
 
+    public static boolean u16Eq(char a0, char a1) {
+        return U16.eq(a0, a1);
+    }
+
+    public static boolean u16Ne(char a0, char a1) {
+        return U16.ne(a0, a1);
+    }
+
+    public static boolean u16Lt(char a0, char a1) {
+        return U16.lt(a0, a1);
+    }
+
+    public static boolean u16Le(char a0, char a1) {
+        return U16.le(a0, a1);
+    }
+
+    public static boolean u16Gt(char a0, char a1) {
+        return U16.gt(a0, a1);
+    }
+
+    public static boolean u16Ge(char a0, char a1) {
+        return U16.ge(a0, a1);
+    }
+
+    public static char u16Clone(char a0) {
+        return U16.clone(a0);
+    }
+
+    public static char u16Default() {
+        return U16.default_();
+    }
+
     public static boolean u16CmpIsLt(char a0, char a1) {
         return U16.cmp(a0, a1).isLt();
     }
 
     public static boolean u16CmpIsGt(char a0, char a1) {
         return U16.cmp(a0, a1).isGt();
+    }
+
+    public static char u16FromU8(byte a0) {
+        return U16.fromU8(a0);
     }
 
     public static int u32WrappingAdd(int a0, int a1) {
@@ -4323,12 +4611,52 @@ public final class RustIntegers {
         return U32.strictRemEuclid(a0, a1);
     }
 
+    public static boolean u32Eq(int a0, int a1) {
+        return U32.eq(a0, a1);
+    }
+
+    public static boolean u32Ne(int a0, int a1) {
+        return U32.ne(a0, a1);
+    }
+
+    public static boolean u32Lt(int a0, int a1) {
+        return U32.lt(a0, a1);
+    }
+
+    public static boolean u32Le(int a0, int a1) {
+        return U32.le(a0, a1);
+    }
+
+    public static boolean u32Gt(int a0, int a1) {
+        return U32.gt(a0, a1);
+    }
+
+    public static boolean u32Ge(int a0, int a1) {
+        return U32.ge(a0, a1);
+    }
+
+    public static int u32Clone(int a0) {
+        return U32.clone(a0);
+    }
+
+    public static int u32Default() {
+        return U32.default_();
+    }
+
     public static boolean u32CmpIsLt(int a0, int a1) {
         return U32.cmp(a0, a1).isLt();
     }
 
     public static boolean u32CmpIsGt(int a0, int a1) {
         return U32.cmp(a0, a1).isGt();
+    }
+
+    public static int u32FromU8(byte a0) {
+        return U32.fromU8(a0);
+    }
+
+    public static int u32FromU16(char a0) {
+        return U32.fromU16(a0);
     }
 
     public static long u64WrappingAdd(long a0, long a1) {
@@ -4847,12 +5175,56 @@ public final class RustIntegers {
         return U64.strictRemEuclid(a0, a1);
     }
 
+    public static boolean u64Eq(long a0, long a1) {
+        return U64.eq(a0, a1);
+    }
+
+    public static boolean u64Ne(long a0, long a1) {
+        return U64.ne(a0, a1);
+    }
+
+    public static boolean u64Lt(long a0, long a1) {
+        return U64.lt(a0, a1);
+    }
+
+    public static boolean u64Le(long a0, long a1) {
+        return U64.le(a0, a1);
+    }
+
+    public static boolean u64Gt(long a0, long a1) {
+        return U64.gt(a0, a1);
+    }
+
+    public static boolean u64Ge(long a0, long a1) {
+        return U64.ge(a0, a1);
+    }
+
+    public static long u64Clone(long a0) {
+        return U64.clone(a0);
+    }
+
+    public static long u64Default() {
+        return U64.default_();
+    }
+
     public static boolean u64CmpIsLt(long a0, long a1) {
         return U64.cmp(a0, a1).isLt();
     }
 
     public static boolean u64CmpIsGt(long a0, long a1) {
         return U64.cmp(a0, a1).isGt();
+    }
+
+    public static long u64FromU8(byte a0) {
+        return U64.fromU8(a0);
+    }
+
+    public static long u64FromU16(char a0) {
+        return U64.fromU16(a0);
+    }
+
+    public static long u64FromU32(int a0) {
+        return U64.fromU32(a0);
     }
 
     public static long usizeWrappingAdd(long a0, long a1) {
@@ -5371,12 +5743,52 @@ public final class RustIntegers {
         return USize.strictRemEuclid(a0, a1);
     }
 
+    public static boolean usizeEq(long a0, long a1) {
+        return USize.eq(a0, a1);
+    }
+
+    public static boolean usizeNe(long a0, long a1) {
+        return USize.ne(a0, a1);
+    }
+
+    public static boolean usizeLt(long a0, long a1) {
+        return USize.lt(a0, a1);
+    }
+
+    public static boolean usizeLe(long a0, long a1) {
+        return USize.le(a0, a1);
+    }
+
+    public static boolean usizeGt(long a0, long a1) {
+        return USize.gt(a0, a1);
+    }
+
+    public static boolean usizeGe(long a0, long a1) {
+        return USize.ge(a0, a1);
+    }
+
+    public static long usizeClone(long a0) {
+        return USize.clone(a0);
+    }
+
+    public static long usizeDefault() {
+        return USize.default_();
+    }
+
     public static boolean usizeCmpIsLt(long a0, long a1) {
         return USize.cmp(a0, a1).isLt();
     }
 
     public static boolean usizeCmpIsGt(long a0, long a1) {
         return USize.cmp(a0, a1).isGt();
+    }
+
+    public static long usizeFromU8(byte a0) {
+        return USize.fromU8(a0);
+    }
+
+    public static long usizeFromU16(char a0) {
+        return USize.fromU16(a0);
     }
 
     public static float f32Abs(float a0) {
@@ -5503,6 +5915,54 @@ public final class RustIntegers {
         return F32.midpoint(a0, a1);
     }
 
+    public static boolean f32Eq(float a0, float a1) {
+        return F32.eq(a0, a1);
+    }
+
+    public static boolean f32Ne(float a0, float a1) {
+        return F32.ne(a0, a1);
+    }
+
+    public static boolean f32Lt(float a0, float a1) {
+        return F32.lt(a0, a1);
+    }
+
+    public static boolean f32Le(float a0, float a1) {
+        return F32.le(a0, a1);
+    }
+
+    public static boolean f32Gt(float a0, float a1) {
+        return F32.gt(a0, a1);
+    }
+
+    public static boolean f32Ge(float a0, float a1) {
+        return F32.ge(a0, a1);
+    }
+
+    public static float f32Clone(float a0) {
+        return F32.clone(a0);
+    }
+
+    public static float f32Default() {
+        return F32.default_();
+    }
+
+    public static float f32FromI8(byte a0) {
+        return F32.fromI8(a0);
+    }
+
+    public static float f32FromI16(short a0) {
+        return F32.fromI16(a0);
+    }
+
+    public static float f32FromU8(byte a0) {
+        return F32.fromU8(a0);
+    }
+
+    public static float f32FromU16(char a0) {
+        return F32.fromU16(a0);
+    }
+
     public static double f64Abs(double a0) {
         return F64.abs(a0);
     }
@@ -5625,6 +6085,66 @@ public final class RustIntegers {
 
     public static double f64Midpoint(double a0, double a1) {
         return F64.midpoint(a0, a1);
+    }
+
+    public static boolean f64Eq(double a0, double a1) {
+        return F64.eq(a0, a1);
+    }
+
+    public static boolean f64Ne(double a0, double a1) {
+        return F64.ne(a0, a1);
+    }
+
+    public static boolean f64Lt(double a0, double a1) {
+        return F64.lt(a0, a1);
+    }
+
+    public static boolean f64Le(double a0, double a1) {
+        return F64.le(a0, a1);
+    }
+
+    public static boolean f64Gt(double a0, double a1) {
+        return F64.gt(a0, a1);
+    }
+
+    public static boolean f64Ge(double a0, double a1) {
+        return F64.ge(a0, a1);
+    }
+
+    public static double f64Clone(double a0) {
+        return F64.clone(a0);
+    }
+
+    public static double f64Default() {
+        return F64.default_();
+    }
+
+    public static double f64FromI8(byte a0) {
+        return F64.fromI8(a0);
+    }
+
+    public static double f64FromI16(short a0) {
+        return F64.fromI16(a0);
+    }
+
+    public static double f64FromI32(int a0) {
+        return F64.fromI32(a0);
+    }
+
+    public static double f64FromU8(byte a0) {
+        return F64.fromU8(a0);
+    }
+
+    public static double f64FromU16(char a0) {
+        return F64.fromU16(a0);
+    }
+
+    public static double f64FromU32(int a0) {
+        return F64.fromU32(a0);
+    }
+
+    public static double f64FromF32(float a0) {
+        return F64.fromF32(a0);
     }
 
     public static boolean orderingIsEq(int a0) {

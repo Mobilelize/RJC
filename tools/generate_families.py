@@ -683,13 +683,60 @@ INTEGER_RULES.update({f"{mode}_{operation}": moded_extra(operation, mode)
 INTEGER_RULES.update(ASCII_RULES)
 INTEGER_CONSTANTS = {"MIN": lambda t: t.minimum, "MAX": lambda t: t.maximum, "BITS": lambda t: str(t.width)}
 
+PARTIAL_EQ, PARTIAL_ORD, CLONE, DEFAULT = "core::cmp::PartialEq", "core::cmp::PartialOrd", "core::clone::Clone", "core::default::Default"
+ORDER = "order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal"
+# The comparison operators are functions of traits: a < b is PartialOrd::lt(&a, &b), a == b is
+# PartialEq::eq(&a, &b). A number is copied by Clone::clone and Default::default is zero.
+COMPARISONS = {"lt": "<", "le": "<=", "gt": ">", "ge": ">="}
 # Trait -> function -> rule, for traits every integer implements.
-INTEGER_TRAIT_RULES = {ORD: {
+INTEGER_TRAIT_RULES = {
+    PARTIAL_EQ: {"eq": lambda t, result: "self == other", "ne": lambda t, result: "self != other"},
+    PARTIAL_ORD: {
+        "partial_cmp": lambda t, result: f"int order = {t.compare('self', 'other')}; return Option.some({ORDER});",
+        **{name: (lambda t, result, symbol=symbol: f"{t.compare('self', 'other')} {symbol} 0") for name, symbol in COMPARISONS.items()}},
+    CLONE: {"clone": lambda t, result: "self"},
+    DEFAULT: {"default": lambda t, result: "0"},
+    ORD: {
     "cmp": lambda t, result: (f"int order = {t.compare('self', 'other')}; "
                               "return order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal;"),
     "max": lambda t, result: f"{t.compare('self', 'other')} > 0 ? self : other",
     "min": lambda t, result: f"{t.compare('self', 'other')} > 0 ? other : self",
 }}
+FROM = "core::convert::From"
+FROM_ADAPTED = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name"
+
+
+def from_body(source, target):
+    """`From<source> for target`: every value of the source is a value of the target, so nothing is lost."""
+    if source == "bool":
+        return target.cast("value ? 1 : 0")
+    if source in BY_FLOAT:
+        return "value"
+    exact = BY_RUST[source].exact("value")
+    return f"(float) {exact}" if target.rust == "f32" else f"(double) {exact}" if target.rust == "f64" else target.cast(exact)
+
+
+def from_members(target, items, rules, facts):
+    """One member for every `From<scalar>` the snapshot lists for an integer or a float."""
+    members = []
+    for source in ["bool", *BY_RUST, *BY_FLOAT]:
+        row = items.get(f"impl {FROM}<{source}> for {target.rust}")
+        if row and row["targets"] == "all" and row["stability"].startswith("stable"):
+            members.append(Member(target.rust, target.java_class, "from", from_body(source, target), items, rules, facts,
+                                  f"{FROM}<{source}>", suffix=source, adapted=FROM_ADAPTED))
+    return members
+
+
+# The same for the floats. A NaN is not equal to anything and has no order: partial_cmp is None.
+FLOAT_TRAIT_RULES = {
+    PARTIAL_EQ: {"eq": lambda t: "self == other", "ne": lambda t: "self != other"},
+    PARTIAL_ORD: {
+        "partial_cmp": lambda t: ("return self < other ? Option.some(Ordering.Less) : self > other ? Option.some(Ordering.Greater) "
+                                  ": self == other ? Option.some(Ordering.Equal) : Option.none();"),
+        **{name: (lambda t, symbol=symbol: f"self {symbol} other") for name, symbol in COMPARISONS.items()}},
+    CLONE: {"clone": lambda t: "self"},
+    DEFAULT: {"default": lambda t: "0"},
+}
 
 # ---- enum rules --------------------------------------------------------------------------------
 
@@ -963,9 +1010,17 @@ def wrapper(name, generics, parameters, result, body, fallible):
 class Member:
     """One Rust function of one type, with everything derived from the snapshot, the facts and the rule."""
 
-    def __init__(self, owner, java_class, name, body, items, rules, facts, trait=None, package="dev.rjc.rust"):
+    def __init__(self, owner, java_class, name, body, items, rules, facts, trait=None, package="dev.rjc.rust",
+                 suffix="", adapted=""):
+        """`suffix` names one of several implementations of the same trait function in the Java
+        name (from -> fromU8), with the stated reason `adapted`."""
+        self.suffix, self.adapted = suffix, adapted
+        # A trait may be written with the arguments that choose the implementation: core::ops::Shl<usize>.
+        self.trait_text, self.wanted = trait, None
+        if trait and "<" in trait:
+            trait, self.wanted = rust_signature.type_arguments(trait)
         self.owner, self.java_class, self.name, self.trait, self.package = owner, java_class, name, trait, package
-        self.identifier = f"{owner}::{name}"                     # the name of the test cases
+        self.identifier = f"{owner}::{name}" + (f"<{suffix}>" if suffix else "")      # the name of the test cases
         self.item_id = f"{trait or owner}::{name}"               # the snapshot row
         self.wrapped = WRAPPED.get(owner)
         # A function of the generic struct is one row for every instance: core::num::NonZero::new.
@@ -980,23 +1035,28 @@ class Member:
         if self.wrapped:
             short = f"{self.wrapped[0].java}<{self.wrapped[1].rust}>"
             if trait:
-                self.fixed = rust_signature.implementation(items, trait, self.wrapped[0].rust, short)
+                self.fixed = rust_signature.implementation(items, trait, self.wrapped[0].rust, short, self.wanted)
                 if self.fixed is None:
                     raise ValueError(f"{owner} does not implement {trait} in the snapshot")
             self.translation = rules.translate(self.item_id, self.item, short, java_class,
                                                self.wrapped[0].rust if trait else "", self.fixed or None)
         else:
+            if trait:
+                self.fixed = rust_signature.implementation(items, trait, owner, "", self.wanted) or {}
             self.translation = rules.translate(self.item_id, self.item, self_class=self.sum.java_class + "<" + ", ".join(self.sum.generics) + ">"
-                                               if self.sum else "", self_type=owner if trait else "")
+                                               if self.sum else "", self_type=owner if trait else "", fixed=self.fixed or None)
         if self.translation.reasons:
             raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
+        if suffix:
+            self.translation.name += suffix[:1].upper() + suffix[1:]
         self.signature = rust_signature.parse(self.item["signature"])
         if self.wrapped:
-            self.body = struct_body(self.wrapped[0], self.wrapped[1], name, self.translation, self.signature, trait)
+            self.body = struct_body(self.wrapped[0], self.wrapped[1], name, self.translation, self.signature, self.trait_text)
             self.generics = []                                   # the instance fixes the struct's parameter
         else:
             self.body = body(self.translation.result) if callable(body) else body
-            self.generics = list(self.signature.outer) + list(self.signature.generics)
+            # A parameter of the trait that the implementation fixes (Rhs) is not one of the function.
+            self.generics = [name for name in list(self.signature.outer) + list(self.signature.generics) if name not in self.fixed]
         # The type the tests and the native wrapper use for Self.
         self.self_test = self.sum.test_type if self.sum else owner
         self.self_rust = self.sum.rust_type if self.sum else owner
@@ -1011,8 +1071,13 @@ class Member:
         body = self.body if "return " in self.body or "throw " in self.body else f"return {self.body};"
         notes = "".join(f"\n     * <p>{note}." for note in self.translation.notes if not note.startswith("self by value"))
         tag = f'value = "{self.item_id}", part = "{self.owner}"' if self.trait else f'"#{self.name}"'
+        if self.trait and self.wanted and not self.wrapped:
+            tag += f', instance = "{self.trait_text.rsplit("::", 1)[-1]}"'
+        if self.adapted and not self.wrapped:
+            tag += f', adapted = "{self.adapted}"'
         if self.wrapped:
-            tag = f'value = "{self.item_id}", part = "{self.wrapped[0].java}<{self.wrapped[1].rust}>"' if self.generic_row or self.trait \
+            chosen = f', instance = "{self.trait_text.rsplit("::", 1)[-1]}"' if self.wanted else ""
+            tag = f'value = "{self.item_id}", part = "{self.wrapped[0].java}<{self.wrapped[1].rust}>"{chosen}' if self.generic_row or self.trait \
                 else f'"{self.item_id}"'
         return (f"    /**\n     * {{@code {self.item_id}}}: {{@code {self.item['signature']}}}.{notes}\n     */\n"
                 f"    @Rust({tag})\n"
@@ -1027,11 +1092,9 @@ class Member:
 
     def bind(self, text):
         """The text of a Rust type with the struct's parameter replaced by the integer of this instance."""
-        if not self.wrapped:
-            return text
         for name, kind in self.fixed.items():           # Self::Output before Self
             text = re.sub(rf"(?<![\w:]){re.escape(name)}\b", kind, text)
-        return re.sub(r"\bT\b", self.wrapped[1].rust, text)
+        return re.sub(r"\bT\b", self.wrapped[1].rust, text) if self.wrapped else text
 
     def inputs(self, self_type, generic=False):
         """With `generic`, type parameters stay; otherwise the tests' type replaces them."""
@@ -1058,7 +1121,7 @@ class Member:
 
     def rust_path(self):
         if self.trait:
-            return f"<{self.owner} as {self.trait}>::{self.name}"
+            return f"<{self.owner} as {self.trait_text}>::{self.name}"
         if self.wrapped:
             return f"<{self.owner}>::{self.name}"
         return f"{self.sum.java_class if self.sum else self.owner}::{self.name}"
@@ -1098,6 +1161,7 @@ class Member:
         if self.closures():
             return "takes a closure"
         outer = [] if self.wrapped else list(self.signature.outer.items())        # an instance meets the struct's bound
+        outer = [(name, bounds) for name, bounds in outer if name not in self.fixed]
         for name, bounds in outer + list(self.signature.generics.items()):
             if any(not re.fullmatch(MARKER_BOUNDS, bound) for bound in bounds):
                 return f"bound on {name}"
@@ -1111,7 +1175,7 @@ class Member:
     def rust_name(self):
         if self.wrapped:
             return f"__rjc_{self.java_class.lower()}_{self.name}"
-        return f"__rjc_{(self.sum.java_class if self.sum else self.owner.rsplit('::', 1)[-1]).lower()}_{self.name}"
+        return f"__rjc_{(self.sum.java_class if self.sum else self.owner.rsplit('::', 1)[-1]).lower()}_{self.name}"             + (f"_{self.suffix}" if self.suffix else "")
 
     def wrapper(self):
         names = set(self.generics)
@@ -1156,7 +1220,7 @@ class Member:
         return None
 
     def entry_name(self, suffix):
-        return rust_signature.java_name(f"{self.owner.rsplit('::', 1)[-1].lower()}_{self.name}") + suffix
+        return rust_signature.java_name(f"{self.owner.rsplit('::', 1)[-1].lower()}_{self.name}" + (f"_{self.suffix}" if self.suffix else "")) + suffix
 
     def entry_parameters(self):
         """(Java type, name, expression passed on) per input; an Ordering is made from the sign of an int."""
@@ -1224,19 +1288,39 @@ class Struct:
         return self.java + integer.java_class
 
 
+def operators(mode, rem):
+    """The operators of a struct around an integer: a + b in Rust is Add::add(a, b).
+
+    `mode` is the integer functions' overflow mode. Division by zero panics, as for the integer.
+    """
+    bits = lambda symbol: lambda t: f"return new {{C}}({t.cast(f'_0 {symbol} rhs._0')});"
+    return {"core::ops::Add": {"add": f"{mode}_add"}, "core::ops::Sub": {"sub": f"{mode}_sub"},
+            "core::ops::Mul": {"mul": f"{mode}_mul"}, "core::ops::Div": {"div": f"{mode}_div"},
+            "core::ops::Rem": {"rem": rem}, "core::ops::Neg": {"neg": f"{mode}_neg"},
+            "core::ops::Not": {"not": lambda t: f"return new {{C}}({t.cast('~_0')});"},
+            "core::ops::BitAnd": {"bitand": bits("&")}, "core::ops::BitOr": {"bitor": bits("|")},
+            "core::ops::BitXor": {"bitxor": bits("^")}}
+
+
+# A struct compares as the value inside does, and a copy has the same value.
+STRUCT_COMPARISONS = {
+    PARTIAL_EQ: {"eq": "eq", "ne": "ne"},
+    PARTIAL_ORD: {name: name for name in ("partial_cmp", *COMPARISONS)},
+    ORD: {"cmp": "cmp", "max": "max", "min": "min"},
+    CLONE: {"clone": lambda t: "return new {C}(_0);"},
+}
 SAME = ("count_ones", "count_zeros", "leading_zeros", "trailing_zeros", "is_negative", "is_positive", "signum",
         "reverse_bits", "rotate_left", "rotate_right", "swap_bytes", "to_be", "to_le", "from_be", "from_le")
 STRUCTS = [
     Struct("core::num::Saturating", "Saturating", True,
            {**{name: name for name in SAME}, "abs": "saturating_abs", "pow": "saturating_pow"},
-           # The operators: a + b in Rust is Add::add(a, b). Division by zero panics, as for the integer.
-           {"core::ops::Add": {"add": "saturating_add"}, "core::ops::Sub": {"sub": "saturating_sub"},
-            "core::ops::Mul": {"mul": "saturating_mul"}, "core::ops::Div": {"div": "saturating_div"},
-            "core::ops::Rem": {"rem": "strict_rem"}, "core::ops::Neg": {"neg": "saturating_neg"},
-            "core::ops::Not": {"not": lambda t: f"return new {{C}}({t.cast('~_0')});"},
-            "core::ops::BitAnd": {"bitand": lambda t: f"return new {{C}}({t.cast('_0 & rhs._0')});"},
-            "core::ops::BitOr": {"bitor": lambda t: f"return new {{C}}({t.cast('_0 | rhs._0')});"},
-            "core::ops::BitXor": {"bitxor": lambda t: f"return new {{C}}({t.cast('_0 ^ rhs._0')});"}}),
+           {**operators("saturating", "strict_rem"), **STRUCT_COMPARISONS, DEFAULT: {"default": lambda t: f"return new {{C}}({t.cast('0')});"}}),
+    # Wrapping shifts by a usize and uses its low bits, as the integer's wrapping_shl does with a u32.
+    Struct("core::num::Wrapping", "Wrapping", True, {"reverse_bits": "reverse_bits"},
+           {**operators("wrapping", "wrapping_rem"),
+            "core::ops::Shl<usize>": {"shl": lambda t: f"return new {{C}}({t.java_class}.wrappingShl(_0, (int) rhs));"},
+            "core::ops::Shr<usize>": {"shr": lambda t: f"return new {{C}}({t.java_class}.wrappingShr(_0, (int) rhs));"},
+            **STRUCT_COMPARISONS, DEFAULT: {"default": lambda t: f"return new {{C}}({t.cast('0')});"}}),
     Struct("core::num::NonZero", "NonZero", False, {
         "new": "return n == 0 ? Option.none() : Option.some(new {C}(n));",
         "get": "return _0;",
@@ -1246,7 +1330,7 @@ STRUCTS = [
             "saturating_add", "wrapping_abs", "wrapping_neg", "unsigned_abs", "cast_unsigned", "cast_signed",
             "count_ones", "leading_zeros", "trailing_zeros", "is_negative", "is_positive", "is_power_of_two",
             "div_ceil", "ilog2", "ilog10", "isqrt", "midpoint")},
-    }),
+    }, STRUCT_COMPARISONS),
 ]
 # instance (full path) -> (struct, integer)
 WRAPPED = {struct.instance(integer): (struct, integer) for struct in STRUCTS for integer in INTEGERS}
@@ -1409,6 +1493,7 @@ def build(items, facts):
                     raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
                 group.append(Member(integer.rust, integer.java_class, name,
                                     lambda result, rule=rule, integer=integer: rule(integer, result), items, rules, facts, trait))
+        group += from_members(integer, items, rules, facts)
         groups[integer.rust] = group
     # A mode Rust does not define for an operation (saturating_shl) is not an error; a rule that matches nothing is.
     derived = {f"{mode}_{operation}" for operation in OPERATIONS for mode in ALL_MODES} | set(ASCII_RULES)
@@ -1421,6 +1506,14 @@ def build(items, facts):
                 raise ValueError(f"{float_type.rust}::{name} has a rule but is not a stable function on every packaged target")
         groups[float_type.rust] = [Member(float_type.rust, float_type.java_class, name, rule(float_type), items, rules, facts)
                                    for name, rule in FLOAT_RULES.items()]
+        for trait, trait_rules in FLOAT_TRAIT_RULES.items():
+            if f"impl {trait} for {float_type.rust}" not in items:
+                raise ValueError(f"{float_type.rust} does not implement {trait} in the snapshot")
+            for name, rule in trait_rules.items():
+                if not usable(items, f"{trait}::{name}"):
+                    raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
+                groups[float_type.rust].append(Member(float_type.rust, float_type.java_class, name, rule(float_type), items, rules, facts, trait))
+        groups[float_type.rust] += from_members(float_type, items, rules, facts)
     groups[ORDERING] = [Member(ORDERING, "Ordering", name, body, items, rules, facts) for name, body in ORDERING_RULES.items()]
     groups[FP_CATEGORY] = []
     for sum_type in SUMS:
@@ -1437,11 +1530,13 @@ def build(items, facts):
             matched.update(names)
             groups[owner] = [Member(owner, struct.class_name(integer), name, None, items, rules, facts) for name in names]
             for trait, trait_rules in struct.traits.items():
-                # Neg is implemented for the signed instances only.
-                if f"impl {trait} for {owner}" not in items:
+                # Neg is implemented for the signed instances only. rustc compiles every wrapper,
+                # so a bound of a generic implementation that an instance does not meet is an error.
+                path, wanted = rust_signature.type_arguments(trait) if "<" in trait else (trait, None)
+                if rust_signature.implementation(items, path, struct.rust, f"{struct.java}<{integer.rust}>", wanted) is None:
                     continue
                 for name in trait_rules:
-                    if not usable(items, f"{trait}::{name}"):
+                    if not usable(items, f"{path}::{name}"):
                         raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
                     matched.add(trait)
                     groups[owner].append(Member(owner, struct.class_name(integer), name, None, items, rules, facts, trait))
@@ -1931,7 +2026,11 @@ def rust_program(groups, items):
             kind = rust_signature.parse_type(float_type.rust)
             lines += (f'    println!("{float_type.rust}::{constant}\\t\\t{{}}", '
                       f'{rust_text(f"{float_type.rust}::{constant}", kind)});\n')
-    return lines + "".join(member.rust_cases() for group in groups.values() for member in group) + "}\n"
+    # One Rust function per member: rustc's time grows faster than the size of a single function.
+    members = [member for group in groups.values() for member in group]
+    lines += "".join(f"    cases_{index}();\n" for index in range(len(members))) + "}\n"
+    return lines + "".join(f"\n#[inline(never)]\nfn cases_{index}() {{\n{member.rust_cases()}}}\n"
+                           for index, member in enumerate(members))
 
 
 def run_rust(rustc, directory, name, text):
@@ -2101,7 +2200,7 @@ def main():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(expected[path], encoding="utf-8", newline="\n")
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
-            + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + len(ORDERING_RULES) + len(FLOAT_RULES) \
+            + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
             + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES)
         cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS)) if args.rustc else 0
