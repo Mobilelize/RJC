@@ -714,16 +714,22 @@ public final class I8 {
 
     /**
      * {@code i8::min_value}: {@code const fn() -> Self}.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#min_value")
+    @Deprecated
     public static byte minValue() {
         return Byte.MIN_VALUE;
     }
 
     /**
      * {@code i8::max_value}: {@code const fn() -> Self}.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#max_value")
+    @Deprecated
     public static byte maxValue() {
         return Byte.MAX_VALUE;
     }
@@ -884,6 +890,83 @@ public final class I8 {
     @Rust("#strict_rem_euclid")
     public static byte strictRemEuclid(byte self, byte rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); if (self == Byte.MIN_VALUE && rhs == -1) throw new Panic("attempt to calculate the remainder with overflow"); return (byte) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs);
+    }
+
+    /**
+     * {@code i8::to_be_bytes}: {@code const fn(self) -> [u8; 1]}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(byte self) {
+        long bits = self; return new byte[] {(byte) bits};
+    }
+
+    /**
+     * {@code i8::to_le_bytes}: {@code const fn(self) -> [u8; 1]}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(byte self) {
+        long bits = self; return new byte[] {(byte) bits};
+    }
+
+    /**
+     * {@code i8::to_ne_bytes}: {@code const fn(self) -> [u8; 1]}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(byte self) {
+        long bits = self; return new byte[] {(byte) bits};
+    }
+
+    /**
+     * {@code i8::from_be_bytes}: {@code const fn(bytes: [u8; 1]) -> Self}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_be_bytes")
+    public static byte fromBeBytes(byte[] bytes) {
+        if (bytes.length != 1) throw new Panic("the array does not have 1 elements"); long bits = (bytes[0] & 0xffL); return (byte) (bits);
+    }
+
+    /**
+     * {@code i8::from_le_bytes}: {@code const fn(bytes: [u8; 1]) -> Self}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_le_bytes")
+    public static byte fromLeBytes(byte[] bytes) {
+        if (bytes.length != 1) throw new Panic("the array does not have 1 elements"); long bits = (bytes[0] & 0xffL); return (byte) (bits);
+    }
+
+    /**
+     * {@code i8::from_ne_bytes}: {@code const fn(bytes: [u8; 1]) -> Self}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_ne_bytes")
+    public static byte fromNeBytes(byte[] bytes) {
+        if (bytes.length != 1) throw new Panic("the array does not have 1 elements"); long bits = (bytes[0] & 0xffL); return (byte) (bits);
+    }
+
+    /**
+     * {@code i8::abs}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#abs")
+    public static byte abs(byte self) {
+        if (self == Byte.MIN_VALUE) throw new Panic("attempt to negate with overflow"); return (byte) (self < 0 ? -self : self);
+    }
+
+    /**
+     * {@code i8::pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#pow")
+    public static byte pow(byte self, int exp) {
+        byte power = 1; byte base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (byte) ((long) power * base); power = (byte) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (byte) ((long) base * base); base = (byte) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
     }
 
     /**

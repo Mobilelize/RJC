@@ -198,6 +198,14 @@ class NativeExecutionTest {
             }
         }
         if (example.source().equals(RUST_INTEGERS)) {
+            // An int that is no Rust char is refused on the JVM, and in native code before the Rust
+            // function runs, through either boundary.
+            var refused = java.util.Collections.nCopies(4, "panic panic");
+            assertEquals(refused, run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "nochar")).lines().toList());
+            assertEquals(refused, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "nochar")).lines().toList());
+            assertEquals(refused, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nochar")).lines().toList());
             // The native run above printed the same lines, so this compares native code with rustc's own results.
             var printed = expected.lines().toList();
             var functions = printed.stream().map(line -> line.substring(0, line.indexOf('\t'))).collect(java.util.stream.Collectors.toSet());

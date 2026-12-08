@@ -359,6 +359,77 @@ public final class F64 {
     }
 
     /**
+     * {@code f64::to_be_bytes}: {@code const fn(self) -> [u8; 8]}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(double self) {
+        long bits = Double.doubleToRawLongBits(self); return new byte[] {(byte) (bits >>> 56), (byte) (bits >>> 48), (byte) (bits >>> 40), (byte) (bits >>> 32), (byte) (bits >>> 24), (byte) (bits >>> 16), (byte) (bits >>> 8), (byte) bits};
+    }
+
+    /**
+     * {@code f64::to_le_bytes}: {@code const fn(self) -> [u8; 8]}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(double self) {
+        long bits = Double.doubleToRawLongBits(self); return new byte[] {(byte) bits, (byte) (bits >>> 8), (byte) (bits >>> 16), (byte) (bits >>> 24), (byte) (bits >>> 32), (byte) (bits >>> 40), (byte) (bits >>> 48), (byte) (bits >>> 56)};
+    }
+
+    /**
+     * {@code f64::to_ne_bytes}: {@code const fn(self) -> [u8; 8]}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(double self) {
+        long bits = Double.doubleToRawLongBits(self); return new byte[] {(byte) bits, (byte) (bits >>> 8), (byte) (bits >>> 16), (byte) (bits >>> 24), (byte) (bits >>> 32), (byte) (bits >>> 40), (byte) (bits >>> 48), (byte) (bits >>> 56)};
+    }
+
+    /**
+     * {@code f64::from_be_bytes}: {@code const fn(bytes: [u8; 8]) -> Self}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_be_bytes")
+    public static double fromBeBytes(byte[] bytes) {
+        if (bytes.length != 8) throw new Panic("the array does not have 8 elements"); long bits = (bytes[0] & 0xffL) << 56 | (bytes[1] & 0xffL) << 48 | (bytes[2] & 0xffL) << 40 | (bytes[3] & 0xffL) << 32 | (bytes[4] & 0xffL) << 24 | (bytes[5] & 0xffL) << 16 | (bytes[6] & 0xffL) << 8 | (bytes[7] & 0xffL); return Double.longBitsToDouble(bits);
+    }
+
+    /**
+     * {@code f64::from_le_bytes}: {@code const fn(bytes: [u8; 8]) -> Self}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_le_bytes")
+    public static double fromLeBytes(byte[] bytes) {
+        if (bytes.length != 8) throw new Panic("the array does not have 8 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8 | (bytes[2] & 0xffL) << 16 | (bytes[3] & 0xffL) << 24 | (bytes[4] & 0xffL) << 32 | (bytes[5] & 0xffL) << 40 | (bytes[6] & 0xffL) << 48 | (bytes[7] & 0xffL) << 56; return Double.longBitsToDouble(bits);
+    }
+
+    /**
+     * {@code f64::from_ne_bytes}: {@code const fn(bytes: [u8; 8]) -> Self}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_ne_bytes")
+    public static double fromNeBytes(byte[] bytes) {
+        if (bytes.length != 8) throw new Panic("the array does not have 8 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8 | (bytes[2] & 0xffL) << 16 | (bytes[3] & 0xffL) << 24 | (bytes[4] & 0xffL) << 32 | (bytes[5] & 0xffL) << 40 | (bytes[6] & 0xffL) << 48 | (bytes[7] & 0xffL) << 56; return Double.longBitsToDouble(bits);
+    }
+
+    /**
+     * {@code f64::abs_sub}: {@code fn(self, other: f64) -> f64}.
+     *
+     * @deprecated Deprecated in Rust.
+     */
+    @Rust("#abs_sub")
+    @Deprecated
+    public static double absSub(double self, double other) {
+        return self != self || other != other ? Double.NaN : self > other ? self - other : 0;
+    }
+
+    /**
      * {@code f64::max}: {@code const fn(self, other: f64) -> f64}.
      */
     @Rust("#max")

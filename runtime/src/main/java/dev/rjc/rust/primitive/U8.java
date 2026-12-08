@@ -779,8 +779,11 @@ public final class U8 {
     /**
      * {@code u8::min_value}: {@code const fn() -> Self}.
      * <p>u8 is carried in byte: same bits, unsigned meaning.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#min_value")
+    @Deprecated
     public static byte minValue() {
         return (byte) 0;
     }
@@ -788,8 +791,11 @@ public final class U8 {
     /**
      * {@code u8::max_value}: {@code const fn() -> Self}.
      * <p>u8 is carried in byte: same bits, unsigned meaning.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#max_value")
+    @Deprecated
     public static byte maxValue() {
         return (byte) -1;
     }
@@ -1084,6 +1090,94 @@ public final class U8 {
     @Rust("#eq_ignore_ascii_case")
     public static boolean eqIgnoreAsciiCase(byte self, byte other) {
         return ((self & 0xff) >= 'A' && (self & 0xff) <= 'Z' ? (self & 0xff) | 0x20 : (self & 0xff)) == ((other & 0xff) >= 'A' && (other & 0xff) <= 'Z' ? (other & 0xff) | 0x20 : (other & 0xff));
+    }
+
+    /**
+     * {@code u8::to_be_bytes}: {@code const fn(self) -> [u8; 1]}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(byte self) {
+        long bits = self; return new byte[] {(byte) bits};
+    }
+
+    /**
+     * {@code u8::to_le_bytes}: {@code const fn(self) -> [u8; 1]}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(byte self) {
+        long bits = self; return new byte[] {(byte) bits};
+    }
+
+    /**
+     * {@code u8::to_ne_bytes}: {@code const fn(self) -> [u8; 1]}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(byte self) {
+        long bits = self; return new byte[] {(byte) bits};
+    }
+
+    /**
+     * {@code u8::from_be_bytes}: {@code const fn(bytes: [u8; 1]) -> Self}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_be_bytes")
+    public static byte fromBeBytes(byte[] bytes) {
+        if (bytes.length != 1) throw new Panic("the array does not have 1 elements"); long bits = (bytes[0] & 0xffL); return (byte) (bits);
+    }
+
+    /**
+     * {@code u8::from_le_bytes}: {@code const fn(bytes: [u8; 1]) -> Self}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_le_bytes")
+    public static byte fromLeBytes(byte[] bytes) {
+        if (bytes.length != 1) throw new Panic("the array does not have 1 elements"); long bits = (bytes[0] & 0xffL); return (byte) (bits);
+    }
+
+    /**
+     * {@code u8::from_ne_bytes}: {@code const fn(bytes: [u8; 1]) -> Self}.
+     * <p>[u8; 1]: fixed length 1 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_ne_bytes")
+    public static byte fromNeBytes(byte[] bytes) {
+        if (bytes.length != 1) throw new Panic("the array does not have 1 elements"); long bits = (bytes[0] & 0xffL); return (byte) (bits);
+    }
+
+    /**
+     * {@code u8::pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#pow")
+    public static byte pow(byte self, int exp) {
+        byte power = 1; byte base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= Long.compareUnsigned((power & 0xffL) * (base & 0xffL), 0xffL) > 0; power = (byte) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= Long.compareUnsigned((base & 0xffL) * (base & 0xffL), 0xffL) > 0; base = (byte) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
+    }
+
+    /**
+     * {@code u8::next_power_of_two}: {@code const fn(self) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#next_power_of_two")
+    public static byte nextPowerOfTwo(byte self) {
+        Option<Byte> value = checkedNextPowerOfTwo(self); if (value.isNone()) throw new Panic("attempt to add with overflow"); return value.unwrap();
+    }
+
+    /**
+     * {@code u8::next_multiple_of}: {@code const fn(self, rhs: Self) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#next_multiple_of")
+    public static byte nextMultipleOf(byte self, byte rhs) {
+        Option<Byte> value = checkedNextMultipleOf(self, rhs); if (value.isNone()) throw new Panic("attempt to add with overflow, or to divide by zero"); return value.unwrap();
     }
 
     /**

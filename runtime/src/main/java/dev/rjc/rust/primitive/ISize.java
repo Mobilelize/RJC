@@ -795,8 +795,11 @@ public final class ISize {
     /**
      * {@code isize::min_value}: {@code const fn() -> Self}.
      * <p>isize is 64 bits on every packaged target.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#min_value")
+    @Deprecated
     public static long minValue() {
         return Long.MIN_VALUE;
     }
@@ -804,8 +807,11 @@ public final class ISize {
     /**
      * {@code isize::max_value}: {@code const fn() -> Self}.
      * <p>isize is 64 bits on every packaged target.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#max_value")
+    @Deprecated
     public static long maxValue() {
         return Long.MAX_VALUE;
     }
@@ -984,6 +990,91 @@ public final class ISize {
     @Rust("#strict_rem_euclid")
     public static long strictRemEuclid(long self, long rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); if (self == Long.MIN_VALUE && rhs == -1) throw new Panic("attempt to calculate the remainder with overflow"); return (long) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs);
+    }
+
+    /**
+     * {@code isize::to_be_bytes}: {@code const fn(self) -> [u8; 8]}.
+     * <p>isize is 64 bits on every packaged target.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(long self) {
+        long bits = self; return new byte[] {(byte) (bits >>> 56), (byte) (bits >>> 48), (byte) (bits >>> 40), (byte) (bits >>> 32), (byte) (bits >>> 24), (byte) (bits >>> 16), (byte) (bits >>> 8), (byte) bits};
+    }
+
+    /**
+     * {@code isize::to_le_bytes}: {@code const fn(self) -> [u8; 8]}.
+     * <p>isize is 64 bits on every packaged target.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(long self) {
+        long bits = self; return new byte[] {(byte) bits, (byte) (bits >>> 8), (byte) (bits >>> 16), (byte) (bits >>> 24), (byte) (bits >>> 32), (byte) (bits >>> 40), (byte) (bits >>> 48), (byte) (bits >>> 56)};
+    }
+
+    /**
+     * {@code isize::to_ne_bytes}: {@code const fn(self) -> [u8; 8]}.
+     * <p>isize is 64 bits on every packaged target.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(long self) {
+        long bits = self; return new byte[] {(byte) bits, (byte) (bits >>> 8), (byte) (bits >>> 16), (byte) (bits >>> 24), (byte) (bits >>> 32), (byte) (bits >>> 40), (byte) (bits >>> 48), (byte) (bits >>> 56)};
+    }
+
+    /**
+     * {@code isize::from_be_bytes}: {@code const fn(bytes: [u8; 8]) -> Self}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust("#from_be_bytes")
+    public static long fromBeBytes(byte[] bytes) {
+        if (bytes.length != 8) throw new Panic("the array does not have 8 elements"); long bits = (bytes[0] & 0xffL) << 56 | (bytes[1] & 0xffL) << 48 | (bytes[2] & 0xffL) << 40 | (bytes[3] & 0xffL) << 32 | (bytes[4] & 0xffL) << 24 | (bytes[5] & 0xffL) << 16 | (bytes[6] & 0xffL) << 8 | (bytes[7] & 0xffL); return (long) (bits);
+    }
+
+    /**
+     * {@code isize::from_le_bytes}: {@code const fn(bytes: [u8; 8]) -> Self}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust("#from_le_bytes")
+    public static long fromLeBytes(byte[] bytes) {
+        if (bytes.length != 8) throw new Panic("the array does not have 8 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8 | (bytes[2] & 0xffL) << 16 | (bytes[3] & 0xffL) << 24 | (bytes[4] & 0xffL) << 32 | (bytes[5] & 0xffL) << 40 | (bytes[6] & 0xffL) << 48 | (bytes[7] & 0xffL) << 56; return (long) (bits);
+    }
+
+    /**
+     * {@code isize::from_ne_bytes}: {@code const fn(bytes: [u8; 8]) -> Self}.
+     * <p>[u8; 8]: fixed length 8 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust("#from_ne_bytes")
+    public static long fromNeBytes(byte[] bytes) {
+        if (bytes.length != 8) throw new Panic("the array does not have 8 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8 | (bytes[2] & 0xffL) << 16 | (bytes[3] & 0xffL) << 24 | (bytes[4] & 0xffL) << 32 | (bytes[5] & 0xffL) << 40 | (bytes[6] & 0xffL) << 48 | (bytes[7] & 0xffL) << 56; return (long) (bits);
+    }
+
+    /**
+     * {@code isize::abs}: {@code const fn(self) -> Self}.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust("#abs")
+    public static long abs(long self) {
+        if (self == Long.MIN_VALUE) throw new Panic("attempt to negate with overflow"); return (long) (self < 0 ? -self : self);
+    }
+
+    /**
+     * {@code isize::pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>isize is 64 bits on every packaged target.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#pow")
+    public static long pow(long self, int exp) {
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
     }
 
     /**

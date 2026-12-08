@@ -226,6 +226,28 @@ def rust_shown(element, expression):
         return f'format!("{{:?}}", {expression})'
     return f"({expression} as {CARRIER[element.carrier][0]}).to_string()"
 
+# ---- byte arrays: to_be_bytes and its family ---------------------------------------------------
+# [u8; N] is a Java byte[]. Its length is part of the Rust type and not of the Java type, so a
+# function that takes one refuses an array of another length. "ne" is the order of the machine:
+# every packaged target is little-endian (x86-64, AArch64 as built by RJC).
+def to_bytes(order, width, bits):
+    count = width // 8
+    shifts = [8 * (count - 1 - index) if order == "be" else 8 * index for index in range(count)]
+    parts = ", ".join("(byte) bits" if shift == 0 else f"(byte) (bits >>> {shift})" for shift in shifts)
+    return f"long bits = {bits}; return new byte[] {{{parts}}};"
+
+
+def from_bytes(order, width, convert):
+    count = width // 8
+    shifts = [8 * (count - 1 - index) if order == "be" else 8 * index for index in range(count)]
+    parts = " | ".join(f"(bytes[{index}] & 0xffL)" + (f" << {shift}" if shift else "") for index, shift in enumerate(shifts))
+    return (f'if (bytes.length != {count}) throw new Panic("the array does not have {count} elements"); '
+            f"long bits = {parts}; return {convert};")
+
+
+BYTE_ORDERS = ("be", "le", "ne")
+
+
 # Functions whose result Rust and IEEE 754 fix exactly, then (FLOAT_EITHER_ZERO, FLOAT_NEAR) those
 # whose result Rust leaves open. A NaN result is compared as NaN: Rust does not fix its sign or payload.
 FLOAT_RULES = {
@@ -270,6 +292,12 @@ FLOAT_RULES = {
     "midpoint": lambda t: ("(float) (((double) self + (double) other) / 2.0)" if t.width == 32 else
                            "Math.abs(self) <= Double.MAX_VALUE / 2 && Math.abs(other) <= Double.MAX_VALUE / 2 "
                            "? (self + other) / 2 : self / 2 + other / 2"),
+    **{f"to_{order}_bytes": (lambda t, order=order: to_bytes(order, t.width, f"{t.to_bits}(self)")) for order in BYTE_ORDERS},
+    **{f"from_{order}_bytes": (lambda t, order=order: from_bytes(
+        order, t.width, "Float.intBitsToFloat((int) bits)" if t.width == 32 else "Double.longBitsToDouble(bits)"))
+       for order in BYTE_ORDERS},
+    # libm fdim (core/src/num/f64.rs, abs_sub): the positive difference, +0 otherwise, NaN for a NaN. Deprecated in Rust.
+    "abs_sub": lambda t: f"self != self || other != other ? {t.wrapper}.NaN : self > other ? self - other : 0",
     # ---- FLOAT_EITHER_ZERO: the other argument for a NaN; of -0 and +0 Rust may return either.
     "max": lambda t: "self != self ? other : other != other ? self : Math.max(self, other)",
     "min": lambda t: "self != self ? other : other != other ? self : Math.min(self, other)",
@@ -857,6 +885,29 @@ INTEGER_RULES.update({
 INTEGER_RULES.update({f"{mode}_{operation}": moded_extra(operation, mode)
                       for operation, modes in EXTRA_MODES.items() for mode in modes})
 INTEGER_RULES.update(ASCII_RULES)
+
+
+def unwrapped(checked, message):
+    """The function that panics where its checked form returns None."""
+    def rule(t, result):
+        name = rust_signature.java_name(checked)
+        boxed = CARRIER[t.carrier][1]
+        return (f"Option<{boxed}> value = {name}({'self, rhs' if 'multiple' in checked else 'self'}); "
+                f'if (value.isNone()) throw new Panic("{message}"); return value.unwrap();')
+    return rule
+
+
+# The functions without a mode in their name follow the build (#[rustc_inherit_overflow_checks]).
+# RJC compiles native code with overflow-checks=on (decision D-2026-12-08-04), so they are the
+# strict ones: an overflow panics.
+INTEGER_RULES.update({
+    **{f"to_{order}_bytes": (lambda t, result, order=order: to_bytes(order, t.width, "self")) for order in BYTE_ORDERS},
+    **{f"from_{order}_bytes": (lambda t, result, order=order: from_bytes(order, t.width, t.cast("bits"))) for order in BYTE_ORDERS},
+    "abs": lambda t, result: INTEGER_RULES["strict_abs"](t, result),
+    "pow": lambda t, result: INTEGER_RULES["strict_pow"](t, result),
+    "next_power_of_two": unwrapped("checked_next_power_of_two", "attempt to add with overflow"),
+    "next_multiple_of": unwrapped("checked_next_multiple_of", "attempt to add with overflow, or to divide by zero"),
+})
 INTEGER_CONSTANTS = {"MIN": lambda t: t.minimum, "MAX": lambda t: t.maximum, "BITS": lambda t: str(t.width)}
 
 PARTIAL_EQ, PARTIAL_ORD, CLONE, DEFAULT = "core::cmp::PartialEq", "core::cmp::PartialOrd", "core::clone::Clone", "core::default::Default"
@@ -1075,6 +1126,14 @@ def rust_values(kind):
         return ["false", "true"]
     if kind == CHAR:
         return [f"'\\u{{{value:x}}}'" for value in CHAR_VALUES]
+    array = re.fullmatch(r"\[u8; (\d+)\]", kind)
+    if array:
+        count = int(array.group(1))
+        patterns = [[0] * count, [0xff] * count, list(range(1, count + 1)), [0x80] + [0] * (count - 1), [0] * (count - 1) + [0x80],
+                    [0x7f] + [0xff] * (count - 1), [(0x12 + 0x22 * index) & 0xff for index in range(count)],
+                    # an f32 and an f64 NaN and infinity in either order, where the length fits
+                    [0x7f, 0xc0] + [0] * (count - 2) if count > 1 else [0x55], [0] * (count - 2) + [0xf0, 0x7f] if count > 1 else [0xaa]]
+        return ["[" + ", ".join(f"{value}u8" for value in pattern) + "]" for pattern in patterns]
     if struct_type(kind):
         struct, integer = struct_type(kind)
         return [struct_value(struct, integer, rust_literal(integer, value)) for value in integer.values() if struct.public or value]
@@ -1100,6 +1159,8 @@ def rust_text(expression, kind):
         return f"({expression}).to_string()"
     if kind.kind == "primitive" and kind.name == CHAR:
         return f"(({expression}) as u32).to_string()"
+    if kind.kind == "array" and kind.arguments[0].text == "u8":
+        return f'({expression}).iter().map(|byte| (*byte as i8).to_string()).collect::<Vec<String>>().join(";")'
     if kind.kind == "primitive" and kind.name == "str":
         return f"String::from({expression})"
     if kind.kind == "path" and (kind.name in ENUMS or kind.name in ENUMS.values()):
@@ -1148,6 +1209,8 @@ def java_value(kind, text):
         return f"Boolean.parseBoolean({text})"
     if kind == CHAR:
         return f"Integer.parseInt({text})"
+    if re.fullmatch(r"\[u8; \d+\]", kind):
+        return f"bytes({text})"
     if struct_type(kind):
         struct, integer = struct_type(kind)
         value = java_parse(integer.carrier, text)
@@ -1271,6 +1334,8 @@ class Member:
         if self.generic_row:
             self.item_id = f"{self.wrapped[0].rust}::{name}"
         self.item = items[self.item_id]
+        # Deprecated in Rust: the Java method is deprecated too, and the native wrapper may still call it.
+        self.deprecated = "deprecated" in self.item["stability"]
         self.integer = BY_RUST.get(owner)
         self.sum = BY_SUM.get(owner)
         # What the trait's functions name for this implementor: Rhs, Self::Output.
@@ -1313,6 +1378,8 @@ class Member:
     def java(self, modifier="public "):
         body = self.body if "return " in self.body or "throw " in self.body else f"return {self.body};"
         notes = "".join(f"\n     * <p>{note}." for note in self.translation.notes if not note.startswith("self by value"))
+        if self.deprecated:
+            notes += "\n     *\n     * @deprecated Deprecated in Rust."
         tag = f'value = "{self.item_id}", part = "{self.owner}"' if self.trait else f'"#{self.name}"'
         if self.trait and self.wanted and not self.wrapped:
             tag += f', instance = "{self.trait_text.rsplit("::", 1)[-1]}"'
@@ -1324,7 +1391,7 @@ class Member:
             tag = f'value = "{self.item_id}", part = "{self.wrapped[0].java}<{self.wrapped[1].rust}>"{chosen}' if self.generic_row or self.trait \
                 else f'"{self.item_id}"'
         return (f"    /**\n     * {{@code {self.item_id}}}: {{@code {self.item['signature']}}}.{notes}\n     */\n"
-                f"    @Rust({tag})\n"
+                f"    @Rust({tag})\n" + ("    @Deprecated\n" if self.deprecated else "") +
                 f"    {modifier}{self.translation.java()} {{\n        {body}\n    }}\n")
 
     def java_call(self, arguments):
@@ -1414,6 +1481,8 @@ class Member:
         for _, kind in self.signature.parameters:
             if (kind.arguments[0] if kind.kind == "ref" else kind).text == "str":
                 return "takes a string"
+        if self.signature.result.kind == "array" or any(kind.kind == "array" for _, kind in self.signature.parameters):
+            return "takes or returns an array"
         return None
 
     def rust_name(self):
@@ -1435,7 +1504,8 @@ class Member:
         debug = [clause.split(":")[0] for clause in self.signature.where if clause.endswith("fmt::Debug")]
         generics = [f"{name}: core::fmt::Debug" if name in debug else name for name in self.generics]
         body = carried(f"{self.rust_path()}({', '.join(arguments)})", result)
-        return wrapper(self.rust_name(), generics, parameters, carrier_type(result), body, self.fallible)
+        return ("#[allow(deprecated)]\n" if self.deprecated else "") \
+            + wrapper(self.rust_name(), generics, parameters, carrier_type(result), body, self.fallible)
 
     def row(self):
         return Row(f"{self.package}.{self.java_class}", self.translation.name, len(self.translation.parameters),
@@ -1449,7 +1519,7 @@ class Member:
             return None
         if self.owner in BY_FLOAT and not self.trait and self.name in FLOAT_EITHER_ZERO | FLOAT_NEAR:
             return None         # the JVM body and the Rust function may differ: no line for line comparison
-        if any(bound or kind not in SCALARS and kind != ORDERING for kind, _, bound in self.inputs(self.self_test)):
+        if any(bound or kind not in SCALARS and kind not in (ORDERING, CHAR) for kind, _, bound in self.inputs(self.self_test)):
             return None
         result = self.translation.result
         if result in CARRIER:
@@ -1475,7 +1545,8 @@ class Member:
         entries = []
         for index, (kind, _, _) in enumerate(self.inputs(self.self_test)):
             name = f"a{index}"
-            entries.append(("int", name, f"I32.cmp({name}, 0)") if kind == ORDERING else (SCALARS[kind].carrier, name, name))
+            entries.append(("int", name, f"I32.cmp({name}, 0)") if kind == ORDERING else ("int", name, name) if kind == CHAR
+                           else (SCALARS[kind].carrier, name, name))
         return entries
 
     def entries(self):
@@ -1494,7 +1565,8 @@ class Member:
                 code += f"        for (int {name} : new int[] {{-1, 0, 1}})\n"
                 shown.append(f"ordering({name} < 0, {name} > 0)")
             else:
-                literals = ", ".join(java_literal(SCALARS[kind], value) for value in SCALARS[kind].values())
+                literals = ", ".join(f"{value:#x}" for value in CHAR_VALUES) if kind == CHAR \
+                    else ", ".join(java_literal(SCALARS[kind], value) for value in SCALARS[kind].values())
                 code += f"        for ({carrier} {name} : new {carrier}[] {{{literals}}})\n"
                 shown.append(f"text({name})")
         arguments = ", ".join(name for _, name, _ in parameters)
@@ -2287,6 +2359,10 @@ class RustFamiliesTest {{
             assertTrue(Char.fromU32(value).isNone(), Integer.toHexString(value));
         }}
         assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xD7FF))));
+        // The length of [u8; 4] is part of the Rust type; a Java array of another length is refused.
+        assertEquals("panic", guard(() -> String.valueOf(I32.fromBeBytes(new byte[3]))));
+        assertEquals("panic", guard(() -> String.valueOf(F64.fromLeBytes(new byte[9]))));
+        assertEquals("panic", guard(() -> String.valueOf(U8.fromNeBytes(new byte[0]))));
         assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xE000))));
     }}
 
@@ -2310,6 +2386,13 @@ class RustFamiliesTest {{
             }}
         }}
         return count + "|" + sum;
+    }}
+
+    private static byte[] bytes(String text) {{
+        String[] parts = text.split(";");
+        byte[] array = new byte[parts.length];
+        for (int index = 0; index < parts.length; index++) array[index] = Byte.parseByte(parts[index]);
+        return array;
     }}
 
     /** Functions of the floats that may return either zero for -0 and +0. */
@@ -2386,6 +2469,11 @@ class RustFamiliesTest {{
     /** The text of a value, in the form the Rust program prints: integers by their Java carrier, floats by their bits. */
     private static String show(Object value) {{
         if (value instanceof Character character) return String.valueOf((int) character);
+        if (value instanceof byte[] array) {{
+            var parts = new java.util.ArrayList<String>();
+            for (byte part : array) parts.add(String.valueOf(part));
+            return String.join(";", parts);
+        }}
         if (value instanceof Float number) return number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
         if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
         if (value instanceof Option.Some<?> some) return show(some.value());
@@ -2432,6 +2520,14 @@ public final class RustIntegersApp {{
     private RustIntegersApp() {{}}
 
     public static void main(String[] args) {{
+        if (args.length == 1 && args[0].equals("nochar")) {{
+            // Ints that are no Rust char: refused on the JVM and in native code alike.
+            for (int value : new int[] {{-1, 0xD800, 0xDFFF, 0x110000}}) {{
+                System.out.println(guard(() -> text(RustIntegers.charIsAscii(value)))
+                        + " " + guard(() -> text(RustIntegers.charEqIgnoreAsciiCase('a', value))));
+            }}
+            return;
+        }}
 {"".join(f"        {name(owner)}();" + chr(10) for owner in owners)}    }}
 
     private static String guard(Supplier<String> body) {{
@@ -2456,7 +2552,7 @@ public final class RustIntegersApp {{
 """
 
 
-RUST_PRELUDE = """#![allow(unused_parens, unused_comparisons, overflowing_literals, unused_mut, unused_variables)]
+RUST_PRELUDE = """#![allow(deprecated, unused_parens, unused_comparisons, overflowing_literals, unused_mut, unused_variables)]
 use std::panic::{catch_unwind, AssertUnwindSafe};
 """
 

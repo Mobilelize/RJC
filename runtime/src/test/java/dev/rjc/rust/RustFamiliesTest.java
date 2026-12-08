@@ -64,7 +64,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 2578;
+    static final int FUNCTIONS = 2677;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -144,6 +144,10 @@ class RustFamiliesTest {
             assertTrue(Char.fromU32(value).isNone(), Integer.toHexString(value));
         }
         assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xD7FF))));
+        // The length of [u8; 4] is part of the Rust type; a Java array of another length is refused.
+        assertEquals("panic", guard(() -> String.valueOf(I32.fromBeBytes(new byte[3]))));
+        assertEquals("panic", guard(() -> String.valueOf(F64.fromLeBytes(new byte[9]))));
+        assertEquals("panic", guard(() -> String.valueOf(U8.fromNeBytes(new byte[0]))));
         assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xE000))));
     }
 
@@ -167,6 +171,13 @@ class RustFamiliesTest {
             }
         }
         return count + "|" + sum;
+    }
+
+    private static byte[] bytes(String text) {
+        String[] parts = text.split(";");
+        byte[] array = new byte[parts.length];
+        for (int index = 0; index < parts.length; index++) array[index] = Byte.parseByte(parts[index]);
+        return array;
     }
 
     /** Functions of the floats that may return either zero for -0 and +0. */
@@ -243,6 +254,11 @@ class RustFamiliesTest {
     /** The text of a value, in the form the Rust program prints: integers by their Java carrier, floats by their bits. */
     private static String show(Object value) {
         if (value instanceof Character character) return String.valueOf((int) character);
+        if (value instanceof byte[] array) {
+            var parts = new java.util.ArrayList<String>();
+            for (byte part : array) parts.add(String.valueOf(part));
+            return String.join(";", parts);
+        }
         if (value instanceof Float number) return number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
         if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
         if (value instanceof Option.Some<?> some) return show(some.value());
@@ -389,6 +405,14 @@ class RustFamiliesTest {
             case "i8::overflowing_rem_euclid" -> guard(() -> show(I8.overflowingRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::checked_rem_euclid" -> guard(() -> show(I8.checkedRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::strict_rem_euclid" -> guard(() -> show(I8.strictRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::to_be_bytes" -> guard(() -> show(I8.toBeBytes((byte) Long.parseLong(a[0]))));
+            case "i8::to_le_bytes" -> guard(() -> show(I8.toLeBytes((byte) Long.parseLong(a[0]))));
+            case "i8::to_ne_bytes" -> guard(() -> show(I8.toNeBytes((byte) Long.parseLong(a[0]))));
+            case "i8::from_be_bytes" -> guard(() -> show(I8.fromBeBytes(bytes(a[0]))));
+            case "i8::from_le_bytes" -> guard(() -> show(I8.fromLeBytes(bytes(a[0]))));
+            case "i8::from_ne_bytes" -> guard(() -> show(I8.fromNeBytes(bytes(a[0]))));
+            case "i8::abs" -> guard(() -> show(I8.abs((byte) Long.parseLong(a[0]))));
+            case "i8::pow" -> guard(() -> show(I8.pow((byte) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i8::eq" -> guard(() -> show(I8.eq((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::ne" -> guard(() -> show(I8.ne((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::partial_cmp" -> guard(() -> show(I8.partialCmp((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
@@ -524,6 +548,14 @@ class RustFamiliesTest {
             case "i16::overflowing_rem_euclid" -> guard(() -> show(I16.overflowingRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::checked_rem_euclid" -> guard(() -> show(I16.checkedRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::strict_rem_euclid" -> guard(() -> show(I16.strictRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::to_be_bytes" -> guard(() -> show(I16.toBeBytes((short) Long.parseLong(a[0]))));
+            case "i16::to_le_bytes" -> guard(() -> show(I16.toLeBytes((short) Long.parseLong(a[0]))));
+            case "i16::to_ne_bytes" -> guard(() -> show(I16.toNeBytes((short) Long.parseLong(a[0]))));
+            case "i16::from_be_bytes" -> guard(() -> show(I16.fromBeBytes(bytes(a[0]))));
+            case "i16::from_le_bytes" -> guard(() -> show(I16.fromLeBytes(bytes(a[0]))));
+            case "i16::from_ne_bytes" -> guard(() -> show(I16.fromNeBytes(bytes(a[0]))));
+            case "i16::abs" -> guard(() -> show(I16.abs((short) Long.parseLong(a[0]))));
+            case "i16::pow" -> guard(() -> show(I16.pow((short) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i16::eq" -> guard(() -> show(I16.eq((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::ne" -> guard(() -> show(I16.ne((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::partial_cmp" -> guard(() -> show(I16.partialCmp((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
@@ -661,6 +693,14 @@ class RustFamiliesTest {
             case "i32::overflowing_rem_euclid" -> guard(() -> show(I32.overflowingRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::checked_rem_euclid" -> guard(() -> show(I32.checkedRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::strict_rem_euclid" -> guard(() -> show(I32.strictRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::to_be_bytes" -> guard(() -> show(I32.toBeBytes((int) Long.parseLong(a[0]))));
+            case "i32::to_le_bytes" -> guard(() -> show(I32.toLeBytes((int) Long.parseLong(a[0]))));
+            case "i32::to_ne_bytes" -> guard(() -> show(I32.toNeBytes((int) Long.parseLong(a[0]))));
+            case "i32::from_be_bytes" -> guard(() -> show(I32.fromBeBytes(bytes(a[0]))));
+            case "i32::from_le_bytes" -> guard(() -> show(I32.fromLeBytes(bytes(a[0]))));
+            case "i32::from_ne_bytes" -> guard(() -> show(I32.fromNeBytes(bytes(a[0]))));
+            case "i32::abs" -> guard(() -> show(I32.abs((int) Long.parseLong(a[0]))));
+            case "i32::pow" -> guard(() -> show(I32.pow((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::eq" -> guard(() -> show(I32.eq((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::ne" -> guard(() -> show(I32.ne((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::partial_cmp" -> guard(() -> show(I32.partialCmp((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
@@ -800,6 +840,14 @@ class RustFamiliesTest {
             case "i64::overflowing_rem_euclid" -> guard(() -> show(I64.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::checked_rem_euclid" -> guard(() -> show(I64.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::strict_rem_euclid" -> guard(() -> show(I64.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::to_be_bytes" -> guard(() -> show(I64.toBeBytes(Long.parseLong(a[0]))));
+            case "i64::to_le_bytes" -> guard(() -> show(I64.toLeBytes(Long.parseLong(a[0]))));
+            case "i64::to_ne_bytes" -> guard(() -> show(I64.toNeBytes(Long.parseLong(a[0]))));
+            case "i64::from_be_bytes" -> guard(() -> show(I64.fromBeBytes(bytes(a[0]))));
+            case "i64::from_le_bytes" -> guard(() -> show(I64.fromLeBytes(bytes(a[0]))));
+            case "i64::from_ne_bytes" -> guard(() -> show(I64.fromNeBytes(bytes(a[0]))));
+            case "i64::abs" -> guard(() -> show(I64.abs(Long.parseLong(a[0]))));
+            case "i64::pow" -> guard(() -> show(I64.pow(Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i64::eq" -> guard(() -> show(I64.eq(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::ne" -> guard(() -> show(I64.ne(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::partial_cmp" -> guard(() -> show(I64.partialCmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
@@ -941,6 +989,14 @@ class RustFamiliesTest {
             case "isize::overflowing_rem_euclid" -> guard(() -> show(ISize.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::checked_rem_euclid" -> guard(() -> show(ISize.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::strict_rem_euclid" -> guard(() -> show(ISize.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::to_be_bytes" -> guard(() -> show(ISize.toBeBytes(Long.parseLong(a[0]))));
+            case "isize::to_le_bytes" -> guard(() -> show(ISize.toLeBytes(Long.parseLong(a[0]))));
+            case "isize::to_ne_bytes" -> guard(() -> show(ISize.toNeBytes(Long.parseLong(a[0]))));
+            case "isize::from_be_bytes" -> guard(() -> show(ISize.fromBeBytes(bytes(a[0]))));
+            case "isize::from_le_bytes" -> guard(() -> show(ISize.fromLeBytes(bytes(a[0]))));
+            case "isize::from_ne_bytes" -> guard(() -> show(ISize.fromNeBytes(bytes(a[0]))));
+            case "isize::abs" -> guard(() -> show(ISize.abs(Long.parseLong(a[0]))));
+            case "isize::pow" -> guard(() -> show(ISize.pow(Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "isize::eq" -> guard(() -> show(ISize.eq(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::ne" -> guard(() -> show(ISize.ne(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::partial_cmp" -> guard(() -> show(ISize.partialCmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
@@ -1091,6 +1147,15 @@ class RustFamiliesTest {
             case "u8::to_ascii_lowercase" -> guard(() -> show(U8.toAsciiLowercase((byte) Long.parseLong(a[0]))));
             case "u8::to_ascii_uppercase" -> guard(() -> show(U8.toAsciiUppercase((byte) Long.parseLong(a[0]))));
             case "u8::eq_ignore_ascii_case" -> guard(() -> show(U8.eqIgnoreAsciiCase((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::to_be_bytes" -> guard(() -> show(U8.toBeBytes((byte) Long.parseLong(a[0]))));
+            case "u8::to_le_bytes" -> guard(() -> show(U8.toLeBytes((byte) Long.parseLong(a[0]))));
+            case "u8::to_ne_bytes" -> guard(() -> show(U8.toNeBytes((byte) Long.parseLong(a[0]))));
+            case "u8::from_be_bytes" -> guard(() -> show(U8.fromBeBytes(bytes(a[0]))));
+            case "u8::from_le_bytes" -> guard(() -> show(U8.fromLeBytes(bytes(a[0]))));
+            case "u8::from_ne_bytes" -> guard(() -> show(U8.fromNeBytes(bytes(a[0]))));
+            case "u8::pow" -> guard(() -> show(U8.pow((byte) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u8::next_power_of_two" -> guard(() -> show(U8.nextPowerOfTwo((byte) Long.parseLong(a[0]))));
+            case "u8::next_multiple_of" -> guard(() -> show(U8.nextMultipleOf((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "u8::eq" -> guard(() -> show(U8.eq((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "u8::ne" -> guard(() -> show(U8.ne((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "u8::partial_cmp" -> guard(() -> show(U8.partialCmp((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
@@ -1225,6 +1290,15 @@ class RustFamiliesTest {
             case "u16::overflowing_rem_euclid" -> guard(() -> show(U16.overflowingRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::checked_rem_euclid" -> guard(() -> show(U16.checkedRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::strict_rem_euclid" -> guard(() -> show(U16.strictRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::to_be_bytes" -> guard(() -> show(U16.toBeBytes((char) Integer.parseInt(a[0]))));
+            case "u16::to_le_bytes" -> guard(() -> show(U16.toLeBytes((char) Integer.parseInt(a[0]))));
+            case "u16::to_ne_bytes" -> guard(() -> show(U16.toNeBytes((char) Integer.parseInt(a[0]))));
+            case "u16::from_be_bytes" -> guard(() -> show(U16.fromBeBytes(bytes(a[0]))));
+            case "u16::from_le_bytes" -> guard(() -> show(U16.fromLeBytes(bytes(a[0]))));
+            case "u16::from_ne_bytes" -> guard(() -> show(U16.fromNeBytes(bytes(a[0]))));
+            case "u16::pow" -> guard(() -> show(U16.pow((char) Integer.parseInt(a[0]), (int) Long.parseLong(a[1]))));
+            case "u16::next_power_of_two" -> guard(() -> show(U16.nextPowerOfTwo((char) Integer.parseInt(a[0]))));
+            case "u16::next_multiple_of" -> guard(() -> show(U16.nextMultipleOf((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::eq" -> guard(() -> show(U16.eq((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::ne" -> guard(() -> show(U16.ne((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::partial_cmp" -> guard(() -> show(U16.partialCmp((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
@@ -1360,6 +1434,15 @@ class RustFamiliesTest {
             case "u32::overflowing_rem_euclid" -> guard(() -> show(U32.overflowingRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::checked_rem_euclid" -> guard(() -> show(U32.checkedRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::strict_rem_euclid" -> guard(() -> show(U32.strictRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::to_be_bytes" -> guard(() -> show(U32.toBeBytes((int) Long.parseLong(a[0]))));
+            case "u32::to_le_bytes" -> guard(() -> show(U32.toLeBytes((int) Long.parseLong(a[0]))));
+            case "u32::to_ne_bytes" -> guard(() -> show(U32.toNeBytes((int) Long.parseLong(a[0]))));
+            case "u32::from_be_bytes" -> guard(() -> show(U32.fromBeBytes(bytes(a[0]))));
+            case "u32::from_le_bytes" -> guard(() -> show(U32.fromLeBytes(bytes(a[0]))));
+            case "u32::from_ne_bytes" -> guard(() -> show(U32.fromNeBytes(bytes(a[0]))));
+            case "u32::pow" -> guard(() -> show(U32.pow((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::next_power_of_two" -> guard(() -> show(U32.nextPowerOfTwo((int) Long.parseLong(a[0]))));
+            case "u32::next_multiple_of" -> guard(() -> show(U32.nextMultipleOf((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::eq" -> guard(() -> show(U32.eq((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::ne" -> guard(() -> show(U32.ne((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::partial_cmp" -> guard(() -> show(U32.partialCmp((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
@@ -1496,6 +1579,15 @@ class RustFamiliesTest {
             case "u64::overflowing_rem_euclid" -> guard(() -> show(U64.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::checked_rem_euclid" -> guard(() -> show(U64.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::strict_rem_euclid" -> guard(() -> show(U64.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::to_be_bytes" -> guard(() -> show(U64.toBeBytes(Long.parseLong(a[0]))));
+            case "u64::to_le_bytes" -> guard(() -> show(U64.toLeBytes(Long.parseLong(a[0]))));
+            case "u64::to_ne_bytes" -> guard(() -> show(U64.toNeBytes(Long.parseLong(a[0]))));
+            case "u64::from_be_bytes" -> guard(() -> show(U64.fromBeBytes(bytes(a[0]))));
+            case "u64::from_le_bytes" -> guard(() -> show(U64.fromLeBytes(bytes(a[0]))));
+            case "u64::from_ne_bytes" -> guard(() -> show(U64.fromNeBytes(bytes(a[0]))));
+            case "u64::pow" -> guard(() -> show(U64.pow(Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u64::next_power_of_two" -> guard(() -> show(U64.nextPowerOfTwo(Long.parseLong(a[0]))));
+            case "u64::next_multiple_of" -> guard(() -> show(U64.nextMultipleOf(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::eq" -> guard(() -> show(U64.eq(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::ne" -> guard(() -> show(U64.ne(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::partial_cmp" -> guard(() -> show(U64.partialCmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
@@ -1633,6 +1725,15 @@ class RustFamiliesTest {
             case "usize::overflowing_rem_euclid" -> guard(() -> show(USize.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::checked_rem_euclid" -> guard(() -> show(USize.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::strict_rem_euclid" -> guard(() -> show(USize.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::to_be_bytes" -> guard(() -> show(USize.toBeBytes(Long.parseLong(a[0]))));
+            case "usize::to_le_bytes" -> guard(() -> show(USize.toLeBytes(Long.parseLong(a[0]))));
+            case "usize::to_ne_bytes" -> guard(() -> show(USize.toNeBytes(Long.parseLong(a[0]))));
+            case "usize::from_be_bytes" -> guard(() -> show(USize.fromBeBytes(bytes(a[0]))));
+            case "usize::from_le_bytes" -> guard(() -> show(USize.fromLeBytes(bytes(a[0]))));
+            case "usize::from_ne_bytes" -> guard(() -> show(USize.fromNeBytes(bytes(a[0]))));
+            case "usize::pow" -> guard(() -> show(USize.pow(Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "usize::next_power_of_two" -> guard(() -> show(USize.nextPowerOfTwo(Long.parseLong(a[0]))));
+            case "usize::next_multiple_of" -> guard(() -> show(USize.nextMultipleOf(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::eq" -> guard(() -> show(USize.eq(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::ne" -> guard(() -> show(USize.ne(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::partial_cmp" -> guard(() -> show(USize.partialCmp(Long.parseLong(a[0]), Long.parseLong(a[1]))));
@@ -1713,6 +1814,13 @@ class RustFamiliesTest {
             case "f32::next_up" -> guard(() -> show(F32.nextUp(f32(a[0]))));
             case "f32::next_down" -> guard(() -> show(F32.nextDown(f32(a[0]))));
             case "f32::midpoint" -> guard(() -> show(F32.midpoint(f32(a[0]), f32(a[1]))));
+            case "f32::to_be_bytes" -> guard(() -> show(F32.toBeBytes(f32(a[0]))));
+            case "f32::to_le_bytes" -> guard(() -> show(F32.toLeBytes(f32(a[0]))));
+            case "f32::to_ne_bytes" -> guard(() -> show(F32.toNeBytes(f32(a[0]))));
+            case "f32::from_be_bytes" -> guard(() -> show(F32.fromBeBytes(bytes(a[0]))));
+            case "f32::from_le_bytes" -> guard(() -> show(F32.fromLeBytes(bytes(a[0]))));
+            case "f32::from_ne_bytes" -> guard(() -> show(F32.fromNeBytes(bytes(a[0]))));
+            case "f32::abs_sub" -> guard(() -> show(F32.absSub(f32(a[0]), f32(a[1]))));
             case "f32::max" -> guard(() -> show(F32.max(f32(a[0]), f32(a[1]))));
             case "f32::min" -> guard(() -> show(F32.min(f32(a[0]), f32(a[1]))));
             case "f32::sin" -> guard(() -> show(F32.sin(f32(a[0]))));
@@ -1812,6 +1920,13 @@ class RustFamiliesTest {
             case "f64::next_up" -> guard(() -> show(F64.nextUp(f64(a[0]))));
             case "f64::next_down" -> guard(() -> show(F64.nextDown(f64(a[0]))));
             case "f64::midpoint" -> guard(() -> show(F64.midpoint(f64(a[0]), f64(a[1]))));
+            case "f64::to_be_bytes" -> guard(() -> show(F64.toBeBytes(f64(a[0]))));
+            case "f64::to_le_bytes" -> guard(() -> show(F64.toLeBytes(f64(a[0]))));
+            case "f64::to_ne_bytes" -> guard(() -> show(F64.toNeBytes(f64(a[0]))));
+            case "f64::from_be_bytes" -> guard(() -> show(F64.fromBeBytes(bytes(a[0]))));
+            case "f64::from_le_bytes" -> guard(() -> show(F64.fromLeBytes(bytes(a[0]))));
+            case "f64::from_ne_bytes" -> guard(() -> show(F64.fromNeBytes(bytes(a[0]))));
+            case "f64::abs_sub" -> guard(() -> show(F64.absSub(f64(a[0]), f64(a[1]))));
             case "f64::max" -> guard(() -> show(F64.max(f64(a[0]), f64(a[1]))));
             case "f64::min" -> guard(() -> show(F64.min(f64(a[0]), f64(a[1]))));
             case "f64::sin" -> guard(() -> show(F64.sin(f64(a[0]))));

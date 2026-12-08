@@ -711,16 +711,22 @@ public final class I16 {
 
     /**
      * {@code i16::min_value}: {@code const fn() -> Self}.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#min_value")
+    @Deprecated
     public static short minValue() {
         return Short.MIN_VALUE;
     }
 
     /**
      * {@code i16::max_value}: {@code const fn() -> Self}.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#max_value")
+    @Deprecated
     public static short maxValue() {
         return Short.MAX_VALUE;
     }
@@ -871,6 +877,83 @@ public final class I16 {
     @Rust("#strict_rem_euclid")
     public static short strictRemEuclid(short self, short rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); if (self == Short.MIN_VALUE && rhs == -1) throw new Panic("attempt to calculate the remainder with overflow"); return (short) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs);
+    }
+
+    /**
+     * {@code i16::to_be_bytes}: {@code const fn(self) -> [u8; 2]}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(short self) {
+        long bits = self; return new byte[] {(byte) (bits >>> 8), (byte) bits};
+    }
+
+    /**
+     * {@code i16::to_le_bytes}: {@code const fn(self) -> [u8; 2]}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(short self) {
+        long bits = self; return new byte[] {(byte) bits, (byte) (bits >>> 8)};
+    }
+
+    /**
+     * {@code i16::to_ne_bytes}: {@code const fn(self) -> [u8; 2]}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(short self) {
+        long bits = self; return new byte[] {(byte) bits, (byte) (bits >>> 8)};
+    }
+
+    /**
+     * {@code i16::from_be_bytes}: {@code const fn(bytes: [u8; 2]) -> Self}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_be_bytes")
+    public static short fromBeBytes(byte[] bytes) {
+        if (bytes.length != 2) throw new Panic("the array does not have 2 elements"); long bits = (bytes[0] & 0xffL) << 8 | (bytes[1] & 0xffL); return (short) (bits);
+    }
+
+    /**
+     * {@code i16::from_le_bytes}: {@code const fn(bytes: [u8; 2]) -> Self}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_le_bytes")
+    public static short fromLeBytes(byte[] bytes) {
+        if (bytes.length != 2) throw new Panic("the array does not have 2 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8; return (short) (bits);
+    }
+
+    /**
+     * {@code i16::from_ne_bytes}: {@code const fn(bytes: [u8; 2]) -> Self}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_ne_bytes")
+    public static short fromNeBytes(byte[] bytes) {
+        if (bytes.length != 2) throw new Panic("the array does not have 2 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8; return (short) (bits);
+    }
+
+    /**
+     * {@code i16::abs}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#abs")
+    public static short abs(short self) {
+        if (self == Short.MIN_VALUE) throw new Panic("attempt to negate with overflow"); return (short) (self < 0 ? -self : self);
+    }
+
+    /**
+     * {@code i16::pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#pow")
+    public static short pow(short self, int exp) {
+        short power = 1; short base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (short) ((long) power * base); power = (short) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (short) ((long) base * base); base = (short) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
     }
 
     /**

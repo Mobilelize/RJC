@@ -359,6 +359,77 @@ public final class F32 {
     }
 
     /**
+     * {@code f32::to_be_bytes}: {@code const fn(self) -> [u8; 4]}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(float self) {
+        long bits = Float.floatToRawIntBits(self); return new byte[] {(byte) (bits >>> 24), (byte) (bits >>> 16), (byte) (bits >>> 8), (byte) bits};
+    }
+
+    /**
+     * {@code f32::to_le_bytes}: {@code const fn(self) -> [u8; 4]}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(float self) {
+        long bits = Float.floatToRawIntBits(self); return new byte[] {(byte) bits, (byte) (bits >>> 8), (byte) (bits >>> 16), (byte) (bits >>> 24)};
+    }
+
+    /**
+     * {@code f32::to_ne_bytes}: {@code const fn(self) -> [u8; 4]}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(float self) {
+        long bits = Float.floatToRawIntBits(self); return new byte[] {(byte) bits, (byte) (bits >>> 8), (byte) (bits >>> 16), (byte) (bits >>> 24)};
+    }
+
+    /**
+     * {@code f32::from_be_bytes}: {@code const fn(bytes: [u8; 4]) -> Self}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_be_bytes")
+    public static float fromBeBytes(byte[] bytes) {
+        if (bytes.length != 4) throw new Panic("the array does not have 4 elements"); long bits = (bytes[0] & 0xffL) << 24 | (bytes[1] & 0xffL) << 16 | (bytes[2] & 0xffL) << 8 | (bytes[3] & 0xffL); return Float.intBitsToFloat((int) bits);
+    }
+
+    /**
+     * {@code f32::from_le_bytes}: {@code const fn(bytes: [u8; 4]) -> Self}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_le_bytes")
+    public static float fromLeBytes(byte[] bytes) {
+        if (bytes.length != 4) throw new Panic("the array does not have 4 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8 | (bytes[2] & 0xffL) << 16 | (bytes[3] & 0xffL) << 24; return Float.intBitsToFloat((int) bits);
+    }
+
+    /**
+     * {@code f32::from_ne_bytes}: {@code const fn(bytes: [u8; 4]) -> Self}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_ne_bytes")
+    public static float fromNeBytes(byte[] bytes) {
+        if (bytes.length != 4) throw new Panic("the array does not have 4 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8 | (bytes[2] & 0xffL) << 16 | (bytes[3] & 0xffL) << 24; return Float.intBitsToFloat((int) bits);
+    }
+
+    /**
+     * {@code f32::abs_sub}: {@code fn(self, other: f32) -> f32}.
+     *
+     * @deprecated Deprecated in Rust.
+     */
+    @Rust("#abs_sub")
+    @Deprecated
+    public static float absSub(float self, float other) {
+        return self != self || other != other ? Float.NaN : self > other ? self - other : 0;
+    }
+
+    /**
      * {@code f32::max}: {@code const fn(self, other: f32) -> f32}.
      */
     @Rust("#max")

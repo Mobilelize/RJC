@@ -750,8 +750,11 @@ public final class U32 {
     /**
      * {@code u32::min_value}: {@code const fn() -> Self}.
      * <p>u32 is carried in int: same bits, unsigned meaning.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#min_value")
+    @Deprecated
     public static int minValue() {
         return (int) 0;
     }
@@ -759,8 +762,11 @@ public final class U32 {
     /**
      * {@code u32::max_value}: {@code const fn() -> Self}.
      * <p>u32 is carried in int: same bits, unsigned meaning.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#max_value")
+    @Deprecated
     public static int maxValue() {
         return (int) -1;
     }
@@ -929,6 +935,99 @@ public final class U32 {
     @Rust("#strict_rem_euclid")
     public static int strictRemEuclid(int self, int rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (int) ((self & 0xffffffffL) % (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code u32::to_be_bytes}: {@code const fn(self) -> [u8; 4]}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(int self) {
+        long bits = self; return new byte[] {(byte) (bits >>> 24), (byte) (bits >>> 16), (byte) (bits >>> 8), (byte) bits};
+    }
+
+    /**
+     * {@code u32::to_le_bytes}: {@code const fn(self) -> [u8; 4]}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(int self) {
+        long bits = self; return new byte[] {(byte) bits, (byte) (bits >>> 8), (byte) (bits >>> 16), (byte) (bits >>> 24)};
+    }
+
+    /**
+     * {@code u32::to_ne_bytes}: {@code const fn(self) -> [u8; 4]}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(int self) {
+        long bits = self; return new byte[] {(byte) bits, (byte) (bits >>> 8), (byte) (bits >>> 16), (byte) (bits >>> 24)};
+    }
+
+    /**
+     * {@code u32::from_be_bytes}: {@code const fn(bytes: [u8; 4]) -> Self}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#from_be_bytes")
+    public static int fromBeBytes(byte[] bytes) {
+        if (bytes.length != 4) throw new Panic("the array does not have 4 elements"); long bits = (bytes[0] & 0xffL) << 24 | (bytes[1] & 0xffL) << 16 | (bytes[2] & 0xffL) << 8 | (bytes[3] & 0xffL); return (int) (bits);
+    }
+
+    /**
+     * {@code u32::from_le_bytes}: {@code const fn(bytes: [u8; 4]) -> Self}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#from_le_bytes")
+    public static int fromLeBytes(byte[] bytes) {
+        if (bytes.length != 4) throw new Panic("the array does not have 4 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8 | (bytes[2] & 0xffL) << 16 | (bytes[3] & 0xffL) << 24; return (int) (bits);
+    }
+
+    /**
+     * {@code u32::from_ne_bytes}: {@code const fn(bytes: [u8; 4]) -> Self}.
+     * <p>[u8; 4]: fixed length 4 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#from_ne_bytes")
+    public static int fromNeBytes(byte[] bytes) {
+        if (bytes.length != 4) throw new Panic("the array does not have 4 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8 | (bytes[2] & 0xffL) << 16 | (bytes[3] & 0xffL) << 24; return (int) (bits);
+    }
+
+    /**
+     * {@code u32::pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#pow")
+    public static int pow(int self, int exp) {
+        int power = 1; int base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= Long.compareUnsigned((power & 0xffffffffL) * (base & 0xffffffffL), 0xffffffffL) > 0; power = (int) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= Long.compareUnsigned((base & 0xffffffffL) * (base & 0xffffffffL), 0xffffffffL) > 0; base = (int) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
+    }
+
+    /**
+     * {@code u32::next_power_of_two}: {@code const fn(self) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#next_power_of_two")
+    public static int nextPowerOfTwo(int self) {
+        Option<Integer> value = checkedNextPowerOfTwo(self); if (value.isNone()) throw new Panic("attempt to add with overflow"); return value.unwrap();
+    }
+
+    /**
+     * {@code u32::next_multiple_of}: {@code const fn(self, rhs: Self) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#next_multiple_of")
+    public static int nextMultipleOf(int self, int rhs) {
+        Option<Integer> value = checkedNextMultipleOf(self, rhs); if (value.isNone()) throw new Panic("attempt to add with overflow, or to divide by zero"); return value.unwrap();
     }
 
     /**

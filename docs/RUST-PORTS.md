@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 1771 | provided | has a Java counterpart (@Rust) |
+| 1870 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
-| 157 | deprecated | deprecated in Rust |
+| 155 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3950 | open | stable, safe, on every target, no Java counterpart yet |
+| 3853 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -60,20 +60,20 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::option::Option` | 17 of 49 | 17 of 56 |
 | `core::result::Result` | 12 of 39 | 12 of 42 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
-| `f32` | 73 of 81 | 73 of 93 |
-| `f64` | 73 of 81 | 73 of 93 |
-| `i16` | 103 of 118 | 103 of 142 |
-| `i32` | 103 of 118 | 103 of 142 |
-| `i64` | 103 of 118 | 103 of 142 |
-| `i8` | 103 of 118 | 103 of 142 |
-| `isize` | 103 of 118 | 103 of 142 |
+| `f32` | 80 of 81 | 80 of 93 |
+| `f64` | 80 of 81 | 80 of 93 |
+| `i16` | 111 of 118 | 111 of 142 |
+| `i32` | 111 of 118 | 111 of 142 |
+| `i64` | 111 of 118 | 111 of 142 |
+| `i8` | 111 of 118 | 111 of 142 |
+| `isize` | 111 of 118 | 111 of 142 |
 | `slice` | 20 of 119 | 20 of 148 |
 | `tuple` | 0 of 0 | 0 of 0 |
-| `u16` | 101 of 117 | 101 of 141 |
-| `u32` | 101 of 117 | 101 of 140 |
-| `u64` | 101 of 117 | 101 of 140 |
-| `u8` | 115 of 134 | 115 of 160 |
-| `usize` | 101 of 117 | 101 of 140 |
+| `u16` | 110 of 117 | 110 of 141 |
+| `u32` | 110 of 117 | 110 of 140 |
+| `u64` | 110 of 117 | 110 of 140 |
+| `u8` | 124 of 134 | 124 of 160 |
+| `usize` | 110 of 117 | 110 of 140 |
 
 List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 
@@ -2666,6 +2666,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f32::NEG_INFINITY` | `dev.rjc.rust.primitive.F32.NEG_INFINITY` |  |
 | `f32::RADIX` | `dev.rjc.rust.primitive.F32.RADIX` |  |
 | `f32::abs` | `dev.rjc.rust.primitive.F32.abs` |  |
+| `f32::abs_sub` | `dev.rjc.rust.primitive.F32.absSub` |  |
 | `f32::acos` | `dev.rjc.rust.primitive.F32.acos` |  |
 | `f32::acosh` | `dev.rjc.rust.primitive.F32.acosh` |  |
 | `f32::asin` | `dev.rjc.rust.primitive.F32.asin` |  |
@@ -2686,7 +2687,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f32::exp_m1` | `dev.rjc.rust.primitive.F32.expM1` |  |
 | `f32::floor` | `dev.rjc.rust.primitive.F32.floor` |  |
 | `f32::fract` | `dev.rjc.rust.primitive.F32.fract` |  |
+| `f32::from_be_bytes` | `dev.rjc.rust.primitive.F32.fromBeBytes` |  |
 | `f32::from_bits` | `dev.rjc.rust.primitive.F32.fromBits` |  |
+| `f32::from_le_bytes` | `dev.rjc.rust.primitive.F32.fromLeBytes` |  |
+| `f32::from_ne_bytes` | `dev.rjc.rust.primitive.F32.fromNeBytes` |  |
 | `f32::hypot` | `dev.rjc.rust.primitive.F32.hypot` |  |
 | `f32::is_finite` | `dev.rjc.rust.primitive.F32.isFinite` |  |
 | `f32::is_infinite` | `dev.rjc.rust.primitive.F32.isInfinite` |  |
@@ -2719,8 +2723,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f32::sqrt` | `dev.rjc.rust.primitive.F32.sqrt` |  |
 | `f32::tan` | `dev.rjc.rust.primitive.F32.tan` |  |
 | `f32::tanh` | `dev.rjc.rust.primitive.F32.tanh` |  |
+| `f32::to_be_bytes` | `dev.rjc.rust.primitive.F32.toBeBytes` |  |
 | `f32::to_bits` | `dev.rjc.rust.primitive.F32.toBits` |  |
 | `f32::to_degrees` | `dev.rjc.rust.primitive.F32.toDegrees` |  |
+| `f32::to_le_bytes` | `dev.rjc.rust.primitive.F32.toLeBytes` |  |
+| `f32::to_ne_bytes` | `dev.rjc.rust.primitive.F32.toNeBytes` |  |
 | `f32::to_radians` | `dev.rjc.rust.primitive.F32.toRadians` |  |
 | `f32::total_cmp` | `dev.rjc.rust.primitive.F32.totalCmp` |  |
 | `f32::trunc` | `dev.rjc.rust.primitive.F32.trunc` |  |
@@ -2740,6 +2747,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f64::NEG_INFINITY` | `dev.rjc.rust.primitive.F64.NEG_INFINITY` |  |
 | `f64::RADIX` | `dev.rjc.rust.primitive.F64.RADIX` |  |
 | `f64::abs` | `dev.rjc.rust.primitive.F64.abs` |  |
+| `f64::abs_sub` | `dev.rjc.rust.primitive.F64.absSub` |  |
 | `f64::acos` | `dev.rjc.rust.primitive.F64.acos` |  |
 | `f64::acosh` | `dev.rjc.rust.primitive.F64.acosh` |  |
 | `f64::asin` | `dev.rjc.rust.primitive.F64.asin` |  |
@@ -2760,7 +2768,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f64::exp_m1` | `dev.rjc.rust.primitive.F64.expM1` |  |
 | `f64::floor` | `dev.rjc.rust.primitive.F64.floor` |  |
 | `f64::fract` | `dev.rjc.rust.primitive.F64.fract` |  |
+| `f64::from_be_bytes` | `dev.rjc.rust.primitive.F64.fromBeBytes` |  |
 | `f64::from_bits` | `dev.rjc.rust.primitive.F64.fromBits` |  |
+| `f64::from_le_bytes` | `dev.rjc.rust.primitive.F64.fromLeBytes` |  |
+| `f64::from_ne_bytes` | `dev.rjc.rust.primitive.F64.fromNeBytes` |  |
 | `f64::hypot` | `dev.rjc.rust.primitive.F64.hypot` |  |
 | `f64::is_finite` | `dev.rjc.rust.primitive.F64.isFinite` |  |
 | `f64::is_infinite` | `dev.rjc.rust.primitive.F64.isInfinite` |  |
@@ -2793,8 +2804,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f64::sqrt` | `dev.rjc.rust.primitive.F64.sqrt` |  |
 | `f64::tan` | `dev.rjc.rust.primitive.F64.tan` |  |
 | `f64::tanh` | `dev.rjc.rust.primitive.F64.tanh` |  |
+| `f64::to_be_bytes` | `dev.rjc.rust.primitive.F64.toBeBytes` |  |
 | `f64::to_bits` | `dev.rjc.rust.primitive.F64.toBits` |  |
 | `f64::to_degrees` | `dev.rjc.rust.primitive.F64.toDegrees` |  |
+| `f64::to_le_bytes` | `dev.rjc.rust.primitive.F64.toLeBytes` |  |
+| `f64::to_ne_bytes` | `dev.rjc.rust.primitive.F64.toNeBytes` |  |
 | `f64::to_radians` | `dev.rjc.rust.primitive.F64.toRadians` |  |
 | `f64::total_cmp` | `dev.rjc.rust.primitive.F64.totalCmp` |  |
 | `f64::trunc` | `dev.rjc.rust.primitive.F64.trunc` |  |
@@ -2802,6 +2816,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i16::BITS` | `dev.rjc.rust.primitive.I16.BITS` |  |
 | `i16::MAX` | `dev.rjc.rust.primitive.I16.MAX` |  |
 | `i16::MIN` | `dev.rjc.rust.primitive.I16.MIN` |  |
+| `i16::abs` | `dev.rjc.rust.primitive.I16.abs` |  |
 | `i16::abs_diff` | `dev.rjc.rust.primitive.I16.absDiff` |  |
 | `i16::cast_unsigned` | `dev.rjc.rust.primitive.I16.castUnsigned` |  |
 | `i16::checked_abs` | `dev.rjc.rust.primitive.I16.checkedAbs` |  |
@@ -2826,7 +2841,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i16::count_zeros` | `dev.rjc.rust.primitive.I16.countZeros` |  |
 | `i16::div_euclid` | `dev.rjc.rust.primitive.I16.divEuclid` |  |
 | `i16::from_be` | `dev.rjc.rust.primitive.I16.fromBe` |  |
+| `i16::from_be_bytes` | `dev.rjc.rust.primitive.I16.fromBeBytes` |  |
 | `i16::from_le` | `dev.rjc.rust.primitive.I16.fromLe` |  |
+| `i16::from_le_bytes` | `dev.rjc.rust.primitive.I16.fromLeBytes` |  |
+| `i16::from_ne_bytes` | `dev.rjc.rust.primitive.I16.fromNeBytes` |  |
 | `i16::ilog` | `dev.rjc.rust.primitive.I16.ilog` |  |
 | `i16::ilog10` | `dev.rjc.rust.primitive.I16.ilog10` |  |
 | `i16::ilog2` | `dev.rjc.rust.primitive.I16.ilog2` |  |
@@ -2852,6 +2870,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i16::overflowing_shr` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_sub` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I16.Short` |  |
+| `i16::pow` | `dev.rjc.rust.primitive.I16.pow` |  |
 | `i16::rem_euclid` | `dev.rjc.rust.primitive.I16.remEuclid` |  |
 | `i16::reverse_bits` | `dev.rjc.rust.primitive.I16.reverseBits` |  |
 | `i16::rotate_left` | `dev.rjc.rust.primitive.I16.rotateLeft` |  |
@@ -2882,7 +2901,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i16::strict_sub_unsigned` | `dev.rjc.rust.primitive.I16.strictSubUnsigned` |  |
 | `i16::swap_bytes` | `dev.rjc.rust.primitive.I16.swapBytes` |  |
 | `i16::to_be` | `dev.rjc.rust.primitive.I16.toBe` |  |
+| `i16::to_be_bytes` | `dev.rjc.rust.primitive.I16.toBeBytes` |  |
 | `i16::to_le` | `dev.rjc.rust.primitive.I16.toLe` |  |
+| `i16::to_le_bytes` | `dev.rjc.rust.primitive.I16.toLeBytes` |  |
+| `i16::to_ne_bytes` | `dev.rjc.rust.primitive.I16.toNeBytes` |  |
 | `i16::trailing_ones` | `dev.rjc.rust.primitive.I16.trailingOnes` |  |
 | `i16::trailing_zeros` | `dev.rjc.rust.primitive.I16.trailingZeros` |  |
 | `i16::unbounded_shl` | `dev.rjc.rust.primitive.I16.unboundedShl` |  |
@@ -2906,6 +2928,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i32::BITS` | `dev.rjc.rust.primitive.I32.BITS` |  |
 | `i32::MAX` | `dev.rjc.rust.primitive.I32.MAX` |  |
 | `i32::MIN` | `dev.rjc.rust.primitive.I32.MIN` |  |
+| `i32::abs` | `dev.rjc.rust.primitive.I32.abs` |  |
 | `i32::abs_diff` | `dev.rjc.rust.primitive.I32.absDiff` |  |
 | `i32::cast_unsigned` | `dev.rjc.rust.primitive.I32.castUnsigned` |  |
 | `i32::checked_abs` | `dev.rjc.rust.primitive.I32.checkedAbs` |  |
@@ -2930,7 +2953,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i32::count_zeros` | `dev.rjc.rust.primitive.I32.countZeros` |  |
 | `i32::div_euclid` | `dev.rjc.rust.primitive.I32.divEuclid` |  |
 | `i32::from_be` | `dev.rjc.rust.primitive.I32.fromBe` |  |
+| `i32::from_be_bytes` | `dev.rjc.rust.primitive.I32.fromBeBytes` |  |
 | `i32::from_le` | `dev.rjc.rust.primitive.I32.fromLe` |  |
+| `i32::from_le_bytes` | `dev.rjc.rust.primitive.I32.fromLeBytes` |  |
+| `i32::from_ne_bytes` | `dev.rjc.rust.primitive.I32.fromNeBytes` |  |
 | `i32::ilog` | `dev.rjc.rust.primitive.I32.ilog` |  |
 | `i32::ilog10` | `dev.rjc.rust.primitive.I32.ilog10` |  |
 | `i32::ilog2` | `dev.rjc.rust.primitive.I32.ilog2` |  |
@@ -2956,6 +2982,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i32::overflowing_shr` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_sub` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I32.Integer` |  |
+| `i32::pow` | `dev.rjc.rust.primitive.I32.pow` |  |
 | `i32::rem_euclid` | `dev.rjc.rust.primitive.I32.remEuclid` |  |
 | `i32::reverse_bits` | `dev.rjc.rust.primitive.I32.reverseBits` |  |
 | `i32::rotate_left` | `dev.rjc.rust.primitive.I32.rotateLeft` |  |
@@ -2986,7 +3013,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i32::strict_sub_unsigned` | `dev.rjc.rust.primitive.I32.strictSubUnsigned` |  |
 | `i32::swap_bytes` | `dev.rjc.rust.primitive.I32.swapBytes` |  |
 | `i32::to_be` | `dev.rjc.rust.primitive.I32.toBe` |  |
+| `i32::to_be_bytes` | `dev.rjc.rust.primitive.I32.toBeBytes` |  |
 | `i32::to_le` | `dev.rjc.rust.primitive.I32.toLe` |  |
+| `i32::to_le_bytes` | `dev.rjc.rust.primitive.I32.toLeBytes` |  |
+| `i32::to_ne_bytes` | `dev.rjc.rust.primitive.I32.toNeBytes` |  |
 | `i32::trailing_ones` | `dev.rjc.rust.primitive.I32.trailingOnes` |  |
 | `i32::trailing_zeros` | `dev.rjc.rust.primitive.I32.trailingZeros` |  |
 | `i32::unbounded_shl` | `dev.rjc.rust.primitive.I32.unboundedShl` |  |
@@ -3018,6 +3048,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i64::BITS` | `dev.rjc.rust.primitive.I64.BITS` |  |
 | `i64::MAX` | `dev.rjc.rust.primitive.I64.MAX` |  |
 | `i64::MIN` | `dev.rjc.rust.primitive.I64.MIN` |  |
+| `i64::abs` | `dev.rjc.rust.primitive.I64.abs` |  |
 | `i64::abs_diff` | `dev.rjc.rust.primitive.I64.absDiff` |  |
 | `i64::cast_unsigned` | `dev.rjc.rust.primitive.I64.castUnsigned` |  |
 | `i64::checked_abs` | `dev.rjc.rust.primitive.I64.checkedAbs` |  |
@@ -3042,7 +3073,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i64::count_zeros` | `dev.rjc.rust.primitive.I64.countZeros` |  |
 | `i64::div_euclid` | `dev.rjc.rust.primitive.I64.divEuclid` |  |
 | `i64::from_be` | `dev.rjc.rust.primitive.I64.fromBe` |  |
+| `i64::from_be_bytes` | `dev.rjc.rust.primitive.I64.fromBeBytes` |  |
 | `i64::from_le` | `dev.rjc.rust.primitive.I64.fromLe` |  |
+| `i64::from_le_bytes` | `dev.rjc.rust.primitive.I64.fromLeBytes` |  |
+| `i64::from_ne_bytes` | `dev.rjc.rust.primitive.I64.fromNeBytes` |  |
 | `i64::ilog` | `dev.rjc.rust.primitive.I64.ilog` |  |
 | `i64::ilog10` | `dev.rjc.rust.primitive.I64.ilog10` |  |
 | `i64::ilog2` | `dev.rjc.rust.primitive.I64.ilog2` |  |
@@ -3068,6 +3102,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i64::overflowing_shr` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_sub` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I64.Long` |  |
+| `i64::pow` | `dev.rjc.rust.primitive.I64.pow` |  |
 | `i64::rem_euclid` | `dev.rjc.rust.primitive.I64.remEuclid` |  |
 | `i64::reverse_bits` | `dev.rjc.rust.primitive.I64.reverseBits` |  |
 | `i64::rotate_left` | `dev.rjc.rust.primitive.I64.rotateLeft` |  |
@@ -3098,7 +3133,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i64::strict_sub_unsigned` | `dev.rjc.rust.primitive.I64.strictSubUnsigned` |  |
 | `i64::swap_bytes` | `dev.rjc.rust.primitive.I64.swapBytes` |  |
 | `i64::to_be` | `dev.rjc.rust.primitive.I64.toBe` |  |
+| `i64::to_be_bytes` | `dev.rjc.rust.primitive.I64.toBeBytes` |  |
 | `i64::to_le` | `dev.rjc.rust.primitive.I64.toLe` |  |
+| `i64::to_le_bytes` | `dev.rjc.rust.primitive.I64.toLeBytes` |  |
+| `i64::to_ne_bytes` | `dev.rjc.rust.primitive.I64.toNeBytes` |  |
 | `i64::trailing_ones` | `dev.rjc.rust.primitive.I64.trailingOnes` |  |
 | `i64::trailing_zeros` | `dev.rjc.rust.primitive.I64.trailingZeros` |  |
 | `i64::unbounded_shl` | `dev.rjc.rust.primitive.I64.unboundedShl` |  |
@@ -3130,6 +3168,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::BITS` | `dev.rjc.rust.primitive.I8.BITS` |  |
 | `i8::MAX` | `dev.rjc.rust.primitive.I8.MAX` |  |
 | `i8::MIN` | `dev.rjc.rust.primitive.I8.MIN` |  |
+| `i8::abs` | `dev.rjc.rust.primitive.I8.abs` |  |
 | `i8::abs_diff` | `dev.rjc.rust.primitive.I8.absDiff` |  |
 | `i8::cast_unsigned` | `dev.rjc.rust.primitive.I8.castUnsigned` |  |
 | `i8::checked_abs` | `dev.rjc.rust.primitive.I8.checkedAbs` |  |
@@ -3154,7 +3193,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::count_zeros` | `dev.rjc.rust.primitive.I8.countZeros` |  |
 | `i8::div_euclid` | `dev.rjc.rust.primitive.I8.divEuclid` |  |
 | `i8::from_be` | `dev.rjc.rust.primitive.I8.fromBe` |  |
+| `i8::from_be_bytes` | `dev.rjc.rust.primitive.I8.fromBeBytes` |  |
 | `i8::from_le` | `dev.rjc.rust.primitive.I8.fromLe` |  |
+| `i8::from_le_bytes` | `dev.rjc.rust.primitive.I8.fromLeBytes` |  |
+| `i8::from_ne_bytes` | `dev.rjc.rust.primitive.I8.fromNeBytes` |  |
 | `i8::ilog` | `dev.rjc.rust.primitive.I8.ilog` |  |
 | `i8::ilog10` | `dev.rjc.rust.primitive.I8.ilog10` |  |
 | `i8::ilog2` | `dev.rjc.rust.primitive.I8.ilog2` |  |
@@ -3180,6 +3222,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::overflowing_shr` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_sub` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I8.Byte` |  |
+| `i8::pow` | `dev.rjc.rust.primitive.I8.pow` |  |
 | `i8::rem_euclid` | `dev.rjc.rust.primitive.I8.remEuclid` |  |
 | `i8::reverse_bits` | `dev.rjc.rust.primitive.I8.reverseBits` |  |
 | `i8::rotate_left` | `dev.rjc.rust.primitive.I8.rotateLeft` |  |
@@ -3210,7 +3253,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::strict_sub_unsigned` | `dev.rjc.rust.primitive.I8.strictSubUnsigned` |  |
 | `i8::swap_bytes` | `dev.rjc.rust.primitive.I8.swapBytes` |  |
 | `i8::to_be` | `dev.rjc.rust.primitive.I8.toBe` |  |
+| `i8::to_be_bytes` | `dev.rjc.rust.primitive.I8.toBeBytes` |  |
 | `i8::to_le` | `dev.rjc.rust.primitive.I8.toLe` |  |
+| `i8::to_le_bytes` | `dev.rjc.rust.primitive.I8.toLeBytes` |  |
+| `i8::to_ne_bytes` | `dev.rjc.rust.primitive.I8.toNeBytes` |  |
 | `i8::trailing_ones` | `dev.rjc.rust.primitive.I8.trailingOnes` |  |
 | `i8::trailing_zeros` | `dev.rjc.rust.primitive.I8.trailingZeros` |  |
 | `i8::unbounded_shl` | `dev.rjc.rust.primitive.I8.unboundedShl` |  |
@@ -3234,6 +3280,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `isize::BITS` | `dev.rjc.rust.primitive.ISize.BITS` |  |
 | `isize::MAX` | `dev.rjc.rust.primitive.ISize.MAX` |  |
 | `isize::MIN` | `dev.rjc.rust.primitive.ISize.MIN` |  |
+| `isize::abs` | `dev.rjc.rust.primitive.ISize.abs` |  |
 | `isize::abs_diff` | `dev.rjc.rust.primitive.ISize.absDiff` |  |
 | `isize::cast_unsigned` | `dev.rjc.rust.primitive.ISize.castUnsigned` |  |
 | `isize::checked_abs` | `dev.rjc.rust.primitive.ISize.checkedAbs` |  |
@@ -3258,7 +3305,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `isize::count_zeros` | `dev.rjc.rust.primitive.ISize.countZeros` |  |
 | `isize::div_euclid` | `dev.rjc.rust.primitive.ISize.divEuclid` |  |
 | `isize::from_be` | `dev.rjc.rust.primitive.ISize.fromBe` |  |
+| `isize::from_be_bytes` | `dev.rjc.rust.primitive.ISize.fromBeBytes` |  |
 | `isize::from_le` | `dev.rjc.rust.primitive.ISize.fromLe` |  |
+| `isize::from_le_bytes` | `dev.rjc.rust.primitive.ISize.fromLeBytes` |  |
+| `isize::from_ne_bytes` | `dev.rjc.rust.primitive.ISize.fromNeBytes` |  |
 | `isize::ilog` | `dev.rjc.rust.primitive.ISize.ilog` |  |
 | `isize::ilog10` | `dev.rjc.rust.primitive.ISize.ilog10` |  |
 | `isize::ilog2` | `dev.rjc.rust.primitive.ISize.ilog2` |  |
@@ -3284,6 +3334,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `isize::overflowing_shr` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_sub` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.ISize.Long` |  |
+| `isize::pow` | `dev.rjc.rust.primitive.ISize.pow` |  |
 | `isize::rem_euclid` | `dev.rjc.rust.primitive.ISize.remEuclid` |  |
 | `isize::reverse_bits` | `dev.rjc.rust.primitive.ISize.reverseBits` |  |
 | `isize::rotate_left` | `dev.rjc.rust.primitive.ISize.rotateLeft` |  |
@@ -3314,7 +3365,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `isize::strict_sub_unsigned` | `dev.rjc.rust.primitive.ISize.strictSubUnsigned` |  |
 | `isize::swap_bytes` | `dev.rjc.rust.primitive.ISize.swapBytes` |  |
 | `isize::to_be` | `dev.rjc.rust.primitive.ISize.toBe` |  |
+| `isize::to_be_bytes` | `dev.rjc.rust.primitive.ISize.toBeBytes` |  |
 | `isize::to_le` | `dev.rjc.rust.primitive.ISize.toLe` |  |
+| `isize::to_le_bytes` | `dev.rjc.rust.primitive.ISize.toLeBytes` |  |
+| `isize::to_ne_bytes` | `dev.rjc.rust.primitive.ISize.toNeBytes` |  |
 | `isize::trailing_ones` | `dev.rjc.rust.primitive.ISize.trailingOnes` |  |
 | `isize::trailing_zeros` | `dev.rjc.rust.primitive.ISize.trailingZeros` |  |
 | `isize::unbounded_shl` | `dev.rjc.rust.primitive.ISize.unboundedShl` |  |
@@ -3776,7 +3830,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u16::div_ceil` | `dev.rjc.rust.primitive.U16.divCeil` |  |
 | `u16::div_euclid` | `dev.rjc.rust.primitive.U16.divEuclid` |  |
 | `u16::from_be` | `dev.rjc.rust.primitive.U16.fromBe` |  |
+| `u16::from_be_bytes` | `dev.rjc.rust.primitive.U16.fromBeBytes` |  |
 | `u16::from_le` | `dev.rjc.rust.primitive.U16.fromLe` |  |
+| `u16::from_le_bytes` | `dev.rjc.rust.primitive.U16.fromLeBytes` |  |
+| `u16::from_ne_bytes` | `dev.rjc.rust.primitive.U16.fromNeBytes` |  |
 | `u16::ilog` | `dev.rjc.rust.primitive.U16.ilog` |  |
 | `u16::ilog10` | `dev.rjc.rust.primitive.U16.ilog10` |  |
 | `u16::ilog2` | `dev.rjc.rust.primitive.U16.ilog2` |  |
@@ -3788,6 +3845,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u16::max_value` | `dev.rjc.rust.primitive.U16.maxValue` |  |
 | `u16::midpoint` | `dev.rjc.rust.primitive.U16.midpoint` |  |
 | `u16::min_value` | `dev.rjc.rust.primitive.U16.minValue` |  |
+| `u16::next_multiple_of` | `dev.rjc.rust.primitive.U16.nextMultipleOf` |  |
+| `u16::next_power_of_two` | `dev.rjc.rust.primitive.U16.nextPowerOfTwo` |  |
 | `u16::overflowing_add` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_add_signed` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_div` | `dev.rjc.rust.primitive.U16.Character` |  |
@@ -3801,6 +3860,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u16::overflowing_shr` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_sub` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_sub_signed` | `dev.rjc.rust.primitive.U16.Character` |  |
+| `u16::pow` | `dev.rjc.rust.primitive.U16.pow` |  |
 | `u16::rem_euclid` | `dev.rjc.rust.primitive.U16.remEuclid` |  |
 | `u16::reverse_bits` | `dev.rjc.rust.primitive.U16.reverseBits` |  |
 | `u16::rotate_left` | `dev.rjc.rust.primitive.U16.rotateLeft` |  |
@@ -3827,7 +3887,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u16::strict_sub_signed` | `dev.rjc.rust.primitive.U16.strictSubSigned` |  |
 | `u16::swap_bytes` | `dev.rjc.rust.primitive.U16.swapBytes` |  |
 | `u16::to_be` | `dev.rjc.rust.primitive.U16.toBe` |  |
+| `u16::to_be_bytes` | `dev.rjc.rust.primitive.U16.toBeBytes` |  |
 | `u16::to_le` | `dev.rjc.rust.primitive.U16.toLe` |  |
+| `u16::to_le_bytes` | `dev.rjc.rust.primitive.U16.toLeBytes` |  |
+| `u16::to_ne_bytes` | `dev.rjc.rust.primitive.U16.toNeBytes` |  |
 | `u16::trailing_ones` | `dev.rjc.rust.primitive.U16.trailingOnes` |  |
 | `u16::trailing_zeros` | `dev.rjc.rust.primitive.U16.trailingZeros` |  |
 | `u16::unbounded_shl` | `dev.rjc.rust.primitive.U16.unboundedShl` |  |
@@ -3878,7 +3941,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u32::div_ceil` | `dev.rjc.rust.primitive.U32.divCeil` |  |
 | `u32::div_euclid` | `dev.rjc.rust.primitive.U32.divEuclid` |  |
 | `u32::from_be` | `dev.rjc.rust.primitive.U32.fromBe` |  |
+| `u32::from_be_bytes` | `dev.rjc.rust.primitive.U32.fromBeBytes` |  |
 | `u32::from_le` | `dev.rjc.rust.primitive.U32.fromLe` |  |
+| `u32::from_le_bytes` | `dev.rjc.rust.primitive.U32.fromLeBytes` |  |
+| `u32::from_ne_bytes` | `dev.rjc.rust.primitive.U32.fromNeBytes` |  |
 | `u32::ilog` | `dev.rjc.rust.primitive.U32.ilog` |  |
 | `u32::ilog10` | `dev.rjc.rust.primitive.U32.ilog10` |  |
 | `u32::ilog2` | `dev.rjc.rust.primitive.U32.ilog2` |  |
@@ -3890,6 +3956,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u32::max_value` | `dev.rjc.rust.primitive.U32.maxValue` |  |
 | `u32::midpoint` | `dev.rjc.rust.primitive.U32.midpoint` |  |
 | `u32::min_value` | `dev.rjc.rust.primitive.U32.minValue` |  |
+| `u32::next_multiple_of` | `dev.rjc.rust.primitive.U32.nextMultipleOf` |  |
+| `u32::next_power_of_two` | `dev.rjc.rust.primitive.U32.nextPowerOfTwo` |  |
 | `u32::overflowing_add` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_add_signed` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_div` | `dev.rjc.rust.primitive.U32.Integer` |  |
@@ -3903,6 +3971,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u32::overflowing_shr` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_sub` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_sub_signed` | `dev.rjc.rust.primitive.U32.Integer` |  |
+| `u32::pow` | `dev.rjc.rust.primitive.U32.pow` |  |
 | `u32::rem_euclid` | `dev.rjc.rust.primitive.U32.remEuclid` |  |
 | `u32::reverse_bits` | `dev.rjc.rust.primitive.U32.reverseBits` |  |
 | `u32::rotate_left` | `dev.rjc.rust.primitive.U32.rotateLeft` |  |
@@ -3929,7 +3998,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u32::strict_sub_signed` | `dev.rjc.rust.primitive.U32.strictSubSigned` |  |
 | `u32::swap_bytes` | `dev.rjc.rust.primitive.U32.swapBytes` |  |
 | `u32::to_be` | `dev.rjc.rust.primitive.U32.toBe` |  |
+| `u32::to_be_bytes` | `dev.rjc.rust.primitive.U32.toBeBytes` |  |
 | `u32::to_le` | `dev.rjc.rust.primitive.U32.toLe` |  |
+| `u32::to_le_bytes` | `dev.rjc.rust.primitive.U32.toLeBytes` |  |
+| `u32::to_ne_bytes` | `dev.rjc.rust.primitive.U32.toNeBytes` |  |
 | `u32::trailing_ones` | `dev.rjc.rust.primitive.U32.trailingOnes` |  |
 | `u32::trailing_zeros` | `dev.rjc.rust.primitive.U32.trailingZeros` |  |
 | `u32::unbounded_shl` | `dev.rjc.rust.primitive.U32.unboundedShl` |  |
@@ -3981,7 +4053,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u64::div_ceil` | `dev.rjc.rust.primitive.U64.divCeil` |  |
 | `u64::div_euclid` | `dev.rjc.rust.primitive.U64.divEuclid` |  |
 | `u64::from_be` | `dev.rjc.rust.primitive.U64.fromBe` |  |
+| `u64::from_be_bytes` | `dev.rjc.rust.primitive.U64.fromBeBytes` |  |
 | `u64::from_le` | `dev.rjc.rust.primitive.U64.fromLe` |  |
+| `u64::from_le_bytes` | `dev.rjc.rust.primitive.U64.fromLeBytes` |  |
+| `u64::from_ne_bytes` | `dev.rjc.rust.primitive.U64.fromNeBytes` |  |
 | `u64::ilog` | `dev.rjc.rust.primitive.U64.ilog` |  |
 | `u64::ilog10` | `dev.rjc.rust.primitive.U64.ilog10` |  |
 | `u64::ilog2` | `dev.rjc.rust.primitive.U64.ilog2` |  |
@@ -3993,6 +4068,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u64::max_value` | `dev.rjc.rust.primitive.U64.maxValue` |  |
 | `u64::midpoint` | `dev.rjc.rust.primitive.U64.midpoint` |  |
 | `u64::min_value` | `dev.rjc.rust.primitive.U64.minValue` |  |
+| `u64::next_multiple_of` | `dev.rjc.rust.primitive.U64.nextMultipleOf` |  |
+| `u64::next_power_of_two` | `dev.rjc.rust.primitive.U64.nextPowerOfTwo` |  |
 | `u64::overflowing_add` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_add_signed` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_div` | `dev.rjc.rust.primitive.U64.Long` |  |
@@ -4006,6 +4083,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u64::overflowing_shr` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_sub` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_sub_signed` | `dev.rjc.rust.primitive.U64.Long` |  |
+| `u64::pow` | `dev.rjc.rust.primitive.U64.pow` |  |
 | `u64::rem_euclid` | `dev.rjc.rust.primitive.U64.remEuclid` |  |
 | `u64::reverse_bits` | `dev.rjc.rust.primitive.U64.reverseBits` |  |
 | `u64::rotate_left` | `dev.rjc.rust.primitive.U64.rotateLeft` |  |
@@ -4032,7 +4110,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u64::strict_sub_signed` | `dev.rjc.rust.primitive.U64.strictSubSigned` |  |
 | `u64::swap_bytes` | `dev.rjc.rust.primitive.U64.swapBytes` |  |
 | `u64::to_be` | `dev.rjc.rust.primitive.U64.toBe` |  |
+| `u64::to_be_bytes` | `dev.rjc.rust.primitive.U64.toBeBytes` |  |
 | `u64::to_le` | `dev.rjc.rust.primitive.U64.toLe` |  |
+| `u64::to_le_bytes` | `dev.rjc.rust.primitive.U64.toLeBytes` |  |
+| `u64::to_ne_bytes` | `dev.rjc.rust.primitive.U64.toNeBytes` |  |
 | `u64::trailing_ones` | `dev.rjc.rust.primitive.U64.trailingOnes` |  |
 | `u64::trailing_zeros` | `dev.rjc.rust.primitive.U64.trailingZeros` |  |
 | `u64::unbounded_shl` | `dev.rjc.rust.primitive.U64.unboundedShl` |  |
@@ -4085,7 +4166,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u8::div_euclid` | `dev.rjc.rust.primitive.U8.divEuclid` |  |
 | `u8::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.U8.eqIgnoreAsciiCase` |  |
 | `u8::from_be` | `dev.rjc.rust.primitive.U8.fromBe` |  |
+| `u8::from_be_bytes` | `dev.rjc.rust.primitive.U8.fromBeBytes` |  |
 | `u8::from_le` | `dev.rjc.rust.primitive.U8.fromLe` |  |
+| `u8::from_le_bytes` | `dev.rjc.rust.primitive.U8.fromLeBytes` |  |
+| `u8::from_ne_bytes` | `dev.rjc.rust.primitive.U8.fromNeBytes` |  |
 | `u8::ilog` | `dev.rjc.rust.primitive.U8.ilog` |  |
 | `u8::ilog10` | `dev.rjc.rust.primitive.U8.ilog10` |  |
 | `u8::ilog2` | `dev.rjc.rust.primitive.U8.ilog2` |  |
@@ -4108,6 +4192,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u8::max_value` | `dev.rjc.rust.primitive.U8.maxValue` |  |
 | `u8::midpoint` | `dev.rjc.rust.primitive.U8.midpoint` |  |
 | `u8::min_value` | `dev.rjc.rust.primitive.U8.minValue` |  |
+| `u8::next_multiple_of` | `dev.rjc.rust.primitive.U8.nextMultipleOf` |  |
+| `u8::next_power_of_two` | `dev.rjc.rust.primitive.U8.nextPowerOfTwo` |  |
 | `u8::overflowing_add` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_add_signed` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_div` | `dev.rjc.rust.primitive.U8.Byte` |  |
@@ -4121,6 +4207,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u8::overflowing_shr` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_sub` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_sub_signed` | `dev.rjc.rust.primitive.U8.Byte` |  |
+| `u8::pow` | `dev.rjc.rust.primitive.U8.pow` |  |
 | `u8::rem_euclid` | `dev.rjc.rust.primitive.U8.remEuclid` |  |
 | `u8::reverse_bits` | `dev.rjc.rust.primitive.U8.reverseBits` |  |
 | `u8::rotate_left` | `dev.rjc.rust.primitive.U8.rotateLeft` |  |
@@ -4149,7 +4236,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u8::to_ascii_lowercase` | `dev.rjc.rust.primitive.U8.toAsciiLowercase` |  |
 | `u8::to_ascii_uppercase` | `dev.rjc.rust.primitive.U8.toAsciiUppercase` |  |
 | `u8::to_be` | `dev.rjc.rust.primitive.U8.toBe` |  |
+| `u8::to_be_bytes` | `dev.rjc.rust.primitive.U8.toBeBytes` |  |
 | `u8::to_le` | `dev.rjc.rust.primitive.U8.toLe` |  |
+| `u8::to_le_bytes` | `dev.rjc.rust.primitive.U8.toLeBytes` |  |
+| `u8::to_ne_bytes` | `dev.rjc.rust.primitive.U8.toNeBytes` |  |
 | `u8::trailing_ones` | `dev.rjc.rust.primitive.U8.trailingOnes` |  |
 | `u8::trailing_zeros` | `dev.rjc.rust.primitive.U8.trailingZeros` |  |
 | `u8::unbounded_shl` | `dev.rjc.rust.primitive.U8.unboundedShl` |  |
@@ -4200,7 +4290,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `usize::div_ceil` | `dev.rjc.rust.primitive.USize.divCeil` |  |
 | `usize::div_euclid` | `dev.rjc.rust.primitive.USize.divEuclid` |  |
 | `usize::from_be` | `dev.rjc.rust.primitive.USize.fromBe` |  |
+| `usize::from_be_bytes` | `dev.rjc.rust.primitive.USize.fromBeBytes` |  |
 | `usize::from_le` | `dev.rjc.rust.primitive.USize.fromLe` |  |
+| `usize::from_le_bytes` | `dev.rjc.rust.primitive.USize.fromLeBytes` |  |
+| `usize::from_ne_bytes` | `dev.rjc.rust.primitive.USize.fromNeBytes` |  |
 | `usize::ilog` | `dev.rjc.rust.primitive.USize.ilog` |  |
 | `usize::ilog10` | `dev.rjc.rust.primitive.USize.ilog10` |  |
 | `usize::ilog2` | `dev.rjc.rust.primitive.USize.ilog2` |  |
@@ -4212,6 +4305,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `usize::max_value` | `dev.rjc.rust.primitive.USize.maxValue` |  |
 | `usize::midpoint` | `dev.rjc.rust.primitive.USize.midpoint` |  |
 | `usize::min_value` | `dev.rjc.rust.primitive.USize.minValue` |  |
+| `usize::next_multiple_of` | `dev.rjc.rust.primitive.USize.nextMultipleOf` |  |
+| `usize::next_power_of_two` | `dev.rjc.rust.primitive.USize.nextPowerOfTwo` |  |
 | `usize::overflowing_add` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_add_signed` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_div` | `dev.rjc.rust.primitive.USize.Long` |  |
@@ -4225,6 +4320,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `usize::overflowing_shr` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_sub` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_sub_signed` | `dev.rjc.rust.primitive.USize.Long` |  |
+| `usize::pow` | `dev.rjc.rust.primitive.USize.pow` |  |
 | `usize::rem_euclid` | `dev.rjc.rust.primitive.USize.remEuclid` |  |
 | `usize::reverse_bits` | `dev.rjc.rust.primitive.USize.reverseBits` |  |
 | `usize::rotate_left` | `dev.rjc.rust.primitive.USize.rotateLeft` |  |
@@ -4251,7 +4347,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `usize::strict_sub_signed` | `dev.rjc.rust.primitive.USize.strictSubSigned` |  |
 | `usize::swap_bytes` | `dev.rjc.rust.primitive.USize.swapBytes` |  |
 | `usize::to_be` | `dev.rjc.rust.primitive.USize.toBe` |  |
+| `usize::to_be_bytes` | `dev.rjc.rust.primitive.USize.toBeBytes` |  |
 | `usize::to_le` | `dev.rjc.rust.primitive.USize.toLe` |  |
+| `usize::to_le_bytes` | `dev.rjc.rust.primitive.USize.toLeBytes` |  |
+| `usize::to_ne_bytes` | `dev.rjc.rust.primitive.USize.toNeBytes` |  |
 | `usize::trailing_ones` | `dev.rjc.rust.primitive.USize.trailingOnes` |  |
 | `usize::trailing_zeros` | `dev.rjc.rust.primitive.USize.trailingZeros` |  |
 | `usize::unbounded_shl` | `dev.rjc.rust.primitive.USize.unboundedShl` |  |
@@ -6662,6 +6761,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | `SliceU8()` | `SliceU8()` | same |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | `SliceUSize()` | `SliceUSize()` | same |
 | `f32::abs` | `dev.rjc.rust.primitive.F32.abs` | `float(float)` | `float(float)` | same |
+| `f32::abs_sub` | `dev.rjc.rust.primitive.F32.absSub` | `float(float, float)` | `float(float, float)` | same |
 | `f32::acos` | `dev.rjc.rust.primitive.F32.acos` | `float(float)` | `float(float)` | same |
 | `f32::acosh` | `dev.rjc.rust.primitive.F32.acosh` | `float(float)` | `float(float)` | same |
 | `f32::asin` | `dev.rjc.rust.primitive.F32.asin` | `float(float)` | `float(float)` | same |
@@ -6682,7 +6782,10 @@ the method or its class; an unstated difference fails the gate.
 | `f32::exp_m1` | `dev.rjc.rust.primitive.F32.expM1` | `float(float)` | `float(float)` | same |
 | `f32::floor` | `dev.rjc.rust.primitive.F32.floor` | `float(float)` | `float(float)` | same |
 | `f32::fract` | `dev.rjc.rust.primitive.F32.fract` | `float(float)` | `float(float)` | same |
+| `f32::from_be_bytes` | `dev.rjc.rust.primitive.F32.fromBeBytes` | `float(byte[])` | `float(byte[])` | same |
 | `f32::from_bits` | `dev.rjc.rust.primitive.F32.fromBits` | `float(int)` | `float(int)` | same |
+| `f32::from_le_bytes` | `dev.rjc.rust.primitive.F32.fromLeBytes` | `float(byte[])` | `float(byte[])` | same |
+| `f32::from_ne_bytes` | `dev.rjc.rust.primitive.F32.fromNeBytes` | `float(byte[])` | `float(byte[])` | same |
 | `f32::hypot` | `dev.rjc.rust.primitive.F32.hypot` | `float(float, float)` | `float(float, float)` | same |
 | `f32::is_finite` | `dev.rjc.rust.primitive.F32.isFinite` | `boolean(float)` | `boolean(float)` | same |
 | `f32::is_infinite` | `dev.rjc.rust.primitive.F32.isInfinite` | `boolean(float)` | `boolean(float)` | same |
@@ -6714,12 +6817,16 @@ the method or its class; an unstated difference fails the gate.
 | `f32::sqrt` | `dev.rjc.rust.primitive.F32.sqrt` | `float(float)` | `float(float)` | same |
 | `f32::tan` | `dev.rjc.rust.primitive.F32.tan` | `float(float)` | `float(float)` | same |
 | `f32::tanh` | `dev.rjc.rust.primitive.F32.tanh` | `float(float)` | `float(float)` | same |
+| `f32::to_be_bytes` | `dev.rjc.rust.primitive.F32.toBeBytes` | `byte[](float)` | `byte[](float)` | same |
 | `f32::to_bits` | `dev.rjc.rust.primitive.F32.toBits` | `int(float)` | `int(float)` | same |
 | `f32::to_degrees` | `dev.rjc.rust.primitive.F32.toDegrees` | `float(float)` | `float(float)` | same |
+| `f32::to_le_bytes` | `dev.rjc.rust.primitive.F32.toLeBytes` | `byte[](float)` | `byte[](float)` | same |
+| `f32::to_ne_bytes` | `dev.rjc.rust.primitive.F32.toNeBytes` | `byte[](float)` | `byte[](float)` | same |
 | `f32::to_radians` | `dev.rjc.rust.primitive.F32.toRadians` | `float(float)` | `float(float)` | same |
 | `f32::total_cmp` | `dev.rjc.rust.primitive.F32.totalCmp` | `Ordering(float, float)` | `Ordering(float, float)` | same |
 | `f32::trunc` | `dev.rjc.rust.primitive.F32.trunc` | `float(float)` | `float(float)` | same |
 | `f64::abs` | `dev.rjc.rust.primitive.F64.abs` | `double(double)` | `double(double)` | same |
+| `f64::abs_sub` | `dev.rjc.rust.primitive.F64.absSub` | `double(double, double)` | `double(double, double)` | same |
 | `f64::acos` | `dev.rjc.rust.primitive.F64.acos` | `double(double)` | `double(double)` | same |
 | `f64::acosh` | `dev.rjc.rust.primitive.F64.acosh` | `double(double)` | `double(double)` | same |
 | `f64::asin` | `dev.rjc.rust.primitive.F64.asin` | `double(double)` | `double(double)` | same |
@@ -6740,7 +6847,10 @@ the method or its class; an unstated difference fails the gate.
 | `f64::exp_m1` | `dev.rjc.rust.primitive.F64.expM1` | `double(double)` | `double(double)` | same |
 | `f64::floor` | `dev.rjc.rust.primitive.F64.floor` | `double(double)` | `double(double)` | same |
 | `f64::fract` | `dev.rjc.rust.primitive.F64.fract` | `double(double)` | `double(double)` | same |
+| `f64::from_be_bytes` | `dev.rjc.rust.primitive.F64.fromBeBytes` | `double(byte[])` | `double(byte[])` | same |
 | `f64::from_bits` | `dev.rjc.rust.primitive.F64.fromBits` | `double(long)` | `double(long)` | same |
+| `f64::from_le_bytes` | `dev.rjc.rust.primitive.F64.fromLeBytes` | `double(byte[])` | `double(byte[])` | same |
+| `f64::from_ne_bytes` | `dev.rjc.rust.primitive.F64.fromNeBytes` | `double(byte[])` | `double(byte[])` | same |
 | `f64::hypot` | `dev.rjc.rust.primitive.F64.hypot` | `double(double, double)` | `double(double, double)` | same |
 | `f64::is_finite` | `dev.rjc.rust.primitive.F64.isFinite` | `boolean(double)` | `boolean(double)` | same |
 | `f64::is_infinite` | `dev.rjc.rust.primitive.F64.isInfinite` | `boolean(double)` | `boolean(double)` | same |
@@ -6772,11 +6882,15 @@ the method or its class; an unstated difference fails the gate.
 | `f64::sqrt` | `dev.rjc.rust.primitive.F64.sqrt` | `double(double)` | `double(double)` | same |
 | `f64::tan` | `dev.rjc.rust.primitive.F64.tan` | `double(double)` | `double(double)` | same |
 | `f64::tanh` | `dev.rjc.rust.primitive.F64.tanh` | `double(double)` | `double(double)` | same |
+| `f64::to_be_bytes` | `dev.rjc.rust.primitive.F64.toBeBytes` | `byte[](double)` | `byte[](double)` | same |
 | `f64::to_bits` | `dev.rjc.rust.primitive.F64.toBits` | `long(double)` | `long(double)` | same |
 | `f64::to_degrees` | `dev.rjc.rust.primitive.F64.toDegrees` | `double(double)` | `double(double)` | same |
+| `f64::to_le_bytes` | `dev.rjc.rust.primitive.F64.toLeBytes` | `byte[](double)` | `byte[](double)` | same |
+| `f64::to_ne_bytes` | `dev.rjc.rust.primitive.F64.toNeBytes` | `byte[](double)` | `byte[](double)` | same |
 | `f64::to_radians` | `dev.rjc.rust.primitive.F64.toRadians` | `double(double)` | `double(double)` | same |
 | `f64::total_cmp` | `dev.rjc.rust.primitive.F64.totalCmp` | `Ordering(double, double)` | `Ordering(double, double)` | same |
 | `f64::trunc` | `dev.rjc.rust.primitive.F64.trunc` | `double(double)` | `double(double)` | same |
+| `i16::abs` | `dev.rjc.rust.primitive.I16.abs` | `short(short)` | `short(short)` | same |
 | `i16::abs_diff` | `dev.rjc.rust.primitive.I16.absDiff` | `char(short, short)` | `char(short, short)` | same |
 | `i16::cast_unsigned` | `dev.rjc.rust.primitive.I16.castUnsigned` | `char(short)` | `char(short)` | same |
 | `i16::checked_abs` | `dev.rjc.rust.primitive.I16.checkedAbs` | `Option<Short>(short)` | `Option<Short>(short)` | same |
@@ -6801,7 +6915,10 @@ the method or its class; an unstated difference fails the gate.
 | `i16::count_zeros` | `dev.rjc.rust.primitive.I16.countZeros` | `int(short)` | `int(short)` | same |
 | `i16::div_euclid` | `dev.rjc.rust.primitive.I16.divEuclid` | `short(short, short)` | `short(short, short)` | same |
 | `i16::from_be` | `dev.rjc.rust.primitive.I16.fromBe` | `short(short)` | `short(short)` | same |
+| `i16::from_be_bytes` | `dev.rjc.rust.primitive.I16.fromBeBytes` | `short(byte[])` | `short(byte[])` | same |
 | `i16::from_le` | `dev.rjc.rust.primitive.I16.fromLe` | `short(short)` | `short(short)` | same |
+| `i16::from_le_bytes` | `dev.rjc.rust.primitive.I16.fromLeBytes` | `short(byte[])` | `short(byte[])` | same |
+| `i16::from_ne_bytes` | `dev.rjc.rust.primitive.I16.fromNeBytes` | `short(byte[])` | `short(byte[])` | same |
 | `i16::ilog` | `dev.rjc.rust.primitive.I16.ilog` | `int(short, short)` | `int(short, short)` | same |
 | `i16::ilog10` | `dev.rjc.rust.primitive.I16.ilog10` | `int(short)` | `int(short)` | same |
 | `i16::ilog2` | `dev.rjc.rust.primitive.I16.ilog2` | `int(short)` | `int(short)` | same |
@@ -6813,6 +6930,7 @@ the method or its class; an unstated difference fails the gate.
 | `i16::max_value` | `dev.rjc.rust.primitive.I16.maxValue` | `short()` | `short()` | same |
 | `i16::midpoint` | `dev.rjc.rust.primitive.I16.midpoint` | `short(short, short)` | `short(short, short)` | same |
 | `i16::min_value` | `dev.rjc.rust.primitive.I16.minValue` | `short()` | `short()` | same |
+| `i16::pow` | `dev.rjc.rust.primitive.I16.pow` | `short(short, int)` | `short(short, int)` | same |
 | `i16::rem_euclid` | `dev.rjc.rust.primitive.I16.remEuclid` | `short(short, short)` | `short(short, short)` | same |
 | `i16::reverse_bits` | `dev.rjc.rust.primitive.I16.reverseBits` | `short(short)` | `short(short)` | same |
 | `i16::rotate_left` | `dev.rjc.rust.primitive.I16.rotateLeft` | `short(short, int)` | `short(short, int)` | same |
@@ -6843,7 +6961,10 @@ the method or its class; an unstated difference fails the gate.
 | `i16::strict_sub_unsigned` | `dev.rjc.rust.primitive.I16.strictSubUnsigned` | `short(short, char)` | `short(short, char)` | same |
 | `i16::swap_bytes` | `dev.rjc.rust.primitive.I16.swapBytes` | `short(short)` | `short(short)` | same |
 | `i16::to_be` | `dev.rjc.rust.primitive.I16.toBe` | `short(short)` | `short(short)` | same |
+| `i16::to_be_bytes` | `dev.rjc.rust.primitive.I16.toBeBytes` | `byte[](short)` | `byte[](short)` | same |
 | `i16::to_le` | `dev.rjc.rust.primitive.I16.toLe` | `short(short)` | `short(short)` | same |
+| `i16::to_le_bytes` | `dev.rjc.rust.primitive.I16.toLeBytes` | `byte[](short)` | `byte[](short)` | same |
+| `i16::to_ne_bytes` | `dev.rjc.rust.primitive.I16.toNeBytes` | `byte[](short)` | `byte[](short)` | same |
 | `i16::trailing_ones` | `dev.rjc.rust.primitive.I16.trailingOnes` | `int(short)` | `int(short)` | same |
 | `i16::trailing_zeros` | `dev.rjc.rust.primitive.I16.trailingZeros` | `int(short)` | `int(short)` | same |
 | `i16::unbounded_shl` | `dev.rjc.rust.primitive.I16.unboundedShl` | `short(short, int)` | `short(short, int)` | same |
@@ -6863,6 +6984,7 @@ the method or its class; an unstated difference fails the gate.
 | `i16::wrapping_shr` | `dev.rjc.rust.primitive.I16.wrappingShr` | `short(short, int)` | `short(short, int)` | same |
 | `i16::wrapping_sub` | `dev.rjc.rust.primitive.I16.wrappingSub` | `short(short, short)` | `short(short, short)` | same |
 | `i16::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I16.wrappingSubUnsigned` | `short(short, char)` | `short(short, char)` | same |
+| `i32::abs` | `dev.rjc.rust.primitive.I32.abs` | `int(int)` | `int(int)` | same |
 | `i32::abs_diff` | `dev.rjc.rust.primitive.I32.absDiff` | `int(int, int)` | `int(int, int)` | same |
 | `i32::cast_unsigned` | `dev.rjc.rust.primitive.I32.castUnsigned` | `int(int)` | `int(int)` | same |
 | `i32::checked_abs` | `dev.rjc.rust.primitive.I32.checkedAbs` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
@@ -6887,7 +7009,10 @@ the method or its class; an unstated difference fails the gate.
 | `i32::count_zeros` | `dev.rjc.rust.primitive.I32.countZeros` | `int(int)` | `int(int)` | same |
 | `i32::div_euclid` | `dev.rjc.rust.primitive.I32.divEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `i32::from_be` | `dev.rjc.rust.primitive.I32.fromBe` | `int(int)` | `int(int)` | same |
+| `i32::from_be_bytes` | `dev.rjc.rust.primitive.I32.fromBeBytes` | `int(byte[])` | `int(byte[])` | same |
 | `i32::from_le` | `dev.rjc.rust.primitive.I32.fromLe` | `int(int)` | `int(int)` | same |
+| `i32::from_le_bytes` | `dev.rjc.rust.primitive.I32.fromLeBytes` | `int(byte[])` | `int(byte[])` | same |
+| `i32::from_ne_bytes` | `dev.rjc.rust.primitive.I32.fromNeBytes` | `int(byte[])` | `int(byte[])` | same |
 | `i32::ilog` | `dev.rjc.rust.primitive.I32.ilog` | `int(int, int)` | `int(int, int)` | same |
 | `i32::ilog10` | `dev.rjc.rust.primitive.I32.ilog10` | `int(int)` | `int(int)` | same |
 | `i32::ilog2` | `dev.rjc.rust.primitive.I32.ilog2` | `int(int)` | `int(int)` | same |
@@ -6899,6 +7024,7 @@ the method or its class; an unstated difference fails the gate.
 | `i32::max_value` | `dev.rjc.rust.primitive.I32.maxValue` | `int()` | `int()` | same |
 | `i32::midpoint` | `dev.rjc.rust.primitive.I32.midpoint` | `int(int, int)` | `int(int, int)` | same |
 | `i32::min_value` | `dev.rjc.rust.primitive.I32.minValue` | `int()` | `int()` | same |
+| `i32::pow` | `dev.rjc.rust.primitive.I32.pow` | `int(int, int)` | `int(int, int)` | same |
 | `i32::rem_euclid` | `dev.rjc.rust.primitive.I32.remEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `i32::reverse_bits` | `dev.rjc.rust.primitive.I32.reverseBits` | `int(int)` | `int(int)` | same |
 | `i32::rotate_left` | `dev.rjc.rust.primitive.I32.rotateLeft` | `int(int, int)` | `int(int, int)` | same |
@@ -6929,7 +7055,10 @@ the method or its class; an unstated difference fails the gate.
 | `i32::strict_sub_unsigned` | `dev.rjc.rust.primitive.I32.strictSubUnsigned` | `int(int, int)` | `int(int, int)` | same |
 | `i32::swap_bytes` | `dev.rjc.rust.primitive.I32.swapBytes` | `int(int)` | `int(int)` | same |
 | `i32::to_be` | `dev.rjc.rust.primitive.I32.toBe` | `int(int)` | `int(int)` | same |
+| `i32::to_be_bytes` | `dev.rjc.rust.primitive.I32.toBeBytes` | `byte[](int)` | `byte[](int)` | same |
 | `i32::to_le` | `dev.rjc.rust.primitive.I32.toLe` | `int(int)` | `int(int)` | same |
+| `i32::to_le_bytes` | `dev.rjc.rust.primitive.I32.toLeBytes` | `byte[](int)` | `byte[](int)` | same |
+| `i32::to_ne_bytes` | `dev.rjc.rust.primitive.I32.toNeBytes` | `byte[](int)` | `byte[](int)` | same |
 | `i32::trailing_ones` | `dev.rjc.rust.primitive.I32.trailingOnes` | `int(int)` | `int(int)` | same |
 | `i32::trailing_zeros` | `dev.rjc.rust.primitive.I32.trailingZeros` | `int(int)` | `int(int)` | same |
 | `i32::unbounded_shl` | `dev.rjc.rust.primitive.I32.unboundedShl` | `int(int, int)` | `int(int, int)` | same |
@@ -6949,6 +7078,7 @@ the method or its class; an unstated difference fails the gate.
 | `i32::wrapping_shr` | `dev.rjc.rust.primitive.I32.wrappingShr` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_sub` | `dev.rjc.rust.primitive.I32.wrappingSub` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I32.wrappingSubUnsigned` | `int(int, int)` | `int(int, int)` | same |
+| `i64::abs` | `dev.rjc.rust.primitive.I64.abs` | `long(long)` | `long(long)` | same |
 | `i64::abs_diff` | `dev.rjc.rust.primitive.I64.absDiff` | `long(long, long)` | `long(long, long)` | same |
 | `i64::cast_unsigned` | `dev.rjc.rust.primitive.I64.castUnsigned` | `long(long)` | `long(long)` | same |
 | `i64::checked_abs` | `dev.rjc.rust.primitive.I64.checkedAbs` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -6973,7 +7103,10 @@ the method or its class; an unstated difference fails the gate.
 | `i64::count_zeros` | `dev.rjc.rust.primitive.I64.countZeros` | `int(long)` | `int(long)` | same |
 | `i64::div_euclid` | `dev.rjc.rust.primitive.I64.divEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `i64::from_be` | `dev.rjc.rust.primitive.I64.fromBe` | `long(long)` | `long(long)` | same |
+| `i64::from_be_bytes` | `dev.rjc.rust.primitive.I64.fromBeBytes` | `long(byte[])` | `long(byte[])` | same |
 | `i64::from_le` | `dev.rjc.rust.primitive.I64.fromLe` | `long(long)` | `long(long)` | same |
+| `i64::from_le_bytes` | `dev.rjc.rust.primitive.I64.fromLeBytes` | `long(byte[])` | `long(byte[])` | same |
+| `i64::from_ne_bytes` | `dev.rjc.rust.primitive.I64.fromNeBytes` | `long(byte[])` | `long(byte[])` | same |
 | `i64::ilog` | `dev.rjc.rust.primitive.I64.ilog` | `int(long, long)` | `int(long, long)` | same |
 | `i64::ilog10` | `dev.rjc.rust.primitive.I64.ilog10` | `int(long)` | `int(long)` | same |
 | `i64::ilog2` | `dev.rjc.rust.primitive.I64.ilog2` | `int(long)` | `int(long)` | same |
@@ -6985,6 +7118,7 @@ the method or its class; an unstated difference fails the gate.
 | `i64::max_value` | `dev.rjc.rust.primitive.I64.maxValue` | `long()` | `long()` | same |
 | `i64::midpoint` | `dev.rjc.rust.primitive.I64.midpoint` | `long(long, long)` | `long(long, long)` | same |
 | `i64::min_value` | `dev.rjc.rust.primitive.I64.minValue` | `long()` | `long()` | same |
+| `i64::pow` | `dev.rjc.rust.primitive.I64.pow` | `long(long, int)` | `long(long, int)` | same |
 | `i64::rem_euclid` | `dev.rjc.rust.primitive.I64.remEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `i64::reverse_bits` | `dev.rjc.rust.primitive.I64.reverseBits` | `long(long)` | `long(long)` | same |
 | `i64::rotate_left` | `dev.rjc.rust.primitive.I64.rotateLeft` | `long(long, int)` | `long(long, int)` | same |
@@ -7015,7 +7149,10 @@ the method or its class; an unstated difference fails the gate.
 | `i64::strict_sub_unsigned` | `dev.rjc.rust.primitive.I64.strictSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `i64::swap_bytes` | `dev.rjc.rust.primitive.I64.swapBytes` | `long(long)` | `long(long)` | same |
 | `i64::to_be` | `dev.rjc.rust.primitive.I64.toBe` | `long(long)` | `long(long)` | same |
+| `i64::to_be_bytes` | `dev.rjc.rust.primitive.I64.toBeBytes` | `byte[](long)` | `byte[](long)` | same |
 | `i64::to_le` | `dev.rjc.rust.primitive.I64.toLe` | `long(long)` | `long(long)` | same |
+| `i64::to_le_bytes` | `dev.rjc.rust.primitive.I64.toLeBytes` | `byte[](long)` | `byte[](long)` | same |
+| `i64::to_ne_bytes` | `dev.rjc.rust.primitive.I64.toNeBytes` | `byte[](long)` | `byte[](long)` | same |
 | `i64::trailing_ones` | `dev.rjc.rust.primitive.I64.trailingOnes` | `int(long)` | `int(long)` | same |
 | `i64::trailing_zeros` | `dev.rjc.rust.primitive.I64.trailingZeros` | `int(long)` | `int(long)` | same |
 | `i64::unbounded_shl` | `dev.rjc.rust.primitive.I64.unboundedShl` | `long(long, int)` | `long(long, int)` | same |
@@ -7035,6 +7172,7 @@ the method or its class; an unstated difference fails the gate.
 | `i64::wrapping_shr` | `dev.rjc.rust.primitive.I64.wrappingShr` | `long(long, int)` | `long(long, int)` | same |
 | `i64::wrapping_sub` | `dev.rjc.rust.primitive.I64.wrappingSub` | `long(long, long)` | `long(long, long)` | same |
 | `i64::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I64.wrappingSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
+| `i8::abs` | `dev.rjc.rust.primitive.I8.abs` | `byte(byte)` | `byte(byte)` | same |
 | `i8::abs_diff` | `dev.rjc.rust.primitive.I8.absDiff` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::cast_unsigned` | `dev.rjc.rust.primitive.I8.castUnsigned` | `byte(byte)` | `byte(byte)` | same |
 | `i8::checked_abs` | `dev.rjc.rust.primitive.I8.checkedAbs` | `Option<Byte>(byte)` | `Option<Byte>(byte)` | same |
@@ -7059,7 +7197,10 @@ the method or its class; an unstated difference fails the gate.
 | `i8::count_zeros` | `dev.rjc.rust.primitive.I8.countZeros` | `int(byte)` | `int(byte)` | same |
 | `i8::div_euclid` | `dev.rjc.rust.primitive.I8.divEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::from_be` | `dev.rjc.rust.primitive.I8.fromBe` | `byte(byte)` | `byte(byte)` | same |
+| `i8::from_be_bytes` | `dev.rjc.rust.primitive.I8.fromBeBytes` | `byte(byte[])` | `byte(byte[])` | same |
 | `i8::from_le` | `dev.rjc.rust.primitive.I8.fromLe` | `byte(byte)` | `byte(byte)` | same |
+| `i8::from_le_bytes` | `dev.rjc.rust.primitive.I8.fromLeBytes` | `byte(byte[])` | `byte(byte[])` | same |
+| `i8::from_ne_bytes` | `dev.rjc.rust.primitive.I8.fromNeBytes` | `byte(byte[])` | `byte(byte[])` | same |
 | `i8::ilog` | `dev.rjc.rust.primitive.I8.ilog` | `int(byte, byte)` | `int(byte, byte)` | same |
 | `i8::ilog10` | `dev.rjc.rust.primitive.I8.ilog10` | `int(byte)` | `int(byte)` | same |
 | `i8::ilog2` | `dev.rjc.rust.primitive.I8.ilog2` | `int(byte)` | `int(byte)` | same |
@@ -7071,6 +7212,7 @@ the method or its class; an unstated difference fails the gate.
 | `i8::max_value` | `dev.rjc.rust.primitive.I8.maxValue` | `byte()` | `byte()` | same |
 | `i8::midpoint` | `dev.rjc.rust.primitive.I8.midpoint` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::min_value` | `dev.rjc.rust.primitive.I8.minValue` | `byte()` | `byte()` | same |
+| `i8::pow` | `dev.rjc.rust.primitive.I8.pow` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::rem_euclid` | `dev.rjc.rust.primitive.I8.remEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::reverse_bits` | `dev.rjc.rust.primitive.I8.reverseBits` | `byte(byte)` | `byte(byte)` | same |
 | `i8::rotate_left` | `dev.rjc.rust.primitive.I8.rotateLeft` | `byte(byte, int)` | `byte(byte, int)` | same |
@@ -7101,7 +7243,10 @@ the method or its class; an unstated difference fails the gate.
 | `i8::strict_sub_unsigned` | `dev.rjc.rust.primitive.I8.strictSubUnsigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::swap_bytes` | `dev.rjc.rust.primitive.I8.swapBytes` | `byte(byte)` | `byte(byte)` | same |
 | `i8::to_be` | `dev.rjc.rust.primitive.I8.toBe` | `byte(byte)` | `byte(byte)` | same |
+| `i8::to_be_bytes` | `dev.rjc.rust.primitive.I8.toBeBytes` | `byte[](byte)` | `byte[](byte)` | same |
 | `i8::to_le` | `dev.rjc.rust.primitive.I8.toLe` | `byte(byte)` | `byte(byte)` | same |
+| `i8::to_le_bytes` | `dev.rjc.rust.primitive.I8.toLeBytes` | `byte[](byte)` | `byte[](byte)` | same |
+| `i8::to_ne_bytes` | `dev.rjc.rust.primitive.I8.toNeBytes` | `byte[](byte)` | `byte[](byte)` | same |
 | `i8::trailing_ones` | `dev.rjc.rust.primitive.I8.trailingOnes` | `int(byte)` | `int(byte)` | same |
 | `i8::trailing_zeros` | `dev.rjc.rust.primitive.I8.trailingZeros` | `int(byte)` | `int(byte)` | same |
 | `i8::unbounded_shl` | `dev.rjc.rust.primitive.I8.unboundedShl` | `byte(byte, int)` | `byte(byte, int)` | same |
@@ -7121,6 +7266,7 @@ the method or its class; an unstated difference fails the gate.
 | `i8::wrapping_shr` | `dev.rjc.rust.primitive.I8.wrappingShr` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::wrapping_sub` | `dev.rjc.rust.primitive.I8.wrappingSub` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I8.wrappingSubUnsigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `isize::abs` | `dev.rjc.rust.primitive.ISize.abs` | `long(long)` | `long(long)` | same |
 | `isize::abs_diff` | `dev.rjc.rust.primitive.ISize.absDiff` | `long(long, long)` | `long(long, long)` | same |
 | `isize::cast_unsigned` | `dev.rjc.rust.primitive.ISize.castUnsigned` | `long(long)` | `long(long)` | same |
 | `isize::checked_abs` | `dev.rjc.rust.primitive.ISize.checkedAbs` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -7145,7 +7291,10 @@ the method or its class; an unstated difference fails the gate.
 | `isize::count_zeros` | `dev.rjc.rust.primitive.ISize.countZeros` | `int(long)` | `int(long)` | same |
 | `isize::div_euclid` | `dev.rjc.rust.primitive.ISize.divEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `isize::from_be` | `dev.rjc.rust.primitive.ISize.fromBe` | `long(long)` | `long(long)` | same |
+| `isize::from_be_bytes` | `dev.rjc.rust.primitive.ISize.fromBeBytes` | `long(byte[])` | `long(byte[])` | same |
 | `isize::from_le` | `dev.rjc.rust.primitive.ISize.fromLe` | `long(long)` | `long(long)` | same |
+| `isize::from_le_bytes` | `dev.rjc.rust.primitive.ISize.fromLeBytes` | `long(byte[])` | `long(byte[])` | same |
+| `isize::from_ne_bytes` | `dev.rjc.rust.primitive.ISize.fromNeBytes` | `long(byte[])` | `long(byte[])` | same |
 | `isize::ilog` | `dev.rjc.rust.primitive.ISize.ilog` | `int(long, long)` | `int(long, long)` | same |
 | `isize::ilog10` | `dev.rjc.rust.primitive.ISize.ilog10` | `int(long)` | `int(long)` | same |
 | `isize::ilog2` | `dev.rjc.rust.primitive.ISize.ilog2` | `int(long)` | `int(long)` | same |
@@ -7157,6 +7306,7 @@ the method or its class; an unstated difference fails the gate.
 | `isize::max_value` | `dev.rjc.rust.primitive.ISize.maxValue` | `long()` | `long()` | same |
 | `isize::midpoint` | `dev.rjc.rust.primitive.ISize.midpoint` | `long(long, long)` | `long(long, long)` | same |
 | `isize::min_value` | `dev.rjc.rust.primitive.ISize.minValue` | `long()` | `long()` | same |
+| `isize::pow` | `dev.rjc.rust.primitive.ISize.pow` | `long(long, int)` | `long(long, int)` | same |
 | `isize::rem_euclid` | `dev.rjc.rust.primitive.ISize.remEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `isize::reverse_bits` | `dev.rjc.rust.primitive.ISize.reverseBits` | `long(long)` | `long(long)` | same |
 | `isize::rotate_left` | `dev.rjc.rust.primitive.ISize.rotateLeft` | `long(long, int)` | `long(long, int)` | same |
@@ -7187,7 +7337,10 @@ the method or its class; an unstated difference fails the gate.
 | `isize::strict_sub_unsigned` | `dev.rjc.rust.primitive.ISize.strictSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `isize::swap_bytes` | `dev.rjc.rust.primitive.ISize.swapBytes` | `long(long)` | `long(long)` | same |
 | `isize::to_be` | `dev.rjc.rust.primitive.ISize.toBe` | `long(long)` | `long(long)` | same |
+| `isize::to_be_bytes` | `dev.rjc.rust.primitive.ISize.toBeBytes` | `byte[](long)` | `byte[](long)` | same |
 | `isize::to_le` | `dev.rjc.rust.primitive.ISize.toLe` | `long(long)` | `long(long)` | same |
+| `isize::to_le_bytes` | `dev.rjc.rust.primitive.ISize.toLeBytes` | `byte[](long)` | `byte[](long)` | same |
+| `isize::to_ne_bytes` | `dev.rjc.rust.primitive.ISize.toNeBytes` | `byte[](long)` | `byte[](long)` | same |
 | `isize::trailing_ones` | `dev.rjc.rust.primitive.ISize.trailingOnes` | `int(long)` | `int(long)` | same |
 | `isize::trailing_zeros` | `dev.rjc.rust.primitive.ISize.trailingZeros` | `int(long)` | `int(long)` | same |
 | `isize::unbounded_shl` | `dev.rjc.rust.primitive.ISize.unboundedShl` | `long(long, int)` | `long(long, int)` | same |
@@ -7555,7 +7708,10 @@ the method or its class; an unstated difference fails the gate.
 | `u16::div_ceil` | `dev.rjc.rust.primitive.U16.divCeil` | `char(char, char)` | `char(char, char)` | same |
 | `u16::div_euclid` | `dev.rjc.rust.primitive.U16.divEuclid` | `char(char, char)` | `char(char, char)` | same |
 | `u16::from_be` | `dev.rjc.rust.primitive.U16.fromBe` | `char(char)` | `char(char)` | same |
+| `u16::from_be_bytes` | `dev.rjc.rust.primitive.U16.fromBeBytes` | `char(byte[])` | `char(byte[])` | same |
 | `u16::from_le` | `dev.rjc.rust.primitive.U16.fromLe` | `char(char)` | `char(char)` | same |
+| `u16::from_le_bytes` | `dev.rjc.rust.primitive.U16.fromLeBytes` | `char(byte[])` | `char(byte[])` | same |
+| `u16::from_ne_bytes` | `dev.rjc.rust.primitive.U16.fromNeBytes` | `char(byte[])` | `char(byte[])` | same |
 | `u16::ilog` | `dev.rjc.rust.primitive.U16.ilog` | `int(char, char)` | `int(char, char)` | same |
 | `u16::ilog10` | `dev.rjc.rust.primitive.U16.ilog10` | `int(char)` | `int(char)` | same |
 | `u16::ilog2` | `dev.rjc.rust.primitive.U16.ilog2` | `int(char)` | `int(char)` | same |
@@ -7567,6 +7723,9 @@ the method or its class; an unstated difference fails the gate.
 | `u16::max_value` | `dev.rjc.rust.primitive.U16.maxValue` | `char()` | `char()` | same |
 | `u16::midpoint` | `dev.rjc.rust.primitive.U16.midpoint` | `char(char, char)` | `char(char, char)` | same |
 | `u16::min_value` | `dev.rjc.rust.primitive.U16.minValue` | `char()` | `char()` | same |
+| `u16::next_multiple_of` | `dev.rjc.rust.primitive.U16.nextMultipleOf` | `char(char, char)` | `char(char, char)` | same |
+| `u16::next_power_of_two` | `dev.rjc.rust.primitive.U16.nextPowerOfTwo` | `char(char)` | `char(char)` | same |
+| `u16::pow` | `dev.rjc.rust.primitive.U16.pow` | `char(char, int)` | `char(char, int)` | same |
 | `u16::rem_euclid` | `dev.rjc.rust.primitive.U16.remEuclid` | `char(char, char)` | `char(char, char)` | same |
 | `u16::reverse_bits` | `dev.rjc.rust.primitive.U16.reverseBits` | `char(char)` | `char(char)` | same |
 | `u16::rotate_left` | `dev.rjc.rust.primitive.U16.rotateLeft` | `char(char, int)` | `char(char, int)` | same |
@@ -7593,7 +7752,10 @@ the method or its class; an unstated difference fails the gate.
 | `u16::strict_sub_signed` | `dev.rjc.rust.primitive.U16.strictSubSigned` | `char(char, short)` | `char(char, short)` | same |
 | `u16::swap_bytes` | `dev.rjc.rust.primitive.U16.swapBytes` | `char(char)` | `char(char)` | same |
 | `u16::to_be` | `dev.rjc.rust.primitive.U16.toBe` | `char(char)` | `char(char)` | same |
+| `u16::to_be_bytes` | `dev.rjc.rust.primitive.U16.toBeBytes` | `byte[](char)` | `byte[](char)` | same |
 | `u16::to_le` | `dev.rjc.rust.primitive.U16.toLe` | `char(char)` | `char(char)` | same |
+| `u16::to_le_bytes` | `dev.rjc.rust.primitive.U16.toLeBytes` | `byte[](char)` | `byte[](char)` | same |
+| `u16::to_ne_bytes` | `dev.rjc.rust.primitive.U16.toNeBytes` | `byte[](char)` | `byte[](char)` | same |
 | `u16::trailing_ones` | `dev.rjc.rust.primitive.U16.trailingOnes` | `int(char)` | `int(char)` | same |
 | `u16::trailing_zeros` | `dev.rjc.rust.primitive.U16.trailingZeros` | `int(char)` | `int(char)` | same |
 | `u16::unbounded_shl` | `dev.rjc.rust.primitive.U16.unboundedShl` | `char(char, int)` | `char(char, int)` | same |
@@ -7637,7 +7799,10 @@ the method or its class; an unstated difference fails the gate.
 | `u32::div_ceil` | `dev.rjc.rust.primitive.U32.divCeil` | `int(int, int)` | `int(int, int)` | same |
 | `u32::div_euclid` | `dev.rjc.rust.primitive.U32.divEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `u32::from_be` | `dev.rjc.rust.primitive.U32.fromBe` | `int(int)` | `int(int)` | same |
+| `u32::from_be_bytes` | `dev.rjc.rust.primitive.U32.fromBeBytes` | `int(byte[])` | `int(byte[])` | same |
 | `u32::from_le` | `dev.rjc.rust.primitive.U32.fromLe` | `int(int)` | `int(int)` | same |
+| `u32::from_le_bytes` | `dev.rjc.rust.primitive.U32.fromLeBytes` | `int(byte[])` | `int(byte[])` | same |
+| `u32::from_ne_bytes` | `dev.rjc.rust.primitive.U32.fromNeBytes` | `int(byte[])` | `int(byte[])` | same |
 | `u32::ilog` | `dev.rjc.rust.primitive.U32.ilog` | `int(int, int)` | `int(int, int)` | same |
 | `u32::ilog10` | `dev.rjc.rust.primitive.U32.ilog10` | `int(int)` | `int(int)` | same |
 | `u32::ilog2` | `dev.rjc.rust.primitive.U32.ilog2` | `int(int)` | `int(int)` | same |
@@ -7649,6 +7814,9 @@ the method or its class; an unstated difference fails the gate.
 | `u32::max_value` | `dev.rjc.rust.primitive.U32.maxValue` | `int()` | `int()` | same |
 | `u32::midpoint` | `dev.rjc.rust.primitive.U32.midpoint` | `int(int, int)` | `int(int, int)` | same |
 | `u32::min_value` | `dev.rjc.rust.primitive.U32.minValue` | `int()` | `int()` | same |
+| `u32::next_multiple_of` | `dev.rjc.rust.primitive.U32.nextMultipleOf` | `int(int, int)` | `int(int, int)` | same |
+| `u32::next_power_of_two` | `dev.rjc.rust.primitive.U32.nextPowerOfTwo` | `int(int)` | `int(int)` | same |
+| `u32::pow` | `dev.rjc.rust.primitive.U32.pow` | `int(int, int)` | `int(int, int)` | same |
 | `u32::rem_euclid` | `dev.rjc.rust.primitive.U32.remEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `u32::reverse_bits` | `dev.rjc.rust.primitive.U32.reverseBits` | `int(int)` | `int(int)` | same |
 | `u32::rotate_left` | `dev.rjc.rust.primitive.U32.rotateLeft` | `int(int, int)` | `int(int, int)` | same |
@@ -7675,7 +7843,10 @@ the method or its class; an unstated difference fails the gate.
 | `u32::strict_sub_signed` | `dev.rjc.rust.primitive.U32.strictSubSigned` | `int(int, int)` | `int(int, int)` | same |
 | `u32::swap_bytes` | `dev.rjc.rust.primitive.U32.swapBytes` | `int(int)` | `int(int)` | same |
 | `u32::to_be` | `dev.rjc.rust.primitive.U32.toBe` | `int(int)` | `int(int)` | same |
+| `u32::to_be_bytes` | `dev.rjc.rust.primitive.U32.toBeBytes` | `byte[](int)` | `byte[](int)` | same |
 | `u32::to_le` | `dev.rjc.rust.primitive.U32.toLe` | `int(int)` | `int(int)` | same |
+| `u32::to_le_bytes` | `dev.rjc.rust.primitive.U32.toLeBytes` | `byte[](int)` | `byte[](int)` | same |
+| `u32::to_ne_bytes` | `dev.rjc.rust.primitive.U32.toNeBytes` | `byte[](int)` | `byte[](int)` | same |
 | `u32::trailing_ones` | `dev.rjc.rust.primitive.U32.trailingOnes` | `int(int)` | `int(int)` | same |
 | `u32::trailing_zeros` | `dev.rjc.rust.primitive.U32.trailingZeros` | `int(int)` | `int(int)` | same |
 | `u32::unbounded_shl` | `dev.rjc.rust.primitive.U32.unboundedShl` | `int(int, int)` | `int(int, int)` | same |
@@ -7719,7 +7890,10 @@ the method or its class; an unstated difference fails the gate.
 | `u64::div_ceil` | `dev.rjc.rust.primitive.U64.divCeil` | `long(long, long)` | `long(long, long)` | same |
 | `u64::div_euclid` | `dev.rjc.rust.primitive.U64.divEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `u64::from_be` | `dev.rjc.rust.primitive.U64.fromBe` | `long(long)` | `long(long)` | same |
+| `u64::from_be_bytes` | `dev.rjc.rust.primitive.U64.fromBeBytes` | `long(byte[])` | `long(byte[])` | same |
 | `u64::from_le` | `dev.rjc.rust.primitive.U64.fromLe` | `long(long)` | `long(long)` | same |
+| `u64::from_le_bytes` | `dev.rjc.rust.primitive.U64.fromLeBytes` | `long(byte[])` | `long(byte[])` | same |
+| `u64::from_ne_bytes` | `dev.rjc.rust.primitive.U64.fromNeBytes` | `long(byte[])` | `long(byte[])` | same |
 | `u64::ilog` | `dev.rjc.rust.primitive.U64.ilog` | `int(long, long)` | `int(long, long)` | same |
 | `u64::ilog10` | `dev.rjc.rust.primitive.U64.ilog10` | `int(long)` | `int(long)` | same |
 | `u64::ilog2` | `dev.rjc.rust.primitive.U64.ilog2` | `int(long)` | `int(long)` | same |
@@ -7731,6 +7905,9 @@ the method or its class; an unstated difference fails the gate.
 | `u64::max_value` | `dev.rjc.rust.primitive.U64.maxValue` | `long()` | `long()` | same |
 | `u64::midpoint` | `dev.rjc.rust.primitive.U64.midpoint` | `long(long, long)` | `long(long, long)` | same |
 | `u64::min_value` | `dev.rjc.rust.primitive.U64.minValue` | `long()` | `long()` | same |
+| `u64::next_multiple_of` | `dev.rjc.rust.primitive.U64.nextMultipleOf` | `long(long, long)` | `long(long, long)` | same |
+| `u64::next_power_of_two` | `dev.rjc.rust.primitive.U64.nextPowerOfTwo` | `long(long)` | `long(long)` | same |
+| `u64::pow` | `dev.rjc.rust.primitive.U64.pow` | `long(long, int)` | `long(long, int)` | same |
 | `u64::rem_euclid` | `dev.rjc.rust.primitive.U64.remEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `u64::reverse_bits` | `dev.rjc.rust.primitive.U64.reverseBits` | `long(long)` | `long(long)` | same |
 | `u64::rotate_left` | `dev.rjc.rust.primitive.U64.rotateLeft` | `long(long, int)` | `long(long, int)` | same |
@@ -7757,7 +7934,10 @@ the method or its class; an unstated difference fails the gate.
 | `u64::strict_sub_signed` | `dev.rjc.rust.primitive.U64.strictSubSigned` | `long(long, long)` | `long(long, long)` | same |
 | `u64::swap_bytes` | `dev.rjc.rust.primitive.U64.swapBytes` | `long(long)` | `long(long)` | same |
 | `u64::to_be` | `dev.rjc.rust.primitive.U64.toBe` | `long(long)` | `long(long)` | same |
+| `u64::to_be_bytes` | `dev.rjc.rust.primitive.U64.toBeBytes` | `byte[](long)` | `byte[](long)` | same |
 | `u64::to_le` | `dev.rjc.rust.primitive.U64.toLe` | `long(long)` | `long(long)` | same |
+| `u64::to_le_bytes` | `dev.rjc.rust.primitive.U64.toLeBytes` | `byte[](long)` | `byte[](long)` | same |
+| `u64::to_ne_bytes` | `dev.rjc.rust.primitive.U64.toNeBytes` | `byte[](long)` | `byte[](long)` | same |
 | `u64::trailing_ones` | `dev.rjc.rust.primitive.U64.trailingOnes` | `int(long)` | `int(long)` | same |
 | `u64::trailing_zeros` | `dev.rjc.rust.primitive.U64.trailingZeros` | `int(long)` | `int(long)` | same |
 | `u64::unbounded_shl` | `dev.rjc.rust.primitive.U64.unboundedShl` | `long(long, int)` | `long(long, int)` | same |
@@ -7802,7 +7982,10 @@ the method or its class; an unstated difference fails the gate.
 | `u8::div_euclid` | `dev.rjc.rust.primitive.U8.divEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.U8.eqIgnoreAsciiCase` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `u8::from_be` | `dev.rjc.rust.primitive.U8.fromBe` | `byte(byte)` | `byte(byte)` | same |
+| `u8::from_be_bytes` | `dev.rjc.rust.primitive.U8.fromBeBytes` | `byte(byte[])` | `byte(byte[])` | same |
 | `u8::from_le` | `dev.rjc.rust.primitive.U8.fromLe` | `byte(byte)` | `byte(byte)` | same |
+| `u8::from_le_bytes` | `dev.rjc.rust.primitive.U8.fromLeBytes` | `byte(byte[])` | `byte(byte[])` | same |
+| `u8::from_ne_bytes` | `dev.rjc.rust.primitive.U8.fromNeBytes` | `byte(byte[])` | `byte(byte[])` | same |
 | `u8::ilog` | `dev.rjc.rust.primitive.U8.ilog` | `int(byte, byte)` | `int(byte, byte)` | same |
 | `u8::ilog10` | `dev.rjc.rust.primitive.U8.ilog10` | `int(byte)` | `int(byte)` | same |
 | `u8::ilog2` | `dev.rjc.rust.primitive.U8.ilog2` | `int(byte)` | `int(byte)` | same |
@@ -7825,6 +8008,9 @@ the method or its class; an unstated difference fails the gate.
 | `u8::max_value` | `dev.rjc.rust.primitive.U8.maxValue` | `byte()` | `byte()` | same |
 | `u8::midpoint` | `dev.rjc.rust.primitive.U8.midpoint` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::min_value` | `dev.rjc.rust.primitive.U8.minValue` | `byte()` | `byte()` | same |
+| `u8::next_multiple_of` | `dev.rjc.rust.primitive.U8.nextMultipleOf` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::next_power_of_two` | `dev.rjc.rust.primitive.U8.nextPowerOfTwo` | `byte(byte)` | `byte(byte)` | same |
+| `u8::pow` | `dev.rjc.rust.primitive.U8.pow` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::rem_euclid` | `dev.rjc.rust.primitive.U8.remEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::reverse_bits` | `dev.rjc.rust.primitive.U8.reverseBits` | `byte(byte)` | `byte(byte)` | same |
 | `u8::rotate_left` | `dev.rjc.rust.primitive.U8.rotateLeft` | `byte(byte, int)` | `byte(byte, int)` | same |
@@ -7853,7 +8039,10 @@ the method or its class; an unstated difference fails the gate.
 | `u8::to_ascii_lowercase` | `dev.rjc.rust.primitive.U8.toAsciiLowercase` | `byte(byte)` | `byte(byte)` | same |
 | `u8::to_ascii_uppercase` | `dev.rjc.rust.primitive.U8.toAsciiUppercase` | `byte(byte)` | `byte(byte)` | same |
 | `u8::to_be` | `dev.rjc.rust.primitive.U8.toBe` | `byte(byte)` | `byte(byte)` | same |
+| `u8::to_be_bytes` | `dev.rjc.rust.primitive.U8.toBeBytes` | `byte[](byte)` | `byte[](byte)` | same |
 | `u8::to_le` | `dev.rjc.rust.primitive.U8.toLe` | `byte(byte)` | `byte(byte)` | same |
+| `u8::to_le_bytes` | `dev.rjc.rust.primitive.U8.toLeBytes` | `byte[](byte)` | `byte[](byte)` | same |
+| `u8::to_ne_bytes` | `dev.rjc.rust.primitive.U8.toNeBytes` | `byte[](byte)` | `byte[](byte)` | same |
 | `u8::trailing_ones` | `dev.rjc.rust.primitive.U8.trailingOnes` | `int(byte)` | `int(byte)` | same |
 | `u8::trailing_zeros` | `dev.rjc.rust.primitive.U8.trailingZeros` | `int(byte)` | `int(byte)` | same |
 | `u8::unbounded_shl` | `dev.rjc.rust.primitive.U8.unboundedShl` | `byte(byte, int)` | `byte(byte, int)` | same |
@@ -7897,7 +8086,10 @@ the method or its class; an unstated difference fails the gate.
 | `usize::div_ceil` | `dev.rjc.rust.primitive.USize.divCeil` | `long(long, long)` | `long(long, long)` | same |
 | `usize::div_euclid` | `dev.rjc.rust.primitive.USize.divEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `usize::from_be` | `dev.rjc.rust.primitive.USize.fromBe` | `long(long)` | `long(long)` | same |
+| `usize::from_be_bytes` | `dev.rjc.rust.primitive.USize.fromBeBytes` | `long(byte[])` | `long(byte[])` | same |
 | `usize::from_le` | `dev.rjc.rust.primitive.USize.fromLe` | `long(long)` | `long(long)` | same |
+| `usize::from_le_bytes` | `dev.rjc.rust.primitive.USize.fromLeBytes` | `long(byte[])` | `long(byte[])` | same |
+| `usize::from_ne_bytes` | `dev.rjc.rust.primitive.USize.fromNeBytes` | `long(byte[])` | `long(byte[])` | same |
 | `usize::ilog` | `dev.rjc.rust.primitive.USize.ilog` | `int(long, long)` | `int(long, long)` | same |
 | `usize::ilog10` | `dev.rjc.rust.primitive.USize.ilog10` | `int(long)` | `int(long)` | same |
 | `usize::ilog2` | `dev.rjc.rust.primitive.USize.ilog2` | `int(long)` | `int(long)` | same |
@@ -7909,6 +8101,9 @@ the method or its class; an unstated difference fails the gate.
 | `usize::max_value` | `dev.rjc.rust.primitive.USize.maxValue` | `long()` | `long()` | same |
 | `usize::midpoint` | `dev.rjc.rust.primitive.USize.midpoint` | `long(long, long)` | `long(long, long)` | same |
 | `usize::min_value` | `dev.rjc.rust.primitive.USize.minValue` | `long()` | `long()` | same |
+| `usize::next_multiple_of` | `dev.rjc.rust.primitive.USize.nextMultipleOf` | `long(long, long)` | `long(long, long)` | same |
+| `usize::next_power_of_two` | `dev.rjc.rust.primitive.USize.nextPowerOfTwo` | `long(long)` | `long(long)` | same |
+| `usize::pow` | `dev.rjc.rust.primitive.USize.pow` | `long(long, int)` | `long(long, int)` | same |
 | `usize::rem_euclid` | `dev.rjc.rust.primitive.USize.remEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `usize::reverse_bits` | `dev.rjc.rust.primitive.USize.reverseBits` | `long(long)` | `long(long)` | same |
 | `usize::rotate_left` | `dev.rjc.rust.primitive.USize.rotateLeft` | `long(long, int)` | `long(long, int)` | same |
@@ -7935,7 +8130,10 @@ the method or its class; an unstated difference fails the gate.
 | `usize::strict_sub_signed` | `dev.rjc.rust.primitive.USize.strictSubSigned` | `long(long, long)` | `long(long, long)` | same |
 | `usize::swap_bytes` | `dev.rjc.rust.primitive.USize.swapBytes` | `long(long)` | `long(long)` | same |
 | `usize::to_be` | `dev.rjc.rust.primitive.USize.toBe` | `long(long)` | `long(long)` | same |
+| `usize::to_be_bytes` | `dev.rjc.rust.primitive.USize.toBeBytes` | `byte[](long)` | `byte[](long)` | same |
 | `usize::to_le` | `dev.rjc.rust.primitive.USize.toLe` | `long(long)` | `long(long)` | same |
+| `usize::to_le_bytes` | `dev.rjc.rust.primitive.USize.toLeBytes` | `byte[](long)` | `byte[](long)` | same |
+| `usize::to_ne_bytes` | `dev.rjc.rust.primitive.USize.toNeBytes` | `byte[](long)` | `byte[](long)` | same |
 | `usize::trailing_ones` | `dev.rjc.rust.primitive.USize.trailingOnes` | `int(long)` | `int(long)` | same |
 | `usize::trailing_zeros` | `dev.rjc.rust.primitive.USize.trailingZeros` | `int(long)` | `int(long)` | same |
 | `usize::unbounded_shl` | `dev.rjc.rust.primitive.USize.unboundedShl` | `long(long, int)` | `long(long, int)` | same |

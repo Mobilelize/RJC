@@ -552,6 +552,14 @@ public final class RustIntegers {
         return I8.strictRemEuclid(a0, a1);
     }
 
+    public static byte i8Abs(byte a0) {
+        return I8.abs(a0);
+    }
+
+    public static byte i8Pow(byte a0, int a1) {
+        return I8.pow(a0, a1);
+    }
+
     public static boolean i8Eq(byte a0, byte a1) {
         return I8.eq(a0, a1);
     }
@@ -1178,6 +1186,14 @@ public final class RustIntegers {
 
     public static short i16StrictRemEuclid(short a0, short a1) {
         return I16.strictRemEuclid(a0, a1);
+    }
+
+    public static short i16Abs(short a0) {
+        return I16.abs(a0);
+    }
+
+    public static short i16Pow(short a0, int a1) {
+        return I16.pow(a0, a1);
     }
 
     public static boolean i16Eq(short a0, short a1) {
@@ -1814,6 +1830,14 @@ public final class RustIntegers {
 
     public static int i32StrictRemEuclid(int a0, int a1) {
         return I32.strictRemEuclid(a0, a1);
+    }
+
+    public static int i32Abs(int a0) {
+        return I32.abs(a0);
+    }
+
+    public static int i32Pow(int a0, int a1) {
+        return I32.pow(a0, a1);
     }
 
     public static boolean i32Eq(int a0, int a1) {
@@ -2458,6 +2482,14 @@ public final class RustIntegers {
 
     public static long i64StrictRemEuclid(long a0, long a1) {
         return I64.strictRemEuclid(a0, a1);
+    }
+
+    public static long i64Abs(long a0) {
+        return I64.abs(a0);
+    }
+
+    public static long i64Pow(long a0, int a1) {
+        return I64.pow(a0, a1);
     }
 
     public static boolean i64Eq(long a0, long a1) {
@@ -3110,6 +3142,14 @@ public final class RustIntegers {
 
     public static long isizeStrictRemEuclid(long a0, long a1) {
         return ISize.strictRemEuclid(a0, a1);
+    }
+
+    public static long isizeAbs(long a0) {
+        return ISize.abs(a0);
+    }
+
+    public static long isizePow(long a0, int a1) {
+        return ISize.pow(a0, a1);
     }
 
     public static boolean isizeEq(long a0, long a1) {
@@ -3796,6 +3836,18 @@ public final class RustIntegers {
         return U8.eqIgnoreAsciiCase(a0, a1);
     }
 
+    public static byte u8Pow(byte a0, int a1) {
+        return U8.pow(a0, a1);
+    }
+
+    public static byte u8NextPowerOfTwo(byte a0) {
+        return U8.nextPowerOfTwo(a0);
+    }
+
+    public static byte u8NextMultipleOf(byte a0, byte a1) {
+        return U8.nextMultipleOf(a0, a1);
+    }
+
     public static boolean u8Eq(byte a0, byte a1) {
         return U8.eq(a0, a1);
     }
@@ -4406,6 +4458,18 @@ public final class RustIntegers {
 
     public static char u16StrictRemEuclid(char a0, char a1) {
         return U16.strictRemEuclid(a0, a1);
+    }
+
+    public static char u16Pow(char a0, int a1) {
+        return U16.pow(a0, a1);
+    }
+
+    public static char u16NextPowerOfTwo(char a0) {
+        return U16.nextPowerOfTwo(a0);
+    }
+
+    public static char u16NextMultipleOf(char a0, char a1) {
+        return U16.nextMultipleOf(a0, a1);
     }
 
     public static boolean u16Eq(char a0, char a1) {
@@ -5022,6 +5086,18 @@ public final class RustIntegers {
 
     public static int u32StrictRemEuclid(int a0, int a1) {
         return U32.strictRemEuclid(a0, a1);
+    }
+
+    public static int u32Pow(int a0, int a1) {
+        return U32.pow(a0, a1);
+    }
+
+    public static int u32NextPowerOfTwo(int a0) {
+        return U32.nextPowerOfTwo(a0);
+    }
+
+    public static int u32NextMultipleOf(int a0, int a1) {
+        return U32.nextMultipleOf(a0, a1);
     }
 
     public static boolean u32Eq(int a0, int a1) {
@@ -5642,6 +5718,18 @@ public final class RustIntegers {
 
     public static long u64StrictRemEuclid(long a0, long a1) {
         return U64.strictRemEuclid(a0, a1);
+    }
+
+    public static long u64Pow(long a0, int a1) {
+        return U64.pow(a0, a1);
+    }
+
+    public static long u64NextPowerOfTwo(long a0) {
+        return U64.nextPowerOfTwo(a0);
+    }
+
+    public static long u64NextMultipleOf(long a0, long a1) {
+        return U64.nextMultipleOf(a0, a1);
     }
 
     public static boolean u64Eq(long a0, long a1) {
@@ -6268,6 +6356,18 @@ public final class RustIntegers {
         return USize.strictRemEuclid(a0, a1);
     }
 
+    public static long usizePow(long a0, int a1) {
+        return USize.pow(a0, a1);
+    }
+
+    public static long usizeNextPowerOfTwo(long a0) {
+        return USize.nextPowerOfTwo(a0);
+    }
+
+    public static long usizeNextMultipleOf(long a0, long a1) {
+        return USize.nextMultipleOf(a0, a1);
+    }
+
     public static boolean usizeEq(long a0, long a1) {
         return USize.eq(a0, a1);
     }
@@ -6496,6 +6596,10 @@ public final class RustIntegers {
         return F32.midpoint(a0, a1);
     }
 
+    public static float f32AbsSub(float a0, float a1) {
+        return F32.absSub(a0, a1);
+    }
+
     public static boolean f32Eq(float a0, float a1) {
         return F32.eq(a0, a1);
     }
@@ -6692,6 +6796,10 @@ public final class RustIntegers {
         return F64.midpoint(a0, a1);
     }
 
+    public static double f64AbsSub(double a0, double a1) {
+        return F64.absSub(a0, a1);
+    }
+
     public static boolean f64Eq(double a0, double a1) {
         return F64.eq(a0, a1);
     }
@@ -6776,6 +6884,82 @@ public final class RustIntegers {
         return F64.fromF32(a0);
     }
 
+    public static boolean charIsAscii(int a0) {
+        return Char.isAscii(a0);
+    }
+
+    public static boolean charIsAsciiAlphabetic(int a0) {
+        return Char.isAsciiAlphabetic(a0);
+    }
+
+    public static boolean charIsAsciiUppercase(int a0) {
+        return Char.isAsciiUppercase(a0);
+    }
+
+    public static boolean charIsAsciiLowercase(int a0) {
+        return Char.isAsciiLowercase(a0);
+    }
+
+    public static boolean charIsAsciiDigit(int a0) {
+        return Char.isAsciiDigit(a0);
+    }
+
+    public static boolean charIsAsciiHexdigit(int a0) {
+        return Char.isAsciiHexdigit(a0);
+    }
+
+    public static boolean charIsAsciiAlphanumeric(int a0) {
+        return Char.isAsciiAlphanumeric(a0);
+    }
+
+    public static boolean charIsAsciiPunctuation(int a0) {
+        return Char.isAsciiPunctuation(a0);
+    }
+
+    public static boolean charIsAsciiGraphic(int a0) {
+        return Char.isAsciiGraphic(a0);
+    }
+
+    public static boolean charIsAsciiWhitespace(int a0) {
+        return Char.isAsciiWhitespace(a0);
+    }
+
+    public static boolean charIsAsciiControl(int a0) {
+        return Char.isAsciiControl(a0);
+    }
+
+    public static int charToAsciiUppercase(int a0) {
+        return Char.toAsciiUppercase(a0);
+    }
+
+    public static int charToAsciiLowercase(int a0) {
+        return Char.toAsciiLowercase(a0);
+    }
+
+    public static boolean charEqIgnoreAsciiCase(int a0, int a1) {
+        return Char.eqIgnoreAsciiCase(a0, a1);
+    }
+
+    public static long charLenUtf8(int a0) {
+        return Char.lenUtf8(a0);
+    }
+
+    public static long charLenUtf16(int a0) {
+        return Char.lenUtf16(a0);
+    }
+
+    public static boolean charToDigitIsSome(int a0, int a1) {
+        return Char.toDigit(a0, a1).isSome();
+    }
+
+    public static int charToDigitUnwrapOr(int a0, int a1) {
+        return Char.toDigit(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static boolean charIsDigit(int a0, int a1) {
+        return Char.isDigit(a0, a1);
+    }
+
     public static boolean charFromDigitIsSome(int a0, int a1) {
         return Char.fromDigit(a0, a1).isSome();
     }
@@ -6790,6 +6974,34 @@ public final class RustIntegers {
 
     public static int charFromU32UnwrapOr(int a0) {
         return Char.fromU32(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean charIsAlphabetic(int a0) {
+        return Char.isAlphabetic(a0);
+    }
+
+    public static boolean charIsAlphanumeric(int a0) {
+        return Char.isAlphanumeric(a0);
+    }
+
+    public static boolean charIsNumeric(int a0) {
+        return Char.isNumeric(a0);
+    }
+
+    public static boolean charIsLowercase(int a0) {
+        return Char.isLowercase(a0);
+    }
+
+    public static boolean charIsUppercase(int a0) {
+        return Char.isUppercase(a0);
+    }
+
+    public static boolean charIsWhitespace(int a0) {
+        return Char.isWhitespace(a0);
+    }
+
+    public static boolean charIsControl(int a0) {
+        return Char.isControl(a0);
     }
 
     public static boolean orderingIsEq(int a0) {

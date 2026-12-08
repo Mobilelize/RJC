@@ -381,6 +381,35 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-15 — Byte arrays of fixed length; functions that follow the build's overflow mode
+
+Implemented 2026-12-08.
+
+**`[u8; N]` is a Java `byte[]`.** `to_be_bytes`, `to_le_bytes`,
+`to_ne_bytes` and the three `from_*_bytes` of the ten integers and
+two floats (72 functions). The length is part of the Rust type and
+not of the Java type, so a function that takes an array refuses one
+of another length with a `Panic`, as an `int` that is no `char` is
+refused. `ne` is little-endian: every packaged target is. Verified
+against rustc on nine byte patterns per length, including the bytes
+of a NaN and an infinity; three refusals of a wrong length.
+
+Limit: these 72 functions have JVM bodies only. An array is not yet a
+value that crosses into a generated Rust function by value, so they
+are not in the compiler's table, and a native-designated method that
+calls one fails the build (no JVM fallback). Slices and vectors cross
+already; the fixed-length array as a value is the missing form.
+
+**`abs`, `pow`, `next_power_of_two`, `next_multiple_of`** have no
+mode in their name: in Rust they follow the build
+(`#[rustc_inherit_overflow_checks]`). RJC builds native code with
+`overflow-checks=on` (D-2026-12-08-04), so they are the strict forms
+and an overflow panics. 25 functions; rustc's cases, compiled with
+the same flag, agree, and the native example runs them.
+
+Limit: `next_power_of_two` and `next_multiple_of` call their checked
+forms on the JVM, which allocates an `Option`; not measured.
+
 ### D-2026-12-08-14 — `char`: an `int` code point, checked, with rustc's Unicode tables
 
 Implemented 2026-12-08. Class `dev.rjc.rust.primitive.Char`: 27
@@ -417,9 +446,10 @@ ints that are no `char`. On Java 8, 11, 17 and 22. `from_digit` and
 
 Limits:
 
-- A function with a `char` argument has a native wrapper that rustc
-  compiles, but no native run: the example's probes take only
-  numbers. The refusal in native code is therefore compiled, not run.
+- (Closed the same day.) The functions with a `char` argument run as
+  native code in the example on the same 51 values, and four ints
+  that are no `char` are refused there through both boundaries
+  (`RustIntegersApp nochar`, `NativeExecutionTest`).
 - The tables are those of the rustc that generated the class. Native
   code built with a rustc of another Unicode version answers by its
   own tables; the generator records the version but nothing compares
@@ -469,9 +499,13 @@ base of 1 with a NaN power and -1 with an infinite power (NaN against
 1); `powf` returns 1 as C does.
 
 Limits: other platforms not measured; 16 values per argument is not a
-search for the worst case; `abs_sub` has no rule, because it is
-deprecated and rustc refuses its wrapper under `-D warnings`; the
-byte-array functions wait for the rule for Java arrays.
+search for the worst case; the byte-array functions wait for the rule
+for Java arrays.
+
+Deprecated functions. A function deprecated in Rust (177 rows of the
+snapshot) may have a rule: the Java method is `@Deprecated`, and its
+native wrapper carries `#[allow(deprecated)]`, so a program that
+calls it still builds. `abs_sub` is the first (exact: libm `fdim`).
 
 ### D-2026-12-08-12 — Java 8 and 11: class files compiled for Java 17 are rewritten
 

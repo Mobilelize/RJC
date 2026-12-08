@@ -698,16 +698,22 @@ public final class U16 {
 
     /**
      * {@code u16::min_value}: {@code const fn() -> Self}.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#min_value")
+    @Deprecated
     public static char minValue() {
         return (char) 0;
     }
 
     /**
      * {@code u16::max_value}: {@code const fn() -> Self}.
+     *
+     * @deprecated Deprecated in Rust.
      */
     @Rust("#max_value")
+    @Deprecated
     public static char maxValue() {
         return (char) -1;
     }
@@ -858,6 +864,91 @@ public final class U16 {
     @Rust("#strict_rem_euclid")
     public static char strictRemEuclid(char self, char rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (char) ((long) self % (long) rhs);
+    }
+
+    /**
+     * {@code u16::to_be_bytes}: {@code const fn(self) -> [u8; 2]}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(char self) {
+        long bits = self; return new byte[] {(byte) (bits >>> 8), (byte) bits};
+    }
+
+    /**
+     * {@code u16::to_le_bytes}: {@code const fn(self) -> [u8; 2]}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(char self) {
+        long bits = self; return new byte[] {(byte) bits, (byte) (bits >>> 8)};
+    }
+
+    /**
+     * {@code u16::to_ne_bytes}: {@code const fn(self) -> [u8; 2]}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(char self) {
+        long bits = self; return new byte[] {(byte) bits, (byte) (bits >>> 8)};
+    }
+
+    /**
+     * {@code u16::from_be_bytes}: {@code const fn(bytes: [u8; 2]) -> Self}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_be_bytes")
+    public static char fromBeBytes(byte[] bytes) {
+        if (bytes.length != 2) throw new Panic("the array does not have 2 elements"); long bits = (bytes[0] & 0xffL) << 8 | (bytes[1] & 0xffL); return (char) (bits);
+    }
+
+    /**
+     * {@code u16::from_le_bytes}: {@code const fn(bytes: [u8; 2]) -> Self}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_le_bytes")
+    public static char fromLeBytes(byte[] bytes) {
+        if (bytes.length != 2) throw new Panic("the array does not have 2 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8; return (char) (bits);
+    }
+
+    /**
+     * {@code u16::from_ne_bytes}: {@code const fn(bytes: [u8; 2]) -> Self}.
+     * <p>[u8; 2]: fixed length 2 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_ne_bytes")
+    public static char fromNeBytes(byte[] bytes) {
+        if (bytes.length != 2) throw new Panic("the array does not have 2 elements"); long bits = (bytes[0] & 0xffL) | (bytes[1] & 0xffL) << 8; return (char) (bits);
+    }
+
+    /**
+     * {@code u16::pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#pow")
+    public static char pow(char self, int exp) {
+        char power = 1; char base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= Long.compareUnsigned((long) power * (long) base, 0xffffL) > 0; power = (char) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= Long.compareUnsigned((long) base * (long) base, 0xffffL) > 0; base = (char) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
+    }
+
+    /**
+     * {@code u16::next_power_of_two}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#next_power_of_two")
+    public static char nextPowerOfTwo(char self) {
+        Option<Character> value = checkedNextPowerOfTwo(self); if (value.isNone()) throw new Panic("attempt to add with overflow"); return value.unwrap();
+    }
+
+    /**
+     * {@code u16::next_multiple_of}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#next_multiple_of")
+    public static char nextMultipleOf(char self, char rhs) {
+        Option<Character> value = checkedNextMultipleOf(self, rhs); if (value.isNone()) throw new Panic("attempt to add with overflow, or to divide by zero"); return value.unwrap();
     }
 
     /**
