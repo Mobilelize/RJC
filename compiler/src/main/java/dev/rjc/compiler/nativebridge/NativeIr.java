@@ -20,7 +20,7 @@ final class NativeIr {
      * <li>OWNED: the value has one local for its whole life. The frontend creates a read of that
      * local only as the receiver or an argument of a Rust library function, and the read is a
      * {@code &mut} borrow for that call. It is never copied. Only a call whose
-     * {@link StaticCall#moves()} is set takes it by value, as a Rust function with a {@code self}
+     * {@link StaticCall#moves()} names the argument takes it by value, as a Rust function with a {@code self}
      * receiver does; rustc then rejects a later use of the local.
      * <li>REBORROW: the value is a mutable reference such as {@code &mut [i32]}. A read reborrows
      * it, so the local stays usable; rustc rejects two reborrows that overlap.
@@ -277,13 +277,24 @@ final class NativeIr {
             checks = {
             "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
             "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter"})
-    record StaticCall(String target, Signature signature, List<Expr> arguments, boolean fallible, boolean moves) implements Expr {
+    record StaticCall(String target, Signature signature, List<Expr> arguments, boolean fallible, Moves moves) implements Expr {
+        /**
+         * Which owned arguments the function takes by value: none, all (a Rust function with a
+         * {@code self} receiver, as {@code skip}), or all but the first (a {@code &mut self}
+         * receiver and an argument taken by value, as {@code Vec::extend}).
+         */
+        enum Moves {
+            NONE, ALL, REST;
+
+            boolean moves(int argument) { return this == ALL || this == REST && argument != 0; }
+        }
+
         /** A call that cannot fail by itself. */
-        StaticCall(String target, Signature signature, List<Expr> arguments) { this(target, signature, arguments, false, false); }
+        StaticCall(String target, Signature signature, List<Expr> arguments) { this(target, signature, arguments, false, Moves.NONE); }
 
         /** A call that borrows its owned arguments. */
         StaticCall(String target, Signature signature, List<Expr> arguments, boolean fallible) {
-            this(target, signature, arguments, fallible, false);
+            this(target, signature, arguments, fallible, Moves.NONE);
         }
 
         StaticCall {

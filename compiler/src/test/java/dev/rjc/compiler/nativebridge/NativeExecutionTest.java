@@ -155,6 +155,15 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
     }
 
+    /** Rust's into_iter takes the vector. In native code a later use of the vector is rustc's error. */
+    @org.junit.jupiter.api.Test
+    void aVectorUsedAfterIntoIterTookItFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                dev.rjc.rust.alloc.vec.IntoIterI32 items = values.intoIter();
+                return items.count() + values.len();""");
+        assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
+    }
+
     private static RuntimeException iteratorBuildFailure(Path directory, String body) {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();

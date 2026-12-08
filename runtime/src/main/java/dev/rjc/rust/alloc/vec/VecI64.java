@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.SliceI64;
 import dev.rjc.rust.primitive.SliceMutI64;
 import dev.rjc.rust.core.option.Option;
@@ -292,5 +293,34 @@ public final class VecI64 {
             if (f.test(data[index])) data[kept++] = data[index];
         }
         length = kept;
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code Vec<i64>}.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "Vec<i64>", adapted = "Rust moves the vector into the iterator; here the vector is left empty")
+    public IntoIterI64 intoIter() {
+        var iterator = new IntoIterI64(data, 0, length);
+        data = new long[0];
+        length = 0;
+        return iterator;
+    }
+
+    /**
+     * {@code core::iter::FromIterator::from_iter} for {@code Vec<i64>}.
+     */
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<i64>", adapted = "Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves")
+    public static <S extends Iterator<Long, S>> VecI64 fromIter(S iter) {
+        var vector = new VecI64();
+        vector.extend(iter);
+        return vector;
+    }
+
+    /**
+     * {@code core::iter::Extend::extend} for {@code Vec<i64>}.
+     */
+    @Rust(value = "core::iter::Extend::extend", part = "Vec<i64>", adapted = "Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves")
+    public <S extends Iterator<Long, S>> void extend(S iter) {
+        for (Option<Long> item = iter.next(); item.isSome(); item = iter.next()) push(item.unwrap());
     }
 }

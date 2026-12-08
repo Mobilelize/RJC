@@ -14,6 +14,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 import re
 
 import generate_families as families
+import generate_sources
 import rust_signature
 
 JAVA = families.JAVA
@@ -392,7 +393,7 @@ public final class {name} {{
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group)}{generate_sources.vec_members(integer)}}}
 """
 
 

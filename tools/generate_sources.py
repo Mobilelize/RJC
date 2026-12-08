@@ -1,0 +1,488 @@
+#!/usr/bin/env python3
+"""Generates the iterators that are not adapters: Rust's ranges and the iterator that owns a Vec,
+and the functions that build a Vec from an iterator.
+
+`start..end` is `core::ops::Range<T>`, which is itself the iterator. `Vec::into_iter` gives
+`alloc::vec::IntoIter<T>`. Both implement the Java interfaces of tools/generate_iter.py, so every
+adapter and every function written there holds for them. `Vec::from_iter` is what `collect` calls:
+Java cannot name the result class from the item type, so the class is named at the call
+(`VecI32.fromIter(iterator)`, as `Vec::from_iter(iterator)` in Rust).
+
+Java generics cannot hold a primitive, so each integer type has its own classes, as for Vec.
+
+Run through tools/generate_families.py, which writes the files and compiles the Rust program.
+"""
+
+import generate_families as families
+
+JAVA = families.JAVA
+TEST = families.TEST.with_name("RustSourcesTest.java")
+VECTORS = families.VECTORS.with_name("rust-sources.tsv")
+RANGE = "core::ops::Range"
+INTO_ITER = "alloc::vec::IntoIter"
+ITERATOR = "core::iter::Iterator"
+DOUBLE_ENDED = "core::iter::DoubleEndedIterator"
+INTO = "core::iter::IntoIterator::into_iter"
+FROM = "core::iter::FromIterator::from_iter"
+EXTEND = "core::iter::Extend::extend"
+MOVED = "Rust moves the iterator; here it is left empty"
+VALUE = "Java has no associated type: the item is the boxed element type"
+# Rust does not say what capacity collect or extend leave. Here both grow as push does, on the JVM
+# and in native code, so that capacity() answers the same in both.
+CAPACITY = "the capacity grows as by push: Rust does not specify the capacity this leaves"
+USED = (f"{RANGE}::is_empty", f"{ITERATOR}::next", f"{ITERATOR}::nth", f"{ITERATOR}::count", f"{ITERATOR}::last",
+        f"{ITERATOR}::max", f"{ITERATOR}::min", f"{DOUBLE_ENDED}::next_back", f"{DOUBLE_ENDED}::nth_back", INTO, FROM, EXTEND)
+
+
+def range_class(integer):
+    return "Range" + integer.java_class
+
+
+def into_class(integer):
+    return "IntoIter" + integer.java_class
+
+
+def vec_class(integer):
+    return "Vec" + integer.java_class
+
+
+def shown(integer, expression):
+    """Java that gives an element the way Rust's Debug prints it."""
+    if integer.signed:
+        return expression
+    if integer.width == 64:
+        return f"Long.toUnsignedString({expression})"
+    if integer.carrier == "char":
+        return f"(int) {expression}"
+    return f"({expression} & {integer.mask:#x}{'L' if integer.width == 32 else ''})"
+
+
+def member(tag, part, declaration, body, note=""):
+    adapted = f', adapted = "{note}"' if note else ""
+    return (f"    /**\n     * {{@code {tag}}} for {{@code {part}}}.\n     */\n"
+            f'    @Rust(value = "{tag}", part = "{part}"{adapted})\n'
+            f"    {declaration} {{\n        {body}\n    }}\n")
+
+
+def range_file(t):
+    name, c, w = range_class(t), t.carrier, t.wrapper
+    part = f"Range<{t.rust}>"
+    below = f"{t.compare('start', 'end')} < 0"
+    length = f"({t.exact('end')} - {t.exact('start')})" if t.width < 64 else "(end - start)"
+    methods = [
+        member(f"{ITERATOR}::next", part, f"@Override public Option<{w}> next()", f"""if (!({below})) return Option.none();
+        {c} value = start;
+        start = ({c}) (start + 1);
+        return Option.some(value);"""),
+        member(f"{DOUBLE_ENDED}::next_back", part, f"@Override public Option<{w}> nextBack()", f"""if (!({below})) return Option.none();
+        end = ({c}) (end - 1);
+        return Option.some(end);"""),
+        member(f"{ITERATOR}::nth", part, f"@Override public Option<{w}> nth(long n)", f"""if ({below} && Long.compareUnsigned(n, {length}) < 0) {{
+            {c} value = ({c}) (start + n);
+            start = ({c}) (value + 1);
+            return Option.some(value);
+        }}
+        start = end;
+        return Option.none();"""),
+        member(f"{DOUBLE_ENDED}::nth_back", part, f"@Override public Option<{w}> nthBack(long n)", f"""if ({below} && Long.compareUnsigned(n, {length}) < 0) {{
+            end = ({c}) (end - n - 1);
+            return Option.some(end);
+        }}
+        end = start;
+        return Option.none();"""),
+        member(f"{ITERATOR}::count", part, "@Override public long count()", f"""long count = {below} ? {length} : 0;
+        start = end;
+        return count;""", MOVED),
+        member(f"{ITERATOR}::last", part, f"@Override public Option<{w}> last()", "return nextBack();", MOVED),
+        member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", "return nextBack();", MOVED),
+        member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", "return next();", MOVED),
+    ]
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+
+/**
+ * Rust's {{@code core::ops::Range<{t.rust}>}}: {{@code start..end}}, the values from {{@code start}} up to
+ * but without {{@code end}}. The range is itself the iterator, as in Rust.
+ *
+ * <p>The functions written here do not step through the range. The other functions of Rust's
+ * {{@code Iterator}} and the adapters come from {{@code Iterator}} and {{@code DoubleEndedIterator}}.
+ */
+@Rust(value = "{RANGE}", instance = "Range<{t.rust}>", adapted = "{VALUE}")
+public final class {name} implements DoubleEndedIterator<{w}, {name}> {{
+    private {c} start;
+    private {c} end;
+
+    /** Rust's {{@code start..end}}. Rust writes the range with an operator, not a function. */
+    public {name}({c} start, {c} end) {{
+        this.start = start;
+        this.end = end;
+    }}
+
+    /** The range as Rust's {{@code Debug}} prints it. */
+    @Override public String toString() {{
+        return {shown(t, "start")} + ".." + {shown(t, "end")};
+    }}
+
+    /**
+     * {{@code {RANGE}::is_empty}}.
+     */
+    @Rust("#is_empty")
+    public boolean isEmpty() {{
+        return !({below});
+    }}
+
+{chr(10).join(methods)}}}
+"""
+
+
+def into_file(t):
+    name, c, w = into_class(t), t.carrier, t.wrapper
+    part = f"IntoIter<{t.rust}>"
+    best = f"""if (start == end) return Option.none();
+        {c} best = data[start++];
+        while (start < end) {{
+            {c} value = data[start++];
+            if ({{TEST}}) best = value;
+        }}
+        return Option.some(best);"""
+    methods = [
+        member(f"{ITERATOR}::next", part, f"@Override public Option<{w}> next()",
+               "return start == end ? Option.none() : Option.some(data[start++]);"),
+        member(f"{DOUBLE_ENDED}::next_back", part, f"@Override public Option<{w}> nextBack()",
+               "return start == end ? Option.none() : Option.some(data[--end]);"),
+        member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", best.replace("{TEST}", f"{t.compare('value', 'best')} >= 0"), MOVED),
+        member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", best.replace("{TEST}", f"{t.compare('value', 'best')} < 0"), MOVED),
+    ]
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+
+/**
+ * Rust's {{@code alloc::vec::IntoIter<{t.rust}>}}: the iterator that owns the elements of a vector,
+ * which {{@code Vec::into_iter}} returns.
+ */
+@Rust(value = "{INTO_ITER}", instance = "IntoIter<{t.rust}>", adapted = "{VALUE}")
+public final class {name} implements DoubleEndedIterator<{w}, {name}> {{
+    private final {c}[] data;
+    private int start;
+    private int end;
+
+    /** The iterator over a range of a Java array. Not a Rust function. */
+    public {name}({c}[] data, int start, int end) {{
+        this.data = data;
+        this.start = start;
+        this.end = end;
+    }}
+
+{chr(10).join(methods)}}}
+"""
+
+
+def vec_members(t):
+    """The members of the Vec class that use iterators; tools/generate_vec.py puts them in the class."""
+    name, c, w = vec_class(t), t.carrier, t.wrapper
+    part = f"Vec<{t.rust}>"
+    return "\n" + "\n".join([
+        member(INTO, part, f"public {into_class(t)} intoIter()", f"""var iterator = new {into_class(t)}(data, 0, length);
+        data = new {c}[0];
+        length = 0;
+        return iterator;""", "Rust moves the vector into the iterator; here the vector is left empty"),
+        member(FROM, part, f"public static <S extends Iterator<{w}, S>> {name} fromIter(S iter)", f"""var vector = new {name}();
+        vector.extend(iter);
+        return vector;""", f"Rust takes any IntoIterator, here an iterator; {CAPACITY}"),
+        member(EXTEND, part, f"public <S extends Iterator<{w}, S>> void extend(S iter)",
+               f"for (Option<{w}> item = iter.next(); item.isSome(); item = iter.next()) push(item.unwrap());",
+               f"Rust takes any IntoIterator, here an iterator; {CAPACITY}"),
+    ])
+
+
+# ---- native form -----------------------------------------------------------------------------
+
+def carrier(t):
+    return families.CARRIER[t.carrier][0]
+
+
+# Functions shared by every class: (table name, Rust function name, source).
+SHARED = [
+    ("<max>", "__rjc_iterator_max", families.wrapper("__rjc_iterator_max", ["I: Iterator<Item: RjcItem + Ord>"], ["a0: I"],
+                                                     "Option<<I::Item as RjcItem>::Java>", "a0.max().map(|item| RjcItem::java(item))", True)),
+    ("<min>", "__rjc_iterator_min", families.wrapper("__rjc_iterator_min", ["I: Iterator<Item: RjcItem + Ord>"], ["a0: I"],
+                                                     "Option<<I::Item as RjcItem>::Java>", "a0.min().map(|item| RjcItem::java(item))", True)),
+    ("<range_is_empty>", "__rjc_range_is_empty",
+     families.wrapper("__rjc_range_is_empty", ["T: PartialOrd"], ["a0: &mut core::ops::Range<T>"], "bool", "a0.is_empty()", False)),
+    ("<vec_into_iter>", "__rjc_vec_into_iter",
+     families.wrapper("__rjc_vec_into_iter", ["T"], ["a0: Vec<T>"], "std::vec::IntoIter<T>", "a0.into_iter()", False)),
+]
+# Java method -> (parameters, moves, the generic function of tools/generate_iter.py or of SHARED).
+RANGE_NATIVE = {"next": (0, False, "__rjc_iterator_next"), "nth": (1, False, "__rjc_iterator_nth"),
+                "count": (0, True, "__rjc_iterator_count"), "last": (0, True, "__rjc_iterator_last"),
+                "nextBack": (0, False, "__rjc_doubleendediterator_nextback"), "nthBack": (1, False, "__rjc_doubleendediterator_nthback"),
+                "max": (0, True, "__rjc_iterator_max"), "min": (0, True, "__rjc_iterator_min")}
+INTO_NATIVE = {name: RANGE_NATIVE[name] for name in ("next", "nextBack", "max", "min")}
+
+
+def native_rows():
+    rows = []
+    for t in families.INTEGERS:
+        java, rust = carrier(t), t.rust
+        cast = "" if java == rust else f" as {rust}"
+        owner = f"dev.rjc.rust.{range_class(t)}"
+        new = f"__rjc_{range_class(t).lower()}_new"
+        rows.append(families.Row(owner, "<init>", 2, False, False, new, families.wrapper(
+            new, [], [f"a0: {java}", f"a1: {java}"], f"core::ops::Range<{rust}>", f"(a0{cast})..(a1{cast})", False)))
+        rows.append(families.Row(owner, "isEmpty", 0, True, False, "__rjc_range_is_empty", ""))
+        for name, (parameters, moves, function) in RANGE_NATIVE.items():
+            rows.append(families.Row(owner, name, parameters, True, True, function, "", moves))
+        for name, (parameters, moves, function) in INTO_NATIVE.items():
+            rows.append(families.Row(f"dev.rjc.rust.{into_class(t)}", name, parameters, True, True, function, "", moves))
+        vec = f"dev.rjc.rust.{vec_class(t)}"
+        rows.append(families.Row(vec, "intoIter", 0, True, False, "__rjc_vec_into_iter", "", True))
+        items = f"I: Iterator<Item: RjcItem<Java = {java}>>"
+        extend, collect = f"__rjc_{vec_class(t).lower()}_extend", f"__rjc_{vec_class(t).lower()}_from_iter"
+        # from_iter before extend: the compiler adds a function when the code before it names it.
+        rows.append(families.Row(vec, "fromIter", 1, False, True, collect, f"""#[inline]
+fn {collect}<{items}>(a0: I) -> Result<Vec<{rust}>, JavaFault> {{
+    let mut vector = Vec::new();
+    {extend}(&mut vector, a0)?;
+    Ok(vector)
+}}
+""", True))
+        # A panic of the iterator is a fault; room is reserved before each push, as for Vec::push.
+        rows.append(families.Row(vec, "extend", 1, True, True, extend, f"""#[inline]
+fn {extend}<{items}>(a0: &mut Vec<{rust}>, mut a1: I) -> Result<(), JavaFault> {{
+    loop {{
+        match __rjc_catch(|| a1.next())? {{
+            None => return Ok(()),
+            Some(item) => {{
+                if a0.len() == a0.capacity() {{
+                    __rjc_reserve(a0, 1, false)?;
+                }}
+                a0.push(RjcItem::java(item){cast});
+            }}
+        }}
+    }}
+}}
+""", "rest"))
+    for name, function, source in SHARED:
+        rows.append(families.Row("dev.rjc.rust.Iterator", name, -2, False, False, function, source))
+    return rows
+
+
+def native_types():
+    types = []
+    for t in families.INTEGERS:
+        types.append((f"dev.rjc.rust.{range_class(t)}", (f"core::ops::Range<{t.rust}>", "0..0", "owned")))
+        types.append((f"dev.rjc.rust.{into_class(t)}", (f"std::vec::IntoIter<{t.rust}>", f"Vec::<{t.rust}>::new().into_iter()", "owned")))
+    return tuple(types)
+
+
+# ---- the test: the same calls in Rust and in Java --------------------------------------------
+
+def bounds(t):
+    low, high = (-(1 << (t.width - 1)), (1 << (t.width - 1)) - 1) if t.signed else (0, t.mask)
+    values = {low, low + 1, 0, 1, 3, 10, high - 1, high} | ({-1, -3} if t.signed else set())
+    return sorted(value for value in values if low <= value <= high), low, high
+
+
+def pairs(t):
+    values, _, _ = bounds(t)
+    return [(start, end) for start in values for end in values]
+
+
+def small(t):
+    return [(start, end) for start, end in pairs(t) if end - start <= 12]
+
+
+def data(t):
+    _, low, high = bounds(t)
+    return [[], [5], [3, 1, 2, 2], [high, low, 1, high]]
+
+
+DEBUG = 'format!("{:?}", PIPE)'
+JOINED = 'PIPE.map(|v| format!("{:?}", v)).collect::<Vec<_>>().join(";")'
+# (name, Rust expression, Java expression). `r` is a fresh range, `d` a slice, `v` a fresh Vec of d.
+# In Java SHOW is the type's function for an Option, DRAIN the one that reads an iterator to its end.
+RANGE_OPS = [
+    ("ends", 'format!("{:?} {:?} {:?} {:?}", r.next(), r.next_back(), r.next(), r)',
+     'SHOW(r.next()) + " " + SHOW(r.nextBack()) + " " + SHOW(r.next()) + " " + r'),
+] + [(f"nth{n}", f'format!("{{:?}} {{:?}}", r.nth({n}), r)', f'SHOW(r.nth({n}L)) + " " + r') for n in (0, 2, 300)] + [
+    (f"nthback{n}", f'format!("{{:?}} {{:?}}", r.nth_back({n}), r)', f'SHOW(r.nthBack({n}L)) + " " + r') for n in (0, 2, 300)] + [
+    ("count", DEBUG.replace("PIPE", "r.count()"), "Long.toUnsignedString(r.count())"),
+    ("last", DEBUG.replace("PIPE", "r.last()"), "SHOW(r.last())"),
+    ("max", DEBUG.replace("PIPE", "r.max()"), "SHOW(r.max())"),
+    ("min", DEBUG.replace("PIPE", "r.min()"), "SHOW(r.min())"),
+    ("empty", DEBUG.replace("PIPE", "r.is_empty()"), "String.valueOf(r.isEmpty())"),
+]
+SMALL_OPS = [
+    ("drain", JOINED.replace("PIPE", "r"), "DRAIN(r)"),
+    ("rev", JOINED.replace("PIPE", "r.rev()"), "DRAIN(r.rev())"),
+    ("steps", JOINED.replace("PIPE", "r.skip(1).step_by(2)"), "DRAIN(r.skip(1L).stepBy(2L))"),
+    ("collect", DEBUG.replace("PIPE", "Vec::from_iter(r)"), "VEC.fromIter(r).toString()"),
+]
+DATA_OPS = [
+    ("into", JOINED.replace("PIPE", "v.into_iter()"), "DRAIN(v.intoIter())"),
+    ("intorev", JOINED.replace("PIPE", "v.into_iter().rev()"), "DRAIN(v.intoIter().rev())"),
+    ("intomax", DEBUG.replace("PIPE", "v.into_iter().max()"), "SHOW(v.intoIter().max())"),
+    ("intomin", DEBUG.replace("PIPE", "v.into_iter().min()"), "SHOW(v.intoIter().min())"),
+    ("intomid", '{ let mut it = v.into_iter(); let a = it.next(); let b = it.next_back(); format!("{:?} {:?} {:?}", a, b, it.count()) }',
+     "mid(v.intoIter())"),
+    ("fromslice", DEBUG.replace("PIPE", "Vec::from_iter(d.iter().copied())"), "VEC.fromIter(SLICE.of(d).iter()).toString()"),
+    ("fromfilter", DEBUG.replace("PIPE", "Vec::from_iter(d.iter().copied().filter(|v| v % 2 == 0))"),
+     "VEC.fromIter(SLICE.of(d).iter().filter(x -> x % 2 == 0)).toString()"),
+    ("extend", '{ let mut w = vec![1, 2]; w.extend(d.iter().copied()); w.extend(d.iter().rev().copied().take(2)); '
+               'format!("{:?} {}", w, w.len()) }', "extended(d)"),
+]
+
+
+def cases():
+    return sum(len(pairs(t)) * len(RANGE_OPS) + len(small(t)) * len(SMALL_OPS) + len(data(t)) * len(DATA_OPS)
+               for t in families.INTEGERS)
+
+
+def rust_program():
+    code = "#![allow(unused_parens, unused_mut, unused_variables, clippy::all)]\n\nfn main() {\n"
+    code += "".join(f"    sources_{t.rust}();\n" for t in families.INTEGERS) + "}\n"
+    for t in families.INTEGERS:
+        literal = lambda value: families.rust_literal(t, value)
+        listed = lambda found: ", ".join(f"({literal(start)}, {literal(end)})" for start, end in found)
+        code += f"\n#[inline(never)]\nfn sources_{t.rust}() {{\n"
+        for found, ops in ((pairs(t), RANGE_OPS), (small(t), SMALL_OPS)):
+            code += f"    for (index, &(start, end)) in [{listed(found)}].iter().enumerate() {{\n"
+            for name, rust, _ in ops:
+                code += (f"        {{ let mut r: core::ops::Range<{t.rust}> = start..end; let out = {rust}; "
+                         f"println!(\"{t.rust}|{name}\\t{{}}\\t{{}}\", index, out); }}\n")
+            code += "    }\n"
+        rows = ", ".join("&[" + ", ".join(literal(value) for value in row) + "]" for row in data(t))
+        code += f"    let rows: [&[{t.rust}]; {len(data(t))}] = [{rows}];\n    for (index, &d) in rows.iter().enumerate() {{\n"
+        for name, rust, _ in DATA_OPS:
+            code += (f"        {{ let v: Vec<{t.rust}> = d.to_vec(); let out = {rust}; "
+                     f"println!(\"{t.rust}|{name}\\t{{}}\\t{{}}\", index, out); }}\n")
+        code += "    }\n}\n"
+    return code
+
+
+def test_class():
+    methods, dispatch = "", ""
+    for t in families.INTEGERS:
+        j, c, w = t.java_class, t.carrier, t.wrapper
+        literal = lambda value: families.java_literal(t, value)
+        listed = lambda found: ", ".join("{" + ", ".join(literal(value) for value in row) + "}" for row in found)
+        fill = lambda text: (text.replace("SHOW", f"show{j}").replace("DRAIN", f"drain{j}").replace("VEC", vec_class(t))
+                             .replace("SLICE", "Slice" + j))
+        arms = ""
+        for found, ops in (("PAIRS", RANGE_OPS), ("SMALL", SMALL_OPS)):
+            for name, _, java in ops:
+                arms += (f'            case "{name}" -> {{ var r = new {range_class(t)}({found}_{j}[index][0], {found}_{j}[index][1]); '
+                         f"yield {fill(java)}; }}\n")
+        for name, _, java in DATA_OPS:
+            java = fill(java).replace("mid(", f"mid{j}(").replace("extended(", f"extended{j}(")
+            arms += (f'            case "{name}" -> {{ {c}[] d = DATA_{j}[index]; var v = {vec_class(t)}.fromIter(Slice{j}.of(d).iter()); '
+                     f"yield {java}; }}\n")
+        dispatch += f'            case "{t.rust}" -> run{j}(operation, index);\n'
+        methods += f"""
+    private static final {c}[][] PAIRS_{j} = {{{listed(pairs(t))}}};
+    private static final {c}[][] SMALL_{j} = {{{listed(small(t))}}};
+    private static final {c}[][] DATA_{j} = {{{listed(data(t))}}};
+
+    private static String run{j}(String operation, int index) {{
+        return switch (operation) {{
+{arms}            default -> throw new AssertionError("no generated operation " + operation);
+        }};
+    }}
+
+    private static String show{j}(Option<{w}> option) {{
+        if (option.isNone()) return "None";
+        {c} value = option.unwrap();
+        return "Some(" + {shown(t, "value")} + ")";
+    }}
+
+    private static <S extends Iterator<{w}, S>> String drain{j}(S iterator) {{
+        var out = new ArrayList<String>();
+        for (Option<{w}> item = iterator.next(); item.isSome(); item = iterator.next()) {{
+            {c} value = item.unwrap();
+            out.add(String.valueOf({shown(t, "value")}));
+        }}
+        return String.join(";", out);
+    }}
+
+    private static String mid{j}({into_class(t)} iterator) {{
+        String first = show{j}(iterator.next());
+        String last = show{j}(iterator.nextBack());
+        return first + " " + last + " " + iterator.count();
+    }}
+
+    private static String extended{j}({c}[] d) {{
+        var vector = new {vec_class(t)}();
+        vector.push(({c}) 1);
+        vector.push(({c}) 2);
+        vector.extend(Slice{j}.of(d).iter());
+        vector.extend(Slice{j}.of(d).iter().rev().take(2L));
+        return vector + " " + vector.len();
+    }}
+"""
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import dev.rjc.runtime.Option;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Ranges, the iterator that owns a vector, and building a vector from an iterator, for every
+ * integer type: each result is compared with the same call in Rust. The ranges include the edges
+ * of the type and ranges that are empty or reversed. The expected values in rust-sources.tsv were
+ * printed by a program compiled with rustc.
+ */
+class RustSourcesTest {{
+    @Test void everyRangeAndVectorIteratorAgreesWithRust() throws Exception {{
+        int cases = 0;
+        try (var reader = new BufferedReader(new InputStreamReader(
+                RustSourcesTest.class.getResourceAsStream("rust-sources.tsv"), StandardCharsets.UTF_8))) {{
+            for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
+                String[] fields = line.split("\\t", -1);
+                String type = fields[0].substring(0, fields[0].indexOf('|'));
+                String operation = fields[0].substring(fields[0].indexOf('|') + 1);
+                int index = Integer.parseInt(fields[1]);
+                String actual = switch (type) {{
+{dispatch}                    default -> throw new AssertionError("no generated type " + type);
+                }};
+                assertEquals(fields[2], actual, line);
+                cases++;
+            }}
+        }}
+        assertEquals({cases()}, cases);
+    }}
+{methods}}}
+"""
+
+
+class Generated:
+    """Everything these rules produce, for tools/generate_families.py."""
+
+    def __init__(self, items):
+        for path in USED:
+            if not families.usable(items, path):
+                raise ValueError(f"{path} has a rule but is not a stable function on every packaged target")
+        for path in (RANGE, INTO_ITER):
+            if items.get(path, {}).get("kind") != "struct":
+                raise ValueError(f"{path} is not a struct of the snapshot")
+        self.files, self.rust_types = {TEST: test_class()}, {}
+        for t in families.INTEGERS:
+            self.files[JAVA / f"{range_class(t)}.java"] = range_file(t)
+            self.files[JAVA / f"{into_class(t)}.java"] = into_file(t)
+            self.rust_types.update({range_class(t): RANGE, into_class(t): INTO_ITER})
+        self.rules = len(USED)                  # one rule per Rust function, applied to each integer type
+        # Range: is_empty and eight functions; IntoIter: four; Vec: three.
+        self.count = len(families.INTEGERS) * (9 + 4 + 3)
+        self.classes = len(self.rust_types)
+        self.rows, self.types = native_rows(), native_types()
+
+    def rust_program(self):
+        return rust_program()

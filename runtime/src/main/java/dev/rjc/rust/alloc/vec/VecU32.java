@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.SliceMutU32;
 import dev.rjc.rust.primitive.SliceU32;
 import dev.rjc.rust.core.option.Option;
@@ -299,5 +300,34 @@ public final class VecU32 {
             if (f.test(data[index])) data[kept++] = data[index];
         }
         length = kept;
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code Vec<u32>}.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "Vec<u32>", adapted = "Rust moves the vector into the iterator; here the vector is left empty")
+    public IntoIterU32 intoIter() {
+        var iterator = new IntoIterU32(data, 0, length);
+        data = new int[0];
+        length = 0;
+        return iterator;
+    }
+
+    /**
+     * {@code core::iter::FromIterator::from_iter} for {@code Vec<u32>}.
+     */
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<u32>", adapted = "Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves")
+    public static <S extends Iterator<Integer, S>> VecU32 fromIter(S iter) {
+        var vector = new VecU32();
+        vector.extend(iter);
+        return vector;
+    }
+
+    /**
+     * {@code core::iter::Extend::extend} for {@code Vec<u32>}.
+     */
+    @Rust(value = "core::iter::Extend::extend", part = "Vec<u32>", adapted = "Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves")
+    public <S extends Iterator<Integer, S>> void extend(S iter) {
+        for (Option<Integer> item = iter.next(); item.isSome(); item = iter.next()) push(item.unwrap());
     }
 }

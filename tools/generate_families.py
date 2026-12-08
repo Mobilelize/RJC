@@ -991,13 +991,14 @@ class Row:
     fallible: bool
     rust_name: str
     source: str
-    moves: bool = False         # owned arguments are passed by value: a Rust function that takes `self`
+    moves: object = False       # owned arguments passed by value: True for all (a Rust function that takes
+                                # `self`), "rest" for all but the receiver (&mut self and an argument by value)
 
     def render(self):
         """One line of the table file: the fields separated by tabs, the Rust source with its line ends escaped."""
         source = self.source.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "    ")
         return "\t".join([self.java_class, self.java_name, str(self.parameters), str(self.receiver).lower(),
-                          str(self.fallible).lower(), str(self.moves).lower(), self.rust_name, source])
+                          str(self.fallible).lower(), {False: "NONE", True: "ALL", "rest": "REST"}[self.moves], self.rust_name, source])
 
 
 def wrapper(name, generics, parameters, result, body, fallible):
@@ -1778,13 +1779,13 @@ final class RustIntrinsic {{
     final int parameters;
     final boolean receiver;
     final boolean fallible;
-    /** The function takes its owned arguments by value, as a Rust function with a {{@code self}} receiver does. */
-    final boolean moves;
+    /** Which owned arguments the function takes by value. */
+    final NativeIr.StaticCall.Moves moves;
     final String rustName;
     final String rustSource;
 
     private RustIntrinsic(String javaOwner, String javaName, int parameters, boolean receiver, boolean fallible,
-                          boolean moves, String rustName, String rustSource) {{
+                          NativeIr.StaticCall.Moves moves, String rustName, String rustSource) {{
         this.moves = moves;
         this.javaOwner = javaOwner;
         this.javaName = javaName;
@@ -1805,7 +1806,7 @@ final class RustIntrinsic {{
                 String[] fields = line.split("\\t", -1);
                 if (fields.length != 8) throw new IllegalStateException("malformed Rust function table row: " + line);
                 VALUES.add(new RustIntrinsic(fields[0], fields[1], Integer.parseInt(fields[2]), Boolean.parseBoolean(fields[3]),
-                        Boolean.parseBoolean(fields[4]), Boolean.parseBoolean(fields[5]), fields[6], unescape(fields[7])));
+                        Boolean.parseBoolean(fields[4]), NativeIr.StaticCall.Moves.valueOf(fields[5]), fields[6], unescape(fields[7])));
             }}
         }} catch (IOException failure) {{
             throw new UncheckedIOException(failure);
@@ -2147,11 +2148,13 @@ def main():
         vec = generate_vec.Generated(items)
         slices = generate_slice.Generated(items)
         import generate_iter
+        import generate_sources
+        sources = generate_sources.Generated(items)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
-        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + slices.rows + iterators.rows
+        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + slices.rows + sources.rows + iterators.rows
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})
@@ -2166,6 +2169,7 @@ def main():
         expected.update(vec.files)
         expected.update(slices.files)
         expected.update(iterators.files)
+        expected.update(sources.files)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types.update({java_class: identifier for identifier, java_class in ENUMS.items()})
@@ -2175,9 +2179,10 @@ def main():
         types.update(vec.rust_types)
         types.update(slices.rust_types)
         types.update(iterators.rust_types)
+        types.update(sources.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
-        expected[TABLE] = table(rows, classes, vec.types + slices.types + iterators.types + tuple(struct_types().items()), len(probed))
+        expected[TABLE] = table(rows, classes, vec.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))
         expected[TEST] = test_class(groups, items)
         expected[EXAMPLE] = example(probed)
         expected[EXAMPLE_APP] = example_app(probed)
@@ -2188,6 +2193,7 @@ def main():
                 expected[generate_vec.VECTORS] = run_rust(args.rustc, directory, "vec", vec.rust_program())
                 expected[generate_slice.VECTORS] = run_rust(args.rustc, directory, "slice", slices.rust_program())
                 expected[generate_iter.VECTORS] = run_rust(args.rustc, directory, "iter", iterators.rust_program())
+                expected[generate_sources.VECTORS] = run_rust(args.rustc, directory, "sources", sources.rust_program())
             check_wrappers(args.rustc, rows)
         expected = layout(expected, types)
         stale = [path for path, text in expected.items()
@@ -2211,10 +2217,10 @@ def main():
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
-            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules
-        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS)) if args.rustc else 0
-        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count} functions in "
-              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes} types from "
+            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules
+        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS)) if args.rustc else 0
+        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count} functions in "
+              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes + sources.classes} types from "
               f"{rule_count} rules; {len(rows)} members callable from native code, {len(probed)} run by the native example"
               + (f"; {cases} cases from rustc" if args.rustc else ""))
     except (OSError, ValueError, KeyError) as failure:

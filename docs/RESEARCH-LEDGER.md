@@ -2181,4 +2181,17 @@ is MIT OR Apache-2.0; no implementation was copied.
   174 chains, 15,750 cases, equal on the JVM at the first run; native
   example `RustIterators.searched` equal in plain Java and native runs.
   Tool time with these: generation with rustc 33 s.
+- D063 (verified finding, 2026-12-08): ranges and vector iterators of
+  Rust 1.94.1. Checked against rustc for all ten integer types: `nth`
+  and `nth_back` of a range leave it empty when they yield `None`
+  (`start = end`, `end = start`); `count` of `i64::MIN..i64::MAX` is
+  2^64 - 1 and fits `usize` on the 64-bit targets RJC packages; `max` of
+  a range is its last value and `min` its first. Source read, not
+  copied, for one fact that tests cannot show: `impl Sum for i32` adds
+  with `#[rustc_inherit_overflow_checks]`
+  (`library/core/src/iter/traits/accum.rs:49-77`), so `sum` depends on the
+  build; no rule. Evidence: `RustSourcesTest`, 10,460 cases, equal on
+  the JVM at the first run; `NativeExecutionTest` example
+  `RustIterators.sources`. Hypothesis, not tested: a 32-bit target would
+  panic in `count` of a full 64-bit range ("count overflowed usize").
 

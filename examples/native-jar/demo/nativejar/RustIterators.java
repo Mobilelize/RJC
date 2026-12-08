@@ -1,6 +1,11 @@
 package demo.nativejar;
 
+import dev.rjc.rust.alloc.vec.IntoIterI32;
 import dev.rjc.rust.alloc.vec.VecI32;
+import dev.rjc.rust.alloc.vec.VecI64;
+import dev.rjc.rust.core.ops.RangeI32;
+import dev.rjc.rust.core.ops.RangeI64;
+import dev.rjc.rust.core.ops.RangeU8;
 import dev.rjc.rust.core.iter.Chain;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.Enumerate;
@@ -150,5 +155,31 @@ public final class RustIterators {
         int after = ahead.next().unwrapOr(-57);
         return head + tail * 3 + mapped * 5 + first * 7 + greatest * 11L + least * 13L + highest * 17L + lowest * 19L + back * 23L
                 + folded * 29 + total * 31 + peeked * 37L + accepted * 41L + after * 43L + ahead.count() * 47;
+    }
+
+    /**
+     * Iterators that are not over a slice: ranges, and the iterator that owns a vector. A vector
+     * is built from an iterator with fromIter, which is what Rust's collect calls.
+     */
+    public static long sources(int count, long n) {
+        RangeI32 numbers = new RangeI32(-3, count);
+        long total = numbers.skip(1L).filter(v -> (v & 1) == 0).map(v -> v * 3L).fold(0L, (sum, v) -> sum * 3 + v);
+        RangeI64 big = new RangeI64(n, 1000000000000L);
+        long far = big.nth(n * 1000).unwrapOr(-1L) + big.count();
+        RangeU8 bytes = new RangeU8((byte) 250, (byte) -1);
+        int top = bytes.max().unwrapOr((byte) 0);
+        VecI32 kept = VecI32.fromIter(new RangeI32(0, count).filter(v -> v != (int) n));
+        kept.extend(new RangeI32(100, 103).rev());
+        long capacity = kept.capacity();
+        long length = kept.len();
+        IntoIterI32 owned = kept.intoIter();
+        int first = owned.next().unwrapOr(-1);
+        int last = owned.nextBack().unwrapOr(-2);
+        int largest = owned.max().unwrapOr(-3);
+        VecI64 wide = VecI64.fromIter(new RangeI32(0, count).map(v -> v * 1000000000L));
+        long mixed = wide.intoIter().fold(0L, (sum, v) -> sum * 31 ^ v);
+        boolean reversed = new RangeI32(count, 0).isEmpty();
+        return total + far * 3 + top * 5L + capacity * 7 + length * 11 + first * 13L + last * 17L + largest * 19L + mixed * 23
+                + (reversed ? 29 : 0);
     }
 }

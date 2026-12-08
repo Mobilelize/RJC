@@ -377,11 +377,14 @@ Limits:
   lambda for `max_by` in native code is written with `<` and `>` and the
   constants of `Ordering`.
 - No rule, with the reason:
-  - `max`, `min`, `sum`, `product`, `eq`, `cmp`, `lt` …, `is_sorted`:
-    they need `Ord`, `Sum` or `PartialEq` of the item, which a Java type
-    parameter does not have. `max` and `min` are on the slice iterators.
-  - `collect`, `partition`, `unzip`: the result class depends on the
-    item type (`VecI32` for `i32`); a generic method cannot name it.
+  - `max`, `min`, `eq`, `cmp`, `lt` …, `is_sorted`: they need `Ord` or
+    `PartialEq` of the item, which a Java type parameter does not have.
+    `max` and `min` are on the slice iterators, ranges and `IntoIter`.
+  - `sum`, `product`: build-dependent overflow, see "Ranges,
+    `Vec::into_iter` and `collect`".
+  - `collect` is `VecI32.fromIter(iter)`, see the same section.
+    `partition`, `unzip`: two result classes that depend on the item
+    type.
   - `flat_map`, `flatten`: a closure that returns an iterator. The
     native compiler has no owned value as the result of a lambda.
   - `cycle`: needs `Clone` of the iterator; no Java iterator class has
@@ -392,6 +395,69 @@ Limits:
   - `rposition` (needs `ExactSizeIterator`), the `try_` functions
     (`Try` is not ported), `next_chunk`, `intersperse` and the other
     unstable ones.
+
+### Ranges, `Vec::into_iter` and `collect` (`tools/generate_sources.py`)
+
+Iterators that are not adapters. One rule per Rust function, applied to
+each of the ten integer types, as for `Vec`.
+
+| Rust | Java |
+|---|---|
+| `start..end`, `core::ops::Range<i32>` | `new RangeI32(start, end)`; the range is the iterator |
+| `Range::is_empty`, and `next`, `nth`, `count`, `last`, `max`, `min`, `next_back`, `nth_back` for a range | methods of `RangeI32`; none steps through the range |
+| `vec.into_iter()`, `alloc::vec::IntoIter<i32>` | `vec.intoIter()`, `IntoIterI32` (with `next`, `next_back`, `max`, `min`) |
+| `iter.collect::<Vec<i32>>()`, which is `Vec::from_iter(iter)` | `VecI32.fromIter(iter)` |
+| `vec.extend(iter)` | `vec.extend(iter)` |
+
+Every function of `Iterator` and every adapter holds for these classes
+too, because they implement the same interfaces.
+
+```java
+VecI64 squares = VecI64.fromIter(new RangeI32(0, 10).filter(v -> (v & 1) == 0).map(v -> (long) v * v));
+```
+
+Decisions and limits:
+
+- **`collect` is `fromIter` on the result class.** Rust chooses the
+  result of `collect` from the type the caller asks for. A Java method
+  cannot return `VecI32` for `Integer` items and `VecI64` for `Long`
+  items, so the class is named at the call, as Rust's
+  `Vec::from_iter(iter)`. Java checks the item type:
+  `VecI64.fromIter` takes only an iterator of `Long`.
+- **Capacity after `fromIter` and `extend`.** Rust does not specify it
+  (it depends on the iterator's size hint, an implementation detail).
+  Here both grow as `push` does, on the JVM and in native code: the
+  native function is a loop that reserves room and pushes, not a call of
+  std's `from_iter`. `capacity()` therefore answers the same in both
+  runs, and may differ from what a Rust program's `collect` leaves.
+  The tests against rustc compare contents and length, not capacity.
+- **No `sum` and `product`.** For integers Rust adds with the overflow
+  checks of the build: a panic in a debug build, wrapping in a release
+  build. Like `pow` and `abs` they have no rule. Write the choice:
+  `iter.fold(0, (sum, v) -> sum + v)` wraps as Java does.
+- **`max` and `min`** are on the classes that know their item type: the
+  slice iterators, the ranges and `IntoIter`. On an adapter use
+  `maxBy`/`minBy` or `maxByKey`/`minByKey`.
+- **Moves.** `intoIter` takes the vector, `fromIter` and `extend` take
+  the iterator. In native code rustc rejects a later use
+  (`aVectorUsedAfterIntoIterTookItFailsTheBuild`); on the JVM the
+  vector is left empty. `extend` borrows the vector and takes the
+  iterator: the table's `moves` column has three values, `NONE`, `ALL`
+  and `REST` (all arguments but the receiver).
+- Rust's `chain`, `zip`, `from_iter` and `extend` take any
+  `IntoIterator`, so a `Vec` or a slice directly. Here they take an
+  iterator: write `vec.intoIter()` or `slice.iter()`.
+- Not provided: `RangeInclusive` (`a..=b`), `RangeFrom` (`a..`),
+  `Vec::drain`, `IntoIter::as_slice`, `Range::contains`,
+  `ExactSizeIterator::len` of a range, ranges of `char`.
+
+Tests: `RustSourcesTest`, 10,460 cases printed by rustc, for every
+integer type: ranges between the edges of the type (also empty and
+reversed ones) with each function, short ranges read to the end, forward,
+reversed, through adapters and collected; vectors read by `into_iter`;
+`from_iter` and `extend` from slices, filters and reversed iterators.
+Native: `RustIterators.sources`, equal in plain Java and native runs,
+including `capacity()`.
 
 ### Native form of iterators
 
@@ -564,7 +630,7 @@ Rules and what they produce (2026-12-07):
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-412 rules give 2,984 functions in 104 types. An integer operation is
+424 rules give 3,144 functions in 124 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -593,7 +659,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (2,922 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (3,096 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -703,7 +769,7 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   `RustValues`, `RustVectors` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 2,922 native Rust functions
+- `generate_families.py --rustc` compiles all 3,096 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.
