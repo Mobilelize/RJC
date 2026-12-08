@@ -503,12 +503,24 @@ Decisions and limits:
 - **Traits of vectors.** `vec.clone()` (another vector; its capacity
   is its length here, Rust does not say), `a.eq(b)`, `a.ne(b)`,
   `VecI32.default_()`.
+- **Float elements.** `VecF32`, `VecF64`, their slices, slice
+  iterators and `IntoIter` come from the same rules as the integer
+  classes. Differences, each as in Rust: no `sort_unstable`, no `max`
+  and `min` (a float has no total order); `contains`, `dedup`,
+  `starts_with` and `==` use Rust's `==`, so a `NaN` equals nothing and
+  `-0.0` equals `0.0`; `is_sorted` is false when two neighbours do not
+  compare; `sum` of nothing is `-0.0`. A range of floats is not an
+  iterator in Rust and has no class. `toString` prints elements as
+  Rust's `Debug` does, with `F32.debug`/`F64.debug` (not a Rust
+  function): shortest digits, `1.0`, `1e16`, `1e-5`, `inf`, `NaN`.
+  Limit: the digits come from Java's `Float.toString`, which is the
+  shortest form only from Java 19 on.
 - Not provided: `RangeFrom` (`a..`),
   `Vec::drain`, `IntoIter::as_slice`, `Hash` of a range, ranges of `char`, `start()` and
   `end()` of `RangeInclusive`, `IntoIterator` for `&mut [T]` and
   `&Vec<T>`.
 
-Tests: `RustSourcesTest`, 27,196 cases printed by rustc, for every
+Tests: `RustSourcesTest`, 27,336 cases printed by rustc, for every
 integer type: ranges between the edges of the type (also empty and
 reversed ones) with each function, short ranges read to the end, forward,
 reversed, through adapters and collected; vectors read by `into_iter`;
@@ -755,7 +767,7 @@ Rules and what they produce (2026-12-07):
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-477 rules give 3,696 functions in 136 types. An integer operation is
+477 rules give 3,862 functions in 146 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -784,7 +796,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (3,755 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (3,919 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -874,10 +886,10 @@ and debug assertions on. A case that panics in Rust prints `panic`.
 - `RustFamiliesTest`: 2,209 functions and 44 constants, 195,604 cases, for
   the JVM bodies. A float is compared by its bits; a NaN by name,
   because Rust does not fix the sign or payload of a NaN result.
-- `RustVecTest`: 240 `Vec` functions from four starting states, 4,030
+- `RustVecTest`: 288 `Vec` functions (ten integer and two float element types) from four or five starting states, 5,108
   cases. Each case compares the result, the elements, the capacity, and
   whether Rust panicked.
-- `RustSliceTest`: 220 slice and 130 iterator functions, 10,000 cases.
+- `RustSliceTest`: the slice and iterator functions of twelve element types, 13,120 cases.
 - `RustIterTest`: 175 chains of iterator functions (each adapter alone,
   each ordered pair of two kinds), ended by every consuming function and
   by `next()` until `None`, on five slices: 15,840 cases against rustc.
@@ -894,7 +906,7 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   `RustValues`, `RustVectors` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 3,755 native Rust functions
+- `generate_families.py --rustc` compiles all 3,919 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.

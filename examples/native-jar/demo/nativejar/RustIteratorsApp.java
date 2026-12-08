@@ -25,7 +25,8 @@ public final class RustIteratorsApp {
                         .append(guard(() -> RustIterators.summed(count, n))).append(' ')
                         .append(guard(() -> RustIterators.multiplied(count, n))).append(' ')
                         .append(guard(() -> RustIterators.shifted(count, n))).append(' ')
-                        .append(guard(() -> RustIterators.cloned(count, n))).append('\n');
+                        .append(guard(() -> RustIterators.cloned(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.floats(count, n))).append('\n');
             }
         }
         System.out.print(text);

@@ -54,6 +54,8 @@ def vec_class(integer):
 
 def shown(integer, expression):
     """Java that gives an element the way Rust's Debug prints it."""
+    if families.is_float(integer):
+        return f"{integer.java_class}.debug({expression})"
     if integer.signed:
         return expression
     if integer.width == 64:
@@ -113,7 +115,9 @@ def sum_members(t, part):
     c, w, j = t.carrier, t.wrapper, t.java_class
     body = lambda start, function: (f"{c} total = {start};\n        for (Option<{w}> item = next(); item.isSome(); item = next()) "
                                     f"total = {j}.{function}(total, item.unwrap());\n        return total;")
-    return [member(f"{ITERATOR}::sum", part, f"public {c} sum()", body("0", "add"), SUMMED),
+    # Rust's sum of floats starts from -0.0, so that the sum of nothing and of -0.0 alone is -0.0.
+    zero = ("-0.0f" if t.width == 32 else "-0.0") if families.is_float(t) else "0"
+    return [member(f"{ITERATOR}::sum", part, f"public {c} sum()", body(zero, "add"), SUMMED),
             member(f"{ITERATOR}::product", part, f"public {c} product()", body("1", "mul"), SUMMED)]
 
 
@@ -306,9 +310,10 @@ def into_file(t):
                "return start == end ? Option.none() : Option.some(data[start++]);"),
         member(f"{DOUBLE_ENDED}::next_back", part, f"@Override public Option<{w}> nextBack()",
                "return start == end ? Option.none() : Option.some(data[--end]);"),
+    ] + ([] if families.is_float(t) else [        # a float has no total order: no max and min
         member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", best.replace("{TEST}", f"{t.compare('value', 'best')} >= 0"), MOVED),
         member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", best.replace("{TEST}", f"{t.compare('value', 'best')} < 0"), MOVED),
-    ] + sum_members(t, part)
+    ]) + sum_members(t, part)
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;
@@ -339,15 +344,19 @@ def vec_members(t):
     """The members of the Vec class that use iterators; tools/generate_vec.py puts them in the class."""
     name, c, w = vec_class(t), t.carrier, t.wrapper
     part = f"Vec<{t.rust}>"
+    # Rust's == of elements: for a float a NaN equals nothing and -0.0 equals 0.0, which Arrays.equals does not say.
+    same = (f"""if (length != other.length) return false;
+        for (int index = 0; index < length; index++) {{
+            if (data[index] != other.data[index]) return false;
+        }}
+        return true;""" if families.is_float(t) else "return Arrays.equals(data, 0, length, other.data, 0, other.length);")
     return "\n" + "\n".join([
         member(f"{CLONE}::clone", part, f"@Override public {name} clone()", f"""var copy = new {name}(length);
         System.arraycopy(data, 0, copy.data, 0, length);
         copy.length = length;
         return copy;""", "Rust does not say what capacity the copy has; here it is the length"),
-        member(f"{PARTIAL_EQ}::eq", part, f"public boolean eq({name} other)",
-               "return Arrays.equals(data, 0, length, other.data, 0, other.length);", "Rust compares with any type whose elements compare; here with the same vector type"),
-        member(f"{PARTIAL_EQ}::ne", part, f"public boolean ne({name} other)",
-               "return !Arrays.equals(data, 0, length, other.data, 0, other.length);", "Rust compares with any type whose elements compare; here with the same vector type"),
+        member(f"{PARTIAL_EQ}::eq", part, f"public boolean eq({name} other)", same, "Rust compares with any type whose elements compare; here with the same vector type"),
+        member(f"{PARTIAL_EQ}::ne", part, f"public boolean ne({name} other)", "return !eq(other);", "Rust compares with any type whose elements compare; here with the same vector type"),
         member(f"{DEFAULT}::default", part, f"public static {name} default_()", f"return new {name}();"),
         member(INTO, part, f"@Override public {into_class(t)} intoIter()", f"""var iterator = new {into_class(t)}(data, 0, length);
         data = new {c}[0];
@@ -413,29 +422,32 @@ def trait_rows(t, inclusive):
 
 def native_rows():
     rows = []
-    for t in families.INTEGERS:
+    for t in families.ELEMENTS:
         java, rust = carrier(t), t.rust
         cast = "" if java == rust else f" as {rust}"
-        owner = f"dev.rjc.rust.{range_class(t)}"
-        new = f"__rjc_{range_class(t).lower()}_new"
-        rows.append(families.Row(owner, "<init>", 2, False, False, new, families.wrapper(
-            new, [], [f"a0: {java}", f"a1: {java}"], f"core::ops::Range<{rust}>", f"(a0{cast})..(a1{cast})", False)))
-        rows.append(families.Row(owner, "isEmpty", 0, True, False, "__rjc_range_is_empty", ""))
-        rows += trait_rows(t, False)
-        for name, (parameters, moves, function) in RANGE_NATIVE.items():
-            rows.append(families.Row(owner, name, parameters, True, True, function, "", moves))
-        owner = f"dev.rjc.rust.{inclusive_class(t)}"
-        new = f"__rjc_{inclusive_class(t).lower()}_new"
-        rows.append(families.Row(owner, "<init>", 2, False, False, new, families.wrapper(
-            new, [], [f"a0: {java}", f"a1: {java}"], f"core::ops::RangeInclusive<{rust}>", f"(a0{cast})..=(a1{cast})", False)))
-        rows.append(families.Row(owner, "isEmpty", 0, True, False, "__rjc_rangeinclusive_is_empty", ""))
-        rows += trait_rows(t, True)
-        for name, (parameters, moves, function) in RANGE_NATIVE.items():
-            rows.append(families.Row(owner, name, parameters, True, True, function, "", moves))
+        if not families.is_float(t):
+            owner = f"dev.rjc.rust.{range_class(t)}"
+            new = f"__rjc_{range_class(t).lower()}_new"
+            rows.append(families.Row(owner, "<init>", 2, False, False, new, families.wrapper(
+                new, [], [f"a0: {java}", f"a1: {java}"], f"core::ops::Range<{rust}>", f"(a0{cast})..(a1{cast})", False)))
+            rows.append(families.Row(owner, "isEmpty", 0, True, False, "__rjc_range_is_empty", ""))
+            rows += trait_rows(t, False)
+            for name, (parameters, moves, function) in RANGE_NATIVE.items():
+                rows.append(families.Row(owner, name, parameters, True, True, function, "", moves))
+            owner = f"dev.rjc.rust.{inclusive_class(t)}"
+            new = f"__rjc_{inclusive_class(t).lower()}_new"
+            rows.append(families.Row(owner, "<init>", 2, False, False, new, families.wrapper(
+                new, [], [f"a0: {java}", f"a1: {java}"], f"core::ops::RangeInclusive<{rust}>", f"(a0{cast})..=(a1{cast})", False)))
+            rows.append(families.Row(owner, "isEmpty", 0, True, False, "__rjc_rangeinclusive_is_empty", ""))
+            rows += trait_rows(t, True)
+            for name, (parameters, moves, function) in RANGE_NATIVE.items():
+                rows.append(families.Row(owner, name, parameters, True, True, function, "", moves))
         # A shared slice as an IntoIterator: the function of iter().
         rows.append(families.Row(f"dev.rjc.rust.Slice{t.java_class}", "intoIter", 0, True, True,
                                  f"__rjc_slice{t.java_class.lower()}_iter", ""))
         for name, (parameters, moves, function) in INTO_NATIVE.items():
+            if families.is_float(t) and name in ("max", "min"):
+                continue
             rows.append(families.Row(f"dev.rjc.rust.{into_class(t)}", name, parameters, True, True, function, "", moves))
         vec = f"dev.rjc.rust.{vec_class(t)}"
         rows.append(families.Row(vec, "clone", 0, True, False, "__rjc_clone", ""))
@@ -471,12 +483,13 @@ fn {extend}<{items}>(a0: &mut Vec<{rust}>, a1: I) -> Result<(), JavaFault> {{
     }}
 }}
 """, "rest"))
-    for t in families.INTEGERS:
+    for t in families.ELEMENTS:
         java, rust = carrier(t), t.rust
         cast = "" if java == rust else f" as {java}"
         for name in ("sum", "product"):
             function = f"__rjc_{name}_{rust}"
-            for owner in (range_class(t), inclusive_class(t), into_class(t), "Iter" + t.java_class):
+            for owner in ((into_class(t), "Iter" + t.java_class) if families.is_float(t)
+                          else (range_class(t), inclusive_class(t), into_class(t), "Iter" + t.java_class)):
                 rows.append(families.Row(f"dev.rjc.rust.{owner}", name, 0, True, True, function, "", True))
             rows.append(families.Row("dev.rjc.rust.Iterator", f"<{name}_{rust}>", -2, False, False, function, f"""#[inline]
 fn {function}<I: Iterator>(a0: I) -> Result<{java}, JavaFault> where {rust}: core::iter::{name.capitalize()}<I::Item> {{
@@ -490,10 +503,11 @@ fn {function}<I: Iterator>(a0: I) -> Result<{java}, JavaFault> where {rust}: cor
 
 def native_types():
     types = []
-    for t in families.INTEGERS:
-        types.append((f"dev.rjc.rust.{range_class(t)}", (f"core::ops::Range<{t.rust}>", "0..0", "owned")))
-        types.append((f"dev.rjc.rust.{inclusive_class(t)}", (f"core::ops::RangeInclusive<{t.rust}>",
-                                                             f"core::ops::RangeInclusive::<{t.rust}>::new(1, 0)", "owned")))
+    for t in families.ELEMENTS:
+        if not families.is_float(t):
+            types.append((f"dev.rjc.rust.{range_class(t)}", (f"core::ops::Range<{t.rust}>", "0..0", "owned")))
+            types.append((f"dev.rjc.rust.{inclusive_class(t)}", (f"core::ops::RangeInclusive<{t.rust}>",
+                                                                 f"core::ops::RangeInclusive::<{t.rust}>::new(1, 0)", "owned")))
         types.append((f"dev.rjc.rust.{into_class(t)}", (f"std::vec::IntoIter<{t.rust}>", f"Vec::<{t.rust}>::new().into_iter()", "owned")))
     return tuple(types)
 
@@ -507,6 +521,8 @@ def bounds(t):
 
 
 def pairs(t):
+    if families.is_float(t):
+        return []           # a range of floats is not an iterator
     values, _, _ = bounds(t)
     return [(start, end) for start in values for end in values]
 
@@ -515,7 +531,17 @@ def small(t):
     return [(start, end) for start, end in pairs(t) if end - start <= 12]
 
 
+# Operations that need an integer element: a total order, %, ^.
+INTEGER_DATA_OPS = ("intomax", "intomin", "fromfilter", "zipslice")
+
+
+def data_ops(t):
+    return [op for op in DATA_OPS if not (families.is_float(t) and op[0] in INTEGER_DATA_OPS)]
+
+
 def data(t):
+    if families.is_float(t):
+        return [[], [5], [3, 1, 2, 2], [1.5, "NaN", -0.0, 2.5], [-0.0, 0.0]]
     _, low, high = bounds(t)
     return [[], [5], [3, 1, 2, 2], [high, low, 1, high]]
 
@@ -558,8 +584,8 @@ SMALL_OPS = [
     ("rev", JOINED.replace("PIPE", "r.rev()"), "DRAIN(r.rev())"),
     ("steps", JOINED.replace("PIPE", "r.skip(1).step_by(2)"), "DRAIN(r.skip(1L).stepBy(2L))"),
     ("collect", DEBUG.replace("PIPE", "Vec::from_iter(r)"), "VEC.fromIter(r).toString()"),
-    ("sum", 'format!("{}", r.sum::<TYPE>())', "TEXT(r.sum())"),
-    ("product", 'format!("{}", r.product::<TYPE>())', "TEXT(r.product())"),
+    ("sum", 'format!("{:?}", r.sum::<TYPE>())', "TEXT(r.sum())"),
+    ("product", 'format!("{:?}", r.product::<TYPE>())', "TEXT(r.product())"),
 ]
 DATA_OPS = [
     ("into", JOINED.replace("PIPE", "v.into_iter()"), "DRAIN(v.intoIter())"),
@@ -568,10 +594,10 @@ DATA_OPS = [
     ("intomin", DEBUG.replace("PIPE", "v.into_iter().min()"), "SHOW(v.intoIter().min())"),
     ("intomid", '{ let mut it = v.into_iter(); let a = it.next(); let b = it.next_back(); format!("{:?} {:?} {:?}", a, b, it.count()) }',
      "mid(v.intoIter())"),
-    ("slicesum", 'format!("{}", d.iter().sum::<TYPE>())', "TEXT(SLICE.of(d).iter().sum())"),
-    ("sliceproduct", 'format!("{}", d.iter().product::<TYPE>())', "TEXT(SLICE.of(d).iter().product())"),
-    ("intosum", 'format!("{}", v.into_iter().sum::<TYPE>())', "TEXT(v.intoIter().sum())"),
-    ("intoproduct", 'format!("{}", v.into_iter().product::<TYPE>())', "TEXT(v.intoIter().product())"),
+    ("slicesum", 'format!("{:?}", d.iter().sum::<TYPE>())', "TEXT(SLICE.of(d).iter().sum())"),
+    ("sliceproduct", 'format!("{:?}", d.iter().product::<TYPE>())', "TEXT(SLICE.of(d).iter().product())"),
+    ("intosum", 'format!("{:?}", v.into_iter().sum::<TYPE>())', "TEXT(v.intoIter().sum())"),
+    ("intoproduct", 'format!("{:?}", v.into_iter().product::<TYPE>())', "TEXT(v.intoIter().product())"),
     ("vecclone", '{ let mut c = v.clone(); c.push(1); let e = c.clone(); format!("{:?} {:?} {} {} {}", v, c, v == c, c == e, v != c) }',
      'var c = v.clone(); c.push(({c}) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c);'),
     ("vecdefault", 'format!("{:?} {}", Vec::<TYPE>::default(), Vec::<TYPE>::default().capacity())', 'VEC.default_() + " " + VEC.default_().capacity()'),
@@ -590,18 +616,20 @@ DATA_OPS = [
 
 def cases():
     return sum(len(pairs(t)) * (len(range_ops(t, False)) + len(range_ops(t, True))) + 2 * len(small(t)) * len(SMALL_OPS)
-               + len(data(t)) * len(DATA_OPS) for t in families.INTEGERS)
+               + len(data(t)) * len(data_ops(t)) for t in families.ELEMENTS)
 
 
 def rust_program():
     code = ("#![allow(unused_parens, unused_mut, unused_variables, clippy::all)]\n"
             "use std::panic::{catch_unwind, AssertUnwindSafe};\n\nfn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n")
-    code += "".join(f"    sources_{t.rust}();\n" for t in families.INTEGERS) + "}\n"
-    for t in families.INTEGERS:
-        literal = lambda value: families.rust_literal(t, value)
+    code += "".join(f"    sources_{t.rust}();\n" for t in families.ELEMENTS) + "}\n"
+    for t in families.ELEMENTS:
+        literal = lambda value: families.element_literal(t, value)
         listed = lambda found: ", ".join(f"({literal(start)}, {literal(end)})" for start, end in found)
         code += f"\n#[inline(never)]\nfn sources_{t.rust}() {{\n"
         for found, exclusive, inclusive in ((pairs(t), range_ops(t, False), range_ops(t, True)), (small(t), SMALL_OPS, SMALL_OPS)):
+            if not found:
+                continue
             code += f"    for (index, &(start, end)) in [{listed(found)}].iter().enumerate() {{\n"
             for name, rust, _ in exclusive:
                 code += (f"        {{ let out = catch_unwind(AssertUnwindSafe(|| {{ let mut r: core::ops::Range<{t.rust}> = start..end; {rust} }}))"
@@ -614,7 +642,9 @@ def rust_program():
             code += "    }\n"
         rows = ", ".join("&[" + ", ".join(literal(value) for value in row) + "]" for row in data(t))
         code += f"    let rows: [&[{t.rust}]; {len(data(t))}] = [{rows}];\n    for (index, &d) in rows.iter().enumerate() {{\n"
-        for name, rust, _ in DATA_OPS:
+        for name, rust, _ in data_ops(t):
+            if families.is_float(t):
+                rust = rust.replace("vec![1, 2]", "vec![1.0, 2.0]").replace("c.push(1)", "c.push(1.0)")
             code += (f"        {{ let out = catch_unwind(AssertUnwindSafe(|| {{ let v: Vec<{t.rust}> = d.to_vec(); {rust} }}))"
                      f".unwrap_or_else(|_| String::from(\"panic\")); "
                      f"println!(\"{t.rust}|{name}\\t{{}}\\t{{}}\", index, out); }}\n")
@@ -625,20 +655,22 @@ def rust_program():
 
 def test_class():
     methods, dispatch = "", ""
-    for t in families.INTEGERS:
+    for t in families.ELEMENTS:
         j, c, w = t.java_class, t.carrier, t.wrapper
-        literal = lambda value: families.java_literal(t, value)
+        literal = lambda value: families.element_java(t, value)
         listed = lambda found: ", ".join("{" + ", ".join(literal(value) for value in row) + "}" for row in found)
         fill = lambda text: (text.replace("SHOW", f"show{j}").replace("DRAIN", f"drain{j}").replace("VEC", vec_class(t))
                              .replace("SLICE", "Slice" + j).replace("TEXT", f"text{j}"))
         arms = ""
         for found, exclusive, inclusive in (("PAIRS", range_ops(t, False), range_ops(t, True)), ("SMALL", SMALL_OPS, SMALL_OPS)):
+            if families.is_float(t):
+                break
             for prefix, ops, made in (("", exclusive, range_class(t)), ("to_", inclusive, inclusive_class(t))):
                 for name, _, java in ops:
                     java = fill(java).replace("{c}", c).replace("RANGE", made)
                     arms += (f'            case "{prefix}{name}" -> {{ {c} start = {found}_{j}[index][0], end = {found}_{j}[index][1]; '
                              f"var r = new {made}(start, end); {java if 'yield ' in java else f'yield {java};'} }}\n")
-        for name, _, java in DATA_OPS:
+        for name, _, java in data_ops(t):
             java = fill(java).replace("mid(", f"mid{j}(").replace("extended(", f"extended{j}(").replace("extendedBoth(", f"extendedBoth{j}(")
             java = java.replace("{c}", c)
             arms += (f'            case "{name}" -> {{ {c}[] d = DATA_{j}[index]; var v = {vec_class(t)}.fromIter(Slice{j}.of(d).iter()); '
@@ -755,17 +787,22 @@ class Generated:
             if items.get(path, {}).get("kind") != "struct":
                 raise ValueError(f"{path} is not a struct of the snapshot")
         self.files, self.rust_types = {TEST: test_class()}, {}
-        for t in families.INTEGERS:
-            self.files[JAVA / f"{range_class(t)}.java"] = range_file(t)
+        for t in families.ELEMENTS:
             self.files[JAVA / f"{into_class(t)}.java"] = into_file(t)
+            self.rust_types[into_class(t)] = INTO_ITER
+            if families.is_float(t):
+                continue
+            self.files[JAVA / f"{range_class(t)}.java"] = range_file(t)
             self.files[JAVA / f"{inclusive_class(t)}.java"] = inclusive_file(t)
-            self.rust_types.update({range_class(t): RANGE, into_class(t): INTO_ITER, inclusive_class(t): INCLUSIVE})
+            self.rust_types.update({range_class(t): RANGE, inclusive_class(t): INCLUSIVE})
         self.rules = len(USED)                  # one rule per Rust function, applied to each integer type
         # Range: is_empty and eight functions; RangeInclusive: new and those nine; IntoIter: four;
         # Vec: three; a shared slice: into_iter.
         # ... and Clone, eq, ne, contains for both ranges, len where exact, Default for Range.
         # ... and sum and product for the two ranges, IntoIter and the slice iterator.
         self.count = len(families.INTEGERS) * (9 + 10 + 4 + 3 + 1 + 4 + 4 + 1 + 8 + 4) + len(EXACT[False]) + len(EXACT[True])
+        # A float type: IntoIter next and next_back, Vec's seven, the slice's into_iter, sum and product twice.
+        self.count += len(families.FLOATS) * (2 + 7 + 1 + 4)
         self.classes = len(self.rust_types)
         self.rows, self.types = native_rows(), native_types()
 

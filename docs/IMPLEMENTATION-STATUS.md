@@ -17,7 +17,7 @@ Updated: 2026-12-06
 
 ### Generated Rust library (2026-12-07)
 
-`tools/generate_families.py` generates, from 477 rules, 3,696 functions
+`tools/generate_families.py` generates, from 477 rules, 3,862 functions
 in 76 types: ten integer classes (`I8` … `USize`, 1,035 functions), `F32` and
 `F64` (62), the enums `Ordering` and `FpCategory`, `Option` and `Result`
 (25), `Tuple2`–`Tuple4`, ten vector classes
@@ -30,7 +30,7 @@ and `WrappingI8` … (1,033, with operators, comparison and `Clone` as methods) 
 Rust's module tree (`dev.rjc.rust.primitive`, `.core.option`,
 `.alloc.vec`, …); see DEVELOPMENT-INFRASTRUCTURE.
 
-Native code: 3,755 members are in the generated compiler table
+Native code: 3,919 members are in the generated compiler table
 `RustIntrinsic` and are lowered to calls of the real Rust functions.
 Library values (`Option`, `Result`, tuples, `Ordering`, `FpCategory`)
 are Copy Rust values in locals and expressions of one native method; a
@@ -45,13 +45,13 @@ build error in native code.
 
 Verified on x86_64 Windows with rustc 1.94.1:
 
-- `RustFamiliesTest` (257,117 cases), `RustVecTest` (4,030 cases, with
-  capacity and panics) `RustSliceTest` (10,000 cases) and `RustIterTest` (15,840 cases of chained iterator functions) and `RustSourcesTest` (27,196 cases of ranges, `into_iter`, `from_iter` and `extend`): JVM bodies against values a rustc-compiled
+- `RustFamiliesTest` (257,117 cases), `RustVecTest` (5,108 cases, with
+  capacity and panics) `RustSliceTest` (13,120 cases) and `RustIterTest` (15,840 cases of chained iterator functions) and `RustSourcesTest` (27,336 cases of ranges, `into_iter`, `from_iter` and `extend`): JVM bodies against values a rustc-compiled
   program printed.
 - `NativeExecutionTest`: 1,369 functions run natively and compared with
   the same values; `RustValues`, `RustVectors` and `RustIterators` compare native runs
   with plain Java runs.
-- All 3,755 native Rust functions compile under rustc with `-D warnings`.
+- All 3,919 native Rust functions compile under rustc with `-D warnings`.
 - The gate checks that generated files are current and that each of 2,714
   tagged methods has the structure of its Rust item (2,704; trait functions
   through the implementation rows of the snapshot) or states the

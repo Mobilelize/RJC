@@ -327,7 +327,7 @@ public final class VecU32 implements IntoIterator<Integer, IntoIterU32> {
      */
     @Rust(value = "core::cmp::PartialEq::ne", part = "Vec<u32>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean ne(VecU32 other) {
-        return !Arrays.equals(data, 0, length, other.data, 0, other.length);
+        return !eq(other);
     }
 
     /**

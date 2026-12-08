@@ -2252,4 +2252,18 @@ is MIT OR Apache-2.0; no implementation was copied.
   `RustSourcesTest` 27,196, equal on the JVM at the first run;
   `NativeExecutionTest` examples `summed`, `multiplied`, `shifted`,
   `cloned`. Not measured: the run-time cost of the checks.
+- D069 (verified finding, 2026-12-08): float elements, checked against
+  rustc 1.94.1 for `f32` and `f64`: `[].iter().sum::<f32>()` is `-0.0`
+  and `product` is `1.0`; `dedup` keeps two neighbouring `NaN` and
+  reduces `-0.0, 0.0` to `-0.0`; `contains(NaN)` is false; `is_sorted`
+  is false for a slice with a `NaN` between values; `Debug` prints
+  `f32::from_bits(1)` as `1e-45` and the smallest `f64` as `5e-324`
+  (Java: `1.4E-45`, `4.9E-324`), switches to an exponent below `1e-4`
+  and from `1e16`, and prints `inf`, `-inf`, `NaN`, `-0.0`. Evidence:
+  `RustVecTest` 5,108 cases (with the `Debug` text of 32 bit patterns
+  per type), `RustSliceTest` 13,120, `RustSourcesTest` 27,336, equal on
+  the JVM after the two fixes; `NativeExecutionTest` example
+  `RustIterators.floats`. Negative result kept: the first run differed
+  in exactly those two places. Not verified: Java before 19, where
+  `Float.toString` may print more digits than the shortest.
 

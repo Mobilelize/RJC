@@ -109,9 +109,17 @@ NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocat
 
 # Test inputs. A vector state is written capacity:elements.
 STATES = [("0:", 0, []), ("1:5", 1, [5]), ("3:1;2;3", 3, [1, 2, 3]), ("8:7;7;9", 8, [7, 7, 9])]
+# A float vector also starts with values that do not equal themselves or equal another bit pattern.
+FLOAT_STATES = [("6:NaN;NaN;-0.0;0.0;1.5", 6, ["NaN", "NaN", -0.0, 0.0, 1.5])]
+DEBUG_VALUES = [1e16, 9.999999e15, 1e-4, 9.9e-5, 0.1, 0.3, 123456.789, 1e-7, 16777216.0, 2.5e-3, 1e21, 4.9e-324, 3.4e38]
+
+
+def states(element):
+    return STATES + (FLOAT_STATES if families.is_float(element) else [])
+
 SIZES = [0, 1, 2, 3, 5, 9]
 SLICES = [[], [4], [4, 5, 6]]
-PREDICATES = {"gt2": ("*x > 2", "x > 2"), "even": ("*x % 2 == 0", "x % 2 == 0")}
+PREDICATES = {"gt2": ("*x > TWO", "x > 2"), "even": ("*x % TWO == ZERO", "x % 2 == 0")}
 
 
 def class_name(integer):
@@ -120,6 +128,8 @@ def class_name(integer):
 
 def shown(integer, expression):
     """Java that appends an element the way Rust's Debug prints it."""
+    if families.is_float(integer):
+        return f"{integer.java_class}.debug({expression})"
     if integer.signed:
         return expression
     if integer.width == 64:
@@ -233,17 +243,19 @@ class Member:
         return inputs
 
     def elements(self):
+        if families.is_float(self.integer):
+            return [1, 7, "NaN"]
         values = self.integer.values()
         return [1, 7, values[-2] if not self.integer.signed else values[-2]]
 
     def rust_cases(self):
         t, code, texts, setup, arguments = self.integer.rust, "", [], "", []
-        literal = lambda value: families.rust_literal(self.integer, value)
+        literal = lambda value: families.element_literal(self.integer, value)
         for kind, name in self.inputs():
             texts.append(f"t_{name}")
             if kind == "state":
                 rows = ", ".join(f'("{text}", {capacity}usize, &[{", ".join(literal(e) for e in elements)}] as &[{t}])'
-                                 for text, capacity, elements in STATES)
+                                 for text, capacity, elements in states(self.integer))
                 code += f"    for &(t_{name}, c_{name}, i_{name}) in &[{rows}] {{\n"
                 setup += f"            let mut {name} = make::<{t}>(c_{name}, i_{name});\n"
                 if name != "v":
@@ -252,7 +264,7 @@ class Member:
                 code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in SIZES)}] {{\n"
                 arguments.append(name)
             elif kind == "element":
-                rows = ", ".join(f'("{self.integer.carried(value)}", {literal(value)})' for value in self.elements())
+                rows = ", ".join(f'("{families.element_text(self.integer, value)}", {literal(value)})' for value in self.elements())
                 code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
                 arguments.append(name)
             elif kind == "slice":
@@ -261,7 +273,9 @@ class Member:
                 code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
                 arguments.append(name)
             else:
-                rows = ", ".join(f'("{text}", (|x: &{t}| {rust}) as fn(&{t}) -> bool)' for text, (rust, _) in PREDICATES.items())
+                two, zero = ("2.0", "0.0") if families.is_float(self.integer) else ("2", "0")
+                rows = ", ".join(f'("{text}", (|x: &{t}| {rust.replace("TWO", two).replace("ZERO", zero)}) as fn(&{t}) -> bool)'
+                                 for text, (rust, _) in PREDICATES.items())
                 code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
                 arguments.append(name)
         call = f"v.{self.name}({', '.join(arguments)})" if self.signature.receiver \
@@ -282,7 +296,7 @@ class Member:
         if kind.kind == "generic" and kind.name == "Self":
             return "state(&r)"
         if kind.kind == "generic" and kind.name == "T":
-            return f"(r as {carrier}).to_string()"
+            return families.rust_shown(self.integer, "r")
         if kind.text == "usize":
             return "(r as i64).to_string()"
         if kind.text == "bool":
@@ -290,7 +304,7 @@ class Member:
         if kind.text in ("&[T]", "&mut [T]"):
             return 'format!("{:?}", r)'
         if kind.text == "Option<T>":
-            return f'match r {{ Some(value) => (value as {carrier}).to_string(), None => String::from("none") }}'
+            return f'match r {{ Some(value) => {families.rust_shown(self.integer, "value")}, None => String::from("none") }}'
         raise ValueError(f"{self.identifier}: no test format for the result type {kind.text}")
 
     def java_case(self):
@@ -331,7 +345,7 @@ def build(items):
     import generate_slice       # it imports this module
     rules = generate_slice.translator(items)
     groups = {}
-    for integer in families.INTEGERS:
+    for integer in families.ELEMENTS:
         for name in RULES:
             if not families.usable(items, f"{VEC}::{name}"):
                 raise ValueError(f"{VEC}::{name} has a rule but is not a stable function on every packaged target")
@@ -413,12 +427,35 @@ public final class Panic extends RuntimeException {{
 """
 
 
+def debug_values(element):
+    """Bit patterns whose Debug text the float classes must print as Rust does."""
+    import struct
+    pack = (lambda value: struct.unpack("<I", struct.pack("<f", value))[0]) if element.width == 32 \
+        else (lambda value: struct.unpack("<Q", struct.pack("<d", value))[0])
+    limit = 3.4e38 if element.width == 32 else 1.7e308
+    return sorted(set(element.values()) | {pack(value) for value in DEBUG_VALUES if value <= limit}
+                  | {pack(-value) for value in DEBUG_VALUES[:4]})
+
+
+def debug_case(element):
+    if not families.is_float(element):
+        return ""
+    bits = "(int) Long.parseLong(a[0])" if element.width == 32 else "Long.parseUnsignedLong(a[0])"
+    return f'            case "Vec<{element.rust}>::debug" -> {element.java_class}.debug({element.from_bits}({bits}));\n'
+
+
+def debug_cases(element):
+    """The Rust side: the Debug text of each bit pattern."""
+    return "".join(f'    println!("Vec<{element.rust}>::debug\\t{bits}\\t{{:?}}", {element.rust}::from_bits({bits}));\n'
+                   for bits in debug_values(element))
+
+
 def test_class(groups):
-    dispatch = "".join(f'                    case "Vec<{rust}>" -> call{families.BY_RUST[rust].java_class}(fields[0], arguments);\n'
+    dispatch = "".join(f'                    case "Vec<{rust}>" -> call{families.ELEMENT[rust].java_class}(fields[0], arguments);\n'
                        for rust in groups)
     methods = ""
     for rust, group in groups.items():
-        integer = families.BY_RUST[rust]
+        integer = families.ELEMENT[rust]
         vec, suffix, boxed = class_name(integer), integer.java_class, integer.wrapper
         java_predicates = "".join(f'            case "{text}" -> x -> {java};\n' for text, (_, java) in PREDICATES.items())
         methods += f"""
@@ -432,7 +469,7 @@ def test_class(groups):
     private static {integer.carrier}[] make{suffix}(String state, int count) {{
         String[] texts = state.substring(state.indexOf(':') + 1).split(";");
         var elements = new {integer.carrier}[count];
-        for (int index = 0; index < count; index++) elements[index] = ({integer.carrier}) Long.parseLong(texts[index]);
+        for (int index = 0; index < count; index++) elements[index] = {families.java_parse(integer.carrier, "texts[index]")};
         return elements;
     }}
 
@@ -448,7 +485,7 @@ def test_class(groups):
 
     private static String call{suffix}(String function, String[] a) {{
         return switch (function) {{
-{''.join(member.java_case() for member in group)}            default -> throw new AssertionError("no generated function for " + function);
+{debug_case(integer)}{''.join(member.java_case() for member in group)}            default -> throw new AssertionError("no generated function for " + function);
         }};
     }}
 """
@@ -472,7 +509,7 @@ import org.junit.jupiter.api.Test;
  * throw Panic here. The expected values in rust-vec.tsv were printed by a program compiled with rustc.
  */
 class RustVecTest {{
-    static final int FUNCTIONS = {sum(len(group) for group in groups.values())};
+    static final int FUNCTIONS = {sum(len(group) + families.is_float(families.ELEMENT[rust]) for rust, group in groups.items())};
 
     @Test void everyGeneratedVecFunctionAgreesWithRust() throws Exception {{
         var seen = new TreeSet<String>();
@@ -506,6 +543,8 @@ class RustVecTest {{
     private static String show(Object value) {{
         return switch (value) {{
             case Character character -> String.valueOf((int) character);
+            case Float number -> F32.debug(number);
+            case Double number -> F64.debug(number);
             case Option.Some<?> some -> show(some.value());
             case Option.None<?> none -> "none";
             default -> String.valueOf(value);
@@ -531,7 +570,8 @@ fn state<T: std::fmt::Debug>(vector: &Vec<T>) -> String {
 
 fn main() {
     std::panic::set_hook(Box::new(|_| {}));
-""" + "".join(member.rust_cases() for group in groups.values() for member in group) + "}\n")
+""" + "".join(member.rust_cases() for group in groups.values() for member in group)
+            + "".join(debug_cases(element) for element in families.FLOATS) + "}\n")
 
 
 class Generated:
@@ -539,17 +579,17 @@ class Generated:
 
     def __init__(self, items):
         self.groups = build(items)
-        self.files = {JAVA / f"{class_name(families.BY_RUST[rust])}.java": vec_class(families.BY_RUST[rust], group)
+        self.files = {JAVA / f"{class_name(families.ELEMENT[rust])}.java": vec_class(families.ELEMENT[rust], group)
                       for rust, group in self.groups.items()}
         self.files[JAVA / "Panic.java"] = panic_class()
         # Java class -> the Rust type it stands for; Panic is no Rust type.
-        self.rust_types = {class_name(families.BY_RUST[rust]): VEC for rust in self.groups}
+        self.rust_types = {class_name(families.ELEMENT[rust]): VEC for rust in self.groups}
         self.rust_types["Panic"] = ""
         self.files[TEST] = test_class(self.groups)
         self.count = sum(len(group) for group in self.groups.values())
         self.rows = [member.row() for group in self.groups.values() for member in group if member.native_reason() is None]
         # Java class -> (Rust type, the value a local starts with). A Vec is owned: it is never copied.
-        self.types = tuple((f"dev.rjc.rust.{class_name(families.BY_RUST[rust])}", (f"Vec<{rust}>", "Vec::new()", "owned"))
+        self.types = tuple((f"dev.rjc.rust.{class_name(families.ELEMENT[rust])}", (f"Vec<{rust}>", "Vec::new()", "owned"))
                            for rust in self.groups)
 
     def rust_program(self):

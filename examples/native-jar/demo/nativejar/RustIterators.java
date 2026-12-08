@@ -2,6 +2,8 @@ package demo.nativejar;
 
 import dev.rjc.rust.alloc.vec.IntoIterI32;
 import dev.rjc.rust.alloc.vec.VecI32;
+import dev.rjc.rust.alloc.vec.VecF64;
+import dev.rjc.rust.primitive.SliceF64;
 import dev.rjc.rust.alloc.vec.VecI64;
 import dev.rjc.rust.core.ops.RangeI32;
 import dev.rjc.rust.primitive.I64;
@@ -336,5 +338,22 @@ public final class RustIterators {
         copy.push(1);
         VecI32 empty = VecI32.default_();
         return copy.len() * 10 + values.len() + (same ? 100000 : 0) + (values.ne(copy) ? 200000 : 0) + (empty.eq(values) ? 400000 : 0);
+    }
+
+    /** A vector and a slice of f64: sum, product, a closure over the items, ==, contains. */
+    public static long floats(int count, long n) {
+        VecF64 values = new VecF64();
+        for (int index = 0; index < count; index++) {
+            values.push(index * 0.5 - 1.25);
+        }
+        SliceF64 view = values.asSlice();
+        double total = view.iter().sum();
+        double doubled = view.iter().map(x -> x * 2.0).fold(0.0, (sum, x) -> sum + x);
+        boolean found = view.contains(-0.25) && view.isSorted();
+        VecF64 twin = values.clone();
+        boolean same = values.eq(twin);
+        twin.push(n * 0.5);
+        double product = twin.intoIter().product();
+        return (long) (total * 8.0) + (long) (doubled * 16.0) * 1000 + (found ? 7 : 0) + (long) product + (same ? 100000000L : 0);
     }
 }

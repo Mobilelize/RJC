@@ -37,7 +37,7 @@ def iter_class(integer):
 
 def slices():
     """Element type -> (class of &[T], class of &mut [T]), for the signature translator."""
-    return {integer.rust: (shared_class(integer), mut_class(integer)) for integer in families.INTEGERS}
+    return {integer.rust: (shared_class(integer), mut_class(integer)) for integer in families.ELEMENTS}
 
 
 def panic(message):
@@ -129,13 +129,25 @@ ADAPTED = {
 # Test inputs: the elements of the slice. Each slice is the middle of a longer array, so that a
 # function which reads or writes outside its range is caught.
 STATES = [[], [5], [1, 2, 3], [3, 1, 2, 2], [7, 7, 9, 4, 1]]
+FLOAT_STATES = [["NaN", 1, -0.0, 0.0], [1, 2, "NaN"], [-0.0, 0.0, 1.5]]
+# Functions of T: Ord. A float has no total order, so its slice and iterator classes do not have them.
+ORD_ONLY = {"sort_unstable", "core::iter::Iterator::max", "core::iter::Iterator::min"}
+
+
+def states(element):
+    return STATES + (FLOAT_STATES if families.is_float(element) else [])
+
+
+def provided(element, name):
+    return not (families.is_float(element) and name in ORD_ONLY)
+
 SIZES = [0, 1, 2, 3, 5, 9]
 OTHERS = [[], [3], [1, 2], [2, 2], [1, 2, 3], [4, 5, 6, 7]]
 GUARD = 9
 
 
 def text(values):
-    return ";".join(str(value) for value in values)
+    return ";".join("NaN" if value == "NaN" else str(value) for value in values)
 
 
 class Member:
@@ -215,9 +227,9 @@ class Member:
 
     def rust_cases(self):
         t = self.integer.rust
-        literal = lambda value: families.rust_literal(self.integer, value)
+        literal = lambda value: families.element_literal(self.integer, value)
         array = lambda values: f"&[{', '.join(literal(value) for value in values)}] as &[{t}]"
-        rows = ", ".join(f'("{text(values)}", {array(values)})' for values in STATES)
+        rows = ", ".join(f'("{text(values)}", {array(values)})' for values in states(self.integer))
         code = f"    for &(t_v, i_v) in &[{rows}] {{\n"
         texts, arguments = ["t_v"], []
         for entry in self.inputs():
@@ -228,7 +240,7 @@ class Member:
                 arguments.append(name)
             elif kind == "element":
                 values = [1, 2, 7, GUARD]
-                rows = ", ".join(f'("{self.integer.carried(value)}", {literal(value)})' for value in values)
+                rows = ", ".join(f'("{families.element_text(self.integer, value)}", {literal(value)})' for value in values)
                 code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
                 arguments.append(("&" if entry[2] else "") + name)
             else:
@@ -252,8 +264,8 @@ class Member:
         pair = 'format!("{:?}|{:?}", pair.0, pair.1)'
         formats = {
             None: "String::new()", "usize": "(r as i64).to_string()", "bool": "r.to_string()",
-            "&T": f"(*r as {carrier}).to_string()", f"{ITER}<'_, T>": 'format!("{:?}", r)',
-            "Option<&T>": f'match r {{ Some(value) => (*value as {carrier}).to_string(), None => String::from("none") }}',
+            "&T": families.rust_shown(self.integer, "*r"), f"{ITER}<'_, T>": 'format!("{:?}", r)',
+            "Option<&T>": f'match r {{ Some(value) => {families.rust_shown(self.integer, "*value")}, None => String::from("none") }}',
             "(&[T], &[T])": f"{{ let pair = r; {pair} }}", "(&mut [T], &mut [T])": f"{{ let pair = r; {pair} }}",
             "Option<(&[T], &[T])>": f'match r {{ Some(pair) => {pair}, None => String::from("none") }}',
         }
@@ -322,7 +334,7 @@ class Member:
 
 def translator(items):
     option = rust_signature.class_map({families.OPTION: "Option"}, items)
-    instances = {f"{ITER}<{integer.rust}>": iter_class(integer) for integer in families.INTEGERS}
+    instances = {f"{ITER}<{integer.rust}>": iter_class(integer) for integer in families.ELEMENTS}
     return rust_signature.Translator(option, families.TUPLES, slices(), instances)
 
 
@@ -333,9 +345,9 @@ def build(items):
         if not families.usable(items, TRAIT.get(name, f"{SLICE}::{name}")):
             raise ValueError(f"{SLICE}::{name} has a rule but is not a stable function on every packaged target")
     groups = {}
-    for integer in families.INTEGERS:
+    for integer in families.ELEMENTS:
         shared = [Member(integer, name, items, rules, False) for name in SHARED_RULES]
-        mutable = [Member(integer, name, items, rules, True) for name in list(SHARED_RULES) + list(MUT_RULES)]
+        mutable = [Member(integer, name, items, rules, True) for name in list(SHARED_RULES) + list(MUT_RULES) if provided(integer, name)]
         groups[integer.rust] = (shared, mutable, iter_members(items, rules, integer))
     return groups
 
@@ -508,15 +520,15 @@ class IterMember:
         carrier = families.CARRIER[self.integer.carrier][0]
         none = 'None => String::from("none")'
         return {
-            "Option<Self::Item>": f"match r {{ Some(value) => (*value as {carrier}).to_string(), {none} }}",
+            "Option<Self::Item>": f"match r {{ Some(value) => {families.rust_shown(self.integer, '*value')}, {none} }}",
             "Option<usize>": f"match r {{ Some(value) => (value as i64).to_string(), {none} }}",
             "usize": "(r as i64).to_string()", "bool": "r.to_string()", "&'a [T]": 'format!("{:?}", r)',
         }[self.result]
 
     def rust_cases(self):
         t = self.integer.rust
-        literal = lambda value: families.rust_literal(self.integer, value)
-        rows = ", ".join(f'("{text(values)}", &[{", ".join(literal(value) for value in values)}] as &[{t}])' for values in STATES)
+        literal = lambda value: families.element_literal(self.integer, value)
+        rows = ", ".join(f'("{text(values)}", &[{", ".join(literal(value) for value in values)}] as &[{t}])' for values in states(self.integer))
         code = (f"    for &(t_v, i_v) in &[{rows}] {{\n"
                 f"    for &(t_s, skip) in &[{', '.join(f'(\"{skip}\", {skip}usize)' for skip in SKIPS)}] {{\n")
         texts = ["t_v", "t_s"]
@@ -525,7 +537,7 @@ class IterMember:
             if kind == "size":
                 rows = ", ".join(f'("{size}", {size}usize)' for size in SIZES)
             else:
-                rows = ", ".join(f'("{self.integer.carried(value)}", {literal(value)})' for value in [1, 2, 7, GUARD])
+                rows = ", ".join(f'("{families.element_text(self.integer, value)}", {literal(value)})' for value in [1, 2, 7, GUARD])
             code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
         code += (f"        let out = catch_unwind(AssertUnwindSafe(|| {{\n"
                  f"            let mut it = i_v.iter();\n"
@@ -572,7 +584,7 @@ def iter_members(items, rules, integer):
     for path in ITER_RULES:
         if not families.usable(items, path):
             raise ValueError(f"{path} has a rule but is not a stable function on every packaged target")
-    return [IterMember(integer, path, items, rules) for path in ITER_RULES]
+    return [IterMember(integer, path, items, rules) for path in ITER_RULES if provided(integer, path)]
 
 
 def iter_file(integer, members):
@@ -624,18 +636,18 @@ public final class {name} implements DoubleEndedIterator<{integer.wrapper}, {nam
 
 
 def test_class(groups):
-    dispatch = "".join(f'                    case "[{rust}]" -> call{families.BY_RUST[rust].java_class}(fields[0], arguments);\n'
+    dispatch = "".join(f'                    case "[{rust}]" -> call{families.ELEMENT[rust].java_class}(fields[0], arguments);\n'
                        for rust in groups)
     methods = ""
     for rust, (_, mutable, iterator) in groups.items():
-        integer = families.BY_RUST[rust]
+        integer = families.ELEMENT[rust]
         suffix, carrier = integer.java_class, integer.carrier
         dispatch += f'                    case "Iter<{rust}>" -> call{suffix}(fields[0], arguments);\n'
         methods += f"""
     private static {carrier}[] elements{suffix}(String text) {{
         String[] texts = text.isEmpty() ? new String[0] : text.split(";");
         var elements = new {carrier}[texts.length];
-        for (int index = 0; index < texts.length; index++) elements[index] = ({carrier}) Long.parseLong(texts[index]);
+        for (int index = 0; index < texts.length; index++) elements[index] = {families.java_parse(carrier, "texts[index]")};
         return elements;
     }}
 
@@ -711,6 +723,8 @@ class RustSliceTest {{
     private static String show(Object value) {{
         return switch (value) {{
             case Character character -> String.valueOf((int) character);
+            case Float number -> F32.debug(number);
+            case Double number -> F64.debug(number);
             case Option.Some<?> some -> show(some.value());
             case Option.None<?> none -> "none";
             case Tuple2<?, ?> pair -> show(pair._0()) + "|" + show(pair._1());
@@ -744,7 +758,7 @@ class Generated:
         self.groups = build(items)
         self.files, self.rows, types = {}, [], []
         for rust, (shared, mutable, iterator) in self.groups.items():
-            integer = families.BY_RUST[rust]
+            integer = families.ELEMENT[rust]
             self.files[JAVA / f"{shared_class(integer)}.java"] = slice_class(integer, shared, False)
             self.files[JAVA / f"{mut_class(integer)}.java"] = slice_class(integer, mutable, True)
             self.files[JAVA / f"{iter_class(integer)}.java"] = iter_file(integer, iterator)
@@ -761,7 +775,7 @@ class Generated:
         # Java class -> the Rust type it stands for.
         self.rust_types = {}
         for rust in self.groups:
-            integer = families.BY_RUST[rust]
+            integer = families.ELEMENT[rust]
             self.rust_types.update({shared_class(integer): SLICE, mut_class(integer): SLICE, iter_class(integer): ITER})
         self.types = tuple(types)
         self.count = sum(len(shared) + len(mutable) + len(iterator) for shared, mutable, iterator in self.groups.values())

@@ -172,6 +172,10 @@ class Float:
     def trunc(self, name):
         return self.cast(f"{name} < 0 ? Math.ceil({name}) : Math.floor({name})")
 
+    def compare(self, left, right):
+        """As Integer.compare, for Rust's partial order: positive also when the two do not compare (a NaN)."""
+        return f"({left} <= {right} ? ({left} < {right} ? -1 : 0) : 1)"
+
     def values(self):
         """Test values as bit patterns: zeros, ties, the edges, a subnormal, the infinities and a NaN."""
         pack = (lambda value: struct.unpack("<I", struct.pack("<f", value))[0]) if self.width == 32 \
@@ -185,6 +189,42 @@ class Float:
 
 FLOATS = [Float("f32", "F32", "float", "Float", 32), Float("f64", "F64", "double", "Double", 64)]
 BY_FLOAT = {float_type.rust: float_type for float_type in FLOATS}
+# The element types of the generated vectors, slices and their iterators.
+ELEMENTS = INTEGERS + FLOATS
+ELEMENT = {element.rust: element for element in ELEMENTS}
+
+
+def is_float(element):
+    return isinstance(element, Float)
+
+
+def element_literal(element, value):
+    """Rust source for a small test value of an element type; a float value may be "NaN"."""
+    if is_float(element):
+        return f"{element.rust}::NAN" if value == "NaN" else f"({float(value)!r}{element.rust})"
+    return rust_literal(element, value)
+
+
+def element_text(element, value):
+    """The text of a test value in the file of expected results, which the Java test parses."""
+    if is_float(element):
+        return "NaN" if value == "NaN" else repr(float(value))
+    return str(element.carried(value))
+
+
+def element_java(element, value):
+    if is_float(element):
+        if value == "NaN":
+            return f"{element.wrapper}.NaN"
+        return f"{float(value)!r}{'f' if element.width == 32 else ''}"
+    return java_literal(element, value)
+
+
+def rust_shown(element, expression):
+    """Rust source for the text of an element in a test result; Java's show gives the same text."""
+    if is_float(element):
+        return f'format!("{{:?}}", {expression})'
+    return f"({expression} as {CARRIER[element.carrier][0]}).to_string()"
 
 # Only functions whose result Rust and IEEE 754 fix exactly. The precision of the transcendental
 # functions is unspecified in Rust, and min and max may return either zero for a pair of zeros,
@@ -945,6 +985,10 @@ def java_parse(java_type, text):
         return f"Long.parseLong({text})"
     if java_type == "boolean":
         return f"Boolean.parseBoolean({text})"
+    if java_type == "float":
+        return f"Float.parseFloat({text})"
+    if java_type == "double":
+        return f"Double.parseDouble({text})"
     raise ValueError(f"no test value for the Java type {java_type}")
 
 
@@ -1678,6 +1722,38 @@ import dev.rjc.upstream.Rust;
 @Rust("{float_type.rust}")
 public final class {float_type.java_class} {{
     private {float_type.java_class}() {{}}
+
+    /**
+     * The text Rust's {{@code Debug}} prints for a value: the shortest digits that read back as the
+     * same value, with at least one decimal, and an exponent below 1e-4 and from 1e16. Not a Rust
+     * function: Rust writes the text to a formatter. The digits come from Java's
+     * {{@code {float_type.wrapper}.toString}}, which is the shortest form from Java 19 on, except
+     * that Java prints two digits where one is enough (the smallest values); that case is reduced here.
+     */
+    public static String debug({float_type.carrier} value) {{
+        if (value != value) return "NaN";
+        if ({float_type.wrapper}.isInfinite(value)) return value > 0 ? "inf" : "-inf";
+        String sign = {float_type.to_bits}(value) < 0 ? "-" : "";
+        {float_type.carrier} abs = Math.abs(value);
+        var exact = new java.math.BigDecimal({float_type.wrapper}.toString(abs)).stripTrailingZeros();
+        if (exact.precision() == 2) {{
+            var binary = new java.math.BigDecimal(abs);
+            java.math.BigDecimal best = null;
+            for (var mode : new java.math.RoundingMode[] {{java.math.RoundingMode.DOWN, java.math.RoundingMode.UP}}) {{
+                var one = exact.round(new java.math.MathContext(1, mode));
+                if ({float_type.wrapper}.parse{float_type.wrapper}(one.toString()) == abs
+                        && (best == null || one.subtract(binary).abs().compareTo(best.subtract(binary).abs()) < 0)) best = one;
+            }}
+            if (best != null) exact = best.stripTrailingZeros();
+        }}
+        if (abs != 0 && (abs < 1e-4{'f' if float_type.width == 32 else ''} || abs >= 1e16{'f' if float_type.width == 32 else ''})) {{
+            String digits = exact.unscaledValue().toString();
+            int exponent = digits.length() - 1 - exact.scale();
+            return sign + digits.charAt(0) + (digits.length() > 1 ? "." + digits.substring(1) : "") + "e" + exponent;
+        }}
+        String plain = exact.toPlainString();
+        return sign + (plain.indexOf('.') < 0 ? plain + ".0" : plain);
+    }}
 
 {constants}{chr(10).join(member.java() for member in group)}}}
 """

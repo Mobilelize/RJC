@@ -320,7 +320,7 @@ public final class VecU16 implements IntoIterator<Character, IntoIterU16> {
      */
     @Rust(value = "core::cmp::PartialEq::ne", part = "Vec<u16>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean ne(VecU16 other) {
-        return !Arrays.equals(data, 0, length, other.data, 0, other.length);
+        return !eq(other);
     }
 
     /**

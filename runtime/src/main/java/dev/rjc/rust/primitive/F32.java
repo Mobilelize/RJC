@@ -18,6 +18,38 @@ import dev.rjc.upstream.Rust;
 public final class F32 {
     private F32() {}
 
+    /**
+     * The text Rust's {@code Debug} prints for a value: the shortest digits that read back as the
+     * same value, with at least one decimal, and an exponent below 1e-4 and from 1e16. Not a Rust
+     * function: Rust writes the text to a formatter. The digits come from Java's
+     * {@code Float.toString}, which is the shortest form from Java 19 on, except
+     * that Java prints two digits where one is enough (the smallest values); that case is reduced here.
+     */
+    public static String debug(float value) {
+        if (value != value) return "NaN";
+        if (Float.isInfinite(value)) return value > 0 ? "inf" : "-inf";
+        String sign = Float.floatToRawIntBits(value) < 0 ? "-" : "";
+        float abs = Math.abs(value);
+        var exact = new java.math.BigDecimal(Float.toString(abs)).stripTrailingZeros();
+        if (exact.precision() == 2) {
+            var binary = new java.math.BigDecimal(abs);
+            java.math.BigDecimal best = null;
+            for (var mode : new java.math.RoundingMode[] {java.math.RoundingMode.DOWN, java.math.RoundingMode.UP}) {
+                var one = exact.round(new java.math.MathContext(1, mode));
+                if (Float.parseFloat(one.toString()) == abs
+                        && (best == null || one.subtract(binary).abs().compareTo(best.subtract(binary).abs()) < 0)) best = one;
+            }
+            if (best != null) exact = best.stripTrailingZeros();
+        }
+        if (abs != 0 && (abs < 1e-4f || abs >= 1e16f)) {
+            String digits = exact.unscaledValue().toString();
+            int exponent = digits.length() - 1 - exact.scale();
+            return sign + digits.charAt(0) + (digits.length() > 1 ? "." + digits.substring(1) : "") + "e" + exponent;
+        }
+        String plain = exact.toPlainString();
+        return sign + (plain.indexOf('.') < 0 ? plain + ".0" : plain);
+    }
+
     /** {@code f32::MIN}. */
     @Rust("#MIN")
     public static final float MIN = -Float.MAX_VALUE;

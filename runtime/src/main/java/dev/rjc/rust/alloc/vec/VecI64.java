@@ -320,7 +320,7 @@ public final class VecI64 implements IntoIterator<Long, IntoIterI64> {
      */
     @Rust(value = "core::cmp::PartialEq::ne", part = "Vec<i64>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean ne(VecI64 other) {
-        return !Arrays.equals(data, 0, length, other.data, 0, other.length);
+        return !eq(other);
     }
 
     /**

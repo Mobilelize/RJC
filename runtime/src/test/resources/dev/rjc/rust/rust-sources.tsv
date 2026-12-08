@@ -27194,3 +27194,143 @@ usize|chainvec	3	18446744073709551615;0;1;18446744073709551615;18446744073709551
 usize|zipslice	3	0;0;0;0
 usize|extendslice	3	[1, 2, 18446744073709551615, 0, 1, 18446744073709551615, 18446744073709551615, 0, 1, 18446744073709551615] 10
 usize|extend	3	[1, 2, 18446744073709551615, 0, 1, 18446744073709551615, 18446744073709551615, 1] 8
+f32|into	0	
+f32|intorev	0	
+f32|intomid	0	None None 0
+f32|slicesum	0	-0.0
+f32|sliceproduct	0	1.0
+f32|intosum	0	-0.0
+f32|intoproduct	0	1.0
+f32|vecclone	0	[] [1.0] false true true
+f32|vecdefault	0	[] 0
+f32|fromslice	0	[]
+f32|fromvec	0	[]
+f32|chainvec	0	
+f32|extendslice	0	[1.0, 2.0] 2
+f32|extend	0	[1.0, 2.0] 2
+f32|into	1	5.0
+f32|intorev	1	5.0
+f32|intomid	1	Some(5.0) None 0
+f32|slicesum	1	5.0
+f32|sliceproduct	1	5.0
+f32|intosum	1	5.0
+f32|intoproduct	1	5.0
+f32|vecclone	1	[5.0] [5.0, 1.0] false true true
+f32|vecdefault	1	[] 0
+f32|fromslice	1	[5.0]
+f32|fromvec	1	[5.0]
+f32|chainvec	1	5.0;5.0
+f32|extendslice	1	[1.0, 2.0, 5.0, 5.0] 4
+f32|extend	1	[1.0, 2.0, 5.0, 5.0] 4
+f32|into	2	3.0;1.0;2.0;2.0
+f32|intorev	2	2.0;2.0;1.0;3.0
+f32|intomid	2	Some(3.0) Some(2.0) 2
+f32|slicesum	2	8.0
+f32|sliceproduct	2	12.0
+f32|intosum	2	8.0
+f32|intoproduct	2	12.0
+f32|vecclone	2	[3.0, 1.0, 2.0, 2.0] [3.0, 1.0, 2.0, 2.0, 1.0] false true true
+f32|vecdefault	2	[] 0
+f32|fromslice	2	[3.0, 1.0, 2.0, 2.0]
+f32|fromvec	2	[3.0, 1.0, 2.0, 2.0]
+f32|chainvec	2	3.0;1.0;2.0;2.0;3.0;1.0;2.0;2.0
+f32|extendslice	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0] 10
+f32|extend	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 2.0, 2.0] 8
+f32|into	3	1.5;NaN;-0.0;2.5
+f32|intorev	3	2.5;-0.0;NaN;1.5
+f32|intomid	3	Some(1.5) Some(2.5) 2
+f32|slicesum	3	NaN
+f32|sliceproduct	3	NaN
+f32|intosum	3	NaN
+f32|intoproduct	3	NaN
+f32|vecclone	3	[1.5, NaN, -0.0, 2.5] [1.5, NaN, -0.0, 2.5, 1.0] false false true
+f32|vecdefault	3	[] 0
+f32|fromslice	3	[1.5, NaN, -0.0, 2.5]
+f32|fromvec	3	[1.5, NaN, -0.0, 2.5]
+f32|chainvec	3	1.5;NaN;-0.0;2.5;1.5;NaN;-0.0;2.5
+f32|extendslice	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5] 10
+f32|extend	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, 2.5, -0.0] 8
+f32|into	4	-0.0;0.0
+f32|intorev	4	0.0;-0.0
+f32|intomid	4	Some(-0.0) Some(0.0) 0
+f32|slicesum	4	0.0
+f32|sliceproduct	4	-0.0
+f32|intosum	4	0.0
+f32|intoproduct	4	-0.0
+f32|vecclone	4	[-0.0, 0.0] [-0.0, 0.0, 1.0] false true true
+f32|vecdefault	4	[] 0
+f32|fromslice	4	[-0.0, 0.0]
+f32|fromvec	4	[-0.0, 0.0]
+f32|chainvec	4	-0.0;0.0;-0.0;0.0
+f32|extendslice	4	[1.0, 2.0, -0.0, 0.0, -0.0, 0.0] 6
+f32|extend	4	[1.0, 2.0, -0.0, 0.0, 0.0, -0.0] 6
+f64|into	0	
+f64|intorev	0	
+f64|intomid	0	None None 0
+f64|slicesum	0	-0.0
+f64|sliceproduct	0	1.0
+f64|intosum	0	-0.0
+f64|intoproduct	0	1.0
+f64|vecclone	0	[] [1.0] false true true
+f64|vecdefault	0	[] 0
+f64|fromslice	0	[]
+f64|fromvec	0	[]
+f64|chainvec	0	
+f64|extendslice	0	[1.0, 2.0] 2
+f64|extend	0	[1.0, 2.0] 2
+f64|into	1	5.0
+f64|intorev	1	5.0
+f64|intomid	1	Some(5.0) None 0
+f64|slicesum	1	5.0
+f64|sliceproduct	1	5.0
+f64|intosum	1	5.0
+f64|intoproduct	1	5.0
+f64|vecclone	1	[5.0] [5.0, 1.0] false true true
+f64|vecdefault	1	[] 0
+f64|fromslice	1	[5.0]
+f64|fromvec	1	[5.0]
+f64|chainvec	1	5.0;5.0
+f64|extendslice	1	[1.0, 2.0, 5.0, 5.0] 4
+f64|extend	1	[1.0, 2.0, 5.0, 5.0] 4
+f64|into	2	3.0;1.0;2.0;2.0
+f64|intorev	2	2.0;2.0;1.0;3.0
+f64|intomid	2	Some(3.0) Some(2.0) 2
+f64|slicesum	2	8.0
+f64|sliceproduct	2	12.0
+f64|intosum	2	8.0
+f64|intoproduct	2	12.0
+f64|vecclone	2	[3.0, 1.0, 2.0, 2.0] [3.0, 1.0, 2.0, 2.0, 1.0] false true true
+f64|vecdefault	2	[] 0
+f64|fromslice	2	[3.0, 1.0, 2.0, 2.0]
+f64|fromvec	2	[3.0, 1.0, 2.0, 2.0]
+f64|chainvec	2	3.0;1.0;2.0;2.0;3.0;1.0;2.0;2.0
+f64|extendslice	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0] 10
+f64|extend	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 2.0, 2.0] 8
+f64|into	3	1.5;NaN;-0.0;2.5
+f64|intorev	3	2.5;-0.0;NaN;1.5
+f64|intomid	3	Some(1.5) Some(2.5) 2
+f64|slicesum	3	NaN
+f64|sliceproduct	3	NaN
+f64|intosum	3	NaN
+f64|intoproduct	3	NaN
+f64|vecclone	3	[1.5, NaN, -0.0, 2.5] [1.5, NaN, -0.0, 2.5, 1.0] false false true
+f64|vecdefault	3	[] 0
+f64|fromslice	3	[1.5, NaN, -0.0, 2.5]
+f64|fromvec	3	[1.5, NaN, -0.0, 2.5]
+f64|chainvec	3	1.5;NaN;-0.0;2.5;1.5;NaN;-0.0;2.5
+f64|extendslice	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5] 10
+f64|extend	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, 2.5, -0.0] 8
+f64|into	4	-0.0;0.0
+f64|intorev	4	0.0;-0.0
+f64|intomid	4	Some(-0.0) Some(0.0) 0
+f64|slicesum	4	0.0
+f64|sliceproduct	4	-0.0
+f64|intosum	4	0.0
+f64|intoproduct	4	-0.0
+f64|vecclone	4	[-0.0, 0.0] [-0.0, 0.0, 1.0] false true true
+f64|vecdefault	4	[] 0
+f64|fromslice	4	[-0.0, 0.0]
+f64|fromvec	4	[-0.0, 0.0]
+f64|chainvec	4	-0.0;0.0;-0.0;0.0
+f64|extendslice	4	[1.0, 2.0, -0.0, 0.0, -0.0, 0.0] 6
+f64|extend	4	[1.0, 2.0, -0.0, 0.0, 0.0, -0.0] 6

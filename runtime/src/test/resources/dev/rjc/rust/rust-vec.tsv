@@ -4028,3 +4028,1081 @@ Vec<usize>::retain	3:1;2;3,gt2	3~[3]
 Vec<usize>::retain	3:1;2;3,even	3~[2]
 Vec<usize>::retain	8:7;7;9,gt2	8~[7, 7, 9]
 Vec<usize>::retain	8:7;7;9,even	8~[]
+Vec<f32>::new		0~[]
+Vec<f32>::with_capacity	0	0~[]
+Vec<f32>::with_capacity	1	1~[]
+Vec<f32>::with_capacity	2	2~[]
+Vec<f32>::with_capacity	3	3~[]
+Vec<f32>::with_capacity	5	5~[]
+Vec<f32>::with_capacity	9	9~[]
+Vec<f32>::len	0:	0~0~[]
+Vec<f32>::len	1:5	1~1~[5.0]
+Vec<f32>::len	3:1;2;3	3~3~[1.0, 2.0, 3.0]
+Vec<f32>::len	8:7;7;9	3~8~[7.0, 7.0, 9.0]
+Vec<f32>::len	6:NaN;NaN;-0.0;0.0;1.5	5~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::capacity	0:	0~0~[]
+Vec<f32>::capacity	1:5	1~1~[5.0]
+Vec<f32>::capacity	3:1;2;3	3~3~[1.0, 2.0, 3.0]
+Vec<f32>::capacity	8:7;7;9	8~8~[7.0, 7.0, 9.0]
+Vec<f32>::capacity	6:NaN;NaN;-0.0;0.0;1.5	6~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::is_empty	0:	true~0~[]
+Vec<f32>::is_empty	1:5	false~1~[5.0]
+Vec<f32>::is_empty	3:1;2;3	false~3~[1.0, 2.0, 3.0]
+Vec<f32>::is_empty	8:7;7;9	false~8~[7.0, 7.0, 9.0]
+Vec<f32>::is_empty	6:NaN;NaN;-0.0;0.0;1.5	false~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::push	0:,1.0	4~[1.0]
+Vec<f32>::push	0:,7.0	4~[7.0]
+Vec<f32>::push	0:,NaN	4~[NaN]
+Vec<f32>::push	1:5,1.0	4~[5.0, 1.0]
+Vec<f32>::push	1:5,7.0	4~[5.0, 7.0]
+Vec<f32>::push	1:5,NaN	4~[5.0, NaN]
+Vec<f32>::push	3:1;2;3,1.0	6~[1.0, 2.0, 3.0, 1.0]
+Vec<f32>::push	3:1;2;3,7.0	6~[1.0, 2.0, 3.0, 7.0]
+Vec<f32>::push	3:1;2;3,NaN	6~[1.0, 2.0, 3.0, NaN]
+Vec<f32>::push	8:7;7;9,1.0	8~[7.0, 7.0, 9.0, 1.0]
+Vec<f32>::push	8:7;7;9,7.0	8~[7.0, 7.0, 9.0, 7.0]
+Vec<f32>::push	8:7;7;9,NaN	8~[7.0, 7.0, 9.0, NaN]
+Vec<f32>::push	6:NaN;NaN;-0.0;0.0;1.5,1.0	6~[NaN, NaN, -0.0, 0.0, 1.5, 1.0]
+Vec<f32>::push	6:NaN;NaN;-0.0;0.0;1.5,7.0	6~[NaN, NaN, -0.0, 0.0, 1.5, 7.0]
+Vec<f32>::push	6:NaN;NaN;-0.0;0.0;1.5,NaN	6~[NaN, NaN, -0.0, 0.0, 1.5, NaN]
+Vec<f32>::pop	0:	none~0~[]
+Vec<f32>::pop	1:5	5.0~1~[]
+Vec<f32>::pop	3:1;2;3	3.0~3~[1.0, 2.0]
+Vec<f32>::pop	8:7;7;9	9.0~8~[7.0, 7.0]
+Vec<f32>::pop	6:NaN;NaN;-0.0;0.0;1.5	1.5~6~[NaN, NaN, -0.0, 0.0]
+Vec<f32>::insert	0:,0,1.0	4~[1.0]
+Vec<f32>::insert	0:,0,7.0	4~[7.0]
+Vec<f32>::insert	0:,0,NaN	4~[NaN]
+Vec<f32>::insert	0:,1,1.0	panic
+Vec<f32>::insert	0:,1,7.0	panic
+Vec<f32>::insert	0:,1,NaN	panic
+Vec<f32>::insert	0:,2,1.0	panic
+Vec<f32>::insert	0:,2,7.0	panic
+Vec<f32>::insert	0:,2,NaN	panic
+Vec<f32>::insert	0:,3,1.0	panic
+Vec<f32>::insert	0:,3,7.0	panic
+Vec<f32>::insert	0:,3,NaN	panic
+Vec<f32>::insert	0:,5,1.0	panic
+Vec<f32>::insert	0:,5,7.0	panic
+Vec<f32>::insert	0:,5,NaN	panic
+Vec<f32>::insert	0:,9,1.0	panic
+Vec<f32>::insert	0:,9,7.0	panic
+Vec<f32>::insert	0:,9,NaN	panic
+Vec<f32>::insert	1:5,0,1.0	4~[1.0, 5.0]
+Vec<f32>::insert	1:5,0,7.0	4~[7.0, 5.0]
+Vec<f32>::insert	1:5,0,NaN	4~[NaN, 5.0]
+Vec<f32>::insert	1:5,1,1.0	4~[5.0, 1.0]
+Vec<f32>::insert	1:5,1,7.0	4~[5.0, 7.0]
+Vec<f32>::insert	1:5,1,NaN	4~[5.0, NaN]
+Vec<f32>::insert	1:5,2,1.0	panic
+Vec<f32>::insert	1:5,2,7.0	panic
+Vec<f32>::insert	1:5,2,NaN	panic
+Vec<f32>::insert	1:5,3,1.0	panic
+Vec<f32>::insert	1:5,3,7.0	panic
+Vec<f32>::insert	1:5,3,NaN	panic
+Vec<f32>::insert	1:5,5,1.0	panic
+Vec<f32>::insert	1:5,5,7.0	panic
+Vec<f32>::insert	1:5,5,NaN	panic
+Vec<f32>::insert	1:5,9,1.0	panic
+Vec<f32>::insert	1:5,9,7.0	panic
+Vec<f32>::insert	1:5,9,NaN	panic
+Vec<f32>::insert	3:1;2;3,0,1.0	6~[1.0, 1.0, 2.0, 3.0]
+Vec<f32>::insert	3:1;2;3,0,7.0	6~[7.0, 1.0, 2.0, 3.0]
+Vec<f32>::insert	3:1;2;3,0,NaN	6~[NaN, 1.0, 2.0, 3.0]
+Vec<f32>::insert	3:1;2;3,1,1.0	6~[1.0, 1.0, 2.0, 3.0]
+Vec<f32>::insert	3:1;2;3,1,7.0	6~[1.0, 7.0, 2.0, 3.0]
+Vec<f32>::insert	3:1;2;3,1,NaN	6~[1.0, NaN, 2.0, 3.0]
+Vec<f32>::insert	3:1;2;3,2,1.0	6~[1.0, 2.0, 1.0, 3.0]
+Vec<f32>::insert	3:1;2;3,2,7.0	6~[1.0, 2.0, 7.0, 3.0]
+Vec<f32>::insert	3:1;2;3,2,NaN	6~[1.0, 2.0, NaN, 3.0]
+Vec<f32>::insert	3:1;2;3,3,1.0	6~[1.0, 2.0, 3.0, 1.0]
+Vec<f32>::insert	3:1;2;3,3,7.0	6~[1.0, 2.0, 3.0, 7.0]
+Vec<f32>::insert	3:1;2;3,3,NaN	6~[1.0, 2.0, 3.0, NaN]
+Vec<f32>::insert	3:1;2;3,5,1.0	panic
+Vec<f32>::insert	3:1;2;3,5,7.0	panic
+Vec<f32>::insert	3:1;2;3,5,NaN	panic
+Vec<f32>::insert	3:1;2;3,9,1.0	panic
+Vec<f32>::insert	3:1;2;3,9,7.0	panic
+Vec<f32>::insert	3:1;2;3,9,NaN	panic
+Vec<f32>::insert	8:7;7;9,0,1.0	8~[1.0, 7.0, 7.0, 9.0]
+Vec<f32>::insert	8:7;7;9,0,7.0	8~[7.0, 7.0, 7.0, 9.0]
+Vec<f32>::insert	8:7;7;9,0,NaN	8~[NaN, 7.0, 7.0, 9.0]
+Vec<f32>::insert	8:7;7;9,1,1.0	8~[7.0, 1.0, 7.0, 9.0]
+Vec<f32>::insert	8:7;7;9,1,7.0	8~[7.0, 7.0, 7.0, 9.0]
+Vec<f32>::insert	8:7;7;9,1,NaN	8~[7.0, NaN, 7.0, 9.0]
+Vec<f32>::insert	8:7;7;9,2,1.0	8~[7.0, 7.0, 1.0, 9.0]
+Vec<f32>::insert	8:7;7;9,2,7.0	8~[7.0, 7.0, 7.0, 9.0]
+Vec<f32>::insert	8:7;7;9,2,NaN	8~[7.0, 7.0, NaN, 9.0]
+Vec<f32>::insert	8:7;7;9,3,1.0	8~[7.0, 7.0, 9.0, 1.0]
+Vec<f32>::insert	8:7;7;9,3,7.0	8~[7.0, 7.0, 9.0, 7.0]
+Vec<f32>::insert	8:7;7;9,3,NaN	8~[7.0, 7.0, 9.0, NaN]
+Vec<f32>::insert	8:7;7;9,5,1.0	panic
+Vec<f32>::insert	8:7;7;9,5,7.0	panic
+Vec<f32>::insert	8:7;7;9,5,NaN	panic
+Vec<f32>::insert	8:7;7;9,9,1.0	panic
+Vec<f32>::insert	8:7;7;9,9,7.0	panic
+Vec<f32>::insert	8:7;7;9,9,NaN	panic
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,0,1.0	6~[1.0, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,0,7.0	6~[7.0, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,0,NaN	6~[NaN, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,1,1.0	6~[NaN, 1.0, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,1,7.0	6~[NaN, 7.0, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,1,NaN	6~[NaN, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,2,1.0	6~[NaN, NaN, 1.0, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,2,7.0	6~[NaN, NaN, 7.0, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,2,NaN	6~[NaN, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,3,1.0	6~[NaN, NaN, -0.0, 1.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,3,7.0	6~[NaN, NaN, -0.0, 7.0, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,3,NaN	6~[NaN, NaN, -0.0, NaN, 0.0, 1.5]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,5,1.0	6~[NaN, NaN, -0.0, 0.0, 1.5, 1.0]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,5,7.0	6~[NaN, NaN, -0.0, 0.0, 1.5, 7.0]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,5,NaN	6~[NaN, NaN, -0.0, 0.0, 1.5, NaN]
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,9,1.0	panic
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,9,7.0	panic
+Vec<f32>::insert	6:NaN;NaN;-0.0;0.0;1.5,9,NaN	panic
+Vec<f32>::remove	0:,0	panic
+Vec<f32>::remove	0:,1	panic
+Vec<f32>::remove	0:,2	panic
+Vec<f32>::remove	0:,3	panic
+Vec<f32>::remove	0:,5	panic
+Vec<f32>::remove	0:,9	panic
+Vec<f32>::remove	1:5,0	5.0~1~[]
+Vec<f32>::remove	1:5,1	panic
+Vec<f32>::remove	1:5,2	panic
+Vec<f32>::remove	1:5,3	panic
+Vec<f32>::remove	1:5,5	panic
+Vec<f32>::remove	1:5,9	panic
+Vec<f32>::remove	3:1;2;3,0	1.0~3~[2.0, 3.0]
+Vec<f32>::remove	3:1;2;3,1	2.0~3~[1.0, 3.0]
+Vec<f32>::remove	3:1;2;3,2	3.0~3~[1.0, 2.0]
+Vec<f32>::remove	3:1;2;3,3	panic
+Vec<f32>::remove	3:1;2;3,5	panic
+Vec<f32>::remove	3:1;2;3,9	panic
+Vec<f32>::remove	8:7;7;9,0	7.0~8~[7.0, 9.0]
+Vec<f32>::remove	8:7;7;9,1	7.0~8~[7.0, 9.0]
+Vec<f32>::remove	8:7;7;9,2	9.0~8~[7.0, 7.0]
+Vec<f32>::remove	8:7;7;9,3	panic
+Vec<f32>::remove	8:7;7;9,5	panic
+Vec<f32>::remove	8:7;7;9,9	panic
+Vec<f32>::remove	6:NaN;NaN;-0.0;0.0;1.5,0	NaN~6~[NaN, -0.0, 0.0, 1.5]
+Vec<f32>::remove	6:NaN;NaN;-0.0;0.0;1.5,1	NaN~6~[NaN, -0.0, 0.0, 1.5]
+Vec<f32>::remove	6:NaN;NaN;-0.0;0.0;1.5,2	-0.0~6~[NaN, NaN, 0.0, 1.5]
+Vec<f32>::remove	6:NaN;NaN;-0.0;0.0;1.5,3	0.0~6~[NaN, NaN, -0.0, 1.5]
+Vec<f32>::remove	6:NaN;NaN;-0.0;0.0;1.5,5	panic
+Vec<f32>::remove	6:NaN;NaN;-0.0;0.0;1.5,9	panic
+Vec<f32>::swap_remove	0:,0	panic
+Vec<f32>::swap_remove	0:,1	panic
+Vec<f32>::swap_remove	0:,2	panic
+Vec<f32>::swap_remove	0:,3	panic
+Vec<f32>::swap_remove	0:,5	panic
+Vec<f32>::swap_remove	0:,9	panic
+Vec<f32>::swap_remove	1:5,0	5.0~1~[]
+Vec<f32>::swap_remove	1:5,1	panic
+Vec<f32>::swap_remove	1:5,2	panic
+Vec<f32>::swap_remove	1:5,3	panic
+Vec<f32>::swap_remove	1:5,5	panic
+Vec<f32>::swap_remove	1:5,9	panic
+Vec<f32>::swap_remove	3:1;2;3,0	1.0~3~[3.0, 2.0]
+Vec<f32>::swap_remove	3:1;2;3,1	2.0~3~[1.0, 3.0]
+Vec<f32>::swap_remove	3:1;2;3,2	3.0~3~[1.0, 2.0]
+Vec<f32>::swap_remove	3:1;2;3,3	panic
+Vec<f32>::swap_remove	3:1;2;3,5	panic
+Vec<f32>::swap_remove	3:1;2;3,9	panic
+Vec<f32>::swap_remove	8:7;7;9,0	7.0~8~[9.0, 7.0]
+Vec<f32>::swap_remove	8:7;7;9,1	7.0~8~[7.0, 9.0]
+Vec<f32>::swap_remove	8:7;7;9,2	9.0~8~[7.0, 7.0]
+Vec<f32>::swap_remove	8:7;7;9,3	panic
+Vec<f32>::swap_remove	8:7;7;9,5	panic
+Vec<f32>::swap_remove	8:7;7;9,9	panic
+Vec<f32>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,0	NaN~6~[1.5, NaN, -0.0, 0.0]
+Vec<f32>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,1	NaN~6~[NaN, 1.5, -0.0, 0.0]
+Vec<f32>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,2	-0.0~6~[NaN, NaN, 1.5, 0.0]
+Vec<f32>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,3	0.0~6~[NaN, NaN, -0.0, 1.5]
+Vec<f32>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,5	panic
+Vec<f32>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,9	panic
+Vec<f32>::truncate	0:,0	0~[]
+Vec<f32>::truncate	0:,1	0~[]
+Vec<f32>::truncate	0:,2	0~[]
+Vec<f32>::truncate	0:,3	0~[]
+Vec<f32>::truncate	0:,5	0~[]
+Vec<f32>::truncate	0:,9	0~[]
+Vec<f32>::truncate	1:5,0	1~[]
+Vec<f32>::truncate	1:5,1	1~[5.0]
+Vec<f32>::truncate	1:5,2	1~[5.0]
+Vec<f32>::truncate	1:5,3	1~[5.0]
+Vec<f32>::truncate	1:5,5	1~[5.0]
+Vec<f32>::truncate	1:5,9	1~[5.0]
+Vec<f32>::truncate	3:1;2;3,0	3~[]
+Vec<f32>::truncate	3:1;2;3,1	3~[1.0]
+Vec<f32>::truncate	3:1;2;3,2	3~[1.0, 2.0]
+Vec<f32>::truncate	3:1;2;3,3	3~[1.0, 2.0, 3.0]
+Vec<f32>::truncate	3:1;2;3,5	3~[1.0, 2.0, 3.0]
+Vec<f32>::truncate	3:1;2;3,9	3~[1.0, 2.0, 3.0]
+Vec<f32>::truncate	8:7;7;9,0	8~[]
+Vec<f32>::truncate	8:7;7;9,1	8~[7.0]
+Vec<f32>::truncate	8:7;7;9,2	8~[7.0, 7.0]
+Vec<f32>::truncate	8:7;7;9,3	8~[7.0, 7.0, 9.0]
+Vec<f32>::truncate	8:7;7;9,5	8~[7.0, 7.0, 9.0]
+Vec<f32>::truncate	8:7;7;9,9	8~[7.0, 7.0, 9.0]
+Vec<f32>::truncate	6:NaN;NaN;-0.0;0.0;1.5,0	6~[]
+Vec<f32>::truncate	6:NaN;NaN;-0.0;0.0;1.5,1	6~[NaN]
+Vec<f32>::truncate	6:NaN;NaN;-0.0;0.0;1.5,2	6~[NaN, NaN]
+Vec<f32>::truncate	6:NaN;NaN;-0.0;0.0;1.5,3	6~[NaN, NaN, -0.0]
+Vec<f32>::truncate	6:NaN;NaN;-0.0;0.0;1.5,5	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::truncate	6:NaN;NaN;-0.0;0.0;1.5,9	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::clear	0:	0~[]
+Vec<f32>::clear	1:5	1~[]
+Vec<f32>::clear	3:1;2;3	3~[]
+Vec<f32>::clear	8:7;7;9	8~[]
+Vec<f32>::clear	6:NaN;NaN;-0.0;0.0;1.5	6~[]
+Vec<f32>::reserve	0:,0	0~[]
+Vec<f32>::reserve	0:,1	4~[]
+Vec<f32>::reserve	0:,2	4~[]
+Vec<f32>::reserve	0:,3	4~[]
+Vec<f32>::reserve	0:,5	5~[]
+Vec<f32>::reserve	0:,9	9~[]
+Vec<f32>::reserve	1:5,0	1~[5.0]
+Vec<f32>::reserve	1:5,1	4~[5.0]
+Vec<f32>::reserve	1:5,2	4~[5.0]
+Vec<f32>::reserve	1:5,3	4~[5.0]
+Vec<f32>::reserve	1:5,5	6~[5.0]
+Vec<f32>::reserve	1:5,9	10~[5.0]
+Vec<f32>::reserve	3:1;2;3,0	3~[1.0, 2.0, 3.0]
+Vec<f32>::reserve	3:1;2;3,1	6~[1.0, 2.0, 3.0]
+Vec<f32>::reserve	3:1;2;3,2	6~[1.0, 2.0, 3.0]
+Vec<f32>::reserve	3:1;2;3,3	6~[1.0, 2.0, 3.0]
+Vec<f32>::reserve	3:1;2;3,5	8~[1.0, 2.0, 3.0]
+Vec<f32>::reserve	3:1;2;3,9	12~[1.0, 2.0, 3.0]
+Vec<f32>::reserve	8:7;7;9,0	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve	8:7;7;9,1	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve	8:7;7;9,2	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve	8:7;7;9,3	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve	8:7;7;9,5	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve	8:7;7;9,9	16~[7.0, 7.0, 9.0]
+Vec<f32>::reserve	6:NaN;NaN;-0.0;0.0;1.5,0	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve	6:NaN;NaN;-0.0;0.0;1.5,1	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve	6:NaN;NaN;-0.0;0.0;1.5,2	12~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve	6:NaN;NaN;-0.0;0.0;1.5,3	12~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve	6:NaN;NaN;-0.0;0.0;1.5,5	12~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve	6:NaN;NaN;-0.0;0.0;1.5,9	14~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve_exact	0:,0	0~[]
+Vec<f32>::reserve_exact	0:,1	1~[]
+Vec<f32>::reserve_exact	0:,2	2~[]
+Vec<f32>::reserve_exact	0:,3	3~[]
+Vec<f32>::reserve_exact	0:,5	5~[]
+Vec<f32>::reserve_exact	0:,9	9~[]
+Vec<f32>::reserve_exact	1:5,0	1~[5.0]
+Vec<f32>::reserve_exact	1:5,1	2~[5.0]
+Vec<f32>::reserve_exact	1:5,2	3~[5.0]
+Vec<f32>::reserve_exact	1:5,3	4~[5.0]
+Vec<f32>::reserve_exact	1:5,5	6~[5.0]
+Vec<f32>::reserve_exact	1:5,9	10~[5.0]
+Vec<f32>::reserve_exact	3:1;2;3,0	3~[1.0, 2.0, 3.0]
+Vec<f32>::reserve_exact	3:1;2;3,1	4~[1.0, 2.0, 3.0]
+Vec<f32>::reserve_exact	3:1;2;3,2	5~[1.0, 2.0, 3.0]
+Vec<f32>::reserve_exact	3:1;2;3,3	6~[1.0, 2.0, 3.0]
+Vec<f32>::reserve_exact	3:1;2;3,5	8~[1.0, 2.0, 3.0]
+Vec<f32>::reserve_exact	3:1;2;3,9	12~[1.0, 2.0, 3.0]
+Vec<f32>::reserve_exact	8:7;7;9,0	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve_exact	8:7;7;9,1	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve_exact	8:7;7;9,2	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve_exact	8:7;7;9,3	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve_exact	8:7;7;9,5	8~[7.0, 7.0, 9.0]
+Vec<f32>::reserve_exact	8:7;7;9,9	12~[7.0, 7.0, 9.0]
+Vec<f32>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,0	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,1	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,2	7~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,3	8~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,5	10~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,9	14~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::shrink_to_fit	0:	0~[]
+Vec<f32>::shrink_to_fit	1:5	1~[5.0]
+Vec<f32>::shrink_to_fit	3:1;2;3	3~[1.0, 2.0, 3.0]
+Vec<f32>::shrink_to_fit	8:7;7;9	3~[7.0, 7.0, 9.0]
+Vec<f32>::shrink_to_fit	6:NaN;NaN;-0.0;0.0;1.5	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::shrink_to	0:,0	0~[]
+Vec<f32>::shrink_to	0:,1	0~[]
+Vec<f32>::shrink_to	0:,2	0~[]
+Vec<f32>::shrink_to	0:,3	0~[]
+Vec<f32>::shrink_to	0:,5	0~[]
+Vec<f32>::shrink_to	0:,9	0~[]
+Vec<f32>::shrink_to	1:5,0	1~[5.0]
+Vec<f32>::shrink_to	1:5,1	1~[5.0]
+Vec<f32>::shrink_to	1:5,2	1~[5.0]
+Vec<f32>::shrink_to	1:5,3	1~[5.0]
+Vec<f32>::shrink_to	1:5,5	1~[5.0]
+Vec<f32>::shrink_to	1:5,9	1~[5.0]
+Vec<f32>::shrink_to	3:1;2;3,0	3~[1.0, 2.0, 3.0]
+Vec<f32>::shrink_to	3:1;2;3,1	3~[1.0, 2.0, 3.0]
+Vec<f32>::shrink_to	3:1;2;3,2	3~[1.0, 2.0, 3.0]
+Vec<f32>::shrink_to	3:1;2;3,3	3~[1.0, 2.0, 3.0]
+Vec<f32>::shrink_to	3:1;2;3,5	3~[1.0, 2.0, 3.0]
+Vec<f32>::shrink_to	3:1;2;3,9	3~[1.0, 2.0, 3.0]
+Vec<f32>::shrink_to	8:7;7;9,0	3~[7.0, 7.0, 9.0]
+Vec<f32>::shrink_to	8:7;7;9,1	3~[7.0, 7.0, 9.0]
+Vec<f32>::shrink_to	8:7;7;9,2	3~[7.0, 7.0, 9.0]
+Vec<f32>::shrink_to	8:7;7;9,3	3~[7.0, 7.0, 9.0]
+Vec<f32>::shrink_to	8:7;7;9,5	5~[7.0, 7.0, 9.0]
+Vec<f32>::shrink_to	8:7;7;9,9	8~[7.0, 7.0, 9.0]
+Vec<f32>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,0	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,1	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,2	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,3	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,5	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,9	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::resize	0:,0,1.0	0~[]
+Vec<f32>::resize	0:,0,7.0	0~[]
+Vec<f32>::resize	0:,0,NaN	0~[]
+Vec<f32>::resize	0:,1,1.0	4~[1.0]
+Vec<f32>::resize	0:,1,7.0	4~[7.0]
+Vec<f32>::resize	0:,1,NaN	4~[NaN]
+Vec<f32>::resize	0:,2,1.0	4~[1.0, 1.0]
+Vec<f32>::resize	0:,2,7.0	4~[7.0, 7.0]
+Vec<f32>::resize	0:,2,NaN	4~[NaN, NaN]
+Vec<f32>::resize	0:,3,1.0	4~[1.0, 1.0, 1.0]
+Vec<f32>::resize	0:,3,7.0	4~[7.0, 7.0, 7.0]
+Vec<f32>::resize	0:,3,NaN	4~[NaN, NaN, NaN]
+Vec<f32>::resize	0:,5,1.0	5~[1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f32>::resize	0:,5,7.0	5~[7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f32>::resize	0:,5,NaN	5~[NaN, NaN, NaN, NaN, NaN]
+Vec<f32>::resize	0:,9,1.0	9~[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f32>::resize	0:,9,7.0	9~[7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f32>::resize	0:,9,NaN	9~[NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN]
+Vec<f32>::resize	1:5,0,1.0	1~[]
+Vec<f32>::resize	1:5,0,7.0	1~[]
+Vec<f32>::resize	1:5,0,NaN	1~[]
+Vec<f32>::resize	1:5,1,1.0	1~[5.0]
+Vec<f32>::resize	1:5,1,7.0	1~[5.0]
+Vec<f32>::resize	1:5,1,NaN	1~[5.0]
+Vec<f32>::resize	1:5,2,1.0	4~[5.0, 1.0]
+Vec<f32>::resize	1:5,2,7.0	4~[5.0, 7.0]
+Vec<f32>::resize	1:5,2,NaN	4~[5.0, NaN]
+Vec<f32>::resize	1:5,3,1.0	4~[5.0, 1.0, 1.0]
+Vec<f32>::resize	1:5,3,7.0	4~[5.0, 7.0, 7.0]
+Vec<f32>::resize	1:5,3,NaN	4~[5.0, NaN, NaN]
+Vec<f32>::resize	1:5,5,1.0	5~[5.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f32>::resize	1:5,5,7.0	5~[5.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f32>::resize	1:5,5,NaN	5~[5.0, NaN, NaN, NaN, NaN]
+Vec<f32>::resize	1:5,9,1.0	9~[5.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f32>::resize	1:5,9,7.0	9~[5.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f32>::resize	1:5,9,NaN	9~[5.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN]
+Vec<f32>::resize	3:1;2;3,0,1.0	3~[]
+Vec<f32>::resize	3:1;2;3,0,7.0	3~[]
+Vec<f32>::resize	3:1;2;3,0,NaN	3~[]
+Vec<f32>::resize	3:1;2;3,1,1.0	3~[1.0]
+Vec<f32>::resize	3:1;2;3,1,7.0	3~[1.0]
+Vec<f32>::resize	3:1;2;3,1,NaN	3~[1.0]
+Vec<f32>::resize	3:1;2;3,2,1.0	3~[1.0, 2.0]
+Vec<f32>::resize	3:1;2;3,2,7.0	3~[1.0, 2.0]
+Vec<f32>::resize	3:1;2;3,2,NaN	3~[1.0, 2.0]
+Vec<f32>::resize	3:1;2;3,3,1.0	3~[1.0, 2.0, 3.0]
+Vec<f32>::resize	3:1;2;3,3,7.0	3~[1.0, 2.0, 3.0]
+Vec<f32>::resize	3:1;2;3,3,NaN	3~[1.0, 2.0, 3.0]
+Vec<f32>::resize	3:1;2;3,5,1.0	6~[1.0, 2.0, 3.0, 1.0, 1.0]
+Vec<f32>::resize	3:1;2;3,5,7.0	6~[1.0, 2.0, 3.0, 7.0, 7.0]
+Vec<f32>::resize	3:1;2;3,5,NaN	6~[1.0, 2.0, 3.0, NaN, NaN]
+Vec<f32>::resize	3:1;2;3,9,1.0	9~[1.0, 2.0, 3.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f32>::resize	3:1;2;3,9,7.0	9~[1.0, 2.0, 3.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f32>::resize	3:1;2;3,9,NaN	9~[1.0, 2.0, 3.0, NaN, NaN, NaN, NaN, NaN, NaN]
+Vec<f32>::resize	8:7;7;9,0,1.0	8~[]
+Vec<f32>::resize	8:7;7;9,0,7.0	8~[]
+Vec<f32>::resize	8:7;7;9,0,NaN	8~[]
+Vec<f32>::resize	8:7;7;9,1,1.0	8~[7.0]
+Vec<f32>::resize	8:7;7;9,1,7.0	8~[7.0]
+Vec<f32>::resize	8:7;7;9,1,NaN	8~[7.0]
+Vec<f32>::resize	8:7;7;9,2,1.0	8~[7.0, 7.0]
+Vec<f32>::resize	8:7;7;9,2,7.0	8~[7.0, 7.0]
+Vec<f32>::resize	8:7;7;9,2,NaN	8~[7.0, 7.0]
+Vec<f32>::resize	8:7;7;9,3,1.0	8~[7.0, 7.0, 9.0]
+Vec<f32>::resize	8:7;7;9,3,7.0	8~[7.0, 7.0, 9.0]
+Vec<f32>::resize	8:7;7;9,3,NaN	8~[7.0, 7.0, 9.0]
+Vec<f32>::resize	8:7;7;9,5,1.0	8~[7.0, 7.0, 9.0, 1.0, 1.0]
+Vec<f32>::resize	8:7;7;9,5,7.0	8~[7.0, 7.0, 9.0, 7.0, 7.0]
+Vec<f32>::resize	8:7;7;9,5,NaN	8~[7.0, 7.0, 9.0, NaN, NaN]
+Vec<f32>::resize	8:7;7;9,9,1.0	16~[7.0, 7.0, 9.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f32>::resize	8:7;7;9,9,7.0	16~[7.0, 7.0, 9.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f32>::resize	8:7;7;9,9,NaN	16~[7.0, 7.0, 9.0, NaN, NaN, NaN, NaN, NaN, NaN]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,0,1.0	6~[]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,0,7.0	6~[]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,0,NaN	6~[]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,1,1.0	6~[NaN]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,1,7.0	6~[NaN]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,1,NaN	6~[NaN]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,2,1.0	6~[NaN, NaN]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,2,7.0	6~[NaN, NaN]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,2,NaN	6~[NaN, NaN]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,3,1.0	6~[NaN, NaN, -0.0]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,3,7.0	6~[NaN, NaN, -0.0]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,3,NaN	6~[NaN, NaN, -0.0]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,5,1.0	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,5,7.0	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,5,NaN	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,9,1.0	12~[NaN, NaN, -0.0, 0.0, 1.5, 1.0, 1.0, 1.0, 1.0]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,9,7.0	12~[NaN, NaN, -0.0, 0.0, 1.5, 7.0, 7.0, 7.0, 7.0]
+Vec<f32>::resize	6:NaN;NaN;-0.0;0.0;1.5,9,NaN	12~[NaN, NaN, -0.0, 0.0, 1.5, NaN, NaN, NaN, NaN]
+Vec<f32>::append	0:,0:	0~[]~0~[]
+Vec<f32>::append	0:,1:5	4~[5.0]~1~[]
+Vec<f32>::append	0:,3:1;2;3	4~[1.0, 2.0, 3.0]~3~[]
+Vec<f32>::append	0:,8:7;7;9	4~[7.0, 7.0, 9.0]~8~[]
+Vec<f32>::append	0:,6:NaN;NaN;-0.0;0.0;1.5	5~[NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f32>::append	1:5,0:	1~[5.0]~0~[]
+Vec<f32>::append	1:5,1:5	4~[5.0, 5.0]~1~[]
+Vec<f32>::append	1:5,3:1;2;3	4~[5.0, 1.0, 2.0, 3.0]~3~[]
+Vec<f32>::append	1:5,8:7;7;9	4~[5.0, 7.0, 7.0, 9.0]~8~[]
+Vec<f32>::append	1:5,6:NaN;NaN;-0.0;0.0;1.5	6~[5.0, NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f32>::append	3:1;2;3,0:	3~[1.0, 2.0, 3.0]~0~[]
+Vec<f32>::append	3:1;2;3,1:5	6~[1.0, 2.0, 3.0, 5.0]~1~[]
+Vec<f32>::append	3:1;2;3,3:1;2;3	6~[1.0, 2.0, 3.0, 1.0, 2.0, 3.0]~3~[]
+Vec<f32>::append	3:1;2;3,8:7;7;9	6~[1.0, 2.0, 3.0, 7.0, 7.0, 9.0]~8~[]
+Vec<f32>::append	3:1;2;3,6:NaN;NaN;-0.0;0.0;1.5	8~[1.0, 2.0, 3.0, NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f32>::append	8:7;7;9,0:	8~[7.0, 7.0, 9.0]~0~[]
+Vec<f32>::append	8:7;7;9,1:5	8~[7.0, 7.0, 9.0, 5.0]~1~[]
+Vec<f32>::append	8:7;7;9,3:1;2;3	8~[7.0, 7.0, 9.0, 1.0, 2.0, 3.0]~3~[]
+Vec<f32>::append	8:7;7;9,8:7;7;9	8~[7.0, 7.0, 9.0, 7.0, 7.0, 9.0]~8~[]
+Vec<f32>::append	8:7;7;9,6:NaN;NaN;-0.0;0.0;1.5	8~[7.0, 7.0, 9.0, NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f32>::append	6:NaN;NaN;-0.0;0.0;1.5,0:	6~[NaN, NaN, -0.0, 0.0, 1.5]~0~[]
+Vec<f32>::append	6:NaN;NaN;-0.0;0.0;1.5,1:5	6~[NaN, NaN, -0.0, 0.0, 1.5, 5.0]~1~[]
+Vec<f32>::append	6:NaN;NaN;-0.0;0.0;1.5,3:1;2;3	12~[NaN, NaN, -0.0, 0.0, 1.5, 1.0, 2.0, 3.0]~3~[]
+Vec<f32>::append	6:NaN;NaN;-0.0;0.0;1.5,8:7;7;9	12~[NaN, NaN, -0.0, 0.0, 1.5, 7.0, 7.0, 9.0]~8~[]
+Vec<f32>::append	6:NaN;NaN;-0.0;0.0;1.5,6:NaN;NaN;-0.0;0.0;1.5	12~[NaN, NaN, -0.0, 0.0, 1.5, NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f32>::split_off	0:,0	0~[]~0~[]
+Vec<f32>::split_off	0:,1	panic
+Vec<f32>::split_off	0:,2	panic
+Vec<f32>::split_off	0:,3	panic
+Vec<f32>::split_off	0:,5	panic
+Vec<f32>::split_off	0:,9	panic
+Vec<f32>::split_off	1:5,0	1~[5.0]~1~[]
+Vec<f32>::split_off	1:5,1	0~[]~1~[5.0]
+Vec<f32>::split_off	1:5,2	panic
+Vec<f32>::split_off	1:5,3	panic
+Vec<f32>::split_off	1:5,5	panic
+Vec<f32>::split_off	1:5,9	panic
+Vec<f32>::split_off	3:1;2;3,0	3~[1.0, 2.0, 3.0]~3~[]
+Vec<f32>::split_off	3:1;2;3,1	2~[2.0, 3.0]~3~[1.0]
+Vec<f32>::split_off	3:1;2;3,2	1~[3.0]~3~[1.0, 2.0]
+Vec<f32>::split_off	3:1;2;3,3	0~[]~3~[1.0, 2.0, 3.0]
+Vec<f32>::split_off	3:1;2;3,5	panic
+Vec<f32>::split_off	3:1;2;3,9	panic
+Vec<f32>::split_off	8:7;7;9,0	3~[7.0, 7.0, 9.0]~8~[]
+Vec<f32>::split_off	8:7;7;9,1	2~[7.0, 9.0]~8~[7.0]
+Vec<f32>::split_off	8:7;7;9,2	1~[9.0]~8~[7.0, 7.0]
+Vec<f32>::split_off	8:7;7;9,3	0~[]~8~[7.0, 7.0, 9.0]
+Vec<f32>::split_off	8:7;7;9,5	panic
+Vec<f32>::split_off	8:7;7;9,9	panic
+Vec<f32>::split_off	6:NaN;NaN;-0.0;0.0;1.5,0	5~[NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f32>::split_off	6:NaN;NaN;-0.0;0.0;1.5,1	4~[NaN, -0.0, 0.0, 1.5]~6~[NaN]
+Vec<f32>::split_off	6:NaN;NaN;-0.0;0.0;1.5,2	3~[-0.0, 0.0, 1.5]~6~[NaN, NaN]
+Vec<f32>::split_off	6:NaN;NaN;-0.0;0.0;1.5,3	2~[0.0, 1.5]~6~[NaN, NaN, -0.0]
+Vec<f32>::split_off	6:NaN;NaN;-0.0;0.0;1.5,5	0~[]~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::split_off	6:NaN;NaN;-0.0;0.0;1.5,9	panic
+Vec<f32>::extend_from_slice	0:,	0~[]
+Vec<f32>::extend_from_slice	0:,4	4~[4.0]
+Vec<f32>::extend_from_slice	0:,4;5;6	4~[4.0, 5.0, 6.0]
+Vec<f32>::extend_from_slice	1:5,	1~[5.0]
+Vec<f32>::extend_from_slice	1:5,4	4~[5.0, 4.0]
+Vec<f32>::extend_from_slice	1:5,4;5;6	4~[5.0, 4.0, 5.0, 6.0]
+Vec<f32>::extend_from_slice	3:1;2;3,	3~[1.0, 2.0, 3.0]
+Vec<f32>::extend_from_slice	3:1;2;3,4	6~[1.0, 2.0, 3.0, 4.0]
+Vec<f32>::extend_from_slice	3:1;2;3,4;5;6	6~[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+Vec<f32>::extend_from_slice	8:7;7;9,	8~[7.0, 7.0, 9.0]
+Vec<f32>::extend_from_slice	8:7;7;9,4	8~[7.0, 7.0, 9.0, 4.0]
+Vec<f32>::extend_from_slice	8:7;7;9,4;5;6	8~[7.0, 7.0, 9.0, 4.0, 5.0, 6.0]
+Vec<f32>::extend_from_slice	6:NaN;NaN;-0.0;0.0;1.5,	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::extend_from_slice	6:NaN;NaN;-0.0;0.0;1.5,4	6~[NaN, NaN, -0.0, 0.0, 1.5, 4.0]
+Vec<f32>::extend_from_slice	6:NaN;NaN;-0.0;0.0;1.5,4;5;6	12~[NaN, NaN, -0.0, 0.0, 1.5, 4.0, 5.0, 6.0]
+Vec<f32>::as_slice	0:	[]~0~[]
+Vec<f32>::as_slice	1:5	[5.0]~1~[5.0]
+Vec<f32>::as_slice	3:1;2;3	[1.0, 2.0, 3.0]~3~[1.0, 2.0, 3.0]
+Vec<f32>::as_slice	8:7;7;9	[7.0, 7.0, 9.0]~8~[7.0, 7.0, 9.0]
+Vec<f32>::as_slice	6:NaN;NaN;-0.0;0.0;1.5	[NaN, NaN, -0.0, 0.0, 1.5]~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::as_mut_slice	0:	[]~0~[]
+Vec<f32>::as_mut_slice	1:5	[5.0]~1~[5.0]
+Vec<f32>::as_mut_slice	3:1;2;3	[1.0, 2.0, 3.0]~3~[1.0, 2.0, 3.0]
+Vec<f32>::as_mut_slice	8:7;7;9	[7.0, 7.0, 9.0]~8~[7.0, 7.0, 9.0]
+Vec<f32>::as_mut_slice	6:NaN;NaN;-0.0;0.0;1.5	[NaN, NaN, -0.0, 0.0, 1.5]~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f32>::dedup	0:	0~[]
+Vec<f32>::dedup	1:5	1~[5.0]
+Vec<f32>::dedup	3:1;2;3	3~[1.0, 2.0, 3.0]
+Vec<f32>::dedup	8:7;7;9	8~[7.0, 9.0]
+Vec<f32>::dedup	6:NaN;NaN;-0.0;0.0;1.5	6~[NaN, NaN, -0.0, 1.5]
+Vec<f32>::retain	0:,gt2	0~[]
+Vec<f32>::retain	0:,even	0~[]
+Vec<f32>::retain	1:5,gt2	1~[5.0]
+Vec<f32>::retain	1:5,even	1~[]
+Vec<f32>::retain	3:1;2;3,gt2	3~[3.0]
+Vec<f32>::retain	3:1;2;3,even	3~[2.0]
+Vec<f32>::retain	8:7;7;9,gt2	8~[7.0, 7.0, 9.0]
+Vec<f32>::retain	8:7;7;9,even	8~[]
+Vec<f32>::retain	6:NaN;NaN;-0.0;0.0;1.5,gt2	6~[]
+Vec<f32>::retain	6:NaN;NaN;-0.0;0.0;1.5,even	6~[-0.0, 0.0]
+Vec<f64>::new		0~[]
+Vec<f64>::with_capacity	0	0~[]
+Vec<f64>::with_capacity	1	1~[]
+Vec<f64>::with_capacity	2	2~[]
+Vec<f64>::with_capacity	3	3~[]
+Vec<f64>::with_capacity	5	5~[]
+Vec<f64>::with_capacity	9	9~[]
+Vec<f64>::len	0:	0~0~[]
+Vec<f64>::len	1:5	1~1~[5.0]
+Vec<f64>::len	3:1;2;3	3~3~[1.0, 2.0, 3.0]
+Vec<f64>::len	8:7;7;9	3~8~[7.0, 7.0, 9.0]
+Vec<f64>::len	6:NaN;NaN;-0.0;0.0;1.5	5~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::capacity	0:	0~0~[]
+Vec<f64>::capacity	1:5	1~1~[5.0]
+Vec<f64>::capacity	3:1;2;3	3~3~[1.0, 2.0, 3.0]
+Vec<f64>::capacity	8:7;7;9	8~8~[7.0, 7.0, 9.0]
+Vec<f64>::capacity	6:NaN;NaN;-0.0;0.0;1.5	6~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::is_empty	0:	true~0~[]
+Vec<f64>::is_empty	1:5	false~1~[5.0]
+Vec<f64>::is_empty	3:1;2;3	false~3~[1.0, 2.0, 3.0]
+Vec<f64>::is_empty	8:7;7;9	false~8~[7.0, 7.0, 9.0]
+Vec<f64>::is_empty	6:NaN;NaN;-0.0;0.0;1.5	false~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::push	0:,1.0	4~[1.0]
+Vec<f64>::push	0:,7.0	4~[7.0]
+Vec<f64>::push	0:,NaN	4~[NaN]
+Vec<f64>::push	1:5,1.0	4~[5.0, 1.0]
+Vec<f64>::push	1:5,7.0	4~[5.0, 7.0]
+Vec<f64>::push	1:5,NaN	4~[5.0, NaN]
+Vec<f64>::push	3:1;2;3,1.0	6~[1.0, 2.0, 3.0, 1.0]
+Vec<f64>::push	3:1;2;3,7.0	6~[1.0, 2.0, 3.0, 7.0]
+Vec<f64>::push	3:1;2;3,NaN	6~[1.0, 2.0, 3.0, NaN]
+Vec<f64>::push	8:7;7;9,1.0	8~[7.0, 7.0, 9.0, 1.0]
+Vec<f64>::push	8:7;7;9,7.0	8~[7.0, 7.0, 9.0, 7.0]
+Vec<f64>::push	8:7;7;9,NaN	8~[7.0, 7.0, 9.0, NaN]
+Vec<f64>::push	6:NaN;NaN;-0.0;0.0;1.5,1.0	6~[NaN, NaN, -0.0, 0.0, 1.5, 1.0]
+Vec<f64>::push	6:NaN;NaN;-0.0;0.0;1.5,7.0	6~[NaN, NaN, -0.0, 0.0, 1.5, 7.0]
+Vec<f64>::push	6:NaN;NaN;-0.0;0.0;1.5,NaN	6~[NaN, NaN, -0.0, 0.0, 1.5, NaN]
+Vec<f64>::pop	0:	none~0~[]
+Vec<f64>::pop	1:5	5.0~1~[]
+Vec<f64>::pop	3:1;2;3	3.0~3~[1.0, 2.0]
+Vec<f64>::pop	8:7;7;9	9.0~8~[7.0, 7.0]
+Vec<f64>::pop	6:NaN;NaN;-0.0;0.0;1.5	1.5~6~[NaN, NaN, -0.0, 0.0]
+Vec<f64>::insert	0:,0,1.0	4~[1.0]
+Vec<f64>::insert	0:,0,7.0	4~[7.0]
+Vec<f64>::insert	0:,0,NaN	4~[NaN]
+Vec<f64>::insert	0:,1,1.0	panic
+Vec<f64>::insert	0:,1,7.0	panic
+Vec<f64>::insert	0:,1,NaN	panic
+Vec<f64>::insert	0:,2,1.0	panic
+Vec<f64>::insert	0:,2,7.0	panic
+Vec<f64>::insert	0:,2,NaN	panic
+Vec<f64>::insert	0:,3,1.0	panic
+Vec<f64>::insert	0:,3,7.0	panic
+Vec<f64>::insert	0:,3,NaN	panic
+Vec<f64>::insert	0:,5,1.0	panic
+Vec<f64>::insert	0:,5,7.0	panic
+Vec<f64>::insert	0:,5,NaN	panic
+Vec<f64>::insert	0:,9,1.0	panic
+Vec<f64>::insert	0:,9,7.0	panic
+Vec<f64>::insert	0:,9,NaN	panic
+Vec<f64>::insert	1:5,0,1.0	4~[1.0, 5.0]
+Vec<f64>::insert	1:5,0,7.0	4~[7.0, 5.0]
+Vec<f64>::insert	1:5,0,NaN	4~[NaN, 5.0]
+Vec<f64>::insert	1:5,1,1.0	4~[5.0, 1.0]
+Vec<f64>::insert	1:5,1,7.0	4~[5.0, 7.0]
+Vec<f64>::insert	1:5,1,NaN	4~[5.0, NaN]
+Vec<f64>::insert	1:5,2,1.0	panic
+Vec<f64>::insert	1:5,2,7.0	panic
+Vec<f64>::insert	1:5,2,NaN	panic
+Vec<f64>::insert	1:5,3,1.0	panic
+Vec<f64>::insert	1:5,3,7.0	panic
+Vec<f64>::insert	1:5,3,NaN	panic
+Vec<f64>::insert	1:5,5,1.0	panic
+Vec<f64>::insert	1:5,5,7.0	panic
+Vec<f64>::insert	1:5,5,NaN	panic
+Vec<f64>::insert	1:5,9,1.0	panic
+Vec<f64>::insert	1:5,9,7.0	panic
+Vec<f64>::insert	1:5,9,NaN	panic
+Vec<f64>::insert	3:1;2;3,0,1.0	6~[1.0, 1.0, 2.0, 3.0]
+Vec<f64>::insert	3:1;2;3,0,7.0	6~[7.0, 1.0, 2.0, 3.0]
+Vec<f64>::insert	3:1;2;3,0,NaN	6~[NaN, 1.0, 2.0, 3.0]
+Vec<f64>::insert	3:1;2;3,1,1.0	6~[1.0, 1.0, 2.0, 3.0]
+Vec<f64>::insert	3:1;2;3,1,7.0	6~[1.0, 7.0, 2.0, 3.0]
+Vec<f64>::insert	3:1;2;3,1,NaN	6~[1.0, NaN, 2.0, 3.0]
+Vec<f64>::insert	3:1;2;3,2,1.0	6~[1.0, 2.0, 1.0, 3.0]
+Vec<f64>::insert	3:1;2;3,2,7.0	6~[1.0, 2.0, 7.0, 3.0]
+Vec<f64>::insert	3:1;2;3,2,NaN	6~[1.0, 2.0, NaN, 3.0]
+Vec<f64>::insert	3:1;2;3,3,1.0	6~[1.0, 2.0, 3.0, 1.0]
+Vec<f64>::insert	3:1;2;3,3,7.0	6~[1.0, 2.0, 3.0, 7.0]
+Vec<f64>::insert	3:1;2;3,3,NaN	6~[1.0, 2.0, 3.0, NaN]
+Vec<f64>::insert	3:1;2;3,5,1.0	panic
+Vec<f64>::insert	3:1;2;3,5,7.0	panic
+Vec<f64>::insert	3:1;2;3,5,NaN	panic
+Vec<f64>::insert	3:1;2;3,9,1.0	panic
+Vec<f64>::insert	3:1;2;3,9,7.0	panic
+Vec<f64>::insert	3:1;2;3,9,NaN	panic
+Vec<f64>::insert	8:7;7;9,0,1.0	8~[1.0, 7.0, 7.0, 9.0]
+Vec<f64>::insert	8:7;7;9,0,7.0	8~[7.0, 7.0, 7.0, 9.0]
+Vec<f64>::insert	8:7;7;9,0,NaN	8~[NaN, 7.0, 7.0, 9.0]
+Vec<f64>::insert	8:7;7;9,1,1.0	8~[7.0, 1.0, 7.0, 9.0]
+Vec<f64>::insert	8:7;7;9,1,7.0	8~[7.0, 7.0, 7.0, 9.0]
+Vec<f64>::insert	8:7;7;9,1,NaN	8~[7.0, NaN, 7.0, 9.0]
+Vec<f64>::insert	8:7;7;9,2,1.0	8~[7.0, 7.0, 1.0, 9.0]
+Vec<f64>::insert	8:7;7;9,2,7.0	8~[7.0, 7.0, 7.0, 9.0]
+Vec<f64>::insert	8:7;7;9,2,NaN	8~[7.0, 7.0, NaN, 9.0]
+Vec<f64>::insert	8:7;7;9,3,1.0	8~[7.0, 7.0, 9.0, 1.0]
+Vec<f64>::insert	8:7;7;9,3,7.0	8~[7.0, 7.0, 9.0, 7.0]
+Vec<f64>::insert	8:7;7;9,3,NaN	8~[7.0, 7.0, 9.0, NaN]
+Vec<f64>::insert	8:7;7;9,5,1.0	panic
+Vec<f64>::insert	8:7;7;9,5,7.0	panic
+Vec<f64>::insert	8:7;7;9,5,NaN	panic
+Vec<f64>::insert	8:7;7;9,9,1.0	panic
+Vec<f64>::insert	8:7;7;9,9,7.0	panic
+Vec<f64>::insert	8:7;7;9,9,NaN	panic
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,0,1.0	6~[1.0, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,0,7.0	6~[7.0, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,0,NaN	6~[NaN, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,1,1.0	6~[NaN, 1.0, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,1,7.0	6~[NaN, 7.0, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,1,NaN	6~[NaN, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,2,1.0	6~[NaN, NaN, 1.0, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,2,7.0	6~[NaN, NaN, 7.0, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,2,NaN	6~[NaN, NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,3,1.0	6~[NaN, NaN, -0.0, 1.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,3,7.0	6~[NaN, NaN, -0.0, 7.0, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,3,NaN	6~[NaN, NaN, -0.0, NaN, 0.0, 1.5]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,5,1.0	6~[NaN, NaN, -0.0, 0.0, 1.5, 1.0]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,5,7.0	6~[NaN, NaN, -0.0, 0.0, 1.5, 7.0]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,5,NaN	6~[NaN, NaN, -0.0, 0.0, 1.5, NaN]
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,9,1.0	panic
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,9,7.0	panic
+Vec<f64>::insert	6:NaN;NaN;-0.0;0.0;1.5,9,NaN	panic
+Vec<f64>::remove	0:,0	panic
+Vec<f64>::remove	0:,1	panic
+Vec<f64>::remove	0:,2	panic
+Vec<f64>::remove	0:,3	panic
+Vec<f64>::remove	0:,5	panic
+Vec<f64>::remove	0:,9	panic
+Vec<f64>::remove	1:5,0	5.0~1~[]
+Vec<f64>::remove	1:5,1	panic
+Vec<f64>::remove	1:5,2	panic
+Vec<f64>::remove	1:5,3	panic
+Vec<f64>::remove	1:5,5	panic
+Vec<f64>::remove	1:5,9	panic
+Vec<f64>::remove	3:1;2;3,0	1.0~3~[2.0, 3.0]
+Vec<f64>::remove	3:1;2;3,1	2.0~3~[1.0, 3.0]
+Vec<f64>::remove	3:1;2;3,2	3.0~3~[1.0, 2.0]
+Vec<f64>::remove	3:1;2;3,3	panic
+Vec<f64>::remove	3:1;2;3,5	panic
+Vec<f64>::remove	3:1;2;3,9	panic
+Vec<f64>::remove	8:7;7;9,0	7.0~8~[7.0, 9.0]
+Vec<f64>::remove	8:7;7;9,1	7.0~8~[7.0, 9.0]
+Vec<f64>::remove	8:7;7;9,2	9.0~8~[7.0, 7.0]
+Vec<f64>::remove	8:7;7;9,3	panic
+Vec<f64>::remove	8:7;7;9,5	panic
+Vec<f64>::remove	8:7;7;9,9	panic
+Vec<f64>::remove	6:NaN;NaN;-0.0;0.0;1.5,0	NaN~6~[NaN, -0.0, 0.0, 1.5]
+Vec<f64>::remove	6:NaN;NaN;-0.0;0.0;1.5,1	NaN~6~[NaN, -0.0, 0.0, 1.5]
+Vec<f64>::remove	6:NaN;NaN;-0.0;0.0;1.5,2	-0.0~6~[NaN, NaN, 0.0, 1.5]
+Vec<f64>::remove	6:NaN;NaN;-0.0;0.0;1.5,3	0.0~6~[NaN, NaN, -0.0, 1.5]
+Vec<f64>::remove	6:NaN;NaN;-0.0;0.0;1.5,5	panic
+Vec<f64>::remove	6:NaN;NaN;-0.0;0.0;1.5,9	panic
+Vec<f64>::swap_remove	0:,0	panic
+Vec<f64>::swap_remove	0:,1	panic
+Vec<f64>::swap_remove	0:,2	panic
+Vec<f64>::swap_remove	0:,3	panic
+Vec<f64>::swap_remove	0:,5	panic
+Vec<f64>::swap_remove	0:,9	panic
+Vec<f64>::swap_remove	1:5,0	5.0~1~[]
+Vec<f64>::swap_remove	1:5,1	panic
+Vec<f64>::swap_remove	1:5,2	panic
+Vec<f64>::swap_remove	1:5,3	panic
+Vec<f64>::swap_remove	1:5,5	panic
+Vec<f64>::swap_remove	1:5,9	panic
+Vec<f64>::swap_remove	3:1;2;3,0	1.0~3~[3.0, 2.0]
+Vec<f64>::swap_remove	3:1;2;3,1	2.0~3~[1.0, 3.0]
+Vec<f64>::swap_remove	3:1;2;3,2	3.0~3~[1.0, 2.0]
+Vec<f64>::swap_remove	3:1;2;3,3	panic
+Vec<f64>::swap_remove	3:1;2;3,5	panic
+Vec<f64>::swap_remove	3:1;2;3,9	panic
+Vec<f64>::swap_remove	8:7;7;9,0	7.0~8~[9.0, 7.0]
+Vec<f64>::swap_remove	8:7;7;9,1	7.0~8~[7.0, 9.0]
+Vec<f64>::swap_remove	8:7;7;9,2	9.0~8~[7.0, 7.0]
+Vec<f64>::swap_remove	8:7;7;9,3	panic
+Vec<f64>::swap_remove	8:7;7;9,5	panic
+Vec<f64>::swap_remove	8:7;7;9,9	panic
+Vec<f64>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,0	NaN~6~[1.5, NaN, -0.0, 0.0]
+Vec<f64>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,1	NaN~6~[NaN, 1.5, -0.0, 0.0]
+Vec<f64>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,2	-0.0~6~[NaN, NaN, 1.5, 0.0]
+Vec<f64>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,3	0.0~6~[NaN, NaN, -0.0, 1.5]
+Vec<f64>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,5	panic
+Vec<f64>::swap_remove	6:NaN;NaN;-0.0;0.0;1.5,9	panic
+Vec<f64>::truncate	0:,0	0~[]
+Vec<f64>::truncate	0:,1	0~[]
+Vec<f64>::truncate	0:,2	0~[]
+Vec<f64>::truncate	0:,3	0~[]
+Vec<f64>::truncate	0:,5	0~[]
+Vec<f64>::truncate	0:,9	0~[]
+Vec<f64>::truncate	1:5,0	1~[]
+Vec<f64>::truncate	1:5,1	1~[5.0]
+Vec<f64>::truncate	1:5,2	1~[5.0]
+Vec<f64>::truncate	1:5,3	1~[5.0]
+Vec<f64>::truncate	1:5,5	1~[5.0]
+Vec<f64>::truncate	1:5,9	1~[5.0]
+Vec<f64>::truncate	3:1;2;3,0	3~[]
+Vec<f64>::truncate	3:1;2;3,1	3~[1.0]
+Vec<f64>::truncate	3:1;2;3,2	3~[1.0, 2.0]
+Vec<f64>::truncate	3:1;2;3,3	3~[1.0, 2.0, 3.0]
+Vec<f64>::truncate	3:1;2;3,5	3~[1.0, 2.0, 3.0]
+Vec<f64>::truncate	3:1;2;3,9	3~[1.0, 2.0, 3.0]
+Vec<f64>::truncate	8:7;7;9,0	8~[]
+Vec<f64>::truncate	8:7;7;9,1	8~[7.0]
+Vec<f64>::truncate	8:7;7;9,2	8~[7.0, 7.0]
+Vec<f64>::truncate	8:7;7;9,3	8~[7.0, 7.0, 9.0]
+Vec<f64>::truncate	8:7;7;9,5	8~[7.0, 7.0, 9.0]
+Vec<f64>::truncate	8:7;7;9,9	8~[7.0, 7.0, 9.0]
+Vec<f64>::truncate	6:NaN;NaN;-0.0;0.0;1.5,0	6~[]
+Vec<f64>::truncate	6:NaN;NaN;-0.0;0.0;1.5,1	6~[NaN]
+Vec<f64>::truncate	6:NaN;NaN;-0.0;0.0;1.5,2	6~[NaN, NaN]
+Vec<f64>::truncate	6:NaN;NaN;-0.0;0.0;1.5,3	6~[NaN, NaN, -0.0]
+Vec<f64>::truncate	6:NaN;NaN;-0.0;0.0;1.5,5	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::truncate	6:NaN;NaN;-0.0;0.0;1.5,9	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::clear	0:	0~[]
+Vec<f64>::clear	1:5	1~[]
+Vec<f64>::clear	3:1;2;3	3~[]
+Vec<f64>::clear	8:7;7;9	8~[]
+Vec<f64>::clear	6:NaN;NaN;-0.0;0.0;1.5	6~[]
+Vec<f64>::reserve	0:,0	0~[]
+Vec<f64>::reserve	0:,1	4~[]
+Vec<f64>::reserve	0:,2	4~[]
+Vec<f64>::reserve	0:,3	4~[]
+Vec<f64>::reserve	0:,5	5~[]
+Vec<f64>::reserve	0:,9	9~[]
+Vec<f64>::reserve	1:5,0	1~[5.0]
+Vec<f64>::reserve	1:5,1	4~[5.0]
+Vec<f64>::reserve	1:5,2	4~[5.0]
+Vec<f64>::reserve	1:5,3	4~[5.0]
+Vec<f64>::reserve	1:5,5	6~[5.0]
+Vec<f64>::reserve	1:5,9	10~[5.0]
+Vec<f64>::reserve	3:1;2;3,0	3~[1.0, 2.0, 3.0]
+Vec<f64>::reserve	3:1;2;3,1	6~[1.0, 2.0, 3.0]
+Vec<f64>::reserve	3:1;2;3,2	6~[1.0, 2.0, 3.0]
+Vec<f64>::reserve	3:1;2;3,3	6~[1.0, 2.0, 3.0]
+Vec<f64>::reserve	3:1;2;3,5	8~[1.0, 2.0, 3.0]
+Vec<f64>::reserve	3:1;2;3,9	12~[1.0, 2.0, 3.0]
+Vec<f64>::reserve	8:7;7;9,0	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve	8:7;7;9,1	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve	8:7;7;9,2	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve	8:7;7;9,3	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve	8:7;7;9,5	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve	8:7;7;9,9	16~[7.0, 7.0, 9.0]
+Vec<f64>::reserve	6:NaN;NaN;-0.0;0.0;1.5,0	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve	6:NaN;NaN;-0.0;0.0;1.5,1	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve	6:NaN;NaN;-0.0;0.0;1.5,2	12~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve	6:NaN;NaN;-0.0;0.0;1.5,3	12~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve	6:NaN;NaN;-0.0;0.0;1.5,5	12~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve	6:NaN;NaN;-0.0;0.0;1.5,9	14~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve_exact	0:,0	0~[]
+Vec<f64>::reserve_exact	0:,1	1~[]
+Vec<f64>::reserve_exact	0:,2	2~[]
+Vec<f64>::reserve_exact	0:,3	3~[]
+Vec<f64>::reserve_exact	0:,5	5~[]
+Vec<f64>::reserve_exact	0:,9	9~[]
+Vec<f64>::reserve_exact	1:5,0	1~[5.0]
+Vec<f64>::reserve_exact	1:5,1	2~[5.0]
+Vec<f64>::reserve_exact	1:5,2	3~[5.0]
+Vec<f64>::reserve_exact	1:5,3	4~[5.0]
+Vec<f64>::reserve_exact	1:5,5	6~[5.0]
+Vec<f64>::reserve_exact	1:5,9	10~[5.0]
+Vec<f64>::reserve_exact	3:1;2;3,0	3~[1.0, 2.0, 3.0]
+Vec<f64>::reserve_exact	3:1;2;3,1	4~[1.0, 2.0, 3.0]
+Vec<f64>::reserve_exact	3:1;2;3,2	5~[1.0, 2.0, 3.0]
+Vec<f64>::reserve_exact	3:1;2;3,3	6~[1.0, 2.0, 3.0]
+Vec<f64>::reserve_exact	3:1;2;3,5	8~[1.0, 2.0, 3.0]
+Vec<f64>::reserve_exact	3:1;2;3,9	12~[1.0, 2.0, 3.0]
+Vec<f64>::reserve_exact	8:7;7;9,0	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve_exact	8:7;7;9,1	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve_exact	8:7;7;9,2	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve_exact	8:7;7;9,3	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve_exact	8:7;7;9,5	8~[7.0, 7.0, 9.0]
+Vec<f64>::reserve_exact	8:7;7;9,9	12~[7.0, 7.0, 9.0]
+Vec<f64>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,0	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,1	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,2	7~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,3	8~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,5	10~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::reserve_exact	6:NaN;NaN;-0.0;0.0;1.5,9	14~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::shrink_to_fit	0:	0~[]
+Vec<f64>::shrink_to_fit	1:5	1~[5.0]
+Vec<f64>::shrink_to_fit	3:1;2;3	3~[1.0, 2.0, 3.0]
+Vec<f64>::shrink_to_fit	8:7;7;9	3~[7.0, 7.0, 9.0]
+Vec<f64>::shrink_to_fit	6:NaN;NaN;-0.0;0.0;1.5	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::shrink_to	0:,0	0~[]
+Vec<f64>::shrink_to	0:,1	0~[]
+Vec<f64>::shrink_to	0:,2	0~[]
+Vec<f64>::shrink_to	0:,3	0~[]
+Vec<f64>::shrink_to	0:,5	0~[]
+Vec<f64>::shrink_to	0:,9	0~[]
+Vec<f64>::shrink_to	1:5,0	1~[5.0]
+Vec<f64>::shrink_to	1:5,1	1~[5.0]
+Vec<f64>::shrink_to	1:5,2	1~[5.0]
+Vec<f64>::shrink_to	1:5,3	1~[5.0]
+Vec<f64>::shrink_to	1:5,5	1~[5.0]
+Vec<f64>::shrink_to	1:5,9	1~[5.0]
+Vec<f64>::shrink_to	3:1;2;3,0	3~[1.0, 2.0, 3.0]
+Vec<f64>::shrink_to	3:1;2;3,1	3~[1.0, 2.0, 3.0]
+Vec<f64>::shrink_to	3:1;2;3,2	3~[1.0, 2.0, 3.0]
+Vec<f64>::shrink_to	3:1;2;3,3	3~[1.0, 2.0, 3.0]
+Vec<f64>::shrink_to	3:1;2;3,5	3~[1.0, 2.0, 3.0]
+Vec<f64>::shrink_to	3:1;2;3,9	3~[1.0, 2.0, 3.0]
+Vec<f64>::shrink_to	8:7;7;9,0	3~[7.0, 7.0, 9.0]
+Vec<f64>::shrink_to	8:7;7;9,1	3~[7.0, 7.0, 9.0]
+Vec<f64>::shrink_to	8:7;7;9,2	3~[7.0, 7.0, 9.0]
+Vec<f64>::shrink_to	8:7;7;9,3	3~[7.0, 7.0, 9.0]
+Vec<f64>::shrink_to	8:7;7;9,5	5~[7.0, 7.0, 9.0]
+Vec<f64>::shrink_to	8:7;7;9,9	8~[7.0, 7.0, 9.0]
+Vec<f64>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,0	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,1	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,2	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,3	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,5	5~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::shrink_to	6:NaN;NaN;-0.0;0.0;1.5,9	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::resize	0:,0,1.0	0~[]
+Vec<f64>::resize	0:,0,7.0	0~[]
+Vec<f64>::resize	0:,0,NaN	0~[]
+Vec<f64>::resize	0:,1,1.0	4~[1.0]
+Vec<f64>::resize	0:,1,7.0	4~[7.0]
+Vec<f64>::resize	0:,1,NaN	4~[NaN]
+Vec<f64>::resize	0:,2,1.0	4~[1.0, 1.0]
+Vec<f64>::resize	0:,2,7.0	4~[7.0, 7.0]
+Vec<f64>::resize	0:,2,NaN	4~[NaN, NaN]
+Vec<f64>::resize	0:,3,1.0	4~[1.0, 1.0, 1.0]
+Vec<f64>::resize	0:,3,7.0	4~[7.0, 7.0, 7.0]
+Vec<f64>::resize	0:,3,NaN	4~[NaN, NaN, NaN]
+Vec<f64>::resize	0:,5,1.0	5~[1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f64>::resize	0:,5,7.0	5~[7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f64>::resize	0:,5,NaN	5~[NaN, NaN, NaN, NaN, NaN]
+Vec<f64>::resize	0:,9,1.0	9~[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f64>::resize	0:,9,7.0	9~[7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f64>::resize	0:,9,NaN	9~[NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN]
+Vec<f64>::resize	1:5,0,1.0	1~[]
+Vec<f64>::resize	1:5,0,7.0	1~[]
+Vec<f64>::resize	1:5,0,NaN	1~[]
+Vec<f64>::resize	1:5,1,1.0	1~[5.0]
+Vec<f64>::resize	1:5,1,7.0	1~[5.0]
+Vec<f64>::resize	1:5,1,NaN	1~[5.0]
+Vec<f64>::resize	1:5,2,1.0	4~[5.0, 1.0]
+Vec<f64>::resize	1:5,2,7.0	4~[5.0, 7.0]
+Vec<f64>::resize	1:5,2,NaN	4~[5.0, NaN]
+Vec<f64>::resize	1:5,3,1.0	4~[5.0, 1.0, 1.0]
+Vec<f64>::resize	1:5,3,7.0	4~[5.0, 7.0, 7.0]
+Vec<f64>::resize	1:5,3,NaN	4~[5.0, NaN, NaN]
+Vec<f64>::resize	1:5,5,1.0	5~[5.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f64>::resize	1:5,5,7.0	5~[5.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f64>::resize	1:5,5,NaN	5~[5.0, NaN, NaN, NaN, NaN]
+Vec<f64>::resize	1:5,9,1.0	9~[5.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f64>::resize	1:5,9,7.0	9~[5.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f64>::resize	1:5,9,NaN	9~[5.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN]
+Vec<f64>::resize	3:1;2;3,0,1.0	3~[]
+Vec<f64>::resize	3:1;2;3,0,7.0	3~[]
+Vec<f64>::resize	3:1;2;3,0,NaN	3~[]
+Vec<f64>::resize	3:1;2;3,1,1.0	3~[1.0]
+Vec<f64>::resize	3:1;2;3,1,7.0	3~[1.0]
+Vec<f64>::resize	3:1;2;3,1,NaN	3~[1.0]
+Vec<f64>::resize	3:1;2;3,2,1.0	3~[1.0, 2.0]
+Vec<f64>::resize	3:1;2;3,2,7.0	3~[1.0, 2.0]
+Vec<f64>::resize	3:1;2;3,2,NaN	3~[1.0, 2.0]
+Vec<f64>::resize	3:1;2;3,3,1.0	3~[1.0, 2.0, 3.0]
+Vec<f64>::resize	3:1;2;3,3,7.0	3~[1.0, 2.0, 3.0]
+Vec<f64>::resize	3:1;2;3,3,NaN	3~[1.0, 2.0, 3.0]
+Vec<f64>::resize	3:1;2;3,5,1.0	6~[1.0, 2.0, 3.0, 1.0, 1.0]
+Vec<f64>::resize	3:1;2;3,5,7.0	6~[1.0, 2.0, 3.0, 7.0, 7.0]
+Vec<f64>::resize	3:1;2;3,5,NaN	6~[1.0, 2.0, 3.0, NaN, NaN]
+Vec<f64>::resize	3:1;2;3,9,1.0	9~[1.0, 2.0, 3.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f64>::resize	3:1;2;3,9,7.0	9~[1.0, 2.0, 3.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f64>::resize	3:1;2;3,9,NaN	9~[1.0, 2.0, 3.0, NaN, NaN, NaN, NaN, NaN, NaN]
+Vec<f64>::resize	8:7;7;9,0,1.0	8~[]
+Vec<f64>::resize	8:7;7;9,0,7.0	8~[]
+Vec<f64>::resize	8:7;7;9,0,NaN	8~[]
+Vec<f64>::resize	8:7;7;9,1,1.0	8~[7.0]
+Vec<f64>::resize	8:7;7;9,1,7.0	8~[7.0]
+Vec<f64>::resize	8:7;7;9,1,NaN	8~[7.0]
+Vec<f64>::resize	8:7;7;9,2,1.0	8~[7.0, 7.0]
+Vec<f64>::resize	8:7;7;9,2,7.0	8~[7.0, 7.0]
+Vec<f64>::resize	8:7;7;9,2,NaN	8~[7.0, 7.0]
+Vec<f64>::resize	8:7;7;9,3,1.0	8~[7.0, 7.0, 9.0]
+Vec<f64>::resize	8:7;7;9,3,7.0	8~[7.0, 7.0, 9.0]
+Vec<f64>::resize	8:7;7;9,3,NaN	8~[7.0, 7.0, 9.0]
+Vec<f64>::resize	8:7;7;9,5,1.0	8~[7.0, 7.0, 9.0, 1.0, 1.0]
+Vec<f64>::resize	8:7;7;9,5,7.0	8~[7.0, 7.0, 9.0, 7.0, 7.0]
+Vec<f64>::resize	8:7;7;9,5,NaN	8~[7.0, 7.0, 9.0, NaN, NaN]
+Vec<f64>::resize	8:7;7;9,9,1.0	16~[7.0, 7.0, 9.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+Vec<f64>::resize	8:7;7;9,9,7.0	16~[7.0, 7.0, 9.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0]
+Vec<f64>::resize	8:7;7;9,9,NaN	16~[7.0, 7.0, 9.0, NaN, NaN, NaN, NaN, NaN, NaN]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,0,1.0	6~[]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,0,7.0	6~[]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,0,NaN	6~[]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,1,1.0	6~[NaN]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,1,7.0	6~[NaN]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,1,NaN	6~[NaN]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,2,1.0	6~[NaN, NaN]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,2,7.0	6~[NaN, NaN]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,2,NaN	6~[NaN, NaN]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,3,1.0	6~[NaN, NaN, -0.0]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,3,7.0	6~[NaN, NaN, -0.0]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,3,NaN	6~[NaN, NaN, -0.0]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,5,1.0	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,5,7.0	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,5,NaN	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,9,1.0	12~[NaN, NaN, -0.0, 0.0, 1.5, 1.0, 1.0, 1.0, 1.0]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,9,7.0	12~[NaN, NaN, -0.0, 0.0, 1.5, 7.0, 7.0, 7.0, 7.0]
+Vec<f64>::resize	6:NaN;NaN;-0.0;0.0;1.5,9,NaN	12~[NaN, NaN, -0.0, 0.0, 1.5, NaN, NaN, NaN, NaN]
+Vec<f64>::append	0:,0:	0~[]~0~[]
+Vec<f64>::append	0:,1:5	4~[5.0]~1~[]
+Vec<f64>::append	0:,3:1;2;3	4~[1.0, 2.0, 3.0]~3~[]
+Vec<f64>::append	0:,8:7;7;9	4~[7.0, 7.0, 9.0]~8~[]
+Vec<f64>::append	0:,6:NaN;NaN;-0.0;0.0;1.5	5~[NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f64>::append	1:5,0:	1~[5.0]~0~[]
+Vec<f64>::append	1:5,1:5	4~[5.0, 5.0]~1~[]
+Vec<f64>::append	1:5,3:1;2;3	4~[5.0, 1.0, 2.0, 3.0]~3~[]
+Vec<f64>::append	1:5,8:7;7;9	4~[5.0, 7.0, 7.0, 9.0]~8~[]
+Vec<f64>::append	1:5,6:NaN;NaN;-0.0;0.0;1.5	6~[5.0, NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f64>::append	3:1;2;3,0:	3~[1.0, 2.0, 3.0]~0~[]
+Vec<f64>::append	3:1;2;3,1:5	6~[1.0, 2.0, 3.0, 5.0]~1~[]
+Vec<f64>::append	3:1;2;3,3:1;2;3	6~[1.0, 2.0, 3.0, 1.0, 2.0, 3.0]~3~[]
+Vec<f64>::append	3:1;2;3,8:7;7;9	6~[1.0, 2.0, 3.0, 7.0, 7.0, 9.0]~8~[]
+Vec<f64>::append	3:1;2;3,6:NaN;NaN;-0.0;0.0;1.5	8~[1.0, 2.0, 3.0, NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f64>::append	8:7;7;9,0:	8~[7.0, 7.0, 9.0]~0~[]
+Vec<f64>::append	8:7;7;9,1:5	8~[7.0, 7.0, 9.0, 5.0]~1~[]
+Vec<f64>::append	8:7;7;9,3:1;2;3	8~[7.0, 7.0, 9.0, 1.0, 2.0, 3.0]~3~[]
+Vec<f64>::append	8:7;7;9,8:7;7;9	8~[7.0, 7.0, 9.0, 7.0, 7.0, 9.0]~8~[]
+Vec<f64>::append	8:7;7;9,6:NaN;NaN;-0.0;0.0;1.5	8~[7.0, 7.0, 9.0, NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f64>::append	6:NaN;NaN;-0.0;0.0;1.5,0:	6~[NaN, NaN, -0.0, 0.0, 1.5]~0~[]
+Vec<f64>::append	6:NaN;NaN;-0.0;0.0;1.5,1:5	6~[NaN, NaN, -0.0, 0.0, 1.5, 5.0]~1~[]
+Vec<f64>::append	6:NaN;NaN;-0.0;0.0;1.5,3:1;2;3	12~[NaN, NaN, -0.0, 0.0, 1.5, 1.0, 2.0, 3.0]~3~[]
+Vec<f64>::append	6:NaN;NaN;-0.0;0.0;1.5,8:7;7;9	12~[NaN, NaN, -0.0, 0.0, 1.5, 7.0, 7.0, 9.0]~8~[]
+Vec<f64>::append	6:NaN;NaN;-0.0;0.0;1.5,6:NaN;NaN;-0.0;0.0;1.5	12~[NaN, NaN, -0.0, 0.0, 1.5, NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f64>::split_off	0:,0	0~[]~0~[]
+Vec<f64>::split_off	0:,1	panic
+Vec<f64>::split_off	0:,2	panic
+Vec<f64>::split_off	0:,3	panic
+Vec<f64>::split_off	0:,5	panic
+Vec<f64>::split_off	0:,9	panic
+Vec<f64>::split_off	1:5,0	1~[5.0]~1~[]
+Vec<f64>::split_off	1:5,1	0~[]~1~[5.0]
+Vec<f64>::split_off	1:5,2	panic
+Vec<f64>::split_off	1:5,3	panic
+Vec<f64>::split_off	1:5,5	panic
+Vec<f64>::split_off	1:5,9	panic
+Vec<f64>::split_off	3:1;2;3,0	3~[1.0, 2.0, 3.0]~3~[]
+Vec<f64>::split_off	3:1;2;3,1	2~[2.0, 3.0]~3~[1.0]
+Vec<f64>::split_off	3:1;2;3,2	1~[3.0]~3~[1.0, 2.0]
+Vec<f64>::split_off	3:1;2;3,3	0~[]~3~[1.0, 2.0, 3.0]
+Vec<f64>::split_off	3:1;2;3,5	panic
+Vec<f64>::split_off	3:1;2;3,9	panic
+Vec<f64>::split_off	8:7;7;9,0	3~[7.0, 7.0, 9.0]~8~[]
+Vec<f64>::split_off	8:7;7;9,1	2~[7.0, 9.0]~8~[7.0]
+Vec<f64>::split_off	8:7;7;9,2	1~[9.0]~8~[7.0, 7.0]
+Vec<f64>::split_off	8:7;7;9,3	0~[]~8~[7.0, 7.0, 9.0]
+Vec<f64>::split_off	8:7;7;9,5	panic
+Vec<f64>::split_off	8:7;7;9,9	panic
+Vec<f64>::split_off	6:NaN;NaN;-0.0;0.0;1.5,0	5~[NaN, NaN, -0.0, 0.0, 1.5]~6~[]
+Vec<f64>::split_off	6:NaN;NaN;-0.0;0.0;1.5,1	4~[NaN, -0.0, 0.0, 1.5]~6~[NaN]
+Vec<f64>::split_off	6:NaN;NaN;-0.0;0.0;1.5,2	3~[-0.0, 0.0, 1.5]~6~[NaN, NaN]
+Vec<f64>::split_off	6:NaN;NaN;-0.0;0.0;1.5,3	2~[0.0, 1.5]~6~[NaN, NaN, -0.0]
+Vec<f64>::split_off	6:NaN;NaN;-0.0;0.0;1.5,5	0~[]~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::split_off	6:NaN;NaN;-0.0;0.0;1.5,9	panic
+Vec<f64>::extend_from_slice	0:,	0~[]
+Vec<f64>::extend_from_slice	0:,4	4~[4.0]
+Vec<f64>::extend_from_slice	0:,4;5;6	4~[4.0, 5.0, 6.0]
+Vec<f64>::extend_from_slice	1:5,	1~[5.0]
+Vec<f64>::extend_from_slice	1:5,4	4~[5.0, 4.0]
+Vec<f64>::extend_from_slice	1:5,4;5;6	4~[5.0, 4.0, 5.0, 6.0]
+Vec<f64>::extend_from_slice	3:1;2;3,	3~[1.0, 2.0, 3.0]
+Vec<f64>::extend_from_slice	3:1;2;3,4	6~[1.0, 2.0, 3.0, 4.0]
+Vec<f64>::extend_from_slice	3:1;2;3,4;5;6	6~[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+Vec<f64>::extend_from_slice	8:7;7;9,	8~[7.0, 7.0, 9.0]
+Vec<f64>::extend_from_slice	8:7;7;9,4	8~[7.0, 7.0, 9.0, 4.0]
+Vec<f64>::extend_from_slice	8:7;7;9,4;5;6	8~[7.0, 7.0, 9.0, 4.0, 5.0, 6.0]
+Vec<f64>::extend_from_slice	6:NaN;NaN;-0.0;0.0;1.5,	6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::extend_from_slice	6:NaN;NaN;-0.0;0.0;1.5,4	6~[NaN, NaN, -0.0, 0.0, 1.5, 4.0]
+Vec<f64>::extend_from_slice	6:NaN;NaN;-0.0;0.0;1.5,4;5;6	12~[NaN, NaN, -0.0, 0.0, 1.5, 4.0, 5.0, 6.0]
+Vec<f64>::as_slice	0:	[]~0~[]
+Vec<f64>::as_slice	1:5	[5.0]~1~[5.0]
+Vec<f64>::as_slice	3:1;2;3	[1.0, 2.0, 3.0]~3~[1.0, 2.0, 3.0]
+Vec<f64>::as_slice	8:7;7;9	[7.0, 7.0, 9.0]~8~[7.0, 7.0, 9.0]
+Vec<f64>::as_slice	6:NaN;NaN;-0.0;0.0;1.5	[NaN, NaN, -0.0, 0.0, 1.5]~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::as_mut_slice	0:	[]~0~[]
+Vec<f64>::as_mut_slice	1:5	[5.0]~1~[5.0]
+Vec<f64>::as_mut_slice	3:1;2;3	[1.0, 2.0, 3.0]~3~[1.0, 2.0, 3.0]
+Vec<f64>::as_mut_slice	8:7;7;9	[7.0, 7.0, 9.0]~8~[7.0, 7.0, 9.0]
+Vec<f64>::as_mut_slice	6:NaN;NaN;-0.0;0.0;1.5	[NaN, NaN, -0.0, 0.0, 1.5]~6~[NaN, NaN, -0.0, 0.0, 1.5]
+Vec<f64>::dedup	0:	0~[]
+Vec<f64>::dedup	1:5	1~[5.0]
+Vec<f64>::dedup	3:1;2;3	3~[1.0, 2.0, 3.0]
+Vec<f64>::dedup	8:7;7;9	8~[7.0, 9.0]
+Vec<f64>::dedup	6:NaN;NaN;-0.0;0.0;1.5	6~[NaN, NaN, -0.0, 1.5]
+Vec<f64>::retain	0:,gt2	0~[]
+Vec<f64>::retain	0:,even	0~[]
+Vec<f64>::retain	1:5,gt2	1~[5.0]
+Vec<f64>::retain	1:5,even	1~[]
+Vec<f64>::retain	3:1;2;3,gt2	3~[3.0]
+Vec<f64>::retain	3:1;2;3,even	3~[2.0]
+Vec<f64>::retain	8:7;7;9,gt2	8~[7.0, 7.0, 9.0]
+Vec<f64>::retain	8:7;7;9,even	8~[]
+Vec<f64>::retain	6:NaN;NaN;-0.0;0.0;1.5,gt2	6~[]
+Vec<f64>::retain	6:NaN;NaN;-0.0;0.0;1.5,even	6~[-0.0, 0.0]
+Vec<f32>::debug	0	0.0
+Vec<f32>::debug	1	1e-45
+Vec<f32>::debug	869711765	1e-7
+Vec<f32>::debug	953130552	9.9e-5
+Vec<f32>::debug	953267991	0.0001
+Vec<f32>::debug	992204554	0.0025
+Vec<f32>::debug	1036831949	0.1
+Vec<f32>::debug	1050253722	0.3
+Vec<f32>::debug	1056964608	0.5
+Vec<f32>::debug	1065353216	1.0
+Vec<f32>::debug	1069547520	1.5
+Vec<f32>::debug	1075838976	2.5
+Vec<f32>::debug	1080872141	3.7
+Vec<f32>::debug	1206984805	123456.79
+Vec<f32>::debug	1266679808	16777216.0
+Vec<f32>::debug	1343554297	10000000000.0
+Vec<f32>::debug	1510874057	9999999000000000.0
+Vec<f32>::debug	1510874058	1e16
+Vec<f32>::debug	1649989415	1e21
+Vec<f32>::debug	2139081118	3.4e38
+Vec<f32>::debug	2139095039	3.4028235e38
+Vec<f32>::debug	2139095040	inf
+Vec<f32>::debug	2143289344	NaN
+Vec<f32>::debug	2147483648	-0.0
+Vec<f32>::debug	3100614200	-9.9e-5
+Vec<f32>::debug	3100751639	-0.0001
+Vec<f32>::debug	3212836864	-1.0
+Vec<f32>::debug	3223322624	-2.5
+Vec<f32>::debug	3228355789	-3.7
+Vec<f32>::debug	3658357705	-9999999000000000.0
+Vec<f32>::debug	3658357706	-1e16
+Vec<f32>::debug	4286578688	-inf
+Vec<f64>::debug	0	0.0
+Vec<f64>::debug	1	5e-324
+Vec<f64>::debug	4502148214488346440	1e-7
+Vec<f64>::debug	4546933335042648950	9.9e-5
+Vec<f64>::debug	4547007122018943789	0.0001
+Vec<f64>::debug	4567911030049346683	0.0025
+Vec<f64>::debug	4591870180066957722	0.1
+Vec<f64>::debug	4599075939470750515	0.3
+Vec<f64>::debug	4602678819172646912	0.5
+Vec<f64>::debug	4607182418800017408	1.0
+Vec<f64>::debug	4609434218613702656	1.5
+Vec<f64>::debug	4612811918334230528	2.5
+Vec<f64>::debug	4615514078110652826	3.7
+Vec<f64>::debug	4683220299150161609	123456.789
+Vec<f64>::debug	4715268809856909312	16777216.0
+Vec<f64>::debug	4756540486875873280	10000000000.0
+Vec<f64>::debug	4846369598923283200	9999999000000000.0
+Vec<f64>::debug	4846369599423283200	1e16
+Vec<f64>::debug	4921056587992461136	1e21
+Vec<f64>::debug	5183635696913276845	3.4e38
+Vec<f64>::debug	9218868437227405311	1.7976931348623157e308
+Vec<f64>::debug	9218868437227405312	inf
+Vec<f64>::debug	9221120237041090560	NaN
+Vec<f64>::debug	9223372036854775808	-0.0
+Vec<f64>::debug	13770305371897424758	-9.9e-5
+Vec<f64>::debug	13770379158873719597	-0.0001
+Vec<f64>::debug	13830554455654793216	-1.0
+Vec<f64>::debug	13836183955189006336	-2.5
+Vec<f64>::debug	13838886114965428634	-3.7
+Vec<f64>::debug	14069741635778059008	-9999999000000000.0
+Vec<f64>::debug	14069741636278059008	-1e16
+Vec<f64>::debug	18442240474082181120	-inf

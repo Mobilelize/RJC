@@ -323,7 +323,7 @@ public final class VecUSize implements IntoIterator<Long, IntoIterUSize> {
      */
     @Rust(value = "core::cmp::PartialEq::ne", part = "Vec<usize>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean ne(VecUSize other) {
-        return !Arrays.equals(data, 0, length, other.data, 0, other.length);
+        return !eq(other);
     }
 
     /**
