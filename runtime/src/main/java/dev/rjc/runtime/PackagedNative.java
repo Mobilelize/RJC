@@ -41,52 +41,82 @@ public final class PackagedNative {
             stamp = elapsed("jar-open", stamp);
             var manifest = jar.getManifest();
             if (manifest == null) throw new IllegalStateException("missing RJC native JAR manifest");
-            var metadata = manifest.getAttributes(target.resource());
-            var entry = jar.getJarEntry(target.resource());
-            if (metadata == null && entry == null) throw missing(target.triple());
-            String digest = metadata == null ? null : metadata.getValue("RJC-SHA-256");
-            if (entry == null || digest == null || !digest.matches("[0-9a-f]{64}")) {
-                throw new IllegalStateException("missing library or SHA-256 for " + target.resource());
+            if (manifest.getAttributes(target.resource()) == null && jar.getJarEntry(target.resource()) == null) {
+                throw missing(target.triple());
             }
-            stamp = elapsed("manifest-and-entry", stamp);
-            var directory = Files.createTempDirectory("rjc-native-");
-            directory.toFile().deleteOnExit();
-            var library = directory.resolve(target.libraryName());
-            library.toFile().deleteOnExit();
-            stamp = elapsed("scratch-path", stamp);
-            boolean loaded = false;
-            try {
-                var sha = MessageDigest.getInstance("SHA-256");
-                try (var input = new java.security.DigestInputStream(jar.getInputStream(entry), sha);
-                     var output = Files.newOutputStream(library, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
-                    input.transferTo(output);
-                }
-                if (!digest.equals(HexFormat.of().formatHex(sha.digest()))) {
-                    throw new IllegalStateException("SHA-256 mismatch for " + target.resource());
-                }
-                stamp = elapsed("extract-and-verify", stamp);
-                var scope = Arena.ofShared();
-                try {
-                    var symbols = SymbolLookup.libraryLookup(library, scope);
-                    requireAbi(symbols, target.resource());
-                    stamp = elapsed("library-load-and-ffm-lookup", stamp);
-                    Runtime.getRuntime().addShutdownHook(new Thread(
-                            () -> unload(scope, library, directory), "rjc-native-cleanup"));
-                    loaded = true;
-                    elapsed("register-cleanup", stamp);
-                    return symbols;
-                } catch (RuntimeException | Error failure) {
-                    try { scope.close(); }
-                    catch (RuntimeException closeFailure) { failure.addSuppressed(closeFailure); }
-                    throw failure;
-                }
-            } finally {
-                if (!loaded) deleteExtraction(library, directory);
+            var symbols = load(jar, manifest, target, target.resource(), stamp);
+            // The baseline library runs on every processor of the target and says what this one has.
+            String advanced = target.advancedResource();
+            if (advanced != null && jar.getJarEntry(advanced) != null
+                    && !"baseline".equals(System.getProperty("rjc.native.cpuLevel")) && cpuLevel(symbols) >= 3) {
+                return load(jar, manifest, target, advanced, startProfile());
             }
+            return symbols;
         } catch (IOException | java.net.URISyntaxException | NoSuchAlgorithmException failure) {
             throw new IllegalStateException("could not extract " + target.resource(), failure);
         } catch (IllegalArgumentException failure) {
             throw new IllegalStateException("could not load " + target.resource() + " for " + os + "/" + arch, failure);
+        }
+    }
+
+    /** Extracts one library of the JAR, checks its digest and its ABI version, and loads it. */
+    private static SymbolLookup load(java.util.jar.JarFile jar, java.util.jar.Manifest manifest, NativeTarget target,
+                                     String resource, long stamp) throws IOException, NoSuchAlgorithmException {
+        var metadata = manifest.getAttributes(resource);
+        var entry = jar.getJarEntry(resource);
+        String digest = metadata == null ? null : metadata.getValue("RJC-SHA-256");
+        if (entry == null || digest == null || !digest.matches("[0-9a-f]{64}")) {
+            throw new IllegalStateException("missing library or SHA-256 for " + resource);
+        }
+        stamp = elapsed("manifest-and-entry", stamp);
+        var directory = Files.createTempDirectory("rjc-native-");
+        directory.toFile().deleteOnExit();
+        var library = directory.resolve(target.libraryName());
+        library.toFile().deleteOnExit();
+        stamp = elapsed("scratch-path", stamp);
+        boolean loaded = false;
+        try {
+            var sha = MessageDigest.getInstance("SHA-256");
+            try (var input = new java.security.DigestInputStream(jar.getInputStream(entry), sha);
+                 var output = Files.newOutputStream(library, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+                input.transferTo(output);
+            }
+            if (!digest.equals(HexFormat.of().formatHex(sha.digest()))) {
+                throw new IllegalStateException("SHA-256 mismatch for " + resource);
+            }
+            stamp = elapsed("extract-and-verify", stamp);
+            var scope = Arena.ofShared();
+            try {
+                var symbols = SymbolLookup.libraryLookup(library, scope);
+                requireAbi(symbols, resource);
+                stamp = elapsed("library-load-and-ffm-lookup", stamp);
+                Runtime.getRuntime().addShutdownHook(new Thread(
+                        () -> unload(scope, library, directory), "rjc-native-cleanup"));
+                loaded = true;
+                elapsed("register-cleanup", stamp);
+                return symbols;
+            } catch (RuntimeException | Error failure) {
+                try { scope.close(); }
+                catch (RuntimeException closeFailure) { failure.addSuppressed(closeFailure); }
+                throw failure;
+            }
+        } finally {
+            if (!loaded) deleteExtraction(library, directory);
+        }
+    }
+
+    /**
+     * The processor level the loaded baseline library found: 3 when this processor and operating
+     * system have every feature of x86-64-v3, else 1. A library without the export says 1.
+     */
+    static long cpuLevel(SymbolLookup symbols) {
+        var export = symbols.find(NativeSignature.CPU_LEVEL_EXPORT);
+        if (export.isEmpty()) return 1;
+        try {
+            return (long) java.lang.foreign.Linker.nativeLinker().downcallHandle(export.get(),
+                    java.lang.foreign.FunctionDescriptor.of(ValueLayout.JAVA_LONG)).invokeExact();
+        } catch (Throwable failure) {
+            throw new IllegalStateException("could not read the processor level", failure);
         }
     }
 

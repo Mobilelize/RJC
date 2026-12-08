@@ -184,6 +184,21 @@ public final class RustKernelEmitter {
                 // The loader compares this with the runtime before it binds any method.
                 generated.append("#[no_mangle]\npub extern \"C\" fn ").append(NativeSignature.ABI_VERSION_EXPORT)
                         .append("() -> i64 {\n    ").append(NativeSignature.ABI_VERSION).append("\n}\n");
+                // The loader asks the baseline library before it loads the one built for x86-64-v3.
+                generated.append("""
+                        #[no_mangle]
+                        pub extern "C" fn %s() -> i64 {
+                            #[cfg(target_arch = "x86_64")]
+                            if std::is_x86_feature_detected!("avx") && std::is_x86_feature_detected!("avx2")
+                                && std::is_x86_feature_detected!("bmi1") && std::is_x86_feature_detected!("bmi2")
+                                && std::is_x86_feature_detected!("f16c") && std::is_x86_feature_detected!("fma")
+                                && std::is_x86_feature_detected!("lzcnt") && std::is_x86_feature_detected!("movbe")
+                            {
+                                return 3;
+                            }
+                            1
+                        }
+                        """.formatted(NativeSignature.CPU_LEVEL_EXPORT));
             }
             var bindings = new ArrayList<Binding>();
             var names = new HashSet<String>();

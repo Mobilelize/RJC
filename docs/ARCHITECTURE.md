@@ -381,6 +381,36 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-06 — two libraries for x86-64: baseline and x86-64-v3, chosen at load
+
+Implemented 2026-12-08, following the owner's goal (speed first) and the
+measurement in ledger D071. rustc's default x86-64 target uses SSE2
+only; the JIT uses what the processor has. For every x86-64 target the
+packager now builds the library twice: as before, and with
+`-C target-cpu=x86-64-v3` (AVX, AVX2, BMI1, BMI2, F16C, FMA, LZCNT,
+MOVBE), stored at `META-INF/rjc/native/<triple>/x86-64-v3/`.
+
+Loading (`PackagedNative.open`), fail-closed:
+
+1. The baseline library is loaded and checked as before.
+2. Its export `rjc_cpu_level` reports 3 only when
+   `is_x86_feature_detected!` holds for all eight features (this
+   includes the operating system's support for AVX state).
+3. Only then is the x86-64-v3 library extracted, checked against its
+   digest and ABI version, and used. Otherwise the baseline library
+   runs. `-Drjc.native.cpuLevel=baseline` keeps the baseline library.
+
+Both libraries come from the same generated Rust source. Results differ
+only where Rust allows it; none was found (`NativeExecutionTest` runs
+every example with both).
+
+Cost: a second rustc run per x86-64 target and a second library in the
+JAR (139 KiB each for the benchmark kernels). Limits: no level above
+v3 (AVX-512), none for aarch64; one machine measured; floating-point
+`mul_add` and similar may use FMA in one library and a call in the
+other, with the same result by IEEE 754, not compared bit by bit beyond
+the examples.
+
 ### D-2026-12-08-05 — Java arrays reach native code as slices: lent when short, copied when long
 
 Owner decision 2026-12-08 (option B of three), implemented. A native

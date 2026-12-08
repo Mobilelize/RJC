@@ -15,6 +15,19 @@ Updated: 2026-12-06
   tests, the ten Stage 2 borrow fixtures and the Vec mapping signature
   check.
 
+### Processor levels (2026-12-08)
+
+- A native JAR carries two libraries per x86-64 target: baseline and
+  `x86-64-v3`. The loader uses the second only where the baseline
+  library finds every required feature
+  ([decision D-2026-12-08-06](ARCHITECTURE.md#d-2026-12-08-06--two-libraries-for-x86-64-baseline-and-x86-64-v3-chosen-at-load)).
+- Verified: every `NativeExecutionTest` example gives the same output
+  with the chosen library and with `-Drjc.native.cpuLevel=baseline`;
+  the JAR holds both; `NativeJarAssembler` accepts both.
+- Measured: [sum of a lent array 3x faster than baseline and faster than the JIT; nothing for sort; slower at 16 elements](BENCHMARK-RESULTS.md#processor-level-baseline-and-x86-64-v3-libraries-2026-12-08).
+- Not verified: a processor without AVX2 (the fallback path ran only
+  by the property), Linux, macOS.
+
 ### Java arrays as slices in native code (2026-12-08)
 
 - A native method takes slices of primitives next to primitives:

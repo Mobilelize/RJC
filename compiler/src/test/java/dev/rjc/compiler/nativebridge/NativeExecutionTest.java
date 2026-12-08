@@ -92,6 +92,14 @@ class NativeExecutionTest {
             assertEquals(RustIntrinsic.EXAMPLE_FUNCTIONS, functions.size(), "every probed native Rust function must run");
             assertEquals(rustc, printed);
         }
+        if (host.advancedResource() != null) {
+            // The run above chose the library by the processor; this one is held to the baseline library.
+            try (var packaged = new java.util.jar.JarFile(jar.toFile())) {
+                assertTrue(packaged.getJarEntry(host.advancedResource()) != null, "the JAR must contain the x86-64-v3 library");
+            }
+            assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",
+                    "-Drjc.native.cpuLevel=baseline", "-jar", jar.toString())));
+        }
         if (example.source().equals(RUST_SLICES)) {
             // The run above lent the short arrays in place. With the limit at 0 every array is copied.
             assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",

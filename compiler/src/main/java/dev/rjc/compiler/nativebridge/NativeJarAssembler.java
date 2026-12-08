@@ -39,7 +39,9 @@ public final class NativeJarAssembler {
         var manifest = new Manifest();
         Map<String, byte[]> javaEntries = null;
         var nativeEntries = new LinkedHashMap<String, byte[]>();
-        var knownNative = Arrays.stream(NativeTarget.values()).map(NativeTarget::resource).toList();
+        var knownNative = Arrays.stream(NativeTarget.values())
+                .flatMap(target -> java.util.stream.Stream.of(target.resource(), target.advancedResource()))
+                .filter(java.util.Objects::nonNull).toList();
         for (Path input : inputs) {
             try (var jar = new JarFile(input.toFile())) {
                 var source = jar.getManifest();

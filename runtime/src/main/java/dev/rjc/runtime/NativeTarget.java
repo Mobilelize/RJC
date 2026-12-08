@@ -25,6 +25,17 @@ public enum NativeTarget {
     public String libraryName() { return libraryName; }
     public String resource() { return "META-INF/rjc/native/" + triple + "/" + libraryName; }
 
+    /** The processor level above the baseline that a JAR can also carry for x86-64. */
+    public static final String ADVANCED_LEVEL = "x86-64-v3";
+
+    /**
+     * The library built for {@link #ADVANCED_LEVEL} (AVX2 and the features that came with it), or
+     * null when the target has no such level. It is loaded only on a processor that has them all.
+     */
+    public String advancedResource() {
+        return triple.startsWith("x86_64-") ? "META-INF/rjc/native/" + triple + "/" + ADVANCED_LEVEL + "/" + libraryName : null;
+    }
+
     public static NativeTarget parse(String triple) {
         return Arrays.stream(values()).filter(target -> target.triple.equals(triple)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("unsupported RJC native target: " + triple));

@@ -30,6 +30,8 @@ public enum NativeSignature {
      */
     public static final long ABI_VERSION = 2;
     public static final String ABI_VERSION_EXPORT = "rjc_abi_version";
+    /** Optional export of a baseline library: the processor level of the machine it runs on. */
+    public static final String CPU_LEVEL_EXPORT = "rjc_cpu_level";
     /** Value: the requested array length. */
     public static final long STATUS_NEGATIVE_ARRAY_SIZE = 3;
     /** Value: the requested payload bytes, or -1 when the element count itself overflowed. */

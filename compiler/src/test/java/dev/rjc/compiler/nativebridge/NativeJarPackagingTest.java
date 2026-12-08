@@ -461,8 +461,9 @@ class NativeJarPackagingTest {
         assertFalse(helperFacade.contains("return value / 2;"));
         assertEquals(List.of("run"), translation.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
         assertTrue(translation.rust().contains("__rjc_helper_1(__rjc_helper_0(arg0, arg1))"));
-        // One export for the entry and one for the ABI version.
-        assertEquals(2, translation.rust().split("#\\[no_mangle\\]", -1).length - 1);
+        // One export for the entry, one for the ABI version and one for the processor level.
+        assertTrue(translation.rust().contains("pub extern \"C\" fn rjc_cpu_level() -> i64"));
+        assertEquals(3, translation.rust().split("#\\[no_mangle\\]", -1).length - 1);
         assertTrue(translation.rust().contains("pub extern \"C\" fn rjc_abi_version() -> i64"));
         assertFalse(translation.rust().contains("__rjc_helper_2"));
     }

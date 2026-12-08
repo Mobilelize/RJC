@@ -1,6 +1,36 @@
 # Exploratory benchmark results
 
 
+## Processor level: baseline and x86-64-v3 libraries (2026-12-08)
+
+Compiler output, D-2026-12-08-06: the same JAR run with the library the
+loader chooses on this machine (x86-64-v3) and with
+`-Drjc.native.cpuLevel=baseline`. Method as below; best ns per element,
+two rounds.
+
+| Kernel | Java (JIT) | Baseline library | x86-64-v3 library |
+|---|---:|---:|---:|
+| Slice sum, 16 elements | 0.19–0.21 | 0.72–0.73 | 0.98–1.03 |
+| Slice sum, 4,096 (lent) | 0.050–0.055 | 0.102–0.113 | 0.035–0.037 |
+| Slice sum, 65,536 (copied) | 0.055–0.061 | 0.152–0.153 | 0.080–0.090 |
+| Slice sort, 4,096 | 10.7–11.9 | 5.32–5.50 | 5.21–5.23 |
+| Slice sort, 65,536 | 35.2–36.8 | 8.26–8.36 | 8.13–8.18 |
+| `sum` wrapping, in-region `i64` | 0.20–0.21 | 0.084–0.086 | 0.083 |
+| `sort` in-region | 38 | 9.65–9.85 | 9.96–10.3 |
+
+- The sum of a lent `int[]` of 4,096 elements is now faster than the
+  JIT (about 1.4 times); with the baseline library it was 2 times
+  slower.
+- At 65,536 elements the copy dominates: faster than baseline, still
+  slower than the JIT, which reads the array where it is.
+- **Negative results:** at 16 elements the x86-64-v3 library is slower
+  than the baseline one (about 16 ns per call against 12 ns; cause not
+  investigated). Sort, the `i64` sum and the other kernels do not
+  change.
+
+Raw output: `kernels-levels-*.txt` in
+[results](../benchmarks/results/2026-12-08/).
+
 ## Slice parameters: the caller's array in native code (2026-12-08)
 
 Compiler output, D-2026-12-08-05:

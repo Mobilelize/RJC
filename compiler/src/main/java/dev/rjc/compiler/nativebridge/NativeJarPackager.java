@@ -94,8 +94,8 @@ public final class NativeJarPackager {
         }
         var toolchain = RustToolchain.require(rustCommand(work, "rustc-version", rustc, "-Vv"));
         System.out.println("RJC Rust toolchain: " + toolchain.release() + " (" + toolchain.commit() + ")");
-        var libraries = new LinkedHashMap<NativeTarget, Path>();
-        var digests = new LinkedHashMap<NativeTarget, String>();
+        var libraries = new LinkedHashMap<String, Path>();
+        var digests = new LinkedHashMap<String, String>();
         for (NativeTarget target : targets) {
             Path targetDir = Files.createDirectory(work.resolve(target.triple()));
             Path targetLibs = Path.of(rustCommand(targetDir, "target-libdir", rustc,
@@ -119,8 +119,21 @@ public final class NativeJarPackager {
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
             rustCommand(targetDir, "link", rustc, command.toArray(String[]::new));
-            libraries.put(target, library);
-            digests.put(target, sha256(library));
+            libraries.put(target.resource(), library);
+            digests.put(target.resource(), sha256(library));
+            // The JIT uses what the processor has; the baseline library uses SSE2 only. A second
+            // library for x86-64-v3 is loaded where the processor has those features (measured:
+            // docs/BENCHMARK-RESULTS.md).
+            if (target.advancedResource() != null) {
+                Path advancedDir = Files.createDirectory(targetDir.resolve(NativeTarget.ADVANCED_LEVEL));
+                Path advanced = advancedDir.resolve(target.libraryName());
+                var advancedCommand = new ArrayList<>(command);
+                advancedCommand.set(advancedCommand.indexOf(library.toString()), advanced.toString());
+                advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
+                rustCommand(advancedDir, "link", rustc, advancedCommand.toArray(String[]::new));
+                libraries.put(target.advancedResource(), advanced);
+                digests.put(target.advancedResource(), sha256(advanced));
+            }
         }
 
         Path generated = Files.createDirectory(work.resolve("generated-java"));
@@ -408,8 +421,8 @@ public final class NativeJarPackager {
         }
     }
 
-    private static void jar(Path output, Path classes, Path support, Map<NativeTarget, Path> libraries,
-                            Map<NativeTarget, String> digests, String main, String sourceDigest) throws IOException {
+    private static void jar(Path output, Path classes, Path support, Map<String, Path> libraries,
+                            Map<String, String> digests, String main, String sourceDigest) throws IOException {
         var manifest = new Manifest();
         var attributes = manifest.getMainAttributes();
         attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0");
@@ -418,7 +431,7 @@ public final class NativeJarPackager {
         for (var entry : digests.entrySet()) {
             var nativeAttributes = new Attributes();
             nativeAttributes.putValue("RJC-SHA-256", entry.getValue());
-            manifest.getEntries().put(entry.getKey().resource(), nativeAttributes);
+            manifest.getEntries().put(entry.getKey(), nativeAttributes);
         }
         if (!main.isBlank()) {
             if (!main.matches("[A-Za-z_$][A-Za-z_0-9$]*(\\.[A-Za-z_$][A-Za-z_0-9$]*)*")
@@ -438,7 +451,7 @@ public final class NativeJarPackager {
             for (Path file : sources.filter(Files::isRegularFile).sorted().toList()) {
                 add(jar, classes.relativize(file).toString().replace('\\', '/'), file);
             }
-            for (var library : libraries.entrySet()) add(jar, library.getKey().resource(), library.getValue());
+            for (var library : libraries.entrySet()) add(jar, library.getKey(), library.getValue());
         }
     }
 

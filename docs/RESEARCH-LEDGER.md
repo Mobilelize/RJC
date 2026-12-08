@@ -2310,4 +2310,13 @@ is MIT OR Apache-2.0; no implementation was copied.
   `values.set(i, values.index(i) * f)` on a `&mut` slice parameter.
   Not verified: a concurrent writer, safepoint delay of a critical
   call, any machine or JVM other than this one.
+- D073 (implementation and measurement, 2026-12-08): processor levels,
+  D-2026-12-08-06. Verified on a Ryzen 9 7940HS: the JAR holds both
+  libraries; all eight `NativeExecutionTest` examples print the same
+  with the chosen (x86-64-v3) and the baseline library. Measured, best
+  ns per element, baseline / v3 / JIT: slice sum 4,096: 0.11 / 0.036 /
+  0.052; 65,536: 0.15 / 0.085 / 0.058; 16: 0.72 / 1.0 / 0.19. Negative
+  results kept: v3 is slower at 16 elements, and changes nothing for
+  sort, the in-region `i64` sum, the arithmetic loop and the float
+  fold. Not verified: a machine without AVX2.
 
