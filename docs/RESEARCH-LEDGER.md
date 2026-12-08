@@ -2266,4 +2266,15 @@ is MIT OR Apache-2.0; no implementation was copied.
   `RustIterators.floats`. Negative result kept: the first run differed
   in exactly those two places. Not verified: Java before 19, where
   `Float.toString` may print more digits than the shortest.
+- D070 (measurement, 2026-12-08; one machine, in-process timing, not a
+  general claim): `benchmarks/current`, Ryzen 9 7940HS, Temurin 25.0.3,
+  rustc 1.94.1. Best ns per unit, Java arrays / RJC native: arithmetic
+  loop 1.31 / 1.31; near-empty call 0.77 / 5.2; checked `sum` of `i64`
+  0.21 / 0.26; wrapping `fold` 0.21 / 0.088; `sort_unstable` of `i32`
+  37.5 / 10.1; `f64` `fold` 0.60 / 0.60. Negative results kept: native
+  code is not faster for scalar arithmetic or a float fold, is slower
+  for a small call (boundary about 4.4 ns), and the overflow checks of
+  D-2026-12-08-04 make Rust's `sum` slower than the Java loop. The
+  library's JVM bodies ran 2.7 to 39 ns per unit in the same kernels.
+  Raw output: `benchmarks/results/2026-12-08/`.
 

@@ -1,6 +1,67 @@
 # Exploratory benchmark results
 
 
+## Current library kernels: JVM arrays, RJC on the JVM, RJC native (2026-12-08)
+
+First measurement of the generated Rust library. One source,
+[`Kernels.java`](../benchmarks/current/demo/bench/Kernels.java), is run
+two ways by
+[`KernelsApp.java`](../benchmarks/current/demo/bench/KernelsApp.java):
+on a plain JVM (the library's JVM bodies) and from the packaged native
+JAR (the class is Rust). The app also runs the same work on ordinary
+Java arrays, JIT compiled in both runs: the baseline.
+
+- AMD Ryzen 9 7940HS, Windows 11 x64, Temurin 25.0.3, rustc 1.94.1,
+  `-O -C overflow-checks=on -C panic=unwind`.
+- Six warm-up runs, then nine timed runs in one process; best time per
+  unit, native JAR, two rounds. Checksums equal in every row.
+- 100,000 elements, 100 passes (sum, scale); 100,000 elements, 5 sorts;
+  20,000,000 steps (mix); 5,000,000 calls (small).
+
+| Kernel | Unit | Java arrays (JIT) | RJC native | RJC source on the JVM |
+|---|---|---:|---:|---:|
+| `mix`: 64-bit arithmetic loop | step | 1.31 ns | 1.30–1.32 ns | 1.31 ns |
+| `small`: one call that does almost nothing | call | 0.77 ns | 5.20–5.23 ns | 0.77 ns |
+| `sum`, Rust's checked `iter().sum()` | element | 0.20–0.22 ns | 0.26–0.27 ns | 2.71 ns |
+| `sum`, Java's `+` in `fold` (wraps) | element | 0.20–0.22 ns | 0.086–0.090 ns | 8.40 ns |
+| `sort`: fill and `sort_unstable` of `i32` | element | 37.0–38.2 ns | 9.98–10.2 ns | 39.0 ns |
+| `scale`: `fold` with a closure over `f64` | element | 0.60 ns | 0.60–0.61 ns | 3.90 ns |
+
+What the numbers say, for this machine and these kernels only:
+
+- Scalar arithmetic is not faster natively: the JIT and LLVM give the
+  same loop.
+- Entering native code costs about 4.4 ns per call (FFM downcall,
+  Java 25, no `critical` option). A native method that does little is
+  slower than Java. Work must be done inside the region, not across it.
+- The overflow checks of D-2026-12-08-04 cost: Rust's checked `sum` is
+  about 3 times slower than the wrapping `fold` and slower than Java.
+  The wrapping `fold` is about 2.4 times faster than the Java loop.
+- Sorting is about 3.8 times faster.
+- A float `fold` is not faster: neither compiler may reorder float
+  additions.
+- The library's JVM bodies are 6 to 40 times slower than Java arrays in
+  these loops. They exist to define and test behavior; a class in the
+  RJC scope is meant to run natively.
+
+Limits: one machine, one JVM, one size, no JMH (in-process timing with
+`System.nanoTime`), cold start and native library loading not measured,
+no data crossing the boundary (each kernel builds its data inside the
+region). No other kernel and no application was measured.
+
+Reproduce, from the repository root (Git Bash):
+
+```
+R="$(rustup which --toolchain stable rustc)"
+./gradlew --offline :compiler:packageNativeJar -PrjcRustc="$R" \
+  -PrjcNativeSource=benchmarks/current/demo/bench/Kernels.java \
+  -PrjcNativeMain=demo.bench.KernelsApp \
+  -PrjcJvmSources=benchmarks/current/demo/bench/KernelsApp.java
+java --enable-native-access=ALL-UNNAMED -jar build/rjc/Kernels.jar
+```
+
+[Raw output](../benchmarks/results/2026-12-08/)
+
 ## Structured scalar flow (2026-12-06)
 
 Compares two Rust renderings of the same Java method,
