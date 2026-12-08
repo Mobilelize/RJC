@@ -312,7 +312,7 @@ public final class VecU16 implements IntoIterator<Character, IntoIterU16> {
      */
     @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<u16>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean eq(VecU16 other) {
-        return Arrays.equals(data, 0, length, other.data, 0, other.length);
+        return dev.rjc.runtime.Java8.equalPrefix(data, length, other.data, other.length);
     }
 
     /**

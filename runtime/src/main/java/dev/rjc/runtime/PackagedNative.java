@@ -167,14 +167,14 @@ public final class PackagedNative {
 
     /** The exception class and message match what the JVM produces for the same Java operation. */
     static Throwable fault(long status, long value) {
-        if (status == NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE) return new NegativeArraySizeException(Long.toString(value));
+        if (status == NativeSignature.STATUS_NEGATIVE_ARRAY_SIZE) return JvmFaults.negativeSize(value);
         if (status == NativeSignature.STATUS_OUT_OF_MEMORY) {
             return new OutOfMemoryError("RJC native allocation failed" + (value < 0 ? "" : " for " + value + " bytes"));
         }
         if (status == NativeSignature.STATUS_DIVIDE_BY_ZERO) return new ArithmeticException("/ by zero");
         if (status == NativeSignature.STATUS_PANIC) return new dev.rjc.rust.Panic("a Rust library function panicked in native code");
         if (status == NativeSignature.STATUS_INDEX_OUT_OF_BOUNDS) {
-            return new ArrayIndexOutOfBoundsException("Index " + (int) value + " out of bounds for length " + (int) (value >>> 32));
+            return JvmFaults.index((int) value, (int) (value >>> 32));
         }
         return new IllegalStateException("unknown RJC native result status " + status);
     }

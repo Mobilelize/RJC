@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 
 /**
  * A library of a native JAR as a file the operating system can load. Both boundaries use it: the
@@ -36,9 +35,11 @@ final class NativeLibraryFile {
             var sha = MessageDigest.getInstance("SHA-256");
             try (var input = new java.security.DigestInputStream(jar.getInputStream(entry), sha);
                  var output = Files.newOutputStream(library, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
-                input.transferTo(output);
+                // InputStream.transferTo is Java 9.
+                byte[] buffer = new byte[1 << 16];
+                for (int read; (read = input.read(buffer)) >= 0; ) output.write(buffer, 0, read);
             }
-            if (!digest.equals(HexFormat.of().formatHex(sha.digest()))) {
+            if (!digest.equals(Java8.hex(sha.digest()))) {
                 throw new IllegalStateException("SHA-256 mismatch for " + resource);
             }
             verified = true;

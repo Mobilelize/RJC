@@ -40,7 +40,7 @@ public final class NativeJarPackager {
             System.exit(2);
         }
         if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=17|21] [--config=rjc.toml] [--native-helper=helper.java] [jvm-source.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [jvm-source.java...]");
             System.exit(2);
         }
         try {
@@ -211,7 +211,7 @@ public final class NativeJarPackager {
                             unit.nativeBodies(), binding, unit.edits())));
         }
         application.addAll(additional);
-        compileJava(primary, helper, application, classes, support, jni ? release : FFM_RELEASE);
+        compileJava(primary, helper, application, classes, support, jni ? Math.max(release, JniBoundary.COMPILED_RELEASE) : FFM_RELEASE);
         Path versioned = null;
         Path versionedSupport = null;
         if (both) {
@@ -235,6 +235,9 @@ public final class NativeJarPackager {
                         + " declare different call methods: " + difference);
             }
         }
+        // javac writes these sources for Java 17 at the lowest. For an older JVM the class files are
+        // rewritten, and what they use of the Java library is checked against that release.
+        if (jni && release < JniBoundary.COMPILED_RELEASE) downgrade(release, List.of(classes, support));
         Path nativeJar = work.resolve("application.jar");
         var sourceDigests = new StringBuilder(sourceDigest(translation.java()));
         for (Path dependency : helpers) sourceDigests.append(sourceDigest(Files.readString(dependency)));
@@ -554,7 +557,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.Java17.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class));
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)
                 : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.NativeSlices.class));
         for (Class<?> helper : helpers) {
@@ -564,6 +567,9 @@ public final class NativeJarPackager {
         // The generated Rust library classes, for JVM code in the JAR, and the Option they return.
         try {
             classes.add(Class.forName("dev.rjc.runtime.NativeLibraryFile"));
+            var cleaner = Class.forName("dev.rjc.runtime.NativeCleaner");
+            classes.add(cleaner);
+            classes.addAll(List.of(cleaner.getDeclaredClasses()));
             for (String name : RustIntrinsic.RUNTIME_CLASSES) {
                 var generated = Class.forName(name);
                 classes.add(generated);
@@ -585,6 +591,34 @@ public final class NativeJarPackager {
                 Files.copy(input, output);
             }
         }
+    }
+
+    /**
+     * Rewrites every class file under the roots, in place, for a Java release below 17, and fails
+     * when the classes use a class, method or field of the Java library that the release lacks.
+     */
+    static void downgrade(int release, List<Path> roots) throws IOException {
+        var classes = new LinkedHashMap<String, byte[]>();
+        var files = new LinkedHashMap<String, Path>();
+        for (Path root : roots) {
+            try (var walk = Files.walk(root)) {
+                for (Path file : walk.filter(path -> path.toString().endsWith(".class")).sorted().toList()) {
+                    String relative = root.relativize(file).toString().replace('\\', '/');
+                    String name = relative.substring(0, relative.length() - ".class".length());
+                    if (files.put(name, file) != null) throw new IllegalArgumentException("class " + name + " exists twice");
+                    classes.put(name, Files.readAllBytes(file));
+                }
+            }
+        }
+        var lowered = ClassDowngrade.apply(classes, release);
+        try (var api = JavaApi.of(release)) {
+            var missing = api.missing(lowered);
+            if (!missing.isEmpty()) {
+                throw new IllegalArgumentException("the program uses what Java " + release + " does not have:\n  "
+                        + String.join("\n  ", missing));
+            }
+        }
+        for (var entry : lowered.entrySet()) Files.write(files.get(entry.getKey()), entry.getValue());
     }
 
     /** The name and descriptor of every method of a binding class that other classes call. */
@@ -609,8 +643,9 @@ public final class NativeJarPackager {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         try (var files = compiler.getStandardFileManager(null, null, java.nio.charset.StandardCharsets.UTF_8)) {
-            var options = List.of("--release", Integer.toString(release), "-proc:none", "-classpath", support.toString(),
-                    "-sourcepath", "", "-d", classes.toString());
+            // Concatenation without a bootstrap method of Java 9, so that the classes can be rewritten for Java 8.
+            var options = List.of("--release", Integer.toString(release), "-proc:none", "-XDstringConcat=inline",
+                    "-classpath", support.toString(), "-sourcepath", "", "-d", classes.toString());
             if (!compiler.getTask(null, files, null, options, null, files.getJavaFileObjectsFromPaths(sources)).call()) {
                 throw new IllegalArgumentException("javac rejected generated bindings or application sources");
             }

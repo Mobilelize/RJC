@@ -26,7 +26,9 @@ final class JniBoundary {
     /** The Java release of a JNI native JAR unless the build names another. */
     static final int RELEASE = 21;
     /** The Java releases a JNI native JAR can be built for. The runtime classes it carries are compiled for the lowest. */
-    static final List<Integer> RELEASES = List.of(17, 21);
+    static final List<Integer> RELEASES = List.of(8, 11, 17, 21);
+    /** The lowest release javac compiles the sources of a native JAR for; below it the class files are rewritten. */
+    static final int COMPILED_RELEASE = 17;
 
     private JniBoundary() {}
 
@@ -53,7 +55,7 @@ final class JniBoundary {
     }
 
     /** Native methods of the binding class that belong to the boundary itself. */
-    private static final List<String> OWN = List.of("abi", "cpu", "built", "adopt");
+    private static final List<String> OWN = List.of("abi", "cpu", "built", "adopt", "style");
 
     private static List<Export> exports(List<RustKernelEmitter.Binding> bindings) {
         var exports = new ArrayList<Export>();
@@ -118,43 +120,53 @@ final class JniBoundary {
                 // it calls the exported function of the same name and turns a fault into a Java exception.
                 #[allow(dead_code)]
                 type RjcJniEnv = *mut *const [*const core::ffi::c_void; 229];
+
+                // How this JVM words a bad array index and a negative array size (JvmFaults.style of the
+                // runtime): bit 1 for the index alone, bit 2 for no message. The binding class says it once.
+                #[allow(dead_code)]
+                static RJC_JNI_STYLE: core::sync::atomic::AtomicI64 = core::sync::atomic::AtomicI64::new(0);
                 """);
         if (exports.stream().anyMatch(Export::checked)) {
             code.append("""
 
                     // Safety: env is the JNI environment the JVM passed to the native method that is running.
                     // Entries 6 and 14 of its table are FindClass and ThrowNew (JNI specification).
-                    unsafe fn __rjc_jni_throw(env: RjcJniEnv, class: &str, message: String) {
+                    unsafe fn __rjc_jni_throw(env: RjcJniEnv, class: &str, message: Option<String>) {
                         let find: unsafe extern "system" fn(RjcJniEnv, *const core::ffi::c_char) -> *mut core::ffi::c_void =
                             unsafe { core::mem::transmute((**env)[6]) };
                         let throw: unsafe extern "system" fn(RjcJniEnv, *mut core::ffi::c_void, *const core::ffi::c_char) -> i32 =
                             unsafe { core::mem::transmute((**env)[14]) };
                         let class = std::ffi::CString::new(class).unwrap_or_default();
-                        let message = std::ffi::CString::new(message).unwrap_or_default();
+                        // Without a message the exception has none, as when the JVM gives none.
+                        let message = message.map(|text| std::ffi::CString::new(text).unwrap_or_default());
                         // When the class is not found, the JVM has already made NoClassDefFoundError pending.
                         let found = unsafe { find(env, class.as_ptr()) };
                         if !found.is_null() {
-                            unsafe { throw(env, found, message.as_ptr()) };
+                            unsafe { throw(env, found, message.as_ref().map_or(core::ptr::null(), |text| text.as_ptr())) };
                         }
                     }
 
-                    // The exception class and message match what the JVM produces for the same Java operation.
+                    // The exception class and message match what this JVM produces for the same Java operation.
                     unsafe fn __rjc_jni_result(env: RjcJniEnv, result: RjcResult) -> i64 {
                         if result.status == %d {
                             return result.value;
                         }
+                        let style = RJC_JNI_STYLE.load(core::sync::atomic::Ordering::Relaxed);
                         let (class, message) = match result.status {
-                            %d => ("java/lang/ArithmeticException", String::from("/ by zero")),
-                            %d => ("java/lang/ArrayIndexOutOfBoundsException", format!("Index {} out of bounds for length {}",
-                                result.value as i32, ((result.value as u64) >> 32) as i32)),
-                            %d => ("java/lang/NegativeArraySizeException", result.value.to_string()),
-                            %d => ("java/lang/OutOfMemoryError", if result.value < 0 {
+                            %d => ("java/lang/ArithmeticException", Some(String::from("/ by zero"))),
+                            %d => ("java/lang/ArrayIndexOutOfBoundsException", Some(if style & 1 != 0 {
+                                (result.value as i32).to_string()
+                            } else {
+                                format!("Index {} out of bounds for length {}", result.value as i32, ((result.value as u64) >> 32) as i32)
+                            })),
+                            %d => ("java/lang/NegativeArraySizeException", if style & 2 != 0 { None } else { Some(result.value.to_string()) }),
+                            %d => ("java/lang/OutOfMemoryError", Some(if result.value < 0 {
                                 String::from("RJC native allocation failed")
                             } else {
                                 format!("RJC native allocation failed for {} bytes", result.value)
-                            }),
-                            %d => ("dev/rjc/rust/Panic", String::from("a Rust library function panicked in native code")),
-                            other => ("java/lang/IllegalStateException", format!("unknown RJC native result status {other}")),
+                            })),
+                            %d => ("dev/rjc/rust/Panic", Some(String::from("a Rust library function panicked in native code"))),
+                            other => ("java/lang/IllegalStateException", Some(format!("unknown RJC native result status {other}"))),
                         };
                         unsafe { __rjc_jni_throw(env, class, message) };
                         0
@@ -206,6 +218,7 @@ final class JniBoundary {
                     .append(export.checked() ? "unsafe { __rjc_jni_result(env, " + call + ") }" : call).append("\n}\n");
         }
         String built = owner + mangle("n_built");
+        String styled = owner + mangle("n_style");
         code.append("""
 
                 // The processor level this library was built for: 3 for x86-64-v3, else 1.
@@ -215,7 +228,15 @@ final class JniBoundary {
                 pub unsafe extern "system" fn %s(env: RjcJniEnv, class: *mut core::ffi::c_void) -> i64 {
                     if cfg!(all(target_arch = "x86_64", target_feature = "avx2")) { 3 } else { 1 }
                 }
-                """.formatted(built));
+
+                // Safety: called by the JVM as the native method `n_style`.
+                #[no_mangle]
+                #[allow(unused_variables)]
+                pub unsafe extern "system" fn %s(env: RjcJniEnv, class: *mut core::ffi::c_void, style: i64) -> i64 {
+                    RJC_JNI_STYLE.store(style, core::sync::atomic::Ordering::Relaxed);
+                    0
+                }
+                """.formatted(built, styled));
         var table = new StringBuilder();
         for (var export : exports) {
             table.append("        RjcJniMethod { name: ").append(bytes("n_" + export.method())).append(", signature: ")
@@ -223,7 +244,9 @@ final class JniBoundary {
                     .append(" as *const core::ffi::c_void },\n");
         }
         table.append("        RjcJniMethod { name: ").append(bytes("n_built")).append(", signature: ").append(bytes("()J"))
-                .append(", function: ").append(built).append(" as *const core::ffi::c_void },\n");
+                .append(", function: ").append(built).append(" as *const core::ffi::c_void },\n")
+                .append("        RjcJniMethod { name: ").append(bytes("n_style")).append(", signature: ").append(bytes("(J)J"))
+                .append(", function: ").append(styled).append(" as *const core::ffi::c_void },\n");
         code.append("""
 
                 // Only the library built for x86-64-v3 has this function. The JVM has bound the native methods of
@@ -356,11 +379,12 @@ final class JniBoundary {
                 .append("    if (advanced != null) {\n      java.lang.System.load(advanced);\n")
                 .append("      ").append(runtime).append(".requireAdopted(n_adopt(), built = n_built());\n")
                 .append("      ").append(runtime).append(".requireAbi(n_abi(), ").append(NativeSignature.ABI_VERSION).append("L);\n    }\n")
-                .append("    ").append(runtime).append(".loaded(built);\n  }\n")
+                .append("    ").append(runtime).append(".loaded(built);\n    n_style(").append(dev.rjc.runtime.JvmFaults.class.getCanonicalName()).append(".style());\n  }\n")
                 .append("  private static native long n_abi();\n")
                 .append("  private static native long n_cpu();\n")
                 .append("  private static native long n_built();\n")
-                .append("  private static native long n_adopt();\n");
+                .append("  private static native long n_adopt();\n")
+                .append("  private static native long n_style(long a0);\n");
         for (var method : translation.bindings()) {
             if (method.signature() == NativeSignature.TWO_INTS) {
                 code.append("  private static native int n_").append(method.name()).append("(int a0, int a1);\n")
@@ -414,7 +438,7 @@ final class JniBoundary {
                     lengths.add(rules + ".borrows(arg" + index + ".length)");
                     checks.append("    java.util.Objects.requireNonNull(arg").append(index).append(", \"")
                             .append(method.arguments().get(index - leading)).append("\");\n")
-                            .append("    java.util.Objects.checkFromIndexSize(arg").append(index).append(".offset, arg").append(index)
+                            .append("    ").append(rules).append(".inside(arg").append(index).append(".offset, arg").append(index)
                             .append(".length, arg").append(index).append(".data.length);\n");
                 }
                 // Rust's rule for a slice that may be written: nothing else refers to its elements.

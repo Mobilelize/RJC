@@ -1,6 +1,5 @@
 package dev.rjc.runtime;
 
-import java.lang.ref.Cleaner;
 import java.util.function.LongConsumer;
 
 /**
@@ -8,11 +7,9 @@ import java.util.function.LongConsumer;
  * the function that frees it. Generated code asks for the address before every call.
  */
 public final class NativeHandle {
-    private static final Cleaner CLEANER = Cleaner.create();
-
     private final Thread owner = Thread.currentThread();
     private final State state;
-    private final Cleaner.Cleanable cleanable;
+    private final NativeCleaner.Registration cleanable;
 
     /** Does not refer to the holder, so that the holder can become unreachable. */
     private static final class State implements Runnable {
@@ -34,7 +31,7 @@ public final class NativeHandle {
 
     private NativeHandle(Object holder, long address, LongConsumer free) {
         state = new State(address, free);
-        cleanable = CLEANER.register(holder, state);
+        cleanable = NativeCleaner.register(holder, state);
     }
 
     /** The holder is the Java object; when it is unreachable and was not closed, the value is freed. */
@@ -54,7 +51,7 @@ public final class NativeHandle {
 
     public long use() {
         if (Thread.currentThread() != owner) {
-            throw Java17.wrongThread("a native object is used only by the thread that created it");
+            throw Java8.wrongThread("a native object is used only by the thread that created it");
         }
         long address = state.address;
         if (address == 0) throw new IllegalStateException("the native object is closed");
@@ -64,7 +61,7 @@ public final class NativeHandle {
     /** Frees the value. A second call does nothing. */
     public void close() {
         if (Thread.currentThread() != owner) {
-            throw Java17.wrongThread("a native object is closed by the thread that created it");
+            throw Java8.wrongThread("a native object is closed by the thread that created it");
         }
         cleanable.clean();
     }

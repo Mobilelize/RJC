@@ -141,7 +141,7 @@ public final class U64 {
      */
     @Rust("#overflowing_mul")
     public static Tuple2<Long, Boolean> overflowingMul(long self, long rhs) {
-        long result = self * rhs; return new Tuple2<>((long) (self * rhs), dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs) != 0);
+        long result = self * rhs; return new Tuple2<>((long) (self * rhs), dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs) != 0);
     }
 
     /**
@@ -150,7 +150,7 @@ public final class U64 {
      */
     @Rust("#checked_mul")
     public static Option<Long> checkedMul(long self, long rhs) {
-        long result = self * rhs; return dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs) != 0 ? Option.none() : Option.some((long) (self * rhs));
+        long result = self * rhs; return dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs) != 0 ? Option.none() : Option.some((long) (self * rhs));
     }
 
     /**
@@ -159,7 +159,7 @@ public final class U64 {
      */
     @Rust("#saturating_mul")
     public static long saturatingMul(long self, long rhs) {
-        long result = self * rhs; return dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs) != 0 ? (long) -1 : (long) (self * rhs);
+        long result = self * rhs; return dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs) != 0 ? (long) -1 : (long) (self * rhs);
     }
 
     /**
@@ -168,7 +168,7 @@ public final class U64 {
      */
     @Rust("#strict_mul")
     public static long strictMul(long self, long rhs) {
-        long result = self * rhs; if (dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs) != 0) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
+        long result = self * rhs; if (dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs) != 0) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
     }
 
     /**
@@ -582,7 +582,7 @@ public final class U64 {
      */
     @Rust("#checked_pow")
     public static Option<Long> checkedPow(long self, int exp) {
-        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java17.unsignedMultiplyHigh(power, base) != 0; power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java17.unsignedMultiplyHigh(base, base) != 0; base = (long) (base * base); } return overflow ? Option.none() : Option.some(power);
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.unsignedMultiplyHigh(power, base) != 0; power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.unsignedMultiplyHigh(base, base) != 0; base = (long) (base * base); } return overflow ? Option.none() : Option.some(power);
     }
 
     /**
@@ -593,7 +593,7 @@ public final class U64 {
      */
     @Rust("#overflowing_pow")
     public static Tuple2<Long, Boolean> overflowingPow(long self, int exp) {
-        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java17.unsignedMultiplyHigh(power, base) != 0; power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java17.unsignedMultiplyHigh(base, base) != 0; base = (long) (base * base); } return new Tuple2<>(power, overflow);
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.unsignedMultiplyHigh(power, base) != 0; power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.unsignedMultiplyHigh(base, base) != 0; base = (long) (base * base); } return new Tuple2<>(power, overflow);
     }
 
     /**
@@ -603,7 +603,7 @@ public final class U64 {
      */
     @Rust("#saturating_pow")
     public static long saturatingPow(long self, int exp) {
-        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java17.unsignedMultiplyHigh(power, base) != 0; power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java17.unsignedMultiplyHigh(base, base) != 0; base = (long) (base * base); } return overflow ? ((long) -1) : power;
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.unsignedMultiplyHigh(power, base) != 0; power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.unsignedMultiplyHigh(base, base) != 0; base = (long) (base * base); } return overflow ? ((long) -1) : power;
     }
 
     /**
@@ -613,7 +613,7 @@ public final class U64 {
      */
     @Rust("#strict_pow")
     public static long strictPow(long self, int exp) {
-        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java17.unsignedMultiplyHigh(power, base) != 0; power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java17.unsignedMultiplyHigh(base, base) != 0; base = (long) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.unsignedMultiplyHigh(power, base) != 0; power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.unsignedMultiplyHigh(base, base) != 0; base = (long) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
     }
 
     /**
@@ -737,7 +737,7 @@ public final class U64 {
      */
     @Rust("#carrying_mul")
     public static Tuple2<Long, Long> carryingMul(long self, long rhs, long carry) {
-        long low = self * rhs; long high = dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs); long total = low + carry; if (Long.compareUnsigned(total, low) < 0) high++; return new Tuple2<>(total, high);
+        long low = self * rhs; long high = dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs); long total = low + carry; if (Long.compareUnsigned(total, low) < 0) high++; return new Tuple2<>(total, high);
     }
 
     /**
@@ -1101,7 +1101,7 @@ public final class U64 {
      */
     @Rust(value = "core::ops::Mul::mul", part = "u64")
     public static long mul(long self, long rhs) {
-        long result = self * rhs; if (dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs) != 0) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
+        long result = self * rhs; if (dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs) != 0) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
     }
 
     /**

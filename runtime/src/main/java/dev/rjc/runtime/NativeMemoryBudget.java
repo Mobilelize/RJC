@@ -45,7 +45,7 @@ public final class NativeMemoryBudget {
      */
     public static long admitArray(int size, int elementBytes) {
         if (elementBytes < 1) throw new IllegalArgumentException("invalid native element size");
-        if (size < 0) throw new NegativeArraySizeException(Integer.toString(size));
+        if (size < 0) throw JvmFaults.negativeSize(size);
         long bytes = (long) size * elementBytes;
         var budget = configured();
         if (!budget.reserve(bytes)) {

@@ -319,7 +319,7 @@ public final class VecISize implements IntoIterator<Long, IntoIterISize> {
      */
     @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<isize>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean eq(VecISize other) {
-        return Arrays.equals(data, 0, length, other.data, 0, other.length);
+        return dev.rjc.runtime.Java8.equalPrefix(data, length, other.data, other.length);
     }
 
     /**

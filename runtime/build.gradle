@@ -30,6 +30,9 @@ sourceSets {
 
 tasks.named('compileJava', JavaCompile) {
     options.release = 17
+    // String concatenation as javac wrote it before Java 9, without a bootstrap method: these
+    // classes are also rewritten for Java 8 and 11 (ClassDowngrade in the compiler).
+    options.compilerArgs += ['-XDstringConcat=inline']
 }
 
 tasks.named('compileFfmJava', JavaCompile) {

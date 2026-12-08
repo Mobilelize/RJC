@@ -26,11 +26,11 @@ public final class PrimitiveFamilyApp {
         try {
             PrimitiveFamily.borrowedWindow(0);
             throw new AssertionError("borrowed indexing must check bounds");
-        } catch (ArrayIndexOutOfBoundsException expected) { message("Index -1 out of bounds for length 0", expected); }
+        } catch (ArrayIndexOutOfBoundsException expected) { message(indexMessage(-1, 0), expected); }
         try {
             PrimitiveFamily.updateArray(0);
             throw new AssertionError("empty array must reject its first store");
-        } catch (ArrayIndexOutOfBoundsException expected) { message("Index 0 out of bounds for length 0", expected); }
+        } catch (ArrayIndexOutOfBoundsException expected) { message(indexMessage(0, 0), expected); }
         try {
             PrimitiveFamily.updateArray(-1);
             throw new AssertionError("negative array length must throw");
@@ -43,7 +43,7 @@ public final class PrimitiveFamilyApp {
             try {
                 PrimitiveFamily.compoundStoreFault(5);
                 throw new AssertionError("compound store must check bounds before evaluating its value");
-            } catch (ArrayIndexOutOfBoundsException expected) { message("Index 5 out of bounds for length 5", expected); }
+            } catch (ArrayIndexOutOfBoundsException expected) { message(indexMessage(5, 5), expected); }
         }
         equal(Long.MIN_VALUE, PrimitiveFamily.quotient(Long.MIN_VALUE, -1));
         equal(0, PrimitiveFamily.predicate(false, 7, 0, false) ? 1 : 0);
@@ -131,6 +131,16 @@ public final class PrimitiveFamilyApp {
             if (!done && !skipped) total -= row;
         }
         return total < 0 ? total : total * 2;
+    }
+
+    /** What this JVM itself says for the index: the text differs between Java versions. */
+    private static String indexMessage(int index, int length) {
+        try {
+            int[] values = new int[length];
+            return Integer.toString(values[index]);
+        } catch (ArrayIndexOutOfBoundsException own) {
+            return own.getMessage();
+        }
     }
 
     private static void message(String expected, RuntimeException failure) {

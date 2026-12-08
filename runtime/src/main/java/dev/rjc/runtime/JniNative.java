@@ -36,15 +36,15 @@ public final class JniNative {
         String os = System.getProperty("os.name", "");
         String arch = System.getProperty("os.arch", "");
         var platform = NativeTarget.detect(os, arch);
-        if (platform.isEmpty()) throw NativeLibraryFile.missing(os + "/" + arch);
-        NativeTarget target = platform.orElseThrow();
+        if (!platform.isPresent()) throw NativeLibraryFile.missing(os + "/" + arch);
+        NativeTarget target = platform.get();
         String resource = advanced ? target.advancedResource() : target.resource();
         if (resource == null) return null;
         var source = binding.getProtectionDomain().getCodeSource();
         if (source == null || !source.getLocation().getProtocol().equals("file")) {
             throw new IllegalStateException("RJC native JAR requires a local file code source");
         }
-        try (var jar = new java.util.jar.JarFile(Path.of(source.getLocation().toURI()).toFile())) {
+        try (var jar = new java.util.jar.JarFile(java.nio.file.Paths.get(source.getLocation().toURI()).toFile())) {
             var manifest = jar.getManifest();
             if (manifest == null) throw new IllegalStateException("missing RJC native JAR manifest");
             if (manifest.getAttributes(resource) == null && jar.getJarEntry(resource) == null) {

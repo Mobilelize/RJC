@@ -163,7 +163,7 @@ public final class F32 {
      */
     @Rust("#mul_add")
     public static float mulAdd(float self, float a, float b) {
-        return Math.fma(self, a, b);
+        return dev.rjc.runtime.Java8.fma(self, a, b);
     }
 
     /**

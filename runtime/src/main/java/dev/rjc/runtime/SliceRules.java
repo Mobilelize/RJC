@@ -19,6 +19,17 @@ public final class SliceRules {
     }
 
     /**
+     * Rejects a slice that does not lie inside its array, with the exception and message of
+     * Objects.checkFromIndexSize (Java 9).
+     */
+    public static void inside(int offset, int length, int arrayLength) {
+        if ((offset | length | arrayLength) < 0 || length > arrayLength - offset) {
+            throw new IndexOutOfBoundsException("Range [" + offset + ", " + offset + " + " + length + ") out of bounds for length "
+                    + arrayLength);
+        }
+    }
+
+    /**
      * Rejects two slices of one array that share an element, when native code may write one of
      * them: Rust requires that nothing else refers to memory it may write.
      */

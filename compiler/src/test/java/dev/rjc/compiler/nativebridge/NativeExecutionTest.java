@@ -91,28 +91,47 @@ class NativeExecutionTest {
         assertTrue(Files.isRegularFile(Path.of(java21)), "a Java 21 launcher is required for the JNI boundary: " + java21);
         {
             Path jni = NativeJarPackager.build(source, directory.resolve("packaged-jni"), System.getProperty("rjc.rustc", ""),
-                    List.of(host), example.main(), false, helpers, application, NativeJarPackager.BOTH, 17);
-            // The JAR is built for Java 17. There the program is compared with itself on a plain Java 17
-            // JVM, compiled for that release: the JDK's own text of a float changed in Java 19.
-            String java17 = System.getProperty("rjc.java17", "");
-            assertTrue(Files.isRegularFile(Path.of(java17)), "a Java 17 launcher is required for the JNI boundary: " + java17);
+                    List.of(host), example.main(), false, helpers, application, NativeJarPackager.BOTH, 8);
+            // The JAR is built for Java 8. On each older JVM the program is compared with itself on
+            // that JVM without native code: the JDK's own text of a float changed in Java 19. The plain
+            // classes are compiled for Java 17 and, for Java 8 and 11, rewritten as the packager does.
             Path plain17 = Files.createDirectory(directory.resolve("plain17"));
-            var javac17 = new ArrayList<>(List.of(tool("javac"), "--release", "17", "-cp", runtime, "-d", plain17.toString(), source.toString()));
+            var javac17 = new ArrayList<>(List.of(tool("javac"), "--release", "17", "-XDstringConcat=inline", "-cp", runtime,
+                    "-d", plain17.toString(), source.toString()));
             helpers.forEach(path -> javac17.add(path.toString()));
             application.forEach(path -> javac17.add(path.toString()));
             run(directory, 0, javac17);
-            String expected17 = run(directory, 0, List.of(java17, "-Xverify:all", "-cp", plain17 + java.io.File.pathSeparator + runtime, example.main()));
-            assertFalse(expected17.isBlank());
-            String native17 = run(directory, 0, List.of(java17, "-Xverify:all", "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
-            assertTrue(native17.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")), native17);
-            assertEquals(expected17.lines().toList(), native17.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
-            if (example.source().equals(PARTICLES)) {
-                // Java 17 has no WrongThreadException.
-                assertEquals("java.lang.IllegalStateException: a native object is used only by the thread that created it",
-                        run(directory, 0, List.of(java17, "-jar", jni.toString(), "thread")).strip());
+            copyClasses(Path.of(runtime), plain17);
+            for (int version : List.of(8, 11, 17)) {
+                String java = System.getProperty("rjc.java" + version, "");
+                if (java.equals("skip")) {
+                    System.out.println("NOT RUN: Java " + version + " runs of " + example.source() + " skipped by -PrjcSkipJava" + version + "=true");
+                    continue;
+                }
+                assertTrue(Files.isRegularFile(Path.of(java)), "a Java " + version + " launcher is required for the JNI boundary: " + java);
+                Path plainThere = plain17;
+                if (version < 17) {
+                    plainThere = Files.createDirectory(directory.resolve("plain" + version));
+                    copyClasses(plain17, plainThere);
+                    NativeJarPackager.downgrade(version, List.of(plainThere));
+                }
+                String expectedThere = run(directory, 0, List.of(java, "-Xverify:all", "-cp", plainThere.toString(), example.main()));
+                assertFalse(expectedThere.isBlank());
+                String nativeThere = run(directory, 0, List.of(java, "-Xverify:all", "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
+                assertTrue(nativeThere.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")),
+                        nativeThere);
+                assertEquals(expectedThere.lines().toList(),
+                        nativeThere.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList(), "Java " + version);
+                if (example.source().equals(PARTICLES)) {
+                    // Before Java 19 there is no WrongThreadException.
+                    assertEquals("java.lang.IllegalStateException: a native object is used only by the thread that created it",
+                            run(directory, 0, List.of(java, "-jar", jni.toString(), "thread")).strip(), "Java " + version);
+                    assertTrue(run(directory, 1, List.of(java, "-jar", jni.toString(), "closed"))
+                            .contains("IllegalStateException: the native object is closed"), "Java " + version);
+                }
             }
             try (var packaged = new java.util.jar.JarFile(jni.toFile())) {
-                assertEquals("17", packaged.getManifest().getMainAttributes().getValue("RJC-Java-Release"));
+                assertEquals("8", packaged.getManifest().getMainAttributes().getValue("RJC-Java-Release"));
                 assertEquals("both", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
                 assertEquals("true", packaged.getManifest().getMainAttributes().getValue("Multi-Release"));
                 assertTrue(packaged.getEntry("dev/rjc/runtime/PackagedNative.class") == null,
@@ -335,6 +354,35 @@ class NativeExecutionTest {
             NativeJarPackager.build(source, directory.resolve("packaged"), System.getProperty("rjc.rustc", ""),
                     List.of(host), "AdaptedApp", false, List.of(), List.of(app));
         });
+    }
+
+    /**
+     * Copies the class files of a directory or JAR that are for Java 17 or lower; the runtime's
+     * classes over the foreign-function API are for Java 22 and are left out.
+     */
+    private static void copyClasses(Path from, Path to) throws IOException {
+        var classes = new java.util.LinkedHashMap<String, byte[]>();
+        if (Files.isDirectory(from)) {
+            try (var walk = Files.walk(from)) {
+                for (Path file : walk.filter(path -> path.toString().endsWith(".class")).toList()) {
+                    classes.put(from.relativize(file).toString(), Files.readAllBytes(file));
+                }
+            }
+        } else {
+            try (var jar = new java.util.jar.JarFile(from.toFile())) {
+                for (var entry : jar.stream().filter(file -> file.getName().endsWith(".class")).toList()) {
+                    try (var input = jar.getInputStream(entry)) { classes.put(entry.getName(), input.readAllBytes()); }
+                }
+            }
+        }
+        for (var entry : classes.entrySet()) {
+            byte[] bytes = entry.getValue();
+            int major = ((bytes[6] & 0xff) << 8) | (bytes[7] & 0xff);
+            if (major > 61) continue;
+            Path target = to.resolve(entry.getKey());
+            Files.createDirectories(target.getParent());
+            Files.write(target, bytes);
+        }
     }
 
     private static String tool(String name) {

@@ -312,7 +312,7 @@ public final class VecI8 implements IntoIterator<Byte, IntoIterI8> {
      */
     @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<i8>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
     public boolean eq(VecI8 other) {
-        return Arrays.equals(data, 0, length, other.data, 0, other.length);
+        return dev.rjc.runtime.Java8.equalPrefix(data, length, other.data, other.length);
     }
 
     /**

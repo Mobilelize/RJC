@@ -2441,4 +2441,24 @@ is MIT OR Apache-2.0; no implementation was copied.
   compile error for release 17 is the evidence). Negative result:
   release 11 and 8 fail on records, sealed interfaces and type
   patterns across the generated library.
+- D086 (implementation, 2026-12-08): Java 8 and 11, D-2026-12-08-12.
+  Measured first (scan of 175 runtime classes against `rt.jar` of
+  Corretto 1.8.0_432): 10 records, 30 `ObjectMethods` sites, 3 sealed,
+  16 nest groups, 92 `StringConcatFactory` sites, and `Cleaner`,
+  `HexFormat`, `Math.fma`, `Math.multiplyHigh`, range `Arrays.equals`,
+  `Path.of`, `transferTo`, two `Optional` methods; no private
+  interface methods. Source evidence: `lib/ct.sym` of Temurin 25.0.3
+  (20,668 entries, 167 release groups; layout read from the file
+  itself). `multiplyHighPortable` is the algorithm of Warren,
+  Hacker's Delight 8-2, which OpenJDK `Math.java` (`jdk-25+36`, lines
+  1400 to 1418) also uses; written from the algorithm. Verified: nine
+  examples on Corretto 1.8.0_432 with `-Xverify:all`; rewritten
+  records equal to javac's on the test JVM. Found by running on Java
+  8: its texts for a bad index and a negative size differ (`-1`, no
+  message). Java 11 verified later the same day on Microsoft JDK 11.0.33.1
+  (nine examples). Not verified: the documented results of
+  `ObjectMethods` from OpenJDK source (the evidence is the comparison
+  with javac's records); HotSpot 8 `ThrowNew` with a null message from
+  source (the Java 8 run of `Arithmetic` is the evidence). Pending:
+  Retrolambda, D8 desugaring, Jabel, JvmDowngrader as precedents.
 

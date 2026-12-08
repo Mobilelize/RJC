@@ -381,6 +381,95 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-12 — Java 8 and 11: class files compiled for Java 17 are rewritten
+
+Implemented 2026-12-08. Owner direction the same day: Java 8 is the
+floor and Java 11 is supported; no mechanism is dropped, only defaults
+are chosen. `-PrjcJavaRelease=8` or `11` (packager `--java-release=`)
+with the boundary `jni` or `both` builds a JAR for that JVM. This
+replaces the limit "Java 8 and 11 not attempted" of D-2026-12-08-11.
+
+The sources (generated library, runtime, generated bindings, the
+program) use records, sealed interfaces and type patterns; javac has
+no target below 16 for them. So javac compiles for Java 17 and RJC
+rewrites the class files (`ClassDowngrade`, ASM tree API). Measured
+before the design, 175 runtime classes against Java 8: 10 records with
+30 `ObjectMethods` call sites, 3 sealed types, 16 nest groups, 92
+string concatenations through `StringConcatFactory`, and eight kinds
+of library use after Java 8.
+
+| Java 17 class file | Rewritten for Java 8 / 11 |
+|---|---|
+| record (`java.lang.Record`, `ObjectMethods` bootstrap) | final class under `Object`; `toString`, `equals`, `hashCode` written as methods with the documented results (`Name[a=1, b=2]`, `31 * h + hash`, `Float.compare`/`Double.compare` for floats) |
+| sealed type | list of permitted subtypes removed (javac has checked it) |
+| nest group (Java 8 only) | removed; a private member another class uses becomes package-private, such a method also final; a private method of the same class is called with `invokespecial` |
+| string concatenation bootstrap (Java 8 only) | not rewritten: javac writes it inline with `-XDstringConcat=inline`; a class that still has it is refused |
+| any other bootstrap method | refused |
+| class-file version | 52 / 55 |
+
+The code of every method stays as javac wrote it; only one branch
+target is written by RJC (in `equals`), with a frame equal to the
+method's start.
+
+Library use. After the rewrite the packager checks every class,
+method and field of the Java library that the classes name against the
+release (`JavaApi`), and fails the build with the list. The data is
+javac's own for `--release`: `lib/ct.sym` of the JDK that runs the
+packager (entries `<releases>/<module>/<class>.sig`, release as a
+digit of base 36; read from Temurin 25.0.3). ct.sym omits non-public
+classes, so a member inherited through one (the superclass of
+`StringBuilder`) is not judged.
+
+The runtime itself no longer names anything after Java 8 (`Java8`):
+`Math.multiplyHigh`, `unsignedMultiplyHigh`, `fma` and the range form
+of `Arrays.equals` are called through constant method handles where
+the JVM has them, so the JIT keeps their intrinsics, and are computed
+by methods of `Java8` where it does not; `Cleaner` is `NativeCleaner`
+(phantom references, one daemon thread); `HexFormat`, `transferTo`,
+`Path.of`, `Optional.isEmpty`, `Objects.checkFromIndexSize` are
+written out.
+
+Exception texts. Java 8 words two faults differently:
+`ArrayIndexOutOfBoundsException: -1` and `NegativeArraySizeException`
+without a message. Native code throws what the JVM it runs on throws:
+`JvmFaults` finds both forms once by doing the operations, and the
+binding class gives them to the library (`n_style`). This is not a
+version test.
+
+Verified (`NativeExecutionTest`, Corretto 1.8.0_432, Microsoft JDK
+11.0.33.1, Temurin 17.0.13
+and 21.0.4, Temurin 22 as the test JVM, Windows x86-64): the nine
+examples from one `both` JAR built for Java 8, with `-Xverify:all`.
+On each older JVM the example is compared with its own plain run
+there, from the same rewritten classes without native code.
+`ClassDowngradeTest`: a program of records (all primitive kinds, NaN,
+negative zero, null, arrays), a sealed interface, private access
+across nested classes and a lambda prints the same from javac's
+classes and from the rewritten ones, for 8 and 11; three refusals.
+
+Limits:
+
+- Java 11 was run after the owner installed a JDK (Microsoft
+  11.0.33.1): the nine examples pass there too. A machine without one
+  fails the gate; `-PrjcSkipJava11=true` skips those runs and prints
+  `NOT RUN`.
+- A program in such a JAR may use only the library of its release;
+  the build says what it uses beyond it. Nothing is substituted for
+  the program's own calls.
+- A private interface method used by another class, and a subclass
+  that declares a method with the name of a widened private method,
+  are refused or not detected respectively; neither occurs in the
+  tree.
+- The methods of `Java8` that stand in on Java 8 are exercised there
+  only by the examples: `multiplyHighPortable` and `fmaPortable` by
+  `RustIntegers` (equal to the native results on its probe values),
+  the range `equals` loops not at all. The runtime's rustc-computed
+  tests run on the test JVM only.
+- Precedents not read: Retrolambda, D8 desugaring, Jabel,
+  JvmDowngrader. The rewrite covers what this tree's class files
+  contain, measured, not the general problem.
+- Speed on Java 8 not measured.
+
 ### D-2026-12-08-11 — Java 17 is the lowest version of a JNI native JAR
 
 Implemented 2026-12-08. `-PrjcJavaRelease=17` (packager
@@ -410,7 +499,7 @@ results.
 
 Limits and differences:
 
-- **Observable difference on Java 17 and 18:** a native object used on
+- **Observable difference before Java 19:** a native object used on
   another thread throws `IllegalStateException`, not
   `WrongThreadException`. Default chosen here; the owner may prefer
   one class on every version.
@@ -422,10 +511,7 @@ Limits and differences:
 - `Java17.unsignedMultiplyHigh` is not the JIT intrinsic that
   `Math.unsignedMultiplyHigh` is on Java 18 and later; cost on the JVM
   not measured (native code does not use it).
-- Java 8 and 11: the generated library uses records, sealed interfaces
-  and type patterns throughout (compile for release 11: 33 uses of
-  type patterns, 7 record files, 3 sealed, in the first errors alone).
-  Not attempted; it needs a second form of the generated classes.
+- Java 8 and 11: see D-2026-12-08-12.
 
 ### D-2026-12-08-10 — one JAR for both boundaries is a multi-release JAR
 

@@ -38,9 +38,13 @@ Updated: 2026-12-06
   the nine examples run from one JAR on Java 17, 21 and 25. The
   runtime classes outside the foreign-function set are compiled for
   Java 17.
-- Limits: Java 17 is the lowest version; on Java 17 a native object
-  used on another thread throws `IllegalStateException`; Java 8 and
-  11 not attempted.
+- `-PrjcJavaRelease=8` or `11`: the classes are compiled for Java 17
+  and rewritten for the older JVM
+  ([decision D-2026-12-08-12](ARCHITECTURE.md#d-2026-12-08-12--java-8-and-11-class-files-compiled-for-java-17-are-rewritten)).
+  The nine examples run from one JAR on Java 8, 11, 17, 21 and 22.
+- Limits: before Java 19 a native object used on another thread throws
+  `IllegalStateException`; the runtime's own tests run on the test
+  JVM only.
 
 ### Native objects (2026-12-08)
 

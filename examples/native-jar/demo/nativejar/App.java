@@ -58,13 +58,13 @@ public final class App {
             Arithmetic.recordBatch(-1);
             throw new AssertionError("expected NegativeArraySizeException for records");
         } catch (NegativeArraySizeException expected) {
-            if (!"-1".equals(expected.getMessage())) throw expected;
+            if (!java.util.Objects.equals(negativeSizeMessage(-1), expected.getMessage())) throw expected;
         }
         try {
             Arithmetic.calculate(-1);
             throw new AssertionError("expected NegativeArraySizeException");
         } catch (NegativeArraySizeException expected) {
-            if (!"-1".equals(expected.getMessage())) throw expected;
+            if (!java.util.Objects.equals(negativeSizeMessage(-1), expected.getMessage())) throw expected;
         }
         // Shut down by hand: an executor is AutoCloseable only since Java 19, and this example also runs on Java 17.
         var executor = java.util.concurrent.Executors.newFixedThreadPool(4);
@@ -95,6 +95,14 @@ public final class App {
         if (Arithmetic.sum(values) != sum || Arithmetic.sumIndexed(values) != sum
                 || Arithmetic.sumWhile(values) != sum || Arithmetic.process(values) != sum / 2) {
             throw new AssertionError("batch integration for " + values.length + " values");
+        }
+    }
+    /** What this JVM itself says for the size: Java 8 says nothing, later versions the size. */
+    private static String negativeSizeMessage(int size) {
+        try {
+            return Integer.toString(new int[size].length);
+        } catch (NegativeArraySizeException own) {
+            return own.getMessage();
         }
     }
 }

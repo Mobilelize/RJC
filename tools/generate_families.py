@@ -242,7 +242,7 @@ FLOAT_RULES = {
     "round_ties_even": lambda t: t.cast("Math.rint(self)"),
     "fract": lambda t: f"self - ({t.trunc('self')})",
     "sqrt": lambda t: t.cast("Math.sqrt(self)"),
-    "mul_add": lambda t: "Math.fma(self, a, b)",
+    "mul_add": lambda t: "dev.rjc.runtime.Java8.fma(self, a, b)",
     "recip": lambda t: f"{t.one} / self",
     "to_degrees": lambda t: "self * 57.2957795130823208767981548141051703f" if t.width == 32 else "self * (180.0 / Math.PI)",
     "to_radians": lambda t: "self * ((float) Math.PI / 180.0f)" if t.width == 32 else "self * (Math.PI / 180.0)",
@@ -307,11 +307,11 @@ def arithmetic(symbol, verb, high):
         before = f"long result = self {symbol} rhs;"
         if t.signed:
             overflow = {"+": "((self ^ result) & (rhs ^ result)) < 0", "-": "((self ^ rhs) & (self ^ result)) < 0",
-                        "*": "Math.multiplyHigh(self, rhs) != (result >> 63)"}[symbol]
+                        "*": "dev.rjc.runtime.Java8.multiplyHigh(self, rhs) != (result >> 63)"}[symbol]
             negative = "(self ^ rhs) < 0" if symbol == "*" else "self < 0"
             return Parts(wrapped, overflow, before, f"{negative} ? {t.minimum} : {t.maximum}", verb=verb)
         overflow = {"+": "Long.compareUnsigned(result, self) < 0", "-": "Long.compareUnsigned(self, rhs) < 0",
-                    "*": "dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs) != 0"}[symbol]
+                    "*": "dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs) != 0"}[symbol]
         return Parts(wrapped, overflow, before, t.maximum if high else t.minimum, verb=verb)
     return parts
 
@@ -517,8 +517,8 @@ def powers(mode):
             if t.width < 64:
                 return f"Long.compareUnsigned({t.exact(left)} * {t.exact(right)}, {t.mask:#x}L) > 0"
             if t.signed:
-                return f"Math.multiplyHigh({left}, {right}) != (({left} * {right}) >> 63)"
-            return f"dev.rjc.runtime.Java17.unsignedMultiplyHigh({left}, {right}) != 0"
+                return f"dev.rjc.runtime.Java8.multiplyHigh({left}, {right}) != (({left} * {right}) >> 63)"
+            return f"dev.rjc.runtime.Java8.unsignedMultiplyHigh({left}, {right}) != 0"
         loop = (f"{t.carrier} power = 1; {t.carrier} base = self; boolean overflow = false; "
                 f"for (int rest = exp; rest != 0; ) {{ "
                 f"if ((rest & 1) != 0) {{ overflow |= {over('power', 'base')}; power = {t.cast('power * base')}; if (rest == 1) break; }} "
@@ -613,7 +613,7 @@ def carrying_mul(t, quotient, remainder):
     if t.width < 64:
         return (f"long exact = {t.exact('self')} * {t.exact('rhs')} + {t.exact('carry')}; "
                 f"return new Tuple2<>({t.cast('exact')}, {t.cast(f'exact >>> {t.width}')});")
-    return ("long low = self * rhs; long high = dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs); long total = low + carry; "
+    return ("long low = self * rhs; long high = dev.rjc.runtime.Java8.unsignedMultiplyHigh(self, rhs); long total = low + carry; "
             "if (Long.compareUnsigned(total, low) < 0) high++; return new Tuple2<>(total, high);")
 
 

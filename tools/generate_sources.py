@@ -349,7 +349,7 @@ def vec_members(t):
         for (int index = 0; index < length; index++) {{
             if (data[index] != other.data[index]) return false;
         }}
-        return true;""" if families.is_float(t) else "return Arrays.equals(data, 0, length, other.data, 0, other.length);")
+        return true;""" if families.is_float(t) else "return dev.rjc.runtime.Java8.equalPrefix(data, length, other.data, other.length);")
     return "\n" + "\n".join([
         member(f"{CLONE}::clone", part, f"@Override public {name} clone()", f"""var copy = new {name}(length);
         System.arraycopy(data, 0, copy.data, 0, length);

@@ -126,7 +126,7 @@ public final class I64 {
      */
     @Rust("#overflowing_mul")
     public static Tuple2<Long, Boolean> overflowingMul(long self, long rhs) {
-        long result = self * rhs; return new Tuple2<>((long) (self * rhs), Math.multiplyHigh(self, rhs) != (result >> 63));
+        long result = self * rhs; return new Tuple2<>((long) (self * rhs), dev.rjc.runtime.Java8.multiplyHigh(self, rhs) != (result >> 63));
     }
 
     /**
@@ -134,7 +134,7 @@ public final class I64 {
      */
     @Rust("#checked_mul")
     public static Option<Long> checkedMul(long self, long rhs) {
-        long result = self * rhs; return Math.multiplyHigh(self, rhs) != (result >> 63) ? Option.none() : Option.some((long) (self * rhs));
+        long result = self * rhs; return dev.rjc.runtime.Java8.multiplyHigh(self, rhs) != (result >> 63) ? Option.none() : Option.some((long) (self * rhs));
     }
 
     /**
@@ -142,7 +142,7 @@ public final class I64 {
      */
     @Rust("#saturating_mul")
     public static long saturatingMul(long self, long rhs) {
-        long result = self * rhs; return Math.multiplyHigh(self, rhs) != (result >> 63) ? (self ^ rhs) < 0 ? Long.MIN_VALUE : Long.MAX_VALUE : (long) (self * rhs);
+        long result = self * rhs; return dev.rjc.runtime.Java8.multiplyHigh(self, rhs) != (result >> 63) ? (self ^ rhs) < 0 ? Long.MIN_VALUE : Long.MAX_VALUE : (long) (self * rhs);
     }
 
     /**
@@ -150,7 +150,7 @@ public final class I64 {
      */
     @Rust("#strict_mul")
     public static long strictMul(long self, long rhs) {
-        long result = self * rhs; if (Math.multiplyHigh(self, rhs) != (result >> 63)) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
+        long result = self * rhs; if (dev.rjc.runtime.Java8.multiplyHigh(self, rhs) != (result >> 63)) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
     }
 
     /**
@@ -589,7 +589,7 @@ public final class I64 {
      */
     @Rust("#checked_pow")
     public static Option<Long> checkedPow(long self, int exp) {
-        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= Math.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= Math.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } return overflow ? Option.none() : Option.some(power);
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } return overflow ? Option.none() : Option.some(power);
     }
 
     /**
@@ -599,7 +599,7 @@ public final class I64 {
      */
     @Rust("#overflowing_pow")
     public static Tuple2<Long, Boolean> overflowingPow(long self, int exp) {
-        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= Math.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= Math.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } return new Tuple2<>(power, overflow);
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } return new Tuple2<>(power, overflow);
     }
 
     /**
@@ -608,7 +608,7 @@ public final class I64 {
      */
     @Rust("#saturating_pow")
     public static long saturatingPow(long self, int exp) {
-        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= Math.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= Math.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } return overflow ? (self < 0 && (exp & 1) != 0 ? Long.MIN_VALUE : Long.MAX_VALUE) : power;
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } return overflow ? (self < 0 && (exp & 1) != 0 ? Long.MIN_VALUE : Long.MAX_VALUE) : power;
     }
 
     /**
@@ -617,7 +617,7 @@ public final class I64 {
      */
     @Rust("#strict_pow")
     public static long strictPow(long self, int exp) {
-        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= Math.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= Math.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
+        long power = 1; long base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= dev.rjc.runtime.Java8.multiplyHigh(power, base) != ((power * base) >> 63); power = (long) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= dev.rjc.runtime.Java8.multiplyHigh(base, base) != ((base * base) >> 63); base = (long) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
     }
 
     /**
@@ -1011,7 +1011,7 @@ public final class I64 {
      */
     @Rust(value = "core::ops::Mul::mul", part = "i64")
     public static long mul(long self, long rhs) {
-        long result = self * rhs; if (Math.multiplyHigh(self, rhs) != (result >> 63)) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
+        long result = self * rhs; if (dev.rjc.runtime.Java8.multiplyHigh(self, rhs) != (result >> 63)) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
     }
 
     /**
