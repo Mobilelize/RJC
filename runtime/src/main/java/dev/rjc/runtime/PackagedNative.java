@@ -195,14 +195,7 @@ public final class PackagedNative {
      * Java allocation is never used instead.
      */
     public static int invokeOwnedArray(MethodHandle handle, int size, int elementBytes) {
-        if (elementBytes < 1) throw new IllegalArgumentException("invalid native element size");
-        if (size < 0) throw new NegativeArraySizeException(Integer.toString(size));
-        long bytes = (long) size * elementBytes;
-        var budget = NativeMemoryBudget.configured();
-        if (!budget.reserve(bytes)) {
-            throw new OutOfMemoryError("RJC native memory budget exceeded: " + bytes + " bytes requested, limit "
-                    + budget.read().limitBytes() + " (rjc.native.memoryBudgetBytes)");
-        }
+        long bytes = NativeMemoryBudget.admitArray(size, elementBytes);
         try (var arena = Arena.ofConfined()) {
             var result = (MemorySegment) handle.invokeExact((java.lang.foreign.SegmentAllocator) arena, size);
             return Math.toIntExact(result(result));
@@ -211,7 +204,7 @@ public final class PackagedNative {
         } catch (Throwable failure) {
             throw new IllegalStateException("RJC owned-array downcall failed", failure);
         } finally {
-            budget.release(bytes);
+            NativeMemoryBudget.releaseArray(bytes);
         }
     }
 }

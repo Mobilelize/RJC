@@ -19,13 +19,21 @@ Updated: 2026-12-06
 
 - `-PrjcNativeBoundary=jni` builds a native JAR for Java 21
   ([decision D-2026-12-08-09](ARCHITECTURE.md#d-2026-12-08-09--a-jni-boundary-for-java-21)).
-- Verified on Temurin 21.0.4: `RustIntegers`, `RustValues`,
-  `RustVectors`, `RustIterators`, `RustSlices`, `Particles`,
-  `MixedBoundary` equal to a plain JVM; slices lent and copied; the
+- Verified on Temurin 21.0.4: all nine examples (`PrimitiveFamily`,
+  `Arithmetic`, `RustIntegers`, `RustValues`, `RustVectors`,
+  `RustIterators`, `RustSlices`, `Particles`, `MixedBoundary`) equal
+  to a plain JVM; the native memory budget refuses as on the other
+  boundary; slices lent and copied; the
   rules of native objects and slices throw as on the other boundary.
-- Measured: [a call 4.5 ns; baseline library only](BENCHMARK-RESULTS.md#jni-boundary-on-java-21-2026-12-08).
-- Limits: Java 21 only; no x86-64-v3 library; `int[]` parameters of
-  the first array ABI fail the build; one boundary per JAR.
+- An x86-64 JAR carries the baseline and the x86-64-v3 library; the
+  second replaces the first at load where the processor allows
+  (`RegisterNatives`), and the load fails if it did not.
+- Measured: [a call 4.5 ns; indexed loop 0.085 ns per element with the x86-64-v3 library](BENCHMARK-RESULTS.md#jni-boundary-on-java-21-2026-12-08).
+- `-PrjcNativeBoundary=both` builds one multi-release JAR: JNI on
+  Java 21, the foreign-function API on Java 22 and later
+  ([decision D-2026-12-08-10](ARCHITECTURE.md#d-2026-12-08-10--one-jar-for-both-boundaries-is-a-multi-release-jar));
+  the nine examples run from it on both.
+- Limits: Java 21 is the lowest version; Java 17 and 8 not attempted.
 
 ### Native objects (2026-12-08)
 

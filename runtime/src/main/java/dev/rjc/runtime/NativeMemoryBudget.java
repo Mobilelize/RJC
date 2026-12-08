@@ -37,6 +37,28 @@ public final class NativeMemoryBudget {
         inUse -= bytes;
     }
 
+    /**
+     * Admits the payload of a native array of {@code size} elements and returns its bytes, which the
+     * caller gives to {@link #releaseArray} after the call. A negative size throws as Java does. A
+     * payload over the budget throws OutOfMemoryError; the authored Java allocation is never used
+     * instead. Both boundaries of a native JAR use this.
+     */
+    public static long admitArray(int size, int elementBytes) {
+        if (elementBytes < 1) throw new IllegalArgumentException("invalid native element size");
+        if (size < 0) throw new NegativeArraySizeException(Integer.toString(size));
+        long bytes = (long) size * elementBytes;
+        var budget = configured();
+        if (!budget.reserve(bytes)) {
+            throw new OutOfMemoryError("RJC native memory budget exceeded: " + bytes + " bytes requested, limit "
+                    + budget.read().limitBytes() + " (rjc.native.memoryBudgetBytes)");
+        }
+        return bytes;
+    }
+
+    public static void releaseArray(long bytes) {
+        configured().release(bytes);
+    }
+
     public record Snapshot(long limitBytes, long inUseBytes, long peakBytes, long admittedCalls, long rejectedCalls) {}
 
     /** Returns requested payload bytes, excluding allocator overhead and other native memory. */

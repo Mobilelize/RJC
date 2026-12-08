@@ -31,8 +31,6 @@ class NativeExecutionTest {
     private static final String RUST_INTEGERS = "RustIntegers.java";
     private static final String RUST_SLICES = "RustSlices.java";
     private static final String PARTICLES = "Particles.java";
-    /** Examples whose int[] parameters use the first array ABI, which the JNI boundary does not carry yet. */
-    private static final java.util.Set<String> JNI_PENDING = java.util.Set.of("PrimitiveFamily.java", "Arithmetic.java");
 
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
         @Override public String toString() { return source; }
@@ -87,24 +85,50 @@ class NativeExecutionTest {
         // There is no JVM fallback, so a native library that fails to load fails this run.
         assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
                 "-jar", jar.toString())));
-        // The same program with the JNI boundary, on a Java 21 JVM, which has no foreign-function API.
+        // The same program as one JAR for both boundaries. A Java 21 JVM, which has no foreign-function
+        // API, uses the JNI binding class; a later JVM uses the one under META-INF/versions/22.
         String java21 = System.getProperty("rjc.java21", "");
         assertTrue(Files.isRegularFile(Path.of(java21)), "a Java 21 launcher is required for the JNI boundary: " + java21);
-        if (JNI_PENDING.contains(example.source())) {
-            // int[] parameters of the first array ABI have no JNI form yet: the build fails, nothing falls back.
-            var refused = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> NativeJarPackager.build(source, directory.resolve("packaged-jni"), System.getProperty("rjc.rustc", ""),
-                            List.of(host), example.main(), false, helpers, application, NativeJarPackager.JNI));
-            assertTrue(refused.getMessage().contains("the JNI boundary passes primitives, slices and native objects"), refused::getMessage);
-        } else {
+        {
             Path jni = NativeJarPackager.build(source, directory.resolve("packaged-jni"), System.getProperty("rjc.rustc", ""),
-                    List.of(host), example.main(), false, helpers, application, NativeJarPackager.JNI);
+                    List.of(host), example.main(), false, helpers, application, NativeJarPackager.BOTH);
             try (var packaged = new java.util.jar.JarFile(jni.toFile())) {
-                assertEquals("jni", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
-                assertTrue(packaged.stream().noneMatch(entry -> entry.getName().endsWith("PackagedNative.class")),
-                        "a JNI native JAR carries no class that needs the foreign-function API");
+                assertEquals("both", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
+                assertEquals("true", packaged.getManifest().getMainAttributes().getValue("Multi-Release"));
+                assertTrue(packaged.getEntry("dev/rjc/runtime/PackagedNative.class") == null,
+                        "a Java 21 JVM sees no class that needs the foreign-function API");
+                assertTrue(packaged.getEntry("META-INF/versions/22/dev/rjc/runtime/PackagedNative.class") != null);
+            }
+            // On the JVM of this test (Java 22 or later) the same JAR binds through the foreign-function API.
+            String later = run(directory, 0, List.of(tool("java"), "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
+            assertTrue(later.contains("rjc-native-startup library-load-and-ffm-lookup"), later);
+            assertFalse(later.contains("jni-library"), later);
+            assertEquals(expected.lines().toList(), later.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
+            if (example.source().equals("MixedBoundary.java")) {
+                // A JAR for the JNI boundary alone has nothing of the other one.
+                Path only = NativeJarPackager.build(source, directory.resolve("packaged-jni-only"), System.getProperty("rjc.rustc", ""),
+                        List.of(host), example.main(), false, helpers, application, NativeJarPackager.JNI);
+                try (var packaged = new java.util.jar.JarFile(only.toFile())) {
+                    assertEquals("jni", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
+                    assertTrue(packaged.stream().noneMatch(entry -> entry.getName().endsWith("PackagedNative.class")),
+                            "a JNI native JAR carries no class that needs the foreign-function API");
+                }
+                assertEquals(expected, run(directory, 0, List.of(java21, "-Xverify:all", "-jar", only.toString())));
             }
             assertEquals(expected, run(directory, 0, List.of(java21, "-Xverify:all", "-jar", jni.toString())));
+            if (host.advancedResource() != null) {
+                // The run above used the library the processor allows. The binding class requires that
+                // the x86-64-v3 library, once loaded, answers its calls; here the choice is reported.
+                try (var packaged = new java.util.jar.JarFile(jni.toFile())) {
+                    assertTrue(packaged.getJarEntry(host.advancedResource()) != null, "the JNI JAR must contain the x86-64-v3 library");
+                }
+                String chosen = run(directory, 0, List.of(java21, "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
+                assertTrue(chosen.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")), chosen);
+                String held = run(directory, 0, List.of(java21, "-Drjc.native.profileStartup=true", "-Drjc.native.cpuLevel=baseline",
+                        "-jar", jni.toString()));
+                assertTrue(held.contains("rjc-native-startup jni-library level=1"), held);
+                assertEquals(expected.lines().toList(), held.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
+            }
             if (example.source().equals(RUST_SLICES) || example.source().equals(PARTICLES)) {
                 // Arrays copied instead of lent.
                 assertEquals(expected, run(directory, 0, List.of(java21, "-Drjc.native.borrowLimitElements=0", "-jar", jni.toString())));
@@ -171,12 +195,14 @@ class NativeExecutionTest {
                     "overlap")).contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument"));
         }
         // Without a native memory budget an allocating kernel fails. It does not run the authored Java body.
-        var starved = List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Drjc.native.memoryBudgetBytes=0",
-                "-jar", jar.toString());
-        if (example.allocates()) {
-            assertTrue(run(directory, 1, starved).contains("java.lang.OutOfMemoryError: RJC native memory budget exceeded"));
-        } else {
-            assertEquals(expected, run(directory, 0, starved));
+        for (var starved : List.of(
+                List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Drjc.native.memoryBudgetBytes=0", "-jar", jar.toString()),
+                List.of(java21, "-Drjc.native.memoryBudgetBytes=0", "-jar", directory.resolve("packaged-jni").resolve(jar.getFileName()).toString()))) {
+            if (example.allocates()) {
+                assertTrue(run(directory, 1, starved).contains("java.lang.OutOfMemoryError: RJC native memory budget exceeded"));
+            } else {
+                assertEquals(expected, run(directory, 0, starved));
+            }
         }
     }
 

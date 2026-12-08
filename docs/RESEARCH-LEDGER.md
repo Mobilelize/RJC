@@ -2391,4 +2391,40 @@ is MIT OR Apache-2.0; no implementation was copied.
   parameters do not build for JNI. Hypothesis, not verified: holding
   an array with GetPrimitiveArrayCritical delays garbage collection
   on Java 21's G1 (region pinning is JEP 423, Java 22).
+- D081 (implementation and measurement, 2026-12-08): x86-64-v3
+  library on the JNI boundary. Source evidence: `jni.h` of Temurin
+  21.0.4 and 22.0.2, `RegisterNatives` entry 215 of `struct
+  JNINativeInterface_` (counted by script in both headers; 235
+  entries), `JNINativeMethod` lines 180 to 184. Verified on Temurin
+  21.0.4, Windows x86-64: the binding class calls `n_built` before
+  (baseline library) and after `n_adopt` and requires level 3 after;
+  seven examples report level 3 and print the same as a plain JVM,
+  and level 1 with `-Drjc.native.cpuLevel=baseline`. Measured
+  (`Bodies`, best ns per element, baseline / x86-64-v3): 1,000
+  elements 0.125 / 0.085 to 0.089; 100,000 elements 0.15 / 0.12; 16
+  elements 0.77 / 0.84 to 0.86 (negative, as on the other boundary);
+  call cost unchanged. Not verified: a processor without AVX2; HotSpot
+  source for rebinding a method the JIT has compiled (here only
+  `n_abi`, `n_cpu` and `n_built` are bound before, all in the class
+  initializer).
+- D082 (implementation, 2026-12-08): the two `int[]` forms of the
+  first array ABI over JNI. Verified on Temurin 21.0.4:
+  `PrimitiveFamily` and `Arithmetic` equal to a plain JVM, and
+  `OutOfMemoryError: RJC native memory budget exceeded` with a budget
+  of 0. Not measured. Difference kept: the JNI boundary lends a short
+  read-only `int[]`, the other boundary copies it.
+- D083 (implementation, 2026-12-08): multi-release JAR for both
+  boundaries, D-2026-12-08-10. Mechanism: JEP 238 (`Multi-Release:
+  true`, `META-INF/versions/22`), used as the JDK provides it; no
+  OpenJDK source read for it, the evidence is the run. Verified: nine
+  examples from one JAR on Temurin 21.0.4 (JNI) and on the test JVM
+  (foreign-function API). Not verified: class loaders of mod loaders,
+  a combined multi-target JAR, Java 17.
+- D084 (measurement, 2026-12-08): JNI against the foreign-function
+  API on Temurin 25.0.3, `Kernels`, two rounds each. Call 3.58 to
+  3.66 ns against 5.27 to 5.29; twelve kernels otherwise equal within
+  the spread; lent 4,096-element sum 0.057 against 0.043 to 0.055.
+  Negative result for the foreign-function API as the faster
+  boundary. Hypotheses not tested: pause behaviour while arrays are
+  lent, contention, startup.
 

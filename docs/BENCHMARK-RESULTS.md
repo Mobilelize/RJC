@@ -1,6 +1,41 @@
 # Exploratory benchmark results
 
 
+## Both boundaries on one JVM (2026-12-08)
+
+[`Kernels`](../benchmarks/current/demo/bench/Kernels.java) built once
+with `-PrjcNativeBoundary=jni` and once with `ffm`, both run on
+Temurin 25.0.3 (x86-64-v3 library in both), two rounds each, best ns
+per unit of the native rows.
+
+| Kernel | JNI | Foreign-function API |
+|---|---:|---:|
+| `small` (one call, little work) | 3.58–3.66 | 5.27–5.29 |
+| `mix` | 1.37–1.43 | 1.35–1.36 |
+| `sum`, checked | 0.23 | 0.21–0.23 |
+| `sum`, wrapping | 0.069 | 0.067–0.072 |
+| `sort` | 9.5–10.1 | 10.4–10.5 |
+| `scale` | 0.66 | 0.67–0.68 |
+| slice sum, 16 elements | 1.23–1.26 | 1.08–1.36 |
+| slice sum, 4,096 (lent) | 0.057–0.058 | 0.043–0.055 |
+| slice sum, 65,536 (copied) | 0.14 | 0.14 |
+| slice sort, 16 | 5.7–5.8 | 5.5–5.7 |
+| slice sort, 4,096 | 8.7–8.8 | 8.6–8.8 |
+| slice sort, 65,536 | 13.6–14.0 | 13.8–13.9 |
+
+- The call itself is cheaper over JNI (3.6 ns against 5.3 ns).
+- Slices, lent or copied, cost the same within the spread of two
+  rounds; the lent 4,096-element sum may be slightly cheaper over the
+  foreign-function API (0.043 to 0.055 against 0.057).
+- So nothing measured here makes the foreign-function API the faster
+  boundary on Java 22 and later. Not measured: garbage-collection
+  pauses while an array is lent, many threads, startup, other
+  platforms. One machine.
+
+Raw output: `kernels-boundary-jni-java25-*.txt`,
+`kernels-boundary-ffm-java25-*.txt` in
+[results](../benchmarks/results/2026-12-08/).
+
 ## JNI boundary on Java 21 (2026-12-08)
 
 [`Bodies`](../benchmarks/current/demo/bench/Bodies.java) built with
@@ -21,12 +56,26 @@ below (Temurin 25.0.3, x86-64-v3 library). Best of two rounds, ns.
   against 5.7 ns, and against 8.3 ns when the function may fail (JNI
   throws from native code; the other boundary returns a structure
   through memory).
-- **Negative result:** the JNI JAR has the baseline library only, and
-  the indexed float loop is 1.3 to 1.6 times slower than with the
-  x86-64-v3 library.
+- **Negative result:** the JNI JAR of this table has the baseline
+  library only, and the indexed float loop is 1.3 to 1.6 times slower
+  than with the x86-64-v3 library. Removed the same day:
+
+| Kernel, JNI on Java 21 | Java (JIT) | baseline library | x86-64-v3 library |
+|---|---:|---:|---:|
+| `step`, 16 elements, per element | 0.24 | 0.77 | 0.84–0.86 |
+| `step`, 1,000 elements, per element | 0.073–0.078 | 0.125 | 0.085–0.089 |
+| `step`, 100,000 elements, per element | 0.13–0.15 | 0.15 | 0.12 |
+| one call, may fail (`first`) | 0.58 | 4.5 | 4.5–4.7 |
+
+  The JNI JAR now carries both libraries and the second takes over at
+  load (D-2026-12-08-09). At 1,000 elements the JNI call still shows
+  (0.085 against 0.077 over the foreign-function API, one run each,
+  not a controlled comparison). Baseline column: one round
+  (`-Drjc.native.cpuLevel=baseline`); x86-64-v3: two rounds.
 - Not compared: slice calls, startup, other platforms.
 
-Raw output: `bodies-jni-java21-*.txt`, `bodies-jni-java25-*.txt` in
+Raw output: `bodies-jni-java21-*.txt`, `bodies-jni-java25-*.txt`,
+`bodies-jni-v3-java21-*.txt`, `bodies-jni-baseline-java21-1.txt` in
 [results](../benchmarks/results/2026-12-08/).
 
 ## Native object held by native code (2026-12-08)

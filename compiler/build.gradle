@@ -35,7 +35,7 @@ tasks.register('packageNativeJar', JavaExec) {
         if (nativeHelpers) args nativeHelpers.split(',').collect { '--native-helper=' + rootProject.file(it.trim()).absolutePath }
         def config = providers.gradleProperty('rjcConfig')
         if (config.present) args '--config=' + rootProject.file(config.get()).absolutePath
-        // ffm: Java 22 and later (default). jni: Java 21.
+        // ffm: Java 22 and later (default). jni: Java 21. both: one JAR, jni on Java 21 and ffm on Java 22 and later.
         def boundary = providers.gradleProperty('rjcNativeBoundary')
         if (boundary.present) args '--boundary=' + boundary.get()
         if (providers.gradleProperty('rjcNativeMethods').present) {
@@ -73,6 +73,8 @@ tasks.named('test') {
     inputs.property 'rjcSkipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
     systemProperty 'rjc.rustc', providers.gradleProperty('rjcRustc').getOrElse('')
     systemProperty 'rjc.skipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
+    // The library a JNI native JAR must choose on the test host: 3 (x86-64-v3) or 1 for a processor without AVX2.
+    systemProperty 'rjc.expectedCpuLevel', providers.gradleProperty('rjcExpectedCpuLevel').getOrElse('3')
     // NativeExecutionTest runs the JNI native JARs on a Java 21 JVM. A missing one fails the gate.
     def java21 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     doFirst {

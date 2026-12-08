@@ -1,0 +1,23 @@
+mix java           best    1.305  median    1.314 ns/unit  checksum 1796399357053739014
+mix rjc            best    1.353  median    1.359 ns/unit  checksum 1796399357053739014
+small java         best    0.775  median    0.778 ns/unit  checksum -194908632645897184
+small rjc          best    5.287  median    5.410 ns/unit  checksum -194908632645897184
+sum java           best    0.205  median    0.220 ns/unit  checksum -4833701816529954766
+sum rjc-checked    best    0.213  median    0.219 ns/unit  checksum -4833701816529954766
+sum rjc-wrapping   best    0.067  median    0.068 ns/unit  checksum -4833701816529954766
+sort java          best   38.045  median   39.449 ns/unit  checksum 83885854
+sort rjc           best   10.440  median   10.718 ns/unit  checksum 83885854
+scale java         best    0.640  median    0.659 ns/unit  checksum 187498125000
+scale rjc          best    0.672  median    0.683 ns/unit  checksum 187498125000
+slice sum java 16  best    0.208  median    0.214 ns/unit  checksum 38756697260806144
+slice sum rjc 16   best    1.364  median    1.399 ns/unit  checksum 38756697260806144
+slice sum java 4096 best    0.085  median    0.092 ns/unit  checksum -782652468857337856
+slice sum rjc 4096 best    0.043  median    0.055 ns/unit  checksum -782652468857337856
+slice sum java 65536 best    0.074  median    0.095 ns/unit  checksum -6796443508680949760
+slice sum rjc 65536 best    0.136  median    0.170 ns/unit  checksum -6796443508680949760
+slice sort java 16 best    5.799  median    8.072 ns/unit  checksum 1229685875000
+slice sort rjc 16  best    5.472  median    6.867 ns/unit  checksum 1229685875000
+slice sort java 4096 best   19.748  median   20.629 ns/unit  checksum 4147482720
+slice sort rjc 4096 best    8.753  median    9.881 ns/unit  checksum 4147482720
+slice sort java 65536 best   59.531  median   60.837 ns/unit  checksum 250780200
+slice sort rjc 65536 best   13.840  median   14.025 ns/unit  checksum 250780200

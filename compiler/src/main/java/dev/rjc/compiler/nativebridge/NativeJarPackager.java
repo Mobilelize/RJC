@@ -40,7 +40,7 @@ public final class NativeJarPackager {
             System.exit(2);
         }
         if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--config=rjc.toml] [--native-helper=helper.java] [jvm-source.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--config=rjc.toml] [--native-helper=helper.java] [jvm-source.java...]");
             System.exit(2);
         }
         try {
@@ -85,6 +85,14 @@ public final class NativeJarPackager {
     static final String FFM = "ffm";
     /** The boundary for Java 21 and lower: JNI. */
     static final String JNI = "jni";
+    /**
+     * One JAR for both: a multi-release JAR whose binding class uses JNI, with a second binding
+     * class under META-INF/versions/22 that uses the foreign-function API. The JVM picks by its
+     * version when it loads the class; nothing is chosen per call.
+     */
+    static final String BOTH = "both";
+    /** The first Java version of the foreign-function API, and of the versioned classes of a JAR for both. */
+    static final int FFM_RELEASE = 22;
 
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional)
@@ -95,11 +103,14 @@ public final class NativeJarPackager {
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary)
             throws IOException, InterruptedException {
-        if (!List.of(FFM, JNI).contains(boundary)) {
-            throw new IllegalArgumentException("unknown boundary " + boundary + ": use ffm (Java 22 and later) or jni (Java "
-                    + JniBoundary.RELEASE + ")");
+        if (!List.of(FFM, JNI, BOTH).contains(boundary)) {
+            throw new IllegalArgumentException("unknown boundary " + boundary + ": use ffm (Java 22 and later), jni (Java "
+                    + JniBoundary.RELEASE + ") or both (one JAR that uses jni on Java " + JniBoundary.RELEASE
+                    + " and ffm on Java 22 and later)");
         }
-        boolean jni = boundary.equals(JNI);
+        boolean both = boundary.equals(BOTH);
+        // A JAR for both is a JNI JAR with one more binding class.
+        boolean jni = both || boundary.equals(JNI);
         var translation = RustKernelEmitter.translate(source, true, helpers, additional);
         String binding = "__RjcNative_" + translation.className();
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
@@ -146,10 +157,9 @@ public final class NativeJarPackager {
             digests.put(target.resource(), sha256(library));
             // The JIT uses what the processor has; the baseline library uses SSE2 only. A second
             // library for x86-64-v3 is loaded where the processor has those features (measured:
-            // docs/BENCHMARK-RESULTS.md).
-            // The JNI boundary loads one library: the JVM resolves a native method in the first
-            // loaded library that has it, so a second library cannot replace the baseline one.
-            if (target.advancedResource() != null && !jni) {
+            // docs/BENCHMARK-RESULTS.md). On the JNI boundary that library registers its functions
+            // for the binding class (JniBoundary).
+            if (target.advancedResource() != null) {
                 Path advancedDir = Files.createDirectory(targetDir.resolve(NativeTarget.ADVANCED_LEVEL));
                 Path advanced = advancedDir.resolve(target.libraryName());
                 var advancedCommand = new ArrayList<>(command);
@@ -181,14 +191,37 @@ public final class NativeJarPackager {
                             unit.nativeBodies(), binding, unit.edits())));
         }
         application.addAll(additional);
-        compileJava(primary, helper, application, classes, support, jni ? JniBoundary.RELEASE : 22);
+        compileJava(primary, helper, application, classes, support, jni ? JniBoundary.RELEASE : FFM_RELEASE);
+        Path versioned = null;
+        Path versionedSupport = null;
+        if (both) {
+            // The same binding class again, for Java 22 and later. Every class that calls it was
+            // compiled against the JNI one, so the two must declare the same call methods.
+            versioned = Files.createDirectory(work.resolve("classes-" + FFM_RELEASE));
+            versionedSupport = Files.createDirectory(work.resolve("packaged-runtime-" + FFM_RELEASE));
+            stageRuntime(versionedSupport, false);
+            Path ffmBinding = Files.writeString(Files.createDirectory(generated.resolve("ffm")).resolve(binding + ".java"),
+                    bindings(translation, binding));
+            compileJava(List.of(ffmBinding), versioned, versionedSupport, FFM_RELEASE);
+            String bindingClass = (translation.packageName().isEmpty() ? "" : translation.packageName().replace('.', '/') + "/")
+                    + binding + ".class";
+            var jniCalls = callMethods(classes.resolve(bindingClass));
+            var ffmCalls = callMethods(versioned.resolve(bindingClass));
+            if (!jniCalls.equals(ffmCalls)) {
+                var difference = new java.util.TreeSet<>(jniCalls);
+                difference.addAll(ffmCalls);
+                difference.removeIf(call -> jniCalls.contains(call) && ffmCalls.contains(call));
+                throw new IllegalStateException("the two binding classes of " + translation.className()
+                        + " declare different call methods: " + difference);
+            }
+        }
         Path nativeJar = work.resolve("application.jar");
         var sourceDigests = new StringBuilder(sourceDigest(translation.java()));
         for (Path dependency : helpers) sourceDigests.append(sourceDigest(Files.readString(dependency)));
         for (Path applicationSource : additional) sourceDigests.append(sourceDigest(Files.readString(applicationSource)));
         String fingerprint = helpers.isEmpty() && additional.isEmpty() ? sourceDigests.toString()
                 : sha256(sourceDigests.toString().getBytes(StandardCharsets.UTF_8));
-        jar(nativeJar, classes, support, libraries, digests, main, fingerprint, jni);
+        jar(nativeJar, classes, support, libraries, digests, main, fingerprint, boundary, versioned, versionedSupport);
         Path finalJar = root.resolve(translation.className() + ".jar");
         try {
             Files.move(nativeJar, finalJar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -533,13 +566,28 @@ public final class NativeJarPackager {
         }
     }
 
+    /** The name and descriptor of every method of a binding class that other classes call. */
+    private static java.util.Set<String> callMethods(Path classFile) throws IOException {
+        var node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(Files.readAllBytes(classFile)).accept(node, org.objectweb.asm.ClassReader.SKIP_CODE);
+        var calls = new java.util.TreeSet<String>();
+        for (var method : node.methods) {
+            if (method.name.startsWith("call_")) calls.add(method.name + method.desc);
+        }
+        return calls;
+    }
+
     private static void compileJava(Path primary, Path helper, List<Path> additional, Path classes, Path support, int release)
             throws IOException {
+        var sources = new ArrayList<>(List.of(primary, helper));
+        sources.addAll(additional);
+        compileJava(sources, classes, support, release);
+    }
+
+    private static void compileJava(List<Path> sources, Path classes, Path support, int release) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new IllegalStateException("a JDK is required");
         try (var files = compiler.getStandardFileManager(null, null, java.nio.charset.StandardCharsets.UTF_8)) {
-            var sources = new ArrayList<>(List.of(primary, helper));
-            sources.addAll(additional);
             var options = List.of("--release", Integer.toString(release), "-proc:none", "-classpath", support.toString(),
                     "-sourcepath", "", "-d", classes.toString());
             if (!compiler.getTask(null, files, null, options, null, files.getJavaFileObjectsFromPaths(sources)).call()) {
@@ -549,12 +597,15 @@ public final class NativeJarPackager {
     }
 
     private static void jar(Path output, Path classes, Path support, Map<String, Path> libraries,
-                            Map<String, String> digests, String main, String sourceDigest, boolean jni) throws IOException {
+                            Map<String, String> digests, String main, String sourceDigest, String boundary,
+                            Path versioned, Path versionedSupport) throws IOException {
+        boolean jni = !boundary.equals(FFM);
         var manifest = new Manifest();
         var attributes = manifest.getMainAttributes();
         attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0");
         attributes.putValue("RJC-Format", "native-2");
-        attributes.putValue("RJC-Boundary", jni ? JNI : FFM);
+        attributes.putValue("RJC-Boundary", boundary);
+        if (versioned != null) attributes.put(Attributes.Name.MULTI_RELEASE, "true");
         attributes.putValue("RJC-Source-SHA-256", sourceDigest);
         for (var entry : digests.entrySet()) {
             var nativeAttributes = new Attributes();
@@ -578,6 +629,22 @@ public final class NativeJarPackager {
             }
             for (Path file : sources.filter(Files::isRegularFile).sorted().toList()) {
                 add(jar, classes.relativize(file).toString().replace('\\', '/'), file);
+            }
+            if (versioned != null) {
+                // Seen only by Java 22 and later: the binding class over the foreign-function API and
+                // the runtime classes it needs.
+                String prefix = "META-INF/versions/" + FFM_RELEASE + "/";
+                var base = supportClasses(true);
+                for (Class<?> runtime : supportClasses(false)) {
+                    if (base.contains(runtime)) continue;
+                    String entry = runtime.getName().replace('.', '/') + ".class";
+                    add(jar, prefix + entry, versionedSupport.resolve(entry));
+                }
+                try (var bindings = Files.walk(versioned)) {
+                    for (Path file : bindings.filter(Files::isRegularFile).sorted().toList()) {
+                        add(jar, prefix + versioned.relativize(file).toString().replace('\\', '/'), file);
+                    }
+                }
             }
             for (var library : libraries.entrySet()) add(jar, library.getKey(), library.getValue());
         }

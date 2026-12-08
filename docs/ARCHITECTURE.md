@@ -381,6 +381,44 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-10 — one JAR for both boundaries is a multi-release JAR
+
+Implemented 2026-12-08. `-PrjcNativeBoundary=both` (packager
+`--boundary=both`) builds one JAR that runs on Java 21 over JNI and on
+Java 22 and later over the foreign-function API. The default stays
+`ffm`.
+
+- The JAR is a JNI JAR (D-2026-12-08-09): class files of version 65,
+  the JNI binding class, the library with its JNI functions.
+- Under `META-INF/versions/22` it carries the binding class of the
+  other boundary under the same name, and the four runtime classes
+  that use `java.lang.foreign`. The manifest says `Multi-Release:
+  true`. A Java 22 JVM loads the versioned binding class; a Java 21
+  JVM does not see it. The JDK's own mechanism (JEP 238) makes the
+  choice once, at class loading; no RJC code tests the Java version
+  and nothing is chosen per call.
+- Every class that calls the binding class is compiled against the JNI
+  one. The packager reads both class files and fails the build unless
+  their `call_` methods have the same names and descriptors.
+- The library is the same file for both; the foreign-function binding
+  does not use its JNI functions.
+
+Verified (`NativeExecutionTest`, Windows x86-64): the nine examples
+from one JAR print the same as a plain JVM on Temurin 21.0.4 (reports
+the JNI library) and on the JVM of the test, Java 22 or later (reports
+the foreign-function lookup, not the JNI library).
+
+Limits:
+
+- Application sources in such a JAR are compiled for Java 21.
+- A class loader that does not read multi-release JARs sees the JNI
+  classes on every Java version. That works, but is not the faster
+  slice path of Java 22. Mod loaders are not checked.
+- `NativeJarAssembler` copies the versioned entries with the rest; a
+  combined JAR for several targets was not run.
+- Not the default: which boundary a JVM of Java 22 and later should
+  use is a measurement, not yet made for slices.
+
 ### D-2026-12-08-09 — a JNI boundary for Java 21
 
 Implemented 2026-12-08, first slice. Owner requirement: Minecraft JVMs
@@ -411,6 +449,34 @@ What the JNI boundary adds (`JniBoundary`):
   (`runtime/build.gradle`, set `ffm`), every other for Java 21. A JNI
   JAR carries none of the first set.
 
+Two libraries for x86-64, as on the other boundary (added 2026-12-08,
+D-2026-12-08-06). The JVM resolves a native method in the first loaded
+library that has it, so loading a second library changes nothing by
+itself. The library built for x86-64-v3 therefore has one JNI function
+the baseline one lacks (`n_adopt`, compiled under
+`cfg(target_feature = "avx2")`), which calls `RegisterNatives` with its
+own function for every native method of the binding class. The binding
+class loads the baseline library, checks its ABI version, asks it for
+the processor level (`rjc_cpu_level`), and where that is 3 and
+`-Drjc.native.cpuLevel=baseline` is not set, loads the second library,
+calls `n_adopt` and checks the ABI version again. `n_built` says which
+library answers: the class calls it before (1) and requires 3 after,
+so a JVM that kept a bound method fails the load; nothing runs on a
+mix of the two libraries unnoticed. `RegisterNatives` is entry 215 of
+the table (`jni.h` lines 720 to 722, counted by the same script, equal
+in Temurin 21.0.4 and 22.0.2); `JNINativeMethod` is name, signature,
+function pointer (`jni.h` lines 180 to 184).
+
+The two array forms of the first ABI (added 2026-12-08). An `int[]`
+that native code reads (`READ_ONLY_INTS`) goes through the slice
+function: lent when short, copied when long (the other boundary always
+copies it). An array that native code makes itself (`OWNED_INT_ARRAY`)
+passes its length; the binding admits the payload against the native
+memory budget first (`NativeMemoryBudget.admitArray`, now the one
+definition for both boundaries), and a fault result is thrown from the
+JNI function. With a budget of 0 the JNI JAR throws the same
+`OutOfMemoryError`.
+
 Evidence: OpenJDK `jni.h` (Temurin 22.0.2 `include/jni.h`, GPLv2 with
 Classpath exception; read, nothing copied): `struct
 JNINativeInterface_` lines 214 to 778, entries `FindClass` 6,
@@ -420,8 +486,10 @@ indices were counted from the header by script. `unsafe` code: the
 calls through that table and the JNI functions themselves; each states
 its condition.
 
-Verified (`NativeExecutionTest`, Temurin 21.0.4, Windows x86-64): seven
-of the nine examples print the same as a plain JVM, among them the
+Verified (`NativeExecutionTest`, Temurin 21.0.4, Windows x86-64): the
+nine examples print the same as a plain JVM (seven in the first slice,
+`PrimitiveFamily` and `Arithmetic` since the `int[]` forms below),
+among them the
 1,369 integer functions with rustc's own values and panics, slices
 lent and copied, native objects with the closed, thread, twice and
 overlap rules.
@@ -434,13 +502,8 @@ Limits:
 - Java 21 only. Java 17 and Java 8 are not attempted
   (`WrongThreadException` is Java 19; the generated library classes
   are not checked against older releases).
-- One library per target: the baseline one. The JVM resolves a native
-  method in the first loaded library that has it, so the x86-64-v3
-  library cannot replace it this way. Measured cost: indexed float
-  loop 0.12 ns per element against 0.077.
-- `int[]` parameters of the first array ABI (`PrimitiveFamily`,
-  `Arithmetic`) have no JNI form: the build fails.
-- One boundary per JAR; no JAR that picks by JVM version yet.
+- The x86-64-v3 library is not checked on a processor without AVX2
+  (the test host has it); there the binding class never loads it.
 - A lent array blocks garbage collection for the call on collectors
   without region pinning; not measured.
 - A library loaded by JNI is not unloaded; its extracted file may stay
