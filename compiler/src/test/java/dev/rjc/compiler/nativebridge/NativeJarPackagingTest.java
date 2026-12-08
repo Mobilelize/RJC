@@ -270,12 +270,12 @@ class NativeJarPackagingTest {
         cases.put("private long total; public Box(int x) { total = x; } public void close() { total = 0; }",
                 "close() of a native object is generated");
         cases.put("private long total; public Box(int x) { total = x; } public long get(VecI32 other) { return total; }",
-                "a method of a native object takes primitives and slices of primitives");
+                "a method of a native object takes primitives, slices of primitives and native objects");
         cases.put("private long total; public Box(int x) { total = x; } public VecI32 get() { return new VecI32(); }",
-                "a method of a native object takes primitives and slices of primitives");
+                "a method of a native object takes primitives, slices of primitives and native objects");
         // The constructor takes primitives only; a static method has no object to call a method on.
         cases.put("private long total; public Box(dev.rjc.rust.primitive.SliceI32 x) { total = x.len(); } public long get() { return total; }",
-                "a method of a native object takes primitives and slices of primitives");
+                "a method of a native object takes primitives, slices of primitives and native objects");
         cases.put("private long total; public Box(int x) { total = x; } public long get() { return total; } "
                 + "public static long apart(int x) { return get() + x; }", "");
         for (var test : cases.entrySet()) {
@@ -300,7 +300,8 @@ class NativeJarPackagingTest {
         assertTrue(failure.getMessage().contains("close() of a native object is generated"), failure::getMessage);
         // A native object held by another is a field of its struct; `new` in native code makes a value.
         Path inner = Files.writeString(dir.resolve("Box.java"), head
-                + "private long total; public Box(int x) { total = 10 / x; } public long get() { return total; } }");
+                + "private long total; public Box(int x) { total = 10 / x; } public long get() { return total; } "
+                + "public long join(Box other) { total = total + other.get(); return total; } }");
         String outerHead = "import dev.rjc.runtime.NativeObject; public final class Outer implements NativeObject { ";
         Path outer = Files.writeString(dir.resolve("Outer.java"), outerHead + "private final Box box; private long seen; "
                 + "public Outer(int x) { box = new Box(x); seen = 0; } "
@@ -310,6 +311,15 @@ class NativeJarPackagingTest {
         // The constructor divides, so creating the object may fail and the caller passes the fault on.
         assertTrue(nested.rust().contains("_make(arg0)?"), nested::rust);
         assertFalse(NativeJarPackager.facade(nested, "__RjcNative_Outer").contains("Box box;"));
+        // An object as a parameter: its address in Rust, its checked handle in the class the JVM sees.
+        Path lending = Files.writeString(dir.resolve("Outer.java"), outerHead + "private final Box box; "
+                + "public Outer(int x) { box = new Box(x); } public long take(Box other, int x) { return box.join(other) + x; } }");
+        var lent = RustKernelEmitter.translate(lending, true, List.of(inner));
+        assertTrue(lent.rust().contains("let object0 = unsafe { &mut *(bits0 as *mut RjcObject1) };"), lent::rust);
+        assertTrue(lent.rust().contains("(&mut this.f0, &mut *arg0)"), lent::rust);
+        assertTrue(NativeJarPackager.facade(lent, "__RjcNative_Outer").contains(
+                "{ dev.rjc.runtime.NativeHandle.distinct(__rjc, other.__rjc); return __RjcNative_Outer.call_take(__rjc.use(), other.__rjc.use(), x); }"),
+                NativeJarPackager.facade(lent, "__RjcNative_Outer"));
         var holding = new java.util.LinkedHashMap<String, String>();
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public long read() { Box other = box; return other.get(); }",
                 "an owned Rust value");
@@ -318,6 +328,16 @@ class NativeJarPackagingTest {
                 "a native object cannot hold an object of its own class");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public static long apart(int x) { return new Box(x).get(); }",
                 "a method of a native object is called on a local or a field");
+        // One object is not lent twice in a call, nor to a method of the object that holds it.
+        holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public long twice() { return box.join(box); }",
+                "one native object cannot be passed twice");
+        holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public long own() { return take(box); } "
+                + "public long take(Box other) { return other.get(); }", "one native object cannot be passed twice");
+        holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
+                + "public long both(Box other, dev.rjc.rust.primitive.SliceI32 values) { return other.get(); }",
+                "a method that receives a native object takes no slices yet");
+        holding.put("private final Box box; public Outer(Box other) { box = new Box(1); } public long read() { return 1; }",
+                "a method of a native object takes primitives, slices of primitives and native objects");
         for (var test : holding.entrySet()) {
             Path source = Files.writeString(dir.resolve("Outer.java"), outerHead + test.getKey() + " }");
             var refused = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true, List.of(inner)), test.getKey());
@@ -335,7 +355,7 @@ class NativeJarPackagingTest {
         // A method calls another method with the object passed on.
         assertTrue(translation.rust().contains("rjc_total(&mut *this)"), translation::rust);
         String facade = NativeJarPackager.facade(translation, "__RjcNative_Box");
-        assertTrue(facade.contains("private final dev.rjc.runtime.NativeHandle __rjc;"));
+        assertTrue(facade.contains(" final dev.rjc.runtime.NativeHandle __rjc;"));
         assertFalse(facade.contains("VecI32 values;"));
         assertTrue(facade.contains("{ __RjcNative_Box.call_add(__rjc.use(), x); }"), facade);
     }

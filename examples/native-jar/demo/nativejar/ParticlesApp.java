@@ -17,6 +17,13 @@ public final class ParticlesApp {
             System.out.println(particles.count());
             return;
         }
+        if (args.length == 1 && args[0].equals("twice")) {
+            // On the JVM an object may be its own argument; Rust allows one exclusive reference.
+            var tally = new Tally(3);
+            tally.absorb(tally);
+            System.out.println(tally.total());
+            return;
+        }
         if (args.length == 1 && args[0].equals("thread")) {
             var particles = new Particles(3, 1.0);
             var failure = new Throwable[1];
@@ -89,6 +96,12 @@ public final class ParticlesApp {
                 text.append("panic");
             }
             text.append(System.lineSeparator().isEmpty() ? "" : "|");
+        }
+        // Native objects as arguments, between classes and within one.
+        try (var first = new Tally(5); var second = new Tally(-3); var third = new Tally(11); var particles = new Particles(2, 1.0)) {
+            first.absorb(second);
+            text.append(first.total()).append(' ').append(third.absorbBoth(first, second, 9)).append(' ')
+                    .append(particles.take(third)).append(' ').append(third.total()).append(' ').append(particles.take(first)).append('|');
         }
         // Two objects at once keep their own data.
         try (var first = new Particles(2, 1.0); var second = new Particles(4, 3.0)) {

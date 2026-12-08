@@ -45,6 +45,13 @@ public final class Particles implements NativeObject {
         return tally.total() * 1000 + scratch.total();
     }
 
+    /** Receives an object from JVM code and passes it on to the object this one holds. */
+    public long take(Tally from) {
+        tally.absorb(from);
+        from.add(100);
+        return tally.total();
+    }
+
     /** Rust panics when the position is past the end of the held object's data. */
     public int recorded(int position) {
         return tally.at(position);

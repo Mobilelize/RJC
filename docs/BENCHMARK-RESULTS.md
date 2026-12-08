@@ -1,6 +1,32 @@
 # Exploratory benchmark results
 
 
+## Native object held by native code (2026-12-08)
+
+[`Bodies`](../benchmarks/current/demo/bench/Bodies.java) holds a
+[`Cell`](../benchmarks/current/demo/bench/Cell.java) (two `long`
+fields, `mix` is a dependent xor-multiply-shift chain). Best ns per
+`mix` call, two rounds, x86-64-v3 library.
+
+| Where the loop runs | 16 calls per entry | 100,000 calls per entry |
+|---|---:|---:|
+| Java object, Java loop (JIT) | 0.78–0.79 | 0.775 |
+| Held object, loop in a native method (`held`) | 0.91–0.92 | 0.78 |
+| Object passed in from JVM code, loop native (`lent`) | 0.85–0.88 | 0.77–0.78 |
+| Loop in JVM code, one native call per `mix` (`each`) | 5.6–5.7 | 5.8 |
+
+- Calls between native objects are plain Rust calls and cost what the
+  JIT's inlined calls cost. **No gain over Java** here: the chain is
+  limited by the multiply, not by the call.
+- **Negative result:** calling a small method of a native object once
+  per element from JVM code is 7 times slower than Java. The loop
+  belongs inside a native method.
+- The entry of an infallible method is about 5.7 ns; of one that may
+  fail (result struct) 8.3 ns, as before.
+
+Raw output: `bodies-held-native-jar-*.txt` in
+[results](../benchmarks/results/2026-12-08/).
+
 ## Native object and single panic guard (2026-12-08)
 
 Compiler output, D-2026-12-08-07 and -08:

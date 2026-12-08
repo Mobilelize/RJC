@@ -253,15 +253,23 @@ final class RustRegionSource {
      * object; a method receives that address first.
      */
     static String objectExport(NativeSignature abi, String method, String target, Signature signature, boolean fallible,
-                               String initial, String struct) {
+                               String initial, String struct, List<String> structs) {
         boolean constructor = initial != null;
         var arguments = new java.util.ArrayList<String>();
         var passed = new java.util.ArrayList<String>();
+        var objects = new StringBuilder();
         if (!constructor) arguments.add("handle: i64");
         passed.add(constructor ? "&mut object" : "this");
         for (int index = 0; index < signature.parameters().size(); index++) {
             arguments.add("bits" + index + ": i64");
-            passed.add(fromBits((Primitive) signature.parameters().get(index), "bits" + index));
+            if (structs.get(index) != null) {
+                // Safety: as for the receiver; the binding has checked that no two handles of the call are one object.
+                objects.append("    let object").append(index).append(" = unsafe { &mut *(bits").append(index).append(" as *mut ")
+                        .append(structs.get(index)).append(") };\n");
+                passed.add("object" + index);
+            } else {
+                passed.add(fromBits((Primitive) signature.parameters().get(index), "bits" + index));
+            }
         }
         String call = target + "(" + String.join(", ", passed) + ")";
         String value = signature.result() instanceof Primitive primitive ? toBits(primitive, "value") : "{ let () = value; 0 }";
@@ -285,7 +293,7 @@ final class RustRegionSource {
                             : "    " + call + ";\n")
                     .append("    RjcResult::ok(Box::into_raw(Box::new(object)) as i64)\n");
         } else {
-            code.append("    let this = unsafe { &mut *(handle as *mut ").append(struct).append(") };\n");
+            code.append("    let this = unsafe { &mut *(handle as *mut ").append(struct).append(") };\n").append(objects);
             if (fallible) {
                 code.append("    match __rjc_guard(|| ").append(call).append(") {\n        Ok(value) => RjcResult::ok(").append(value)
                         .append("),\n        Err(fault) => RjcResult::fault(fault),\n    }\n");

@@ -27,6 +27,19 @@ public final class Tally implements NativeObject {
         return values.len();
     }
 
+    /** Another native object as a parameter: lent for the call. */
+    public void absorb(Tally other) {
+        total = total + other.total();
+        values.push(other.at(0));
+    }
+
+    public long absorbBoth(Tally first, Tally second, int extra) {
+        absorb(first);
+        this.absorb(second);
+        add(extra);
+        return total();
+    }
+
     /** Rust panics when the position is past the end. */
     public int at(int position) {
         return values.asSlice().index(position);

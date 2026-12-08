@@ -477,9 +477,26 @@ Java program cannot observe the difference between a reference and a
 value. No handle, no thread check and no boundary call are involved.
 A class may not hold itself, directly or through another class.
 
-Not yet (build fails): slices in the constructor; objects as
-parameters or results of methods; a method call on a fresh object
-without a local (`new X(1).get()`); a static method calling a method of the object; sharing
+Native objects as parameters (2026-12-08). A method of a native object
+may take other native objects (`absorb(Tally other)`). In Rust the
+parameter is `&mut` to the struct. From JVM code the handle of each
+argument is checked like the receiver's (closed, thread) and its
+address is passed. Rust allows one exclusive reference per object, so:
+
+- from JVM code, the receiver and the object arguments of one call
+  must be different objects (`NativeHandle.distinct`,
+  `IllegalArgumentException` before native code runs);
+- in native code, passing one object twice, or passing a held object
+  to a method of its holder, fails the build.
+
+Difference from the JVM run, by design: `a.absorb(a)` works on a plain
+JVM and is refused natively. The generated handle field `__rjc` is
+package-private so that classes of the package can pass each other.
+
+Not yet (build fails): slices in the constructor; objects as results;
+an object parameter together with a slice parameter; object
+parameters of static native methods; `this` as an argument; a method
+call on a fresh object without a local (`new X(1).get()`); a static method calling a method of the object; sharing
 between threads.
 Not verified: the cleaner path under memory pressure; a field read
 before the constructor assigns it sees Rust's first value (empty

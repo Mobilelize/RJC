@@ -116,6 +116,13 @@ class NativeExecutionTest {
                     run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
                             "thread")).strip());
         }
+        if (example.source().equals(PARTICLES)) {
+            // An object as its own argument: fine on the JVM, refused before native code runs.
+            assertEquals("9", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "twice")).strip());
+            assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "twice")).contains("IllegalArgumentException: a native object is passed twice to one native call"));
+        }
         if (example.source().equals(RUST_SLICES)) {
             // The run above lent the short arrays in place. With the limit at 0 every array is copied.
             assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",

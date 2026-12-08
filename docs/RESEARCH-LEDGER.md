@@ -2363,4 +2363,14 @@ is MIT OR Apache-2.0; no implementation was copied.
   calls, expected to inline; no benchmark yet). Not verified: a
   non-final object field assigned a second time; object locals in
   static native methods beyond the rule tests.
+- D079 (implementation and measurement, 2026-12-08): native objects
+  as parameters. Verified: `ParticlesApp` passes objects between
+  `Tally` objects and into `Particles` (which passes one on to the
+  object it holds), equal on a plain JVM and natively; `a.absorb(a)`
+  prints 9 on the JVM and throws `IllegalArgumentException` natively;
+  four misuse cases fail the build. Measured (`Bodies`, best ns per
+  call of a small method, Java / held / lent / one boundary call
+  each): 16 per entry 0.78 / 0.91 / 0.87 / 5.7; 100,000 per entry
+  0.775 / 0.78 / 0.78 / 5.8. Negative results kept: no gain over the
+  JIT for this kernel; per-element boundary calls 7 times slower.
 

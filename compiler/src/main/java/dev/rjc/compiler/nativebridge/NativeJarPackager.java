@@ -204,7 +204,8 @@ public final class NativeJarPackager {
                 // The object is the holder: when it is unreachable and not closed, the Rust value is freed.
                 case "new" -> "{ this.__rjc = dev.rjc.runtime.NativeHandle.open(this, " + call + passed + "), "
                         + binding + "::call_" + method.name().substring(0, method.name().length() - 3) + "close); }";
-                case "method" -> "{ " + (method.scalar().result() instanceof Primitive ? "return " : "") + call + "__rjc.use()"
+                case "method" -> "{ " + distinct(method.arguments())
+                        + (method.scalar().result() instanceof Primitive ? "return " : "") + call + "__rjc.use()"
                         + (passed.isEmpty() ? "" : ", " + passed) + "); }";
                 default -> "{ return " + call + passed + "); }";
             }));
@@ -271,6 +272,23 @@ public final class NativeJarPackager {
     }
 
     /** The binding of a constructor or a method of a native object; a method receives the address first. */
+    /** Checks, before a call that receives native objects, that the receiver and they are different objects. */
+    private static String distinct(List<String> arguments) {
+        String suffix = ".__rjc.use()";
+        var handles = new ArrayList<String>(List.of("__rjc"));
+        for (String argument : arguments) {
+            if (argument.endsWith(suffix)) handles.add(argument.substring(0, argument.length() - ".use()".length()));
+        }
+        var checks = new StringBuilder();
+        for (int first = 0; first < handles.size(); first++) {
+            for (int second = first + 1; second < handles.size(); second++) {
+                checks.append("dev.rjc.runtime.NativeHandle.distinct(").append(handles.get(first)).append(", ")
+                        .append(handles.get(second)).append("); ");
+            }
+        }
+        return checks.toString();
+    }
+
     private static void objectBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime) {
         boolean constructor = method.role().equals("new");
         boolean checked = method.signature() == NativeSignature.CHECKED_SCALAR;

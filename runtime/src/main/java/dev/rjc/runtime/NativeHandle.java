@@ -44,6 +44,14 @@ public final class NativeHandle {
     }
 
     /** The address for one call. Rust requires that nothing else uses the value during it. */
+    /**
+     * Rust gives a method one exclusive reference to each object it receives, so one object
+     * cannot be the receiver and an argument, or two arguments, of one native call.
+     */
+    public static void distinct(NativeHandle first, NativeHandle second) {
+        if (first == second) throw new IllegalArgumentException("a native object is passed twice to one native call");
+    }
+
     public long use() {
         if (Thread.currentThread() != owner) {
             throw new WrongThreadException("a native object is used only by the thread that created it");

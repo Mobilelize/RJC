@@ -46,6 +46,25 @@ public final class BodiesApp {
         }
     }
 
+    private static final class JavaCell {
+        private long value;
+        private long calls;
+
+        JavaCell(long first) { value = first; }
+
+        void mix(long input) {
+            value = (value ^ input) * 31 + (value >>> 7);
+            calls = calls + 1;
+        }
+
+        long value() { return value + calls; }
+    }
+
+    private static long held(JavaCell cell, int count) {
+        for (int index = 0; index < count; index++) cell.mix(index);
+        return cell.value();
+    }
+
     public static void main(String[] args) {
         for (int count : new int[] {16, 1000, 100_000}) {
             int calls = 20_000_000 / count;
@@ -56,6 +75,19 @@ public final class BodiesApp {
                 report("step rjc " + count, units, () -> { for (int call = 0; call < calls; call++) bodies.step(1e-9); return Double.doubleToLongBits(bodies.sum()); }, false);
                 report("energy java " + count, units, () -> { double total = 0; for (int call = 0; call < calls; call++) total += java.energy(); return Double.doubleToLongBits(total); }, true);
                 report("energy rjc " + count, units, () -> { double total = 0; for (int call = 0; call < calls; call++) total += bodies.energy(); return Double.doubleToLongBits(total); }, true);
+            }
+        }
+        // Calls on a native object from native code, against the same calls on a Java object.
+        for (int count : new int[] {16, 100_000}) {
+            int rounds = 20_000_000 / count;
+            long units = (long) rounds * count;
+            var javaCell = new JavaCell(count);
+            try (var bodies = new Bodies(4); var cell = new Cell(count)) {
+                report("held java " + count, units, () -> { long total = 0; for (int round = 0; round < rounds; round++) total += held(javaCell, count); return total; }, false);
+                report("held rjc " + count, units, () -> { long total = 0; for (int round = 0; round < rounds; round++) total += bodies.held(count); return total; }, false);
+                report("lent rjc " + count, units, () -> { long total = 0; for (int round = 0; round < rounds; round++) total += bodies.lent(cell, count); return total; }, false);
+                // One boundary call per element: the shape to avoid.
+                report("each rjc " + count, units, () -> { for (int round = 0; round < rounds; round++) for (int index = 0; index < count; index++) cell.mix(index); return cell.value(); }, false);
             }
         }
         int calls = 5_000_000;

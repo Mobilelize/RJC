@@ -40,8 +40,11 @@ Updated: 2026-12-06
 - A native object as a field or local of native code
   (`Particles.tally`, `Particles.record`): held by value, equal on the
   JVM; four misuse cases fail the build.
-- Limits: listed in the decision; objects are not yet parameters or
-  results.
+- Native objects as method parameters, from JVM code and between
+  native methods (`Tally.absorb`, `absorbBoth`, `Particles.take`;
+  equal on the JVM); the same object twice in one call is refused.
+- Measured: [calls on a held or lent object cost what the Java calls cost](BENCHMARK-RESULTS.md#native-object-held-by-native-code-2026-12-08).
+- Limits: listed in the decision; objects are not yet results.
 
 ### Processor levels (2026-12-08)
 
