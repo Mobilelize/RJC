@@ -20,9 +20,8 @@ public sealed interface IntResult<E> permits IntResult.Ok, IntResult.Err {
 
     /** Adapts to an existing Java boundary using the generic outcome type. */
     default Result<Integer, E> boxed() {
-        return switch (this) {
-            case Ok(var value) -> Result.ok(value);
-            case Err(var error) -> Result.err(error);
-        };
+        // Written without record patterns: this class is compiled for Java 17.
+        if (this instanceof Ok<E> ok) return Result.ok(ok.value());
+        return Result.err(((Err<E>) this).error());
     }
 }

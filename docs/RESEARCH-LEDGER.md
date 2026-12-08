@@ -2427,4 +2427,18 @@ is MIT OR Apache-2.0; no implementation was copied.
   Negative result for the foreign-function API as the faster
   boundary. Hypotheses not tested: pause behaviour while arrays are
   lent, contention, startup.
+- D085 (implementation, 2026-12-08): Java 17, D-2026-12-08-11. Method:
+  the runtime outside the foreign-function set compiled with javac 25
+  `--release 17`, errors counted until none: 20 record patterns, 28
+  `Math.unsignedMultiplyHigh`, 2 `WrongThreadException`. Source
+  evidence: OpenJDK `jdk-25+36`
+  `src/java.base/share/classes/java/lang/Math.java` lines 1420 to
+  1437 (`@since 18`; computed as `multiplyHigh` plus each factor where
+  the other is negative; GPL-2.0 with Classpath exception, read, the
+  arithmetic rewritten). Verified: nine examples on Temurin 17 from a
+  JAR built for release 17, each equal to its plain Java 17 run. Not
+  verified from source: `@since 19` of `WrongThreadException` (the
+  compile error for release 17 is the evidence). Negative result:
+  release 11 and 8 fail on records, sealed interfaces and type
+  patterns across the generated library.
 

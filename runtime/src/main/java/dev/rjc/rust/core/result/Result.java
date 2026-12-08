@@ -57,7 +57,7 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
      */
     @Rust("#ok")
     default Option<T> ok() {
-        return this instanceof Ok<T, E>(var value) ? Option.some(value) : Option.none();
+        return this instanceof Ok<T, E> held ? Option.some(held.value()) : Option.none();
     }
 
     /**
@@ -65,7 +65,7 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
      */
     @Rust("#err")
     default Option<E> err() {
-        return this instanceof Err<T, E>(var error) ? Option.some(error) : Option.none();
+        return this instanceof Err<T, E> held ? Option.some(held.error()) : Option.none();
     }
 
     /**
@@ -73,7 +73,7 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
      */
     @Rust("#map")
     default <U> Result<U, E> map(Function<T, U> op) {
-        return this instanceof Ok<T, E>(var value) ? ok(op.apply(value)) : err(((Err<T, E>) this).error());
+        return this instanceof Ok<T, E> held ? ok(op.apply(held.value())) : err(((Err<T, E>) this).error());
     }
 
     /**
@@ -81,7 +81,7 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
      */
     @Rust("#map_err")
     default <F> Result<T, F> mapErr(Function<E, F> op) {
-        return this instanceof Err<T, E>(var error) ? err(op.apply(error)) : ok(((Ok<T, E>) this).value());
+        return this instanceof Err<T, E> held ? err(op.apply(held.error())) : ok(((Ok<T, E>) this).value());
     }
 
     /**
@@ -89,7 +89,7 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
      */
     @Rust("#and_then")
     default <U> Result<U, E> andThen(Function<T, Result<U, E>> op) {
-        return this instanceof Ok<T, E>(var value) ? op.apply(value) : err(((Err<T, E>) this).error());
+        return this instanceof Ok<T, E> held ? op.apply(held.value()) : err(((Err<T, E>) this).error());
     }
 
     /**
@@ -97,7 +97,7 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
      */
     @Rust("#unwrap_or")
     default T unwrapOr(T default_) {
-        return this instanceof Ok<T, E>(var value) ? value : default_;
+        return this instanceof Ok<T, E> held ? held.value() : default_;
     }
 
     /**
@@ -105,7 +105,7 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
      */
     @Rust("#unwrap_or_else")
     default T unwrapOrElse(Function<E, T> op) {
-        return this instanceof Ok<T, E>(var value) ? value : op.apply(((Err<T, E>) this).error());
+        return this instanceof Ok<T, E> held ? held.value() : op.apply(((Err<T, E>) this).error());
     }
 
     /**
@@ -113,6 +113,6 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
      */
     @Rust("#unwrap")
     default T unwrap() {
-        if (this instanceof Ok<T, E>(var value)) return value; throw new Panic("called `Result::unwrap()` on an `Err` value: " + ((Err<T, E>) this).error());
+        if (this instanceof Ok<T, E> held) return held.value(); throw new Panic("called `Result::unwrap()` on an `Err` value: " + ((Err<T, E>) this).error());
     }
 }

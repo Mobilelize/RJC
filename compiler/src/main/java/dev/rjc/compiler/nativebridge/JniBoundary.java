@@ -23,8 +23,10 @@ import java.util.stream.IntStream;
  * that library, and then requires that {@code n_built} answers from it.
  */
 final class JniBoundary {
-    /** The class-file version of a JNI native JAR. */
+    /** The Java release of a JNI native JAR unless the build names another. */
     static final int RELEASE = 21;
+    /** The Java releases a JNI native JAR can be built for. The runtime classes it carries are compiled for the lowest. */
+    static final List<Integer> RELEASES = List.of(17, 21);
 
     private JniBoundary() {}
 

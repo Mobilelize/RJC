@@ -38,6 +38,9 @@ tasks.register('packageNativeJar', JavaExec) {
         // ffm: Java 22 and later (default). jni: Java 21. both: one JAR, jni on Java 21 and ffm on Java 22 and later.
         def boundary = providers.gradleProperty('rjcNativeBoundary')
         if (boundary.present) args '--boundary=' + boundary.get()
+        // The lowest Java version of a jni or both JAR: 17 or 21 (default).
+        def javaRelease = providers.gradleProperty('rjcJavaRelease')
+        if (javaRelease.present) args '--java-release=' + javaRelease.get()
         if (providers.gradleProperty('rjcNativeMethods').present) {
             throw new GradleException('rjcNativeMethods was removed: methods are native unless marked @dev.rjc.runtime.Jvm')
         }
@@ -77,7 +80,10 @@ tasks.named('test') {
     systemProperty 'rjc.expectedCpuLevel', providers.gradleProperty('rjcExpectedCpuLevel').getOrElse('3')
     // NativeExecutionTest runs the JNI native JARs on a Java 21 JVM. A missing one fails the gate.
     def java21 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    // The same JARs are built for Java 17 and run there too.
+    def java17 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
     doFirst {
+        systemProperty 'rjc.java17', java17.get().executablePath.asFile.absolutePath
         systemProperty 'rjc.java21', java21.get().executablePath.asFile.absolutePath
     }
 }

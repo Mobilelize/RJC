@@ -2,8 +2,8 @@ plugins {
     id 'maven-publish'
 }
 
-// Classes that use java.lang.foreign need Java 22. Everything else is compiled for Java 21, so that
-// a native JAR with the JNI boundary runs on Java 21 with the same runtime classes.
+// Classes that use java.lang.foreign need Java 22. Everything else is compiled for Java 17, so that
+// a native JAR with the JNI boundary runs on Java 17 and 21 with the same runtime classes.
 def ffmSources = [
     'dev/rjc/runtime/NativeIntKernel.java',
     'dev/rjc/runtime/NativeSignature.java',
@@ -29,7 +29,7 @@ sourceSets {
 }
 
 tasks.named('compileJava', JavaCompile) {
-    options.release = 21
+    options.release = 17
 }
 
 tasks.named('compileFfmJava', JavaCompile) {

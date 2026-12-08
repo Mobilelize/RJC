@@ -91,8 +91,28 @@ class NativeExecutionTest {
         assertTrue(Files.isRegularFile(Path.of(java21)), "a Java 21 launcher is required for the JNI boundary: " + java21);
         {
             Path jni = NativeJarPackager.build(source, directory.resolve("packaged-jni"), System.getProperty("rjc.rustc", ""),
-                    List.of(host), example.main(), false, helpers, application, NativeJarPackager.BOTH);
+                    List.of(host), example.main(), false, helpers, application, NativeJarPackager.BOTH, 17);
+            // The JAR is built for Java 17. There the program is compared with itself on a plain Java 17
+            // JVM, compiled for that release: the JDK's own text of a float changed in Java 19.
+            String java17 = System.getProperty("rjc.java17", "");
+            assertTrue(Files.isRegularFile(Path.of(java17)), "a Java 17 launcher is required for the JNI boundary: " + java17);
+            Path plain17 = Files.createDirectory(directory.resolve("plain17"));
+            var javac17 = new ArrayList<>(List.of(tool("javac"), "--release", "17", "-cp", runtime, "-d", plain17.toString(), source.toString()));
+            helpers.forEach(path -> javac17.add(path.toString()));
+            application.forEach(path -> javac17.add(path.toString()));
+            run(directory, 0, javac17);
+            String expected17 = run(directory, 0, List.of(java17, "-Xverify:all", "-cp", plain17 + java.io.File.pathSeparator + runtime, example.main()));
+            assertFalse(expected17.isBlank());
+            String native17 = run(directory, 0, List.of(java17, "-Xverify:all", "-Drjc.native.profileStartup=true", "-jar", jni.toString()));
+            assertTrue(native17.contains("rjc-native-startup jni-library level=" + System.getProperty("rjc.expectedCpuLevel", "3")), native17);
+            assertEquals(expected17.lines().toList(), native17.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
+            if (example.source().equals(PARTICLES)) {
+                // Java 17 has no WrongThreadException.
+                assertEquals("java.lang.IllegalStateException: a native object is used only by the thread that created it",
+                        run(directory, 0, List.of(java17, "-jar", jni.toString(), "thread")).strip());
+            }
             try (var packaged = new java.util.jar.JarFile(jni.toFile())) {
+                assertEquals("17", packaged.getManifest().getMainAttributes().getValue("RJC-Java-Release"));
                 assertEquals("both", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
                 assertEquals("true", packaged.getManifest().getMainAttributes().getValue("Multi-Release"));
                 assertTrue(packaged.getEntry("dev/rjc/runtime/PackagedNative.class") == null,

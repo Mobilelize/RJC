@@ -381,6 +381,52 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-11 — Java 17 is the lowest version of a JNI native JAR
+
+Implemented 2026-12-08. `-PrjcJavaRelease=17` (packager
+`--java-release=17`) with the boundary `jni` or `both` builds a JAR
+whose class files and application sources are for Java 17. The default
+release stays 21.
+
+Found by compiling the runtime for release 17; these were all:
+
+| Needs | Where | Now |
+|---|---|---|
+| record patterns (Java 21) | 18 generated lines of `Option` and `Result`, 2 of `IntResult` | type patterns (Java 16); rules in `generate_families.py` |
+| `Math.unsignedMultiplyHigh` (Java 18) | 28 generated lines of `U64`, `USize` | `Java17.unsignedMultiplyHigh`, the same arithmetic over `Math.multiplyHigh` |
+| `WrongThreadException` (Java 19) | `NativeHandle`, 2 places | `Java17.wrongThread`: that class where the JVM has it, else `IllegalStateException` with the same message |
+
+The runtime classes outside the foreign-function set are now compiled
+for Java 17 (`runtime/build.gradle`), one set for every JAR. Nothing in
+the generated Rust or the JNI functions depends on the Java version.
+
+Verified (`NativeExecutionTest`, Temurin 17, 21 and the test JVM,
+Windows x86-64): the nine examples from one JAR built for Java 17.
+On Java 17 each is compared with the same sources compiled for
+release 17 on a plain Java 17 JVM, because the JDK's own text of a
+`float` changed in Java 19 (JDK-4511638). `RustIntegers` there runs the
+library's JVM bodies of 1,369 functions on Java 17 against the native
+results.
+
+Limits and differences:
+
+- **Observable difference on Java 17 and 18:** a native object used on
+  another thread throws `IllegalStateException`, not
+  `WrongThreadException`. Default chosen here; the owner may prefer
+  one class on every version.
+- `F32.debug` and `F64.debug` give Rust's shortest digits only on Java
+  19 and later (the earlier limit); on Java 17 they follow the JDK's
+  older text. Not tested on Java 17 beyond the examples.
+- The runtime's own tests (the rustc-computed cases) run on the test
+  JVM only, not on Java 17.
+- `Java17.unsignedMultiplyHigh` is not the JIT intrinsic that
+  `Math.unsignedMultiplyHigh` is on Java 18 and later; cost on the JVM
+  not measured (native code does not use it).
+- Java 8 and 11: the generated library uses records, sealed interfaces
+  and type patterns throughout (compile for release 11: 33 uses of
+  type patterns, 7 record files, 3 sealed, in the first errors alone).
+  Not attempted; it needs a second form of the generated classes.
+
 ### D-2026-12-08-10 — one JAR for both boundaries is a multi-release JAR
 
 Implemented 2026-12-08. `-PrjcNativeBoundary=both` (packager
@@ -410,7 +456,8 @@ the foreign-function lookup, not the JNI library).
 
 Limits:
 
-- Application sources in such a JAR are compiled for Java 21.
+- Application sources in such a JAR are compiled for the release of
+  the JAR: Java 21, or 17 (D-2026-12-08-11).
 - A class loader that does not read multi-release JARs sees the JNI
   classes on every Java version. That works, but is not the faster
   slice path of Java 22. Mod loaders are not checked.
@@ -499,9 +546,7 @@ Measured: a call costs less than over the foreign-function API (4.3 to
 
 Limits:
 
-- Java 21 only. Java 17 and Java 8 are not attempted
-  (`WrongThreadException` is Java 19; the generated library classes
-  are not checked against older releases).
+- Java 21 in this first slice; Java 17 since D-2026-12-08-11.
 - The x86-64-v3 library is not checked on a processor without AVX2
   (the test host has it); there the binding class never loads it.
 - A lent array blocks garbage collection for the call on collectors

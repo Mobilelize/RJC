@@ -40,7 +40,7 @@ public final class NativeJarPackager {
             System.exit(2);
         }
         if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--config=rjc.toml] [--native-helper=helper.java] [jvm-source.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=17|21] [--config=rjc.toml] [--native-helper=helper.java] [jvm-source.java...]");
             System.exit(2);
         }
         try {
@@ -51,8 +51,13 @@ public final class NativeJarPackager {
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
             String boundary = FFM;
+            int release = JniBoundary.RELEASE;
             for (int index = 7; index < args.length; index++) {
                 String arg = args[index];
+                if (arg.startsWith("--java-release=")) {
+                    release = Integer.parseInt(arg.substring("--java-release=".length()));
+                    continue;
+                }
                 if (arg.startsWith("--boundary=")) {
                     boundary = arg.substring("--boundary=".length());
                     continue;
@@ -70,7 +75,7 @@ public final class NativeJarPackager {
                 }
             }
             Path jar = build(Path.of(args[0]), Path.of(args[1]), args[2],
-                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary);
+                    targets, args[5], Boolean.parseBoolean(args[6]), helpers, additional, boundary, release);
             System.out.println("RJC native JAR: " + jar);
         } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
             System.err.println(failure.getMessage());
@@ -103,6 +108,21 @@ public final class NativeJarPackager {
     static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
                       String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary)
             throws IOException, InterruptedException {
+        return build(source, output, rustc, targets, main, installRust, helpers, additional, boundary, JniBoundary.RELEASE);
+    }
+
+    /**
+     * release is the lowest Java version of a JAR with the JNI boundary: its class files, and the
+     * language level of the application sources compiled into it. A JAR for the foreign-function
+     * boundary alone is always for Java 22.
+     */
+    static Path build(Path source, Path output, String rustc, List<NativeTarget> targets,
+                      String main, boolean installRust, List<Path> helpers, List<Path> additional, String boundary, int release)
+            throws IOException, InterruptedException {
+        if (!boundary.equals(FFM) && !JniBoundary.RELEASES.contains(release)) {
+            throw new IllegalArgumentException("unsupported Java release " + release + " for the JNI boundary: use one of "
+                    + JniBoundary.RELEASES);
+        }
         if (!List.of(FFM, JNI, BOTH).contains(boundary)) {
             throw new IllegalArgumentException("unknown boundary " + boundary + ": use ffm (Java 22 and later), jni (Java "
                     + JniBoundary.RELEASE + ") or both (one JAR that uses jni on Java " + JniBoundary.RELEASE
@@ -191,7 +211,7 @@ public final class NativeJarPackager {
                             unit.nativeBodies(), binding, unit.edits())));
         }
         application.addAll(additional);
-        compileJava(primary, helper, application, classes, support, jni ? JniBoundary.RELEASE : FFM_RELEASE);
+        compileJava(primary, helper, application, classes, support, jni ? release : FFM_RELEASE);
         Path versioned = null;
         Path versionedSupport = null;
         if (both) {
@@ -221,7 +241,8 @@ public final class NativeJarPackager {
         for (Path applicationSource : additional) sourceDigests.append(sourceDigest(Files.readString(applicationSource)));
         String fingerprint = helpers.isEmpty() && additional.isEmpty() ? sourceDigests.toString()
                 : sha256(sourceDigests.toString().getBytes(StandardCharsets.UTF_8));
-        jar(nativeJar, classes, support, libraries, digests, main, fingerprint, boundary, versioned, versionedSupport);
+        jar(nativeJar, classes, support, libraries, digests, main, fingerprint, boundary, jni ? release : FFM_RELEASE,
+                versioned, versionedSupport);
         Path finalJar = root.resolve(translation.className() + ".jar");
         try {
             Files.move(nativeJar, finalJar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -533,7 +554,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class));
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.Java17.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)
                 : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.NativeSlices.class));
         for (Class<?> helper : helpers) {
@@ -598,13 +619,14 @@ public final class NativeJarPackager {
 
     private static void jar(Path output, Path classes, Path support, Map<String, Path> libraries,
                             Map<String, String> digests, String main, String sourceDigest, String boundary,
-                            Path versioned, Path versionedSupport) throws IOException {
+                            int release, Path versioned, Path versionedSupport) throws IOException {
         boolean jni = !boundary.equals(FFM);
         var manifest = new Manifest();
         var attributes = manifest.getMainAttributes();
         attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0");
         attributes.putValue("RJC-Format", "native-2");
         attributes.putValue("RJC-Boundary", boundary);
+        attributes.putValue("RJC-Java-Release", Integer.toString(release));
         if (versioned != null) attributes.put(Attributes.Name.MULTI_RELEASE, "true");
         attributes.putValue("RJC-Source-SHA-256", sourceDigest);
         for (var entry : digests.entrySet()) {

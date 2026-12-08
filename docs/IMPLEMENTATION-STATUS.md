@@ -33,7 +33,14 @@ Updated: 2026-12-06
   Java 21, the foreign-function API on Java 22 and later
   ([decision D-2026-12-08-10](ARCHITECTURE.md#d-2026-12-08-10--one-jar-for-both-boundaries-is-a-multi-release-jar));
   the nine examples run from it on both.
-- Limits: Java 21 is the lowest version; Java 17 and 8 not attempted.
+- `-PrjcJavaRelease=17` builds such a JAR for Java 17
+  ([decision D-2026-12-08-11](ARCHITECTURE.md#d-2026-12-08-11--java-17-is-the-lowest-version-of-a-jni-native-jar));
+  the nine examples run from one JAR on Java 17, 21 and 25. The
+  runtime classes outside the foreign-function set are compiled for
+  Java 17.
+- Limits: Java 17 is the lowest version; on Java 17 a native object
+  used on another thread throws `IllegalStateException`; Java 8 and
+  11 not attempted.
 
 ### Native objects (2026-12-08)
 

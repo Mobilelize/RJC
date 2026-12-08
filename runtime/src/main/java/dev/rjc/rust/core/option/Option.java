@@ -60,7 +60,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#unwrap_or")
     default T unwrapOr(T default_) {
-        return this instanceof Some<T>(var value) ? value : default_;
+        return this instanceof Some<T> held ? held.value() : default_;
     }
 
     /**
@@ -68,7 +68,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#unwrap")
     default T unwrap() {
-        if (this instanceof Some<T>(var value)) return value; throw new Panic("called `Option::unwrap()` on a `None` value");
+        if (this instanceof Some<T> held) return held.value(); throw new Panic("called `Option::unwrap()` on a `None` value");
     }
 
     /**
@@ -76,7 +76,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#expect")
     default T expect(String msg) {
-        if (this instanceof Some<T>(var value)) return value; throw new Panic(msg);
+        if (this instanceof Some<T> held) return held.value(); throw new Panic(msg);
     }
 
     /**
@@ -84,7 +84,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#map")
     default <U> Option<U> map(Function<T, U> f) {
-        return this instanceof Some<T>(var value) ? some(f.apply(value)) : none();
+        return this instanceof Some<T> held ? some(f.apply(held.value())) : none();
     }
 
     /**
@@ -92,7 +92,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#map_or")
     default <U> U mapOr(U default_, Function<T, U> f) {
-        return this instanceof Some<T>(var value) ? f.apply(value) : default_;
+        return this instanceof Some<T> held ? f.apply(held.value()) : default_;
     }
 
     /**
@@ -108,7 +108,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#and_then")
     default <U> Option<U> andThen(Function<T, Option<U>> f) {
-        return this instanceof Some<T>(var value) ? f.apply(value) : none();
+        return this instanceof Some<T> held ? f.apply(held.value()) : none();
     }
 
     /**
@@ -132,7 +132,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#filter")
     default Option<T> filter(Predicate<T> predicate) {
-        return this instanceof Some<T>(var value) && predicate.test(value) ? this : none();
+        return this instanceof Some<T> held && predicate.test(held.value()) ? this : none();
     }
 
     /**
@@ -141,7 +141,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#zip")
     default <U> Option<Tuple2<T, U>> zip(Option<U> other) {
-        return this instanceof Some<T>(var first) && other instanceof Some<U>(var second) ? some(new Tuple2<>(first, second)) : none();
+        return this instanceof Some<T> first && other instanceof Some<U> second ? some(new Tuple2<>(first.value(), second.value())) : none();
     }
 
     /**
@@ -149,7 +149,7 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#ok_or")
     default <E> Result<T, E> okOr(E err) {
-        return this instanceof Some<T>(var value) ? Result.ok(value) : Result.err(err);
+        return this instanceof Some<T> held ? Result.ok(held.value()) : Result.err(err);
     }
 
     /**
@@ -157,6 +157,6 @@ public sealed interface Option<T> permits Option.None, Option.Some {
      */
     @Rust("#unwrap_or_else")
     default T unwrapOrElse(Supplier<T> f) {
-        return this instanceof Some<T>(var value) ? value : f.get();
+        return this instanceof Some<T> held ? held.value() : f.get();
     }
 }

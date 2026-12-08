@@ -66,7 +66,9 @@ public final class App {
         } catch (NegativeArraySizeException expected) {
             if (!"-1".equals(expected.getMessage())) throw expected;
         }
-        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+        // Shut down by hand: an executor is AutoCloseable only since Java 19, and this example also runs on Java 17.
+        var executor = java.util.concurrent.Executors.newFixedThreadPool(4);
+        try {
             var checks = new java.util.ArrayList<java.util.concurrent.Future<?>>();
             for (int worker = 0; worker < 4; worker++) {
                 int value = worker - 2;
@@ -83,6 +85,8 @@ public final class App {
                 }));
             }
             for (var check : checks) check.get();
+        } finally {
+            executor.shutdown();
         }
         System.out.println("Java calls verified");
     }

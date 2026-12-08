@@ -311,7 +311,7 @@ def arithmetic(symbol, verb, high):
             negative = "(self ^ rhs) < 0" if symbol == "*" else "self < 0"
             return Parts(wrapped, overflow, before, f"{negative} ? {t.minimum} : {t.maximum}", verb=verb)
         overflow = {"+": "Long.compareUnsigned(result, self) < 0", "-": "Long.compareUnsigned(self, rhs) < 0",
-                    "*": "Math.unsignedMultiplyHigh(self, rhs) != 0"}[symbol]
+                    "*": "dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs) != 0"}[symbol]
         return Parts(wrapped, overflow, before, t.maximum if high else t.minimum, verb=verb)
     return parts
 
@@ -518,7 +518,7 @@ def powers(mode):
                 return f"Long.compareUnsigned({t.exact(left)} * {t.exact(right)}, {t.mask:#x}L) > 0"
             if t.signed:
                 return f"Math.multiplyHigh({left}, {right}) != (({left} * {right}) >> 63)"
-            return f"Math.unsignedMultiplyHigh({left}, {right}) != 0"
+            return f"dev.rjc.runtime.Java17.unsignedMultiplyHigh({left}, {right}) != 0"
         loop = (f"{t.carrier} power = 1; {t.carrier} base = self; boolean overflow = false; "
                 f"for (int rest = exp; rest != 0; ) {{ "
                 f"if ((rest & 1) != 0) {{ overflow |= {over('power', 'base')}; power = {t.cast('power * base')}; if (rest == 1) break; }} "
@@ -613,7 +613,7 @@ def carrying_mul(t, quotient, remainder):
     if t.width < 64:
         return (f"long exact = {t.exact('self')} * {t.exact('rhs')} + {t.exact('carry')}; "
                 f"return new Tuple2<>({t.cast('exact')}, {t.cast(f'exact >>> {t.width}')});")
-    return ("long low = self * rhs; long high = Math.unsignedMultiplyHigh(self, rhs); long total = low + carry; "
+    return ("long low = self * rhs; long high = dev.rjc.runtime.Java17.unsignedMultiplyHigh(self, rhs); long total = low + carry; "
             "if (Long.compareUnsigned(total, low) < 0) high++; return new Tuple2<>(total, high);")
 
 
@@ -841,31 +841,31 @@ ORDERING_TRAIT_RULES = {
 OPTION_RULES = {
     "is_some": "this instanceof Some",
     "is_none": "this instanceof None",
-    "unwrap_or": "this instanceof Some<T>(var value) ? value : default_",
-    "unwrap": 'if (this instanceof Some<T>(var value)) return value; throw new Panic("called `Option::unwrap()` on a `None` value");',
-    "expect": "if (this instanceof Some<T>(var value)) return value; throw new Panic(msg);",
-    "map": "this instanceof Some<T>(var value) ? some(f.apply(value)) : none()",
-    "map_or": "this instanceof Some<T>(var value) ? f.apply(value) : default_",
+    "unwrap_or": "this instanceof Some<T> held ? held.value() : default_",
+    "unwrap": 'if (this instanceof Some<T> held) return held.value(); throw new Panic("called `Option::unwrap()` on a `None` value");',
+    "expect": "if (this instanceof Some<T> held) return held.value(); throw new Panic(msg);",
+    "map": "this instanceof Some<T> held ? some(f.apply(held.value())) : none()",
+    "map_or": "this instanceof Some<T> held ? f.apply(held.value()) : default_",
     "and": "this instanceof Some ? optb : none()",
-    "and_then": "this instanceof Some<T>(var value) ? f.apply(value) : none()",
+    "and_then": "this instanceof Some<T> held ? f.apply(held.value()) : none()",
     "or": "this instanceof Some ? this : optb",
     "xor": "this instanceof Some ? (optb instanceof Some ? none() : this) : optb",
-    "filter": "this instanceof Some<T>(var value) && predicate.test(value) ? this : none()",
-    "zip": "this instanceof Some<T>(var first) && other instanceof Some<U>(var second) ? some(new Tuple2<>(first, second)) : none()",
-    "ok_or": "this instanceof Some<T>(var value) ? Result.ok(value) : Result.err(err)",
-    "unwrap_or_else": "this instanceof Some<T>(var value) ? value : f.get()",
+    "filter": "this instanceof Some<T> held && predicate.test(held.value()) ? this : none()",
+    "zip": "this instanceof Some<T> first && other instanceof Some<U> second ? some(new Tuple2<>(first.value(), second.value())) : none()",
+    "ok_or": "this instanceof Some<T> held ? Result.ok(held.value()) : Result.err(err)",
+    "unwrap_or_else": "this instanceof Some<T> held ? held.value() : f.get()",
 }
 RESULT_RULES = {
     "is_ok": "this instanceof Ok",
     "is_err": "this instanceof Err",
-    "ok": "this instanceof Ok<T, E>(var value) ? Option.some(value) : Option.none()",
-    "err": "this instanceof Err<T, E>(var error) ? Option.some(error) : Option.none()",
-    "map": "this instanceof Ok<T, E>(var value) ? ok(op.apply(value)) : err(((Err<T, E>) this).error())",
-    "map_err": "this instanceof Err<T, E>(var error) ? err(op.apply(error)) : ok(((Ok<T, E>) this).value())",
-    "and_then": "this instanceof Ok<T, E>(var value) ? op.apply(value) : err(((Err<T, E>) this).error())",
-    "unwrap_or": "this instanceof Ok<T, E>(var value) ? value : default_",
-    "unwrap_or_else": "this instanceof Ok<T, E>(var value) ? value : op.apply(((Err<T, E>) this).error())",
-    "unwrap": 'if (this instanceof Ok<T, E>(var value)) return value; '
+    "ok": "this instanceof Ok<T, E> held ? Option.some(held.value()) : Option.none()",
+    "err": "this instanceof Err<T, E> held ? Option.some(held.error()) : Option.none()",
+    "map": "this instanceof Ok<T, E> held ? ok(op.apply(held.value())) : err(((Err<T, E>) this).error())",
+    "map_err": "this instanceof Err<T, E> held ? err(op.apply(held.error())) : ok(((Ok<T, E>) this).value())",
+    "and_then": "this instanceof Ok<T, E> held ? op.apply(held.value()) : err(((Err<T, E>) this).error())",
+    "unwrap_or": "this instanceof Ok<T, E> held ? held.value() : default_",
+    "unwrap_or_else": "this instanceof Ok<T, E> held ? held.value() : op.apply(((Err<T, E>) this).error())",
+    "unwrap": 'if (this instanceof Ok<T, E> held) return held.value(); '
               'throw new Panic("called `Result::unwrap()` on an `Err` value: " + ((Err<T, E>) this).error());',
 }
 

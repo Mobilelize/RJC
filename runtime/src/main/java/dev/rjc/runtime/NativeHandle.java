@@ -54,7 +54,7 @@ public final class NativeHandle {
 
     public long use() {
         if (Thread.currentThread() != owner) {
-            throw new WrongThreadException("a native object is used only by the thread that created it");
+            throw Java17.wrongThread("a native object is used only by the thread that created it");
         }
         long address = state.address;
         if (address == 0) throw new IllegalStateException("the native object is closed");
@@ -64,7 +64,7 @@ public final class NativeHandle {
     /** Frees the value. A second call does nothing. */
     public void close() {
         if (Thread.currentThread() != owner) {
-            throw new WrongThreadException("a native object is closed by the thread that created it");
+            throw Java17.wrongThread("a native object is closed by the thread that created it");
         }
         cleanable.clean();
     }
