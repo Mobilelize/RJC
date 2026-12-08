@@ -87,7 +87,7 @@ public final class RustKernelEmitter {
 
     /** A native method with a JVM-callable binding. The body range covers the braces of the authored method. */
     record Binding(String name, NativeSignature signature, List<String> arguments, int insertionOffset, int bodyEnd,
-                   int elementBytes, Signature scalar) {}
+                   int elementBytes, Signature scalar, List<String> javaTypes) {}
     /** The braces of a native method that has no JVM binding. Its authored body must not run on the JVM. */
     record NativeBody(String name, int start, int end) {}
     /** A helper source in the native scope with the method bodies that the packager replaces. */
@@ -324,6 +324,7 @@ public final class RustKernelEmitter {
                 throw emitter.unsupported(type, "native JAR requires ASCII class and package names and public kernels; "
                         + "imports in the primary source require a @Jvm method that uses them");
             }
+            if (generated.indexOf("__rjc_clear_upper();") >= 0) generated.append(RustRegionSource.CLEAR_UPPER);
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
                     nativeBodies.getOrDefault(unit, List.of()), helperUnits);
@@ -430,7 +431,9 @@ public final class RustKernelEmitter {
                 if (sliceEntry) {
                     generated.append(sliceBridge(method.getName().toString(), rustName));
                 } else if (kernel.entry() && !compact) {
-                    generated.append(RustRegionSource.scalarExport(abi, method.getName().toString(), rustName, region.signature()));
+                    generated.append(RustRegionSource.hasSlices(region.signature())
+                            ? RustRegionSource.sliceExport(abi, method.getName().toString(), rustName, region.signature())
+                            : RustRegionSource.scalarExport(abi, method.getName().toString(), rustName, region.signature()));
                 }
             }
             if (packaged && kernel.entry()) addBinding(kernel, abi, bindings);
@@ -452,7 +455,8 @@ public final class RustKernelEmitter {
             int end = Math.toIntExact(trees.getSourcePositions().getEndPosition(unit, method.getBody()));
             bindings.add(new Binding(method.getName().toString(), abi, arguments, offset + 1, end, elementBytes,
                     kernel.scalar() == null || abi == NativeSignature.OWNED_INT_ARRAY || abi == NativeSignature.READ_ONLY_INTS
-                            ? null : kernel.scalar().signature()));
+                            ? null : kernel.scalar().signature(),
+                    kernel.symbol().getParameters().stream().map(parameter -> parameter.asType().toString()).toList()));
         }
 
         private static NativeSignature signature(ExecutableElement method) {
@@ -574,8 +578,9 @@ public final class RustKernelEmitter {
                 return ownedArray(method, symbol);
             }
             boolean stableHelper = packaged && !exported && array != null;
-            if (!stableHelper && parameters.stream().anyMatch(p -> Primitive.from(p.asType().getKind()) == null)) {
-                throw unsupported(method, "native export requires primitive parameters or a supported read-only array");
+            if (!stableHelper && parameters.stream().anyMatch(p -> Primitive.from(p.asType().getKind()) == null
+                    && RustRegionSource.SliceParameter.of(valueType(p.asType())) == null)) {
+                throw unsupported(method, "a native method takes primitives and slices of primitives (such as SliceI32, SliceMutF64)");
             }
             if (exported && parameters.size() > NativeSignature.MAX_SCALAR_PARAMETERS) {
                 throw unsupported(method, "too many native scalar parameters for the FFM binding");
@@ -587,8 +592,9 @@ public final class RustKernelEmitter {
             var names = new LinkedHashMap<Element, Local>();
             for (int index = 0; index < parameters.size(); index++) {
                 var parameter = parameters.get(index);
-                Type type = stableHelper && index == array.index()
-                        ? new Slice(array.element(), true) : Primitive.from(parameter.asType().getKind());
+                Type type = stableHelper && index == array.index() ? new Slice(array.element(), true)
+                        : parameter.asType().getKind().isPrimitive() ? Primitive.from(parameter.asType().getKind())
+                        : valueType(parameter.asType());
                 names.put(parameter, new Local("arg" + index, type));
             }
             var parameterLocals = List.copyOf(names.values());
@@ -1002,9 +1008,21 @@ public final class RustKernelEmitter {
                             throw unsupported(argument, "borrowed array element layout does not match the helper");
                         }
                     } else {
-                        var type = Primitive.from(target.getParameters().get(index).asType().getKind());
-                        if (type == null) throw unsupported(call, "native scalar call requires primitive parameters");
-                        value = PrimitiveSemantics.convert(scalar(argument, names, callees), type);
+                        var declared = target.getParameters().get(index).asType();
+                        var type = Primitive.from(declared.getKind());
+                        if (type != null) {
+                            value = PrimitiveSemantics.convert(scalar(argument, names, callees), type);
+                        } else {
+                            // A slice is passed as it is; rustc checks that it is not used twice mutably.
+                            var slice = valueType(declared);
+                            if (RustRegionSource.SliceParameter.of(slice) == null) {
+                                throw unsupported(call, "a native method takes primitives and slices of primitives");
+                            }
+                            value = scalar(argument, names, callees);
+                            if (!slice.equals(value.type())) {
+                                throw unsupported(argument, "the argument must have the parameter's slice type");
+                            }
+                        }
                     }
                     arguments.add(value);
                     parameters.add(value.type());

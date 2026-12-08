@@ -157,6 +157,10 @@ public final class PackagedNative {
         return signature.bindScalar(symbols, name, arity);
     }
 
+    public static MethodHandle bindSlices(SymbolLookup symbols, NativeSignature signature, String name, String shape, boolean borrow) {
+        return signature.bindSlices(symbols, name, shape, borrow);
+    }
+
     /** Returns the value of a native result, or throws the Java exception that the native code reported. */
     public static long result(MemorySegment result) {
         long status = result.get(ValueLayout.JAVA_LONG, Long.BYTES);

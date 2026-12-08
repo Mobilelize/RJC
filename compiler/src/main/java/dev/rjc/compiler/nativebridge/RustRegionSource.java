@@ -2,6 +2,7 @@ package dev.rjc.compiler.nativebridge;
 
 import dev.rjc.runtime.NativeSignature;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -120,6 +121,103 @@ final class RustRegionSource {
                 """.formatted(call, toBits(type, "value")) : "    " + toBits(type, call) + "\n";
         return "\n#[no_mangle]\npub extern \"C\" fn " + abi.symbol(method) + "(" + arguments + ") -> "
                 + result + " {\n" + body + "}\n";
+    }
+
+    /**
+     * Added once to a library that exports a method with slice parameters, which are the exports
+     * that call it. It is the only unsafe code besides those exports.
+     */
+    static final String CLEAR_UPPER = """
+
+            #[cfg(target_arch = "x86_64")]
+            #[target_feature(enable = "avx")]
+            #[allow(dead_code)]
+            unsafe fn __rjc_vzeroupper() {
+                core::arch::x86_64::_mm256_zeroupper()
+            }
+
+            /**
+             * Clears the upper halves of the vector registers when the processor has them. A
+             * JIT-compiled caller can leave them in use, and code built for the baseline
+             * processor then runs several times slower (measured, docs/BENCHMARK-RESULTS.md).
+             */
+            #[allow(dead_code)]
+            #[inline]
+            fn __rjc_clear_upper() {
+                #[cfg(target_arch = "x86_64")]
+                if std::is_x86_feature_detected!("avx") {
+                    unsafe { __rjc_vzeroupper() }
+                }
+            }
+            """;
+
+    /** Bytes of one element, for the slice types that can be a parameter of a native method. */
+    private static final Map<String, Integer> ELEMENT_BYTES = Map.ofEntries(Map.entry("i8", 1), Map.entry("u8", 1),
+            Map.entry("i16", 2), Map.entry("u16", 2), Map.entry("i32", 4), Map.entry("u32", 4), Map.entry("f32", 4),
+            Map.entry("i64", 8), Map.entry("u64", 8), Map.entry("isize", 8), Map.entry("usize", 8), Map.entry("f64", 8));
+
+    /** A parameter that is a slice of primitives: {@code &[T]}, or {@code &mut [T]} when native code may write it. */
+    record SliceParameter(String element, int bytes, boolean mutable) {
+        /** Null when the type is not such a slice. */
+        static SliceParameter of(Type type) {
+            if (!(type instanceof RustValue value)) return null;
+            String rust = value.rust();
+            boolean mutable = rust.startsWith("&mut [");
+            if (!mutable && !rust.startsWith("&[") || !rust.endsWith("]")) return null;
+            String element = rust.substring(mutable ? 6 : 2, rust.length() - 1);
+            Integer bytes = ELEMENT_BYTES.get(element);
+            return bytes == null ? null : new SliceParameter(element, bytes, mutable);
+        }
+    }
+
+    static boolean hasSlices(Signature signature) {
+        return signature.parameters().stream().anyMatch(type -> SliceParameter.of(type) != null);
+    }
+
+    /**
+     * The exported function of a method with slice parameters. A primitive arrives as an i64; a
+     * slice arrives as an address and an element count.
+     */
+    static String sliceExport(NativeSignature abi, String method, String target, Signature signature) {
+        var arguments = new java.util.ArrayList<String>();
+        var passed = new java.util.ArrayList<String>();
+        var slices = new StringBuilder();
+        boolean pointerSized = false;
+        for (int index = 0; index < signature.parameters().size(); index++) {
+            var type = signature.parameters().get(index);
+            var slice = SliceParameter.of(type);
+            if (slice == null) {
+                arguments.add("bits" + index + ": i64");
+                passed.add(fromBits((Primitive) type, "bits" + index));
+                continue;
+            }
+            pointerSized |= slice.element().endsWith("size");
+            arguments.add("data" + index + ": *" + (slice.mutable() ? "mut " : "const ") + slice.element());
+            arguments.add("len" + index + ": i64");
+            // A slice of no elements is made without the address, which then need not be valid.
+            slices.append("    let slice").append(index).append(": ").append(type(type)).append(" = if len").append(index)
+                    .append(" == 0 { &").append(slice.mutable() ? "mut " : "").append("[] } else { unsafe { core::slice::from_raw_parts")
+                    .append(slice.mutable() ? "_mut" : "").append("(data").append(index).append(", len").append(index)
+                    .append(" as usize) } };\n");
+            passed.add("slice" + index);
+        }
+        String call = target + "(" + String.join(", ", passed) + ")";
+        var result = (Primitive) signature.result();
+        boolean checked = abi == NativeSignature.CHECKED_SCALAR;
+        String body = checked ? """
+                    match %s {
+                        Ok(value) => RjcResult::ok(%s),
+                        Err(fault) => RjcResult::fault(fault),
+                    }
+                """.formatted(call, toBits(result, "value")) : "    " + toBits(result, call) + "\n";
+        return "\n" + (pointerSized ? "const _: () = assert!(core::mem::size_of::<usize>() == 8);\n" : "")
+                + """
+                // Safety: for every slice the generated binding passes memory that holds len initialized
+                // elements and stays valid and in place until the function returns. Nothing else writes
+                // it during the call, and nothing else reads a slice that this function may write.
+                #[no_mangle]
+                """ + "pub unsafe extern \"C\" fn " + abi.symbol(method) + "(" + String.join(", ", arguments) + ") -> "
+                + (checked ? "RjcResult" : "i64") + " {\n    __rjc_clear_upper();\n" + slices + body + "}\n";
     }
 
     private static String fromBits(Primitive type, String bits) {

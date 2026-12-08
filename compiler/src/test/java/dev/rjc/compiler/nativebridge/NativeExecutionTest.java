@@ -29,6 +29,7 @@ class NativeExecutionTest {
     private static final Path EXAMPLES = Path.of(System.getProperty("rjc.projectRoot"), "examples", "native-jar", "demo", "nativejar");
 
     private static final String RUST_INTEGERS = "RustIntegers.java";
+    private static final String RUST_SLICES = "RustSlices.java";
 
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
         @Override public String toString() { return source; }
@@ -49,7 +50,9 @@ class NativeExecutionTest {
                 new Example("RustVectors.java", "demo.nativejar.RustVectorsApp", List.of(),
                         List.of("RustVectorsApp.java"), false),
                 new Example("RustIterators.java", "demo.nativejar.RustIteratorsApp", List.of(),
-                        List.of("RustIteratorsApp.java"), false));
+                        List.of("RustIteratorsApp.java"), false),
+                new Example(RUST_SLICES, "demo.nativejar.RustSlicesApp", List.of(),
+                        List.of("RustSlicesApp.java"), false));
     }
 
     @ParameterizedTest
@@ -88,6 +91,16 @@ class NativeExecutionTest {
                     .filter(line -> functions.contains(line.substring(0, line.indexOf('\t')))).toList();
             assertEquals(RustIntrinsic.EXAMPLE_FUNCTIONS, functions.size(), "every probed native Rust function must run");
             assertEquals(rustc, printed);
+        }
+        if (example.source().equals(RUST_SLICES)) {
+            // The run above lent the short arrays in place. With the limit at 0 every array is copied.
+            assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",
+                    "-Drjc.native.borrowLimitElements=0", "-jar", jar.toString())));
+            // Two slices of one array, one of them writable: fine on the JVM, refused before native code runs.
+            assertEquals("4", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "overlap")).strip());
+            assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "overlap")).contains("IllegalArgumentException: a slice that native code may write overlaps another slice argument"));
         }
         // Without a native memory budget an allocating kernel fails. It does not run the authored Java body.
         var starved = List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Drjc.native.memoryBudgetBytes=0",

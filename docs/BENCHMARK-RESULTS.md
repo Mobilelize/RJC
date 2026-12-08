@@ -1,6 +1,115 @@
 # Exploratory benchmark results
 
 
+## Slice parameters: the caller's array in native code (2026-12-08)
+
+Compiler output, D-2026-12-08-05:
+[`Kernels.sumSlice` and `sortSlice`](../benchmarks/current/demo/bench/Kernels.java),
+called with the caller's `int[]`. Same machine and method as the section
+below; best ns per element of two rounds. Up to 4,096 elements the array
+is lent, above it copied.
+
+| Kernel | Elements | Java (JIT) | RJC native |
+|---|---:|---:|---:|
+| Sum | 16 | 0.19 | 0.72–0.73 (11.6 ns per call) |
+| Sum | 4,096 | 0.056–0.058 | 0.108–0.111 |
+| Sum | 65,536 (copied) | 0.059–0.061 | 0.152–0.160 |
+| Sort (copy in, sort) | 16 | 3.73 | 3.20–3.35 |
+| Sort | 4,096 | 10.6–11.2 | 5.28–5.37 |
+| Sort | 65,536 (copied in and back) | 35.5–35.7 | 8.17–8.24 |
+
+- Sorting the caller's array is 2 times faster at 4,096 elements and
+  4.3 times at 65,536, with the copies included.
+- **Negative result:** a plain sum is slower natively at every size. A
+  call costs about 12 ns, and the JIT sums with AVX where the library
+  is built for baseline SSE2 (the `x86-64-v3` build of the experiment
+  above ran 0.035 ns). A processor-level build is not implemented.
+- A lent array costs what off-heap data costs (0.11 ns here, 0.10 in
+  the experiment); the copy adds about 0.05 ns per element.
+
+Raw output: `kernels-slices-native-jar-*.txt` in
+[results](../benchmarks/results/2026-12-08/).
+
+## Boundary: call cost, array passing, processor level (2026-12-08)
+
+Hand-written experiment, not compiler output:
+[`benchmarks/boundary`](../benchmarks/boundary/). It asks what a
+JVM-to-native call costs and how a Java `int[]` can reach native code.
+
+- AMD Ryzen 9 7940HS, Windows 11 x64, Temurin 25.0.3 (G1), rustc
+  1.94.1 `-O`. In-process timing: six warm-up runs, best of nine.
+- Kernel: wrapping sum of `i32` into `i64`. Checksums equal per size.
+
+Call that does almost nothing (`BoundaryBench`, round 1; round 2 was
+disturbed by other load and is kept in the raw output):
+
+| Call | ns |
+|---|---:|
+| Java method | 0.83 |
+| FFM downcall | 4.93 |
+| FFM downcall, `Linker.Option.critical(false)` | 3.97 |
+
+Sum of an `int[]`, ns per element (`BoundaryBench` round 1, except the
+last two rows, from `UpperStateProbe`):
+
+| Path | n=16 | n=4,096 | n=65,536 |
+|---|---:|---:|---:|
+| Java loop (JIT) | 0.21 | 0.061 | 0.061 |
+| Copy to a new arena per call | 4.69 | 0.22 | 0.49 |
+| Copy to a reused native buffer | 1.00 | 0.22 | 0.17 |
+| Data already off-heap | 0.66 | 0.10 | 0.11 |
+| Data already off-heap, `critical(false)` | 0.34 | 0.11 | 0.11 |
+| Java array itself, `critical(true)`, segment made per call | 0.53 | 0.33 | 0.35 |
+| Java array itself, `critical(true)`, segment made once | | | 0.10 |
+| The same, library built with `-C target-cpu=x86-64-v3` | | | 0.035 |
+
+Findings:
+
+1. **Passing the Java array itself works and costs nothing per
+   element**: 0.10 ns, equal to off-heap data, when measured cleanly.
+2. **The 0.33 ns rows are not heap access.** The same native loop over
+   the same array runs 3 times slower when the JIT-compiled caller
+   creates the heap segment for every call. `UpperStateProbe` isolates
+   it: the slow state disappears (a) with `java -XX:UseAVX=0`, (b) when
+   the library is built for `x86-64-v3`, and (c) when the native
+   function executes `vzeroupper` on entry (0.326 -> 0.100 ns median).
+   Array address and alignment were ruled out (offsets 0, 4, 8, 16, 32;
+   before and after `System.gc()`; G1 and Parallel). Explanation
+   (hypothesis, consistent with all three): the caller leaves the upper
+   halves of the vector registers in use and SSE2 code then pays for
+   every instruction. Where the JDK leaves that state was not traced.
+3. **Processor level.** rustc's default `x86-64` target is SSE2 only;
+   the JIT uses what the machine has. For this kernel the `x86-64-v3`
+   library is 3 times faster than the baseline library and faster than
+   the JIT (0.035 vs 0.047-0.061 ns). **Negative result:** the six
+   kernels of the section below, rebuilt with `x86-64-v3`, did not
+   change (sum 0.092, sort 10.4, scale 0.61 ns). The gain depends on
+   the kernel.
+4. Copying is cheap for large arrays and costly for small ones: a new
+   arena per call is 9 times slower than heap access at 16 elements.
+   The current compiler path for `int f(int[])` (`invokeCopied`) uses a
+   new arena and copies element by element.
+
+Limits: one machine, one JVM, one kernel; no JMH; `critical` keeps the
+thread out of the native state, so a safepoint waits until the call
+returns (JDK: "extremely short running time") - the stall was not
+measured here. `critical` needs Java 22; nothing here applies to Java
+21 and lower.
+
+Reproduce (Git Bash, in `benchmarks/boundary`):
+
+```
+rustc --edition 2024 --crate-type cdylib -O -o boundary.dll boundary.rs
+rustc --edition 2024 --crate-type cdylib -O -o upper.dll upper_state.rs
+javac -d out BoundaryBench.java UpperStateProbe.java
+java --enable-native-access=ALL-UNNAMED -cp out BoundaryBench boundary.dll
+java --enable-native-access=ALL-UNNAMED -cp out UpperStateProbe upper.dll
+```
+
+Raw output: `boundary-1.txt`, `boundary-2.txt`, `upper-state.txt`,
+`kernels-native-jar-x86-64-v3-*.txt` in
+[results](../benchmarks/results/2026-12-08/).
+
 ## Current library kernels: JVM arrays, RJC on the JVM, RJC native (2026-12-08)
 
 First measurement of the generated Rust library. One source,

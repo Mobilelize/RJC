@@ -1,0 +1,21 @@
+# rustc -O (baseline x86-64)
+sum, segment made once                     best  0.102  median  0.103 ns/element  checksum -6883164537114066944
+sum, segment made per call                 best  0.108  median  0.326 ns/element  checksum -6883164537114066944
+sum, segment made once, again              best  0.104  median  0.107 ns/element  checksum -6883164537114066944
+sum_cleared, segment made once             best  0.101  median  0.108 ns/element  checksum -6883164537114066944
+sum_cleared, segment made per call         best  0.099  median  0.100 ns/element  checksum -6883164537114066944
+sum_cleared, segment made once, again      best  0.100  median  0.108 ns/element  checksum -6883164537114066944
+# rustc -O -C target-cpu=x86-64-v3
+sum, segment made once                     best  0.035  median  0.035 ns/element  checksum -6883164537114066944
+sum, segment made per call                 best  0.035  median  0.036 ns/element  checksum -6883164537114066944
+sum, segment made once, again              best  0.037  median  0.037 ns/element  checksum -6883164537114066944
+sum_cleared, segment made once             best  0.035  median  0.037 ns/element  checksum -6883164537114066944
+sum_cleared, segment made per call         best  0.033  median  0.033 ns/element  checksum -6883164537114066944
+sum_cleared, segment made once, again      best  0.032  median  0.033 ns/element  checksum -6883164537114066944
+# rustc -O (baseline x86-64), java -XX:UseAVX=0
+sum, segment made once                     best  0.099  median  0.101 ns/element  checksum -6883164537114066944
+sum, segment made per call                 best  0.102  median  0.108 ns/element  checksum -6883164537114066944
+sum, segment made once, again              best  0.098  median  0.100 ns/element  checksum -6883164537114066944
+sum_cleared, segment made once             best  0.098  median  0.109 ns/element  checksum -6883164537114066944
+sum_cleared, segment made per call         best  0.098  median  0.108 ns/element  checksum -6883164537114066944
+sum_cleared, segment made once, again      best  0.097  median  0.098 ns/element  checksum -6883164537114066944

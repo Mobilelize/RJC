@@ -86,6 +86,31 @@ public enum NativeSignature {
         return bind(symbols, method, FunctionDescriptor.of(resultLayout, parameters));
     }
 
+    /**
+     * Binds a function whose parameters are primitives ('V', one long) and slices ('S', an address
+     * and an element count), in the order of the shape. With borrow the call is critical and may
+     * receive memory of the Java heap; it then holds off every safepoint until it returns.
+     */
+    public MethodHandle bindSlices(SymbolLookup symbols, String method, String shape, boolean borrow) {
+        MemoryLayout resultLayout = switch (this) {
+            case SCALAR -> ValueLayout.JAVA_LONG;
+            case CHECKED_SCALAR -> RESULT_LAYOUT;
+            default -> throw new IllegalArgumentException("expected a primitive scalar ABI");
+        };
+        var parameters = new java.util.ArrayList<MemoryLayout>();
+        for (char kind : shape.toCharArray()) {
+            if (kind == 'S') parameters.add(ValueLayout.ADDRESS);
+            else if (kind != 'V') throw new IllegalArgumentException("unknown parameter kind " + kind);
+            parameters.add(ValueLayout.JAVA_LONG);
+        }
+        if (parameters.size() > MAX_SCALAR_PARAMETERS) throw new IllegalArgumentException("too many native parameters");
+        String name = symbol(method);
+        var address = symbols.find(name).orElseThrow(() -> new IllegalStateException("missing native export " + name));
+        var function = FunctionDescriptor.of(resultLayout, parameters.toArray(MemoryLayout[]::new));
+        return borrow ? Linker.nativeLinker().downcallHandle(address, function, Linker.Option.critical(true))
+                : Linker.nativeLinker().downcallHandle(address, function);
+    }
+
     private MethodHandle bind(SymbolLookup symbols, String method, FunctionDescriptor function) {
         long stamp = PackagedNative.startProfile();
         String name = symbol(method);

@@ -4,6 +4,7 @@ import dev.rjc.rust.alloc.vec.VecF64;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.alloc.vec.VecI64;
 import dev.rjc.rust.primitive.SliceF64;
+import dev.rjc.rust.primitive.SliceI32;
 import dev.rjc.rust.primitive.SliceI64;
 import dev.rjc.rust.primitive.SliceMutI32;
 
@@ -87,5 +88,16 @@ public final class Kernels {
             total = total + view.iter().fold(0.0, (sum, value) -> sum + value * 1.5);
         }
         return (long) total;
+    }
+
+    /** A Java array as a slice: the caller's data crosses the boundary. */
+    public static long sumSlice(SliceI32 values) {
+        return values.iter().fold(0L, (sum, value) -> sum + value);
+    }
+
+    /** Sorts the caller's array in place. */
+    public static long sortSlice(SliceMutI32 values) {
+        values.sortUnstable();
+        return values.len();
     }
 }

@@ -100,7 +100,14 @@ class NativeJarPackagingTest {
         // Unsupported code is never moved to the JVM on its own.
         cases.put("public static int external(int x, int y) { return Managed.add(x, y); }",
                 "native call requires a static method in a selected native source");
-        cases.put("public static int object(Object value, int y) { return value.hashCode() + y; }", "native export requires");
+        cases.put("public static int object(Object value, int y) { return value.hashCode() + y; }",
+                "a native method takes primitives and slices of primitives");
+        // A Java array is not a slice parameter: the caller wraps it, which states what native code may write.
+        cases.put("public static int array(int[] values, int y) { return values.length + y; }",
+                "a native method takes primitives and slices of primitives");
+        // An owned Rust value cannot cross the boundary.
+        cases.put("public static long owned(dev.rjc.rust.alloc.vec.VecI32 values) { return values.len(); }",
+                "a native method takes primitives and slices of primitives");
         cases.put("private static long unused() { return System.nanoTime(); }", "is native by default");
         cases.put("public static int compute(int x) { return x; }", "overloaded kernel names");
         // A native method cannot call into the JVM until bridges exist, and never when it is @NativeOnly.
@@ -245,7 +252,7 @@ class NativeJarPackagingTest {
         Path source = Files.writeString(dir.resolve("Batch.java"),
                 "class Batch { public static int process(long[] a) { return 0; } }");
         var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
-        assertTrue(failure.getMessage().contains("native export requires"));
+        assertTrue(failure.getMessage().contains("a native method takes primitives and slices of primitives"));
     }
 
     @Test void rejectsScalarArityThatCannotFitTheCheckedDowncallAdapter() throws Exception {

@@ -381,6 +381,55 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-05 — Java arrays reach native code as slices: lent when short, copied when long
+
+Owner decision 2026-12-08 (option B of three), implemented. A native
+method takes primitives and slices of primitives: `SliceI32` is `&[i32]`
+and `SliceMutI32` is `&mut [i32]` in native code, for all twelve element
+types. The caller on the JVM wraps its array (`new SliceI32(array,
+offset, length)`); the type says whether native code may write it.
+
+How the array crosses (`NativeJarPackager.sliceBinding`,
+`dev.rjc.runtime.NativeSlices`):
+
+- **At most 4,096 elements in every slice argument: lent.** The call is
+  a `Linker.Option.critical(true)` downcall and the native function
+  reads and writes the Java array itself. No copy.
+- **Longer: copied** to native memory that the thread keeps (up to
+  16 MiB; above that, memory for one call), by an ordinary downcall,
+  and copied back when native code may write it, also after a fault.
+- `-Drjc.native.borrowLimitElements=N` changes the limit; `0` copies
+  every array.
+
+Reason for the limit: a critical call writes no thread state and has no
+safepoint poll (ledger D071), so a garbage collection requested during
+it waits for it. Lending costs nothing per element; copying costs about
+0.05 ns per element. The limit bounds the wait when the method is linear
+in its arrays. It does not bound a method that loops longer than that:
+this is not checked.
+
+Rust's rules at the boundary:
+
+- Two slice arguments over one array that share an element, one of them
+  writable, are refused before native code runs
+  (`IllegalArgumentException`). On the JVM the same call is allowed;
+  bringing Rust's borrow rules to the JVM side is step 2 of the owner's
+  order and not done.
+- **Not checked:** another Java thread writing a lent array during the
+  call. Rust assumes it does not happen. With the limit at 0 native
+  code only sees its own copy.
+- An owned value (`VecI32`) and a Java array type (`int[]`) are not
+  parameters; the build fails.
+
+The export clears the upper halves of the vector registers on entry
+(`vzeroupper` when the processor has AVX; ledger D071). This and the
+construction of the slices are the only `unsafe` code in a generated
+library, and are present only when a method has slice parameters.
+
+Limits: Java 22 or later (`critical`); the JNI path for Java 21 and
+lower does not exist. One machine measured. The older form
+`int f(int[])` still copies element by element into a new arena.
+
 ### D-2026-12-08-04 — integer overflow in Rust's operators panics in every build
 
 Owner decision 2026-12-08, implemented. Rust leaves the overflow of

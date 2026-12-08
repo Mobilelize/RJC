@@ -201,6 +201,10 @@ public final class NativeJarPackager {
                 .append(".open(").append(name).append(".class);\n");
         for (var method : translation.bindings()) {
             boolean scalar = method.signature() == NativeSignature.SCALAR || method.signature() == NativeSignature.CHECKED_SCALAR;
+            if (scalar && RustRegionSource.hasSlices(method.scalar())) {
+                sliceBinding(code, method, runtime);
+                continue;
+            }
             code.append("  private static final java.lang.invoke.MethodHandle handle_").append(method.name())
                     .append(" = ").append(runtime).append(scalar ? ".bindScalar(LIB, " : ".bind(LIB, ")
                     .append(NativeSignature.class.getCanonicalName()).append(".").append(method.signature().name())
@@ -224,6 +228,96 @@ public final class NativeJarPackager {
             }
         }
         return code.append("}\n").toString();
+    }
+
+    /**
+     * The binding of a method with slice parameters. Arrays up to the borrow limit are lent to
+     * native code in place, by a critical call that may read and write the Java heap; longer ones
+     * are copied to native memory and, when native code may write them, copied back. A critical
+     * call holds off every safepoint until it returns, which is why long arrays are not lent.
+     */
+    private static void sliceBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime) {
+        var parameters = method.scalar().parameters();
+        var slices = new java.util.TreeMap<Integer, RustRegionSource.SliceParameter>();
+        var shape = new StringBuilder();
+        for (int index = 0; index < parameters.size(); index++) {
+            var slice = RustRegionSource.SliceParameter.of(parameters.get(index));
+            if (slice != null) slices.put(index, slice);
+            shape.append(slice == null ? 'V' : 'S');
+        }
+        String name = method.name();
+        String support = dev.rjc.runtime.NativeSlices.class.getCanonicalName();
+        String signature = NativeSignature.class.getCanonicalName() + "." + method.signature().name();
+        for (String kind : List.of("handle", "borrow")) {
+            code.append("  private static final java.lang.invoke.MethodHandle ").append(kind).append('_').append(name)
+                    .append(" = ").append(runtime).append(".bindSlices(LIB, ").append(signature).append(", \"").append(name)
+                    .append("\", \"").append(shape).append("\", ").append(kind.equals("borrow")).append(");\n");
+        }
+        boolean checked = method.signature() == NativeSignature.CHECKED_SCALAR;
+        var result = (Primitive) method.scalar().result();
+        code.append("  static ").append(result.javaType).append(" call_").append(name).append("(")
+                .append(IntStream.range(0, parameters.size()).mapToObj(i -> method.javaTypes().get(i) + " arg" + i)
+                        .collect(Collectors.joining(", "))).append(") {\n");
+        for (int index : slices.keySet()) {
+            code.append("    java.util.Objects.requireNonNull(arg").append(index).append(", \"")
+                    .append(method.arguments().get(index)).append("\");\n");
+        }
+        // Rust's rule for a slice that may be written: nothing else refers to its elements.
+        for (int first : slices.keySet()) {
+            for (int second : slices.tailMap(first, false).keySet()) {
+                if (!slices.get(first).mutable() && !slices.get(second).mutable()) continue;
+                code.append("    ").append(support).append(".exclusive(arg").append(first).append(".data, arg").append(first)
+                        .append(".offset, arg").append(first).append(".length, arg").append(second).append(".data, arg")
+                        .append(second).append(".offset, arg").append(second).append(".length);\n");
+            }
+        }
+        for (var slice : slices.entrySet()) {
+            int index = slice.getKey();
+            code.append("    var heap").append(index).append(" = java.lang.foreign.MemorySegment.ofArray(arg").append(index)
+                    .append(".data).asSlice((long) arg").append(index).append(".offset * ").append(slice.getValue().bytes())
+                    .append(", (long) arg").append(index).append(".length * ").append(slice.getValue().bytes()).append(");\n");
+        }
+        code.append("    boolean borrow = ").append(slices.keySet().stream()
+                .map(index -> support + ".borrows(arg" + index + ".length)").collect(Collectors.joining(" && "))).append(";\n");
+        code.append("    try (var scratch = ").append(support).append(".scratch(borrow ? 16L : 16L").append(slices.keySet().stream()
+                .map(index -> " + heap" + index + ".byteSize() + 8").collect(Collectors.joining())).append(")) {\n")
+                .append("      long bits;\n      if (borrow) {\n        bits = ")
+                .append(sliceInvoke("borrow_" + name, "heap", parameters, slices, checked, runtime)).append(";\n      } else {\n");
+        for (int index : slices.keySet()) {
+            code.append("        var copy").append(index).append(" = scratch.copy(heap").append(index).append(");\n");
+        }
+        String copied = "bits = " + sliceInvoke("handle_" + name, "copy", parameters, slices, checked, runtime) + ";";
+        var written = slices.entrySet().stream().filter(slice -> slice.getValue().mutable()).map(java.util.Map.Entry::getKey).toList();
+        if (written.isEmpty()) {
+            code.append("        ").append(copied).append("\n");
+        } else {
+            // Also after a fault: lent memory would hold what native code wrote before it.
+            code.append("        try {\n          ").append(copied).append("\n        } finally {\n");
+            for (int index : written) {
+                code.append("          heap").append(index).append(".copyFrom(copy").append(index).append(");\n");
+            }
+            code.append("        }\n");
+        }
+        code.append("      }\n      return ").append(fromBits(result)).append(";\n")
+                .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
+                .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC slice downcall failed\", failure); }\n")
+                .append("  }\n");
+    }
+
+    private static String sliceInvoke(String handle, String memory, List<NativeIr.Type> parameters,
+                                      java.util.Map<Integer, RustRegionSource.SliceParameter> slices, boolean checked, String runtime) {
+        var arguments = new ArrayList<String>();
+        if (checked) arguments.add("(java.lang.foreign.SegmentAllocator) scratch");
+        for (int index = 0; index < parameters.size(); index++) {
+            if (slices.containsKey(index)) {
+                arguments.add(memory + index);
+                arguments.add("(long) arg" + index + ".length");
+            } else {
+                arguments.add(toBits((Primitive) parameters.get(index), "arg" + index));
+            }
+        }
+        String call = handle + ".invokeExact(" + String.join(", ", arguments) + ")";
+        return checked ? runtime + ".result((java.lang.foreign.MemorySegment) " + call + ")" : "(long) " + call;
     }
 
     private static void scalarBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime) {
@@ -270,6 +364,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses() {
         var classes = new ArrayList<Class<?>>();
         for (Class<?> helper : List.of(PackagedNative.class, NativeTarget.class, NativeSignature.class, NativeIntKernel.class,
+                dev.rjc.runtime.NativeSlices.class,
                 NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class)) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));

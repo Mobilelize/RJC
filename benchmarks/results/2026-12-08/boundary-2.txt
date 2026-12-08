@@ -1,0 +1,33 @@
+small java                     best    0.809  median    0.815 ns/unit
+small downcall                 best    8.169  median   18.732 ns/unit
+small critical                 best    5.916  median    6.954 ns/unit
+java loop n=16                 best    0.223  median    0.361 ns/unit
+copy, new arena n=16           best    4.308  median    6.415 ns/unit
+copy, reused n=16              best    2.290  median    3.576 ns/unit
+heap, critical n=16            best    1.258  median    2.260 ns/unit
+off-heap n=16                  best    0.759  median    0.890 ns/unit
+off-heap, critical n=16        best    0.497  median    0.610 ns/unit
+java loop n=256                best    0.107  median    0.126 ns/unit
+copy, new arena n=256          best    0.585  median    0.701 ns/unit
+copy, reused n=256             best    0.187  median    0.239 ns/unit
+heap, critical n=256           best    0.345  median    0.355 ns/unit
+off-heap n=256                 best    0.184  median    0.206 ns/unit
+off-heap, critical n=256       best    0.141  median    0.191 ns/unit
+java loop n=4096               best    0.075  median    0.077 ns/unit
+copy, new arena n=4096         best    0.217  median    0.265 ns/unit
+copy, reused n=4096            best    0.161  median    0.239 ns/unit
+heap, critical n=4096          best    0.344  median    0.353 ns/unit
+off-heap n=4096                best    0.115  median    0.188 ns/unit
+off-heap, critical n=4096      best    0.109  median    0.200 ns/unit
+java loop n=65536              best    0.083  median    0.083 ns/unit
+copy, new arena n=65536        best    0.199  median    0.263 ns/unit
+copy, reused n=65536           best    0.184  median    0.241 ns/unit
+heap, critical n=65536         best    0.346  median    0.358 ns/unit
+off-heap n=65536               best    0.134  median    0.164 ns/unit
+off-heap, critical n=65536     best    0.113  median    0.158 ns/unit
+java loop n=1048576            best    0.067  median    0.079 ns/unit
+copy, new arena n=1048576      best    1.542  median    1.785 ns/unit
+copy, reused n=1048576         best    0.341  median    0.384 ns/unit
+heap, critical n=1048576       best    0.334  median    0.350 ns/unit
+off-heap n=1048576             best    0.114  median    0.116 ns/unit
+off-heap, critical n=1048576   best    0.111  median    0.132 ns/unit

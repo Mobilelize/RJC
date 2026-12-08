@@ -15,6 +15,28 @@ Updated: 2026-12-06
   tests, the ten Stage 2 borrow fixtures and the Vec mapping signature
   check.
 
+### Java arrays as slices in native code (2026-12-08)
+
+- A native method takes slices of primitives next to primitives:
+  `SliceI32` is `&[i32]`, `SliceMutF64` is `&mut [f64]`, twelve element
+  types. Helpers take them too. The whole slice library applies to the
+  caller's array: `Kernels.sortSlice` sorts a Java `int[]` in place.
+- Short arrays are lent without a copy, long ones copied
+  ([decision D-2026-12-08-05](ARCHITECTURE.md#d-2026-12-08-05--java-arrays-reach-native-code-as-slices-lent-when-short-copied-when-long)).
+- Verified: `NativeExecutionTest` example `RustSlices` (six methods,
+  five element types, sizes 0 to 20,000 on both sides of the limit):
+  results and array contents equal to plain Java when lent and when
+  every array is copied; elements outside a slice untouched; panics
+  reported; overlapping writable slices refused.
+  `NativeJarPackagingTest`: `Object`, `int[]` and `VecI32` parameters
+  fail the build.
+- Measured: [sort 2–4.3x faster, plain sum slower than the JIT](BENCHMARK-RESULTS.md#slice-parameters-the-callers-array-in-native-code-2026-12-08).
+- Limits: Java 22+; a writer on another thread and a long-running
+  method on a short array are not checked; `values.set(i,
+  values.index(i) * f)` is rejected by rustc (two borrows of one
+  `&mut` slice) and needs a local for the read; results are primitives
+  only.
+
 ### Generated Rust library (2026-12-07)
 
 `tools/generate_families.py` generates, from 477 rules, 3,862 functions

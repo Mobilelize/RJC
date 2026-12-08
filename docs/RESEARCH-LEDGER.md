@@ -2277,4 +2277,37 @@ is MIT OR Apache-2.0; no implementation was copied.
   D-2026-12-08-04 make Rust's `sum` slower than the Java loop. The
   library's JVM bodies ran 2.7 to 39 ns per unit in the same kernels.
   Raw output: `benchmarks/results/2026-12-08/`.
+- D071 (source finding and measurement, 2026-12-08): OpenJDK jdk-25+36,
+  `src/java.base/share/classes/java/lang/foreign/Linker.java` lines
+  894-919 (`Option.critical(boolean allowHeapAccess)`: "extremely short
+  running time", no upcalls, heap segments passed as a temporary
+  address); `jdk/internal/foreign/abi/CallingSequence.java` 191-197
+  (`needsTransition()` is `!isCritical()`);
+  `src/hotspot/cpu/x86/downcallLinker_x86_64.cpp` 138, 213-223, 281-296
+  (a critical stub writes no `_thread_in_native` state and has no
+  safepoint poll on return; objects may be passed only without the
+  transition). Consequence, not measured: a safepoint requested during
+  a critical call waits for the call to return. Measured
+  (`benchmarks/boundary`, one machine): near-empty call 0.83 ns Java,
+  4.93 ns downcall, 3.97 ns critical; `int[]` as heap segment 0.10 ns
+  per element, equal to off-heap. Negative results kept: baseline SSE2
+  library code ran 3.2x slower (0.326 vs 0.100 ns) after a JIT caller
+  that makes the heap segment per call, removed by `-XX:UseAVX=0`, by
+  `-C target-cpu=x86-64-v3`, or by `vzeroupper` on entry (cause in the
+  JDK not traced: hypothesis); `x86-64-v3` gave 3x for a widening sum
+  and no change in the six kernels of D070.
+- D072 (implementation and measurement, 2026-12-08): slice parameters,
+  D-2026-12-08-05. Verified: `RustSlices` through `NativeExecutionTest`
+  prints the same results and array hashes on a plain JVM, natively with
+  arrays lent (critical call on the Java heap), and natively with
+  `-Drjc.native.borrowLimitElements=0` (all copied); an overlapping
+  writable pair is refused natively and allowed on the JVM. Measured
+  (`benchmarks/current`, one machine, best ns per element, Java /
+  native): sum 16: 0.19 / 0.73; sum 4,096: 0.057 / 0.11; sum 65,536:
+  0.060 / 0.15; sort 4,096: 10.6 / 5.3; sort 65,536: 35.5 / 8.2.
+  Negative results kept: the sum is slower natively at every size; the
+  first build failed in rustc with E0499 for
+  `values.set(i, values.index(i) * f)` on a `&mut` slice parameter.
+  Not verified: a concurrent writer, safepoint delay of a critical
+  call, any machine or JVM other than this one.
 
