@@ -26,11 +26,11 @@
     "std": 3329
   },
   "aliases": 790,
-  "targetSpecific": 14960,
+  "targetSpecific": 14957,
   "limits": [
     "Only the listed targets were documented.",
     "Blanket and auto-trait implementations are not listed.",
-    "Trait implementations are one row each; their methods are the trait's rows.",
+    "Trait implementations are one row each; their methods are the trait's rows. The row gives the implementation's type parameters and associated types.",
     "Items hidden from documentation are absent.",
     "The source location is the first listed target's.",
     "Items of std::os::<platform> and core::arch::<architecture> get their targets from the module name, because rustdoc documents those modules on every target. \"none\" means no packaged target has the item."

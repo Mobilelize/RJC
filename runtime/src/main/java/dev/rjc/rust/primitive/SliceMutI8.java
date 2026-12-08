@@ -83,7 +83,7 @@ public final class SliceMutI8 {
     /**
      * {@code slice::get}: {@code impl<T> const fn<I: ~const SliceIndex<Self>>(&self, index: I) -> Option<&I::Output>}.
      */
-    @Rust(value = "#get", part = "&mut [i8]", adapted = "the index is a usize; Rust's get also takes a range")
+    @Rust(value = "#get", part = "&mut [i8]", instance = "::<usize>", adapted = "the element is a reference in Rust, returned by value")
     public Option<Byte> get(long index) {
         return shared().get(index);
     }
@@ -91,7 +91,7 @@ public final class SliceMutI8 {
     /**
      * {@code core::ops::Index::index}: {@code impl<Idx: ?Sized> fn(&self, index: Idx) -> &Self::Output}.
      */
-    @Rust(value = "core::ops::Index::index", part = "&mut [i8]", adapted = "slice[index] with a usize index; the element is returned by value")
+    @Rust(value = "core::ops::Index::index", part = "&mut [i8]", instance = "Index<usize>", adapted = "the element is a reference in Rust, returned by value")
     public byte index(long index) {
         return shared().index(index);
     }
@@ -155,7 +155,7 @@ public final class SliceMutI8 {
     /**
      * {@code core::ops::IndexMut::index_mut}: {@code impl<Idx: ?Sized> fn(&mut self, index: Idx) -> &mut Self::Output}.
      */
-    @Rust(value = "core::ops::IndexMut::index_mut", part = "&mut [i8]", adapted = "set(index, value) is slice[index] = value: Java has no assignment through a returned reference")
+    @Rust(value = "core::ops::IndexMut::index_mut", part = "&mut [i8]", instance = "IndexMut<usize>", adapted = "set(index, value) is slice[index] = value: Java has no assignment through a returned reference")
     public void set(long index, byte value) {
         if (Long.compareUnsigned(index, length) >= 0) throw new Panic("index out of bounds");
         data[offset + (int) index] = value;

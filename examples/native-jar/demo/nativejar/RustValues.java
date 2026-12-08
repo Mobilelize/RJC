@@ -69,11 +69,13 @@ public final class RustValues {
      */
     public static int wrapped(int a, int b) {
         SaturatingI32 power = new SaturatingI32(a).abs().pow(3);
+        // Rust's operators are functions of traits: x + y is Add::add(x, y), -x is Neg::neg(x).
+        SaturatingI32 sum = power.add(new SaturatingI32(b)).mul(new SaturatingI32(a)).sub(power.neg()).bitxor(power.not());
         Option<NonZeroI32> nonZero = NonZeroI32.new_(b);
-        if (nonZero.isNone()) return power._0();
+        if (nonZero.isNone()) return power._0() ^ sum._0();
         NonZeroI32 value = nonZero.unwrap();
         NonZeroI32 product = value.saturatingMul(value).wrappingNeg();
         NonZeroU32 ones = product.countOnes();
-        return power.signum()._0() + product.get() / 3 + ones.get() + value.leadingZeros() + (value.checkedAbs().isSome() ? 1000 : 0);
+        return power.signum()._0() + sum.div(new SaturatingI32(b))._0() + product.get() / 3 + ones.get() + value.leadingZeros() + (value.checkedAbs().isSome() ? 1000 : 0);
     }
 }

@@ -498,8 +498,11 @@ def structure(ports, items):
         # A trait function tagged inside the class of an implementing type is that type's implementation.
         trait_function = "trait" in items[port.item]["kind"]
         implementor = owner.item if owner and owner.item and trait_function and owner.item != port.item.rsplit("::", 1)[0] else ""
+        # The implementation row gives the trait's parameters and associated types for this implementor.
+        # The method's own instance says which instance of a generic function it is: get::<usize>.
+        fixed = rust_signature.fixed_types(items, port.item, items[port.item], implementor, owner.instance if owner else "", port.instance)
         expected = rules.translate(port.item, items[port.item], owner.instance if owner else "",
-                                   owner.java.rsplit(".", 1)[-1] if owner and owner.instance else "", implementor)
+                                   owner.java.rsplit(".", 1)[-1] if owner and owner.instance else "", implementor, fixed)
         actual = f"{port.result or 'new'}({', '.join(port.parameters)})"
         if expected.reasons:
             rows.append((port, "no rule: " + "; ".join(expected.reasons), actual, False,

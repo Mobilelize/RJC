@@ -176,12 +176,61 @@ functions, with no new Java arithmetic. `NonZero::new` is `new_` in Java
 public, so a `NonZero*` never holds zero. `Saturating(value)` is the
 public constructor and `_0()` the field.
 
-Not provided yet: the operators of `Saturating` (`+`, `-`, `*`, `/`,
-`%`, `-x`, bit operators). They are functions of traits
-(`core::ops::Add::add`), whose associated type `Output` the structure
-gate cannot resolve yet. Also not: the constants `MIN`, `MAX`, `BITS`
-of both structs, `NonZero::abs` (overflow depends on the build), and the
-`i128`/`u128` instances.
+The operators of `Saturating` are functions of traits: `a + b` is
+`core::ops::Add::add(a, b)`. Java has no operator overloading, so they
+are the methods `add`, `sub`, `mul`, `div`, `rem`, `neg` (signed only),
+`not`, `bitand`, `bitor`, `bitxor`: 10 rules, 95 functions. `rem` is the
+integer's `strict_rem`: it panics for a zero divisor and for
+`MIN % -1`, as Rust does.
+
+Not provided yet: the assigning operators (`+=`: they change the value
+in place, and the Java class is immutable), the operators that take a
+reference or a plain integer on the right, the operators of `NonZero`,
+the constants `MIN`, `MAX`, `BITS` of both structs, `NonZero::abs`
+(overflow depends on the build), and the `i128`/`u128` instances.
+
+### Trait functions: what `Self::Output` is
+
+A trait function is written once for every implementor:
+`core::ops::Add::add` is `impl<Rhs> fn(self, rhs: Rhs) -> Self::Output`.
+What `Rhs` and `Self::Output` are depends on the implementation. The
+snapshot records this on each implementation row and on the trait row:
+
+| Row | Signature column |
+|---|---|
+| `core::ops::Add` (trait) | `<Rhs = Self>` |
+| `core::iter::DoubleEndedIterator` (trait) | `: core::iter::Iterator` |
+| `impl core::ops::Add for core::num::Saturating<i32>` | `type Output = Saturating<i32>` |
+| `impl core::iter::Iterator for core::slice::Iter<'a, T>` | `impl<T> type Item = &'a T` |
+| `impl core::ops::Index<I> for slice` | `impl<T, I: ~const SliceIndex<[T]>> type Output = <I as SliceIndex<[T]>>::Output` |
+
+`rust_signature.implementation(items, trait, implementor, instance)`
+reads them: it picks the row for the implementor, binds the row's
+parameters from the instance (`T` = `u8` for `Iter<u8>`), takes the
+trait's defaults (`Rhs` = `Self`) and the associated types of the
+supertraits (`Self::Item` in `DoubleEndedIterator` comes from
+`Iterator`). A projection such as `<usize as SliceIndex<[i16]>>::Output`
+is resolved the same way, through the row
+`impl core::slice::SliceIndex<[T]> for usize` (`type Output = T`).
+
+A Java method that stands for one instance of a generic function says
+which: `instance = "::<usize>"` on `get` (`<[i16]>::get::<usize>`),
+`instance = "Index<usize>"` on `index`. `fixed_types` derives the rest.
+Before, the generator stated `I::Output = T` by hand; the derived value
+is the same, and the generated Java did not change.
+
+The structure gate uses this for every tagged trait function. Tagged
+methods that differ with a stated reason went from 151 to 10. The 10
+are `SliceMut*.set`: Rust's `index_mut` returns a `&mut` to assign
+through, which Java cannot express.
+
+Limits: only implementations the snapshot lists (no blanket
+implementations, so `Into` from `From` is not found); a `where` clause
+on an implementation is not checked; lifetimes are ignored; when
+several rows fit, the one without trait arguments is taken unless the
+caller chooses the arguments. `ports --reach` does not use
+implementation rows yet, so it still counts trait functions as having
+no Java signature.
 
 ### Number functions without a rule, on purpose
 
@@ -253,7 +302,7 @@ Rules and what they produce (2026-12-07):
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-281 rules give 2,200 functions in 76 types. An integer operation is
+291 rules give 2,295 functions in 76 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -282,7 +331,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (2,150 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (2,245 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -369,7 +418,7 @@ Rules the compiler enforces:
 All expected values are computed by rustc 1.94.1 with overflow checks
 and debug assertions on. A case that panics in Rust prints `panic`.
 
-- `RustFamiliesTest`: 1,480 functions and 44 constants, 135,054 cases, for
+- `RustFamiliesTest`: 1,575 functions and 44 constants, 143,622 cases, for
   the JVM bodies. A float is compared by its bits; a NaN by name,
   because Rust does not fix the sign or payload of a NaN result.
 - `RustVecTest`: 240 `Vec` functions from four starting states, 4,030
@@ -387,7 +436,7 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   `RustValues` and `RustVectors` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 2,150 native Rust functions
+- `generate_families.py --rustc` compiles all 2,245 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.
@@ -439,9 +488,9 @@ code, as a fallible call.
   Java's `for (x : slice)`, adapters (`map`, `rev`, `skip`, …), `sum`
   (overflow panics only in debug builds), `iter_mut` (yields `&mut T`).
 - A trait function's Java signature depends on the implementor's
-  associated types (`Item`, `Output`). The generator fixes them per
-  rule; the structure gate does not know them yet, so these methods
-  carry a stated difference (151 in total) and are not counted as "same".
+  associated types (`Item`, `Output`). The structure gate reads them
+  from the snapshot's implementation rows (see "Trait functions: what
+  `Self::Output` is"), so these methods are checked like any other.
 - A class for one instance of a generic type (`IterI32`) is found
   by the translator through `instances`, built from the `@Rust` tags
   (`value` plus the arguments of `instance`).

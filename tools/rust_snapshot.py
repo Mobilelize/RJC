@@ -250,6 +250,17 @@ def generics(parameters):
     return rendered, extra
 
 
+def trait_parameters(parameters):
+    """`<Rhs = Self>`: the type parameters of a trait with their defaults, or "" when it has none."""
+    names = []
+    for parameter in parameters.get("params", []):
+        kind = parameter["kind"]
+        if "type" in kind and not parameter["name"].startswith("impl "):
+            default = kind["type"].get("default")
+            names.append(parameter["name"] + (f" = {render(default)}" if default else ""))
+    return f"<{', '.join(names)}>" if names else ""
+
+
 def signature(function, own=((), ()), outer=((), ())):
     """`[impl<…> ][const ][unsafe ]fn[<…>](…)[ -> …][ where …]`; impl<…> holds the enclosing impl's or trait's parameters."""
     header = function.get("header", {})
@@ -409,7 +420,17 @@ class Crate:
         elif kind in ("macro", "proc_macro", "trait_alias"):
             self.row(path, kind, item)
         elif kind == "trait":
-            self.row(path, "trait", item, " ".join(word for word, flag in (("unsafe", "is_unsafe"), ("auto", "is_auto")) if inner.get(flag)))
+            # `[unsafe ][auto ][<Rhs = Self>][: core::ops::Index<Idx> + ...]`: a function of the trait
+            # names these parameters and the associated types of the supertraits.
+            supertraits = []
+            for bound in inner.get("bounds", []):
+                trait = bound.get("trait_bound", {}).get("trait")
+                if trait and bound["trait_bound"].get("modifier") != "maybe":
+                    supertraits.append((self.path_of(trait["id"]) or trait["path"]) + render_args(trait.get("args")))
+            self.row(path, "trait", item, " ".join(
+                [word for word, flag in (("unsafe", "is_unsafe"), ("auto", "is_auto")) if inner.get(flag)]
+                + [text for text in [trait_parameters(inner["generics"])] if text]
+                + ([": " + " + ".join(supertraits)] if supertraits else [])))
             self.members(inner["items"], path, "trait ", outer=generics(inner["generics"]))
         elif kind in ("struct", "union", "enum", "primitive"):
             self.row(path, kind, item)
@@ -492,6 +513,11 @@ class Crate:
                         names[member["name"]] += 1
         for _, block, inner in blocks:
             target = inner["for"]
+            # An implementation for `&T` or `&mut T` is listed with T; the reference is part of its name.
+            reference = ""
+            while "borrowed_ref" in target:
+                reference += "&mut " if target["borrowed_ref"].get("is_mutable") else "&"
+                target = target["borrowed_ref"]["type"]
             arguments = render_args(target["resolved_path"].get("args")) if "resolved_path" in target else ""
             if inner["trait"] is None:
                 shared = [identifier for identifier in inner["items"]
@@ -504,9 +530,19 @@ class Crate:
             else:
                 trait = inner["trait"]
                 name = self.path_of(trait["id"]) or trait["path"]
-                self.row(f"impl {name}{render_args(trait.get('args'))} for {path}{arguments}",
+                # `[unsafe ][impl<T> ][type Item = &'a T; ...]`: what the trait's functions need to
+                # be read for this implementor.
+                own = generics(inner["generics"])[0]
+                types = []
+                for identifier in inner["items"]:
+                    member = self.index.get(str(identifier))
+                    assoc = member["inner"].get("assoc_type") if member else None
+                    if assoc and assoc.get("type"):
+                        types.append(f"type {member['name']} = {render(assoc['type'])}")
+                parts = (["unsafe"] if inner.get("is_unsafe") else []) + ([f"impl<{', '.join(own)}>"] if own else [])
+                self.row(f"impl {name}{render_args(trait.get('args'))} for {reference}{path}{arguments}",
                          "negative impl" if inner.get("is_negative") else "impl", block,
-                         "unsafe" if inner.get("is_unsafe") else "")
+                         " ".join(parts + (["; ".join(types)] if types else [])))
 
 
 # ---- building ------------------------------------------------------------------------------
@@ -579,7 +615,8 @@ def extract(documents, toolchain):
         "targetSpecific": sum(len(found) != len(triples) for found in present.values()),
         "limits": ["Only the listed targets were documented.",
                    "Blanket and auto-trait implementations are not listed.",
-                   "Trait implementations are one row each; their methods are the trait's rows.",
+                   "Trait implementations are one row each; their methods are the trait's rows. The row gives "
+                   "the implementation's type parameters and associated types.",
                    "Items hidden from documentation are absent.",
                    "The source location is the first listed target's.",
                    "Items of std::os::<platform> and core::arch::<architecture> get their targets from the module name, "

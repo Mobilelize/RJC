@@ -124,5 +124,44 @@ class StructureTest(unittest.TestCase):
         self.assertEqual([], rust_ports.structure_failures(rust_ports.ROOT))
 
 
+class ImplementationTest(unittest.TestCase):
+    """The snapshot's implementation rows give the types a trait's functions name."""
+
+    @classmethod
+    def setUpClass(cls):
+        _, cls.items, _ = rust_snapshot.load()
+
+    def test_an_operator_names_its_default_parameter_and_output(self):
+        found = rust_signature.implementation(self.items, "core::ops::Add", "core::num::Saturating", "Saturating<i32>")
+        self.assertEqual({"Self::Output": "Saturating<i32>", "Rhs": "Self"}, found)
+        by_reference = rust_signature.implementation(self.items, "core::ops::Add", "core::num::Saturating", "Saturating<i32>",
+                                                     ["&Saturating<i32>"])
+        self.assertEqual("&Saturating<i32>", by_reference["Rhs"])
+        # The output of the implementation for a reference is written as a projection, and resolved.
+        self.assertEqual("Saturating<i32>", by_reference["Self::Output"])
+
+    def test_an_implementation_for_a_reference_is_not_one_for_the_type(self):
+        self.assertIsNone(rust_signature.implementation(self.items, "core::ops::Neg", "core::num::Saturating", "Saturating<u32>"))
+        self.assertIn("impl core::ops::Neg for &core::num::Saturating<i32>", self.items)
+
+    def test_a_supertrait_gives_its_associated_types(self):
+        found = rust_signature.implementation(self.items, "core::iter::DoubleEndedIterator", "core::slice::Iter", "Iter<u8>")
+        self.assertEqual({"Self::Item": "&'a u8"}, found)
+
+    def test_a_chosen_index_type_fixes_the_output(self):
+        index = self.items["core::ops::Index::index"]
+        self.assertEqual({"Self::Output": "i16", "Idx": "usize"},
+                         rust_signature.fixed_types(self.items, "core::ops::Index::index", index, "slice", "[i16]", "Index<usize>"))
+        # Without a chosen index the output stays a projection, which has no Java type.
+        open_output = rust_signature.fixed_types(self.items, "core::ops::Index::index", index, "slice", "[i16]")
+        self.assertEqual("<I as SliceIndex<[i16]>>::Output", open_output["Self::Output"])
+        self.assertEqual({"I": "usize", "I::Output": "i16"},
+                         rust_signature.fixed_types(self.items, "slice::get", self.items["slice::get"], "", "[i16]", "::<usize>"))
+
+    def test_an_unknown_projection_stays_as_written(self):
+        self.assertEqual("<Q as Unknown>::Output", rust_signature.project(self.items, "<Q as Unknown>::Output"))
+        self.assertEqual("Option<Saturating<i8>>", rust_signature.project(self.items, "Option<<Saturating<i8> as Neg>::Output>"))
+
+
 if __name__ == "__main__":
     unittest.main()

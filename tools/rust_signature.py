@@ -455,6 +455,9 @@ class Translator:
         # A str is only ever used behind a reference, so its receiver is a String.
         self.self_type = (parse_type("&str") if owner == "str" else Type("primitive", name=owner)) if primitive_owner             else Type("path", name=owner)
         self.self_java = self.self_class or self.owner_class(owner)
+        if not self.self_class and not self.instance and signature.outer and "trait" not in item["kind"]:
+            # Self in a generic type is the type with its parameters: Option<T>.
+            self.self_java += "<" + ", ".join(signature.outer) + ">"
         method = item["kind"].endswith("method") or item["kind"].endswith("assoc fn")
         if signature.receiver.startswith("self:"):
             out.reasons.append(f"receiver {signature.receiver}")
@@ -477,6 +480,204 @@ class Translator:
             out.constructor, out.static = True, False
         out.name = java_name(name)
         out.type_parameters = [parameter for parameter in signature.generics if parameter not in self.consumed]
+
+
+# ---- trait implementations ---------------------------------------------------------------------
+
+_INDEXES = {}
+
+
+def _index(items):
+    """(implementation rows by trait, ids of traits and types by last name), built once per snapshot."""
+    found = _INDEXES.get(id(items))
+    if found is None:
+        rows, names = {}, {}
+        for identifier, item in items.items():
+            if item["kind"] == "impl":
+                rows.setdefault(re.match(r"[\w:]+", identifier[5:]).group(), []).append((identifier, item))
+            elif item["kind"] in ("trait", "struct", "enum", "union", "primitive"):
+                names.setdefault((item["kind"] == "trait", identifier.rsplit("::", 1)[-1]), []).append(identifier)
+        found = _INDEXES[id(items)] = (rows, names)
+    return found
+
+
+def named(items, name, trait):
+    """The snapshot id of a trait or type written with its path or, when only one has it, by its last name."""
+    if name in items:
+        return name
+    found = _index(items)[1].get((trait, name.rsplit("::", 1)[-1]), [])
+    return found[0] if len(found) == 1 else None
+
+
+def type_arguments(text):
+    """(path, arguments without lifetimes) of `core::slice::Iter<'a, T>`; a slice `[i32]` is ("slice", ["i32"])."""
+    text = text.strip()
+    if text.startswith("["):
+        return "slice", [text[1:-1].strip()]
+    head = re.match(r"[\w:]+", text)
+    if not head:
+        return text, []
+    rest = text[head.end():]
+    arguments = [part.strip() for part in split(rest[1:-1], ",")] if rest.startswith("<") else []
+    return head.group(), [argument for argument in arguments if not argument.startswith("'")]
+
+
+def _unify(pattern, wanted, parameters, bound):
+    """Binds the implementation's parameters in `pattern` so that it is `wanted`; False when it cannot be."""
+    if pattern in parameters:
+        return bound.setdefault(pattern, wanted) == wanted
+    if pattern.startswith("[") and wanted.startswith("["):
+        return _unify(pattern[1:-1].strip(), wanted[1:-1].strip(), parameters, bound)
+    return pattern == wanted
+
+
+def implementation(items, trait, implementor, instance="", wanted=None):
+    """The types a trait's functions use for one implementor, from the snapshot's implementation row.
+
+    Returns {name: Rust type}: the trait's parameters (`Rhs`) and its associated types as the
+    functions write them (`Self::Output`), with those of the supertraits. `implementor` is the
+    snapshot id of the type and `instance` the concrete type a Java class stands for, such as
+    `Saturating<i32>` or `[i32]`. `wanted` gives the trait's arguments when the caller chooses
+    them: `["usize"]` for `Index<usize>`. A parameter the implementation leaves open, such as the
+    `I` of `Index<I> for [T]`, is not in the result. Returns None when the snapshot lists no
+    implementation.
+    """
+    concrete = type_arguments(instance)[1] if instance else []
+    best = None
+    for identifier, item in _index(items)[0].get(trait, []):
+        rest = identifier[5 + len(trait):]
+        trait_arguments = []
+        if rest.startswith("<"):
+            end = group(rest, 0)
+            trait_arguments = [part.strip() for part in split(rest[1:end - 1], ",") if not part.strip().startswith("'")]
+            rest = rest[end:]
+        path, arguments = type_arguments(rest[5:])
+        if path != implementor:
+            continue
+        signature = "" if item["signature"] == "-" else item["signature"]
+        own = re.search(r"\bimpl<", signature)
+        parameters = []
+        if own:
+            end = group(signature, own.end() - 1)
+            parameters = [part.split(":")[0].strip() for part in split(signature[own.end():end - 1], ",")]
+            signature = signature[end:]
+        bound, exact = {}, True
+        if implementor == "slice" and concrete and parameters:
+            bound[parameters[0]] = concrete[0]          # impl<T, ...> ... for [T]
+        matches = True
+        for argument, value in zip(arguments, concrete):
+            if argument in parameters:
+                bound[argument], exact = value, False
+            elif argument != value:
+                matches = False
+        if wanted:
+            matches = matches and len(wanted) == len(trait_arguments) \
+                and all(_unify(pattern, value, parameters, bound) for pattern, value in zip(trait_arguments, wanted))
+        if not matches:
+            continue
+        substitute = lambda text, bound=bound: re.sub(r"\b(" + "|".join(map(re.escape, bound)) + r")\b",
+                                                      lambda match: bound[match.group(1)], text) if bound else text
+        types = {}
+        for part in split(signature.replace("unsafe", "", 1), ";"):
+            match = re.fullmatch(r"type (\w+) = (.+)", part.strip())
+            if match:
+                types[f"Self::{match.group(1)}"] = substitute(match.group(2))
+        candidate = (bool(wanted) or not trait_arguments, exact, [substitute(argument) for argument in trait_arguments],
+                     parameters, types)
+        if best is None or candidate[:2] > best[:2]:
+            best = candidate
+    if best is None:
+        return None
+    _, _, trait_arguments, parameters, types = best
+    result = {name: project(items, kind) for name, kind in types.items()}
+    declared = items.get(trait, {}).get("signature", "")
+    declared, _, supertraits = declared.partition(": ")
+    names = re.search(r"<(.*)>$", declared.strip())
+    for position, declaration in enumerate(split(names.group(1), ",") if names else []):
+        name, _, default = (part.strip() for part in declaration.partition("="))
+        if position < len(trait_arguments):
+            if trait_arguments[position] not in parameters:
+                result[name] = trait_arguments[position]
+        elif default:
+            result[name] = default
+    # A function may name an associated type of a supertrait: Self::Item in DoubleEndedIterator.
+    for supertrait in split(supertraits, "+") if supertraits else []:
+        path, arguments = type_arguments(supertrait)
+        if path == trait or items.get(path, {}).get("kind") != "trait":
+            continue
+        chosen = [result.get(argument) for argument in arguments]
+        inherited = implementation(items, path, implementor, instance, chosen if chosen and all(chosen) else None)
+        for name, kind in (inherited or {}).items():
+            if name.startswith("Self::"):
+                result.setdefault(name, kind)
+    return result
+
+
+def project(items, text):
+    """Replaces each `<A as Trait<..>>::Name` by the type the implementation of Trait for A gives.
+
+    A projection the snapshot cannot resolve stays as it is written.
+    """
+    position = 0
+    while True:
+        start = text.find("<", position)
+        if start < 0:
+            return text
+        position = start + 1
+        if start and (text[start - 1].isalnum() or text[start - 1] in "_:"):
+            continue                                    # the arguments of a path
+        end = group(text, start)
+        inner, name = text[start + 1:end - 1], re.match(r"::(\w+)", text[end:])
+        if " as " not in inner or not name:
+            continue
+        subject, _, trait = inner.partition(" as ")
+        subject = project(items, subject.strip())
+        path, arguments = type_arguments(trait)
+        trait_id = named(items, path, True)
+        implementor = "slice" if subject.startswith("[") else named(items, type_arguments(subject)[0], False)
+        if not trait_id or not implementor:
+            continue
+        found = implementation(items, trait_id, implementor, subject, arguments or None)
+        kind = (found or {}).get(f"Self::{name.group(1)}")
+        if kind is None or kind == text[start:end + name.end()]:
+            continue
+        text = text[:start] + kind + text[end + name.end():]
+        position = start
+
+
+def fixed_types(items, identifier, item, implementor="", instance="", chosen=""):
+    """What one Java method fixes of a generic Rust function, and the types that follow from it.
+
+    `chosen` is the method's own instance: `::<usize>` gives the function's type parameters in
+    order (`<[i32]>::get::<usize>`), `Index<usize>` the arguments of the trait. For a trait
+    function, `implementor` is the snapshot id of the implementing type. Returns the dictionary
+    Translator.translate takes as `fixed`, or None when nothing is fixed.
+    """
+    if implementor:
+        return implementation(items, identifier.rsplit("::", 1)[0], implementor, instance,
+                              type_arguments(chosen)[1] if chosen else None)
+    if not chosen.startswith("::<"):
+        return None
+    signature = parse(item["signature"])
+    fixed = dict(zip(signature.generics, (value.strip() for value in split(chosen[3:-1], ","))))
+    outer = dict(zip(signature.outer, type_arguments(instance)[1])) if instance else {}
+    for name, bounds in signature.generics.items():
+        if name not in fixed:
+            continue
+        # I::Output is the Output of the trait that bounds I, as the chosen type implements it.
+        for associated in sorted(set(re.findall(rf"\b{name}::(\w+)", item["signature"]))):
+            for bound in bounds:
+                bound = re.sub(r"^(?:~const |\?)", "", bound)
+                if instance:
+                    bound = re.sub(r"\bSelf\b", instance, bound)
+                for parameter, value in outer.items():
+                    bound = re.sub(rf"\b{parameter}\b", value, bound)
+                projection = f"<{fixed[name]} as {bound}>::{associated}"
+                kind = project(items, projection)
+                if kind != projection:
+                    fixed[f"{name}::{associated}"] = kind
+                    break
+    return fixed
 
 
 def function(item):

@@ -2093,3 +2093,19 @@ is MIT OR Apache-2.0; no implementation was copied.
   depends on debug assertions and float functions of unspecified
   precision have no rule; one Java enum cannot hold 2,150 entries (javac:
   "code too large"), so the table rows are a resource file.
+- D056 (verified finding, 2026-12-08): trait implementations in rustdoc
+  JSON (format 57) of Rust 1.94.1. An `impl` item lists its associated
+  types as `assoc_type` items with a `type`; a trait's `generics.params`
+  carry `default`; a trait's `bounds` are its supertraits; the `for` of an
+  implementation for a reference is a `borrowed_ref`. `tools/rust_snapshot.py`
+  now records all four. Finding: the snapshot listed
+  `impl Neg for &Saturating<i32>` as `impl core::ops::Neg for core::num::Saturating`
+  (reference and arguments dropped); such rows now keep `&`. The item
+  count is unchanged (36,514). Execution evidence: the 95 operator
+  functions generated from the resolved types agree with rustc on every
+  case (`rust-families.tsv`, 143,622 lines) and compile as native
+  wrappers with `-D warnings`; `Saturating<i32> % Saturating(-1)` at
+  `MIN` panics in rustc, as `i32::strict_rem`. The types derived for
+  slice `get` and `index` equal the ones stated by hand before.
+  Negative result: blanket implementations are not in the snapshot, so
+  types that reach a trait only through one are not resolved.

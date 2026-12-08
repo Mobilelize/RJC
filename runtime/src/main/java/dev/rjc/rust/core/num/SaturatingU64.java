@@ -148,4 +148,76 @@ public final class SaturatingU64 {
     public SaturatingU64 pow(int exp) {
         return new SaturatingU64(U64.saturatingPow(_0, exp));
     }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Add::add", part = "Saturating<u64>")
+    public SaturatingU64 add(SaturatingU64 rhs) {
+        return new SaturatingU64(U64.saturatingAdd(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "Saturating<u64>")
+    public SaturatingU64 sub(SaturatingU64 rhs) {
+        return new SaturatingU64(U64.saturatingSub(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "Saturating<u64>")
+    public SaturatingU64 mul(SaturatingU64 rhs) {
+        return new SaturatingU64(U64.saturatingMul(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Div::div", part = "Saturating<u64>")
+    public SaturatingU64 div(SaturatingU64 rhs) {
+        return new SaturatingU64(U64.saturatingDiv(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "Saturating<u64>")
+    public SaturatingU64 rem(SaturatingU64 rhs) {
+        return new SaturatingU64(U64.strictRem(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Not::not", part = "Saturating<u64>")
+    public SaturatingU64 not() {
+        return new SaturatingU64((long) (~_0));
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "Saturating<u64>")
+    public SaturatingU64 bitand(SaturatingU64 rhs) {
+        return new SaturatingU64((long) (_0 & rhs._0));
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "Saturating<u64>")
+    public SaturatingU64 bitor(SaturatingU64 rhs) {
+        return new SaturatingU64((long) (_0 | rhs._0));
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "Saturating<u64>")
+    public SaturatingU64 bitxor(SaturatingU64 rhs) {
+        return new SaturatingU64((long) (_0 ^ rhs._0));
+    }
 }

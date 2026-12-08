@@ -115,11 +115,13 @@ MUT_RULES = {
     "split_at_mut": lambda t: f"""if (Long.compareUnsigned(mid, length) > 0) {panic('mid > len')};
         return new Tuple2<>(new {{M}}(data, offset, (int) mid), new {{M}}(data, offset + (int) mid, length - (int) mid));""",
 }
-# A Java method stands for one instance of a generic Rust function: the method's own parameters.
-FIXED = {"get": {"I": "usize", "I::Output": "T"}, "index": {"Idx": "usize", "Self::Output": "{T}"}}
+# A Java method stands for one instance of a generic Rust function: `<[i32]>::get::<usize>`,
+# `<[i32] as Index<usize>>::index`. The types that follow (I::Output, Self::Output) come from the
+# snapshot's implementation rows, through rust_signature.fixed_types.
+CHOSEN = {"get": "::<usize>", "index": "Index<usize>", "index_mut": "IndexMut<usize>"}
 ADAPTED = {
-    "get": "the index is a usize; Rust's get also takes a range",
-    "index": "slice[index] with a usize index; the element is returned by value",
+    "get": "the element is a reference in Rust, returned by value",
+    "index": "the element is a reference in Rust, returned by value",
     "index_mut": "set(index, value) is slice[index] = value: Java has no assignment through a returned reference",
 }
 
@@ -147,7 +149,8 @@ class Member:
         self.identifier = f"{self.instance}::{name}"
         self.path = TRAIT.get(name, f"{SLICE}::{name}")
         self.item = items[self.path]
-        self.fixed = {key: value.replace("{T}", integer.rust) for key, value in FIXED.get(name, {}).items()}
+        self.chosen = CHOSEN.get(name, "")
+        self.fixed = rust_signature.fixed_types(items, self.path, self.item, SLICE if name in TRAIT else "", self.instance, self.chosen) or {}
         if name == "index_mut":
             # Rust returns a &mut to the element, which the caller assigns through.
             self.translation = rust_signature.Translation(name="set", parameters=[("index", "long"), ("value", integer.carrier)])
@@ -169,7 +172,7 @@ class Member:
             body = f"return shared().{self.translation.name}({arguments});"
         else:
             body = self.fill((MUT_RULES if self.mutating else SHARED_RULES)[self.name](self.integer))
-        adapted = f', adapted = "{ADAPTED[self.name]}"' if self.name in ADAPTED else ""
+        adapted = (f', instance = "{self.chosen}"' if self.chosen else "")             + (f', adapted = "{ADAPTED[self.name]}"' if self.name in ADAPTED else "")
         tag = self.path if self.name in TRAIT else f"#{self.name}"
         return (f"    /**\n     * {{@code {self.path}}}: {{@code {self.item['signature']}}}.\n     */\n"
                 f"    @Rust(value = \"{tag}\", part = \"{self.reference}\"{adapted})\n"

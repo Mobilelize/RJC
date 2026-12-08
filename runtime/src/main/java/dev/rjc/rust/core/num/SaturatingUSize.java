@@ -148,4 +148,76 @@ public final class SaturatingUSize {
     public SaturatingUSize pow(int exp) {
         return new SaturatingUSize(USize.saturatingPow(_0, exp));
     }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Add::add", part = "Saturating<usize>")
+    public SaturatingUSize add(SaturatingUSize rhs) {
+        return new SaturatingUSize(USize.saturatingAdd(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "Saturating<usize>")
+    public SaturatingUSize sub(SaturatingUSize rhs) {
+        return new SaturatingUSize(USize.saturatingSub(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "Saturating<usize>")
+    public SaturatingUSize mul(SaturatingUSize rhs) {
+        return new SaturatingUSize(USize.saturatingMul(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Div::div", part = "Saturating<usize>")
+    public SaturatingUSize div(SaturatingUSize rhs) {
+        return new SaturatingUSize(USize.saturatingDiv(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "Saturating<usize>")
+    public SaturatingUSize rem(SaturatingUSize rhs) {
+        return new SaturatingUSize(USize.strictRem(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Not::not", part = "Saturating<usize>")
+    public SaturatingUSize not() {
+        return new SaturatingUSize((long) (~_0));
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "Saturating<usize>")
+    public SaturatingUSize bitand(SaturatingUSize rhs) {
+        return new SaturatingUSize((long) (_0 & rhs._0));
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "Saturating<usize>")
+    public SaturatingUSize bitor(SaturatingUSize rhs) {
+        return new SaturatingUSize((long) (_0 | rhs._0));
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "Saturating<usize>")
+    public SaturatingUSize bitxor(SaturatingUSize rhs) {
+        return new SaturatingUSize((long) (_0 ^ rhs._0));
+    }
 }

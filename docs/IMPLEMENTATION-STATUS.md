@@ -17,20 +17,20 @@ Updated: 2026-12-06
 
 ### Generated Rust library (2026-12-07)
 
-`tools/generate_families.py` generates, from 281 rules, 2,200 functions
+`tools/generate_families.py` generates, from 291 rules, 2,295 functions
 in 76 types: ten integer classes (`I8` … `USize`, 1,035 functions), `F32` and
 `F64` (62), the enums `Ordering` and `FpCategory`, `Option` and `Result`
 (25), `Tuple2`–`Tuple4`, ten vector classes
 (`VecI8` … `VecUSize`, 240), twenty slice classes (`SliceI8` … for
 `&[T]`, `SliceMutI8` … for `&mut [T]`, 350, with index read and write),
 ten slice iterators (`IterI8` …, 130), `SaturatingI8` … and `NonZeroI8` …
-(350) and `Panic`. Java signatures come from
+(445, with the operators of `Saturating` as methods) and `Panic`. Java signatures come from
 `tools/rust_signature.py`, panic facts from `tools/rust_effects.py`.
-1,572 Rust items have a Java counterpart. Classes are in packages that follow
+1,582 Rust items have a Java counterpart. Classes are in packages that follow
 Rust's module tree (`dev.rjc.rust.primitive`, `.core.option`,
 `.alloc.vec`, …); see DEVELOPMENT-INFRASTRUCTURE.
 
-Native code: 2,150 members are in the generated compiler table
+Native code: 2,245 members are in the generated compiler table
 `RustIntrinsic` and are lowered to calls of the real Rust functions.
 Library values (`Option`, `Result`, tuples, `Ordering`, `FpCategory`)
 are Copy Rust values in locals and expressions of one native method; a
@@ -45,15 +45,16 @@ build error in native code.
 
 Verified on x86_64 Windows with rustc 1.94.1:
 
-- `RustFamiliesTest` (135,054 cases), `RustVecTest` (4,030 cases, with
+- `RustFamiliesTest` (143,622 cases), `RustVecTest` (4,030 cases, with
   capacity and panics) and `RustSliceTest` (10,000 cases): JVM bodies against values a rustc-compiled
   program printed.
 - `NativeExecutionTest`: 1,072 functions run natively and compared with
   the same values; `RustValues` and `RustVectors` compare native runs
   with plain Java runs.
-- All 2,150 native Rust functions compile under rustc with `-D warnings`.
-- The gate checks that generated files are current and that each of 1,985
-  tagged methods has the structure of its Rust item (1,834) or states the
+- All 2,245 native Rust functions compile under rustc with `-D warnings`.
+- The gate checks that generated files are current and that each of 2,080
+  tagged methods has the structure of its Rust item (2,070; trait functions
+  through the implementation rows of the snapshot) or states the
   difference (151; most are trait functions whose associated type the
   gate does not resolve yet).
 - 337 JUnit tests and 25 tool tests pass.

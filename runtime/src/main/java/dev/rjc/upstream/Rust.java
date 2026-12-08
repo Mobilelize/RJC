@@ -39,9 +39,11 @@ public @interface Rust {
     /**
      * The concrete Rust form when the item is generic and this Java declaration stands for one
      * instantiation. On a class it is the type, for example {@code "Vec<i32>"}; a member of that
-     * class then stands for {@code <Vec<i32>>::name}. On a member it is the whole path, for
-     * example {@code "<[i32]>::get::<usize>"}. Generated compiler tables and the rustc check of
-     * each mapping use it.
+     * class then stands for {@code <Vec<i32>>::name}. On a member it is what the member itself
+     * fixes: {@code "::<usize>"} for the function's own type parameters, as in
+     * {@code <[i32]>::get::<usize>}, or the trait with its arguments, {@code "Index<usize>"}, as in
+     * {@code <[i32] as Index<usize>>::index}. The structure check derives the types that follow
+     * (the {@code Output} of the index) from the snapshot's implementation rows.
      */
     String instance() default "";
 

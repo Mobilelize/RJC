@@ -52,7 +52,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 1524;
+    static final int FUNCTIONS = 1619;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -1454,6 +1454,16 @@ class RustFamiliesTest {
             case "core::num::Saturating<i8>::from_le" -> guard(() -> show(SaturatingI8.fromLe(new SaturatingI8((byte) Long.parseLong(a[0])))));
             case "core::num::Saturating<i8>::abs" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).abs()));
             case "core::num::Saturating<i8>::pow" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<i8>::add" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).add(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::sub" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).sub(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::mul" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).mul(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::div" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).div(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::rem" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).rem(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::neg" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).neg()));
+            case "core::num::Saturating<i8>::not" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<i8>::bitand" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).bitand(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::bitor" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).bitor(new SaturatingI8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i8>::bitxor" -> guard(() -> show(new SaturatingI8((byte) Long.parseLong(a[0])).bitxor(new SaturatingI8((byte) Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1477,6 +1487,16 @@ class RustFamiliesTest {
             case "core::num::Saturating<i16>::from_le" -> guard(() -> show(SaturatingI16.fromLe(new SaturatingI16((short) Long.parseLong(a[0])))));
             case "core::num::Saturating<i16>::abs" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).abs()));
             case "core::num::Saturating<i16>::pow" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<i16>::add" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).add(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::sub" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).sub(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::mul" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).mul(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::div" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).div(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::rem" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).rem(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::neg" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).neg()));
+            case "core::num::Saturating<i16>::not" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<i16>::bitand" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).bitand(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::bitor" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).bitor(new SaturatingI16((short) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i16>::bitxor" -> guard(() -> show(new SaturatingI16((short) Long.parseLong(a[0])).bitxor(new SaturatingI16((short) Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1500,6 +1520,16 @@ class RustFamiliesTest {
             case "core::num::Saturating<i32>::from_le" -> guard(() -> show(SaturatingI32.fromLe(new SaturatingI32((int) Long.parseLong(a[0])))));
             case "core::num::Saturating<i32>::abs" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).abs()));
             case "core::num::Saturating<i32>::pow" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<i32>::add" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).add(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::sub" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).sub(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::mul" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).mul(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::div" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).div(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::rem" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).rem(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::neg" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).neg()));
+            case "core::num::Saturating<i32>::not" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<i32>::bitand" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).bitand(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::bitor" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).bitor(new SaturatingI32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<i32>::bitxor" -> guard(() -> show(new SaturatingI32((int) Long.parseLong(a[0])).bitxor(new SaturatingI32((int) Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1523,6 +1553,16 @@ class RustFamiliesTest {
             case "core::num::Saturating<i64>::from_le" -> guard(() -> show(SaturatingI64.fromLe(new SaturatingI64(Long.parseLong(a[0])))));
             case "core::num::Saturating<i64>::abs" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).abs()));
             case "core::num::Saturating<i64>::pow" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<i64>::add" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).add(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::sub" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).sub(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::mul" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).mul(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::div" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).div(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::rem" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).rem(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::neg" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).neg()));
+            case "core::num::Saturating<i64>::not" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<i64>::bitand" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).bitand(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::bitor" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).bitor(new SaturatingI64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<i64>::bitxor" -> guard(() -> show(new SaturatingI64(Long.parseLong(a[0])).bitxor(new SaturatingI64(Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1546,6 +1586,16 @@ class RustFamiliesTest {
             case "core::num::Saturating<isize>::from_le" -> guard(() -> show(SaturatingISize.fromLe(new SaturatingISize(Long.parseLong(a[0])))));
             case "core::num::Saturating<isize>::abs" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).abs()));
             case "core::num::Saturating<isize>::pow" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<isize>::add" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).add(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::sub" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).sub(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::mul" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).mul(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::div" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).div(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::rem" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).rem(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::neg" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).neg()));
+            case "core::num::Saturating<isize>::not" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<isize>::bitand" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).bitand(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::bitor" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).bitor(new SaturatingISize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<isize>::bitxor" -> guard(() -> show(new SaturatingISize(Long.parseLong(a[0])).bitxor(new SaturatingISize(Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1565,6 +1615,15 @@ class RustFamiliesTest {
             case "core::num::Saturating<u8>::from_be" -> guard(() -> show(SaturatingU8.fromBe(new SaturatingU8((byte) Long.parseLong(a[0])))));
             case "core::num::Saturating<u8>::from_le" -> guard(() -> show(SaturatingU8.fromLe(new SaturatingU8((byte) Long.parseLong(a[0])))));
             case "core::num::Saturating<u8>::pow" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u8>::add" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).add(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::sub" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).sub(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::mul" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).mul(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::div" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).div(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::rem" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).rem(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::not" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<u8>::bitand" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).bitand(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::bitor" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).bitor(new SaturatingU8((byte) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u8>::bitxor" -> guard(() -> show(new SaturatingU8((byte) Long.parseLong(a[0])).bitxor(new SaturatingU8((byte) Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1584,6 +1643,15 @@ class RustFamiliesTest {
             case "core::num::Saturating<u16>::from_be" -> guard(() -> show(SaturatingU16.fromBe(new SaturatingU16((char) Integer.parseInt(a[0])))));
             case "core::num::Saturating<u16>::from_le" -> guard(() -> show(SaturatingU16.fromLe(new SaturatingU16((char) Integer.parseInt(a[0])))));
             case "core::num::Saturating<u16>::pow" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u16>::add" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).add(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::sub" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).sub(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::mul" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).mul(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::div" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).div(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::rem" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).rem(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::not" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).not()));
+            case "core::num::Saturating<u16>::bitand" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).bitand(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::bitor" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).bitor(new SaturatingU16((char) Integer.parseInt(a[1])))));
+            case "core::num::Saturating<u16>::bitxor" -> guard(() -> show(new SaturatingU16((char) Integer.parseInt(a[0])).bitxor(new SaturatingU16((char) Integer.parseInt(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1603,6 +1671,15 @@ class RustFamiliesTest {
             case "core::num::Saturating<u32>::from_be" -> guard(() -> show(SaturatingU32.fromBe(new SaturatingU32((int) Long.parseLong(a[0])))));
             case "core::num::Saturating<u32>::from_le" -> guard(() -> show(SaturatingU32.fromLe(new SaturatingU32((int) Long.parseLong(a[0])))));
             case "core::num::Saturating<u32>::pow" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u32>::add" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).add(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::sub" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).sub(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::mul" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).mul(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::div" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).div(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::rem" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).rem(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::not" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<u32>::bitand" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).bitand(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::bitor" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).bitor(new SaturatingU32((int) Long.parseLong(a[1])))));
+            case "core::num::Saturating<u32>::bitxor" -> guard(() -> show(new SaturatingU32((int) Long.parseLong(a[0])).bitxor(new SaturatingU32((int) Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1622,6 +1699,15 @@ class RustFamiliesTest {
             case "core::num::Saturating<u64>::from_be" -> guard(() -> show(SaturatingU64.fromBe(new SaturatingU64(Long.parseLong(a[0])))));
             case "core::num::Saturating<u64>::from_le" -> guard(() -> show(SaturatingU64.fromLe(new SaturatingU64(Long.parseLong(a[0])))));
             case "core::num::Saturating<u64>::pow" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u64>::add" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).add(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::sub" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).sub(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::mul" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).mul(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::div" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).div(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::rem" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).rem(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::not" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<u64>::bitand" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).bitand(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::bitor" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).bitor(new SaturatingU64(Long.parseLong(a[1])))));
+            case "core::num::Saturating<u64>::bitxor" -> guard(() -> show(new SaturatingU64(Long.parseLong(a[0])).bitxor(new SaturatingU64(Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1641,6 +1727,15 @@ class RustFamiliesTest {
             case "core::num::Saturating<usize>::from_be" -> guard(() -> show(SaturatingUSize.fromBe(new SaturatingUSize(Long.parseLong(a[0])))));
             case "core::num::Saturating<usize>::from_le" -> guard(() -> show(SaturatingUSize.fromLe(new SaturatingUSize(Long.parseLong(a[0])))));
             case "core::num::Saturating<usize>::pow" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<usize>::add" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).add(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::sub" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).sub(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::mul" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).mul(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::div" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).div(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::rem" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).rem(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::not" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).not()));
+            case "core::num::Saturating<usize>::bitand" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).bitand(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::bitor" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).bitor(new SaturatingUSize(Long.parseLong(a[1])))));
+            case "core::num::Saturating<usize>::bitxor" -> guard(() -> show(new SaturatingUSize(Long.parseLong(a[0])).bitxor(new SaturatingUSize(Long.parseLong(a[1])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

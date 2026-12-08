@@ -78,7 +78,7 @@ public final class SliceI32 {
     /**
      * {@code slice::get}: {@code impl<T> const fn<I: ~const SliceIndex<Self>>(&self, index: I) -> Option<&I::Output>}.
      */
-    @Rust(value = "#get", part = "&[i32]", adapted = "the index is a usize; Rust's get also takes a range")
+    @Rust(value = "#get", part = "&[i32]", instance = "::<usize>", adapted = "the element is a reference in Rust, returned by value")
     public Option<Integer> get(long index) {
         return Long.compareUnsigned(index, length) < 0 ? Option.some(data[offset + (int) index]) : Option.none();
     }
@@ -86,7 +86,7 @@ public final class SliceI32 {
     /**
      * {@code core::ops::Index::index}: {@code impl<Idx: ?Sized> fn(&self, index: Idx) -> &Self::Output}.
      */
-    @Rust(value = "core::ops::Index::index", part = "&[i32]", adapted = "slice[index] with a usize index; the element is returned by value")
+    @Rust(value = "core::ops::Index::index", part = "&[i32]", instance = "Index<usize>", adapted = "the element is a reference in Rust, returned by value")
     public int index(long index) {
         if (Long.compareUnsigned(index, length) >= 0) throw new Panic("index out of bounds");
         return data[offset + (int) index];

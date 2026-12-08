@@ -18,7 +18,7 @@ a function whose signature has no translation, stops the generator.
 """
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import re
 import struct
@@ -975,8 +975,16 @@ class Member:
         self.item = items[self.item_id]
         self.integer = BY_RUST.get(owner)
         self.sum = BY_SUM.get(owner)
+        # What the trait's functions name for this implementor: Rhs, Self::Output.
+        self.fixed = {}
         if self.wrapped:
-            self.translation = rules.translate(self.item_id, self.item, f"{self.wrapped[0].java}<{self.wrapped[1].rust}>", java_class)
+            short = f"{self.wrapped[0].java}<{self.wrapped[1].rust}>"
+            if trait:
+                self.fixed = rust_signature.implementation(items, trait, self.wrapped[0].rust, short)
+                if self.fixed is None:
+                    raise ValueError(f"{owner} does not implement {trait} in the snapshot")
+            self.translation = rules.translate(self.item_id, self.item, short, java_class,
+                                               self.wrapped[0].rust if trait else "", self.fixed or None)
         else:
             self.translation = rules.translate(self.item_id, self.item, self_class=self.sum.java_class + "<" + ", ".join(self.sum.generics) + ">"
                                                if self.sum else "", self_type=owner if trait else "")
@@ -984,7 +992,7 @@ class Member:
             raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
         self.signature = rust_signature.parse(self.item["signature"])
         if self.wrapped:
-            self.body = struct_body(self.wrapped[0], self.wrapped[1], name, self.translation, self.signature)
+            self.body = struct_body(self.wrapped[0], self.wrapped[1], name, self.translation, self.signature, trait)
             self.generics = []                                   # the instance fixes the struct's parameter
         else:
             self.body = body(self.translation.result) if callable(body) else body
@@ -1004,7 +1012,7 @@ class Member:
         notes = "".join(f"\n     * <p>{note}." for note in self.translation.notes if not note.startswith("self by value"))
         tag = f'value = "{self.item_id}", part = "{self.owner}"' if self.trait else f'"#{self.name}"'
         if self.wrapped:
-            tag = f'value = "{self.item_id}", part = "{self.wrapped[0].java}<{self.wrapped[1].rust}>"' if self.generic_row \
+            tag = f'value = "{self.item_id}", part = "{self.wrapped[0].java}<{self.wrapped[1].rust}>"' if self.generic_row or self.trait \
                 else f'"{self.item_id}"'
         return (f"    /**\n     * {{@code {self.item_id}}}: {{@code {self.item['signature']}}}.{notes}\n     */\n"
                 f"    @Rust({tag})\n"
@@ -1019,7 +1027,11 @@ class Member:
 
     def bind(self, text):
         """The text of a Rust type with the struct's parameter replaced by the integer of this instance."""
-        return re.sub(r"\bT\b", self.wrapped[1].rust, text) if self.wrapped else text
+        if not self.wrapped:
+            return text
+        for name, kind in self.fixed.items():           # Self::Output before Self
+            text = re.sub(rf"(?<![\w:]){re.escape(name)}\b", kind, text)
+        return re.sub(r"\bT\b", self.wrapped[1].rust, text)
 
     def inputs(self, self_type, generic=False):
         """With `generic`, type parameters stay; otherwise the tests' type replaces them."""
@@ -1203,6 +1215,7 @@ class Struct:
     java: str                   # Saturating
     public: bool                # the value is a public field in Rust: Saturating(pub T)
     rules: dict                 # Rust function -> the integer function it applies, or Java statements for {C}
+    traits: dict = field(default_factory=dict)   # trait -> function -> the same; applied where the instance implements the trait
 
     def instance(self, integer):
         return f"{self.rust}<{integer.rust}>"
@@ -1215,7 +1228,15 @@ SAME = ("count_ones", "count_zeros", "leading_zeros", "trailing_zeros", "is_nega
         "reverse_bits", "rotate_left", "rotate_right", "swap_bytes", "to_be", "to_le", "from_be", "from_le")
 STRUCTS = [
     Struct("core::num::Saturating", "Saturating", True,
-           {**{name: name for name in SAME}, "abs": "saturating_abs", "pow": "saturating_pow"}),
+           {**{name: name for name in SAME}, "abs": "saturating_abs", "pow": "saturating_pow"},
+           # The operators: a + b in Rust is Add::add(a, b). Division by zero panics, as for the integer.
+           {"core::ops::Add": {"add": "saturating_add"}, "core::ops::Sub": {"sub": "saturating_sub"},
+            "core::ops::Mul": {"mul": "saturating_mul"}, "core::ops::Div": {"div": "saturating_div"},
+            "core::ops::Rem": {"rem": "strict_rem"}, "core::ops::Neg": {"neg": "saturating_neg"},
+            "core::ops::Not": {"not": lambda t: f"return new {{C}}({t.cast('~_0')});"},
+            "core::ops::BitAnd": {"bitand": lambda t: f"return new {{C}}({t.cast('_0 & rhs._0')});"},
+            "core::ops::BitOr": {"bitor": lambda t: f"return new {{C}}({t.cast('_0 | rhs._0')});"},
+            "core::ops::BitXor": {"bitxor": lambda t: f"return new {{C}}({t.cast('_0 ^ rhs._0')});"}}),
     Struct("core::num::NonZero", "NonZero", False, {
         "new": "return n == 0 ? Option.none() : Option.some(new {C}(n));",
         "get": "return _0;",
@@ -1249,10 +1270,12 @@ def struct_inner(struct, expression):
     return f"({expression}).0" if struct.public else f"({expression}).get()"
 
 
-def struct_body(struct, integer, name, translation, signature):
+def struct_body(struct, integer, name, translation, signature, trait=None):
     """The Java body: the integer function on the value inside, with the result put back."""
-    rule = struct.rules[name]
+    rule = struct.traits[trait][name] if trait else struct.rules[name]
     own = struct.class_name(integer)
+    if callable(rule):
+        rule = rule(integer)
     if " " in rule:
         return rule.replace("{C}", own)
     arguments = (["_0"] if signature.receiver else []) \
@@ -1413,6 +1436,15 @@ def build(items, facts):
             names = [name for name in struct.rules if usable(items, f"{owner}::{name}") or usable(items, f"{struct.rust}::{name}")]
             matched.update(names)
             groups[owner] = [Member(owner, struct.class_name(integer), name, None, items, rules, facts) for name in names]
+            for trait, trait_rules in struct.traits.items():
+                # Neg is implemented for the signed instances only.
+                if f"impl {trait} for {owner}" not in items:
+                    continue
+                for name in trait_rules:
+                    if not usable(items, f"{trait}::{name}"):
+                        raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
+                    matched.add(trait)
+                    groups[owner].append(Member(owner, struct.class_name(integer), name, None, items, rules, facts, trait))
         if set(struct.rules) - matched:
             raise ValueError(f"{struct.rust} rules that match no stable function: {', '.join(sorted(set(struct.rules) - matched))}")
     return groups
@@ -2070,7 +2102,7 @@ def main():
                 path.write_text(expected[path], encoding="utf-8", newline="\n")
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + len(ORDERING_RULES) + len(FLOAT_RULES) \
-            + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) for struct in STRUCTS) + len(generate_vec.RULES) \
+            + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
             + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES)
         cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS)) if args.rustc else 0
         print(f"Rust families: {len(members) + vec.count + slices.count} functions in "

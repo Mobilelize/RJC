@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 1572 | provided | has a Java counterpart (@Rust) |
+| 1582 | provided | has a Java counterpart (@Rust) |
 | 5512 | no packaged target | exists on none of the targets RJC packages for |
 | 157 | deprecated | deprecated in Rust |
 | 4092 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 12092 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 4149 | open | stable, safe, on every target, no Java counterpart yet |
+| 4139 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -845,26 +845,76 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<usize>::to_be` | `dev.rjc.rust.core.num.SaturatingUSize.toBe` |  |
 | `core::num::Saturating<usize>::to_le` | `dev.rjc.rust.core.num.SaturatingUSize.toLe` |  |
 | `core::num::Saturating<usize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.trailingZeros` |  |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI16.index` | part: &[i16]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI32.index` | part: &[i32]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI64.index` | part: &[i64]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI8.index` | part: &[i8]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceISize.index` | part: &[isize]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU16.index` | part: &[u16]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU32.index` | part: &[u32]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU64.index` | part: &[u64]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU8.index` | part: &[u8]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceUSize.index` | part: &[usize]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI16.index` | part: &mut [i16]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI32.index` | part: &mut [i32]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI64.index` | part: &mut [i64]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI8.index` | part: &mut [i8]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutISize.index` | part: &mut [isize]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU16.index` | part: &mut [u16]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU32.index` | part: &mut [u32]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU64.index` | part: &mut [u64]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU8.index` | part: &mut [u8]; adapted: slice[index] with a usize index; the element is returned by value |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutUSize.index` | part: &mut [usize]; adapted: slice[index] with a usize index; the element is returned by value |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI16.add` | part: Saturating<i16> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI32.add` | part: Saturating<i32> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI64.add` | part: Saturating<i64> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI8.add` | part: Saturating<i8> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingISize.add` | part: Saturating<isize> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU16.add` | part: Saturating<u16> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU32.add` | part: Saturating<u32> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU64.add` | part: Saturating<u64> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU8.add` | part: Saturating<u8> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingUSize.add` | part: Saturating<usize> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI16.bitand` | part: Saturating<i16> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI32.bitand` | part: Saturating<i32> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI64.bitand` | part: Saturating<i64> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI8.bitand` | part: Saturating<i8> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingISize.bitand` | part: Saturating<isize> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU16.bitand` | part: Saturating<u16> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU32.bitand` | part: Saturating<u32> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU64.bitand` | part: Saturating<u64> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU8.bitand` | part: Saturating<u8> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingUSize.bitand` | part: Saturating<usize> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI16.bitor` | part: Saturating<i16> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI32.bitor` | part: Saturating<i32> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI64.bitor` | part: Saturating<i64> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI8.bitor` | part: Saturating<i8> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingISize.bitor` | part: Saturating<isize> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU16.bitor` | part: Saturating<u16> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU32.bitor` | part: Saturating<u32> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU64.bitor` | part: Saturating<u64> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU8.bitor` | part: Saturating<u8> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingUSize.bitor` | part: Saturating<usize> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI16.bitxor` | part: Saturating<i16> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI32.bitxor` | part: Saturating<i32> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI64.bitxor` | part: Saturating<i64> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI8.bitxor` | part: Saturating<i8> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingISize.bitxor` | part: Saturating<isize> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU16.bitxor` | part: Saturating<u16> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU32.bitxor` | part: Saturating<u32> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU64.bitxor` | part: Saturating<u64> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU8.bitxor` | part: Saturating<u8> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingUSize.bitxor` | part: Saturating<usize> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | part: Saturating<i16> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | part: Saturating<i32> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI64.div` | part: Saturating<i64> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI8.div` | part: Saturating<i8> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingISize.div` | part: Saturating<isize> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU16.div` | part: Saturating<u16> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU32.div` | part: Saturating<u32> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU64.div` | part: Saturating<u64> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU8.div` | part: Saturating<u8> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingUSize.div` | part: Saturating<usize> |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI16.index` | part: &[i16]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI32.index` | part: &[i32]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI64.index` | part: &[i64]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI8.index` | part: &[i8]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceISize.index` | part: &[isize]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU16.index` | part: &[u16]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU32.index` | part: &[u32]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU64.index` | part: &[u64]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU8.index` | part: &[u8]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceUSize.index` | part: &[usize]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI16.index` | part: &mut [i16]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI32.index` | part: &mut [i32]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI64.index` | part: &mut [i64]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI8.index` | part: &mut [i8]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutISize.index` | part: &mut [isize]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU16.index` | part: &mut [u16]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU32.index` | part: &mut [u32]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU64.index` | part: &mut [u64]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU8.index` | part: &mut [u8]; adapted: the element is a reference in Rust, returned by value |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutUSize.index` | part: &mut [usize]; adapted: the element is a reference in Rust, returned by value |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI16.set` | part: &mut [i16]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI32.set` | part: &mut [i32]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI64.set` | part: &mut [i64]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
@@ -875,6 +925,51 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU64.set` | part: &mut [u64]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU8.set` | part: &mut [u8]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutUSize.set` | part: &mut [usize]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI16.mul` | part: Saturating<i16> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI32.mul` | part: Saturating<i32> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI64.mul` | part: Saturating<i64> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI8.mul` | part: Saturating<i8> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingISize.mul` | part: Saturating<isize> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU16.mul` | part: Saturating<u16> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU32.mul` | part: Saturating<u32> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU64.mul` | part: Saturating<u64> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU8.mul` | part: Saturating<u8> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingUSize.mul` | part: Saturating<usize> |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI16.neg` | part: Saturating<i16> |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI32.neg` | part: Saturating<i32> |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI64.neg` | part: Saturating<i64> |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI8.neg` | part: Saturating<i8> |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingISize.neg` | part: Saturating<isize> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI16.not` | part: Saturating<i16> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI32.not` | part: Saturating<i32> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI64.not` | part: Saturating<i64> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI8.not` | part: Saturating<i8> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingISize.not` | part: Saturating<isize> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU16.not` | part: Saturating<u16> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU32.not` | part: Saturating<u32> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU64.not` | part: Saturating<u64> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU8.not` | part: Saturating<u8> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingUSize.not` | part: Saturating<usize> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI16.rem` | part: Saturating<i16> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI32.rem` | part: Saturating<i32> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI64.rem` | part: Saturating<i64> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI8.rem` | part: Saturating<i8> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingISize.rem` | part: Saturating<isize> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU16.rem` | part: Saturating<u16> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU32.rem` | part: Saturating<u32> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU64.rem` | part: Saturating<u64> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU8.rem` | part: Saturating<u8> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingUSize.rem` | part: Saturating<usize> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI16.sub` | part: Saturating<i16> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI32.sub` | part: Saturating<i32> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI64.sub` | part: Saturating<i64> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI8.sub` | part: Saturating<i8> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingISize.sub` | part: Saturating<isize> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU16.sub` | part: Saturating<u16> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU32.sub` | part: Saturating<u32> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU64.sub` | part: Saturating<u64> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU8.sub` | part: Saturating<u8> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingUSize.sub` | part: Saturating<usize> |
 | `core::option::Option` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
 | `core::option::Option::None` | `dev.rjc.rust.core.option.Option.None` |  |
 | `core::option::Option::Some` | `dev.rjc.rust.core.option.Option.Some` |  |
@@ -1640,26 +1735,26 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::first` | `dev.rjc.rust.primitive.SliceMutU64.first` | part: &mut [u64] |
 | `slice::first` | `dev.rjc.rust.primitive.SliceMutU8.first` | part: &mut [u8] |
 | `slice::first` | `dev.rjc.rust.primitive.SliceMutUSize.first` | part: &mut [usize] |
-| `slice::get` | `dev.rjc.rust.primitive.SliceI16.get` | part: &[i16]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceI32.get` | part: &[i32]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceI64.get` | part: &[i64]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceI8.get` | part: &[i8]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceISize.get` | part: &[isize]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceU16.get` | part: &[u16]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceU32.get` | part: &[u32]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceU64.get` | part: &[u64]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceU8.get` | part: &[u8]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceUSize.get` | part: &[usize]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutI16.get` | part: &mut [i16]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutI32.get` | part: &mut [i32]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutI64.get` | part: &mut [i64]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutI8.get` | part: &mut [i8]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutISize.get` | part: &mut [isize]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutU16.get` | part: &mut [u16]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutU32.get` | part: &mut [u32]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutU64.get` | part: &mut [u64]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutU8.get` | part: &mut [u8]; adapted: the index is a usize; Rust's get also takes a range |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutUSize.get` | part: &mut [usize]; adapted: the index is a usize; Rust's get also takes a range |
+| `slice::get` | `dev.rjc.rust.primitive.SliceI16.get` | part: &[i16]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceI32.get` | part: &[i32]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceI64.get` | part: &[i64]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceI8.get` | part: &[i8]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceISize.get` | part: &[isize]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceU16.get` | part: &[u16]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceU32.get` | part: &[u32]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceU64.get` | part: &[u64]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceU8.get` | part: &[u8]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceUSize.get` | part: &[usize]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutI16.get` | part: &mut [i16]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutI32.get` | part: &mut [i32]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutI64.get` | part: &mut [i64]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutI8.get` | part: &mut [i8]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutISize.get` | part: &mut [isize]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutU16.get` | part: &mut [u16]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutU32.get` | part: &mut [u32]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutU64.get` | part: &mut [u64]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutU8.get` | part: &mut [u8]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutUSize.get` | part: &mut [usize]; adapted: the element is a reference in Rust, returned by value |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceI16.isEmpty` | part: &[i16] |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceI32.isEmpty` | part: &[i32] |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceI64.isEmpty` | part: &[i64] |
@@ -2697,26 +2792,26 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ordering::reverse` | `dev.rjc.rust.core.cmp.Ordering.reverse` | `Ordering()` | `Ordering()` | same |
 | `core::cmp::Ordering::then` | `dev.rjc.rust.core.cmp.Ordering.then` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ordering::then_with` | `dev.rjc.rust.core.cmp.Ordering.thenWith` | `Ordering(Supplier<Ordering>)` | `Ordering(Supplier<Ordering>)` | same |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI16.nextBack` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI32.nextBack` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI64.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI8.nextBack` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterISize.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU16.nextBack` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU32.nextBack` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU8.nextBack` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterUSize.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI16.nthBack` | `no rule: Self::Item: associated type` | `Option<Short>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI32.nthBack` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI64.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI8.nthBack` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterISize.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU16.nthBack` | `no rule: Self::Item: associated type` | `Option<Character>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU32.nthBack` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU64.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU8.nthBack` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterUSize.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI16.nextBack` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterISize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU16.nextBack` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI16.nthBack` | `Option<Short>(long)` | `Option<Short>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI8.nthBack` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterISize.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU16.nthBack` | `Option<Character>(long)` | `Option<Character>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU8.nthBack` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterUSize.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI16.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI32.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI64.len` | `long()` | `long()` | same |
@@ -2727,26 +2822,26 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU8.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterUSize.len` | `long()` | `long()` | same |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI16.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Short>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI32.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI64.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI8.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterISize.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU16.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Character>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU32.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU64.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU8.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterUSize.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI16.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Short>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI32.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI64.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI8.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterISize.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU16.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Character>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU32.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU64.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI16.all` | `boolean(Predicate<Short>)` | `boolean(Predicate<Short>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI32.all` | `boolean(Predicate<Integer>)` | `boolean(Predicate<Integer>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI64.all` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI8.all` | `boolean(Predicate<Byte>)` | `boolean(Predicate<Byte>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterISize.all` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU16.all` | `boolean(Predicate<Character>)` | `boolean(Predicate<Character>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU32.all` | `boolean(Predicate<Integer>)` | `boolean(Predicate<Integer>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU64.all` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU8.all` | `boolean(Predicate<Byte>)` | `boolean(Predicate<Byte>)` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterUSize.all` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI16.any` | `boolean(Predicate<Short>)` | `boolean(Predicate<Short>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI32.any` | `boolean(Predicate<Integer>)` | `boolean(Predicate<Integer>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI64.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI8.any` | `boolean(Predicate<Byte>)` | `boolean(Predicate<Byte>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterISize.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU16.any` | `boolean(Predicate<Character>)` | `boolean(Predicate<Character>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU32.any` | `boolean(Predicate<Integer>)` | `boolean(Predicate<Integer>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU64.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | `boolean(Predicate<Byte>)` | `boolean(Predicate<Byte>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI16.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI32.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI64.count` | `long()` | `long()` | same |
@@ -2757,66 +2852,66 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU64.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU8.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterUSize.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI16.last` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI32.last` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI64.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI8.last` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterISize.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU16.last` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU32.last` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU64.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU8.last` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterUSize.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI16.max` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI32.max` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI64.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI8.max` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterISize.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU16.max` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU32.max` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU64.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU8.max` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterUSize.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI16.min` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI32.min` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI64.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI8.min` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterISize.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU16.min` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU32.min` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU64.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU8.min` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterUSize.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI16.next` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI32.next` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI64.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI8.next` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterISize.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU16.next` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU32.next` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU64.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU8.next` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterUSize.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI16.nth` | `no rule: Self::Item: associated type` | `Option<Short>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI32.nth` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI64.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI8.nth` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterISize.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU16.nth` | `no rule: Self::Item: associated type` | `Option<Character>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU32.nth` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU8.nth` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterUSize.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI16.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Short>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI32.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI64.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI8.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterISize.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU16.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Character>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU32.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU64.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU8.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterUSize.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI16.last` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI64.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI8.last` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterISize.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU16.last` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU64.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU8.last` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterUSize.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI16.max` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI32.max` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI64.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI8.max` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterISize.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU16.max` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU32.max` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU64.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU8.max` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterUSize.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI16.min` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI32.min` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI64.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI8.min` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterISize.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU16.min` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU32.min` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU64.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU8.min` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterUSize.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI16.next` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI32.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI64.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterISize.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU16.next` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU32.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU64.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI16.nth` | `Option<Short>(long)` | `Option<Short>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI8.nth` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterISize.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU16.nth` | `Option<Character>(long)` | `Option<Character>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU8.nth` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterUSize.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI16.position` | `Option<Long>(Predicate<Short>)` | `Option<Long>(Predicate<Short>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI32.position` | `Option<Long>(Predicate<Integer>)` | `Option<Long>(Predicate<Integer>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI64.position` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Long>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI8.position` | `Option<Long>(Predicate<Byte>)` | `Option<Long>(Predicate<Byte>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterISize.position` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Long>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU16.position` | `Option<Long>(Predicate<Character>)` | `Option<Long>(Predicate<Character>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU32.position` | `Option<Long>(Predicate<Integer>)` | `Option<Long>(Predicate<Integer>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU64.position` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Long>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU8.position` | `Option<Long>(Predicate<Byte>)` | `Option<Long>(Predicate<Byte>)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterUSize.position` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Long>)` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | `short()` | `short()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | `int()` | `int()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI64.get` | `long()` | `long()` | same |
@@ -3157,40 +3252,135 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<usize>::to_be` | `dev.rjc.rust.core.num.SaturatingUSize.toBe` | `SaturatingUSize()` | `SaturatingUSize()` | same |
 | `core::num::Saturating<usize>::to_le` | `dev.rjc.rust.core.num.SaturatingUSize.toLe` | `SaturatingUSize()` | `SaturatingUSize()` | same |
 | `core::num::Saturating<usize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.trailingZeros` | `int()` | `int()` | same |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI16.index` | `no rule: Self::Output: associated type` | `short(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI32.index` | `no rule: Self::Output: associated type` | `int(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI64.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI8.index` | `no rule: Self::Output: associated type` | `byte(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceISize.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI16.index` | `no rule: Self::Output: associated type` | `short(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI32.index` | `no rule: Self::Output: associated type` | `int(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI64.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI8.index` | `no rule: Self::Output: associated type` | `byte(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutISize.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU16.index` | `no rule: Self::Output: associated type` | `char(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU32.index` | `no rule: Self::Output: associated type` | `int(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU64.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU8.index` | `no rule: Self::Output: associated type` | `byte(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutUSize.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU16.index` | `no rule: Self::Output: associated type` | `char(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU32.index` | `no rule: Self::Output: associated type` | `int(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU64.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU8.index` | `no rule: Self::Output: associated type` | `byte(long)` | differs, stated |
-| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceUSize.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI16.set` | `no rule: Self::Output: associated type` | `void(long, short)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI32.set` | `no rule: Self::Output: associated type` | `void(long, int)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI64.set` | `no rule: Self::Output: associated type` | `void(long, long)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI8.set` | `no rule: Self::Output: associated type` | `void(long, byte)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutISize.set` | `no rule: Self::Output: associated type` | `void(long, long)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU16.set` | `no rule: Self::Output: associated type` | `void(long, char)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU32.set` | `no rule: Self::Output: associated type` | `void(long, int)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU64.set` | `no rule: Self::Output: associated type` | `void(long, long)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU8.set` | `no rule: Self::Output: associated type` | `void(long, byte)` | differs, stated |
-| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutUSize.set` | `no rule: Self::Output: associated type` | `void(long, long)` | differs, stated |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI16.add` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI32.add` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI64.add` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI8.add` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingISize.add` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU16.add` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU32.add` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU64.add` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU8.add` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingUSize.add` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI16.bitand` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI32.bitand` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI64.bitand` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI8.bitand` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingISize.bitand` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU16.bitand` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU32.bitand` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU64.bitand` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU8.bitand` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingUSize.bitand` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI16.bitor` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI32.bitor` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI64.bitor` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI8.bitor` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingISize.bitor` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU16.bitor` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU32.bitor` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU64.bitor` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU8.bitor` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingUSize.bitor` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI16.bitxor` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI32.bitxor` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI64.bitxor` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI8.bitxor` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingISize.bitxor` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU16.bitxor` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU32.bitxor` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU64.bitxor` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU8.bitxor` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingUSize.bitxor` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI64.div` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI8.div` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingISize.div` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU16.div` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU32.div` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU64.div` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU8.div` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingUSize.div` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI16.index` | `short(long)` | `short(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI32.index` | `int(long)` | `int(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI64.index` | `long(long)` | `long(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI8.index` | `byte(long)` | `byte(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceISize.index` | `long(long)` | `long(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI16.index` | `short(long)` | `short(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI32.index` | `int(long)` | `int(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI64.index` | `long(long)` | `long(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutI8.index` | `byte(long)` | `byte(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutISize.index` | `long(long)` | `long(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU16.index` | `char(long)` | `char(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU32.index` | `int(long)` | `int(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU64.index` | `long(long)` | `long(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutU8.index` | `byte(long)` | `byte(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceMutUSize.index` | `long(long)` | `long(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU16.index` | `char(long)` | `char(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU32.index` | `int(long)` | `int(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU64.index` | `long(long)` | `long(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceU8.index` | `byte(long)` | `byte(long)` | same |
+| `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceUSize.index` | `long(long)` | `long(long)` | same |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI16.set` | `short(long)` | `void(long, short)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI32.set` | `int(long)` | `void(long, int)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI64.set` | `long(long)` | `void(long, long)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutI8.set` | `byte(long)` | `void(long, byte)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutISize.set` | `long(long)` | `void(long, long)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU16.set` | `char(long)` | `void(long, char)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU32.set` | `int(long)` | `void(long, int)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU64.set` | `long(long)` | `void(long, long)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU8.set` | `byte(long)` | `void(long, byte)` | differs, stated |
+| `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutUSize.set` | `long(long)` | `void(long, long)` | differs, stated |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI16.mul` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI32.mul` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI64.mul` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI8.mul` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingISize.mul` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU16.mul` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU32.mul` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU64.mul` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU8.mul` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingUSize.mul` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI16.neg` | `SaturatingI16()` | `SaturatingI16()` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI32.neg` | `SaturatingI32()` | `SaturatingI32()` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI64.neg` | `SaturatingI64()` | `SaturatingI64()` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI8.neg` | `SaturatingI8()` | `SaturatingI8()` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingISize.neg` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI16.not` | `SaturatingI16()` | `SaturatingI16()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI32.not` | `SaturatingI32()` | `SaturatingI32()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI64.not` | `SaturatingI64()` | `SaturatingI64()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI8.not` | `SaturatingI8()` | `SaturatingI8()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingISize.not` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU16.not` | `SaturatingU16()` | `SaturatingU16()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU32.not` | `SaturatingU32()` | `SaturatingU32()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU64.not` | `SaturatingU64()` | `SaturatingU64()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU8.not` | `SaturatingU8()` | `SaturatingU8()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingUSize.not` | `SaturatingUSize()` | `SaturatingUSize()` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI16.rem` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI32.rem` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI64.rem` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI8.rem` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingISize.rem` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU16.rem` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU32.rem` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU64.rem` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU8.rem` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingUSize.rem` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI16.sub` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI32.sub` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI64.sub` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI8.sub` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingISize.sub` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU16.sub` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU32.sub` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU64.sub` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU8.sub` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingUSize.sub` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
 | `core::option::Option::and` | `dev.rjc.rust.core.option.Option.and` | `Option<U>(Option<U>)` | `Option<U>(Option<U>)` | same |
 | `core::option::Option::and_then` | `dev.rjc.rust.core.option.Option.andThen` | `Option<U>(Function<T, Option<U>>)` | `Option<U>(Function<T,Option<U>>)` | same |
 | `core::option::Option::expect` | `dev.rjc.rust.core.option.Option.expect` | `T(String)` | `T(String)` | same |
-| `core::option::Option::filter` | `dev.rjc.rust.core.option.Option.filter` | `Option(Predicate<T>)` | `Option<T>(Predicate<T>)` | differs, stated |
+| `core::option::Option::filter` | `dev.rjc.rust.core.option.Option.filter` | `Option<T>(Predicate<T>)` | `Option<T>(Predicate<T>)` | same |
 | `core::option::Option::is_none` | `dev.rjc.rust.core.option.Option.isNone` | `boolean()` | `boolean()` | same |
 | `core::option::Option::is_some` | `dev.rjc.rust.core.option.Option.isSome` | `boolean()` | `boolean()` | same |
 | `core::option::Option::map` | `dev.rjc.rust.core.option.Option.map` | `Option<U>(Function<T, U>)` | `Option<U>(Function<T,U>)` | same |
@@ -3789,26 +3979,26 @@ the method or its class; an unstated difference fails the gate.
 | `slice::first` | `dev.rjc.rust.primitive.SliceU64.first` | `Option<Long>()` | `Option<Long>()` | same |
 | `slice::first` | `dev.rjc.rust.primitive.SliceU8.first` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `slice::first` | `dev.rjc.rust.primitive.SliceUSize.first` | `Option<Long>()` | `Option<Long>()` | same |
-| `slice::get` | `dev.rjc.rust.primitive.SliceI16.get` | `no rule: I::Output: associated type` | `Option<Short>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceI32.get` | `no rule: I::Output: associated type` | `Option<Integer>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceI64.get` | `no rule: I::Output: associated type` | `Option<Long>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceI8.get` | `no rule: I::Output: associated type` | `Option<Byte>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceISize.get` | `no rule: I::Output: associated type` | `Option<Long>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutI16.get` | `no rule: I::Output: associated type` | `Option<Short>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutI32.get` | `no rule: I::Output: associated type` | `Option<Integer>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutI64.get` | `no rule: I::Output: associated type` | `Option<Long>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutI8.get` | `no rule: I::Output: associated type` | `Option<Byte>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutISize.get` | `no rule: I::Output: associated type` | `Option<Long>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutU16.get` | `no rule: I::Output: associated type` | `Option<Character>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutU32.get` | `no rule: I::Output: associated type` | `Option<Integer>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutU64.get` | `no rule: I::Output: associated type` | `Option<Long>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutU8.get` | `no rule: I::Output: associated type` | `Option<Byte>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceMutUSize.get` | `no rule: I::Output: associated type` | `Option<Long>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceU16.get` | `no rule: I::Output: associated type` | `Option<Character>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceU32.get` | `no rule: I::Output: associated type` | `Option<Integer>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceU64.get` | `no rule: I::Output: associated type` | `Option<Long>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceU8.get` | `no rule: I::Output: associated type` | `Option<Byte>(long)` | differs, stated |
-| `slice::get` | `dev.rjc.rust.primitive.SliceUSize.get` | `no rule: I::Output: associated type` | `Option<Long>(long)` | differs, stated |
+| `slice::get` | `dev.rjc.rust.primitive.SliceI16.get` | `Option<Short>(long)` | `Option<Short>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceI32.get` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceI64.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceI8.get` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceISize.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutI16.get` | `Option<Short>(long)` | `Option<Short>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutI32.get` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutI64.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutI8.get` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutISize.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutU16.get` | `Option<Character>(long)` | `Option<Character>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutU32.get` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutU64.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutU8.get` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceMutUSize.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceU16.get` | `Option<Character>(long)` | `Option<Character>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceU32.get` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceU64.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceU8.get` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `slice::get` | `dev.rjc.rust.primitive.SliceUSize.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceI16.isEmpty` | `boolean()` | `boolean()` | same |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceI32.isEmpty` | `boolean()` | `boolean()` | same |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceI64.isEmpty` | `boolean()` | `boolean()` | same |

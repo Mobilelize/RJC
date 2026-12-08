@@ -180,4 +180,84 @@ public final class SaturatingI16 {
     public SaturatingI16 pow(int exp) {
         return new SaturatingI16(I16.saturatingPow(_0, exp));
     }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Add::add", part = "Saturating<i16>")
+    public SaturatingI16 add(SaturatingI16 rhs) {
+        return new SaturatingI16(I16.saturatingAdd(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "Saturating<i16>")
+    public SaturatingI16 sub(SaturatingI16 rhs) {
+        return new SaturatingI16(I16.saturatingSub(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "Saturating<i16>")
+    public SaturatingI16 mul(SaturatingI16 rhs) {
+        return new SaturatingI16(I16.saturatingMul(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Div::div", part = "Saturating<i16>")
+    public SaturatingI16 div(SaturatingI16 rhs) {
+        return new SaturatingI16(I16.saturatingDiv(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "Saturating<i16>")
+    public SaturatingI16 rem(SaturatingI16 rhs) {
+        return new SaturatingI16(I16.strictRem(_0, rhs._0));
+    }
+
+    /**
+     * {@code core::ops::Neg::neg}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Neg::neg", part = "Saturating<i16>")
+    public SaturatingI16 neg() {
+        return new SaturatingI16(I16.saturatingNeg(_0));
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Not::not", part = "Saturating<i16>")
+    public SaturatingI16 not() {
+        return new SaturatingI16((short) (~_0));
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "Saturating<i16>")
+    public SaturatingI16 bitand(SaturatingI16 rhs) {
+        return new SaturatingI16((short) (_0 & rhs._0));
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "Saturating<i16>")
+    public SaturatingI16 bitor(SaturatingI16 rhs) {
+        return new SaturatingI16((short) (_0 | rhs._0));
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "Saturating<i16>")
+    public SaturatingI16 bitxor(SaturatingI16 rhs) {
+        return new SaturatingI16((short) (_0 ^ rhs._0));
+    }
 }
