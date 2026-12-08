@@ -364,11 +364,17 @@ parameter. Reason: each of those needs a representation of a function
 value (a type name, a lifetime, an owner), and the closure at the call
 needs none.
 
-The body is one expression that cannot fail. A fault inside a closure
-would need an early exit from the enclosing function. The alternative,
-closures that yield `Result` with every wrapper short-circuiting, was
-not taken now: it changes every wrapper and the iteration order of
-effects must then be proved equal to Java's.
+The body is one expression. A fault in it unwinds to the Rust library
+function that called the closure, which returns the fault (amended
+2026-12-08; before, a body that may fail was rejected). The fault is the
+payload of `std::panic::resume_unwind`, and `__rjc_catch`, inside which
+every such function runs, returns it unchanged. Reason: Java's exception
+leaves the lambda and every caller at once, and unwinding is the Rust
+mechanism with that behavior; the alternative, closures that yield
+`Result` with every wrapper short-circuiting, cannot stop std's own
+loops (`fold`, `for_each`) at the failing item. Requirement: the native
+library is built with `panic=unwind`, as `__rjc_catch` already needs.
+Cost accepted: a fault in a lambda is slower than a fault outside one.
 
 A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The

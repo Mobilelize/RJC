@@ -20,6 +20,7 @@ import dev.rjc.rust.core.iter.StepBy;
 import dev.rjc.rust.core.iter.Zip;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.slice.IterI32;
+import dev.rjc.rust.primitive.I32;
 import dev.rjc.rust.primitive.SliceI32;
 import dev.rjc.rust.primitive.Tuple2;
 
@@ -181,5 +182,34 @@ public final class RustIterators {
         boolean reversed = new RangeI32(count, 0).isEmpty();
         return total + far * 3 + top * 5L + capacity * 7 + length * 11 + first * 13L + last * 17L + largest * 19L + mixed * 23
                 + (reversed ? 29 : 0);
+    }
+
+    /** A method of the program, called from a lambda. */
+    public static int scaled(int value, int by) {
+        return value * 3 / by;
+    }
+
+    /**
+     * Lambdas whose body may fail or has an effect. A fault inside a lambda ends this method with
+     * that fault, as the Java exception does: a division by zero is an ArithmeticException, a
+     * Rust panic is a Panic. Nothing after the failing item runs.
+     */
+    public static long effects(int count, long n) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 - 7);
+        }
+        SliceI32 view = values.asSlice();
+        VecI32 out = new VecI32();
+        view.iter().forEach(v -> out.push(v * 2));
+        long seen = view.iter().inspect(v -> out.push(v + 1)).skip(1L).count();
+        int highest = view.iter().maxBy((a, b) -> I32.cmp(a, b)).unwrapOr(-1);
+        long called = view.iter().map(v -> scaled(v, 4)).fold(0L, (sum, v) -> sum * 3 + v);
+        // n == 2 divides by zero at the second item; a larger count reads outside the slice.
+        long divided = view.iter().map(v -> 1000 / (v + (int) n)).fold(0L, (sum, v) -> sum * 7 + v);
+        long read = view.iter().take(3L).map(v -> view.index((long) v + 7)).fold(0L, (sum, v) -> sum * 11 + v);
+        long length = out.len();
+        long last = out.pop().unwrapOr(-9);
+        return seen + highest * 3L + called * 5 + divided * 7 + read * 11 + length * 13 + last * 17;
     }
 }

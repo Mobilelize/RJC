@@ -2058,7 +2058,8 @@ WRAPPER_PRELUDE = """#![allow(dead_code, unused_parens)]
 #[derive(Clone, Copy, Debug)]
 pub enum JavaFault { Panic, OutOfMemory(i64) }
 fn __rjc_catch<T>(body: impl FnOnce() -> T) -> Result<T, JavaFault> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)).map_err(|_| JavaFault::Panic)
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(body))
+        .map_err(|payload| payload.downcast::<JavaFault>().map_or(JavaFault::Panic, |fault| *fault))
 }
 fn __rjc_reserve<T>(vector: &mut Vec<T>, additional: usize, exact: bool) -> Result<(), JavaFault> {
     let result = if exact { vector.try_reserve_exact(additional) } else { vector.try_reserve(additional) };

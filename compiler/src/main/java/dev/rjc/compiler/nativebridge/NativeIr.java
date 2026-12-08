@@ -300,6 +300,11 @@ final class NativeIr {
         StaticCall {
             arguments = List.copyOf(arguments);
             requireArguments(signature.parameters(), arguments);
+            // A fault inside a closure leaves through the call that took it: that call, or a later
+            // call on its result, catches the unwinding. Only a fallible function does.
+            if (!fallible && arguments.stream().anyMatch(Closure.class::isInstance)) {
+                throw new InvalidIr("a call that takes a closure must be fallible");
+            }
         }
         @Override public Type type() { return signature.result(); }
     }
@@ -327,18 +332,15 @@ final class NativeIr {
         @Override public Type type() { return new Slice(((OwnedArray) array.type()).element(), true); }
     }
     @IrOperation(kind = "expression",
-            invariant = "A Rust closure from a Java lambda: typed parameters, one expression that cannot fail; "
-                    + "rustc checks what it borrows from the enclosing function",
+            invariant = "A Rust closure from a Java lambda: typed parameters and one expression; rustc checks what it "
+                    + "borrows from the enclosing function. A fault in the body unwinds to the fallible call that "
+                    + "took the closure, which returns it",
             checks = {
             "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
-            "NativeExecutionTest#packagedNativeRunMatchesPlainJava",
-            "NativeExecutionTest#aClosureThatMayFailInNativeCodeFailsTheBuild"})
+            "NativeExecutionTest#packagedNativeRunMatchesPlainJava"})
     record Closure(List<Local> parameters, Expr body) implements Expr {
         Closure {
             parameters = List.copyOf(parameters);
-            // A fault inside the body would need an early exit from the enclosing function,
-            // which a Rust closure cannot make.
-            if (ScalarRegion.mayFail(body)) throw new InvalidIr("a closure body that may fail has no native form");
         }
         @Override public Type type() {
             return RustValue.function(parameters.stream().map(Local::type).toList(), body.type());

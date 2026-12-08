@@ -31,12 +31,28 @@ final class RustRegionSource {
             /**
              * Runs a Rust library function that may panic. A panic stops at this boundary and
              * becomes a fault, so it never unwinds into the JVM. The panic message is not carried.
+             * A fault raised by a closure (__rjc_raise) arrives here too and is returned as it is.
              */
             #[allow(dead_code)]
             fn __rjc_catch<T>(body: impl FnOnce() -> T) -> Result<T, JavaFault> {
                 static QUIET: std::sync::Once = std::sync::Once::new();
                 QUIET.call_once(|| std::panic::set_hook(Box::new(|_| {})));
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)).map_err(|_| JavaFault::Panic)
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(body))
+                    .map_err(|payload| payload.downcast::<JavaFault>().map_or(JavaFault::Panic, |fault| *fault))
+            }
+
+            /**
+             * The value of a closure body that may fail. A closure cannot return from the function
+             * around it, so a fault unwinds, as a Java exception does, to the __rjc_catch of the
+             * Rust library function that called the closure; that function returns the fault.
+             * No panic hook runs and nothing else is called on the way.
+             */
+            #[allow(dead_code)]
+            fn __rjc_raise<T>(result: Result<T, JavaFault>) -> T {
+                match result {
+                    Ok(value) => value,
+                    Err(fault) => std::panic::resume_unwind(Box::new(fault)),
+                }
             }
 
             /**
@@ -144,10 +160,7 @@ final class RustRegionSource {
             case Read read -> place(read.place(), checkedCalls);
             case ArrayLength length -> "(" + length.array().name() + ".len() as i32)";
             case Borrow borrow -> "&" + expression(borrow.array(), checkedCalls);
-            // No checked calls inside: the body cannot fail, so it has no `?`.
-            case Closure closure -> "|" + closure.parameters().stream().map(local -> local.name() + ": " + type(local.type()))
-                    .collect(Collectors.joining(", ")) + "| -> " + type(closure.body().type()) + " { "
-                    + expression(closure.body(), Set.of()) + " }";
+            case Closure closure -> closure(closure, checkedCalls);
             case Binary binary -> binary(binary, checkedCalls);
             case Unary unary -> unary(unary, checkedCalls);
             case Convert cast -> cast(cast, checkedCalls);
@@ -159,6 +172,21 @@ final class RustRegionSource {
                     .mapToObj(index -> "field" + index + ": " + expression(record.arguments().get(index), checkedCalls))
                     .collect(Collectors.joining(", ")) + " }";
         };
+    }
+
+    /**
+     * A closure. A body that may fail is written as a function that yields a Result, so that
+     * `?` works inside it, and __rjc_raise turns a fault into unwinding.
+     */
+    private static String closure(Closure closure, Set<String> checkedCalls) {
+        String result = type(closure.body().type());
+        String body = expression(closure.body(), checkedCalls == null ? Set.of() : checkedCalls);
+        // The body leaves early when an operation of its own may fail (a checked division or read,
+        // a fallible Rust function), or when it calls a method of the program that may: that call
+        // is written with `?`, which nothing else in an expression is.
+        if (ScalarRegion.mayFail(closure.body()) || body.contains("?")) body = "__rjc_raise((|| -> Result<" + result + ", JavaFault> { Ok(" + body + ") })())";
+        return "|" + closure.parameters().stream().map(local -> local.name() + ": " + type(local.type()))
+                .collect(Collectors.joining(", ")) + "| -> " + result + " { " + body + " }";
     }
 
     private static boolean borrowsOwned(Expr expression) {

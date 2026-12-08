@@ -348,9 +348,7 @@ long count = odd.count();
 
 Limits:
 
-- Native form: every function above except `for_each` and `inspect`
-  (their closure is only an effect, see "Closures in native code"), and
-  `next` of every adapter class except `Inspect`. See "Native form of iterators" and "Closures
+- Native form: every function above and `next` of every adapter class. See "Native form of iterators" and "Closures
   in native code" below.
 - The Java signatures of the interface functions are written in the
   rules, not translated from the snapshot: the translator has no form
@@ -372,10 +370,6 @@ Limits:
   and `Ord` in Rust. These differ for `float` and `double`: Java orders
   them, Rust does not. Such a key runs on the JVM and fails the native
   build (rustc: `f64: Ord` is not satisfied).
-- `Integer.cmp` and the other generated `cmp` functions are not proved
-  free of panics, so a native lambda cannot call them. A comparing
-  lambda for `max_by` in native code is written with `<` and `>` and the
-  constants of `Ordering`.
 - No rule, with the reason:
   - `max`, `min`, `eq`, `cmp`, `lt` …, `is_sorted`: they need `Ord` or
     `PartialEq` of the item, which a Java type parameter does not have.
@@ -548,23 +542,50 @@ How it works:
   (`let mut local4: core::iter::Map<..., _>;`). rustc infers the type
   and requires that the local is assigned before it is read.
 
+**A lambda that fails.** A lambda body may divide, read an array, call
+a Rust function that may panic or allocate (`vec.push`), or call a
+method of the program. In Java the exception leaves the lambda, the
+iterator function and the method at once. A Rust closure cannot return
+from the function around it, so the fault unwinds:
+
+```rust
+|lambda3_0: i32| -> i32 { __rjc_raise((|| -> Result<i32, JavaFault> { Ok(/* body, with `?` */) })()) }
+```
+
+- The body is written as a function that yields `Result`, so the
+  operations that may fail work as everywhere else.
+- `__rjc_raise` unwinds with the fault as the payload
+  (`std::panic::resume_unwind`; no panic hook runs).
+- Every Rust library function that takes a closure, and every `next` of
+  an adapter that holds one, runs inside `__rjc_catch`. It catches the
+  unwinding and returns the same fault: a division by zero stays an
+  `ArithmeticException`, a panic a `Panic`. The IR rejects a call that
+  takes a closure and is not fallible.
+- Nothing runs between the failing item and the end of the method, as in
+  Java. Locals are dropped by Rust.
+
+With this `for_each` and `inspect` have a native form: their lambda is
+an effect such as `out.push(v)`. The closure borrows `out` for as long
+as it lives; using `out` while an adapter still holds the closure is
+rustc's error E0499 (`aLambdaThatHoldsAVectorWhileItIsUsedFailsTheBuild`).
+
 Fails the build (tests in `NativeExecutionTest`):
 
-- A body that may fail: a division, an array read, a Rust function that
-  may panic or allocate (`vec.push`). A Rust closure cannot leave the
-  enclosing function with a fault
-  (`aClosureThatMayFailInNativeCodeFailsTheBuild`).
-- Anything but a lambda with one expression: a method reference, a
-  lambda with a block, a function held in a variable
-  (`aFunctionValueInNativeCodeFailsTheBuild`).
-- A call of a method of the program inside the lambda.
+- Anything but a lambda with one expression: a method reference
+  (`aFunctionValueInNativeCodeFailsTheBuild`), a lambda with a block
+  (`aLambdaWithABlockInNativeCodeFailsTheBuild`), a function held in a
+  variable.
 - A conditional `a > b ? a : b` on boxed lambda parameters: the native
   compiler has no boxed conditional. Unrelated to closures, found here.
 
-Not provided: `for_each` in native code. Its only use is an effect, and
-every effect available (`vec.push`) may fail. Java's functional
-interfaces for primitives (`IntPredicate`, ...) are not in the table:
-the generated Rust library does not use them.
+Java's functional interfaces for primitives (`IntPredicate`, ...) are
+not in the table: the generated Rust library does not use them.
+
+`RustIterators.effects` runs `for_each` and `inspect` with `push`,
+`max_by` with the generated `I32.cmp`, a lambda that calls a method of
+the program, one that divides and one that reads a slice. Of its 42
+inputs 20 give a number, 18 a `Panic` and 4 an `ArithmeticException`,
+the same in the plain Java run and the native run.
 
 `RustIterators.searched` adds `take_while`, `skip_while`, `map_while`,
 `filter_map`, `fuse`, `find_map`, `max_by_key`, `min_by_key`, `max_by`,
@@ -659,7 +680,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (3,096 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (3,099 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -769,7 +790,7 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   `RustValues`, `RustVectors` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 3,096 native Rust functions
+- `generate_families.py --rustc` compiles all 3,099 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.

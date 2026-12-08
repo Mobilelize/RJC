@@ -721,6 +721,10 @@ NATIVE_ITERATOR.update({
     # Rust's closure yields an Item (&i32), which a Java value cannot become: the items are carried first.
     "reduce": (1, True, [f"I: {ITEMS_OF}", f"F: FnMut({JAVA_ITEM}, {JAVA_ITEM}) -> {JAVA_ITEM}"], ["a0: I", "a1: F"], SOME,
                "a0.map(|item| RjcItem::java(item)).reduce(a1)"),
+    "forEach": (1, True, [f"I: {ITEMS_OF}", f"F: FnMut({JAVA_ITEM})"], ["a0: I", "mut a1: F"], "()",
+                "a0.for_each(|item| a1(RjcItem::java(item)))"),
+    "inspect": (1, True, [f"I: {COPIED}", f"F: FnMut({JAVA_ITEM})"], ["a0: I", "mut a1: F"],
+                "core::iter::Inspect<I, impl FnMut(&I::Item)>", "a0.inspect(move |item| a1(RjcItem::java(*item)))"),
     "map": (1, True, [f"I: {ITEMS_OF}", "B", f"F: FnMut({JAVA_ITEM}) -> B"], ["a0: I", "mut a1: F"],
             "core::iter::Map<I, impl FnMut(I::Item) -> B>", "a0.map(move |item| a1(RjcItem::java(item)))"),
     "filter": (1, True, [f"I: {COPIED}", PREDICATE], ["a0: I", "mut a1: F"],
@@ -764,6 +768,7 @@ NATIVE_TYPES.update({
 })
 # The closure's type has no name: rustc infers that part of the type of a local.
 NATIVE_TYPES.update({
+    "Inspect": ("core::iter::Inspect<{1}, _>", "unreachable!()"),
     "TakeWhile": ("core::iter::TakeWhile<{1}, _>", "unreachable!()"),
     "SkipWhile": ("core::iter::SkipWhile<{1}, _>", "unreachable!()"),
     "MapWhile": ("core::iter::MapWhile<{2}, _>", "unreachable!()"),

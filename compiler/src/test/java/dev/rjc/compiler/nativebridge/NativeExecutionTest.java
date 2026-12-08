@@ -128,14 +128,22 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
     }
 
-    /**
-     * A lambda whose body may fail has no native form: a Rust closure cannot leave the enclosing
-     * function with a fault. The build fails; the lambda does not run on the JVM instead.
-     */
+    /** A lambda with a block as its body has no native form. */
     @org.junit.jupiter.api.Test
-    void aClosureThatMayFailInNativeCodeFailsTheBuild(@TempDir Path directory) {
-        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().filter(v -> 10 / v > 0).count();");
-        assertTrue(failure.getMessage().contains("a lambda whose body may fail"), failure::getMessage);
+    void aLambdaWithABlockInNativeCodeFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().filter(v -> { return v > 0; }).count();");
+        assertTrue(failure.getMessage().contains("only as a lambda with one expression"), failure::getMessage);
+    }
+
+    /** A lambda that keeps a borrow of a vector while the vector is used is rustc's error. */
+    @org.junit.jupiter.api.Test
+    void aLambdaThatHoldsAVectorWhileItIsUsedFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, """
+                VecI32 out = new VecI32();
+                var watched = values.asSlice().iter().inspect(v -> out.push(v));
+                out.push(1);
+                return watched.count() + out.len();""");
+        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
     }
 
     /** A function that is not written as a lambda at the call has no native form. */

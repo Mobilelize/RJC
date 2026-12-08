@@ -26,11 +26,11 @@ in 76 types: ten integer classes (`I8` … `USize`, 1,035 functions), `F32` and
 ten slice iterators (`IterI8` …, 130), `SaturatingI8` … and `NonZeroI8` …
 and `WrappingI8` … (1,033, with operators, comparison and `Clone` as methods) and `Panic`. Java signatures come from
 `tools/rust_signature.py`, panic facts from `tools/rust_effects.py`.
-1,658 Rust items have a Java counterpart. Ranges (`RangeI32` for `core::ops::Range<i32>`, ...) and the iterator that owns a vector (`IntoIterI32`, from `vec.intoIter()`) are iterators for each integer type; `VecI32.fromIter(iter)` is Rust's `collect` and `vec.extend(iter)` appends. All of these run in native code. `Iterator` and `DoubleEndedIterator` are generated interfaces whose default methods are the trait's provided functions, with sixteen adapter classes (`Skip`, `Take`, `StepBy`, `Chain`, `Zip`, `Enumerate`, `Map`, `Filter`, `Rev`, `TakeWhile`, `SkipWhile`, `MapWhile`, `FilterMap`, `Fuse`, `Inspect`, `Peekable`); in native code a chain is the Rust iterator itself (`Skip<Integer, IterI32>` is `core::iter::Skip<core::slice::Iter<'_, i32>>`), a Rust function that takes `self` moves the Java local, and rustc rejects a later use. A lambda passed to an iterator function (`map`, `filter`, `fold`, `all`, `any`, `position`, `find`, `reduce`, `take_while`, `skip_while`, `map_while`, `filter_map`, `find_map`, `max_by_key`, `min_by_key`, `max_by`, `min_by`, `rfind`, `rfold`, `Peekable::next_if`) is a Rust closure in native code; it has one expression that cannot fail and may read locals of the method. Any other function value, a lambda body that may fail, `for_each` and `inspect` fail the native build. Classes are in packages that follow
+1,658 Rust items have a Java counterpart. Ranges (`RangeI32` for `core::ops::Range<i32>`, ...) and the iterator that owns a vector (`IntoIterI32`, from `vec.intoIter()`) are iterators for each integer type; `VecI32.fromIter(iter)` is Rust's `collect` and `vec.extend(iter)` appends. All of these run in native code. `Iterator` and `DoubleEndedIterator` are generated interfaces whose default methods are the trait's provided functions, with sixteen adapter classes (`Skip`, `Take`, `StepBy`, `Chain`, `Zip`, `Enumerate`, `Map`, `Filter`, `Rev`, `TakeWhile`, `SkipWhile`, `MapWhile`, `FilterMap`, `Fuse`, `Inspect`, `Peekable`); in native code a chain is the Rust iterator itself (`Skip<Integer, IterI32>` is `core::iter::Skip<core::slice::Iter<'_, i32>>`), a Rust function that takes `self` moves the Java local, and rustc rejects a later use. A lambda passed to an iterator function (`map`, `filter`, `fold`, `all`, `any`, `position`, `find`, `reduce`, `take_while`, `skip_while`, `map_while`, `filter_map`, `find_map`, `max_by_key`, `min_by_key`, `max_by`, `min_by`, `rfind`, `rfold`, `Peekable::next_if`) is a Rust closure in native code; it has one expression and may read locals of the method. A fault in the lambda (a division by zero, a Rust panic, a failed allocation, a fault of a called method) ends the native method with the same Java exception as on the JVM. `for_each` and `inspect` are native too. A method reference, a lambda with a block and a function held in a variable fail the native build. Classes are in packages that follow
 Rust's module tree (`dev.rjc.rust.primitive`, `.core.option`,
 `.alloc.vec`, …); see DEVELOPMENT-INFRASTRUCTURE.
 
-Native code: 3,096 members are in the generated compiler table
+Native code: 3,099 members are in the generated compiler table
 `RustIntrinsic` and are lowered to calls of the real Rust functions.
 Library values (`Option`, `Result`, tuples, `Ordering`, `FpCategory`)
 are Copy Rust values in locals and expressions of one native method; a
@@ -51,7 +51,7 @@ Verified on x86_64 Windows with rustc 1.94.1:
 - `NativeExecutionTest`: 1,202 functions run natively and compared with
   the same values; `RustValues`, `RustVectors` and `RustIterators` compare native runs
   with plain Java runs.
-- All 3,096 native Rust functions compile under rustc with `-D warnings`.
+- All 3,099 native Rust functions compile under rustc with `-D warnings`.
 - The gate checks that generated files are current and that each of 2,714
   tagged methods has the structure of its Rust item (2,704; trait functions
   through the implementation rows of the snapshot) or states the

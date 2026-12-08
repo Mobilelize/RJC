@@ -1137,7 +1137,7 @@ public final class RustKernelEmitter {
                 parameters.add(receiver.type());
             }
             for (int index = 0; index < call.getArguments().size(); index++) {
-                var function = closure(call.getArguments().get(index), method.getParameterTypes().get(index), names);
+                var function = closure(call.getArguments().get(index), method.getParameterTypes().get(index), names, callees);
                 if (function != null) {
                     arguments.add(function);
                     parameters.add(function.type());
@@ -1170,11 +1170,12 @@ public final class RustKernelEmitter {
 
         /**
          * A lambda passed to a Rust library function, as a Rust closure. Null when the parameter
-         * is not a function. The lambda has one expression as its body; that expression cannot
-         * fail and calls no method of the program. It may read locals of the method: Java requires
-         * them to be effectively final, and rustc checks the borrow.
+         * is not a function. The lambda has one expression as its body. It may read locals of the
+         * method: Java requires them to be effectively final, and rustc checks the borrow. A
+         * fault in the body ends the method with that fault, as the Java exception would.
          */
-        private Closure closure(ExpressionTree argument, TypeMirror parameter, Map<Element, Local> names) {
+        private Closure closure(ExpressionTree argument, TypeMirror parameter, Map<Element, Local> names,
+                                Collection<ExecutableElement> callees) {
             if (!(parameter instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)
                     || !FUNCTIONS.containsKey(type.getQualifiedName().toString())) return null;
             while (argument instanceof ParenthesizedTree grouped) argument = grouped.getExpression();
@@ -1198,15 +1199,9 @@ public final class RustKernelEmitter {
             int last = shape[shape.length - 1];
             Type result = last == -1 ? Primitive.BOOL : last == -2 ? UNIT : valueType(declared.getTypeArguments().get(last));
             if (result == null) throw unsupported(lambda, "the result type of this lambda has no native form");
-            var called = new ArrayList<ExecutableElement>();
-            var body = scalar((ExpressionTree) lambda.getBody(), scope, called);
-            if (!called.isEmpty()) throw unsupported(lambda, "a lambda in native code cannot call a method of the program yet");
+            var body = scalar((ExpressionTree) lambda.getBody(), scope, callees);
             if (result instanceof Primitive primitive && body.type() instanceof Primitive) body = PrimitiveSemantics.convert(body, primitive);
             if (!result.equals(body.type())) throw unsupported(lambda, "the lambda's value disagrees with the result type the Rust function expects");
-            if (ScalarRegion.mayFail(body)) {
-                throw unsupported(lambda, "a lambda whose body may fail (a division, an array read, a Rust function that may panic) "
-                        + "has no native form yet");
-            }
             return new Closure(locals, body);
         }
 

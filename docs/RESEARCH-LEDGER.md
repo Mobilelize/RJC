@@ -2194,4 +2194,15 @@ is MIT OR Apache-2.0; no implementation was copied.
   the JVM at the first run; `NativeExecutionTest` example
   `RustIterators.sources`. Hypothesis, not tested: a 32-bit target would
   panic in `count` of a full 64-bit range ("count overflowed usize").
+- D064 (verified finding, 2026-12-08): a fault raised inside a Rust
+  closure with `std::panic::resume_unwind(Box::new(fault))` passes
+  through std's iterator code (`map`, `fold`, `for_each`, `inspect`,
+  `max_by`) and is recovered by `catch_unwind` with
+  `payload.downcast::<JavaFault>()`. Rust 1.94.1,
+  x86_64-pc-windows-msvc, the only target run. Evidence:
+  `NativeExecutionTest`, example `RustIterators.effects`: the native run
+  reports `ArithmeticException` and `Panic` for the same inputs as the
+  plain Java run (4 and 18 of 42). Not tested: other targets; a fault
+  while a `Vec::extend` loop runs (covered by the same `__rjc_catch`,
+  not by a test).
 
