@@ -267,21 +267,17 @@ class RustIterTest {
 
     /** One number for an item of any chain, as the trait Val of the Rust program gives it. */
     private static long val(Object item) {
-        return switch (item) {
-            case Tuple2<?, ?> pair -> val(pair._0()) * 31 + val(pair._1());
-            case Number number -> number.longValue();
-            default -> throw new AssertionError("no value for " + item);
-        };
+        if (item instanceof Tuple2<?, ?> pair) return val(pair._0()) * 31 + val(pair._1());
+        if (item instanceof Number number) return number.longValue();
+        throw new AssertionError("no value for " + item);
     }
 
     /** A value as Rust's Debug prints it. */
     private static String show(Object value) {
-        return switch (value) {
-            case Option.Some<?> some -> "Some(" + show(some.value()) + ")";
-            case Option.None<?> none -> "None";
-            case Tuple2<?, ?> pair -> "(" + show(pair._0()) + ", " + show(pair._1()) + ")";
-            default -> String.valueOf(value);
-        };
+        if (value instanceof Option.Some<?> some) return "Some(" + show(some.value()) + ")";
+        if (value instanceof Option.None<?> none) return "None";
+        if (value instanceof Tuple2<?, ?> pair) return "(" + show(pair._0()) + ", " + show(pair._1()) + ")";
+        return String.valueOf(value);
     }
 
     private static <T, S extends Iterator<T, S>> String drain(Iterator<T, S> iterator) {

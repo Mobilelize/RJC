@@ -249,4 +249,47 @@ public final class Java8 {
             throw new IllegalStateException("no exception for a use on the wrong thread", failure);
         }
     }
+
+    /**
+     * Whether Float.toString and Double.toString give the shortest digits that read back as the
+     * value. They do from Java 19 on (JDK-4511638); before, some values have a digit too many
+     * (9.999999E15f prints as 9.9999992E15). Found by asking the JVM, not by its version.
+     */
+    private static final boolean SHORTEST_TEXT = Float.toString(9999999e9f).equals("9.999999E15");
+
+    /**
+     * The shortest decimal that reads back as the value, which must not be negative, NaN or
+     * infinite; of two of that length, the one nearer the value. The JVM's own text where it is
+     * the shortest, else found from the exact value, a digit at a time.
+     */
+    public static BigDecimal shortest(float value) {
+        if (SHORTEST_TEXT) return new BigDecimal(Float.toString(value)).stripTrailingZeros();
+        BigDecimal exact = new BigDecimal(value);
+        for (int digits = 1; digits < 9; digits++) {
+            BigDecimal best = null;
+            for (int mode = 0; mode < 2; mode++) {
+                BigDecimal one = exact.round(new java.math.MathContext(digits, mode == 0 ? java.math.RoundingMode.DOWN : java.math.RoundingMode.UP));
+                if (Float.parseFloat(one.toString()) == value
+                        && (best == null || one.subtract(exact).abs().compareTo(best.subtract(exact).abs()) < 0)) best = one;
+            }
+            if (best != null) return best.stripTrailingZeros();
+        }
+        return exact.round(new java.math.MathContext(9, java.math.RoundingMode.HALF_EVEN)).stripTrailingZeros();
+    }
+
+    /** As {@link #shortest(float)}, for a double. */
+    public static BigDecimal shortest(double value) {
+        if (SHORTEST_TEXT) return new BigDecimal(Double.toString(value)).stripTrailingZeros();
+        BigDecimal exact = new BigDecimal(value);
+        for (int digits = 1; digits < 17; digits++) {
+            BigDecimal best = null;
+            for (int mode = 0; mode < 2; mode++) {
+                BigDecimal one = exact.round(new java.math.MathContext(digits, mode == 0 ? java.math.RoundingMode.DOWN : java.math.RoundingMode.UP));
+                if (Double.parseDouble(one.toString()) == value
+                        && (best == null || one.subtract(exact).abs().compareTo(best.subtract(exact).abs()) < 0)) best = one;
+            }
+            if (best != null) return best.stripTrailingZeros();
+        }
+        return exact.round(new java.math.MathContext(17, java.math.RoundingMode.HALF_EVEN)).stripTrailingZeros();
+    }
 }

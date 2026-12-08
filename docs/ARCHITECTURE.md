@@ -381,6 +381,47 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-13 — Float functions whose result Rust leaves open
+
+Implemented 2026-12-08. Until now a float function had a rule only
+if Rust and IEEE 754 fix its result exactly. That left out `min`,
+`max` and the transcendental functions. They are now provided, 28
+functions for each of `f32` and `f64`, under a stated rule instead of
+an exact one:
+
+| Functions | What Rust leaves open | JVM body | Test against rustc |
+|---|---|---|---|
+| `min`, `max` | which zero for -0 and +0 (`intrinsics::minnum`/`maxnum`) | the other argument for a NaN, else `Math.min`/`Math.max` | equal, or both a zero |
+| `sin cos tan asin acos atan sinh cosh tanh exp exp_m1 cbrt ln ln_1p log10 exp2 log2 log atan2 hypot powf sin_cos` | precision (the platform's C library) | `java.lang.Math`, for `f32` computed in `double` and rounded | within 1 unit of the last place |
+| `asinh`, `acosh`, `atanh` | as above | Rust's own formulas (`std/src/num/f64.rs` 1093 to 1153 of rustc 1.94.1), step by step in the float's type | within 1 |
+| `powi` | as above | the squaring loop of compiler-rt `__powidf2` | within 1, see below |
+
+Consequence, stated: for these functions a program may print another
+last digit on the JVM than as native code, and native code on one
+platform another than on the next. That is Rust's own contract, not
+one RJC adds. The native example therefore does not compare them line
+for line (no probe); rustc still compiles their native wrappers.
+
+Measured on this machine (rustc 1.94.1, x86_64-pc-windows-msvc, 16
+values per argument, JVMs 8, 11, 17 and 22): 11 of the 56 functions
+differ from rustc on at least one case, each by exactly 1 unit; the
+test prints them. The limit of 1 is that measurement, not a bound
+from either specification: `java.lang.Math` allows up to 2.5 for
+`sinh` and `cosh`, and the C library promises nothing.
+
+Found: `f32::powi` on this target is a call of `powf` with the power
+converted to `f32` (seen in rustc's assembly), so a power `f32` does
+not hold exactly is another power: `(-2.5f32).powi(i32::MAX)` is
+`+inf`, not `-inf`. The JVM body keeps the power as given; the test
+does not compare those cases. `Math.pow` differs from C's `pow` for a
+base of 1 with a NaN power and -1 with an infinite power (NaN against
+1); `powf` returns 1 as C does.
+
+Limits: other platforms not measured; 16 values per argument is not a
+search for the worst case; `abs_sub` has no rule, because it is
+deprecated and rustc refuses its wrapper under `-D warnings`; the
+byte-array functions wait for the rule for Java arrays.
+
 ### D-2026-12-08-12 — Java 8 and 11: class files compiled for Java 17 are rewritten
 
 Implemented 2026-12-08. Owner direction the same day: Java 8 is the
@@ -447,6 +488,19 @@ negative zero, null, arrays), a sealed interface, private access
 across nested classes and a lambda prints the same from javac's
 classes and from the rewritten ones, for 8 and 11; three refusals.
 
+The library's own tests on the older JVMs. `rustCasesOnJava8`, `11`
+and `17` (part of `check`) compile the five generated test classes of
+`dev.rjc.rust` for Java 17, rewrite them with the runtime classes
+(`ClassDowngrade` has a `main` for this) and run them on a JVM of that
+version: every generated function against the value rustc printed.
+All pass. The first run found a real difference: the `Debug` text of
+a float took its digits from `Float.toString`, which gives the
+shortest digits only from Java 19 on (`9.999999E15f` prints as
+`9.9999992E15` before). `Java8.shortest` now asks the JVM once
+whether its text is the shortest and otherwise finds the digits from
+the exact value. Not caught by the examples: they compare a JVM with
+itself.
+
 Limits:
 
 - Java 11 was run after the owner installed a JDK (Microsoft
@@ -460,11 +514,9 @@ Limits:
   that declares a method with the name of a widened private method,
   are refused or not detected respectively; neither occurs in the
   tree.
-- The methods of `Java8` that stand in on Java 8 are exercised there
-  only by the examples: `multiplyHighPortable` and `fmaPortable` by
-  `RustIntegers` (equal to the native results on its probe values),
-  the range `equals` loops not at all. The runtime's rustc-computed
-  tests run on the test JVM only.
+- A new rule of the generators must keep to Java 17 source in the
+  tests it writes (no pattern `switch`); `compileOldJvmCases` fails
+  otherwise.
 - Precedents not read: Retrolambda, D8 desugaring, Jabel,
   JvmDowngrader. The rewrite covers what this tree's class files
   contain, measured, not the general problem.

@@ -76,8 +76,11 @@ class NativeExecutionTest {
         String expected = run(directory, 0, List.of(tool("java"), "-Xverify:all", "-cp", plain + java.io.File.pathSeparator + runtime, example.main()));
         assertFalse(expected.isBlank(), "the example must report its own checks");
 
+        // One JAR for both boundaries, built for Java 8, serves every run below: the JVM of this test
+        // (Java 22 or later) binds it through the foreign-function API, the older JVMs through JNI.
+        // Building it once per example keeps rustc to one compilation of each library.
         Path jar = NativeJarPackager.build(source, directory.resolve("packaged"), System.getProperty("rjc.rustc", ""),
-                List.of(host), example.main(), false, helpers, application);
+                List.of(host), example.main(), false, helpers, application, NativeJarPackager.BOTH, 8);
         try (var packaged = new java.util.jar.JarFile(jar.toFile())) {
             assertTrue(packaged.stream().anyMatch(entry -> entry.getName().endsWith(host.libraryName())),
                     "the JAR must contain the host native library");
@@ -90,8 +93,7 @@ class NativeExecutionTest {
         String java21 = System.getProperty("rjc.java21", "");
         assertTrue(Files.isRegularFile(Path.of(java21)), "a Java 21 launcher is required for the JNI boundary: " + java21);
         {
-            Path jni = NativeJarPackager.build(source, directory.resolve("packaged-jni"), System.getProperty("rjc.rustc", ""),
-                    List.of(host), example.main(), false, helpers, application, NativeJarPackager.BOTH, 8);
+            Path jni = jar;
             // The JAR is built for Java 8. On each older JVM the program is compared with itself on
             // that JVM without native code: the JDK's own text of a float changed in Java 19. The plain
             // classes are compiled for Java 17 and, for Java 8 and 11, rewritten as the packager does.
@@ -144,6 +146,16 @@ class NativeExecutionTest {
             assertFalse(later.contains("jni-library"), later);
             assertEquals(expected.lines().toList(), later.lines().filter(line -> !line.startsWith("rjc-native-startup")).toList());
             if (example.source().equals("MixedBoundary.java")) {
+                // A JAR for the foreign-function boundary alone, as the default build makes it.
+                Path ffm = NativeJarPackager.build(source, directory.resolve("packaged-ffm-only"), System.getProperty("rjc.rustc", ""),
+                        List.of(host), example.main(), false, helpers, application);
+                try (var packaged = new java.util.jar.JarFile(ffm.toFile())) {
+                    assertEquals("ffm", packaged.getManifest().getMainAttributes().getValue("RJC-Boundary"));
+                    assertTrue(packaged.getEntry("dev/rjc/runtime/PackagedNative.class") != null);
+                    assertTrue(packaged.getManifest().getMainAttributes().getValue("Multi-Release") == null);
+                }
+                assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Xverify:all",
+                        "-jar", ffm.toString())));
                 // A JAR for the JNI boundary alone has nothing of the other one.
                 Path only = NativeJarPackager.build(source, directory.resolve("packaged-jni-only"), System.getProperty("rjc.rustc", ""),
                         List.of(host), example.main(), false, helpers, application, NativeJarPackager.JNI);
@@ -236,7 +248,7 @@ class NativeExecutionTest {
         // Without a native memory budget an allocating kernel fails. It does not run the authored Java body.
         for (var starved : List.of(
                 List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-Drjc.native.memoryBudgetBytes=0", "-jar", jar.toString()),
-                List.of(java21, "-Drjc.native.memoryBudgetBytes=0", "-jar", directory.resolve("packaged-jni").resolve(jar.getFileName()).toString()))) {
+                List.of(java21, "-Drjc.native.memoryBudgetBytes=0", "-jar", jar.toString()))) {
             if (example.allocates()) {
                 assertTrue(run(directory, 1, starved).contains("java.lang.OutOfMemoryError: RJC native memory budget exceeded"));
             } else {

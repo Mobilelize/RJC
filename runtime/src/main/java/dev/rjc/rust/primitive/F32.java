@@ -9,7 +9,9 @@ import dev.rjc.upstream.Rust;
 
 /**
  * The functions of Rust's {@code f32} for a Java {@code float}, as static methods that take the
- * receiver first. Only functions with an exact result are here: Rust leaves the precision of the
+ * receiver first. Most have an exact result. Rust leaves open which zero {@code min} and {@code max}
+ * return for -0 and +0, and the precision of the transcendental functions ({@code sin}, {@code exp},
+ * {@code powf} and the like): there the JVM body and native code may differ in the last digits. Rust leaves the precision of the
  * others unspecified. Rust does not fix the sign or payload of a NaN result, and neither do these.
  *
  * <p>On the JVM the bodies below run. In native code the compiler calls the Rust function itself.
@@ -22,7 +24,7 @@ public final class F32 {
      * The text Rust's {@code Debug} prints for a value: the shortest digits that read back as the
      * same value, with at least one decimal, and an exponent below 1e-4 and from 1e16. Not a Rust
      * function: Rust writes the text to a formatter. The digits come from Java's
-     * {@code Float.toString}, which is the shortest form from Java 19 on, except
+     * {@code Float.toString} where that is the shortest form (Java 19 on; else Java8.shortest), except
      * that Java prints two digits where one is enough (the smallest values); that case is reduced here.
      */
     public static String debug(float value) {
@@ -30,7 +32,7 @@ public final class F32 {
         if (Float.isInfinite(value)) return value > 0 ? "inf" : "-inf";
         String sign = Float.floatToRawIntBits(value) < 0 ? "-" : "";
         float abs = Math.abs(value);
-        var exact = new java.math.BigDecimal(Float.toString(abs)).stripTrailingZeros();
+        var exact = dev.rjc.runtime.Java8.shortest(abs);
         if (exact.precision() == 2) {
             var binary = new java.math.BigDecimal(abs);
             java.math.BigDecimal best = null;
@@ -77,6 +79,34 @@ public final class F32 {
     /** {@code f32::NAN}. */
     @Rust("#NAN")
     public static final float NAN = Float.NaN;
+
+    /** {@code f32::RADIX}. */
+    @Rust("#RADIX")
+    public static final int RADIX = 2;
+
+    /** {@code f32::MANTISSA_DIGITS}. */
+    @Rust("#MANTISSA_DIGITS")
+    public static final int MANTISSA_DIGITS = 24;
+
+    /** {@code f32::DIGITS}. */
+    @Rust("#DIGITS")
+    public static final int DIGITS = 6;
+
+    /** {@code f32::MIN_EXP}. */
+    @Rust("#MIN_EXP")
+    public static final int MIN_EXP = -125;
+
+    /** {@code f32::MAX_EXP}. */
+    @Rust("#MAX_EXP")
+    public static final int MAX_EXP = 128;
+
+    /** {@code f32::MIN_10_EXP}. */
+    @Rust("#MIN_10_EXP")
+    public static final int MIN_10_EXP = -37;
+
+    /** {@code f32::MAX_10_EXP}. */
+    @Rust("#MAX_10_EXP")
+    public static final int MAX_10_EXP = 38;
 
     /**
      * {@code f32::abs}: {@code const fn(self) -> f32}.
@@ -326,6 +356,231 @@ public final class F32 {
     @Rust("#midpoint")
     public static float midpoint(float self, float other) {
         return (float) (((double) self + (double) other) / 2.0);
+    }
+
+    /**
+     * {@code f32::max}: {@code const fn(self, other: f32) -> f32}.
+     */
+    @Rust("#max")
+    public static float max(float self, float other) {
+        return self != self ? other : other != other ? self : Math.max(self, other);
+    }
+
+    /**
+     * {@code f32::min}: {@code const fn(self, other: f32) -> f32}.
+     */
+    @Rust("#min")
+    public static float min(float self, float other) {
+        return self != self ? other : other != other ? self : Math.min(self, other);
+    }
+
+    /**
+     * {@code f32::sin}: {@code fn(self) -> f32}.
+     */
+    @Rust("#sin")
+    public static float sin(float self) {
+        return (float) (Math.sin(self));
+    }
+
+    /**
+     * {@code f32::cos}: {@code fn(self) -> f32}.
+     */
+    @Rust("#cos")
+    public static float cos(float self) {
+        return (float) (Math.cos(self));
+    }
+
+    /**
+     * {@code f32::tan}: {@code fn(self) -> f32}.
+     */
+    @Rust("#tan")
+    public static float tan(float self) {
+        return (float) (Math.tan(self));
+    }
+
+    /**
+     * {@code f32::asin}: {@code fn(self) -> f32}.
+     */
+    @Rust("#asin")
+    public static float asin(float self) {
+        return (float) (Math.asin(self));
+    }
+
+    /**
+     * {@code f32::acos}: {@code fn(self) -> f32}.
+     */
+    @Rust("#acos")
+    public static float acos(float self) {
+        return (float) (Math.acos(self));
+    }
+
+    /**
+     * {@code f32::atan}: {@code fn(self) -> f32}.
+     */
+    @Rust("#atan")
+    public static float atan(float self) {
+        return (float) (Math.atan(self));
+    }
+
+    /**
+     * {@code f32::sinh}: {@code fn(self) -> f32}.
+     */
+    @Rust("#sinh")
+    public static float sinh(float self) {
+        return (float) (Math.sinh(self));
+    }
+
+    /**
+     * {@code f32::cosh}: {@code fn(self) -> f32}.
+     */
+    @Rust("#cosh")
+    public static float cosh(float self) {
+        return (float) (Math.cosh(self));
+    }
+
+    /**
+     * {@code f32::tanh}: {@code fn(self) -> f32}.
+     */
+    @Rust("#tanh")
+    public static float tanh(float self) {
+        return (float) (Math.tanh(self));
+    }
+
+    /**
+     * {@code f32::exp}: {@code fn(self) -> f32}.
+     */
+    @Rust("#exp")
+    public static float exp(float self) {
+        return (float) (Math.exp(self));
+    }
+
+    /**
+     * {@code f32::exp_m1}: {@code fn(self) -> f32}.
+     */
+    @Rust("#exp_m1")
+    public static float expM1(float self) {
+        return (float) (Math.expm1(self));
+    }
+
+    /**
+     * {@code f32::cbrt}: {@code fn(self) -> f32}.
+     */
+    @Rust("#cbrt")
+    public static float cbrt(float self) {
+        return (float) (Math.cbrt(self));
+    }
+
+    /**
+     * {@code f32::ln}: {@code fn(self) -> f32}.
+     */
+    @Rust("#ln")
+    public static float ln(float self) {
+        return (float) (Math.log(self));
+    }
+
+    /**
+     * {@code f32::ln_1p}: {@code fn(self) -> f32}.
+     */
+    @Rust("#ln_1p")
+    public static float ln1p(float self) {
+        return (float) (Math.log1p(self));
+    }
+
+    /**
+     * {@code f32::log10}: {@code fn(self) -> f32}.
+     */
+    @Rust("#log10")
+    public static float log10(float self) {
+        return (float) (Math.log10(self));
+    }
+
+    /**
+     * {@code f32::exp2}: {@code fn(self) -> f32}.
+     */
+    @Rust("#exp2")
+    public static float exp2(float self) {
+        return (float) (Math.pow(2.0, self));
+    }
+
+    /**
+     * {@code f32::log2}: {@code fn(self) -> f32}.
+     */
+    @Rust("#log2")
+    public static float log2(float self) {
+        return (float) (Math.log(self) / Math.log(2.0));
+    }
+
+    /**
+     * {@code f32::log}: {@code fn(self, base: f32) -> f32}.
+     */
+    @Rust("#log")
+    public static float log(float self, float base) {
+        return (float) (Math.log(self)) / (float) (Math.log(base));
+    }
+
+    /**
+     * {@code f32::atan2}: {@code fn(self, other: f32) -> f32}.
+     */
+    @Rust("#atan2")
+    public static float atan2(float self, float other) {
+        return (float) (Math.atan2(self, other));
+    }
+
+    /**
+     * {@code f32::hypot}: {@code fn(self, other: f32) -> f32}.
+     */
+    @Rust("#hypot")
+    public static float hypot(float self, float other) {
+        return (float) (Math.hypot(self, other));
+    }
+
+    /**
+     * {@code f32::powf}: {@code fn(self, n: f32) -> f32}.
+     */
+    @Rust("#powf")
+    public static float powf(float self, float n) {
+        return self == 1 || self == -1 && Float.isInfinite(n) ? 1.0f : (float) (Math.pow(self, n));
+    }
+
+    /**
+     * {@code f32::powi}: {@code fn(self, n: i32) -> f32}.
+     */
+    @Rust("#powi")
+    public static float powi(float self, int n) {
+        float base = self; float result = 1; int count = n; while (true) { if ((count & 1) != 0) result *= base; count /= 2; if (count == 0) break; base *= base; } return n < 0 ? 1 / result : result;
+    }
+
+    /**
+     * {@code f32::sin_cos}: {@code fn(self) -> (f32, f32)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#sin_cos")
+    public static Tuple2<Float, Float> sinCos(float self) {
+        return new Tuple2<>((float) (Math.sin(self)), (float) (Math.cos(self)));
+    }
+
+    /**
+     * {@code f32::asinh}: {@code fn(self) -> f32}.
+     */
+    @Rust("#asinh")
+    public static float asinh(float self) {
+        float ax = Math.abs(self); float ix = 1.0f / ax; return Math.copySign((float) (Math.log1p(ax + ax / ((float) (Math.hypot(1.0f, ix)) + ix))), self);
+    }
+
+    /**
+     * {@code f32::acosh}: {@code fn(self) -> f32}.
+     */
+    @Rust("#acosh")
+    public static float acosh(float self) {
+        return self < 1 ? Float.NaN : (float) (Math.log(self + (float) (Math.sqrt(self - 1)) * (float) (Math.sqrt(self + 1))));
+    }
+
+    /**
+     * {@code f32::atanh}: {@code fn(self) -> f32}.
+     */
+    @Rust("#atanh")
+    public static float atanh(float self) {
+        return 0.5f * (float) (Math.log1p((2 * self) / (1 - self)));
     }
 
     /**

@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 1668 | provided | has a Java counterpart (@Rust) |
+| 1738 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 157 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 4053 | open | stable, safe, on every target, no Java counterpart yet |
+| 3983 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -59,8 +59,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::option::Option` | 17 of 49 | 17 of 56 |
 | `core::result::Result` | 12 of 39 | 12 of 42 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
-| `f32` | 38 of 81 | 38 of 93 |
-| `f64` | 38 of 81 | 38 of 93 |
+| `f32` | 73 of 81 | 73 of 93 |
+| `f64` | 73 of 81 | 73 of 93 |
 | `i16` | 103 of 118 | 103 of 142 |
 | `i32` | 103 of 118 | 103 of 142 |
 | `i64` | 103 of 118 | 103 of 142 |
@@ -2617,22 +2617,43 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | tagged more than once; give each a part |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | tagged more than once; give each a part |
 | `f32` | `dev.rjc.rust.primitive.F32` |  |
+| `f32::DIGITS` | `dev.rjc.rust.primitive.F32.DIGITS` |  |
 | `f32::EPSILON` | `dev.rjc.rust.primitive.F32.EPSILON` |  |
 | `f32::INFINITY` | `dev.rjc.rust.primitive.F32.INFINITY` |  |
+| `f32::MANTISSA_DIGITS` | `dev.rjc.rust.primitive.F32.MANTISSA_DIGITS` |  |
 | `f32::MAX` | `dev.rjc.rust.primitive.F32.MAX` |  |
+| `f32::MAX_10_EXP` | `dev.rjc.rust.primitive.F32.MAX_10_EXP` |  |
+| `f32::MAX_EXP` | `dev.rjc.rust.primitive.F32.MAX_EXP` |  |
 | `f32::MIN` | `dev.rjc.rust.primitive.F32.MIN` |  |
+| `f32::MIN_10_EXP` | `dev.rjc.rust.primitive.F32.MIN_10_EXP` |  |
+| `f32::MIN_EXP` | `dev.rjc.rust.primitive.F32.MIN_EXP` |  |
 | `f32::MIN_POSITIVE` | `dev.rjc.rust.primitive.F32.MIN_POSITIVE` |  |
 | `f32::NAN` | `dev.rjc.rust.primitive.F32.NAN` |  |
 | `f32::NEG_INFINITY` | `dev.rjc.rust.primitive.F32.NEG_INFINITY` |  |
+| `f32::RADIX` | `dev.rjc.rust.primitive.F32.RADIX` |  |
 | `f32::abs` | `dev.rjc.rust.primitive.F32.abs` |  |
+| `f32::acos` | `dev.rjc.rust.primitive.F32.acos` |  |
+| `f32::acosh` | `dev.rjc.rust.primitive.F32.acosh` |  |
+| `f32::asin` | `dev.rjc.rust.primitive.F32.asin` |  |
+| `f32::asinh` | `dev.rjc.rust.primitive.F32.asinh` |  |
+| `f32::atan` | `dev.rjc.rust.primitive.F32.atan` |  |
+| `f32::atan2` | `dev.rjc.rust.primitive.F32.atan2` |  |
+| `f32::atanh` | `dev.rjc.rust.primitive.F32.atanh` |  |
+| `f32::cbrt` | `dev.rjc.rust.primitive.F32.cbrt` |  |
 | `f32::ceil` | `dev.rjc.rust.primitive.F32.ceil` |  |
 | `f32::clamp` | `dev.rjc.rust.primitive.F32.clamp` |  |
 | `f32::classify` | `dev.rjc.rust.primitive.F32.classify` |  |
 | `f32::copysign` | `dev.rjc.rust.primitive.F32.copysign` |  |
+| `f32::cos` | `dev.rjc.rust.primitive.F32.cos` |  |
+| `f32::cosh` | `dev.rjc.rust.primitive.F32.cosh` |  |
 | `f32::div_euclid` | `dev.rjc.rust.primitive.F32.divEuclid` |  |
+| `f32::exp` | `dev.rjc.rust.primitive.F32.exp` |  |
+| `f32::exp2` | `dev.rjc.rust.primitive.F32.exp2` |  |
+| `f32::exp_m1` | `dev.rjc.rust.primitive.F32.expM1` |  |
 | `f32::floor` | `dev.rjc.rust.primitive.F32.floor` |  |
 | `f32::fract` | `dev.rjc.rust.primitive.F32.fract` |  |
 | `f32::from_bits` | `dev.rjc.rust.primitive.F32.fromBits` |  |
+| `f32::hypot` | `dev.rjc.rust.primitive.F32.hypot` |  |
 | `f32::is_finite` | `dev.rjc.rust.primitive.F32.isFinite` |  |
 | `f32::is_infinite` | `dev.rjc.rust.primitive.F32.isInfinite` |  |
 | `f32::is_nan` | `dev.rjc.rust.primitive.F32.isNan` |  |
@@ -2640,38 +2661,73 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f32::is_sign_negative` | `dev.rjc.rust.primitive.F32.isSignNegative` |  |
 | `f32::is_sign_positive` | `dev.rjc.rust.primitive.F32.isSignPositive` |  |
 | `f32::is_subnormal` | `dev.rjc.rust.primitive.F32.isSubnormal` |  |
+| `f32::ln` | `dev.rjc.rust.primitive.F32.ln` |  |
+| `f32::ln_1p` | `dev.rjc.rust.primitive.F32.ln1p` |  |
+| `f32::log` | `dev.rjc.rust.primitive.F32.log` |  |
+| `f32::log10` | `dev.rjc.rust.primitive.F32.log10` |  |
+| `f32::log2` | `dev.rjc.rust.primitive.F32.log2` |  |
+| `f32::max` | `dev.rjc.rust.primitive.F32.max` |  |
 | `f32::midpoint` | `dev.rjc.rust.primitive.F32.midpoint` |  |
+| `f32::min` | `dev.rjc.rust.primitive.F32.min` |  |
 | `f32::mul_add` | `dev.rjc.rust.primitive.F32.mulAdd` |  |
 | `f32::next_down` | `dev.rjc.rust.primitive.F32.nextDown` |  |
 | `f32::next_up` | `dev.rjc.rust.primitive.F32.nextUp` |  |
+| `f32::powf` | `dev.rjc.rust.primitive.F32.powf` |  |
+| `f32::powi` | `dev.rjc.rust.primitive.F32.powi` |  |
 | `f32::recip` | `dev.rjc.rust.primitive.F32.recip` |  |
 | `f32::rem_euclid` | `dev.rjc.rust.primitive.F32.remEuclid` |  |
 | `f32::round` | `dev.rjc.rust.primitive.F32.round` |  |
 | `f32::round_ties_even` | `dev.rjc.rust.primitive.F32.roundTiesEven` |  |
 | `f32::signum` | `dev.rjc.rust.primitive.F32.signum` |  |
+| `f32::sin` | `dev.rjc.rust.primitive.F32.sin` |  |
+| `f32::sin_cos` | `dev.rjc.rust.primitive.F32.Float` |  |
+| `f32::sinh` | `dev.rjc.rust.primitive.F32.sinh` |  |
 | `f32::sqrt` | `dev.rjc.rust.primitive.F32.sqrt` |  |
+| `f32::tan` | `dev.rjc.rust.primitive.F32.tan` |  |
+| `f32::tanh` | `dev.rjc.rust.primitive.F32.tanh` |  |
 | `f32::to_bits` | `dev.rjc.rust.primitive.F32.toBits` |  |
 | `f32::to_degrees` | `dev.rjc.rust.primitive.F32.toDegrees` |  |
 | `f32::to_radians` | `dev.rjc.rust.primitive.F32.toRadians` |  |
 | `f32::total_cmp` | `dev.rjc.rust.primitive.F32.totalCmp` |  |
 | `f32::trunc` | `dev.rjc.rust.primitive.F32.trunc` |  |
 | `f64` | `dev.rjc.rust.primitive.F64` |  |
+| `f64::DIGITS` | `dev.rjc.rust.primitive.F64.DIGITS` |  |
 | `f64::EPSILON` | `dev.rjc.rust.primitive.F64.EPSILON` |  |
 | `f64::INFINITY` | `dev.rjc.rust.primitive.F64.INFINITY` |  |
+| `f64::MANTISSA_DIGITS` | `dev.rjc.rust.primitive.F64.MANTISSA_DIGITS` |  |
 | `f64::MAX` | `dev.rjc.rust.primitive.F64.MAX` |  |
+| `f64::MAX_10_EXP` | `dev.rjc.rust.primitive.F64.MAX_10_EXP` |  |
+| `f64::MAX_EXP` | `dev.rjc.rust.primitive.F64.MAX_EXP` |  |
 | `f64::MIN` | `dev.rjc.rust.primitive.F64.MIN` |  |
+| `f64::MIN_10_EXP` | `dev.rjc.rust.primitive.F64.MIN_10_EXP` |  |
+| `f64::MIN_EXP` | `dev.rjc.rust.primitive.F64.MIN_EXP` |  |
 | `f64::MIN_POSITIVE` | `dev.rjc.rust.primitive.F64.MIN_POSITIVE` |  |
 | `f64::NAN` | `dev.rjc.rust.primitive.F64.NAN` |  |
 | `f64::NEG_INFINITY` | `dev.rjc.rust.primitive.F64.NEG_INFINITY` |  |
+| `f64::RADIX` | `dev.rjc.rust.primitive.F64.RADIX` |  |
 | `f64::abs` | `dev.rjc.rust.primitive.F64.abs` |  |
+| `f64::acos` | `dev.rjc.rust.primitive.F64.acos` |  |
+| `f64::acosh` | `dev.rjc.rust.primitive.F64.acosh` |  |
+| `f64::asin` | `dev.rjc.rust.primitive.F64.asin` |  |
+| `f64::asinh` | `dev.rjc.rust.primitive.F64.asinh` |  |
+| `f64::atan` | `dev.rjc.rust.primitive.F64.atan` |  |
+| `f64::atan2` | `dev.rjc.rust.primitive.F64.atan2` |  |
+| `f64::atanh` | `dev.rjc.rust.primitive.F64.atanh` |  |
+| `f64::cbrt` | `dev.rjc.rust.primitive.F64.cbrt` |  |
 | `f64::ceil` | `dev.rjc.rust.primitive.F64.ceil` |  |
 | `f64::clamp` | `dev.rjc.rust.primitive.F64.clamp` |  |
 | `f64::classify` | `dev.rjc.rust.primitive.F64.classify` |  |
 | `f64::copysign` | `dev.rjc.rust.primitive.F64.copysign` |  |
+| `f64::cos` | `dev.rjc.rust.primitive.F64.cos` |  |
+| `f64::cosh` | `dev.rjc.rust.primitive.F64.cosh` |  |
 | `f64::div_euclid` | `dev.rjc.rust.primitive.F64.divEuclid` |  |
+| `f64::exp` | `dev.rjc.rust.primitive.F64.exp` |  |
+| `f64::exp2` | `dev.rjc.rust.primitive.F64.exp2` |  |
+| `f64::exp_m1` | `dev.rjc.rust.primitive.F64.expM1` |  |
 | `f64::floor` | `dev.rjc.rust.primitive.F64.floor` |  |
 | `f64::fract` | `dev.rjc.rust.primitive.F64.fract` |  |
 | `f64::from_bits` | `dev.rjc.rust.primitive.F64.fromBits` |  |
+| `f64::hypot` | `dev.rjc.rust.primitive.F64.hypot` |  |
 | `f64::is_finite` | `dev.rjc.rust.primitive.F64.isFinite` |  |
 | `f64::is_infinite` | `dev.rjc.rust.primitive.F64.isInfinite` |  |
 | `f64::is_nan` | `dev.rjc.rust.primitive.F64.isNan` |  |
@@ -2679,16 +2735,30 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f64::is_sign_negative` | `dev.rjc.rust.primitive.F64.isSignNegative` |  |
 | `f64::is_sign_positive` | `dev.rjc.rust.primitive.F64.isSignPositive` |  |
 | `f64::is_subnormal` | `dev.rjc.rust.primitive.F64.isSubnormal` |  |
+| `f64::ln` | `dev.rjc.rust.primitive.F64.ln` |  |
+| `f64::ln_1p` | `dev.rjc.rust.primitive.F64.ln1p` |  |
+| `f64::log` | `dev.rjc.rust.primitive.F64.log` |  |
+| `f64::log10` | `dev.rjc.rust.primitive.F64.log10` |  |
+| `f64::log2` | `dev.rjc.rust.primitive.F64.log2` |  |
+| `f64::max` | `dev.rjc.rust.primitive.F64.max` |  |
 | `f64::midpoint` | `dev.rjc.rust.primitive.F64.midpoint` |  |
+| `f64::min` | `dev.rjc.rust.primitive.F64.min` |  |
 | `f64::mul_add` | `dev.rjc.rust.primitive.F64.mulAdd` |  |
 | `f64::next_down` | `dev.rjc.rust.primitive.F64.nextDown` |  |
 | `f64::next_up` | `dev.rjc.rust.primitive.F64.nextUp` |  |
+| `f64::powf` | `dev.rjc.rust.primitive.F64.powf` |  |
+| `f64::powi` | `dev.rjc.rust.primitive.F64.powi` |  |
 | `f64::recip` | `dev.rjc.rust.primitive.F64.recip` |  |
 | `f64::rem_euclid` | `dev.rjc.rust.primitive.F64.remEuclid` |  |
 | `f64::round` | `dev.rjc.rust.primitive.F64.round` |  |
 | `f64::round_ties_even` | `dev.rjc.rust.primitive.F64.roundTiesEven` |  |
 | `f64::signum` | `dev.rjc.rust.primitive.F64.signum` |  |
+| `f64::sin` | `dev.rjc.rust.primitive.F64.sin` |  |
+| `f64::sin_cos` | `dev.rjc.rust.primitive.F64.Double` |  |
+| `f64::sinh` | `dev.rjc.rust.primitive.F64.sinh` |  |
 | `f64::sqrt` | `dev.rjc.rust.primitive.F64.sqrt` |  |
+| `f64::tan` | `dev.rjc.rust.primitive.F64.tan` |  |
+| `f64::tanh` | `dev.rjc.rust.primitive.F64.tanh` |  |
 | `f64::to_bits` | `dev.rjc.rust.primitive.F64.toBits` |  |
 | `f64::to_degrees` | `dev.rjc.rust.primitive.F64.toDegrees` |  |
 | `f64::to_radians` | `dev.rjc.rust.primitive.F64.toRadians` |  |
@@ -6531,14 +6601,28 @@ the method or its class; an unstated difference fails the gate.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | `SliceU8()` | `SliceU8()` | same |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | `SliceUSize()` | `SliceUSize()` | same |
 | `f32::abs` | `dev.rjc.rust.primitive.F32.abs` | `float(float)` | `float(float)` | same |
+| `f32::acos` | `dev.rjc.rust.primitive.F32.acos` | `float(float)` | `float(float)` | same |
+| `f32::acosh` | `dev.rjc.rust.primitive.F32.acosh` | `float(float)` | `float(float)` | same |
+| `f32::asin` | `dev.rjc.rust.primitive.F32.asin` | `float(float)` | `float(float)` | same |
+| `f32::asinh` | `dev.rjc.rust.primitive.F32.asinh` | `float(float)` | `float(float)` | same |
+| `f32::atan` | `dev.rjc.rust.primitive.F32.atan` | `float(float)` | `float(float)` | same |
+| `f32::atan2` | `dev.rjc.rust.primitive.F32.atan2` | `float(float, float)` | `float(float, float)` | same |
+| `f32::atanh` | `dev.rjc.rust.primitive.F32.atanh` | `float(float)` | `float(float)` | same |
+| `f32::cbrt` | `dev.rjc.rust.primitive.F32.cbrt` | `float(float)` | `float(float)` | same |
 | `f32::ceil` | `dev.rjc.rust.primitive.F32.ceil` | `float(float)` | `float(float)` | same |
 | `f32::clamp` | `dev.rjc.rust.primitive.F32.clamp` | `float(float, float, float)` | `float(float, float, float)` | same |
 | `f32::classify` | `dev.rjc.rust.primitive.F32.classify` | `FpCategory(float)` | `FpCategory(float)` | same |
 | `f32::copysign` | `dev.rjc.rust.primitive.F32.copysign` | `float(float, float)` | `float(float, float)` | same |
+| `f32::cos` | `dev.rjc.rust.primitive.F32.cos` | `float(float)` | `float(float)` | same |
+| `f32::cosh` | `dev.rjc.rust.primitive.F32.cosh` | `float(float)` | `float(float)` | same |
 | `f32::div_euclid` | `dev.rjc.rust.primitive.F32.divEuclid` | `float(float, float)` | `float(float, float)` | same |
+| `f32::exp` | `dev.rjc.rust.primitive.F32.exp` | `float(float)` | `float(float)` | same |
+| `f32::exp2` | `dev.rjc.rust.primitive.F32.exp2` | `float(float)` | `float(float)` | same |
+| `f32::exp_m1` | `dev.rjc.rust.primitive.F32.expM1` | `float(float)` | `float(float)` | same |
 | `f32::floor` | `dev.rjc.rust.primitive.F32.floor` | `float(float)` | `float(float)` | same |
 | `f32::fract` | `dev.rjc.rust.primitive.F32.fract` | `float(float)` | `float(float)` | same |
 | `f32::from_bits` | `dev.rjc.rust.primitive.F32.fromBits` | `float(int)` | `float(int)` | same |
+| `f32::hypot` | `dev.rjc.rust.primitive.F32.hypot` | `float(float, float)` | `float(float, float)` | same |
 | `f32::is_finite` | `dev.rjc.rust.primitive.F32.isFinite` | `boolean(float)` | `boolean(float)` | same |
 | `f32::is_infinite` | `dev.rjc.rust.primitive.F32.isInfinite` | `boolean(float)` | `boolean(float)` | same |
 | `f32::is_nan` | `dev.rjc.rust.primitive.F32.isNan` | `boolean(float)` | `boolean(float)` | same |
@@ -6546,30 +6630,57 @@ the method or its class; an unstated difference fails the gate.
 | `f32::is_sign_negative` | `dev.rjc.rust.primitive.F32.isSignNegative` | `boolean(float)` | `boolean(float)` | same |
 | `f32::is_sign_positive` | `dev.rjc.rust.primitive.F32.isSignPositive` | `boolean(float)` | `boolean(float)` | same |
 | `f32::is_subnormal` | `dev.rjc.rust.primitive.F32.isSubnormal` | `boolean(float)` | `boolean(float)` | same |
+| `f32::ln` | `dev.rjc.rust.primitive.F32.ln` | `float(float)` | `float(float)` | same |
+| `f32::ln_1p` | `dev.rjc.rust.primitive.F32.ln1p` | `float(float)` | `float(float)` | same |
+| `f32::log` | `dev.rjc.rust.primitive.F32.log` | `float(float, float)` | `float(float, float)` | same |
+| `f32::log10` | `dev.rjc.rust.primitive.F32.log10` | `float(float)` | `float(float)` | same |
+| `f32::log2` | `dev.rjc.rust.primitive.F32.log2` | `float(float)` | `float(float)` | same |
+| `f32::max` | `dev.rjc.rust.primitive.F32.max` | `float(float, float)` | `float(float, float)` | same |
 | `f32::midpoint` | `dev.rjc.rust.primitive.F32.midpoint` | `float(float, float)` | `float(float, float)` | same |
+| `f32::min` | `dev.rjc.rust.primitive.F32.min` | `float(float, float)` | `float(float, float)` | same |
 | `f32::mul_add` | `dev.rjc.rust.primitive.F32.mulAdd` | `float(float, float, float)` | `float(float, float, float)` | same |
 | `f32::next_down` | `dev.rjc.rust.primitive.F32.nextDown` | `float(float)` | `float(float)` | same |
 | `f32::next_up` | `dev.rjc.rust.primitive.F32.nextUp` | `float(float)` | `float(float)` | same |
+| `f32::powf` | `dev.rjc.rust.primitive.F32.powf` | `float(float, float)` | `float(float, float)` | same |
+| `f32::powi` | `dev.rjc.rust.primitive.F32.powi` | `float(float, int)` | `float(float, int)` | same |
 | `f32::recip` | `dev.rjc.rust.primitive.F32.recip` | `float(float)` | `float(float)` | same |
 | `f32::rem_euclid` | `dev.rjc.rust.primitive.F32.remEuclid` | `float(float, float)` | `float(float, float)` | same |
 | `f32::round` | `dev.rjc.rust.primitive.F32.round` | `float(float)` | `float(float)` | same |
 | `f32::round_ties_even` | `dev.rjc.rust.primitive.F32.roundTiesEven` | `float(float)` | `float(float)` | same |
 | `f32::signum` | `dev.rjc.rust.primitive.F32.signum` | `float(float)` | `float(float)` | same |
+| `f32::sin` | `dev.rjc.rust.primitive.F32.sin` | `float(float)` | `float(float)` | same |
+| `f32::sinh` | `dev.rjc.rust.primitive.F32.sinh` | `float(float)` | `float(float)` | same |
 | `f32::sqrt` | `dev.rjc.rust.primitive.F32.sqrt` | `float(float)` | `float(float)` | same |
+| `f32::tan` | `dev.rjc.rust.primitive.F32.tan` | `float(float)` | `float(float)` | same |
+| `f32::tanh` | `dev.rjc.rust.primitive.F32.tanh` | `float(float)` | `float(float)` | same |
 | `f32::to_bits` | `dev.rjc.rust.primitive.F32.toBits` | `int(float)` | `int(float)` | same |
 | `f32::to_degrees` | `dev.rjc.rust.primitive.F32.toDegrees` | `float(float)` | `float(float)` | same |
 | `f32::to_radians` | `dev.rjc.rust.primitive.F32.toRadians` | `float(float)` | `float(float)` | same |
 | `f32::total_cmp` | `dev.rjc.rust.primitive.F32.totalCmp` | `Ordering(float, float)` | `Ordering(float, float)` | same |
 | `f32::trunc` | `dev.rjc.rust.primitive.F32.trunc` | `float(float)` | `float(float)` | same |
 | `f64::abs` | `dev.rjc.rust.primitive.F64.abs` | `double(double)` | `double(double)` | same |
+| `f64::acos` | `dev.rjc.rust.primitive.F64.acos` | `double(double)` | `double(double)` | same |
+| `f64::acosh` | `dev.rjc.rust.primitive.F64.acosh` | `double(double)` | `double(double)` | same |
+| `f64::asin` | `dev.rjc.rust.primitive.F64.asin` | `double(double)` | `double(double)` | same |
+| `f64::asinh` | `dev.rjc.rust.primitive.F64.asinh` | `double(double)` | `double(double)` | same |
+| `f64::atan` | `dev.rjc.rust.primitive.F64.atan` | `double(double)` | `double(double)` | same |
+| `f64::atan2` | `dev.rjc.rust.primitive.F64.atan2` | `double(double, double)` | `double(double, double)` | same |
+| `f64::atanh` | `dev.rjc.rust.primitive.F64.atanh` | `double(double)` | `double(double)` | same |
+| `f64::cbrt` | `dev.rjc.rust.primitive.F64.cbrt` | `double(double)` | `double(double)` | same |
 | `f64::ceil` | `dev.rjc.rust.primitive.F64.ceil` | `double(double)` | `double(double)` | same |
 | `f64::clamp` | `dev.rjc.rust.primitive.F64.clamp` | `double(double, double, double)` | `double(double, double, double)` | same |
 | `f64::classify` | `dev.rjc.rust.primitive.F64.classify` | `FpCategory(double)` | `FpCategory(double)` | same |
 | `f64::copysign` | `dev.rjc.rust.primitive.F64.copysign` | `double(double, double)` | `double(double, double)` | same |
+| `f64::cos` | `dev.rjc.rust.primitive.F64.cos` | `double(double)` | `double(double)` | same |
+| `f64::cosh` | `dev.rjc.rust.primitive.F64.cosh` | `double(double)` | `double(double)` | same |
 | `f64::div_euclid` | `dev.rjc.rust.primitive.F64.divEuclid` | `double(double, double)` | `double(double, double)` | same |
+| `f64::exp` | `dev.rjc.rust.primitive.F64.exp` | `double(double)` | `double(double)` | same |
+| `f64::exp2` | `dev.rjc.rust.primitive.F64.exp2` | `double(double)` | `double(double)` | same |
+| `f64::exp_m1` | `dev.rjc.rust.primitive.F64.expM1` | `double(double)` | `double(double)` | same |
 | `f64::floor` | `dev.rjc.rust.primitive.F64.floor` | `double(double)` | `double(double)` | same |
 | `f64::fract` | `dev.rjc.rust.primitive.F64.fract` | `double(double)` | `double(double)` | same |
 | `f64::from_bits` | `dev.rjc.rust.primitive.F64.fromBits` | `double(long)` | `double(long)` | same |
+| `f64::hypot` | `dev.rjc.rust.primitive.F64.hypot` | `double(double, double)` | `double(double, double)` | same |
 | `f64::is_finite` | `dev.rjc.rust.primitive.F64.isFinite` | `boolean(double)` | `boolean(double)` | same |
 | `f64::is_infinite` | `dev.rjc.rust.primitive.F64.isInfinite` | `boolean(double)` | `boolean(double)` | same |
 | `f64::is_nan` | `dev.rjc.rust.primitive.F64.isNan` | `boolean(double)` | `boolean(double)` | same |
@@ -6577,16 +6688,29 @@ the method or its class; an unstated difference fails the gate.
 | `f64::is_sign_negative` | `dev.rjc.rust.primitive.F64.isSignNegative` | `boolean(double)` | `boolean(double)` | same |
 | `f64::is_sign_positive` | `dev.rjc.rust.primitive.F64.isSignPositive` | `boolean(double)` | `boolean(double)` | same |
 | `f64::is_subnormal` | `dev.rjc.rust.primitive.F64.isSubnormal` | `boolean(double)` | `boolean(double)` | same |
+| `f64::ln` | `dev.rjc.rust.primitive.F64.ln` | `double(double)` | `double(double)` | same |
+| `f64::ln_1p` | `dev.rjc.rust.primitive.F64.ln1p` | `double(double)` | `double(double)` | same |
+| `f64::log` | `dev.rjc.rust.primitive.F64.log` | `double(double, double)` | `double(double, double)` | same |
+| `f64::log10` | `dev.rjc.rust.primitive.F64.log10` | `double(double)` | `double(double)` | same |
+| `f64::log2` | `dev.rjc.rust.primitive.F64.log2` | `double(double)` | `double(double)` | same |
+| `f64::max` | `dev.rjc.rust.primitive.F64.max` | `double(double, double)` | `double(double, double)` | same |
 | `f64::midpoint` | `dev.rjc.rust.primitive.F64.midpoint` | `double(double, double)` | `double(double, double)` | same |
+| `f64::min` | `dev.rjc.rust.primitive.F64.min` | `double(double, double)` | `double(double, double)` | same |
 | `f64::mul_add` | `dev.rjc.rust.primitive.F64.mulAdd` | `double(double, double, double)` | `double(double, double, double)` | same |
 | `f64::next_down` | `dev.rjc.rust.primitive.F64.nextDown` | `double(double)` | `double(double)` | same |
 | `f64::next_up` | `dev.rjc.rust.primitive.F64.nextUp` | `double(double)` | `double(double)` | same |
+| `f64::powf` | `dev.rjc.rust.primitive.F64.powf` | `double(double, double)` | `double(double, double)` | same |
+| `f64::powi` | `dev.rjc.rust.primitive.F64.powi` | `double(double, int)` | `double(double, int)` | same |
 | `f64::recip` | `dev.rjc.rust.primitive.F64.recip` | `double(double)` | `double(double)` | same |
 | `f64::rem_euclid` | `dev.rjc.rust.primitive.F64.remEuclid` | `double(double, double)` | `double(double, double)` | same |
 | `f64::round` | `dev.rjc.rust.primitive.F64.round` | `double(double)` | `double(double)` | same |
 | `f64::round_ties_even` | `dev.rjc.rust.primitive.F64.roundTiesEven` | `double(double)` | `double(double)` | same |
 | `f64::signum` | `dev.rjc.rust.primitive.F64.signum` | `double(double)` | `double(double)` | same |
+| `f64::sin` | `dev.rjc.rust.primitive.F64.sin` | `double(double)` | `double(double)` | same |
+| `f64::sinh` | `dev.rjc.rust.primitive.F64.sinh` | `double(double)` | `double(double)` | same |
 | `f64::sqrt` | `dev.rjc.rust.primitive.F64.sqrt` | `double(double)` | `double(double)` | same |
+| `f64::tan` | `dev.rjc.rust.primitive.F64.tan` | `double(double)` | `double(double)` | same |
+| `f64::tanh` | `dev.rjc.rust.primitive.F64.tanh` | `double(double)` | `double(double)` | same |
 | `f64::to_bits` | `dev.rjc.rust.primitive.F64.toBits` | `long(double)` | `long(double)` | same |
 | `f64::to_degrees` | `dev.rjc.rust.primitive.F64.toDegrees` | `double(double)` | `double(double)` | same |
 | `f64::to_radians` | `dev.rjc.rust.primitive.F64.toRadians` | `double(double)` | `double(double)` | same |

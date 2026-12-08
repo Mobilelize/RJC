@@ -77,6 +77,11 @@ tasks.named('test') {
     inputs.property 'rjcSkipJava11', providers.gradleProperty('rjcSkipJava11').getOrElse('false')
     systemProperty 'rjc.rustc', providers.gradleProperty('rjcRustc').getOrElse('')
     systemProperty 'rjc.skipNative', providers.gradleProperty('rjcSkipNative').getOrElse('false')
+    // A library that rustc made from the same source, arguments and compiler is reused between test runs.
+    // -PrjcLibraryCache=off compiles every library again.
+    if (providers.gradleProperty('rjcLibraryCache').getOrElse('on') != 'off') {
+        systemProperty 'rjc.libraryCache', layout.buildDirectory.dir('rjc-library-cache').get().asFile.absolutePath
+    }
     // The library a JNI native JAR must choose on the test host: 3 (x86-64-v3) or 1 for a processor without AVX2.
     systemProperty 'rjc.expectedCpuLevel', providers.gradleProperty('rjcExpectedCpuLevel').getOrElse('3')
     // NativeExecutionTest runs the JNI native JARs on a Java 21 JVM. A missing one fails the gate.
@@ -329,4 +334,53 @@ tasks.register('compileSample', Exec) {
     inputs.file rootProject.file('compiler/rjc.py')
     inputs.file rootProject.file('runtime/src/main/java/dev/rjc/runtime/RjcBuffer.java')
     outputs.dir 'build/stage1'
+}
+
+// The tests of the generated Rust library classes (rustc-computed cases) on older JVMs. The classes
+// are compiled for Java 17 and rewritten for Java 8 and 11 as a native JAR's are (ClassDowngrade),
+// then run on a JVM of that version. -PrjcSkipJava11=true leaves the Java 11 run out.
+def oldJvmCases = layout.buildDirectory.dir('old-jvm-cases')
+tasks.register('compileOldJvmCases', JavaCompile) {
+    description = 'Compiles the tests of the generated Rust library classes for Java 17.'
+    source = rootProject.fileTree('runtime/src/test/java') { include 'dev/rjc/rust/*.java' }
+    classpath = sourceSets.test.compileClasspath
+    destinationDirectory = oldJvmCases.map { it.dir('compiled') }
+    options.release = 17
+    options.compilerArgs += ['-XDstringConcat=inline', '-proc:none']
+}
+[8, 11, 17].each { version ->
+    def lowered = oldJvmCases.map { it.dir("java${version}") }
+    def lower = tasks.register("lowerOldJvmCasesForJava${version}", JavaExec) {
+        description = "Rewrites the generated Rust library classes and their tests for Java ${version}."
+        dependsOn 'compileOldJvmCases', project(':runtime').tasks.named('classes')
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'dev.rjc.compiler.nativebridge.ClassDowngrade'
+        inputs.files tasks.named('compileOldJvmCases'), project(':runtime').sourceSets.main.output.classesDirs
+        outputs.dir lowered
+        doFirst {
+            delete lowered
+            args version, lowered.get().asFile.absolutePath, oldJvmCases.get().dir('compiled').asFile.absolutePath
+            args project(':runtime').sourceSets.main.output.classesDirs.files.findAll { it.exists() }.collect { it.absolutePath }
+        }
+    }
+    def run = tasks.register("rustCasesOnJava${version}", JavaExec) {
+        group = 'verification'
+        description = "Runs the rustc-computed cases of the generated Rust library on a Java ${version} JVM."
+        dependsOn lower
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(version) }
+        // The assertion classes of JUnit, which run on Java 8, and the files of expected values.
+        classpath = files(lowered, rootProject.file('runtime/src/test/resources')) + sourceSets.test.runtimeClasspath.filter {
+            it.name.startsWith('junit-') || it.name.startsWith('opentest4j') || it.name.startsWith('apiguardian')
+        }
+        mainClass = 'dev.rjc.rust.OldJvmCases'
+        args 'dev.rjc.rust.RustFamiliesTest', 'dev.rjc.rust.RustIterTest', 'dev.rjc.rust.RustSliceTest',
+                'dev.rjc.rust.RustSourcesTest', 'dev.rjc.rust.RustVecTest'
+        inputs.dir rootProject.file('runtime/src/test/resources')
+        def marker = oldJvmCases.map { it.file("java${version}.passed") }
+        outputs.file marker
+        doLast { marker.get().asFile.text = 'passed\n' }
+    }
+    if (version != 11 || providers.gradleProperty('rjcSkipJava11').getOrElse('false') != 'true') {
+        tasks.named('check') { dependsOn run }
+    }
 }

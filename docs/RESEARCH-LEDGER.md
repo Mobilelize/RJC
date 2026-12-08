@@ -2459,6 +2459,29 @@ is MIT OR Apache-2.0; no implementation was copied.
   (nine examples). Not verified: the documented results of
   `ObjectMethods` from OpenJDK source (the evidence is the comparison
   with javac's records); HotSpot 8 `ThrowNew` with a null message from
-  source (the Java 8 run of `Arithmetic` is the evidence). Pending:
+  source (the Java 8 run of `Arithmetic` is the evidence). Negative
+  result kept: with the library's tests on the older JVMs, one case
+  of 5 test classes failed on 8, 11 and 17 alike, `Vec<f32>::debug`
+  of bits 1510874057 (rustc `9999999000000000.0`, JVM
+  `9999999200000000.0`); cause `Float.toString` before JDK-4511638
+  (Java 19). The one probe value decides for `double` too; not
+  verified separately for `double` beyond the rustc cases passing.
+  Pending:
   Retrolambda, D8 desugaring, Jabel, JvmDowngrader as precedents.
 
+
+- D087 (implementation, 2026-12-08): float functions with an open
+  result, D-2026-12-08-13. Source read: rustc 1.94.1 (`e408947bf`)
+  `library/core/src/num/f64.rs` 939 to 968 (`max`, `min` are
+  `maxnumf64`, `minnumf64`), 1937 (`powi` is `powif64`), 2007
+  (`abs_sub` is `libm::fdim`); `library/std/src/num/f64.rs` 508
+  (`log`), 1093 to 1153 (`asinh`, `acosh`, `atanh`). Measured:
+  rustc's assembly for `f32::powi` on x86_64-pc-windows-msvc calls
+  `powf`; program printed `inf -15.625 inf` for
+  `powi(-2.5, 2147483647)`, `powi(-2.5, 3)`, `powf(-2.5, 2147483647 as
+  f32)`. 11 of 56 functions differ from rustc by 1 ulp on some case
+  (`cbrt`, `exp_m1`, `powf` for both; `atan2`, `atanh`, `cosh`,
+  `log2`, `tan` for `f64`), same cases on Java 8, 11, 17, 22 except
+  one `f64::powf` case on one JVM. Not verified: other targets;
+  compiler-rt source for the `powi` loop (written from the known
+  algorithm, agrees with rustc on every compared case).

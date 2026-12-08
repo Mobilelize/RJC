@@ -103,15 +103,13 @@ class RustSliceTest {
     }
 
     private static String show(Object value) {
-        return switch (value) {
-            case Character character -> String.valueOf((int) character);
-            case Float number -> F32.debug(number);
-            case Double number -> F64.debug(number);
-            case Option.Some<?> some -> show(some.value());
-            case Option.None<?> none -> "none";
-            case Tuple2<?, ?> pair -> show(pair._0()) + "|" + show(pair._1());
-            default -> String.valueOf(value);
-        };
+        if (value instanceof Character character) return String.valueOf((int) character);
+        if (value instanceof Float number) return F32.debug(number);
+        if (value instanceof Double number) return F64.debug(number);
+        if (value instanceof Option.Some<?> some) return show(some.value());
+        if (value instanceof Option.None<?> none) return "none";
+        if (value instanceof Tuple2<?, ?> pair) return show(pair._0()) + "|" + show(pair._1());
+        return String.valueOf(value);
     }
 
     private static byte[] elementsI8(String text) {

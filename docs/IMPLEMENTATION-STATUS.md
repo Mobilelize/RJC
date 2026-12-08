@@ -43,8 +43,9 @@ Updated: 2026-12-06
   ([decision D-2026-12-08-12](ARCHITECTURE.md#d-2026-12-08-12--java-8-and-11-class-files-compiled-for-java-17-are-rewritten)).
   The nine examples run from one JAR on Java 8, 11, 17, 21 and 22.
 - Limits: before Java 19 a native object used on another thread throws
-  `IllegalStateException`; the runtime's own tests run on the test
-  JVM only.
+  `IllegalStateException`.
+- The generated library's rustc-computed tests also run on Java 8,
+  11 and 17 JVMs (`rustCasesOnJava8`, `11`, `17`, in `check`).
 
 ### Native objects (2026-12-08)
 

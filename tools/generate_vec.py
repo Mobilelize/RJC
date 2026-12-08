@@ -541,14 +541,12 @@ class RustVecTest {{
     }}
 
     private static String show(Object value) {{
-        return switch (value) {{
-            case Character character -> String.valueOf((int) character);
-            case Float number -> F32.debug(number);
-            case Double number -> F64.debug(number);
-            case Option.Some<?> some -> show(some.value());
-            case Option.None<?> none -> "none";
-            default -> String.valueOf(value);
-        }};
+        if (value instanceof Character character) return String.valueOf((int) character);
+        if (value instanceof Float number) return F32.debug(number);
+        if (value instanceof Double number) return F64.debug(number);
+        if (value instanceof Option.Some<?> some) return show(some.value());
+        if (value instanceof Option.None<?> none) return "none";
+        return String.valueOf(value);
     }}
 {methods}}}
 """

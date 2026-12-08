@@ -9,7 +9,9 @@ import dev.rjc.upstream.Rust;
 
 /**
  * The functions of Rust's {@code f64} for a Java {@code double}, as static methods that take the
- * receiver first. Only functions with an exact result are here: Rust leaves the precision of the
+ * receiver first. Most have an exact result. Rust leaves open which zero {@code min} and {@code max}
+ * return for -0 and +0, and the precision of the transcendental functions ({@code sin}, {@code exp},
+ * {@code powf} and the like): there the JVM body and native code may differ in the last digits. Rust leaves the precision of the
  * others unspecified. Rust does not fix the sign or payload of a NaN result, and neither do these.
  *
  * <p>On the JVM the bodies below run. In native code the compiler calls the Rust function itself.
@@ -22,7 +24,7 @@ public final class F64 {
      * The text Rust's {@code Debug} prints for a value: the shortest digits that read back as the
      * same value, with at least one decimal, and an exponent below 1e-4 and from 1e16. Not a Rust
      * function: Rust writes the text to a formatter. The digits come from Java's
-     * {@code Double.toString}, which is the shortest form from Java 19 on, except
+     * {@code Double.toString} where that is the shortest form (Java 19 on; else Java8.shortest), except
      * that Java prints two digits where one is enough (the smallest values); that case is reduced here.
      */
     public static String debug(double value) {
@@ -30,7 +32,7 @@ public final class F64 {
         if (Double.isInfinite(value)) return value > 0 ? "inf" : "-inf";
         String sign = Double.doubleToRawLongBits(value) < 0 ? "-" : "";
         double abs = Math.abs(value);
-        var exact = new java.math.BigDecimal(Double.toString(abs)).stripTrailingZeros();
+        var exact = dev.rjc.runtime.Java8.shortest(abs);
         if (exact.precision() == 2) {
             var binary = new java.math.BigDecimal(abs);
             java.math.BigDecimal best = null;
@@ -77,6 +79,34 @@ public final class F64 {
     /** {@code f64::NAN}. */
     @Rust("#NAN")
     public static final double NAN = Double.NaN;
+
+    /** {@code f64::RADIX}. */
+    @Rust("#RADIX")
+    public static final int RADIX = 2;
+
+    /** {@code f64::MANTISSA_DIGITS}. */
+    @Rust("#MANTISSA_DIGITS")
+    public static final int MANTISSA_DIGITS = 53;
+
+    /** {@code f64::DIGITS}. */
+    @Rust("#DIGITS")
+    public static final int DIGITS = 15;
+
+    /** {@code f64::MIN_EXP}. */
+    @Rust("#MIN_EXP")
+    public static final int MIN_EXP = -1021;
+
+    /** {@code f64::MAX_EXP}. */
+    @Rust("#MAX_EXP")
+    public static final int MAX_EXP = 1024;
+
+    /** {@code f64::MIN_10_EXP}. */
+    @Rust("#MIN_10_EXP")
+    public static final int MIN_10_EXP = -307;
+
+    /** {@code f64::MAX_10_EXP}. */
+    @Rust("#MAX_10_EXP")
+    public static final int MAX_10_EXP = 308;
 
     /**
      * {@code f64::abs}: {@code const fn(self) -> f64}.
@@ -326,6 +356,231 @@ public final class F64 {
     @Rust("#midpoint")
     public static double midpoint(double self, double other) {
         return Math.abs(self) <= Double.MAX_VALUE / 2 && Math.abs(other) <= Double.MAX_VALUE / 2 ? (self + other) / 2 : self / 2 + other / 2;
+    }
+
+    /**
+     * {@code f64::max}: {@code const fn(self, other: f64) -> f64}.
+     */
+    @Rust("#max")
+    public static double max(double self, double other) {
+        return self != self ? other : other != other ? self : Math.max(self, other);
+    }
+
+    /**
+     * {@code f64::min}: {@code const fn(self, other: f64) -> f64}.
+     */
+    @Rust("#min")
+    public static double min(double self, double other) {
+        return self != self ? other : other != other ? self : Math.min(self, other);
+    }
+
+    /**
+     * {@code f64::sin}: {@code fn(self) -> f64}.
+     */
+    @Rust("#sin")
+    public static double sin(double self) {
+        return Math.sin(self);
+    }
+
+    /**
+     * {@code f64::cos}: {@code fn(self) -> f64}.
+     */
+    @Rust("#cos")
+    public static double cos(double self) {
+        return Math.cos(self);
+    }
+
+    /**
+     * {@code f64::tan}: {@code fn(self) -> f64}.
+     */
+    @Rust("#tan")
+    public static double tan(double self) {
+        return Math.tan(self);
+    }
+
+    /**
+     * {@code f64::asin}: {@code fn(self) -> f64}.
+     */
+    @Rust("#asin")
+    public static double asin(double self) {
+        return Math.asin(self);
+    }
+
+    /**
+     * {@code f64::acos}: {@code fn(self) -> f64}.
+     */
+    @Rust("#acos")
+    public static double acos(double self) {
+        return Math.acos(self);
+    }
+
+    /**
+     * {@code f64::atan}: {@code fn(self) -> f64}.
+     */
+    @Rust("#atan")
+    public static double atan(double self) {
+        return Math.atan(self);
+    }
+
+    /**
+     * {@code f64::sinh}: {@code fn(self) -> f64}.
+     */
+    @Rust("#sinh")
+    public static double sinh(double self) {
+        return Math.sinh(self);
+    }
+
+    /**
+     * {@code f64::cosh}: {@code fn(self) -> f64}.
+     */
+    @Rust("#cosh")
+    public static double cosh(double self) {
+        return Math.cosh(self);
+    }
+
+    /**
+     * {@code f64::tanh}: {@code fn(self) -> f64}.
+     */
+    @Rust("#tanh")
+    public static double tanh(double self) {
+        return Math.tanh(self);
+    }
+
+    /**
+     * {@code f64::exp}: {@code fn(self) -> f64}.
+     */
+    @Rust("#exp")
+    public static double exp(double self) {
+        return Math.exp(self);
+    }
+
+    /**
+     * {@code f64::exp_m1}: {@code fn(self) -> f64}.
+     */
+    @Rust("#exp_m1")
+    public static double expM1(double self) {
+        return Math.expm1(self);
+    }
+
+    /**
+     * {@code f64::cbrt}: {@code fn(self) -> f64}.
+     */
+    @Rust("#cbrt")
+    public static double cbrt(double self) {
+        return Math.cbrt(self);
+    }
+
+    /**
+     * {@code f64::ln}: {@code fn(self) -> f64}.
+     */
+    @Rust("#ln")
+    public static double ln(double self) {
+        return Math.log(self);
+    }
+
+    /**
+     * {@code f64::ln_1p}: {@code fn(self) -> f64}.
+     */
+    @Rust("#ln_1p")
+    public static double ln1p(double self) {
+        return Math.log1p(self);
+    }
+
+    /**
+     * {@code f64::log10}: {@code fn(self) -> f64}.
+     */
+    @Rust("#log10")
+    public static double log10(double self) {
+        return Math.log10(self);
+    }
+
+    /**
+     * {@code f64::exp2}: {@code fn(self) -> f64}.
+     */
+    @Rust("#exp2")
+    public static double exp2(double self) {
+        return Math.pow(2.0, self);
+    }
+
+    /**
+     * {@code f64::log2}: {@code fn(self) -> f64}.
+     */
+    @Rust("#log2")
+    public static double log2(double self) {
+        return Math.log(self) / Math.log(2.0);
+    }
+
+    /**
+     * {@code f64::log}: {@code fn(self, base: f64) -> f64}.
+     */
+    @Rust("#log")
+    public static double log(double self, double base) {
+        return Math.log(self) / Math.log(base);
+    }
+
+    /**
+     * {@code f64::atan2}: {@code fn(self, other: f64) -> f64}.
+     */
+    @Rust("#atan2")
+    public static double atan2(double self, double other) {
+        return Math.atan2(self, other);
+    }
+
+    /**
+     * {@code f64::hypot}: {@code fn(self, other: f64) -> f64}.
+     */
+    @Rust("#hypot")
+    public static double hypot(double self, double other) {
+        return Math.hypot(self, other);
+    }
+
+    /**
+     * {@code f64::powf}: {@code fn(self, n: f64) -> f64}.
+     */
+    @Rust("#powf")
+    public static double powf(double self, double n) {
+        return self == 1 || self == -1 && Double.isInfinite(n) ? 1.0 : Math.pow(self, n);
+    }
+
+    /**
+     * {@code f64::powi}: {@code fn(self, n: i32) -> f64}.
+     */
+    @Rust("#powi")
+    public static double powi(double self, int n) {
+        double base = self; double result = 1; int count = n; while (true) { if ((count & 1) != 0) result *= base; count /= 2; if (count == 0) break; base *= base; } return n < 0 ? 1 / result : result;
+    }
+
+    /**
+     * {@code f64::sin_cos}: {@code fn(self) -> (f64, f64)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#sin_cos")
+    public static Tuple2<Double, Double> sinCos(double self) {
+        return new Tuple2<>(Math.sin(self), Math.cos(self));
+    }
+
+    /**
+     * {@code f64::asinh}: {@code fn(self) -> f64}.
+     */
+    @Rust("#asinh")
+    public static double asinh(double self) {
+        double ax = Math.abs(self); double ix = 1.0 / ax; return Math.copySign(Math.log1p(ax + ax / (Math.hypot(1.0, ix) + ix)), self);
+    }
+
+    /**
+     * {@code f64::acosh}: {@code fn(self) -> f64}.
+     */
+    @Rust("#acosh")
+    public static double acosh(double self) {
+        return self < 1 ? Double.NaN : Math.log(self + Math.sqrt(self - 1) * Math.sqrt(self + 1));
+    }
+
+    /**
+     * {@code f64::atanh}: {@code fn(self) -> f64}.
+     */
+    @Rust("#atanh")
+    public static double atanh(double self) {
+        return 0.5 * Math.log1p((2 * self) / (1 - self));
     }
 
     /**

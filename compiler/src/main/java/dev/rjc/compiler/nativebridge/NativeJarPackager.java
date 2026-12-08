@@ -146,7 +146,8 @@ public final class NativeJarPackager {
             if (installRust) rustCommand(work, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
             rustc = rustCommand(work, "rustup-which", "rustup", "which", "--toolchain", "stable", "rustc").strip();
         }
-        var toolchain = RustToolchain.require(rustCommand(work, "rustc-version", rustc, "-Vv"));
+        String rustcVersion = rustCommand(work, "rustc-version", rustc, "-Vv");
+        var toolchain = RustToolchain.require(rustcVersion);
         System.out.println("RJC Rust toolchain: " + toolchain.release() + " (" + toolchain.commit() + ")");
         var libraries = new LinkedHashMap<String, Path>();
         var digests = new LinkedHashMap<String, String>();
@@ -172,7 +173,7 @@ public final class NativeJarPackager {
             command.addAll(List.of("-C", "overflow-checks=on"));
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
-            rustCommand(targetDir, "link", rustc, command.toArray(String[]::new));
+            link(targetDir, rustc, command, library, rust, rustcVersion);
             libraries.put(target.resource(), library);
             digests.put(target.resource(), sha256(library));
             // The JIT uses what the processor has; the baseline library uses SSE2 only. A second
@@ -185,7 +186,7 @@ public final class NativeJarPackager {
                 var advancedCommand = new ArrayList<>(command);
                 advancedCommand.set(advancedCommand.indexOf(library.toString()), advanced.toString());
                 advancedCommand.addAll(List.of("-C", "target-cpu=" + NativeTarget.ADVANCED_LEVEL));
-                rustCommand(advancedDir, "link", rustc, advancedCommand.toArray(String[]::new));
+                link(advancedDir, rustc, advancedCommand, advanced, rust, rustcVersion);
                 libraries.put(target.advancedResource(), advanced);
                 digests.put(target.advancedResource(), sha256(advanced));
             }
@@ -731,6 +732,42 @@ public final class NativeJarPackager {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         } catch (NoSuchAlgorithmException failure) {
             throw new IllegalStateException("SHA-256 unavailable", failure);
+        }
+    }
+
+    /**
+     * Compiles one library with rustc. With {@code -Drjc.libraryCache=<directory>} a library that
+     * rustc already made from the same source, the same arguments and the same compiler is copied
+     * from there instead; the key is the SHA-256 of all three. Off unless the property is set.
+     */
+    private static void link(Path logs, String rustc, List<String> command, Path library, Path rust, String rustcVersion)
+            throws IOException, InterruptedException {
+        String directory = System.getProperty("rjc.libraryCache", "");
+        Path cached = null;
+        if (!directory.isBlank()) {
+            var key = new StringBuilder(rustcVersion).append('\n').append(Files.readString(rust));
+            for (String argument : command) {
+                key.append('\n').append(argument.equals(library.toString()) ? "<library>"
+                        : argument.equals(rust.toString()) ? "<source>" : argument);
+            }
+            cached = Path.of(directory).resolve(sha256(key.toString().getBytes(StandardCharsets.UTF_8)) + "-" + library.getFileName());
+            if (Files.isRegularFile(cached)) {
+                Files.copy(cached, library);
+                System.out.println("RJC library cache: reused " + cached.getFileName());
+                return;
+            }
+        }
+        rustCommand(logs, "link", rustc, command.toArray(String[]::new));
+        if (cached != null) {
+            Files.createDirectories(cached.getParent());
+            Path staged = Files.createTempFile(cached.getParent(), "staged-", ".tmp");
+            Files.copy(library, staged, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(staged, cached, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException raced) {
+                // Another build stored the same library first.
+                Files.deleteIfExists(staged);
+            }
         }
     }
 

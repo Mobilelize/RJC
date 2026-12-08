@@ -2,6 +2,7 @@
 package dev.rjc.rust;
 
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.iter.Map;
 import dev.rjc.rust.core.num.NonZeroI16;
 import dev.rjc.rust.core.num.NonZeroI32;
 import dev.rjc.rust.core.num.NonZeroI64;
@@ -62,7 +63,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 2469;
+    static final int FUNCTIONS = 2539;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -121,11 +122,13 @@ class RustFamiliesTest {
                     case "core::num::NonZero<usize>" -> callNonzeroUsize(fields[0], arguments);
                     default -> throw new AssertionError("no generated type for " + owner);
                 };
-                assertEquals(fields[2], actual, line);
+                current = line;
+                if (!agrees(fields[0], fields[2], actual)) assertEquals(fields[2], actual, line);
                 seen.add(fields[0]);
                 cases++;
             }
         }
+        WORST.forEach((function, text) -> System.out.println("differs from rustc within the allowed " + NEAR_ULPS + " ulp: " + text));
         assertEquals(FUNCTIONS, seen.size(), "every generated function needs cases");
         assertTrue(cases > FUNCTIONS);
     }
@@ -136,6 +139,60 @@ class RustFamiliesTest {
         } catch (Panic panic) {
             return "panic";
         }
+    }
+
+    /** Functions of the floats that may return either zero for -0 and +0. */
+    private static final java.util.Set<String> EITHER_ZERO = new TreeSet<>(java.util.Arrays.asList("f32::max", "f32::min", "f64::max", "f64::min"));
+    /** Functions of the floats whose precision Rust leaves unspecified. */
+    private static final java.util.Set<String> NEAR = new TreeSet<>(java.util.Arrays.asList("f32::acos", "f32::acosh", "f32::asin", "f32::asinh", "f32::atan", "f32::atan2", "f32::atanh", "f32::cbrt", "f32::cos", "f32::cosh", "f32::exp", "f32::exp2", "f32::exp_m1", "f32::hypot", "f32::ln", "f32::ln_1p", "f32::log", "f32::log10", "f32::log2", "f32::powf", "f32::powi", "f32::sin", "f32::sin_cos", "f32::sinh", "f32::tan", "f32::tanh", "f64::acos", "f64::acosh", "f64::asin", "f64::asinh", "f64::atan", "f64::atan2", "f64::atanh", "f64::cbrt", "f64::cos", "f64::cosh", "f64::exp", "f64::exp2", "f64::exp_m1", "f64::hypot", "f64::ln", "f64::ln_1p", "f64::log", "f64::log10", "f64::log2", "f64::powf", "f64::powi", "f64::sin", "f64::sin_cos", "f64::sinh", "f64::tan", "f64::tanh"));
+    static final long NEAR_ULPS = 1L;
+    /** The largest difference seen per function, with its case. */
+    static final java.util.Map<String, String> WORST = new java.util.TreeMap<>();
+    static final java.util.Map<String, Long> WORST_ULPS = new java.util.TreeMap<>();
+    static String current = "";
+
+    /** Whether a result is the one rustc printed, or one that Rust equally allows for the function. */
+    private static boolean agrees(String function, String expected, String actual) {
+        if (expected.equals(actual)) return true;
+        if (function.equals("f32::powi")) {
+            // On x86_64-pc-windows-msvc rustc calls powf with the power converted to f32 (seen in
+            // its assembly), so a power that f32 does not hold exactly is another power there:
+            // (-2.5f32).powi(i32::MAX) is +inf. The body here takes the power as given. Not compared.
+            int power = Integer.parseInt(current.split("\t", -1)[1].split(",")[1]);
+            if ((int) (float) power != power || power == Integer.MAX_VALUE) return true;
+        }
+        boolean zero = EITHER_ZERO.contains(function);
+        if (!zero && !NEAR.contains(function)) return false;
+        String[] wanted = expected.split("\\|");
+        String[] found = actual.split("\\|");
+        if (wanted.length != found.length) return false;
+        for (int index = 0; index < wanted.length; index++) {
+            if (wanted[index].equals(found[index])) continue;
+            if (!wanted[index].matches("[0-9]+") || !found[index].matches("[0-9]+")) return false;
+            long left = place(function, wanted[index]);
+            long right = place(function, found[index]);
+            if (zero) {
+                if (left != 0 || right != 0) return false;
+                continue;
+            }
+            long apart = Math.abs(left - right);
+            if (apart > WORST_ULPS.getOrDefault(function, 0L)) {
+                WORST_ULPS.put(function, apart);
+                WORST.put(function, apart + " ulp: " + current + " but was " + actual);
+            }
+            if (apart > NEAR_ULPS) return false;
+        }
+        return true;
+    }
+
+    /** The position of a float among all floats of its type, by its bits: neighbours differ by 1, the zeros are both 0. */
+    private static long place(String function, String bits) {
+        if (function.startsWith("f32::")) {
+            int value = Integer.parseUnsignedInt(bits);
+            return value < 0 ? -(long) (value & Integer.MAX_VALUE) : value;
+        }
+        long value = Long.parseUnsignedLong(bits);
+        return value < 0 ? -(value & Long.MAX_VALUE) : value;
     }
 
     private static Option<Integer> option(String text) {
@@ -157,48 +214,46 @@ class RustFamiliesTest {
 
     /** The text of a value, in the form the Rust program prints: integers by their Java carrier, floats by their bits. */
     private static String show(Object value) {
-        return switch (value) {
-            case Character character -> String.valueOf((int) character);
-            case Float number -> number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
-            case Double number -> number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
-            case Option.Some<?> some -> show(some.value());
-            case Option.None<?> none -> "none";
-            case Result.Ok<?, ?> ok -> "ok:" + show(ok.value());
-            case Result.Err<?, ?> err -> "err:" + show(err.error());
-            case Tuple2<?, ?> tuple -> show(tuple._0()) + "|" + show(tuple._1());
-            case Enum<?> constant -> constant.name();
-            case SaturatingI8 wrapped -> show(wrapped._0());
-            case SaturatingI16 wrapped -> show(wrapped._0());
-            case SaturatingI32 wrapped -> show(wrapped._0());
-            case SaturatingI64 wrapped -> show(wrapped._0());
-            case SaturatingISize wrapped -> show(wrapped._0());
-            case SaturatingU8 wrapped -> show(wrapped._0());
-            case SaturatingU16 wrapped -> show(wrapped._0());
-            case SaturatingU32 wrapped -> show(wrapped._0());
-            case SaturatingU64 wrapped -> show(wrapped._0());
-            case SaturatingUSize wrapped -> show(wrapped._0());
-            case WrappingI8 wrapped -> show(wrapped._0());
-            case WrappingI16 wrapped -> show(wrapped._0());
-            case WrappingI32 wrapped -> show(wrapped._0());
-            case WrappingI64 wrapped -> show(wrapped._0());
-            case WrappingISize wrapped -> show(wrapped._0());
-            case WrappingU8 wrapped -> show(wrapped._0());
-            case WrappingU16 wrapped -> show(wrapped._0());
-            case WrappingU32 wrapped -> show(wrapped._0());
-            case WrappingU64 wrapped -> show(wrapped._0());
-            case WrappingUSize wrapped -> show(wrapped._0());
-            case NonZeroI8 wrapped -> show(wrapped.get());
-            case NonZeroI16 wrapped -> show(wrapped.get());
-            case NonZeroI32 wrapped -> show(wrapped.get());
-            case NonZeroI64 wrapped -> show(wrapped.get());
-            case NonZeroISize wrapped -> show(wrapped.get());
-            case NonZeroU8 wrapped -> show(wrapped.get());
-            case NonZeroU16 wrapped -> show(wrapped.get());
-            case NonZeroU32 wrapped -> show(wrapped.get());
-            case NonZeroU64 wrapped -> show(wrapped.get());
-            case NonZeroUSize wrapped -> show(wrapped.get());
-            default -> String.valueOf(value);
-        };
+        if (value instanceof Character character) return String.valueOf((int) character);
+        if (value instanceof Float number) return number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
+        if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
+        if (value instanceof Option.Some<?> some) return show(some.value());
+        if (value instanceof Option.None<?> none) return "none";
+        if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
+        if (value instanceof Result.Err<?, ?> err) return "err:" + show(err.error());
+        if (value instanceof Tuple2<?, ?> tuple) return show(tuple._0()) + "|" + show(tuple._1());
+        if (value instanceof Enum<?> constant) return constant.name();
+        if (value instanceof SaturatingI8 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingI16 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingI32 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingI64 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingISize wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingU8 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingU16 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingU32 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingU64 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingUSize wrapped) return show(wrapped._0());
+        if (value instanceof WrappingI8 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingI16 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingI32 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingI64 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingISize wrapped) return show(wrapped._0());
+        if (value instanceof WrappingU8 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingU16 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingU32 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingU64 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingUSize wrapped) return show(wrapped._0());
+        if (value instanceof NonZeroI8 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroI16 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroI32 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroI64 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroISize wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroU8 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroU16 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroU32 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroU64 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroUSize wrapped) return show(wrapped.get());
+        return String.valueOf(value);
     }
 
     private static String callI8(String function, String[] a) {
@@ -1592,6 +1647,13 @@ class RustFamiliesTest {
             case "f32::INFINITY" -> show(F32.INFINITY);
             case "f32::NEG_INFINITY" -> show(F32.NEG_INFINITY);
             case "f32::NAN" -> show(F32.NAN);
+            case "f32::RADIX" -> show(F32.RADIX);
+            case "f32::MANTISSA_DIGITS" -> show(F32.MANTISSA_DIGITS);
+            case "f32::DIGITS" -> show(F32.DIGITS);
+            case "f32::MIN_EXP" -> show(F32.MIN_EXP);
+            case "f32::MAX_EXP" -> show(F32.MAX_EXP);
+            case "f32::MIN_10_EXP" -> show(F32.MIN_10_EXP);
+            case "f32::MAX_10_EXP" -> show(F32.MAX_10_EXP);
             case "f32::abs" -> guard(() -> show(F32.abs(f32(a[0]))));
             case "f32::signum" -> guard(() -> show(F32.signum(f32(a[0]))));
             case "f32::copysign" -> guard(() -> show(F32.copysign(f32(a[0]), f32(a[1]))));
@@ -1623,6 +1685,34 @@ class RustFamiliesTest {
             case "f32::next_up" -> guard(() -> show(F32.nextUp(f32(a[0]))));
             case "f32::next_down" -> guard(() -> show(F32.nextDown(f32(a[0]))));
             case "f32::midpoint" -> guard(() -> show(F32.midpoint(f32(a[0]), f32(a[1]))));
+            case "f32::max" -> guard(() -> show(F32.max(f32(a[0]), f32(a[1]))));
+            case "f32::min" -> guard(() -> show(F32.min(f32(a[0]), f32(a[1]))));
+            case "f32::sin" -> guard(() -> show(F32.sin(f32(a[0]))));
+            case "f32::cos" -> guard(() -> show(F32.cos(f32(a[0]))));
+            case "f32::tan" -> guard(() -> show(F32.tan(f32(a[0]))));
+            case "f32::asin" -> guard(() -> show(F32.asin(f32(a[0]))));
+            case "f32::acos" -> guard(() -> show(F32.acos(f32(a[0]))));
+            case "f32::atan" -> guard(() -> show(F32.atan(f32(a[0]))));
+            case "f32::sinh" -> guard(() -> show(F32.sinh(f32(a[0]))));
+            case "f32::cosh" -> guard(() -> show(F32.cosh(f32(a[0]))));
+            case "f32::tanh" -> guard(() -> show(F32.tanh(f32(a[0]))));
+            case "f32::exp" -> guard(() -> show(F32.exp(f32(a[0]))));
+            case "f32::exp_m1" -> guard(() -> show(F32.expM1(f32(a[0]))));
+            case "f32::cbrt" -> guard(() -> show(F32.cbrt(f32(a[0]))));
+            case "f32::ln" -> guard(() -> show(F32.ln(f32(a[0]))));
+            case "f32::ln_1p" -> guard(() -> show(F32.ln1p(f32(a[0]))));
+            case "f32::log10" -> guard(() -> show(F32.log10(f32(a[0]))));
+            case "f32::exp2" -> guard(() -> show(F32.exp2(f32(a[0]))));
+            case "f32::log2" -> guard(() -> show(F32.log2(f32(a[0]))));
+            case "f32::log" -> guard(() -> show(F32.log(f32(a[0]), f32(a[1]))));
+            case "f32::atan2" -> guard(() -> show(F32.atan2(f32(a[0]), f32(a[1]))));
+            case "f32::hypot" -> guard(() -> show(F32.hypot(f32(a[0]), f32(a[1]))));
+            case "f32::powf" -> guard(() -> show(F32.powf(f32(a[0]), f32(a[1]))));
+            case "f32::powi" -> guard(() -> show(F32.powi(f32(a[0]), (int) Long.parseLong(a[1]))));
+            case "f32::sin_cos" -> guard(() -> show(F32.sinCos(f32(a[0]))));
+            case "f32::asinh" -> guard(() -> show(F32.asinh(f32(a[0]))));
+            case "f32::acosh" -> guard(() -> show(F32.acosh(f32(a[0]))));
+            case "f32::atanh" -> guard(() -> show(F32.atanh(f32(a[0]))));
             case "f32::eq" -> guard(() -> show(F32.eq(f32(a[0]), f32(a[1]))));
             case "f32::ne" -> guard(() -> show(F32.ne(f32(a[0]), f32(a[1]))));
             case "f32::partial_cmp" -> guard(() -> show(F32.partialCmp(f32(a[0]), f32(a[1]))));
@@ -1656,6 +1746,13 @@ class RustFamiliesTest {
             case "f64::INFINITY" -> show(F64.INFINITY);
             case "f64::NEG_INFINITY" -> show(F64.NEG_INFINITY);
             case "f64::NAN" -> show(F64.NAN);
+            case "f64::RADIX" -> show(F64.RADIX);
+            case "f64::MANTISSA_DIGITS" -> show(F64.MANTISSA_DIGITS);
+            case "f64::DIGITS" -> show(F64.DIGITS);
+            case "f64::MIN_EXP" -> show(F64.MIN_EXP);
+            case "f64::MAX_EXP" -> show(F64.MAX_EXP);
+            case "f64::MIN_10_EXP" -> show(F64.MIN_10_EXP);
+            case "f64::MAX_10_EXP" -> show(F64.MAX_10_EXP);
             case "f64::abs" -> guard(() -> show(F64.abs(f64(a[0]))));
             case "f64::signum" -> guard(() -> show(F64.signum(f64(a[0]))));
             case "f64::copysign" -> guard(() -> show(F64.copysign(f64(a[0]), f64(a[1]))));
@@ -1687,6 +1784,34 @@ class RustFamiliesTest {
             case "f64::next_up" -> guard(() -> show(F64.nextUp(f64(a[0]))));
             case "f64::next_down" -> guard(() -> show(F64.nextDown(f64(a[0]))));
             case "f64::midpoint" -> guard(() -> show(F64.midpoint(f64(a[0]), f64(a[1]))));
+            case "f64::max" -> guard(() -> show(F64.max(f64(a[0]), f64(a[1]))));
+            case "f64::min" -> guard(() -> show(F64.min(f64(a[0]), f64(a[1]))));
+            case "f64::sin" -> guard(() -> show(F64.sin(f64(a[0]))));
+            case "f64::cos" -> guard(() -> show(F64.cos(f64(a[0]))));
+            case "f64::tan" -> guard(() -> show(F64.tan(f64(a[0]))));
+            case "f64::asin" -> guard(() -> show(F64.asin(f64(a[0]))));
+            case "f64::acos" -> guard(() -> show(F64.acos(f64(a[0]))));
+            case "f64::atan" -> guard(() -> show(F64.atan(f64(a[0]))));
+            case "f64::sinh" -> guard(() -> show(F64.sinh(f64(a[0]))));
+            case "f64::cosh" -> guard(() -> show(F64.cosh(f64(a[0]))));
+            case "f64::tanh" -> guard(() -> show(F64.tanh(f64(a[0]))));
+            case "f64::exp" -> guard(() -> show(F64.exp(f64(a[0]))));
+            case "f64::exp_m1" -> guard(() -> show(F64.expM1(f64(a[0]))));
+            case "f64::cbrt" -> guard(() -> show(F64.cbrt(f64(a[0]))));
+            case "f64::ln" -> guard(() -> show(F64.ln(f64(a[0]))));
+            case "f64::ln_1p" -> guard(() -> show(F64.ln1p(f64(a[0]))));
+            case "f64::log10" -> guard(() -> show(F64.log10(f64(a[0]))));
+            case "f64::exp2" -> guard(() -> show(F64.exp2(f64(a[0]))));
+            case "f64::log2" -> guard(() -> show(F64.log2(f64(a[0]))));
+            case "f64::log" -> guard(() -> show(F64.log(f64(a[0]), f64(a[1]))));
+            case "f64::atan2" -> guard(() -> show(F64.atan2(f64(a[0]), f64(a[1]))));
+            case "f64::hypot" -> guard(() -> show(F64.hypot(f64(a[0]), f64(a[1]))));
+            case "f64::powf" -> guard(() -> show(F64.powf(f64(a[0]), f64(a[1]))));
+            case "f64::powi" -> guard(() -> show(F64.powi(f64(a[0]), (int) Long.parseLong(a[1]))));
+            case "f64::sin_cos" -> guard(() -> show(F64.sinCos(f64(a[0]))));
+            case "f64::asinh" -> guard(() -> show(F64.asinh(f64(a[0]))));
+            case "f64::acosh" -> guard(() -> show(F64.acosh(f64(a[0]))));
+            case "f64::atanh" -> guard(() -> show(F64.atanh(f64(a[0]))));
             case "f64::eq" -> guard(() -> show(F64.eq(f64(a[0]), f64(a[1]))));
             case "f64::ne" -> guard(() -> show(F64.ne(f64(a[0]), f64(a[1]))));
             case "f64::partial_cmp" -> guard(() -> show(F64.partialCmp(f64(a[0]), f64(a[1]))));

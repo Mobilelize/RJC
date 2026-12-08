@@ -53,6 +53,61 @@ final class ClassDowngrade {
 
     private ClassDowngrade() {}
 
+    /**
+     * Copies the class files of directories and JARs into one directory, rewritten for the release
+     * and checked against its library. Class files for a Java version above 17 are left out: the
+     * runtime's classes over the foreign-function API are of that kind. Release 17 copies only.
+     */
+    public static void main(String[] args) throws java.io.IOException {
+        if (args.length < 3) {
+            System.err.println("Usage: ClassDowngrade 8|11|17 output-directory classes-directory-or-jar...");
+            System.exit(2);
+        }
+        int release = Integer.parseInt(args[0]);
+        java.nio.file.Path output = java.nio.file.Path.of(args[1]);
+        var classes = new LinkedHashMap<String, byte[]>();
+        for (int index = 2; index < args.length; index++) {
+            java.nio.file.Path input = java.nio.file.Path.of(args[index]);
+            var found = new LinkedHashMap<String, byte[]>();
+            if (java.nio.file.Files.isDirectory(input)) {
+                try (var walk = java.nio.file.Files.walk(input)) {
+                    for (var file : walk.filter(path -> path.toString().endsWith(".class")).sorted().toList()) {
+                        found.put(input.relativize(file).toString().replace('\\', '/'), java.nio.file.Files.readAllBytes(file));
+                    }
+                }
+            } else {
+                try (var jar = new java.util.jar.JarFile(input.toFile())) {
+                    for (var entry : jar.stream().filter(file -> file.getName().endsWith(".class")).toList()) {
+                        try (var stream = jar.getInputStream(entry)) { found.put(entry.getName(), stream.readAllBytes()); }
+                    }
+                }
+            }
+            for (var entry : found.entrySet()) {
+                byte[] bytes = entry.getValue();
+                int major = ((bytes[6] & 0xff) << 8) | (bytes[7] & 0xff);
+                if (major > Opcodes.V17 || entry.getKey().startsWith("META-INF/")) continue;
+                classes.put(entry.getKey().substring(0, entry.getKey().length() - ".class".length()), bytes);
+            }
+        }
+        Map<String, byte[]> lowered = classes;
+        if (release != 17) {
+            lowered = apply(classes, release);
+            try (var api = JavaApi.of(release)) {
+                var missing = api.missing(lowered);
+                if (!missing.isEmpty()) {
+                    System.err.println("the classes use what Java " + release + " does not have:\n  " + String.join("\n  ", missing));
+                    System.exit(1);
+                }
+            }
+        }
+        for (var entry : lowered.entrySet()) {
+            var file = output.resolve(entry.getKey() + ".class");
+            java.nio.file.Files.createDirectories(file.getParent());
+            java.nio.file.Files.write(file, entry.getValue());
+        }
+        System.out.println("Java " + release + ": " + lowered.size() + " class files in " + output);
+    }
+
     /** The classes by internal name, rewritten for the release. Every class of the program is given at once. */
     static Map<String, byte[]> apply(Map<String, byte[]> classes, int release) {
         if (!RELEASES.contains(release)) throw new IllegalArgumentException("no class-file downgrade to Java " + release);

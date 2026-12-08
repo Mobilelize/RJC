@@ -226,9 +226,8 @@ def rust_shown(element, expression):
         return f'format!("{{:?}}", {expression})'
     return f"({expression} as {CARRIER[element.carrier][0]}).to_string()"
 
-# Only functions whose result Rust and IEEE 754 fix exactly. The precision of the transcendental
-# functions is unspecified in Rust, and min and max may return either zero for a pair of zeros,
-# so they have no rule. A NaN result is compared as NaN: Rust does not fix its sign or payload.
+# Functions whose result Rust and IEEE 754 fix exactly, then (FLOAT_EITHER_ZERO, FLOAT_NEAR) those
+# whose result Rust leaves open. A NaN result is compared as NaN: Rust does not fix its sign or payload.
 FLOAT_RULES = {
     "abs": lambda t: "Math.abs(self)",
     "signum": lambda t: f"self != self ? self : Math.copySign({t.one}, self)",
@@ -271,13 +270,53 @@ FLOAT_RULES = {
     "midpoint": lambda t: ("(float) (((double) self + (double) other) / 2.0)" if t.width == 32 else
                            "Math.abs(self) <= Double.MAX_VALUE / 2 && Math.abs(other) <= Double.MAX_VALUE / 2 "
                            "? (self + other) / 2 : self / 2 + other / 2"),
+    # ---- FLOAT_EITHER_ZERO: the other argument for a NaN; of -0 and +0 Rust may return either.
+    "max": lambda t: "self != self ? other : other != other ? self : Math.max(self, other)",
+    "min": lambda t: "self != self ? other : other != other ? self : Math.min(self, other)",
+    # ---- FLOAT_NEAR: Rust leaves the precision unspecified; java.lang.Math is within 1 to 2.5 ulp.
+    **{name: (lambda t, method=method: t.cast(f"Math.{method}(self)")) for name, method in {
+        "sin": "sin", "cos": "cos", "tan": "tan", "asin": "asin", "acos": "acos", "atan": "atan",
+        "sinh": "sinh", "cosh": "cosh", "tanh": "tanh", "exp": "exp", "exp_m1": "expm1", "cbrt": "cbrt",
+        "ln": "log", "ln_1p": "log1p", "log10": "log10"}.items()},
+    "exp2": lambda t: t.cast("Math.pow(2.0, self)"),
+    "log2": lambda t: t.cast("Math.log(self) / Math.log(2.0)"),
+    # As Rust computes it: self.ln() / base.ln().
+    "log": lambda t: f"{t.cast('Math.log(self)')} / {t.cast('Math.log(base)')}",
+    "atan2": lambda t: t.cast("Math.atan2(self, other)"),
+    "hypot": lambda t: t.cast("Math.hypot(self, other)"),
+    # C's pow, which Rust calls, gives 1 for a base of 1 and for -1 to an infinite power; Math.pow gives NaN.
+    "powf": lambda t: (f"self == 1 || self == -1 && {t.wrapper}.isInfinite(n) ? {t.one} : " + t.cast("Math.pow(self, n)")),
+    # The loop of compiler-rt's __powidf2, which the intrinsic calls: squaring, and the reciprocal for a negative power.
+    "powi": lambda t: (f"{t.carrier} base = self; {t.carrier} result = 1; int count = n; "
+                       "while (true) { if ((count & 1) != 0) result *= base; count /= 2; if (count == 0) break; base *= base; } "
+                       "return n < 0 ? 1 / result : result;"),
+    "sin_cos": lambda t: f"return new Tuple2<>({t.cast('Math.sin(self)')}, {t.cast('Math.cos(self)')});",
+    # The three below are Rust's own formulas (std/src/num/f64.rs, asinh, acosh, atanh), step by step in the float's type.
+    "asinh": lambda t: (f"{t.carrier} ax = Math.abs(self); {t.carrier} ix = {t.one} / ax; "
+                        f"return Math.copySign({t.cast(f'Math.log1p(ax + ax / ({t.cast(f'Math.hypot({t.one}, ix)')} + ix))')}, self);"),
+    "acosh": lambda t: (f"self < 1 ? {t.wrapper}.NaN : "
+                        + t.cast(f"Math.log(self + {t.cast('Math.sqrt(self - 1)')} * {t.cast('Math.sqrt(self + 1)')})")),
+    "atanh": lambda t: f"{'0.5f' if t.width == 32 else '0.5'} * {t.cast('Math.log1p((2 * self) / (1 - self))')}",
 }
+FLOAT_EITHER_ZERO = {"max", "min"}
+FLOAT_NEAR = {"sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "exp_m1", "cbrt", "ln", "ln_1p",
+              "log10", "exp2", "log2", "log", "atan2", "hypot", "powf", "powi", "sin_cos", "asinh", "acosh", "atanh"}
+# The most a FLOAT_NEAR result may differ from rustc's on the machine that printed the cases, in
+# units of the last place. Measured, not specified by either side; see docs/ARCHITECTURE.md.
+FLOAT_NEAR_ULPS = 1
 FLOAT_CONSTANTS = {
     "MIN": lambda t: f"-{t.wrapper}.MAX_VALUE", "MAX": lambda t: f"{t.wrapper}.MAX_VALUE",
     "EPSILON": lambda t: f"Math.ulp({t.one})", "MIN_POSITIVE": lambda t: f"{t.wrapper}.MIN_NORMAL",
     "INFINITY": lambda t: f"{t.wrapper}.POSITIVE_INFINITY", "NEG_INFINITY": lambda t: f"{t.wrapper}.NEGATIVE_INFINITY",
     "NAN": lambda t: f"{t.wrapper}.NaN",
+    # The constants of the format (IEEE 754 binary32 and binary64); Rust types them u32 and i32.
+    "RADIX": lambda t: "2", "MANTISSA_DIGITS": lambda t: "24" if t.width == 32 else "53",
+    "DIGITS": lambda t: "6" if t.width == 32 else "15",
+    "MIN_EXP": lambda t: "-125" if t.width == 32 else "-1021", "MAX_EXP": lambda t: "128" if t.width == 32 else "1024",
+    "MIN_10_EXP": lambda t: "-37" if t.width == 32 else "-307", "MAX_10_EXP": lambda t: "38" if t.width == 32 else "308",
 }
+# The constants above whose Rust type is an integer; the others have the float's own type.
+FLOAT_INTEGER_CONSTANTS = {"RADIX", "MANTISSA_DIGITS", "DIGITS", "MIN_EXP", "MAX_EXP", "MIN_10_EXP", "MAX_10_EXP"}
 
 
 # ---- integer rules: one per operation, combined with one per overflow mode ----------------------
@@ -1301,6 +1340,8 @@ class Member:
         """(suffix, Java result type, expression suffix) per native entry, or None when no entry can show the result."""
         if not self.native or self.sum:
             return None
+        if self.owner in BY_FLOAT and not self.trait and self.name in FLOAT_EITHER_ZERO | FLOAT_NEAR:
+            return None         # the JVM body and the Rust function may differ: no line for line comparison
         if any(bound or kind not in SCALARS and kind != ORDERING for kind, _, bound in self.inputs(self.self_test)):
             return None
         result = self.translation.result
@@ -1707,14 +1748,17 @@ def float_class(float_type, group, items):
     constants = ""
     for constant, value in FLOAT_CONSTANTS.items():
         constants += (f"    /** {{@code {float_type.rust}::{constant}}}. */\n    @Rust(\"#{constant}\")\n"
-                      f"    public static final {float_type.carrier} {constant} = {value(float_type)};\n\n")
+                      f"    public static final {'int' if constant in FLOAT_INTEGER_CONSTANTS else float_type.carrier} {constant}"
+                      f" = {value(float_type)};\n\n")
     return f"""{HEADER}package dev.rjc.rust;
 
 import dev.rjc.upstream.Rust;
 
 /**
  * The functions of Rust's {{@code {float_type.rust}}} for a Java {{@code {float_type.carrier}}}, as static methods that take the
- * receiver first. Only functions with an exact result are here: Rust leaves the precision of the
+ * receiver first. Most have an exact result. Rust leaves open which zero {{@code min}} and {{@code max}}
+ * return for -0 and +0, and the precision of the transcendental functions ({{@code sin}}, {{@code exp}},
+ * {{@code powf}} and the like): there the JVM body and native code may differ in the last digits. Rust leaves the precision of the
  * others unspecified. Rust does not fix the sign or payload of a NaN result, and neither do these.
  *
  * <p>On the JVM the bodies below run. In native code the compiler calls the Rust function itself.
@@ -1727,7 +1771,7 @@ public final class {float_type.java_class} {{
      * The text Rust's {{@code Debug}} prints for a value: the shortest digits that read back as the
      * same value, with at least one decimal, and an exponent below 1e-4 and from 1e16. Not a Rust
      * function: Rust writes the text to a formatter. The digits come from Java's
-     * {{@code {float_type.wrapper}.toString}}, which is the shortest form from Java 19 on, except
+     * {{@code {float_type.wrapper}.toString}} where that is the shortest form (Java 19 on; else Java8.shortest), except
      * that Java prints two digits where one is enough (the smallest values); that case is reduced here.
      */
     public static String debug({float_type.carrier} value) {{
@@ -1735,7 +1779,7 @@ public final class {float_type.java_class} {{
         if ({float_type.wrapper}.isInfinite(value)) return value > 0 ? "inf" : "-inf";
         String sign = {float_type.to_bits}(value) < 0 ? "-" : "";
         {float_type.carrier} abs = Math.abs(value);
-        var exact = new java.math.BigDecimal({float_type.wrapper}.toString(abs)).stripTrailingZeros();
+        var exact = dev.rjc.runtime.Java8.shortest(abs);
         if (exact.precision() == 2) {{
             var binary = new java.math.BigDecimal(abs);
             java.math.BigDecimal best = null;
@@ -2015,6 +2059,8 @@ def test_class(groups, items):
 """
     count = sum(len(group) for group in groups.values()) + len(INTEGERS) * len(INTEGER_CONSTANTS) \
         + len(FLOATS) * len(FLOAT_CONSTANTS)
+    either_zero = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_EITHER_ZERO))
+    near = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_NEAR))
     return f"""{HEADER}package dev.rjc.rust;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -2048,11 +2094,13 @@ class RustFamiliesTest {{
                 String actual = switch (owner) {{
 {dispatch}                    default -> throw new AssertionError("no generated type for " + owner);
                 }};
-                assertEquals(fields[2], actual, line);
+                current = line;
+                if (!agrees(fields[0], fields[2], actual)) assertEquals(fields[2], actual, line);
                 seen.add(fields[0]);
                 cases++;
             }}
         }}
+        WORST.forEach((function, text) -> System.out.println("differs from rustc within the allowed " + NEAR_ULPS + " ulp: " + text));
         assertEquals(FUNCTIONS, seen.size(), "every generated function needs cases");
         assertTrue(cases > FUNCTIONS);
     }}
@@ -2063,6 +2111,60 @@ class RustFamiliesTest {{
         }} catch (Panic panic) {{
             return "panic";
         }}
+    }}
+
+    /** Functions of the floats that may return either zero for -0 and +0. */
+    private static final java.util.Set<String> EITHER_ZERO = new TreeSet<>(java.util.Arrays.asList({either_zero}));
+    /** Functions of the floats whose precision Rust leaves unspecified. */
+    private static final java.util.Set<String> NEAR = new TreeSet<>(java.util.Arrays.asList({near}));
+    static final long NEAR_ULPS = {FLOAT_NEAR_ULPS}L;
+    /** The largest difference seen per function, with its case. */
+    static final java.util.Map<String, String> WORST = new java.util.TreeMap<>();
+    static final java.util.Map<String, Long> WORST_ULPS = new java.util.TreeMap<>();
+    static String current = "";
+
+    /** Whether a result is the one rustc printed, or one that Rust equally allows for the function. */
+    private static boolean agrees(String function, String expected, String actual) {{
+        if (expected.equals(actual)) return true;
+        if (function.equals("f32::powi")) {{
+            // On x86_64-pc-windows-msvc rustc calls powf with the power converted to f32 (seen in
+            // its assembly), so a power that f32 does not hold exactly is another power there:
+            // (-2.5f32).powi(i32::MAX) is +inf. The body here takes the power as given. Not compared.
+            int power = Integer.parseInt(current.split("\\t", -1)[1].split(",")[1]);
+            if ((int) (float) power != power || power == Integer.MAX_VALUE) return true;
+        }}
+        boolean zero = EITHER_ZERO.contains(function);
+        if (!zero && !NEAR.contains(function)) return false;
+        String[] wanted = expected.split("\\\\|");
+        String[] found = actual.split("\\\\|");
+        if (wanted.length != found.length) return false;
+        for (int index = 0; index < wanted.length; index++) {{
+            if (wanted[index].equals(found[index])) continue;
+            if (!wanted[index].matches("[0-9]+") || !found[index].matches("[0-9]+")) return false;
+            long left = place(function, wanted[index]);
+            long right = place(function, found[index]);
+            if (zero) {{
+                if (left != 0 || right != 0) return false;
+                continue;
+            }}
+            long apart = Math.abs(left - right);
+            if (apart > WORST_ULPS.getOrDefault(function, 0L)) {{
+                WORST_ULPS.put(function, apart);
+                WORST.put(function, apart + " ulp: " + current + " but was " + actual);
+            }}
+            if (apart > NEAR_ULPS) return false;
+        }}
+        return true;
+    }}
+
+    /** The position of a float among all floats of its type, by its bits: neighbours differ by 1, the zeros are both 0. */
+    private static long place(String function, String bits) {{
+        if (function.startsWith("f32::")) {{
+            int value = Integer.parseUnsignedInt(bits);
+            return value < 0 ? -(long) (value & Integer.MAX_VALUE) : value;
+        }}
+        long value = Long.parseUnsignedLong(bits);
+        return value < 0 ? -(value & Long.MAX_VALUE) : value;
     }}
 
     private static Option<Integer> option(String text) {{
@@ -2084,18 +2186,16 @@ class RustFamiliesTest {{
 
     /** The text of a value, in the form the Rust program prints: integers by their Java carrier, floats by their bits. */
     private static String show(Object value) {{
-        return switch (value) {{
-            case Character character -> String.valueOf((int) character);
-            case Float number -> number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
-            case Double number -> number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
-            case Option.Some<?> some -> show(some.value());
-            case Option.None<?> none -> "none";
-            case Result.Ok<?, ?> ok -> "ok:" + show(ok.value());
-            case Result.Err<?, ?> err -> "err:" + show(err.error());
-            case Tuple2<?, ?> tuple -> show(tuple._0()) + "|" + show(tuple._1());
-            case Enum<?> constant -> constant.name();
-{"".join(f"            case {struct.class_name(integer)} wrapped -> show(wrapped.{'_0' if struct.public else 'get'}());" + chr(10) for struct in STRUCTS for integer in INTEGERS)}            default -> String.valueOf(value);
-        }};
+        if (value instanceof Character character) return String.valueOf((int) character);
+        if (value instanceof Float number) return number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
+        if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
+        if (value instanceof Option.Some<?> some) return show(some.value());
+        if (value instanceof Option.None<?> none) return "none";
+        if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
+        if (value instanceof Result.Err<?, ?> err) return "err:" + show(err.error());
+        if (value instanceof Tuple2<?, ?> tuple) return show(tuple._0()) + "|" + show(tuple._1());
+        if (value instanceof Enum<?> constant) return constant.name();
+{"".join(f"        if (value instanceof {struct.class_name(integer)} wrapped) return show(wrapped.{'_0' if struct.public else 'get'}());" + chr(10) for struct in STRUCTS for integer in INTEGERS)}        return String.valueOf(value);
     }}
 {methods}}}
 """
@@ -2171,7 +2271,7 @@ def rust_program(groups, items):
                       f'{rust_text(f"{integer.rust}::{constant}", kind)});\n')
     for float_type in FLOATS:
         for constant in FLOAT_CONSTANTS:
-            kind = rust_signature.parse_type(float_type.rust)
+            kind = rust_signature.parse_type(concrete(items[f"{float_type.rust}::{constant}"]["signature"], float_type.rust, ()))
             lines += (f'    println!("{float_type.rust}::{constant}\\t\\t{{}}", '
                       f'{rust_text(f"{float_type.rust}::{constant}", kind)});\n')
     # One Rust function per member: rustc's time grows faster than the size of a single function.

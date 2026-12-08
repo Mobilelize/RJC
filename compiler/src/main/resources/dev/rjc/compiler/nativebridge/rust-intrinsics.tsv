@@ -1321,6 +1321,34 @@ dev.rjc.rust.primitive.F32	divEuclid	2	false	true	NONE	__rjc_f32_div_euclid	#[in
 dev.rjc.rust.primitive.F32	nextUp	1	false	true	NONE	__rjc_f32_next_up	#[inline]\nfn __rjc_f32_next_up(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::next_up(a0))\n}\n
 dev.rjc.rust.primitive.F32	nextDown	1	false	true	NONE	__rjc_f32_next_down	#[inline]\nfn __rjc_f32_next_down(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::next_down(a0))\n}\n
 dev.rjc.rust.primitive.F32	midpoint	2	false	true	NONE	__rjc_f32_midpoint	#[inline]\nfn __rjc_f32_midpoint(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::midpoint(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	max	2	false	true	NONE	__rjc_f32_max	#[inline]\nfn __rjc_f32_max(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::max(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	min	2	false	true	NONE	__rjc_f32_min	#[inline]\nfn __rjc_f32_min(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::min(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	sin	1	false	true	NONE	__rjc_f32_sin	#[inline]\nfn __rjc_f32_sin(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::sin(a0))\n}\n
+dev.rjc.rust.primitive.F32	cos	1	false	true	NONE	__rjc_f32_cos	#[inline]\nfn __rjc_f32_cos(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::cos(a0))\n}\n
+dev.rjc.rust.primitive.F32	tan	1	false	true	NONE	__rjc_f32_tan	#[inline]\nfn __rjc_f32_tan(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::tan(a0))\n}\n
+dev.rjc.rust.primitive.F32	asin	1	false	true	NONE	__rjc_f32_asin	#[inline]\nfn __rjc_f32_asin(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::asin(a0))\n}\n
+dev.rjc.rust.primitive.F32	acos	1	false	true	NONE	__rjc_f32_acos	#[inline]\nfn __rjc_f32_acos(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::acos(a0))\n}\n
+dev.rjc.rust.primitive.F32	atan	1	false	true	NONE	__rjc_f32_atan	#[inline]\nfn __rjc_f32_atan(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::atan(a0))\n}\n
+dev.rjc.rust.primitive.F32	sinh	1	false	true	NONE	__rjc_f32_sinh	#[inline]\nfn __rjc_f32_sinh(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::sinh(a0))\n}\n
+dev.rjc.rust.primitive.F32	cosh	1	false	true	NONE	__rjc_f32_cosh	#[inline]\nfn __rjc_f32_cosh(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::cosh(a0))\n}\n
+dev.rjc.rust.primitive.F32	tanh	1	false	true	NONE	__rjc_f32_tanh	#[inline]\nfn __rjc_f32_tanh(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::tanh(a0))\n}\n
+dev.rjc.rust.primitive.F32	exp	1	false	true	NONE	__rjc_f32_exp	#[inline]\nfn __rjc_f32_exp(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::exp(a0))\n}\n
+dev.rjc.rust.primitive.F32	expM1	1	false	true	NONE	__rjc_f32_exp_m1	#[inline]\nfn __rjc_f32_exp_m1(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::exp_m1(a0))\n}\n
+dev.rjc.rust.primitive.F32	cbrt	1	false	true	NONE	__rjc_f32_cbrt	#[inline]\nfn __rjc_f32_cbrt(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::cbrt(a0))\n}\n
+dev.rjc.rust.primitive.F32	ln	1	false	true	NONE	__rjc_f32_ln	#[inline]\nfn __rjc_f32_ln(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::ln(a0))\n}\n
+dev.rjc.rust.primitive.F32	ln1p	1	false	true	NONE	__rjc_f32_ln_1p	#[inline]\nfn __rjc_f32_ln_1p(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::ln_1p(a0))\n}\n
+dev.rjc.rust.primitive.F32	log10	1	false	true	NONE	__rjc_f32_log10	#[inline]\nfn __rjc_f32_log10(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::log10(a0))\n}\n
+dev.rjc.rust.primitive.F32	exp2	1	false	true	NONE	__rjc_f32_exp2	#[inline]\nfn __rjc_f32_exp2(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::exp2(a0))\n}\n
+dev.rjc.rust.primitive.F32	log2	1	false	true	NONE	__rjc_f32_log2	#[inline]\nfn __rjc_f32_log2(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::log2(a0))\n}\n
+dev.rjc.rust.primitive.F32	log	2	false	true	NONE	__rjc_f32_log	#[inline]\nfn __rjc_f32_log(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::log(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	atan2	2	false	true	NONE	__rjc_f32_atan2	#[inline]\nfn __rjc_f32_atan2(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::atan2(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	hypot	2	false	true	NONE	__rjc_f32_hypot	#[inline]\nfn __rjc_f32_hypot(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::hypot(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	powf	2	false	true	NONE	__rjc_f32_powf	#[inline]\nfn __rjc_f32_powf(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::powf(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	powi	2	false	true	NONE	__rjc_f32_powi	#[inline]\nfn __rjc_f32_powi(a0: f32, a1: i32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::powi(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	sinCos	1	false	true	NONE	__rjc_f32_sin_cos	#[inline]\nfn __rjc_f32_sin_cos(a0: f32) -> Result<(f32, f32), JavaFault> {\n    __rjc_catch(move || f32::sin_cos(a0))\n}\n
+dev.rjc.rust.primitive.F32	asinh	1	false	true	NONE	__rjc_f32_asinh	#[inline]\nfn __rjc_f32_asinh(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::asinh(a0))\n}\n
+dev.rjc.rust.primitive.F32	acosh	1	false	true	NONE	__rjc_f32_acosh	#[inline]\nfn __rjc_f32_acosh(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::acosh(a0))\n}\n
+dev.rjc.rust.primitive.F32	atanh	1	false	true	NONE	__rjc_f32_atanh	#[inline]\nfn __rjc_f32_atanh(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || f32::atanh(a0))\n}\n
 dev.rjc.rust.primitive.F32	eq	2	false	true	NONE	__rjc_f32_eq	#[inline]\nfn __rjc_f32_eq(a0: f32, a1: f32) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <f32 as core::cmp::PartialEq>::eq(&a0, &a1))\n}\n
 dev.rjc.rust.primitive.F32	ne	2	false	true	NONE	__rjc_f32_ne	#[inline]\nfn __rjc_f32_ne(a0: f32, a1: f32) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <f32 as core::cmp::PartialEq>::ne(&a0, &a1))\n}\n
 dev.rjc.rust.primitive.F32	partialCmp	2	false	true	NONE	__rjc_f32_partial_cmp	#[inline]\nfn __rjc_f32_partial_cmp(a0: f32, a1: f32) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || <f32 as core::cmp::PartialOrd>::partial_cmp(&a0, &a1))\n}\n
@@ -1372,6 +1400,34 @@ dev.rjc.rust.primitive.F64	divEuclid	2	false	true	NONE	__rjc_f64_div_euclid	#[in
 dev.rjc.rust.primitive.F64	nextUp	1	false	true	NONE	__rjc_f64_next_up	#[inline]\nfn __rjc_f64_next_up(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::next_up(a0))\n}\n
 dev.rjc.rust.primitive.F64	nextDown	1	false	true	NONE	__rjc_f64_next_down	#[inline]\nfn __rjc_f64_next_down(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::next_down(a0))\n}\n
 dev.rjc.rust.primitive.F64	midpoint	2	false	true	NONE	__rjc_f64_midpoint	#[inline]\nfn __rjc_f64_midpoint(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::midpoint(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	max	2	false	true	NONE	__rjc_f64_max	#[inline]\nfn __rjc_f64_max(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::max(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	min	2	false	true	NONE	__rjc_f64_min	#[inline]\nfn __rjc_f64_min(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::min(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	sin	1	false	true	NONE	__rjc_f64_sin	#[inline]\nfn __rjc_f64_sin(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::sin(a0))\n}\n
+dev.rjc.rust.primitive.F64	cos	1	false	true	NONE	__rjc_f64_cos	#[inline]\nfn __rjc_f64_cos(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::cos(a0))\n}\n
+dev.rjc.rust.primitive.F64	tan	1	false	true	NONE	__rjc_f64_tan	#[inline]\nfn __rjc_f64_tan(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::tan(a0))\n}\n
+dev.rjc.rust.primitive.F64	asin	1	false	true	NONE	__rjc_f64_asin	#[inline]\nfn __rjc_f64_asin(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::asin(a0))\n}\n
+dev.rjc.rust.primitive.F64	acos	1	false	true	NONE	__rjc_f64_acos	#[inline]\nfn __rjc_f64_acos(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::acos(a0))\n}\n
+dev.rjc.rust.primitive.F64	atan	1	false	true	NONE	__rjc_f64_atan	#[inline]\nfn __rjc_f64_atan(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::atan(a0))\n}\n
+dev.rjc.rust.primitive.F64	sinh	1	false	true	NONE	__rjc_f64_sinh	#[inline]\nfn __rjc_f64_sinh(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::sinh(a0))\n}\n
+dev.rjc.rust.primitive.F64	cosh	1	false	true	NONE	__rjc_f64_cosh	#[inline]\nfn __rjc_f64_cosh(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::cosh(a0))\n}\n
+dev.rjc.rust.primitive.F64	tanh	1	false	true	NONE	__rjc_f64_tanh	#[inline]\nfn __rjc_f64_tanh(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::tanh(a0))\n}\n
+dev.rjc.rust.primitive.F64	exp	1	false	true	NONE	__rjc_f64_exp	#[inline]\nfn __rjc_f64_exp(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::exp(a0))\n}\n
+dev.rjc.rust.primitive.F64	expM1	1	false	true	NONE	__rjc_f64_exp_m1	#[inline]\nfn __rjc_f64_exp_m1(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::exp_m1(a0))\n}\n
+dev.rjc.rust.primitive.F64	cbrt	1	false	true	NONE	__rjc_f64_cbrt	#[inline]\nfn __rjc_f64_cbrt(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::cbrt(a0))\n}\n
+dev.rjc.rust.primitive.F64	ln	1	false	true	NONE	__rjc_f64_ln	#[inline]\nfn __rjc_f64_ln(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::ln(a0))\n}\n
+dev.rjc.rust.primitive.F64	ln1p	1	false	true	NONE	__rjc_f64_ln_1p	#[inline]\nfn __rjc_f64_ln_1p(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::ln_1p(a0))\n}\n
+dev.rjc.rust.primitive.F64	log10	1	false	true	NONE	__rjc_f64_log10	#[inline]\nfn __rjc_f64_log10(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::log10(a0))\n}\n
+dev.rjc.rust.primitive.F64	exp2	1	false	true	NONE	__rjc_f64_exp2	#[inline]\nfn __rjc_f64_exp2(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::exp2(a0))\n}\n
+dev.rjc.rust.primitive.F64	log2	1	false	true	NONE	__rjc_f64_log2	#[inline]\nfn __rjc_f64_log2(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::log2(a0))\n}\n
+dev.rjc.rust.primitive.F64	log	2	false	true	NONE	__rjc_f64_log	#[inline]\nfn __rjc_f64_log(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::log(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	atan2	2	false	true	NONE	__rjc_f64_atan2	#[inline]\nfn __rjc_f64_atan2(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::atan2(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	hypot	2	false	true	NONE	__rjc_f64_hypot	#[inline]\nfn __rjc_f64_hypot(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::hypot(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	powf	2	false	true	NONE	__rjc_f64_powf	#[inline]\nfn __rjc_f64_powf(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::powf(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	powi	2	false	true	NONE	__rjc_f64_powi	#[inline]\nfn __rjc_f64_powi(a0: f64, a1: i32) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::powi(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	sinCos	1	false	true	NONE	__rjc_f64_sin_cos	#[inline]\nfn __rjc_f64_sin_cos(a0: f64) -> Result<(f64, f64), JavaFault> {\n    __rjc_catch(move || f64::sin_cos(a0))\n}\n
+dev.rjc.rust.primitive.F64	asinh	1	false	true	NONE	__rjc_f64_asinh	#[inline]\nfn __rjc_f64_asinh(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::asinh(a0))\n}\n
+dev.rjc.rust.primitive.F64	acosh	1	false	true	NONE	__rjc_f64_acosh	#[inline]\nfn __rjc_f64_acosh(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::acosh(a0))\n}\n
+dev.rjc.rust.primitive.F64	atanh	1	false	true	NONE	__rjc_f64_atanh	#[inline]\nfn __rjc_f64_atanh(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || f64::atanh(a0))\n}\n
 dev.rjc.rust.primitive.F64	eq	2	false	true	NONE	__rjc_f64_eq	#[inline]\nfn __rjc_f64_eq(a0: f64, a1: f64) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <f64 as core::cmp::PartialEq>::eq(&a0, &a1))\n}\n
 dev.rjc.rust.primitive.F64	ne	2	false	true	NONE	__rjc_f64_ne	#[inline]\nfn __rjc_f64_ne(a0: f64, a1: f64) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <f64 as core::cmp::PartialEq>::ne(&a0, &a1))\n}\n
 dev.rjc.rust.primitive.F64	partialCmp	2	false	true	NONE	__rjc_f64_partial_cmp	#[inline]\nfn __rjc_f64_partial_cmp(a0: f64, a1: f64) -> Result<Option<core::cmp::Ordering>, JavaFault> {\n    __rjc_catch(move || <f64 as core::cmp::PartialOrd>::partial_cmp(&a0, &a1))\n}\n
