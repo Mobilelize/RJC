@@ -11,8 +11,8 @@ to every type of the family that has the function. Nothing else is written by ha
     derived from the Rust signature,
   - the expected values of the tests come from a program compiled with rustc.
 
-Generated: the classes in runtime/src/main/java/dev/rjc/rust, Option and Result in
-dev.rjc.runtime, the compiler's table of Rust functions callable from native code, a differential
+Generated: the classes below runtime/src/main/java/dev/rjc/rust, each in the package of its
+Rust type (see java_package), the compiler's table of Rust functions callable from native code, a differential
 test for the JVM bodies and an example that runs the native forms. A rule that matches no type, or
 a function whose signature has no translation, stops the generator.
 """
@@ -1054,6 +1054,7 @@ def sum_class(sum_type, group, items, rules):
                       f"return new {name}<>({', '.join(components)}); }}\n\n")
     return f"""{HEADER}package dev.rjc.runtime;
 
+import dev.rjc.runtime.RjcMustUse;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.Tuple2;
 import dev.rjc.upstream.Rust;
@@ -1431,6 +1432,61 @@ def check_wrappers(rustc, rows):
             raise ValueError(f"rustc rejected the native wrappers:\n{check.stderr[-4000:]}")
 
 
+# ---- packages ------------------------------------------------------------------------------
+
+LIBRARY = "dev.rjc.rust"
+SOURCES = ROOT / "runtime/src/main/java"
+LAID_OUT = ROOT / "runtime/src"         # files below it get imports for the library classes they name
+
+
+def java_package(rust):
+    """The Java package of a Rust type: its Rust module path, or `primitive` for a primitive type.
+
+    core::cmp::Ordering is in dev.rjc.rust.core.cmp and alloc::vec::Vec in dev.rjc.rust.alloc.vec.
+    i32, tuples and slices are primitive types in Rust, with no module, so they are in
+    dev.rjc.rust.primitive, named after std::primitive. A class that is no Rust type is in
+    dev.rjc.rust itself.
+    """
+    if not rust:
+        return LIBRARY
+    modules = rust.split("::")[:-1]
+    if not modules:
+        return f"{LIBRARY}.primitive"
+    return ".".join([LIBRARY] + [module + "_" if module in rust_signature.JAVA_KEYWORDS else module for module in modules])
+
+
+def layout(expected, types):
+    """Moves each library class to the package of its Rust type and fixes every reference to it.
+
+    The generators write every class as if it were in one package. `types` maps a class name to
+    the Rust type it stands for. Qualified names are rewritten in all generated files; a file in
+    the runtime module also gets an import for each library class of another package it names.
+    """
+    packages = {name: java_package(rust) for name, rust in types.items()}
+    qualified = re.compile(r"\bdev\.rjc\.(?:rust|runtime)\.(" + "|".join(sorted(packages, key=len, reverse=True)) + r")\b")
+    named = re.compile(r"\b(" + "|".join(sorted(packages, key=len, reverse=True)) + r")\b")
+    result = {}
+    for path, text in expected.items():
+        if path.suffix != ".java":
+            result[path] = text
+            continue
+        text = qualified.sub(lambda match: f"{packages[match.group(1)]}.{match.group(1)}", text)
+        library = path.stem in packages and path.parent in (JAVA, RUNTIME)
+        if library:
+            package = packages[path.stem]
+            text = re.sub(r"(?m)^package [\w.]+;$", f"package {package};", text, count=1)
+            path = SOURCES / package.replace(".", "/") / path.name
+        if LAID_OUT in path.parents:
+            package = re.search(r"(?m)^package ([\w.]+);$", text).group(1)
+            body = re.sub(r"(?m)^import [^\n]+\n", "", text)
+            wanted = sorted({f"import {packages[name]}.{name};" for name in set(named.findall(body))
+                             if packages[name] != package and name != path.stem} - set(re.findall(r"(?m)^import [^\n]+;$", text)))
+            if wanted:
+                text = re.sub(r"(?m)^(package [\w.]+;\n\n)", lambda match: match.group(1) + "\n".join(wanted) + "\n", text, count=1)
+        result[path] = text
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare the generated files without writing")
@@ -1457,8 +1513,14 @@ def main():
         expected.update({JAVA / f"Tuple{length}.java": tuple_class(length) for length in TUPLES})
         expected.update(vec.files)
         expected.update(slices.files)
-        classes = [f"dev.rjc.rust.{path.stem}" for path in expected if path.parent == JAVA] \
-            + [f"dev.rjc.runtime.{sum_type.java_class}" for sum_type in SUMS]
+        types = {integer.java_class: integer.rust for integer in INTEGERS}
+        types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
+        types.update({java_class: identifier for identifier, java_class in ENUMS.items()})
+        types.update({sum_type.java_class: sum_type.rust for sum_type in SUMS})
+        types.update({f"Tuple{length}": "tuple" for length in TUPLES})
+        types.update(vec.rust_types)
+        types.update(slices.rust_types)
+        classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE] = table(rows, classes, vec.types + slices.types, len(probed))
         expected[TEST] = test_class(groups, items)
         expected[EXAMPLE] = example(probed)
@@ -1470,6 +1532,7 @@ def main():
                 expected[generate_vec.VECTORS] = run_rust(args.rustc, directory, "vec", vec.rust_program())
                 expected[generate_slice.VECTORS] = run_rust(args.rustc, directory, "slice", slices.rust_program())
             check_wrappers(args.rustc, rows)
+        expected = layout(expected, types)
         stale = [path for path, text in expected.items()
                  if not path.is_file() or path.read_text(encoding="utf-8") != text]
         if args.check:
@@ -1483,10 +1546,10 @@ def main():
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + len(ORDERING_RULES) + len(FLOAT_RULES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + len(generate_vec.RULES) \
-            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES)
+            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES)
         cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS)) if args.rustc else 0
         print(f"Rust families: {len(members) + vec.count + slices.count} functions in "
-              f"{len(groups) + len(vec.groups) + 2 * len(slices.groups)} types from "
+              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups)} types from "
               f"{rule_count} rules; {len(rows)} members callable from native code, {len(probed)} run by the native example"
               + (f"; {cases} cases from rustc" if args.rustc else ""))
     except (OSError, ValueError, KeyError) as failure:

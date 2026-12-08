@@ -72,7 +72,7 @@
          "lines": [484, 508], "sha256": "512512eee1a7fd5473f5bf9dcd83aaeb3c46b370f2dade81bbf9ab5b0a7b969e"}
       ],
       "implementation": [
-        {"file": "runtime/src/main/java/dev/rjc/rust/VecI32.java", "symbol": "@Rust"},
+        {"file": "runtime/src/main/java/dev/rjc/rust/alloc/vec/VecI32.java", "symbol": "@Rust"},
         {"file": "tools/generate_families.py", "symbol": "check_wrappers"}
       ],
       "tests": [

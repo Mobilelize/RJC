@@ -110,6 +110,8 @@ class ResultUseTest {
     @Test void recognizesTheStandardOutcomeTypesFromTheRuntime() throws Exception {
         Path source = source("IgnoredOutcome", """
                 import dev.rjc.runtime.*;
+                import dev.rjc.rust.core.option.Option;
+                import dev.rjc.rust.core.result.Result;
                 class IgnoredOutcome {
                     void discard() {
                         Result.ok(1);
@@ -119,13 +121,15 @@ class ResultUseTest {
                 """);
         Result rejected = compile(source, dir.resolve("ignored-outcome"), "require", runtimeClasspath());
         assertEquals(1, rejected.status(), rejected.errors());
-        assertTrue(rejected.errors().contains("discarded @RjcMustUse result of type dev.rjc.runtime.Result"), rejected.errors());
-        assertTrue(rejected.errors().contains("discarded @RjcMustUse result of type dev.rjc.runtime.Option"), rejected.errors());
+        assertTrue(rejected.errors().contains("discarded @RjcMustUse result of type dev.rjc.rust.core.result.Result"), rejected.errors());
+        assertTrue(rejected.errors().contains("discarded @RjcMustUse result of type dev.rjc.rust.core.option.Option"), rejected.errors());
     }
 
     @Test void auditReportsKnownOutcomeFactoriesAndRetainsCallUncertainty() throws Exception {
         Path source = source("OutcomeAudit", """
                 import dev.rjc.runtime.*;
+                import dev.rjc.rust.core.option.Option;
+                import dev.rjc.rust.core.result.Result;
                 class OutcomeAudit {
                     static String ok(int value) { return Integer.toString(value); }
                     void create() {

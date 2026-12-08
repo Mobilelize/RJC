@@ -17,6 +17,9 @@ JAVA = families.JAVA
 TEST = families.TEST.with_name("RustSliceTest.java")
 VECTORS = families.VECTORS.with_name("rust-slice.tsv")
 SLICE = "slice"
+ITER = "core::slice::Iter"
+# Functions of a trait that the slice implements; the other rules are functions of the slice itself.
+TRAIT = {"index": "core::ops::Index::index", "index_mut": "core::ops::IndexMut::index_mut"}
 
 
 def shared_class(integer):
@@ -25,6 +28,10 @@ def shared_class(integer):
 
 def mut_class(integer):
     return "SliceMut" + integer.java_class
+
+
+def iter_class(integer):
+    return "SliceIter" + integer.java_class
 
 
 def slices():
@@ -46,13 +53,16 @@ def unsigned_sort(t):
 
 
 # Rust function -> rule(element type) giving the Java body. {C} is the element carrier, {S} the
-# class of &[T], {M} the class of &mut [T].
+# class of &[T], {M} the class of &mut [T], {I} the class of the iterator.
 SHARED_RULES = {
     "len": lambda t: "return length;",
     "is_empty": lambda t: "return length == 0;",
     "first": lambda t: "return length == 0 ? Option.none() : Option.some(data[offset]);",
     "last": lambda t: "return length == 0 ? Option.none() : Option.some(data[offset + length - 1]);",
     "get": lambda t: "return Long.compareUnsigned(index, length) < 0 ? Option.some(data[offset + (int) index]) : Option.none();",
+    "index": lambda t: f"""if (Long.compareUnsigned(index, length) >= 0) {panic('index out of bounds')};
+        return data[offset + (int) index];""",
+    "iter": lambda t: "return new {I}(data, offset, offset + length);",
     "contains": lambda t: """for (int index = 0; index < length; index++) {
             if (data[offset + index] == x) return true;
         }
@@ -77,6 +87,8 @@ SHARED_RULES = {
         return Option.some(new Tuple2<>(new {S}(data, offset, (int) mid), new {S}(data, offset + (int) mid, length - (int) mid)));""",
 }
 MUT_RULES = {
+    "index_mut": lambda t: f"""if (Long.compareUnsigned(index, length) >= 0) {panic('index out of bounds')};
+        data[offset + (int) index] = value;""",
     "swap": lambda t: f"""if (Long.compareUnsigned(a, length) >= 0 || Long.compareUnsigned(b, length) >= 0) {panic('index out of bounds')};
         {{C}} value = data[offset + (int) a];
         data[offset + (int) a] = data[offset + (int) b];
@@ -104,8 +116,12 @@ MUT_RULES = {
         return new Tuple2<>(new {{M}}(data, offset, (int) mid), new {{M}}(data, offset + (int) mid, length - (int) mid));""",
 }
 # A Java method stands for one instance of a generic Rust function: the method's own parameters.
-FIXED = {"get": {"I": "usize", "I::Output": "T"}}
-ADAPTED = {"get": "the index is a usize; Rust's get also takes a range"}
+FIXED = {"get": {"I": "usize", "I::Output": "T"}, "index": {"Idx": "usize", "Self::Output": "{T}"}}
+ADAPTED = {
+    "get": "the index is a usize; Rust's get also takes a range",
+    "index": "slice[index] with a usize index; the element is returned by value",
+    "index_mut": "set(index, value) is slice[index] = value: Java has no assignment through a returned reference",
+}
 
 # Test inputs: the elements of the slice. Each slice is the middle of a longer array, so that a
 # function which reads or writes outside its range is caught.
@@ -129,15 +145,22 @@ class Member:
         self.reference = f"&mut [{integer.rust}]" if mutable_class else f"&[{integer.rust}]"
         self.instance = f"[{integer.rust}]"
         self.identifier = f"{self.instance}::{name}"
-        self.item = items[f"{SLICE}::{name}"]
-        self.translation = rules.translate(f"{SLICE}::{name}", self.item, self.instance, self.java_class, fixed=FIXED.get(name))
+        self.path = TRAIT.get(name, f"{SLICE}::{name}")
+        self.item = items[self.path]
+        self.fixed = {key: value.replace("{T}", integer.rust) for key, value in FIXED.get(name, {}).items()}
+        if name == "index_mut":
+            # Rust returns a &mut to the element, which the caller assigns through.
+            self.translation = rust_signature.Translation(name="set", parameters=[("index", "long"), ("value", integer.carrier)])
+        else:
+            self.translation = rules.translate(self.path, self.item, self.instance, self.java_class,
+                                               SLICE if name in TRAIT else "", self.fixed)
         if self.translation.reasons:
             raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
         self.signature = rust_signature.parse(self.item["signature"])
 
     def fill(self, body):
         return body.replace("{C}", self.integer.carrier).replace("{S}", shared_class(self.integer)) \
-            .replace("{M}", mut_class(self.integer))
+            .replace("{M}", mut_class(self.integer)).replace("{I}", iter_class(self.integer))
 
     def java(self):
         if self.mutable_class and not self.mutating:
@@ -147,17 +170,20 @@ class Member:
         else:
             body = self.fill((MUT_RULES if self.mutating else SHARED_RULES)[self.name](self.integer))
         adapted = f', adapted = "{ADAPTED[self.name]}"' if self.name in ADAPTED else ""
-        return (f"    /**\n     * {{@code {SLICE}::{self.name}}}: {{@code {self.item['signature']}}}.\n     */\n"
-                f"    @Rust(value = \"#{self.name}\", part = \"{self.reference}\"{adapted})\n"
+        tag = self.path if self.name in TRAIT else f"#{self.name}"
+        return (f"    /**\n     * {{@code {self.path}}}: {{@code {self.item['signature']}}}.\n     */\n"
+                f"    @Rust(value = \"{tag}\", part = \"{self.reference}\"{adapted})\n"
                 f"    public {self.translation.java(self.java_class)} {{\n        {body}\n    }}\n")
 
     # -- inputs after the receiver: (kind, name) --
 
     def inputs(self):
+        if self.name == "index_mut":
+            return [("size", "a1"), ("element", "a2", False)]
         inputs = []
         for index, (_, kind) in enumerate(self.signature.parameters):
             name = f"a{index + 1}"
-            if kind.text == "usize" or kind.kind == "generic" and kind.name in FIXED.get(self.name, {}):
+            if kind.text == "usize" or kind.text in self.fixed:
                 inputs.append(("size", name))
             elif kind.text in ("T", "&T"):
                 inputs.append(("element", name, kind.text == "&T"))
@@ -169,7 +195,17 @@ class Member:
 
     def result_kind(self):
         result = self.signature.result
-        return None if result is None else result.text.replace("I::Output", "T")
+        if self.name == "index_mut" or result is None:
+            return None
+        return result.text.replace("I::Output", "T").replace("Self::Output", "T")
+
+    def call(self, receiver, arguments):
+        """The Rust call, for the test program and for native code."""
+        if self.name == "index_mut":
+            return f"*core::ops::IndexMut::index_mut({receiver}, {arguments[0]}) = {arguments[1]}"
+        if self.name == "index":
+            return f"core::ops::Index::index(&*{receiver}, {arguments[0]})"
+        return f"<[{self.integer.rust}]>::{self.name}({', '.join([receiver] + arguments)})"
 
     # -- test cases --
 
@@ -199,7 +235,7 @@ class Member:
                  f"            let mut backing: Vec<{t}> = middle(i_v, {literal(GUARD)});\n"
                  f"            let end = backing.len() - 1;\n"
                  f"            let v = &mut backing[1..end];\n"
-                 f"            let r = <[{t}]>::{self.name}(v{''.join(', ' + argument for argument in arguments)});\n"
+                 f"            let r = {self.call('v', arguments)};\n"
                  f"            let shown = {self.rust_result()};\n"
                  f"            [shown, format!(\"{{:?}}\", backing)].join(\"~\")\n"
                  f"        }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
@@ -212,6 +248,7 @@ class Member:
         pair = 'format!("{:?}|{:?}", pair.0, pair.1)'
         formats = {
             None: "String::new()", "usize": "(r as i64).to_string()", "bool": "r.to_string()",
+            "&T": f"(*r as {carrier}).to_string()", f"{ITER}<'_, T>": 'format!("{:?}", r)',
             "Option<&T>": f'match r {{ Some(value) => (*value as {carrier}).to_string(), None => String::from("none") }}',
             "(&[T], &[T])": f"{{ let pair = r; {pair} }}", "(&mut [T], &mut [T])": f"{{ let pair = r; {pair} }}",
             "Option<(&[T], &[T])>": f'match r {{ Some(pair) => {pair}, None => String::from("none") }}',
@@ -232,8 +269,8 @@ class Member:
             else:
                 arguments.append(f"{shared_class(self.integer)}.of(elements{suffix}({value}))")
         call = f"v.{self.translation.name}({', '.join(arguments)})"
-        result = "\"\"" if self.signature.result is None else "show(r)"
-        statement = f"{call}; " if self.signature.result is None else f"var r = {call}; "
+        result = "\"\"" if self.result_kind() is None else "show(r)"
+        statement = f"{call}; " if self.result_kind() is None else f"var r = {call}; "
         return (f'            case "{self.identifier}" -> guard(() -> {{ var backing = middle{suffix}(a[0]); '
                 f"var v = new {self.java_class}(backing, 1, backing.length - 2); {statement}"
                 f"return {result} + \"~\" + new {shared_class(self.integer)}(backing, 0, backing.length); }});\n")
@@ -251,7 +288,7 @@ class Member:
         t, carrier = self.integer.rust, families.CARRIER[self.integer.carrier][0]
         rust_name = f"__rjc_{self.java_class.lower()}_{self.name}"
         parameters = [f"a0: {self.reference}"]
-        arguments = ["a0"]
+        arguments = []
         for entry in self.inputs():
             kind, name = entry[0], entry[1]
             if kind == "size":
@@ -263,10 +300,11 @@ class Member:
             else:
                 parameters.append(f"{name}: &[{t}]")
                 arguments.append(name)
-        call = f"<[{t}]>::{self.name}({', '.join(arguments)})"
+        call = self.call("a0", arguments)
         kind = self.result_kind()
         results = {
-            None: ("()", call), "usize": ("i64", f"{call} as i64"), "bool": ("bool", call),
+            None: ("()", f"{{ {call}; }}"), "usize": ("i64", f"{call} as i64"), "bool": ("bool", call),
+            "&T": (carrier, f"*{call} as {carrier}"), f"{ITER}<'_, T>": (f"{ITER}<'_, {t}>", call),
             "Option<&T>": (f"Option<{carrier}>", f"{call}.map(|value| *value as {carrier})"),
             "(&[T], &[T])": (f"(&[{t}], &[{t}])", call),
             "Option<(&[T], &[T])>": (f"Option<(&[{t}], &[{t}])>", call),
@@ -280,20 +318,21 @@ class Member:
 
 def translator(items):
     option = rust_signature.class_map({families.OPTION: "Option"}, items)
-    return rust_signature.Translator(option, families.TUPLES, slices())
+    instances = {f"{ITER}<{integer.rust}>": iter_class(integer) for integer in families.INTEGERS}
+    return rust_signature.Translator(option, families.TUPLES, slices(), instances)
 
 
 def build(items):
     """element type -> (members of the shared class, members of the mutable class)."""
     rules = translator(items)
     for name in list(SHARED_RULES) + list(MUT_RULES):
-        if not families.usable(items, f"{SLICE}::{name}"):
+        if not families.usable(items, TRAIT.get(name, f"{SLICE}::{name}")):
             raise ValueError(f"{SLICE}::{name} has a rule but is not a stable function on every packaged target")
     groups = {}
     for integer in families.INTEGERS:
         shared = [Member(integer, name, items, rules, False) for name in SHARED_RULES]
         mutable = [Member(integer, name, items, rules, True) for name in list(SHARED_RULES) + list(MUT_RULES)]
-        groups[integer.rust] = (shared, mutable)
+        groups[integer.rust] = (shared, mutable, iter_members(items, rules, integer))
     return groups
 
 
@@ -321,11 +360,13 @@ import java.util.Arrays;
  */
 @Rust(value = "{SLICE}", instance = "[{integer.rust}]", part = "{reference}")
 public final class {name} {{
-    final {carrier}[] data;
-    final int offset;
-    final int length;
+    /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
+    public final {carrier}[] data;
+    public final int offset;
+    public final int length;
 
-    {name}({carrier}[] data, int offset, int length) {{
+    /** A view of a range of a Java array, which is not copied and not checked. Not a Rust function. */
+    public {name}({carrier}[] data, int offset, int length) {{
         this.data = data;
         this.offset = offset;
         this.length = length;
@@ -350,13 +391,226 @@ public final class {name} {{
 """
 
 
+# ---- the iterator of a shared slice --------------------------------------------------------
+
+ITERATOR = "core::iter::Iterator"
+MOVED = "; Rust moves the iterator, here it is left empty"
+# Rust function -> (Java body, the Rust call on `it`, what differs from Rust beyond the item type).
+ITER_RULES = {
+    f"{ITER}::as_slice": ("return new {S}(data, start, end - start);", "it.as_slice()", None),
+    f"{ITERATOR}::next": ("return start == end ? Option.none() : Option.some(data[start++]);", "it.next()", ""),
+    f"{ITERATOR}::nth": ("""if (Long.compareUnsigned(n, end - start) >= 0) {
+            start = end;
+            return Option.none();
+        }
+        start += (int) n;
+        return Option.some(data[start++]);""", "it.nth(a1)", ""),
+    f"{ITERATOR}::count": ("""long count = end - start;
+        start = end;
+        return count;""", "it.by_ref().count()", MOVED),
+    f"{ITERATOR}::last": ("""if (start == end) return Option.none();
+        start = end;
+        return Option.some(data[end - 1]);""", "it.by_ref().last()", MOVED),
+    f"{ITERATOR}::max": ("""if (start == end) return Option.none();
+        {C} best = data[start++];
+        while (start < end) {
+            {C} value = data[start++];
+            if ({GREATER}) best = value;
+        }
+        return Option.some(best);""", "it.by_ref().max()", MOVED),
+    f"{ITERATOR}::min": ("""if (start == end) return Option.none();
+        {C} best = data[start++];
+        while (start < end) {
+            {C} value = data[start++];
+            if ({LESS}) best = value;
+        }
+        return Option.some(best);""", "it.by_ref().min()", MOVED),
+    f"{ITERATOR}::all": ("""while (start < end) {
+            if (!f.test(data[start++])) return false;
+        }
+        return true;""", "it.all(|value| *value == a1)", ""),
+    f"{ITERATOR}::any": ("""while (start < end) {
+            if (f.test(data[start++])) return true;
+        }
+        return false;""", "it.any(|value| *value == a1)", ""),
+    f"{ITERATOR}::position": ("""for (long index = 0; start < end; index++) {
+            if (predicate.test(data[start++])) return Option.some(index);
+        }
+        return Option.none();""", "it.position(|value| *value == a1)", ""),
+    "core::iter::ExactSizeIterator::len": ("return end - start;", "it.len()", None),
+    "core::iter::DoubleEndedIterator::next_back": ("return start == end ? Option.none() : Option.some(data[--end]);",
+                                                   "it.next_back()", ""),
+    "core::iter::DoubleEndedIterator::nth_back": ("""if (Long.compareUnsigned(n, end - start) >= 0) {
+            end = start;
+            return Option.none();
+        }
+        end -= (int) n;
+        return Option.some(data[--end]);""", "it.nth_back(a1)", ""),
+}
+SKIPS = [0, 1]
+
+
+class IterMember:
+    """One function of core::slice::Iter<'_, T> for one element type."""
+
+    def __init__(self, integer, path, items, rules):
+        self.integer, self.path = integer, path
+        self.body, self.rust_call, self.difference = ITER_RULES[path]
+        self.name = path.rsplit("::", 1)[1]
+        self.java_class = iter_class(integer)
+        self.inherent = path.startswith(ITER + "::")
+        self.instance = f"{ITER}<{integer.rust}>"
+        self.identifier = f"Iter<{integer.rust}>::{self.name}"
+        self.item = items[path]
+        if self.inherent:
+            self.translation = rules.translate(path, self.item, f"Iter<{integer.rust}>", self.java_class)
+        else:
+            self.translation = rules.translate(path, self.item, "", self.java_class, ITER, {"Self::Item": f"&{integer.rust}"})
+        if self.translation.reasons:
+            raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
+        self.signature = rust_signature.parse(self.item["signature"])
+        self.result = self.signature.result.text
+        # (kind, name) after the receiver: a size, or a predicate that compares with an element.
+        self.inputs = [("predicate" if kind.startswith("Predicate") else "size", f"a{index + 1}")
+                       for index, (_, kind) in enumerate(self.translation.parameters)]
+
+    def java(self):
+        t = self.integer
+        body = self.body.replace("{C}", t.carrier).replace("{S}", shared_class(t)) \
+            .replace("{GREATER}", f"{t.compare('value', 'best')} >= 0").replace("{LESS}", f"{t.compare('value', 'best')} < 0")
+        if self.inherent:
+            tag = f'@Rust("#{self.name}")'
+        elif self.difference is None:
+            tag = f'@Rust(value = "{self.path}", part = "{self.instance}")'
+        else:
+            tag = (f'@Rust(value = "{self.path}", part = "{self.instance}", '
+                   f'adapted = "the item is a &{t.rust}, returned or passed by value{self.difference}")')
+        return (f"    /**\n     * {{@code {self.path}}}: {{@code {self.item['signature']}}}.\n     */\n"
+                f"    {tag}\n    public {self.translation.java(self.java_class)} {{\n        {body}\n    }}\n")
+
+    def rust_show(self):
+        carrier = families.CARRIER[self.integer.carrier][0]
+        none = 'None => String::from("none")'
+        return {
+            "Option<Self::Item>": f"match r {{ Some(value) => (*value as {carrier}).to_string(), {none} }}",
+            "Option<usize>": f"match r {{ Some(value) => (value as i64).to_string(), {none} }}",
+            "usize": "(r as i64).to_string()", "bool": "r.to_string()", "&'a [T]": 'format!("{:?}", r)',
+        }[self.result]
+
+    def rust_cases(self):
+        t = self.integer.rust
+        literal = lambda value: families.rust_literal(self.integer, value)
+        rows = ", ".join(f'("{text(values)}", &[{", ".join(literal(value) for value in values)}] as &[{t}])' for values in STATES)
+        code = (f"    for &(t_v, i_v) in &[{rows}] {{\n"
+                f"    for &(t_s, skip) in &[{', '.join(f'(\"{skip}\", {skip}usize)' for skip in SKIPS)}] {{\n")
+        texts = ["t_v", "t_s"]
+        for kind, name in self.inputs:
+            texts.append(f"t_{name}")
+            if kind == "size":
+                rows = ", ".join(f'("{size}", {size}usize)' for size in SIZES)
+            else:
+                rows = ", ".join(f'("{self.integer.carried(value)}", {literal(value)})' for value in [1, 2, 7, GUARD])
+            code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
+        code += (f"        let out = catch_unwind(AssertUnwindSafe(|| {{\n"
+                 f"            let mut it = i_v.iter();\n"
+                 f"            for _ in 0..skip {{ it.next(); }}\n"
+                 f"            let r = {self.rust_call};\n"
+                 f"            let shown = {self.rust_show()};\n"
+                 f"            [shown, format!(\"{{:?}}\", it)].join(\"~\")\n"
+                 f"        }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
+                 f"        println!(\"{self.identifier}\\t{{}}\\t{{}}\", [{', '.join(texts)}].join(\",\"), out);\n")
+        return code + "    }\n" * len(texts)
+
+    def java_case(self):
+        suffix = self.integer.java_class
+        arguments = []
+        for position, (kind, _) in enumerate(self.inputs, 2):
+            if kind == "size":
+                arguments.append(f"Long.parseLong(a[{position}])")
+            else:
+                arguments.append(f"value -> value == {families.java_parse(self.integer.carrier, f'a[{position}]')}")
+        return (f'            case "{self.identifier}" -> guard(() -> {{ var it = {shared_class(self.integer)}.of(elements{suffix}(a[0])).iter(); '
+                f"for (int skip = Integer.parseInt(a[1]); skip > 0; skip--) it.next(); "
+                f"var r = it.{self.translation.name}({', '.join(arguments)}); return show(r) + \"~\" + it; }});\n")
+
+    def native_reason(self):
+        return "a closure has no native form yet" if any(kind == "predicate" for kind, _ in self.inputs) else None
+
+    def row(self):
+        t, carrier = self.integer.rust, families.CARRIER[self.integer.carrier][0]
+        rust_name = f"__rjc_{self.java_class.lower()}_{self.name}"
+        parameters = [f"it: &mut {ITER}<'a, {t}>"] + [f"{name}: i64" for _, name in self.inputs]
+        call = self.rust_call.replace("a1", "a1 as usize")
+        result, body = {
+            "Option<Self::Item>": (f"Option<{carrier}>", f"{call}.map(|value| *value as {carrier})"),
+            "Option<usize>": ("Option<i64>", f"{call}.map(|value| value as i64)"),
+            "usize": ("i64", f"{call} as i64"), "bool": ("bool", call), "&'a [T]": (f"&'a [{t}]", call),
+        }[self.result]
+        source = (f"#[inline]\nfn {rust_name}<'a>({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
+                  f"    __rjc_catch(move || {body})\n}}\n")
+        return families.Row(f"dev.rjc.rust.{self.java_class}", self.translation.name, len(self.translation.parameters),
+                            True, True, rust_name, source)
+
+
+def iter_members(items, rules, integer):
+    for path in ITER_RULES:
+        if not families.usable(items, path):
+            raise ValueError(f"{path} has a rule but is not a stable function on every packaged target")
+    return [IterMember(integer, path, items, rules) for path in ITER_RULES]
+
+
+def iter_file(integer, members):
+    name, carrier = iter_class(integer), integer.carrier
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.util.function.Predicate;
+
+/**
+ * Rust's {{@code core::slice::Iter<'_, {integer.rust}>}}: the iterator that {{@code iter()}} of a shared slice returns.
+ *
+ * <p>Rust's iterator yields {{@code &{integer.rust}}}; here the value is returned. A Rust function that
+ * takes the iterator by value ({{@code count}}, {{@code last}}, {{@code min}}, {{@code max}}) moves it; Java cannot
+ * express a move, so here it is left empty, like {{@code it.by_ref().count()}} in Rust. On the JVM
+ * the iterator reads a Java array and Rust's borrow rules are not enforced; in native code it is
+ * the real Rust iterator. Java's {{@code for (x : slice)}} is not provided: call {{@code next()}}.
+ */
+@Rust(value = "{ITER}", instance = "Iter<{integer.rust}>")
+public final class {name} {{
+    private final {carrier}[] data;
+    private int start;
+    private int end;
+
+    /** The iterator over a range of a Java array. Not a Rust function. */
+    public {name}({carrier}[] data, int start, int end) {{
+        this.data = data;
+        this.start = start;
+        this.end = end;
+    }}
+
+    /** The remaining elements as Rust's {{@code Debug}} prints the iterator. */
+    @Override public String toString() {{
+        var text = new StringBuilder("Iter([");
+        for (int index = start; index < end; index++) {{
+            if (index != start) text.append(", ");
+            text.append({generate_vec.shown(integer, "data[index]")});
+        }}
+        return text.append("])").toString();
+    }}
+
+{chr(10).join(member.java() for member in members)}}}
+"""
+
+
 def test_class(groups):
     dispatch = "".join(f'                    case "[{rust}]" -> call{families.BY_RUST[rust].java_class}(fields[0], arguments);\n'
                        for rust in groups)
     methods = ""
-    for rust, (_, mutable) in groups.items():
+    for rust, (_, mutable, iterator) in groups.items():
         integer = families.BY_RUST[rust]
         suffix, carrier = integer.java_class, integer.carrier
+        dispatch += f'                    case "Iter<{rust}>" -> call{suffix}(fields[0], arguments);\n'
         methods += f"""
     private static {carrier}[] elements{suffix}(String text) {{
         String[] texts = text.isEmpty() ? new String[0] : text.split(";");
@@ -377,11 +631,11 @@ def test_class(groups):
 
     private static String call{suffix}(String function, String[] a) {{
         return switch (function) {{
-{''.join(member.java_case() for member in mutable)}            default -> throw new AssertionError("no generated function for " + function);
+{''.join(member.java_case() for member in mutable + iterator)}            default -> throw new AssertionError("no generated function for " + function);
         }};
     }}
 """
-    count = sum(len(mutable) for _, mutable in groups.values())
+    count = sum(len(mutable) + len(iterator) for _, mutable, iterator in groups.values())
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -460,7 +714,7 @@ fn middle<T: Copy>(items: &[T], guard: T) -> Vec<T> {
 
 fn main() {
     std::panic::set_hook(Box::new(|_| {}));
-""" + "".join(member.rust_cases() for _, mutable in groups.values() for member in mutable) + "}\n")
+""" + "".join(member.rust_cases() for _, mutable, iterator in groups.values() for member in mutable + iterator) + "}\n")
 
 
 class Generated:
@@ -469,11 +723,13 @@ class Generated:
     def __init__(self, items):
         self.groups = build(items)
         self.files, self.rows, types = {}, [], []
-        for rust, (shared, mutable) in self.groups.items():
+        for rust, (shared, mutable, iterator) in self.groups.items():
             integer = families.BY_RUST[rust]
             self.files[JAVA / f"{shared_class(integer)}.java"] = slice_class(integer, shared, False)
             self.files[JAVA / f"{mut_class(integer)}.java"] = slice_class(integer, mutable, True)
-            self.rows += [member.row() for member in shared + mutable if member.native_reason() is None]
+            self.files[JAVA / f"{iter_class(integer)}.java"] = iter_file(integer, iterator)
+            self.rows += [member.row() for member in shared + mutable + iterator if member.native_reason() is None]
+            types.append((f"dev.rjc.rust.{iter_class(integer)}", (f"{ITER}<'_, {rust}>", f"<[{rust}]>::iter(&[])", "owned")))
             # The implicit reborrow, as a function.
             name = f"__rjc_{mut_class(integer).lower()}_shared"
             self.rows.append(families.Row(f"dev.rjc.rust.{mut_class(integer)}", "shared", 0, True, False, name,
@@ -482,8 +738,13 @@ class Generated:
             types.append((f"dev.rjc.rust.{shared_class(integer)}", (f"&[{rust}]", "&[]", "copy")))
             types.append((f"dev.rjc.rust.{mut_class(integer)}", (f"&mut [{rust}]", "&mut []", "reborrow")))
         self.files[TEST] = test_class(self.groups)
+        # Java class -> the Rust type it stands for.
+        self.rust_types = {}
+        for rust in self.groups:
+            integer = families.BY_RUST[rust]
+            self.rust_types.update({shared_class(integer): SLICE, mut_class(integer): SLICE, iter_class(integer): ITER})
         self.types = tuple(types)
-        self.count = sum(len(shared) + len(mutable) for shared, mutable in self.groups.values())
+        self.count = sum(len(shared) + len(mutable) + len(iterator) for shared, mutable, iterator in self.groups.values())
 
     def rust_program(self):
         return rust_program(self.groups)

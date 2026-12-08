@@ -1,11 +1,12 @@
 package demo.nativejar;
 
-import dev.rjc.runtime.Option;
-import dev.rjc.rust.SliceI32;
-import dev.rjc.rust.SliceMutI32;
-import dev.rjc.rust.Tuple2;
-import dev.rjc.rust.VecI32;
-import dev.rjc.rust.VecU8;
+import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.primitive.SliceI32;
+import dev.rjc.rust.core.slice.SliceIterI32;
+import dev.rjc.rust.primitive.SliceMutI32;
+import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.alloc.vec.VecI32;
+import dev.rjc.rust.alloc.vec.VecU8;
 
 /**
  * Native methods that use Rust's Vec. In native code a VecI32 is a real {@code Vec<i32>}: it has
@@ -92,5 +93,34 @@ public final class RustVectors {
         boolean prefixed = whole.startsWith(whole.splitAt(1)._0());
         values.push(1);
         return sum * 1000 + edited * 4 + (sorted ? 2 : 0) + (prefixed ? 1 : 0) + values.len() * 1000000;
+    }
+
+    /**
+     * Writes through an index, then walks the slice with its iterator from both ends. An index
+     * outside the slice panics, in Rust and here.
+     */
+    public static long iterate(int count, long at) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push(index * 3 - 4);
+        }
+        SliceMutI32 all = values.asMutSlice();
+        all.set(at, 50);
+        SliceI32 view = all.shared();
+        long total = view.index(at);
+        SliceIterI32 items = view.iter();
+        Option<Integer> back = items.nextBack();
+        Option<Integer> item = items.next();
+        while (item.isSome()) {
+            total = total * 3 + item.unwrapOr(0);
+            item = items.next();
+        }
+        SliceIterI32 rest = view.iter();
+        Option<Integer> third = rest.nth(2);
+        long left = rest.len();
+        long tail = rest.asSlice().len();
+        Option<Integer> largest = rest.max();
+        return total + back.unwrapOr(-1) * 7L + third.unwrapOr(-2) * 11L + left * 13 + tail * 17
+                + largest.unwrapOr(-3) * 19L + rest.count() * 23;
     }
 }

@@ -356,7 +356,7 @@ def families(items, provided, prefix="", minimum=2):
 
 def translator(ports, items):
     """A translator that knows the Java class tagged for each Rust type."""
-    tagged, tuples, slices = {}, set(), {}
+    tagged, tuples, slices, instances = {}, set(), {}, {}
     for port in ports:
         if port.member != "type" or not port.item:
             continue
@@ -371,8 +371,11 @@ def translator(ports, items):
         elif items[port.item]["kind"] in CONTAINERS and not port.instance:
             # A class for one instance of a generic Rust type (Vec<i32>) is not the class of the type.
             tagged[port.item] = java
+        elif "<" in port.instance:
+            # The class of one instance, found where a signature names that instance by its full path.
+            instances[port.item + port.instance[port.instance.index("<"):]] = java
     complete = {element: tuple(pair) for element, pair in slices.items() if all(pair)}
-    return rust_signature.Translator(rust_signature.class_map(tagged, items), tuples, complete)
+    return rust_signature.Translator(rust_signature.class_map(tagged, items), tuples, complete, instances)
 
 
 def translations(ports, items, prefix=""):
@@ -391,6 +394,89 @@ def blockers(translated):
         if len(translation.reasons) == len(missing) == 1:
             counts[next(iter(missing))] += 1
     return sorted(counts.items(), key=lambda entry: (-entry[1], entry[0]))
+
+
+# A reason from the translator -> the missing rule it stands for. The first match wins.
+REACH_RULES = (
+    (r"unsafe fn", "unsafe functions: verified safety conditions"),
+    (r"const generic", "const generic parameters"),
+    (r"methods of the primitive type (\w+)", "methods of the primitive type {0}"),
+    (r"(.+): no Java class is tagged for this Rust type", "a Java class for a Rust type"),
+    (r"&mut \w+: Java has no reference to a primitive|&mut self on a primitive", "&mut to a primitive"),
+    (r".*: associated type", "associated types (the implementor fixes them)"),
+    (r".*: trait object", "trait objects (dyn)"),
+    (r".*: opaque type", "opaque types (impl Trait)"),
+    (r".*: function pointer", "function pointers"),
+    (r".*: raw pointer", "raw pointers"),
+    (r"the function never returns", "functions that never return"),
+    (r"str by value|.*: unsized slice by value", "unsized values"),
+    (r"slice of|array of", "slices and arrays of non-primitives"),
+    (r".*no TupleN record", "tuples of other lengths"),
+    (r"no java.util.function type", "closures of other shapes"),
+    (r"receiver ", "receivers such as self: Pin<&mut Self>"),
+    (r"&mut str", "&mut str"),
+)
+# Java types a translated signature may use that native code has no value for yet.
+NOT_NATIVE = (
+    (r"\b(Supplier|BooleanSupplier|Runnable|Function|Predicate|Consumer|BiFunction|BiPredicate|BiConsumer)\b", "closures"),
+    (r"\bString\b", "strings"),
+    (r"\[\]", "Java arrays"),
+)
+
+
+def reach_rule(reason):
+    for pattern, rule in REACH_RULES:
+        match = re.match(pattern, reason)
+        if match:
+            return rule.format(*match.groups())
+    return "syntax without a rule: " + reason.split(":")[0][:40]
+
+
+def reach(ports, items):
+    """How far the signature rules reach into the stable snapshot, and what the rest waits for.
+
+    Returns (function rows, stable rows on every target, status counts, native-ready count,
+    what keeps translated signatures from native code, greedy order of missing rules as
+    (rule, functions it blocks, functions it newly unlocks given the rules above it),
+    the Rust types without a class by functions they alone block, how many native-ready functions
+    Java provides, the owners of those it does not).
+
+    A generic Rust function is one row here, whatever the number of instances Java has of it.
+    """
+    rules = translator(ports, items)
+    rows = [(identifier, item) for identifier, item in items.items() if rust_signature.function(item)]
+    stable = [(identifier, item) for identifier, item in rows
+              if item["targets"] == "all" and item["stability"].startswith("stable")]
+    status, native, waiting, blocked, types = defaultdict(int), 0, defaultdict(int), [], defaultdict(int)
+    provided, done, owners = {port.item for port in ports if port.item}, 0, defaultdict(int)
+    for identifier, item in stable:
+        translation = rules.translate(identifier, item)
+        status[translation.status] += 1
+        if not translation.reasons:
+            text = translation.java("Owner")
+            missing = [name for pattern, name in NOT_NATIVE if re.search(pattern, text)]
+            native += not missing
+            if not missing and identifier in provided:
+                done += 1
+            elif not missing:
+                owners[identifier.rsplit("::", 1)[0] if "::" in identifier else "(free function)"] += 1
+            for name in missing:
+                waiting[name] += 1
+            continue
+        blocked.append({reach_rule(reason) for reason in translation.reasons})
+        suffix = ": no Java class is tagged for this Rust type"
+        named = {reason[:-len(suffix)] for reason in translation.reasons if reason.endswith(suffix)}
+        if len(named) == len(translation.reasons) == 1:
+            types[next(iter(named))] += 1
+    order, solved, remaining = [], set(), list(blocked)
+    while remaining:
+        candidates = {rule for needs in remaining for rule in needs}
+        gain = lambda rule: sum(1 for needs in remaining if needs <= solved | {rule})
+        best = max(sorted(candidates), key=lambda rule: (gain(rule), sum(1 for needs in remaining if rule in needs)))
+        order.append((best, sum(1 for needs in blocked if best in needs), gain(best)))
+        solved.add(best)
+        remaining = [needs for needs in remaining if not needs <= solved]
+    return len(rows), len(stable), status, native, sorted(waiting.items(), key=lambda entry: -entry[1]), order,         sorted(types.items(), key=lambda entry: (-entry[1], entry[0])), done,         sorted(owners.items(), key=lambda entry: (-entry[1], entry[0]))
 
 
 def structure(ports, items):
@@ -545,6 +631,22 @@ def run(arguments):
             for identifier in implementations:
                 print("  " + describe(identifier, items))
         return 0
+    if arguments.reach:
+        total, stable, status, native, waiting, order, types, done, owners = reach(ports, items)
+        translated = status["exact"] + status["partial"]
+        print(f"{total} function rows; {stable} stable on every packaged target.")
+        print(f"Java signature: {translated} ({status['exact']} exact, {status['partial']} with notes); none: {status['none']}.")
+        print(f"Of the {translated}, {native} use only types native code has a value for; the others wait for: "
+              + ", ".join(f"{name} ({count})" for name, count in waiting) + ".")
+        print(f"Of those {native}, {done} are provided in Java; {native - done} are not. Their owners: "
+              + ", ".join(f"{name} ({count})" for name, count in owners[:arguments.limit or 25]) + ".")
+        print("Missing rules, in the order that unlocks most (blocks = functions that need the rule; "
+              "unlocks = functions translated once this rule and those above exist):")
+        for rule, blocks, unlocks in order[:arguments.limit or 25]:
+            print(f"  {unlocks:6} unlocks  {blocks:6} blocks  {rule}")
+        print("Rust types without a Java class, by the functions each alone blocks: "
+              + ", ".join(f"{name} ({count})" for name, count in types[:arguments.limit or 25]))
+        return 0
     if arguments.translate is not None:
         translated = translations(ports, items, rust_snapshot.resolve(arguments.translate, items, aliases) or arguments.translate)
         counts = defaultdict(int)
@@ -624,6 +726,7 @@ def add_arguments(parser):
     parser.add_argument("--families", metavar="PREFIX", nargs="?", const="",
                         help="group members that share a name across types, optionally under an id prefix")
     parser.add_argument("--minimum", type=int, default=2, help="with --families: smallest group to show")
+    parser.add_argument("--reach", action="store_true", help="measure how far the signature rules reach and which missing rules unlock most")
     parser.add_argument("--translate", metavar="PREFIX", help="show the Java signature the rules give each function under an id prefix")
     parser.add_argument("--status", choices=("exact", "partial", "none"), help="with --translate: only this outcome")
     parser.add_argument("--structure", action="store_true", help="compare tagged Java methods with the translated Rust signatures")

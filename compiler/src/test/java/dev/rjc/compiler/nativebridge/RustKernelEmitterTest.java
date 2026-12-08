@@ -71,7 +71,7 @@ class RustKernelEmitterTest {
 
     @Test void lowersAVecToActualRustVecAndKeepsItInOneLocal() throws Exception {
         String source = """
-                import dev.rjc.rust.VecI32;
+                import dev.rjc.rust.alloc.vec.VecI32;
                 class Kernels {
                     public static int pick(int x, int y) {
                         VecI32 values = new VecI32();

@@ -103,8 +103,8 @@ class NativeExecutionTest {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
         Path source = Files.writeString(directory.resolve("Stale.java"), """
-                import dev.rjc.rust.SliceI32;
-                import dev.rjc.rust.VecI32;
+                import dev.rjc.rust.primitive.SliceI32;
+                import dev.rjc.rust.alloc.vec.VecI32;
                 public final class Stale {
                     public static long stale(int x) {
                         VecI32 values = new VecI32();

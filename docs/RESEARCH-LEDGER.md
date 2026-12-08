@@ -2065,3 +2065,18 @@ is MIT OR Apache-2.0; no implementation was copied.
   enforce borrow rules. Finding about RJC, not Rust: the JVM ownership
   checker's loans end only at `close()`, so it cannot model generated
   slices without last-use liveness.
+- D054 (verified finding, 2026-12-08): slice index and iterator. Rust
+  1.94.1 snapshot lines: `core::ops::Index::index` `core/src/ops/index.rs:73`;
+  impls for slices `core/src/slice/index.rs:11` and `:25`; `slice::iter`
+  `core/src/slice/mod.rs:1040`; `core::slice::Iter::as_slice`
+  `core/src/slice/iter.rs:137`; `Iterator::next` `:76`, `count` `:222`,
+  `last` `:254`, `nth` `:378`, `all` `:2769`, `any` `:2822`, `position`
+  `:3067`, `max` `:3181`, `min` `:3217` of
+  `core/src/iter/traits/iterator.rs`; `DoubleEndedIterator::next_back`
+  `double_ended.rs:94`, `nth_back` `:191`; `ExactSizeIterator::len`
+  `exact_size.rs:116`. Signatures from the snapshot; bodies not read.
+  Execution evidence: 350 functions, 10,000 cases in `rust-slice.tsv`.
+  Native evidence: `RustVectors.iterate` equals the plain Java run.
+  Adaptation, stated on each method: consuming functions were measured
+  as `it.by_ref().f()`. Negative results: `sum` has no rule (overflow
+  panics only with debug assertions); closures have no native form.

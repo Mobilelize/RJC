@@ -1,10 +1,10 @@
 package demo.nativejar;
 
-import dev.rjc.runtime.Option;
-import dev.rjc.runtime.Result;
-import dev.rjc.rust.I32;
-import dev.rjc.rust.Ordering;
-import dev.rjc.rust.Tuple2;
+import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.primitive.I32;
+import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.primitive.Tuple2;
 
 /**
  * Native methods that keep Rust library values in locals, pass them between Rust functions and

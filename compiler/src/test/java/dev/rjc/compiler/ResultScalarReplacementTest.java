@@ -14,7 +14,7 @@ class ResultScalarReplacementTest {
 
     @Test void scalarizesDirectAndPatternPayloadsWithoutChangingIntegerExecution() throws Exception {
         Path source = write("Local", """
-                import dev.rjc.runtime.Result;
+                import dev.rjc.rust.core.result.Result;
                 public class Local {
                     static int direct(int x) {
                         return ((Result.Ok<Integer, String>) Result.<Integer, String>ok(x)).value() + 1;
@@ -51,7 +51,7 @@ class ResultScalarReplacementTest {
 
     @Test void retainsEscapingAndFallibleResultsAndMethodsWithHandlers() throws Exception {
         Path source = write("Untouched", """
-                import dev.rjc.runtime.Result;
+                import dev.rjc.rust.core.result.Result;
                 class Untouched {
                     static Result<Integer, String> escape(int value) { return Result.ok(value); }
                     static int failure(int value) {
@@ -79,7 +79,7 @@ class ResultScalarReplacementTest {
 
     @Test void rejectsClasspathReplacementBeforePublishing() throws Exception {
         Path source = write("Result", """
-                package dev.rjc.runtime;
+                package dev.rjc.rust.core.result;
                 public interface Result<T, E> {
                     static <T, E> Result<T, E> ok(T value) { throw new AssertionError("replacement"); }
                     record Ok<T, E>(T value) implements Result<T, E> {}
@@ -100,7 +100,7 @@ class ResultScalarReplacementTest {
     }
 
     private static String runtime() throws Exception {
-        return Path.of(dev.rjc.runtime.Result.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
+        return Path.of(dev.rjc.rust.core.result.Result.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
     }
 
     private static Result compile(Path source, Path output, String optimization, String classpath) {

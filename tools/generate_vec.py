@@ -541,6 +541,9 @@ class Generated:
         self.files = {JAVA / f"{class_name(families.BY_RUST[rust])}.java": vec_class(families.BY_RUST[rust], group)
                       for rust, group in self.groups.items()}
         self.files[JAVA / "Panic.java"] = panic_class()
+        # Java class -> the Rust type it stands for; Panic is no Rust type.
+        self.rust_types = {class_name(families.BY_RUST[rust]): VEC for rust in self.groups}
+        self.rust_types["Panic"] = ""
         self.files[TEST] = test_class(self.groups)
         self.count = sum(len(group) for group in self.groups.values())
         self.rows = [member.row() for group in self.groups.values() for member in group if member.native_reason() is None]

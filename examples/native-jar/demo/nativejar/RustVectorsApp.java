@@ -14,7 +14,8 @@ public final class RustVectorsApp {
             for (long at : new long[] {0, 1, 4, 9, 101, -1}) {
                 text.append(guard(() -> RustVectors.edit(count, at))).append(' ')
                         .append(guard(() -> RustVectors.splitAndAppend(count, at))).append(' ')
-                        .append(guard(() -> RustVectors.slices(count, at))).append('\n');
+                        .append(guard(() -> RustVectors.slices(count, at))).append(' ')
+                        .append(guard(() -> RustVectors.iterate(count, at))).append('\n');
             }
         }
         text.append(RustVectors.bytes((byte) -1, (byte) 2)).append('\n');

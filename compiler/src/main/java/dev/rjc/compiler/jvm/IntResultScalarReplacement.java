@@ -1,6 +1,6 @@
 package dev.rjc.compiler.jvm;
 
-import dev.rjc.runtime.Result;
+import dev.rjc.rust.core.result.Result;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +21,7 @@ import static org.objectweb.asm.Opcodes.*;
 
 /** Eliminates a fresh Result.Ok and its boxed payload when only the scalar is observed. */
 public final class IntResultScalarReplacement {
-    private static final String RESULT = "dev/rjc/runtime/Result";
+    private static final String RESULT = "dev/rjc/rust/core/result/Result";
     private static final String OK = RESULT + "$Ok";
     private static final String INTEGER = "java/lang/Integer";
 

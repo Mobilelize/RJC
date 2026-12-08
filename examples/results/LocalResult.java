@@ -1,4 +1,4 @@
-import dev.rjc.runtime.Result;
+import dev.rjc.rust.core.result.Result;
 
 public final class LocalResult {
     public static int calculate(int value) {

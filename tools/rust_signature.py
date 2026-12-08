@@ -268,9 +268,12 @@ class Translator:
     `classes` maps a Rust type, by full id or unambiguous short name, to the Java class tagged for
     it; build it with class_map. `tuples` holds the tuple lengths that have a TupleN record.
     `slices` maps an element type to the classes generated for its shared and mutable slice.
+    `instances` maps one instance of a generic Rust type, written like `core::slice::Iter<i32>`,
+    to the Java class generated for that instance.
     """
 
-    def __init__(self, classes=None, tuples=(), slices=None):
+    def __init__(self, classes=None, tuples=(), slices=None, instances=None):
+        self.instances = instances or {}
         self.classes = classes or {}
         self.tuples = set(tuples)
         # element type -> (class of &[T], class of &mut [T]), for the elements that have slice classes
@@ -375,6 +378,11 @@ class Translator:
                 return "String"
             if kind.name in self.bindings:      # an associated type the caller fixed, such as I::Output
                 return self.java(self.bindings[kind.name], out, generics, boxed)
+            if kind.arguments and self.instances:
+                concrete = ", ".join(self.bound(argument).text for argument in kind.arguments)
+                java = self.instances.get(f"{kind.name}<{concrete}>")
+                if java:
+                    return java
             java = self.lookup(kind.name)
             if java is None:
                 out.reasons.append(f"{kind.name}: no Java class is tagged for this Rust type")

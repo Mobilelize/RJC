@@ -131,7 +131,7 @@ class RepositoryTest(unittest.TestCase):
         self.assertTrue(rust_ports.generate(ROOT, True), "run python tools/rjc_dev.py generate")
         tags = {(port.tag, port.part): port.java for port in rust_ports.collect(ROOT)}
         # One generic Rust type has a Java class per instance; the part keeps their tags apart.
-        self.assertEqual("dev.rjc.rust.VecI32.push", tags[("alloc::vec::Vec::push", "Vec<i32>")])
+        self.assertEqual("dev.rjc.rust.alloc.vec.VecI32.push", tags[("alloc::vec::Vec::push", "Vec<i32>")])
 
 
 if __name__ == "__main__":

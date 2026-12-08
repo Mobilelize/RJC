@@ -288,16 +288,16 @@ class NativeSemanticCoverageTest {
 
     @Test void rustLibraryClassesAreTrustedOnlyFromTheRuntime() throws Exception {
         // A source file with the name of a Rust library class could give its methods any body.
-        Path impostor = Files.createDirectories(directory.resolve("dev/rjc/rust")).resolve("I32.java");
+        Path impostor = Files.createDirectories(directory.resolve("dev/rjc/rust/primitive")).resolve("I32.java");
         Files.writeString(impostor, """
-                package dev.rjc.rust;
+                package dev.rjc.rust.primitive;
                 public final class I32 {
                     public static int wrappingAdd(int self, int rhs) { return 99; }
                 }
                 """);
         Path entry = Files.writeString(directory.resolve("Uses.java"), """
                 class Uses {
-                    public static int add(int x, int y) { return dev.rjc.rust.I32.wrappingAdd(x, y); }
+                    public static int add(int x, int y) { return dev.rjc.rust.primitive.I32.wrappingAdd(x, y); }
                 }
                 """);
         var failure = assertThrows(IllegalArgumentException.class,

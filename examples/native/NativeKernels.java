@@ -1,4 +1,4 @@
-import dev.rjc.rust.VecI32;
+import dev.rjc.rust.alloc.vec.VecI32;
 
 public final class NativeKernels {
     public static int sum(int[] values) {

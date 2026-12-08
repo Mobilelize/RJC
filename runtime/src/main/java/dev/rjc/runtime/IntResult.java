@@ -1,5 +1,6 @@
 package dev.rjc.runtime;
 
+import dev.rjc.rust.core.result.Result;
 import java.util.Objects;
 
 /** A primitive integer success or a recoverable error. */

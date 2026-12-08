@@ -353,6 +353,16 @@ rustc. Consequences decided here:
 Open: the native representation of `Option`, tuples, `Ordering` and
 `Vec*`; replacing `RjcIntVector` in the native compiler.
 
+### D-2026-12-08-01 — Java packages follow Rust's module tree
+
+Owner decision. A generated class is in `dev.rjc.rust.` plus the module
+path of its Rust type; primitive types, which have no module, are in
+`dev.rjc.rust.primitive`. `Option` and `Result` moved from
+`dev.rjc.runtime` to `dev.rjc.rust.core.option` and `.core.result`. The
+package is derived from the Rust path, never chosen by hand. Cost
+accepted: members shared between packages are public and documented as
+not Rust; native code cannot call them.
+
 ### D-2026-12-07-07 — `RjcIntVector` and its JVM borrow model are removed
 
 Owner decision. The hand-written `RjcIntVector` duplicated the generated

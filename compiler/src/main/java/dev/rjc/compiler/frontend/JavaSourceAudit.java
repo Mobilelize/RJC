@@ -504,12 +504,12 @@ public final class JavaSourceAudit {
     private static String outcomeVariant(ExecutableElement method) {
         if (!method.getModifiers().contains(javax.lang.model.element.Modifier.STATIC)) return null;
         return switch (method.getEnclosingElement().toString()) {
-            case "dev.rjc.runtime.Result" -> switch (method.getSimpleName().toString()) {
+            case "dev.rjc.rust.core.result.Result" -> switch (method.getSimpleName().toString()) {
                 case "ok" -> "Result.Ok";
                 case "err" -> "Result.Err";
                 default -> null;
             };
-            case "dev.rjc.runtime.Option" -> switch (method.getSimpleName().toString()) {
+            case "dev.rjc.rust.core.option.Option" -> switch (method.getSimpleName().toString()) {
                 case "some" -> "Option.Some";
                 case "none" -> "Option.None";
                 default -> null;

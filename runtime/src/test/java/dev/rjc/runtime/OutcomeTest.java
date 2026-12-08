@@ -1,5 +1,7 @@
 package dev.rjc.runtime;
 
+import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.core.result.Result;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
