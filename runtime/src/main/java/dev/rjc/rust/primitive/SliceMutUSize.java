@@ -2,7 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
-import dev.rjc.rust.core.slice.SliceIterUSize;
+import dev.rjc.rust.core.slice.IterUSize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
@@ -100,7 +100,7 @@ public final class SliceMutUSize {
      * {@code slice::iter}: {@code impl<T> const fn(&self) -> core::slice::Iter<'_, T>}.
      */
     @Rust(value = "#iter", part = "&mut [usize]")
-    public SliceIterUSize iter() {
+    public IterUSize iter() {
         return shared().iter();
     }
 

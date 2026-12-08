@@ -231,6 +231,10 @@ public final class RustIntegers {
         return I8.checkedDiv(a0, a1).unwrapOr((byte) 0);
     }
 
+    public static byte i8SaturatingDiv(byte a0, byte a1) {
+        return I8.saturatingDiv(a0, a1);
+    }
+
     public static byte i8StrictDiv(byte a0, byte a1) {
         return I8.strictDiv(a0, a1);
     }
@@ -353,6 +357,198 @@ public final class RustIntegers {
 
     public static byte i8UnboundedShr(byte a0, int a1) {
         return I8.unboundedShr(a0, a1);
+    }
+
+    public static boolean i8CheckedPowIsSome(byte a0, int a1) {
+        return I8.checkedPow(a0, a1).isSome();
+    }
+
+    public static byte i8CheckedPowUnwrapOr(byte a0, int a1) {
+        return I8.checkedPow(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte i8OverflowingPow0(byte a0, int a1) {
+        return I8.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean i8OverflowingPow1(byte a0, int a1) {
+        return I8.overflowingPow(a0, a1)._1();
+    }
+
+    public static byte i8SaturatingPow(byte a0, int a1) {
+        return I8.saturatingPow(a0, a1);
+    }
+
+    public static byte i8StrictPow(byte a0, int a1) {
+        return I8.strictPow(a0, a1);
+    }
+
+    public static int i8Ilog(byte a0, byte a1) {
+        return I8.ilog(a0, a1);
+    }
+
+    public static boolean i8CheckedIlogIsSome(byte a0, byte a1) {
+        return I8.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int i8CheckedIlogUnwrapOr(byte a0, byte a1) {
+        return I8.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i8Ilog10(byte a0) {
+        return I8.ilog10(a0);
+    }
+
+    public static boolean i8CheckedIlog10IsSome(byte a0) {
+        return I8.checkedIlog10(a0).isSome();
+    }
+
+    public static int i8CheckedIlog10UnwrapOr(byte a0) {
+        return I8.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static byte i8Isqrt(byte a0) {
+        return I8.isqrt(a0);
+    }
+
+    public static boolean i8CheckedIsqrtIsSome(byte a0) {
+        return I8.checkedIsqrt(a0).isSome();
+    }
+
+    public static byte i8CheckedIsqrtUnwrapOr(byte a0) {
+        return I8.checkedIsqrt(a0).unwrapOr((byte) 0);
+    }
+
+    public static byte i8Midpoint(byte a0, byte a1) {
+        return I8.midpoint(a0, a1);
+    }
+
+    public static byte i8ToLe(byte a0) {
+        return I8.toLe(a0);
+    }
+
+    public static byte i8FromLe(byte a0) {
+        return I8.fromLe(a0);
+    }
+
+    public static byte i8ToBe(byte a0) {
+        return I8.toBe(a0);
+    }
+
+    public static byte i8FromBe(byte a0) {
+        return I8.fromBe(a0);
+    }
+
+    public static byte i8MinValue() {
+        return I8.minValue();
+    }
+
+    public static byte i8MaxValue() {
+        return I8.maxValue();
+    }
+
+    public static byte i8WrappingAddUnsigned(byte a0, byte a1) {
+        return I8.wrappingAddUnsigned(a0, a1);
+    }
+
+    public static byte i8OverflowingAddUnsigned0(byte a0, byte a1) {
+        return I8.overflowingAddUnsigned(a0, a1)._0();
+    }
+
+    public static boolean i8OverflowingAddUnsigned1(byte a0, byte a1) {
+        return I8.overflowingAddUnsigned(a0, a1)._1();
+    }
+
+    public static boolean i8CheckedAddUnsignedIsSome(byte a0, byte a1) {
+        return I8.checkedAddUnsigned(a0, a1).isSome();
+    }
+
+    public static byte i8CheckedAddUnsignedUnwrapOr(byte a0, byte a1) {
+        return I8.checkedAddUnsigned(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte i8SaturatingAddUnsigned(byte a0, byte a1) {
+        return I8.saturatingAddUnsigned(a0, a1);
+    }
+
+    public static byte i8StrictAddUnsigned(byte a0, byte a1) {
+        return I8.strictAddUnsigned(a0, a1);
+    }
+
+    public static byte i8WrappingSubUnsigned(byte a0, byte a1) {
+        return I8.wrappingSubUnsigned(a0, a1);
+    }
+
+    public static byte i8OverflowingSubUnsigned0(byte a0, byte a1) {
+        return I8.overflowingSubUnsigned(a0, a1)._0();
+    }
+
+    public static boolean i8OverflowingSubUnsigned1(byte a0, byte a1) {
+        return I8.overflowingSubUnsigned(a0, a1)._1();
+    }
+
+    public static boolean i8CheckedSubUnsignedIsSome(byte a0, byte a1) {
+        return I8.checkedSubUnsigned(a0, a1).isSome();
+    }
+
+    public static byte i8CheckedSubUnsignedUnwrapOr(byte a0, byte a1) {
+        return I8.checkedSubUnsigned(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte i8SaturatingSubUnsigned(byte a0, byte a1) {
+        return I8.saturatingSubUnsigned(a0, a1);
+    }
+
+    public static byte i8StrictSubUnsigned(byte a0, byte a1) {
+        return I8.strictSubUnsigned(a0, a1);
+    }
+
+    public static byte i8WrappingDivEuclid(byte a0, byte a1) {
+        return I8.wrappingDivEuclid(a0, a1);
+    }
+
+    public static byte i8OverflowingDivEuclid0(byte a0, byte a1) {
+        return I8.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean i8OverflowingDivEuclid1(byte a0, byte a1) {
+        return I8.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean i8CheckedDivEuclidIsSome(byte a0, byte a1) {
+        return I8.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static byte i8CheckedDivEuclidUnwrapOr(byte a0, byte a1) {
+        return I8.checkedDivEuclid(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte i8StrictDivEuclid(byte a0, byte a1) {
+        return I8.strictDivEuclid(a0, a1);
+    }
+
+    public static byte i8WrappingRemEuclid(byte a0, byte a1) {
+        return I8.wrappingRemEuclid(a0, a1);
+    }
+
+    public static byte i8OverflowingRemEuclid0(byte a0, byte a1) {
+        return I8.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean i8OverflowingRemEuclid1(byte a0, byte a1) {
+        return I8.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean i8CheckedRemEuclidIsSome(byte a0, byte a1) {
+        return I8.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static byte i8CheckedRemEuclidUnwrapOr(byte a0, byte a1) {
+        return I8.checkedRemEuclid(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte i8StrictRemEuclid(byte a0, byte a1) {
+        return I8.strictRemEuclid(a0, a1);
     }
 
     public static boolean i8CmpIsLt(byte a0, byte a1) {
@@ -571,6 +767,10 @@ public final class RustIntegers {
         return I16.checkedDiv(a0, a1).unwrapOr((short) 0);
     }
 
+    public static short i16SaturatingDiv(short a0, short a1) {
+        return I16.saturatingDiv(a0, a1);
+    }
+
     public static short i16StrictDiv(short a0, short a1) {
         return I16.strictDiv(a0, a1);
     }
@@ -693,6 +893,198 @@ public final class RustIntegers {
 
     public static short i16UnboundedShr(short a0, int a1) {
         return I16.unboundedShr(a0, a1);
+    }
+
+    public static boolean i16CheckedPowIsSome(short a0, int a1) {
+        return I16.checkedPow(a0, a1).isSome();
+    }
+
+    public static short i16CheckedPowUnwrapOr(short a0, int a1) {
+        return I16.checkedPow(a0, a1).unwrapOr((short) 0);
+    }
+
+    public static short i16OverflowingPow0(short a0, int a1) {
+        return I16.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean i16OverflowingPow1(short a0, int a1) {
+        return I16.overflowingPow(a0, a1)._1();
+    }
+
+    public static short i16SaturatingPow(short a0, int a1) {
+        return I16.saturatingPow(a0, a1);
+    }
+
+    public static short i16StrictPow(short a0, int a1) {
+        return I16.strictPow(a0, a1);
+    }
+
+    public static int i16Ilog(short a0, short a1) {
+        return I16.ilog(a0, a1);
+    }
+
+    public static boolean i16CheckedIlogIsSome(short a0, short a1) {
+        return I16.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int i16CheckedIlogUnwrapOr(short a0, short a1) {
+        return I16.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i16Ilog10(short a0) {
+        return I16.ilog10(a0);
+    }
+
+    public static boolean i16CheckedIlog10IsSome(short a0) {
+        return I16.checkedIlog10(a0).isSome();
+    }
+
+    public static int i16CheckedIlog10UnwrapOr(short a0) {
+        return I16.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static short i16Isqrt(short a0) {
+        return I16.isqrt(a0);
+    }
+
+    public static boolean i16CheckedIsqrtIsSome(short a0) {
+        return I16.checkedIsqrt(a0).isSome();
+    }
+
+    public static short i16CheckedIsqrtUnwrapOr(short a0) {
+        return I16.checkedIsqrt(a0).unwrapOr((short) 0);
+    }
+
+    public static short i16Midpoint(short a0, short a1) {
+        return I16.midpoint(a0, a1);
+    }
+
+    public static short i16ToLe(short a0) {
+        return I16.toLe(a0);
+    }
+
+    public static short i16FromLe(short a0) {
+        return I16.fromLe(a0);
+    }
+
+    public static short i16ToBe(short a0) {
+        return I16.toBe(a0);
+    }
+
+    public static short i16FromBe(short a0) {
+        return I16.fromBe(a0);
+    }
+
+    public static short i16MinValue() {
+        return I16.minValue();
+    }
+
+    public static short i16MaxValue() {
+        return I16.maxValue();
+    }
+
+    public static short i16WrappingAddUnsigned(short a0, char a1) {
+        return I16.wrappingAddUnsigned(a0, a1);
+    }
+
+    public static short i16OverflowingAddUnsigned0(short a0, char a1) {
+        return I16.overflowingAddUnsigned(a0, a1)._0();
+    }
+
+    public static boolean i16OverflowingAddUnsigned1(short a0, char a1) {
+        return I16.overflowingAddUnsigned(a0, a1)._1();
+    }
+
+    public static boolean i16CheckedAddUnsignedIsSome(short a0, char a1) {
+        return I16.checkedAddUnsigned(a0, a1).isSome();
+    }
+
+    public static short i16CheckedAddUnsignedUnwrapOr(short a0, char a1) {
+        return I16.checkedAddUnsigned(a0, a1).unwrapOr((short) 0);
+    }
+
+    public static short i16SaturatingAddUnsigned(short a0, char a1) {
+        return I16.saturatingAddUnsigned(a0, a1);
+    }
+
+    public static short i16StrictAddUnsigned(short a0, char a1) {
+        return I16.strictAddUnsigned(a0, a1);
+    }
+
+    public static short i16WrappingSubUnsigned(short a0, char a1) {
+        return I16.wrappingSubUnsigned(a0, a1);
+    }
+
+    public static short i16OverflowingSubUnsigned0(short a0, char a1) {
+        return I16.overflowingSubUnsigned(a0, a1)._0();
+    }
+
+    public static boolean i16OverflowingSubUnsigned1(short a0, char a1) {
+        return I16.overflowingSubUnsigned(a0, a1)._1();
+    }
+
+    public static boolean i16CheckedSubUnsignedIsSome(short a0, char a1) {
+        return I16.checkedSubUnsigned(a0, a1).isSome();
+    }
+
+    public static short i16CheckedSubUnsignedUnwrapOr(short a0, char a1) {
+        return I16.checkedSubUnsigned(a0, a1).unwrapOr((short) 0);
+    }
+
+    public static short i16SaturatingSubUnsigned(short a0, char a1) {
+        return I16.saturatingSubUnsigned(a0, a1);
+    }
+
+    public static short i16StrictSubUnsigned(short a0, char a1) {
+        return I16.strictSubUnsigned(a0, a1);
+    }
+
+    public static short i16WrappingDivEuclid(short a0, short a1) {
+        return I16.wrappingDivEuclid(a0, a1);
+    }
+
+    public static short i16OverflowingDivEuclid0(short a0, short a1) {
+        return I16.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean i16OverflowingDivEuclid1(short a0, short a1) {
+        return I16.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean i16CheckedDivEuclidIsSome(short a0, short a1) {
+        return I16.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static short i16CheckedDivEuclidUnwrapOr(short a0, short a1) {
+        return I16.checkedDivEuclid(a0, a1).unwrapOr((short) 0);
+    }
+
+    public static short i16StrictDivEuclid(short a0, short a1) {
+        return I16.strictDivEuclid(a0, a1);
+    }
+
+    public static short i16WrappingRemEuclid(short a0, short a1) {
+        return I16.wrappingRemEuclid(a0, a1);
+    }
+
+    public static short i16OverflowingRemEuclid0(short a0, short a1) {
+        return I16.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean i16OverflowingRemEuclid1(short a0, short a1) {
+        return I16.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean i16CheckedRemEuclidIsSome(short a0, short a1) {
+        return I16.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static short i16CheckedRemEuclidUnwrapOr(short a0, short a1) {
+        return I16.checkedRemEuclid(a0, a1).unwrapOr((short) 0);
+    }
+
+    public static short i16StrictRemEuclid(short a0, short a1) {
+        return I16.strictRemEuclid(a0, a1);
     }
 
     public static boolean i16CmpIsLt(short a0, short a1) {
@@ -911,6 +1303,10 @@ public final class RustIntegers {
         return I32.checkedDiv(a0, a1).unwrapOr((int) 0);
     }
 
+    public static int i32SaturatingDiv(int a0, int a1) {
+        return I32.saturatingDiv(a0, a1);
+    }
+
     public static int i32StrictDiv(int a0, int a1) {
         return I32.strictDiv(a0, a1);
     }
@@ -1033,6 +1429,198 @@ public final class RustIntegers {
 
     public static int i32UnboundedShr(int a0, int a1) {
         return I32.unboundedShr(a0, a1);
+    }
+
+    public static boolean i32CheckedPowIsSome(int a0, int a1) {
+        return I32.checkedPow(a0, a1).isSome();
+    }
+
+    public static int i32CheckedPowUnwrapOr(int a0, int a1) {
+        return I32.checkedPow(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i32OverflowingPow0(int a0, int a1) {
+        return I32.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean i32OverflowingPow1(int a0, int a1) {
+        return I32.overflowingPow(a0, a1)._1();
+    }
+
+    public static int i32SaturatingPow(int a0, int a1) {
+        return I32.saturatingPow(a0, a1);
+    }
+
+    public static int i32StrictPow(int a0, int a1) {
+        return I32.strictPow(a0, a1);
+    }
+
+    public static int i32Ilog(int a0, int a1) {
+        return I32.ilog(a0, a1);
+    }
+
+    public static boolean i32CheckedIlogIsSome(int a0, int a1) {
+        return I32.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int i32CheckedIlogUnwrapOr(int a0, int a1) {
+        return I32.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i32Ilog10(int a0) {
+        return I32.ilog10(a0);
+    }
+
+    public static boolean i32CheckedIlog10IsSome(int a0) {
+        return I32.checkedIlog10(a0).isSome();
+    }
+
+    public static int i32CheckedIlog10UnwrapOr(int a0) {
+        return I32.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static int i32Isqrt(int a0) {
+        return I32.isqrt(a0);
+    }
+
+    public static boolean i32CheckedIsqrtIsSome(int a0) {
+        return I32.checkedIsqrt(a0).isSome();
+    }
+
+    public static int i32CheckedIsqrtUnwrapOr(int a0) {
+        return I32.checkedIsqrt(a0).unwrapOr((int) 0);
+    }
+
+    public static int i32Midpoint(int a0, int a1) {
+        return I32.midpoint(a0, a1);
+    }
+
+    public static int i32ToLe(int a0) {
+        return I32.toLe(a0);
+    }
+
+    public static int i32FromLe(int a0) {
+        return I32.fromLe(a0);
+    }
+
+    public static int i32ToBe(int a0) {
+        return I32.toBe(a0);
+    }
+
+    public static int i32FromBe(int a0) {
+        return I32.fromBe(a0);
+    }
+
+    public static int i32MinValue() {
+        return I32.minValue();
+    }
+
+    public static int i32MaxValue() {
+        return I32.maxValue();
+    }
+
+    public static int i32WrappingAddUnsigned(int a0, int a1) {
+        return I32.wrappingAddUnsigned(a0, a1);
+    }
+
+    public static int i32OverflowingAddUnsigned0(int a0, int a1) {
+        return I32.overflowingAddUnsigned(a0, a1)._0();
+    }
+
+    public static boolean i32OverflowingAddUnsigned1(int a0, int a1) {
+        return I32.overflowingAddUnsigned(a0, a1)._1();
+    }
+
+    public static boolean i32CheckedAddUnsignedIsSome(int a0, int a1) {
+        return I32.checkedAddUnsigned(a0, a1).isSome();
+    }
+
+    public static int i32CheckedAddUnsignedUnwrapOr(int a0, int a1) {
+        return I32.checkedAddUnsigned(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i32SaturatingAddUnsigned(int a0, int a1) {
+        return I32.saturatingAddUnsigned(a0, a1);
+    }
+
+    public static int i32StrictAddUnsigned(int a0, int a1) {
+        return I32.strictAddUnsigned(a0, a1);
+    }
+
+    public static int i32WrappingSubUnsigned(int a0, int a1) {
+        return I32.wrappingSubUnsigned(a0, a1);
+    }
+
+    public static int i32OverflowingSubUnsigned0(int a0, int a1) {
+        return I32.overflowingSubUnsigned(a0, a1)._0();
+    }
+
+    public static boolean i32OverflowingSubUnsigned1(int a0, int a1) {
+        return I32.overflowingSubUnsigned(a0, a1)._1();
+    }
+
+    public static boolean i32CheckedSubUnsignedIsSome(int a0, int a1) {
+        return I32.checkedSubUnsigned(a0, a1).isSome();
+    }
+
+    public static int i32CheckedSubUnsignedUnwrapOr(int a0, int a1) {
+        return I32.checkedSubUnsigned(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i32SaturatingSubUnsigned(int a0, int a1) {
+        return I32.saturatingSubUnsigned(a0, a1);
+    }
+
+    public static int i32StrictSubUnsigned(int a0, int a1) {
+        return I32.strictSubUnsigned(a0, a1);
+    }
+
+    public static int i32WrappingDivEuclid(int a0, int a1) {
+        return I32.wrappingDivEuclid(a0, a1);
+    }
+
+    public static int i32OverflowingDivEuclid0(int a0, int a1) {
+        return I32.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean i32OverflowingDivEuclid1(int a0, int a1) {
+        return I32.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean i32CheckedDivEuclidIsSome(int a0, int a1) {
+        return I32.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static int i32CheckedDivEuclidUnwrapOr(int a0, int a1) {
+        return I32.checkedDivEuclid(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i32StrictDivEuclid(int a0, int a1) {
+        return I32.strictDivEuclid(a0, a1);
+    }
+
+    public static int i32WrappingRemEuclid(int a0, int a1) {
+        return I32.wrappingRemEuclid(a0, a1);
+    }
+
+    public static int i32OverflowingRemEuclid0(int a0, int a1) {
+        return I32.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean i32OverflowingRemEuclid1(int a0, int a1) {
+        return I32.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean i32CheckedRemEuclidIsSome(int a0, int a1) {
+        return I32.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static int i32CheckedRemEuclidUnwrapOr(int a0, int a1) {
+        return I32.checkedRemEuclid(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i32StrictRemEuclid(int a0, int a1) {
+        return I32.strictRemEuclid(a0, a1);
     }
 
     public static boolean i32CmpIsLt(int a0, int a1) {
@@ -1251,6 +1839,10 @@ public final class RustIntegers {
         return I64.checkedDiv(a0, a1).unwrapOr((long) 0);
     }
 
+    public static long i64SaturatingDiv(long a0, long a1) {
+        return I64.saturatingDiv(a0, a1);
+    }
+
     public static long i64StrictDiv(long a0, long a1) {
         return I64.strictDiv(a0, a1);
     }
@@ -1373,6 +1965,198 @@ public final class RustIntegers {
 
     public static long i64UnboundedShr(long a0, int a1) {
         return I64.unboundedShr(a0, a1);
+    }
+
+    public static boolean i64CheckedPowIsSome(long a0, int a1) {
+        return I64.checkedPow(a0, a1).isSome();
+    }
+
+    public static long i64CheckedPowUnwrapOr(long a0, int a1) {
+        return I64.checkedPow(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long i64OverflowingPow0(long a0, int a1) {
+        return I64.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean i64OverflowingPow1(long a0, int a1) {
+        return I64.overflowingPow(a0, a1)._1();
+    }
+
+    public static long i64SaturatingPow(long a0, int a1) {
+        return I64.saturatingPow(a0, a1);
+    }
+
+    public static long i64StrictPow(long a0, int a1) {
+        return I64.strictPow(a0, a1);
+    }
+
+    public static int i64Ilog(long a0, long a1) {
+        return I64.ilog(a0, a1);
+    }
+
+    public static boolean i64CheckedIlogIsSome(long a0, long a1) {
+        return I64.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int i64CheckedIlogUnwrapOr(long a0, long a1) {
+        return I64.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int i64Ilog10(long a0) {
+        return I64.ilog10(a0);
+    }
+
+    public static boolean i64CheckedIlog10IsSome(long a0) {
+        return I64.checkedIlog10(a0).isSome();
+    }
+
+    public static int i64CheckedIlog10UnwrapOr(long a0) {
+        return I64.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static long i64Isqrt(long a0) {
+        return I64.isqrt(a0);
+    }
+
+    public static boolean i64CheckedIsqrtIsSome(long a0) {
+        return I64.checkedIsqrt(a0).isSome();
+    }
+
+    public static long i64CheckedIsqrtUnwrapOr(long a0) {
+        return I64.checkedIsqrt(a0).unwrapOr((long) 0);
+    }
+
+    public static long i64Midpoint(long a0, long a1) {
+        return I64.midpoint(a0, a1);
+    }
+
+    public static long i64ToLe(long a0) {
+        return I64.toLe(a0);
+    }
+
+    public static long i64FromLe(long a0) {
+        return I64.fromLe(a0);
+    }
+
+    public static long i64ToBe(long a0) {
+        return I64.toBe(a0);
+    }
+
+    public static long i64FromBe(long a0) {
+        return I64.fromBe(a0);
+    }
+
+    public static long i64MinValue() {
+        return I64.minValue();
+    }
+
+    public static long i64MaxValue() {
+        return I64.maxValue();
+    }
+
+    public static long i64WrappingAddUnsigned(long a0, long a1) {
+        return I64.wrappingAddUnsigned(a0, a1);
+    }
+
+    public static long i64OverflowingAddUnsigned0(long a0, long a1) {
+        return I64.overflowingAddUnsigned(a0, a1)._0();
+    }
+
+    public static boolean i64OverflowingAddUnsigned1(long a0, long a1) {
+        return I64.overflowingAddUnsigned(a0, a1)._1();
+    }
+
+    public static boolean i64CheckedAddUnsignedIsSome(long a0, long a1) {
+        return I64.checkedAddUnsigned(a0, a1).isSome();
+    }
+
+    public static long i64CheckedAddUnsignedUnwrapOr(long a0, long a1) {
+        return I64.checkedAddUnsigned(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long i64SaturatingAddUnsigned(long a0, long a1) {
+        return I64.saturatingAddUnsigned(a0, a1);
+    }
+
+    public static long i64StrictAddUnsigned(long a0, long a1) {
+        return I64.strictAddUnsigned(a0, a1);
+    }
+
+    public static long i64WrappingSubUnsigned(long a0, long a1) {
+        return I64.wrappingSubUnsigned(a0, a1);
+    }
+
+    public static long i64OverflowingSubUnsigned0(long a0, long a1) {
+        return I64.overflowingSubUnsigned(a0, a1)._0();
+    }
+
+    public static boolean i64OverflowingSubUnsigned1(long a0, long a1) {
+        return I64.overflowingSubUnsigned(a0, a1)._1();
+    }
+
+    public static boolean i64CheckedSubUnsignedIsSome(long a0, long a1) {
+        return I64.checkedSubUnsigned(a0, a1).isSome();
+    }
+
+    public static long i64CheckedSubUnsignedUnwrapOr(long a0, long a1) {
+        return I64.checkedSubUnsigned(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long i64SaturatingSubUnsigned(long a0, long a1) {
+        return I64.saturatingSubUnsigned(a0, a1);
+    }
+
+    public static long i64StrictSubUnsigned(long a0, long a1) {
+        return I64.strictSubUnsigned(a0, a1);
+    }
+
+    public static long i64WrappingDivEuclid(long a0, long a1) {
+        return I64.wrappingDivEuclid(a0, a1);
+    }
+
+    public static long i64OverflowingDivEuclid0(long a0, long a1) {
+        return I64.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean i64OverflowingDivEuclid1(long a0, long a1) {
+        return I64.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean i64CheckedDivEuclidIsSome(long a0, long a1) {
+        return I64.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static long i64CheckedDivEuclidUnwrapOr(long a0, long a1) {
+        return I64.checkedDivEuclid(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long i64StrictDivEuclid(long a0, long a1) {
+        return I64.strictDivEuclid(a0, a1);
+    }
+
+    public static long i64WrappingRemEuclid(long a0, long a1) {
+        return I64.wrappingRemEuclid(a0, a1);
+    }
+
+    public static long i64OverflowingRemEuclid0(long a0, long a1) {
+        return I64.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean i64OverflowingRemEuclid1(long a0, long a1) {
+        return I64.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean i64CheckedRemEuclidIsSome(long a0, long a1) {
+        return I64.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static long i64CheckedRemEuclidUnwrapOr(long a0, long a1) {
+        return I64.checkedRemEuclid(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long i64StrictRemEuclid(long a0, long a1) {
+        return I64.strictRemEuclid(a0, a1);
     }
 
     public static boolean i64CmpIsLt(long a0, long a1) {
@@ -1591,6 +2375,10 @@ public final class RustIntegers {
         return ISize.checkedDiv(a0, a1).unwrapOr((long) 0);
     }
 
+    public static long isizeSaturatingDiv(long a0, long a1) {
+        return ISize.saturatingDiv(a0, a1);
+    }
+
     public static long isizeStrictDiv(long a0, long a1) {
         return ISize.strictDiv(a0, a1);
     }
@@ -1713,6 +2501,198 @@ public final class RustIntegers {
 
     public static long isizeUnboundedShr(long a0, int a1) {
         return ISize.unboundedShr(a0, a1);
+    }
+
+    public static boolean isizeCheckedPowIsSome(long a0, int a1) {
+        return ISize.checkedPow(a0, a1).isSome();
+    }
+
+    public static long isizeCheckedPowUnwrapOr(long a0, int a1) {
+        return ISize.checkedPow(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long isizeOverflowingPow0(long a0, int a1) {
+        return ISize.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean isizeOverflowingPow1(long a0, int a1) {
+        return ISize.overflowingPow(a0, a1)._1();
+    }
+
+    public static long isizeSaturatingPow(long a0, int a1) {
+        return ISize.saturatingPow(a0, a1);
+    }
+
+    public static long isizeStrictPow(long a0, int a1) {
+        return ISize.strictPow(a0, a1);
+    }
+
+    public static int isizeIlog(long a0, long a1) {
+        return ISize.ilog(a0, a1);
+    }
+
+    public static boolean isizeCheckedIlogIsSome(long a0, long a1) {
+        return ISize.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int isizeCheckedIlogUnwrapOr(long a0, long a1) {
+        return ISize.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int isizeIlog10(long a0) {
+        return ISize.ilog10(a0);
+    }
+
+    public static boolean isizeCheckedIlog10IsSome(long a0) {
+        return ISize.checkedIlog10(a0).isSome();
+    }
+
+    public static int isizeCheckedIlog10UnwrapOr(long a0) {
+        return ISize.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static long isizeIsqrt(long a0) {
+        return ISize.isqrt(a0);
+    }
+
+    public static boolean isizeCheckedIsqrtIsSome(long a0) {
+        return ISize.checkedIsqrt(a0).isSome();
+    }
+
+    public static long isizeCheckedIsqrtUnwrapOr(long a0) {
+        return ISize.checkedIsqrt(a0).unwrapOr((long) 0);
+    }
+
+    public static long isizeMidpoint(long a0, long a1) {
+        return ISize.midpoint(a0, a1);
+    }
+
+    public static long isizeToLe(long a0) {
+        return ISize.toLe(a0);
+    }
+
+    public static long isizeFromLe(long a0) {
+        return ISize.fromLe(a0);
+    }
+
+    public static long isizeToBe(long a0) {
+        return ISize.toBe(a0);
+    }
+
+    public static long isizeFromBe(long a0) {
+        return ISize.fromBe(a0);
+    }
+
+    public static long isizeMinValue() {
+        return ISize.minValue();
+    }
+
+    public static long isizeMaxValue() {
+        return ISize.maxValue();
+    }
+
+    public static long isizeWrappingAddUnsigned(long a0, long a1) {
+        return ISize.wrappingAddUnsigned(a0, a1);
+    }
+
+    public static long isizeOverflowingAddUnsigned0(long a0, long a1) {
+        return ISize.overflowingAddUnsigned(a0, a1)._0();
+    }
+
+    public static boolean isizeOverflowingAddUnsigned1(long a0, long a1) {
+        return ISize.overflowingAddUnsigned(a0, a1)._1();
+    }
+
+    public static boolean isizeCheckedAddUnsignedIsSome(long a0, long a1) {
+        return ISize.checkedAddUnsigned(a0, a1).isSome();
+    }
+
+    public static long isizeCheckedAddUnsignedUnwrapOr(long a0, long a1) {
+        return ISize.checkedAddUnsigned(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long isizeSaturatingAddUnsigned(long a0, long a1) {
+        return ISize.saturatingAddUnsigned(a0, a1);
+    }
+
+    public static long isizeStrictAddUnsigned(long a0, long a1) {
+        return ISize.strictAddUnsigned(a0, a1);
+    }
+
+    public static long isizeWrappingSubUnsigned(long a0, long a1) {
+        return ISize.wrappingSubUnsigned(a0, a1);
+    }
+
+    public static long isizeOverflowingSubUnsigned0(long a0, long a1) {
+        return ISize.overflowingSubUnsigned(a0, a1)._0();
+    }
+
+    public static boolean isizeOverflowingSubUnsigned1(long a0, long a1) {
+        return ISize.overflowingSubUnsigned(a0, a1)._1();
+    }
+
+    public static boolean isizeCheckedSubUnsignedIsSome(long a0, long a1) {
+        return ISize.checkedSubUnsigned(a0, a1).isSome();
+    }
+
+    public static long isizeCheckedSubUnsignedUnwrapOr(long a0, long a1) {
+        return ISize.checkedSubUnsigned(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long isizeSaturatingSubUnsigned(long a0, long a1) {
+        return ISize.saturatingSubUnsigned(a0, a1);
+    }
+
+    public static long isizeStrictSubUnsigned(long a0, long a1) {
+        return ISize.strictSubUnsigned(a0, a1);
+    }
+
+    public static long isizeWrappingDivEuclid(long a0, long a1) {
+        return ISize.wrappingDivEuclid(a0, a1);
+    }
+
+    public static long isizeOverflowingDivEuclid0(long a0, long a1) {
+        return ISize.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean isizeOverflowingDivEuclid1(long a0, long a1) {
+        return ISize.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean isizeCheckedDivEuclidIsSome(long a0, long a1) {
+        return ISize.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static long isizeCheckedDivEuclidUnwrapOr(long a0, long a1) {
+        return ISize.checkedDivEuclid(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long isizeStrictDivEuclid(long a0, long a1) {
+        return ISize.strictDivEuclid(a0, a1);
+    }
+
+    public static long isizeWrappingRemEuclid(long a0, long a1) {
+        return ISize.wrappingRemEuclid(a0, a1);
+    }
+
+    public static long isizeOverflowingRemEuclid0(long a0, long a1) {
+        return ISize.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean isizeOverflowingRemEuclid1(long a0, long a1) {
+        return ISize.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean isizeCheckedRemEuclidIsSome(long a0, long a1) {
+        return ISize.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static long isizeCheckedRemEuclidUnwrapOr(long a0, long a1) {
+        return ISize.checkedRemEuclid(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long isizeStrictRemEuclid(long a0, long a1) {
+        return ISize.strictRemEuclid(a0, a1);
     }
 
     public static boolean isizeCmpIsLt(long a0, long a1) {
@@ -1899,6 +2879,10 @@ public final class RustIntegers {
         return U8.checkedDiv(a0, a1).unwrapOr((byte) 0);
     }
 
+    public static byte u8SaturatingDiv(byte a0, byte a1) {
+        return U8.saturatingDiv(a0, a1);
+    }
+
     public static byte u8StrictDiv(byte a0, byte a1) {
         return U8.strictDiv(a0, a1);
     }
@@ -2009,6 +2993,286 @@ public final class RustIntegers {
 
     public static byte u8UnboundedShr(byte a0, int a1) {
         return U8.unboundedShr(a0, a1);
+    }
+
+    public static boolean u8CheckedSignedDiffIsSome(byte a0, byte a1) {
+        return U8.checkedSignedDiff(a0, a1).isSome();
+    }
+
+    public static byte u8CheckedSignedDiffUnwrapOr(byte a0, byte a1) {
+        return U8.checkedSignedDiff(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8CheckedPowIsSome(byte a0, int a1) {
+        return U8.checkedPow(a0, a1).isSome();
+    }
+
+    public static byte u8CheckedPowUnwrapOr(byte a0, int a1) {
+        return U8.checkedPow(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte u8OverflowingPow0(byte a0, int a1) {
+        return U8.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean u8OverflowingPow1(byte a0, int a1) {
+        return U8.overflowingPow(a0, a1)._1();
+    }
+
+    public static byte u8SaturatingPow(byte a0, int a1) {
+        return U8.saturatingPow(a0, a1);
+    }
+
+    public static byte u8StrictPow(byte a0, int a1) {
+        return U8.strictPow(a0, a1);
+    }
+
+    public static int u8Ilog(byte a0, byte a1) {
+        return U8.ilog(a0, a1);
+    }
+
+    public static boolean u8CheckedIlogIsSome(byte a0, byte a1) {
+        return U8.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int u8CheckedIlogUnwrapOr(byte a0, byte a1) {
+        return U8.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u8Ilog10(byte a0) {
+        return U8.ilog10(a0);
+    }
+
+    public static boolean u8CheckedIlog10IsSome(byte a0) {
+        return U8.checkedIlog10(a0).isSome();
+    }
+
+    public static int u8CheckedIlog10UnwrapOr(byte a0) {
+        return U8.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static byte u8Isqrt(byte a0) {
+        return U8.isqrt(a0);
+    }
+
+    public static byte u8Midpoint(byte a0, byte a1) {
+        return U8.midpoint(a0, a1);
+    }
+
+    public static byte u8DivCeil(byte a0, byte a1) {
+        return U8.divCeil(a0, a1);
+    }
+
+    public static boolean u8IsMultipleOf(byte a0, byte a1) {
+        return U8.isMultipleOf(a0, a1);
+    }
+
+    public static boolean u8CheckedNextMultipleOfIsSome(byte a0, byte a1) {
+        return U8.checkedNextMultipleOf(a0, a1).isSome();
+    }
+
+    public static byte u8CheckedNextMultipleOfUnwrapOr(byte a0, byte a1) {
+        return U8.checkedNextMultipleOf(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8CheckedNextPowerOfTwoIsSome(byte a0) {
+        return U8.checkedNextPowerOfTwo(a0).isSome();
+    }
+
+    public static byte u8CheckedNextPowerOfTwoUnwrapOr(byte a0) {
+        return U8.checkedNextPowerOfTwo(a0).unwrapOr((byte) 0);
+    }
+
+    public static byte u8CarryingMul0(byte a0, byte a1, byte a2) {
+        return U8.carryingMul(a0, a1, a2)._0();
+    }
+
+    public static byte u8CarryingMul1(byte a0, byte a1, byte a2) {
+        return U8.carryingMul(a0, a1, a2)._1();
+    }
+
+    public static byte u8ToLe(byte a0) {
+        return U8.toLe(a0);
+    }
+
+    public static byte u8FromLe(byte a0) {
+        return U8.fromLe(a0);
+    }
+
+    public static byte u8ToBe(byte a0) {
+        return U8.toBe(a0);
+    }
+
+    public static byte u8FromBe(byte a0) {
+        return U8.fromBe(a0);
+    }
+
+    public static byte u8MinValue() {
+        return U8.minValue();
+    }
+
+    public static byte u8MaxValue() {
+        return U8.maxValue();
+    }
+
+    public static byte u8WrappingAddSigned(byte a0, byte a1) {
+        return U8.wrappingAddSigned(a0, a1);
+    }
+
+    public static byte u8OverflowingAddSigned0(byte a0, byte a1) {
+        return U8.overflowingAddSigned(a0, a1)._0();
+    }
+
+    public static boolean u8OverflowingAddSigned1(byte a0, byte a1) {
+        return U8.overflowingAddSigned(a0, a1)._1();
+    }
+
+    public static boolean u8CheckedAddSignedIsSome(byte a0, byte a1) {
+        return U8.checkedAddSigned(a0, a1).isSome();
+    }
+
+    public static byte u8CheckedAddSignedUnwrapOr(byte a0, byte a1) {
+        return U8.checkedAddSigned(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte u8SaturatingAddSigned(byte a0, byte a1) {
+        return U8.saturatingAddSigned(a0, a1);
+    }
+
+    public static byte u8StrictAddSigned(byte a0, byte a1) {
+        return U8.strictAddSigned(a0, a1);
+    }
+
+    public static byte u8WrappingSubSigned(byte a0, byte a1) {
+        return U8.wrappingSubSigned(a0, a1);
+    }
+
+    public static byte u8OverflowingSubSigned0(byte a0, byte a1) {
+        return U8.overflowingSubSigned(a0, a1)._0();
+    }
+
+    public static boolean u8OverflowingSubSigned1(byte a0, byte a1) {
+        return U8.overflowingSubSigned(a0, a1)._1();
+    }
+
+    public static boolean u8CheckedSubSignedIsSome(byte a0, byte a1) {
+        return U8.checkedSubSigned(a0, a1).isSome();
+    }
+
+    public static byte u8CheckedSubSignedUnwrapOr(byte a0, byte a1) {
+        return U8.checkedSubSigned(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte u8SaturatingSubSigned(byte a0, byte a1) {
+        return U8.saturatingSubSigned(a0, a1);
+    }
+
+    public static byte u8StrictSubSigned(byte a0, byte a1) {
+        return U8.strictSubSigned(a0, a1);
+    }
+
+    public static byte u8WrappingDivEuclid(byte a0, byte a1) {
+        return U8.wrappingDivEuclid(a0, a1);
+    }
+
+    public static byte u8OverflowingDivEuclid0(byte a0, byte a1) {
+        return U8.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean u8OverflowingDivEuclid1(byte a0, byte a1) {
+        return U8.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean u8CheckedDivEuclidIsSome(byte a0, byte a1) {
+        return U8.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static byte u8CheckedDivEuclidUnwrapOr(byte a0, byte a1) {
+        return U8.checkedDivEuclid(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte u8StrictDivEuclid(byte a0, byte a1) {
+        return U8.strictDivEuclid(a0, a1);
+    }
+
+    public static byte u8WrappingRemEuclid(byte a0, byte a1) {
+        return U8.wrappingRemEuclid(a0, a1);
+    }
+
+    public static byte u8OverflowingRemEuclid0(byte a0, byte a1) {
+        return U8.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean u8OverflowingRemEuclid1(byte a0, byte a1) {
+        return U8.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean u8CheckedRemEuclidIsSome(byte a0, byte a1) {
+        return U8.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static byte u8CheckedRemEuclidUnwrapOr(byte a0, byte a1) {
+        return U8.checkedRemEuclid(a0, a1).unwrapOr((byte) 0);
+    }
+
+    public static byte u8StrictRemEuclid(byte a0, byte a1) {
+        return U8.strictRemEuclid(a0, a1);
+    }
+
+    public static boolean u8IsAscii(byte a0) {
+        return U8.isAscii(a0);
+    }
+
+    public static boolean u8IsAsciiAlphabetic(byte a0) {
+        return U8.isAsciiAlphabetic(a0);
+    }
+
+    public static boolean u8IsAsciiAlphanumeric(byte a0) {
+        return U8.isAsciiAlphanumeric(a0);
+    }
+
+    public static boolean u8IsAsciiControl(byte a0) {
+        return U8.isAsciiControl(a0);
+    }
+
+    public static boolean u8IsAsciiDigit(byte a0) {
+        return U8.isAsciiDigit(a0);
+    }
+
+    public static boolean u8IsAsciiGraphic(byte a0) {
+        return U8.isAsciiGraphic(a0);
+    }
+
+    public static boolean u8IsAsciiHexdigit(byte a0) {
+        return U8.isAsciiHexdigit(a0);
+    }
+
+    public static boolean u8IsAsciiLowercase(byte a0) {
+        return U8.isAsciiLowercase(a0);
+    }
+
+    public static boolean u8IsAsciiUppercase(byte a0) {
+        return U8.isAsciiUppercase(a0);
+    }
+
+    public static boolean u8IsAsciiPunctuation(byte a0) {
+        return U8.isAsciiPunctuation(a0);
+    }
+
+    public static boolean u8IsAsciiWhitespace(byte a0) {
+        return U8.isAsciiWhitespace(a0);
+    }
+
+    public static byte u8ToAsciiLowercase(byte a0) {
+        return U8.toAsciiLowercase(a0);
+    }
+
+    public static byte u8ToAsciiUppercase(byte a0) {
+        return U8.toAsciiUppercase(a0);
+    }
+
+    public static boolean u8EqIgnoreAsciiCase(byte a0, byte a1) {
+        return U8.eqIgnoreAsciiCase(a0, a1);
     }
 
     public static boolean u8CmpIsLt(byte a0, byte a1) {
@@ -2195,6 +3459,10 @@ public final class RustIntegers {
         return U16.checkedDiv(a0, a1).unwrapOr((char) 0);
     }
 
+    public static char u16SaturatingDiv(char a0, char a1) {
+        return U16.saturatingDiv(a0, a1);
+    }
+
     public static char u16StrictDiv(char a0, char a1) {
         return U16.strictDiv(a0, a1);
     }
@@ -2305,6 +3573,230 @@ public final class RustIntegers {
 
     public static char u16UnboundedShr(char a0, int a1) {
         return U16.unboundedShr(a0, a1);
+    }
+
+    public static boolean u16CheckedSignedDiffIsSome(char a0, char a1) {
+        return U16.checkedSignedDiff(a0, a1).isSome();
+    }
+
+    public static short u16CheckedSignedDiffUnwrapOr(char a0, char a1) {
+        return U16.checkedSignedDiff(a0, a1).unwrapOr((short) 0);
+    }
+
+    public static boolean u16CheckedPowIsSome(char a0, int a1) {
+        return U16.checkedPow(a0, a1).isSome();
+    }
+
+    public static char u16CheckedPowUnwrapOr(char a0, int a1) {
+        return U16.checkedPow(a0, a1).unwrapOr((char) 0);
+    }
+
+    public static char u16OverflowingPow0(char a0, int a1) {
+        return U16.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean u16OverflowingPow1(char a0, int a1) {
+        return U16.overflowingPow(a0, a1)._1();
+    }
+
+    public static char u16SaturatingPow(char a0, int a1) {
+        return U16.saturatingPow(a0, a1);
+    }
+
+    public static char u16StrictPow(char a0, int a1) {
+        return U16.strictPow(a0, a1);
+    }
+
+    public static int u16Ilog(char a0, char a1) {
+        return U16.ilog(a0, a1);
+    }
+
+    public static boolean u16CheckedIlogIsSome(char a0, char a1) {
+        return U16.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int u16CheckedIlogUnwrapOr(char a0, char a1) {
+        return U16.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u16Ilog10(char a0) {
+        return U16.ilog10(a0);
+    }
+
+    public static boolean u16CheckedIlog10IsSome(char a0) {
+        return U16.checkedIlog10(a0).isSome();
+    }
+
+    public static int u16CheckedIlog10UnwrapOr(char a0) {
+        return U16.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static char u16Isqrt(char a0) {
+        return U16.isqrt(a0);
+    }
+
+    public static char u16Midpoint(char a0, char a1) {
+        return U16.midpoint(a0, a1);
+    }
+
+    public static char u16DivCeil(char a0, char a1) {
+        return U16.divCeil(a0, a1);
+    }
+
+    public static boolean u16IsMultipleOf(char a0, char a1) {
+        return U16.isMultipleOf(a0, a1);
+    }
+
+    public static boolean u16CheckedNextMultipleOfIsSome(char a0, char a1) {
+        return U16.checkedNextMultipleOf(a0, a1).isSome();
+    }
+
+    public static char u16CheckedNextMultipleOfUnwrapOr(char a0, char a1) {
+        return U16.checkedNextMultipleOf(a0, a1).unwrapOr((char) 0);
+    }
+
+    public static boolean u16CheckedNextPowerOfTwoIsSome(char a0) {
+        return U16.checkedNextPowerOfTwo(a0).isSome();
+    }
+
+    public static char u16CheckedNextPowerOfTwoUnwrapOr(char a0) {
+        return U16.checkedNextPowerOfTwo(a0).unwrapOr((char) 0);
+    }
+
+    public static char u16CarryingMul0(char a0, char a1, char a2) {
+        return U16.carryingMul(a0, a1, a2)._0();
+    }
+
+    public static char u16CarryingMul1(char a0, char a1, char a2) {
+        return U16.carryingMul(a0, a1, a2)._1();
+    }
+
+    public static char u16ToLe(char a0) {
+        return U16.toLe(a0);
+    }
+
+    public static char u16FromLe(char a0) {
+        return U16.fromLe(a0);
+    }
+
+    public static char u16ToBe(char a0) {
+        return U16.toBe(a0);
+    }
+
+    public static char u16FromBe(char a0) {
+        return U16.fromBe(a0);
+    }
+
+    public static char u16MinValue() {
+        return U16.minValue();
+    }
+
+    public static char u16MaxValue() {
+        return U16.maxValue();
+    }
+
+    public static char u16WrappingAddSigned(char a0, short a1) {
+        return U16.wrappingAddSigned(a0, a1);
+    }
+
+    public static char u16OverflowingAddSigned0(char a0, short a1) {
+        return U16.overflowingAddSigned(a0, a1)._0();
+    }
+
+    public static boolean u16OverflowingAddSigned1(char a0, short a1) {
+        return U16.overflowingAddSigned(a0, a1)._1();
+    }
+
+    public static boolean u16CheckedAddSignedIsSome(char a0, short a1) {
+        return U16.checkedAddSigned(a0, a1).isSome();
+    }
+
+    public static char u16CheckedAddSignedUnwrapOr(char a0, short a1) {
+        return U16.checkedAddSigned(a0, a1).unwrapOr((char) 0);
+    }
+
+    public static char u16SaturatingAddSigned(char a0, short a1) {
+        return U16.saturatingAddSigned(a0, a1);
+    }
+
+    public static char u16StrictAddSigned(char a0, short a1) {
+        return U16.strictAddSigned(a0, a1);
+    }
+
+    public static char u16WrappingSubSigned(char a0, short a1) {
+        return U16.wrappingSubSigned(a0, a1);
+    }
+
+    public static char u16OverflowingSubSigned0(char a0, short a1) {
+        return U16.overflowingSubSigned(a0, a1)._0();
+    }
+
+    public static boolean u16OverflowingSubSigned1(char a0, short a1) {
+        return U16.overflowingSubSigned(a0, a1)._1();
+    }
+
+    public static boolean u16CheckedSubSignedIsSome(char a0, short a1) {
+        return U16.checkedSubSigned(a0, a1).isSome();
+    }
+
+    public static char u16CheckedSubSignedUnwrapOr(char a0, short a1) {
+        return U16.checkedSubSigned(a0, a1).unwrapOr((char) 0);
+    }
+
+    public static char u16SaturatingSubSigned(char a0, short a1) {
+        return U16.saturatingSubSigned(a0, a1);
+    }
+
+    public static char u16StrictSubSigned(char a0, short a1) {
+        return U16.strictSubSigned(a0, a1);
+    }
+
+    public static char u16WrappingDivEuclid(char a0, char a1) {
+        return U16.wrappingDivEuclid(a0, a1);
+    }
+
+    public static char u16OverflowingDivEuclid0(char a0, char a1) {
+        return U16.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean u16OverflowingDivEuclid1(char a0, char a1) {
+        return U16.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean u16CheckedDivEuclidIsSome(char a0, char a1) {
+        return U16.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static char u16CheckedDivEuclidUnwrapOr(char a0, char a1) {
+        return U16.checkedDivEuclid(a0, a1).unwrapOr((char) 0);
+    }
+
+    public static char u16StrictDivEuclid(char a0, char a1) {
+        return U16.strictDivEuclid(a0, a1);
+    }
+
+    public static char u16WrappingRemEuclid(char a0, char a1) {
+        return U16.wrappingRemEuclid(a0, a1);
+    }
+
+    public static char u16OverflowingRemEuclid0(char a0, char a1) {
+        return U16.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean u16OverflowingRemEuclid1(char a0, char a1) {
+        return U16.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean u16CheckedRemEuclidIsSome(char a0, char a1) {
+        return U16.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static char u16CheckedRemEuclidUnwrapOr(char a0, char a1) {
+        return U16.checkedRemEuclid(a0, a1).unwrapOr((char) 0);
+    }
+
+    public static char u16StrictRemEuclid(char a0, char a1) {
+        return U16.strictRemEuclid(a0, a1);
     }
 
     public static boolean u16CmpIsLt(char a0, char a1) {
@@ -2491,6 +3983,10 @@ public final class RustIntegers {
         return U32.checkedDiv(a0, a1).unwrapOr((int) 0);
     }
 
+    public static int u32SaturatingDiv(int a0, int a1) {
+        return U32.saturatingDiv(a0, a1);
+    }
+
     public static int u32StrictDiv(int a0, int a1) {
         return U32.strictDiv(a0, a1);
     }
@@ -2601,6 +4097,230 @@ public final class RustIntegers {
 
     public static int u32UnboundedShr(int a0, int a1) {
         return U32.unboundedShr(a0, a1);
+    }
+
+    public static boolean u32CheckedSignedDiffIsSome(int a0, int a1) {
+        return U32.checkedSignedDiff(a0, a1).isSome();
+    }
+
+    public static int u32CheckedSignedDiffUnwrapOr(int a0, int a1) {
+        return U32.checkedSignedDiff(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static boolean u32CheckedPowIsSome(int a0, int a1) {
+        return U32.checkedPow(a0, a1).isSome();
+    }
+
+    public static int u32CheckedPowUnwrapOr(int a0, int a1) {
+        return U32.checkedPow(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u32OverflowingPow0(int a0, int a1) {
+        return U32.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean u32OverflowingPow1(int a0, int a1) {
+        return U32.overflowingPow(a0, a1)._1();
+    }
+
+    public static int u32SaturatingPow(int a0, int a1) {
+        return U32.saturatingPow(a0, a1);
+    }
+
+    public static int u32StrictPow(int a0, int a1) {
+        return U32.strictPow(a0, a1);
+    }
+
+    public static int u32Ilog(int a0, int a1) {
+        return U32.ilog(a0, a1);
+    }
+
+    public static boolean u32CheckedIlogIsSome(int a0, int a1) {
+        return U32.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int u32CheckedIlogUnwrapOr(int a0, int a1) {
+        return U32.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u32Ilog10(int a0) {
+        return U32.ilog10(a0);
+    }
+
+    public static boolean u32CheckedIlog10IsSome(int a0) {
+        return U32.checkedIlog10(a0).isSome();
+    }
+
+    public static int u32CheckedIlog10UnwrapOr(int a0) {
+        return U32.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static int u32Isqrt(int a0) {
+        return U32.isqrt(a0);
+    }
+
+    public static int u32Midpoint(int a0, int a1) {
+        return U32.midpoint(a0, a1);
+    }
+
+    public static int u32DivCeil(int a0, int a1) {
+        return U32.divCeil(a0, a1);
+    }
+
+    public static boolean u32IsMultipleOf(int a0, int a1) {
+        return U32.isMultipleOf(a0, a1);
+    }
+
+    public static boolean u32CheckedNextMultipleOfIsSome(int a0, int a1) {
+        return U32.checkedNextMultipleOf(a0, a1).isSome();
+    }
+
+    public static int u32CheckedNextMultipleOfUnwrapOr(int a0, int a1) {
+        return U32.checkedNextMultipleOf(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static boolean u32CheckedNextPowerOfTwoIsSome(int a0) {
+        return U32.checkedNextPowerOfTwo(a0).isSome();
+    }
+
+    public static int u32CheckedNextPowerOfTwoUnwrapOr(int a0) {
+        return U32.checkedNextPowerOfTwo(a0).unwrapOr((int) 0);
+    }
+
+    public static int u32CarryingMul0(int a0, int a1, int a2) {
+        return U32.carryingMul(a0, a1, a2)._0();
+    }
+
+    public static int u32CarryingMul1(int a0, int a1, int a2) {
+        return U32.carryingMul(a0, a1, a2)._1();
+    }
+
+    public static int u32ToLe(int a0) {
+        return U32.toLe(a0);
+    }
+
+    public static int u32FromLe(int a0) {
+        return U32.fromLe(a0);
+    }
+
+    public static int u32ToBe(int a0) {
+        return U32.toBe(a0);
+    }
+
+    public static int u32FromBe(int a0) {
+        return U32.fromBe(a0);
+    }
+
+    public static int u32MinValue() {
+        return U32.minValue();
+    }
+
+    public static int u32MaxValue() {
+        return U32.maxValue();
+    }
+
+    public static int u32WrappingAddSigned(int a0, int a1) {
+        return U32.wrappingAddSigned(a0, a1);
+    }
+
+    public static int u32OverflowingAddSigned0(int a0, int a1) {
+        return U32.overflowingAddSigned(a0, a1)._0();
+    }
+
+    public static boolean u32OverflowingAddSigned1(int a0, int a1) {
+        return U32.overflowingAddSigned(a0, a1)._1();
+    }
+
+    public static boolean u32CheckedAddSignedIsSome(int a0, int a1) {
+        return U32.checkedAddSigned(a0, a1).isSome();
+    }
+
+    public static int u32CheckedAddSignedUnwrapOr(int a0, int a1) {
+        return U32.checkedAddSigned(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u32SaturatingAddSigned(int a0, int a1) {
+        return U32.saturatingAddSigned(a0, a1);
+    }
+
+    public static int u32StrictAddSigned(int a0, int a1) {
+        return U32.strictAddSigned(a0, a1);
+    }
+
+    public static int u32WrappingSubSigned(int a0, int a1) {
+        return U32.wrappingSubSigned(a0, a1);
+    }
+
+    public static int u32OverflowingSubSigned0(int a0, int a1) {
+        return U32.overflowingSubSigned(a0, a1)._0();
+    }
+
+    public static boolean u32OverflowingSubSigned1(int a0, int a1) {
+        return U32.overflowingSubSigned(a0, a1)._1();
+    }
+
+    public static boolean u32CheckedSubSignedIsSome(int a0, int a1) {
+        return U32.checkedSubSigned(a0, a1).isSome();
+    }
+
+    public static int u32CheckedSubSignedUnwrapOr(int a0, int a1) {
+        return U32.checkedSubSigned(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u32SaturatingSubSigned(int a0, int a1) {
+        return U32.saturatingSubSigned(a0, a1);
+    }
+
+    public static int u32StrictSubSigned(int a0, int a1) {
+        return U32.strictSubSigned(a0, a1);
+    }
+
+    public static int u32WrappingDivEuclid(int a0, int a1) {
+        return U32.wrappingDivEuclid(a0, a1);
+    }
+
+    public static int u32OverflowingDivEuclid0(int a0, int a1) {
+        return U32.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean u32OverflowingDivEuclid1(int a0, int a1) {
+        return U32.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean u32CheckedDivEuclidIsSome(int a0, int a1) {
+        return U32.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static int u32CheckedDivEuclidUnwrapOr(int a0, int a1) {
+        return U32.checkedDivEuclid(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u32StrictDivEuclid(int a0, int a1) {
+        return U32.strictDivEuclid(a0, a1);
+    }
+
+    public static int u32WrappingRemEuclid(int a0, int a1) {
+        return U32.wrappingRemEuclid(a0, a1);
+    }
+
+    public static int u32OverflowingRemEuclid0(int a0, int a1) {
+        return U32.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean u32OverflowingRemEuclid1(int a0, int a1) {
+        return U32.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean u32CheckedRemEuclidIsSome(int a0, int a1) {
+        return U32.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static int u32CheckedRemEuclidUnwrapOr(int a0, int a1) {
+        return U32.checkedRemEuclid(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u32StrictRemEuclid(int a0, int a1) {
+        return U32.strictRemEuclid(a0, a1);
     }
 
     public static boolean u32CmpIsLt(int a0, int a1) {
@@ -2787,6 +4507,10 @@ public final class RustIntegers {
         return U64.checkedDiv(a0, a1).unwrapOr((long) 0);
     }
 
+    public static long u64SaturatingDiv(long a0, long a1) {
+        return U64.saturatingDiv(a0, a1);
+    }
+
     public static long u64StrictDiv(long a0, long a1) {
         return U64.strictDiv(a0, a1);
     }
@@ -2897,6 +4621,230 @@ public final class RustIntegers {
 
     public static long u64UnboundedShr(long a0, int a1) {
         return U64.unboundedShr(a0, a1);
+    }
+
+    public static boolean u64CheckedSignedDiffIsSome(long a0, long a1) {
+        return U64.checkedSignedDiff(a0, a1).isSome();
+    }
+
+    public static long u64CheckedSignedDiffUnwrapOr(long a0, long a1) {
+        return U64.checkedSignedDiff(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static boolean u64CheckedPowIsSome(long a0, int a1) {
+        return U64.checkedPow(a0, a1).isSome();
+    }
+
+    public static long u64CheckedPowUnwrapOr(long a0, int a1) {
+        return U64.checkedPow(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long u64OverflowingPow0(long a0, int a1) {
+        return U64.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean u64OverflowingPow1(long a0, int a1) {
+        return U64.overflowingPow(a0, a1)._1();
+    }
+
+    public static long u64SaturatingPow(long a0, int a1) {
+        return U64.saturatingPow(a0, a1);
+    }
+
+    public static long u64StrictPow(long a0, int a1) {
+        return U64.strictPow(a0, a1);
+    }
+
+    public static int u64Ilog(long a0, long a1) {
+        return U64.ilog(a0, a1);
+    }
+
+    public static boolean u64CheckedIlogIsSome(long a0, long a1) {
+        return U64.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int u64CheckedIlogUnwrapOr(long a0, long a1) {
+        return U64.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int u64Ilog10(long a0) {
+        return U64.ilog10(a0);
+    }
+
+    public static boolean u64CheckedIlog10IsSome(long a0) {
+        return U64.checkedIlog10(a0).isSome();
+    }
+
+    public static int u64CheckedIlog10UnwrapOr(long a0) {
+        return U64.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static long u64Isqrt(long a0) {
+        return U64.isqrt(a0);
+    }
+
+    public static long u64Midpoint(long a0, long a1) {
+        return U64.midpoint(a0, a1);
+    }
+
+    public static long u64DivCeil(long a0, long a1) {
+        return U64.divCeil(a0, a1);
+    }
+
+    public static boolean u64IsMultipleOf(long a0, long a1) {
+        return U64.isMultipleOf(a0, a1);
+    }
+
+    public static boolean u64CheckedNextMultipleOfIsSome(long a0, long a1) {
+        return U64.checkedNextMultipleOf(a0, a1).isSome();
+    }
+
+    public static long u64CheckedNextMultipleOfUnwrapOr(long a0, long a1) {
+        return U64.checkedNextMultipleOf(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static boolean u64CheckedNextPowerOfTwoIsSome(long a0) {
+        return U64.checkedNextPowerOfTwo(a0).isSome();
+    }
+
+    public static long u64CheckedNextPowerOfTwoUnwrapOr(long a0) {
+        return U64.checkedNextPowerOfTwo(a0).unwrapOr((long) 0);
+    }
+
+    public static long u64CarryingMul0(long a0, long a1, long a2) {
+        return U64.carryingMul(a0, a1, a2)._0();
+    }
+
+    public static long u64CarryingMul1(long a0, long a1, long a2) {
+        return U64.carryingMul(a0, a1, a2)._1();
+    }
+
+    public static long u64ToLe(long a0) {
+        return U64.toLe(a0);
+    }
+
+    public static long u64FromLe(long a0) {
+        return U64.fromLe(a0);
+    }
+
+    public static long u64ToBe(long a0) {
+        return U64.toBe(a0);
+    }
+
+    public static long u64FromBe(long a0) {
+        return U64.fromBe(a0);
+    }
+
+    public static long u64MinValue() {
+        return U64.minValue();
+    }
+
+    public static long u64MaxValue() {
+        return U64.maxValue();
+    }
+
+    public static long u64WrappingAddSigned(long a0, long a1) {
+        return U64.wrappingAddSigned(a0, a1);
+    }
+
+    public static long u64OverflowingAddSigned0(long a0, long a1) {
+        return U64.overflowingAddSigned(a0, a1)._0();
+    }
+
+    public static boolean u64OverflowingAddSigned1(long a0, long a1) {
+        return U64.overflowingAddSigned(a0, a1)._1();
+    }
+
+    public static boolean u64CheckedAddSignedIsSome(long a0, long a1) {
+        return U64.checkedAddSigned(a0, a1).isSome();
+    }
+
+    public static long u64CheckedAddSignedUnwrapOr(long a0, long a1) {
+        return U64.checkedAddSigned(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long u64SaturatingAddSigned(long a0, long a1) {
+        return U64.saturatingAddSigned(a0, a1);
+    }
+
+    public static long u64StrictAddSigned(long a0, long a1) {
+        return U64.strictAddSigned(a0, a1);
+    }
+
+    public static long u64WrappingSubSigned(long a0, long a1) {
+        return U64.wrappingSubSigned(a0, a1);
+    }
+
+    public static long u64OverflowingSubSigned0(long a0, long a1) {
+        return U64.overflowingSubSigned(a0, a1)._0();
+    }
+
+    public static boolean u64OverflowingSubSigned1(long a0, long a1) {
+        return U64.overflowingSubSigned(a0, a1)._1();
+    }
+
+    public static boolean u64CheckedSubSignedIsSome(long a0, long a1) {
+        return U64.checkedSubSigned(a0, a1).isSome();
+    }
+
+    public static long u64CheckedSubSignedUnwrapOr(long a0, long a1) {
+        return U64.checkedSubSigned(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long u64SaturatingSubSigned(long a0, long a1) {
+        return U64.saturatingSubSigned(a0, a1);
+    }
+
+    public static long u64StrictSubSigned(long a0, long a1) {
+        return U64.strictSubSigned(a0, a1);
+    }
+
+    public static long u64WrappingDivEuclid(long a0, long a1) {
+        return U64.wrappingDivEuclid(a0, a1);
+    }
+
+    public static long u64OverflowingDivEuclid0(long a0, long a1) {
+        return U64.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean u64OverflowingDivEuclid1(long a0, long a1) {
+        return U64.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean u64CheckedDivEuclidIsSome(long a0, long a1) {
+        return U64.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static long u64CheckedDivEuclidUnwrapOr(long a0, long a1) {
+        return U64.checkedDivEuclid(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long u64StrictDivEuclid(long a0, long a1) {
+        return U64.strictDivEuclid(a0, a1);
+    }
+
+    public static long u64WrappingRemEuclid(long a0, long a1) {
+        return U64.wrappingRemEuclid(a0, a1);
+    }
+
+    public static long u64OverflowingRemEuclid0(long a0, long a1) {
+        return U64.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean u64OverflowingRemEuclid1(long a0, long a1) {
+        return U64.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean u64CheckedRemEuclidIsSome(long a0, long a1) {
+        return U64.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static long u64CheckedRemEuclidUnwrapOr(long a0, long a1) {
+        return U64.checkedRemEuclid(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long u64StrictRemEuclid(long a0, long a1) {
+        return U64.strictRemEuclid(a0, a1);
     }
 
     public static boolean u64CmpIsLt(long a0, long a1) {
@@ -3083,6 +5031,10 @@ public final class RustIntegers {
         return USize.checkedDiv(a0, a1).unwrapOr((long) 0);
     }
 
+    public static long usizeSaturatingDiv(long a0, long a1) {
+        return USize.saturatingDiv(a0, a1);
+    }
+
     public static long usizeStrictDiv(long a0, long a1) {
         return USize.strictDiv(a0, a1);
     }
@@ -3193,6 +5145,230 @@ public final class RustIntegers {
 
     public static long usizeUnboundedShr(long a0, int a1) {
         return USize.unboundedShr(a0, a1);
+    }
+
+    public static boolean usizeCheckedSignedDiffIsSome(long a0, long a1) {
+        return USize.checkedSignedDiff(a0, a1).isSome();
+    }
+
+    public static long usizeCheckedSignedDiffUnwrapOr(long a0, long a1) {
+        return USize.checkedSignedDiff(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeCheckedPowIsSome(long a0, int a1) {
+        return USize.checkedPow(a0, a1).isSome();
+    }
+
+    public static long usizeCheckedPowUnwrapOr(long a0, int a1) {
+        return USize.checkedPow(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long usizeOverflowingPow0(long a0, int a1) {
+        return USize.overflowingPow(a0, a1)._0();
+    }
+
+    public static boolean usizeOverflowingPow1(long a0, int a1) {
+        return USize.overflowingPow(a0, a1)._1();
+    }
+
+    public static long usizeSaturatingPow(long a0, int a1) {
+        return USize.saturatingPow(a0, a1);
+    }
+
+    public static long usizeStrictPow(long a0, int a1) {
+        return USize.strictPow(a0, a1);
+    }
+
+    public static int usizeIlog(long a0, long a1) {
+        return USize.ilog(a0, a1);
+    }
+
+    public static boolean usizeCheckedIlogIsSome(long a0, long a1) {
+        return USize.checkedIlog(a0, a1).isSome();
+    }
+
+    public static int usizeCheckedIlogUnwrapOr(long a0, long a1) {
+        return USize.checkedIlog(a0, a1).unwrapOr((int) 0);
+    }
+
+    public static int usizeIlog10(long a0) {
+        return USize.ilog10(a0);
+    }
+
+    public static boolean usizeCheckedIlog10IsSome(long a0) {
+        return USize.checkedIlog10(a0).isSome();
+    }
+
+    public static int usizeCheckedIlog10UnwrapOr(long a0) {
+        return USize.checkedIlog10(a0).unwrapOr((int) 0);
+    }
+
+    public static long usizeIsqrt(long a0) {
+        return USize.isqrt(a0);
+    }
+
+    public static long usizeMidpoint(long a0, long a1) {
+        return USize.midpoint(a0, a1);
+    }
+
+    public static long usizeDivCeil(long a0, long a1) {
+        return USize.divCeil(a0, a1);
+    }
+
+    public static boolean usizeIsMultipleOf(long a0, long a1) {
+        return USize.isMultipleOf(a0, a1);
+    }
+
+    public static boolean usizeCheckedNextMultipleOfIsSome(long a0, long a1) {
+        return USize.checkedNextMultipleOf(a0, a1).isSome();
+    }
+
+    public static long usizeCheckedNextMultipleOfUnwrapOr(long a0, long a1) {
+        return USize.checkedNextMultipleOf(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeCheckedNextPowerOfTwoIsSome(long a0) {
+        return USize.checkedNextPowerOfTwo(a0).isSome();
+    }
+
+    public static long usizeCheckedNextPowerOfTwoUnwrapOr(long a0) {
+        return USize.checkedNextPowerOfTwo(a0).unwrapOr((long) 0);
+    }
+
+    public static long usizeCarryingMul0(long a0, long a1, long a2) {
+        return USize.carryingMul(a0, a1, a2)._0();
+    }
+
+    public static long usizeCarryingMul1(long a0, long a1, long a2) {
+        return USize.carryingMul(a0, a1, a2)._1();
+    }
+
+    public static long usizeToLe(long a0) {
+        return USize.toLe(a0);
+    }
+
+    public static long usizeFromLe(long a0) {
+        return USize.fromLe(a0);
+    }
+
+    public static long usizeToBe(long a0) {
+        return USize.toBe(a0);
+    }
+
+    public static long usizeFromBe(long a0) {
+        return USize.fromBe(a0);
+    }
+
+    public static long usizeMinValue() {
+        return USize.minValue();
+    }
+
+    public static long usizeMaxValue() {
+        return USize.maxValue();
+    }
+
+    public static long usizeWrappingAddSigned(long a0, long a1) {
+        return USize.wrappingAddSigned(a0, a1);
+    }
+
+    public static long usizeOverflowingAddSigned0(long a0, long a1) {
+        return USize.overflowingAddSigned(a0, a1)._0();
+    }
+
+    public static boolean usizeOverflowingAddSigned1(long a0, long a1) {
+        return USize.overflowingAddSigned(a0, a1)._1();
+    }
+
+    public static boolean usizeCheckedAddSignedIsSome(long a0, long a1) {
+        return USize.checkedAddSigned(a0, a1).isSome();
+    }
+
+    public static long usizeCheckedAddSignedUnwrapOr(long a0, long a1) {
+        return USize.checkedAddSigned(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long usizeSaturatingAddSigned(long a0, long a1) {
+        return USize.saturatingAddSigned(a0, a1);
+    }
+
+    public static long usizeStrictAddSigned(long a0, long a1) {
+        return USize.strictAddSigned(a0, a1);
+    }
+
+    public static long usizeWrappingSubSigned(long a0, long a1) {
+        return USize.wrappingSubSigned(a0, a1);
+    }
+
+    public static long usizeOverflowingSubSigned0(long a0, long a1) {
+        return USize.overflowingSubSigned(a0, a1)._0();
+    }
+
+    public static boolean usizeOverflowingSubSigned1(long a0, long a1) {
+        return USize.overflowingSubSigned(a0, a1)._1();
+    }
+
+    public static boolean usizeCheckedSubSignedIsSome(long a0, long a1) {
+        return USize.checkedSubSigned(a0, a1).isSome();
+    }
+
+    public static long usizeCheckedSubSignedUnwrapOr(long a0, long a1) {
+        return USize.checkedSubSigned(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long usizeSaturatingSubSigned(long a0, long a1) {
+        return USize.saturatingSubSigned(a0, a1);
+    }
+
+    public static long usizeStrictSubSigned(long a0, long a1) {
+        return USize.strictSubSigned(a0, a1);
+    }
+
+    public static long usizeWrappingDivEuclid(long a0, long a1) {
+        return USize.wrappingDivEuclid(a0, a1);
+    }
+
+    public static long usizeOverflowingDivEuclid0(long a0, long a1) {
+        return USize.overflowingDivEuclid(a0, a1)._0();
+    }
+
+    public static boolean usizeOverflowingDivEuclid1(long a0, long a1) {
+        return USize.overflowingDivEuclid(a0, a1)._1();
+    }
+
+    public static boolean usizeCheckedDivEuclidIsSome(long a0, long a1) {
+        return USize.checkedDivEuclid(a0, a1).isSome();
+    }
+
+    public static long usizeCheckedDivEuclidUnwrapOr(long a0, long a1) {
+        return USize.checkedDivEuclid(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long usizeStrictDivEuclid(long a0, long a1) {
+        return USize.strictDivEuclid(a0, a1);
+    }
+
+    public static long usizeWrappingRemEuclid(long a0, long a1) {
+        return USize.wrappingRemEuclid(a0, a1);
+    }
+
+    public static long usizeOverflowingRemEuclid0(long a0, long a1) {
+        return USize.overflowingRemEuclid(a0, a1)._0();
+    }
+
+    public static boolean usizeOverflowingRemEuclid1(long a0, long a1) {
+        return USize.overflowingRemEuclid(a0, a1)._1();
+    }
+
+    public static boolean usizeCheckedRemEuclidIsSome(long a0, long a1) {
+        return USize.checkedRemEuclid(a0, a1).isSome();
+    }
+
+    public static long usizeCheckedRemEuclidUnwrapOr(long a0, long a1) {
+        return USize.checkedRemEuclid(a0, a1).unwrapOr((long) 0);
+    }
+
+    public static long usizeStrictRemEuclid(long a0, long a1) {
+        return USize.strictRemEuclid(a0, a1);
     }
 
     public static boolean usizeCmpIsLt(long a0, long a1) {
@@ -3323,6 +5499,10 @@ public final class RustIntegers {
         return F32.nextDown(a0);
     }
 
+    public static float f32Midpoint(float a0, float a1) {
+        return F32.midpoint(a0, a1);
+    }
+
     public static double f64Abs(double a0) {
         return F64.abs(a0);
     }
@@ -3441,6 +5621,10 @@ public final class RustIntegers {
 
     public static double f64NextDown(double a0) {
         return F64.nextDown(a0);
+    }
+
+    public static double f64Midpoint(double a0, double a1) {
+        return F64.midpoint(a0, a1);
     }
 
     public static boolean orderingIsEq(int a0) {

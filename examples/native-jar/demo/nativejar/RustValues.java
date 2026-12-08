@@ -1,5 +1,8 @@
 package demo.nativejar;
 
+import dev.rjc.rust.core.num.NonZeroI32;
+import dev.rjc.rust.core.num.NonZeroU32;
+import dev.rjc.rust.core.num.SaturatingI32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.I32;
@@ -58,5 +61,19 @@ public final class RustValues {
     /** Unwrapping None panics in Rust; the JVM receives dev.rjc.rust.Panic. */
     public static int unwrapped(int a, int b) {
         return I32.checkedRem(a, b).unwrap();
+    }
+
+    /**
+     * Saturating<i32> and NonZero<i32>: structs around an integer. In native code they are the Rust
+     * values; a function is the integer's function on the value inside.
+     */
+    public static int wrapped(int a, int b) {
+        SaturatingI32 power = new SaturatingI32(a).abs().pow(3);
+        Option<NonZeroI32> nonZero = NonZeroI32.new_(b);
+        if (nonZero.isNone()) return power._0();
+        NonZeroI32 value = nonZero.unwrap();
+        NonZeroI32 product = value.saturatingMul(value).wrappingNeg();
+        NonZeroU32 ones = product.countOnes();
+        return power.signum()._0() + product.get() / 3 + ones.get() + value.leadingZeros() + (value.checkedAbs().isSome() ? 1000 : 0);
     }
 }

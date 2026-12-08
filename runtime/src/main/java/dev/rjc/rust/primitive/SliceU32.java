@@ -2,7 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
-import dev.rjc.rust.core.slice.SliceIterU32;
+import dev.rjc.rust.core.slice.IterU32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
@@ -96,8 +96,8 @@ public final class SliceU32 {
      * {@code slice::iter}: {@code impl<T> const fn(&self) -> core::slice::Iter<'_, T>}.
      */
     @Rust(value = "#iter", part = "&[u32]")
-    public SliceIterU32 iter() {
-        return new SliceIterU32(data, offset, offset + length);
+    public IterU32 iter() {
+        return new IterU32(data, offset, offset + length);
     }
 
     /**

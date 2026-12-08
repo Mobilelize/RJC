@@ -2,7 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
-import dev.rjc.rust.core.slice.SliceIterISize;
+import dev.rjc.rust.core.slice.IterISize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
@@ -96,8 +96,8 @@ public final class SliceISize {
      * {@code slice::iter}: {@code impl<T> const fn(&self) -> core::slice::Iter<'_, T>}.
      */
     @Rust(value = "#iter", part = "&[isize]")
-    public SliceIterISize iter() {
-        return new SliceIterISize(data, offset, offset + length);
+    public IterISize iter() {
+        return new IterISize(data, offset, offset + length);
     }
 
     /**

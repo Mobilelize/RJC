@@ -13,7 +13,8 @@ public final class RustValuesApp {
             for (int b : values) {
                 text.append(RustValues.checkedSum(a, b, 1)).append(' ').append(RustValues.choose(a, b > 0)).append(' ')
                         .append(RustValues.zipped(a, b)).append(' ').append(RustValues.ordered(a, b, 0)).append(' ')
-                        .append(RustValues.resulted(a, b)).append(' ');
+                        .append(RustValues.resulted(a, b)).append(' ')
+                        .append(RustValues.wrapped(a, b)).append(' ');
                 try {
                     text.append(RustValues.unwrapped(a, b));
                 } catch (Panic panic) {

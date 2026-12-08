@@ -286,4 +286,12 @@ public final class F32 {
     public static float nextDown(float self) {
         return Math.nextDown(self);
     }
+
+    /**
+     * {@code f32::midpoint}: {@code const fn(self, other: f32) -> f32}.
+     */
+    @Rust("#midpoint")
+    public static float midpoint(float self, float other) {
+        return (float) (((double) self + (double) other) / 2.0);
+    }
 }

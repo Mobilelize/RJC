@@ -335,6 +335,14 @@ public final class I32 {
     }
 
     /**
+     * {@code i32::saturating_div}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#saturating_div")
+    public static int saturatingDiv(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return self == Integer.MIN_VALUE && rhs == -1 ? Integer.MAX_VALUE : (int) (self / rhs);
+    }
+
+    /**
      * {@code i32::strict_div}: {@code const fn(self, rhs: Self) -> Self}.
      */
     @Rust("#strict_div")
@@ -573,6 +581,309 @@ public final class I32 {
     @Rust("#unbounded_shr")
     public static int unboundedShr(int self, int rhs) {
         return Integer.compareUnsigned(rhs, 32) < 0 ? (int) (self >> (rhs & 31)) : (int) (self < 0 ? -1 : 0);
+    }
+
+    /**
+     * {@code i32::checked_pow}: {@code const fn(self, exp: u32) -> Option<Self>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_pow")
+    public static Option<Integer> checkedPow(int self, int exp) {
+        int power = 1; int base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (int) ((long) power * base); power = (int) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (int) ((long) base * base); base = (int) (base * base); } return overflow ? Option.none() : Option.some(power);
+    }
+
+    /**
+     * {@code i32::overflowing_pow}: {@code const fn(self, exp: u32) -> (Self, bool)}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_pow")
+    public static Tuple2<Integer, Boolean> overflowingPow(int self, int exp) {
+        int power = 1; int base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (int) ((long) power * base); power = (int) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (int) ((long) base * base); base = (int) (base * base); } return new Tuple2<>(power, overflow);
+    }
+
+    /**
+     * {@code i32::saturating_pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#saturating_pow")
+    public static int saturatingPow(int self, int exp) {
+        int power = 1; int base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (int) ((long) power * base); power = (int) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (int) ((long) base * base); base = (int) (base * base); } return overflow ? (self < 0 && (exp & 1) != 0 ? Integer.MIN_VALUE : Integer.MAX_VALUE) : power;
+    }
+
+    /**
+     * {@code i32::strict_pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#strict_pow")
+    public static int strictPow(int self, int exp) {
+        int power = 1; int base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (int) ((long) power * base); power = (int) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (int) ((long) base * base); base = (int) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
+    }
+
+    /**
+     * {@code i32::ilog}: {@code const fn(self, base: Self) -> u32}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#ilog")
+    public static int ilog(int self, int base) {
+        if (self <= 0 || base < 2) throw new Panic("argument of integer logarithm must be positive"); long rest = (self & 0xffffffffL); int count = 0; while (Long.compareUnsigned(rest, (base & 0xffffffffL)) >= 0) { rest = Long.divideUnsigned(rest, (base & 0xffffffffL)); count++; } return count;
+    }
+
+    /**
+     * {@code i32::checked_ilog}: {@code const fn(self, base: Self) -> Option<u32>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_ilog")
+    public static Option<Integer> checkedIlog(int self, int base) {
+        if (self <= 0 || base < 2) return Option.none(); long rest = (self & 0xffffffffL); int count = 0; while (Long.compareUnsigned(rest, (base & 0xffffffffL)) >= 0) { rest = Long.divideUnsigned(rest, (base & 0xffffffffL)); count++; } return Option.some(count);
+    }
+
+    /**
+     * {@code i32::ilog10}: {@code const fn(self) -> u32}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#ilog10")
+    public static int ilog10(int self) {
+        if (self <= 0) throw new Panic("argument of integer logarithm must be positive"); long rest = (self & 0xffffffffL); int count = 0; while (Long.compareUnsigned(rest, 10L) >= 0) { rest = Long.divideUnsigned(rest, 10L); count++; } return count;
+    }
+
+    /**
+     * {@code i32::checked_ilog10}: {@code const fn(self) -> Option<u32>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_ilog10")
+    public static Option<Integer> checkedIlog10(int self) {
+        if (self <= 0) return Option.none(); long rest = (self & 0xffffffffL); int count = 0; while (Long.compareUnsigned(rest, 10L) >= 0) { rest = Long.divideUnsigned(rest, 10L); count++; } return Option.some(count);
+    }
+
+    /**
+     * {@code i32::isqrt}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#isqrt")
+    public static int isqrt(int self) {
+        if (self < 0) throw new Panic("argument of integer square root cannot be negative"); long rest = (self & 0xffffffffL); long root = 0; for (long bit = 1L << 30; bit != 0; bit >>>= 2) { if (Long.compareUnsigned(rest, root + bit) >= 0) { rest -= root + bit; root = (root >>> 1) + bit; } else { root >>>= 1; } } return (int) (root);
+    }
+
+    /**
+     * {@code i32::checked_isqrt}: {@code const fn(self) -> Option<Self>}.
+     */
+    @Rust("#checked_isqrt")
+    public static Option<Integer> checkedIsqrt(int self) {
+        if (self < 0) return Option.none(); long rest = (self & 0xffffffffL); long root = 0; for (long bit = 1L << 30; bit != 0; bit >>>= 2) { if (Long.compareUnsigned(rest, root + bit) >= 0) { rest -= root + bit; root = (root >>> 1) + bit; } else { root >>>= 1; } } return Option.some((int) (root));
+    }
+
+    /**
+     * {@code i32::midpoint}: {@code const fn(self, rhs: i32) -> i32}.
+     */
+    @Rust("#midpoint")
+    public static int midpoint(int self, int rhs) {
+        return (int) (((long) self + (long) rhs) / 2);
+    }
+
+    /**
+     * {@code i32::to_le}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#to_le")
+    public static int toLe(int self) {
+        return self;
+    }
+
+    /**
+     * {@code i32::from_le}: {@code const fn(x: Self) -> Self}.
+     */
+    @Rust("#from_le")
+    public static int fromLe(int x) {
+        return x;
+    }
+
+    /**
+     * {@code i32::to_be}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#to_be")
+    public static int toBe(int self) {
+        return (int) (Long.reverseBytes((self & 0xffffffffL)) >>> 32);
+    }
+
+    /**
+     * {@code i32::from_be}: {@code const fn(x: Self) -> Self}.
+     */
+    @Rust("#from_be")
+    public static int fromBe(int x) {
+        return (int) (Long.reverseBytes((x & 0xffffffffL)) >>> 32);
+    }
+
+    /**
+     * {@code i32::min_value}: {@code const fn() -> Self}.
+     */
+    @Rust("#min_value")
+    public static int minValue() {
+        return Integer.MIN_VALUE;
+    }
+
+    /**
+     * {@code i32::max_value}: {@code const fn() -> Self}.
+     */
+    @Rust("#max_value")
+    public static int maxValue() {
+        return Integer.MAX_VALUE;
+    }
+
+    /**
+     * {@code i32::wrapping_add_unsigned}: {@code const fn(self, rhs: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#wrapping_add_unsigned")
+    public static int wrappingAddUnsigned(int self, int rhs) {
+        return (int) (self + rhs);
+    }
+
+    /**
+     * {@code i32::overflowing_add_unsigned}: {@code const fn(self, rhs: u32) -> (Self, bool)}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_add_unsigned")
+    public static Tuple2<Integer, Boolean> overflowingAddUnsigned(int self, int rhs) {
+        long exact = (long) self + (rhs & 0xffffffffL); return new Tuple2<>((int) (self + rhs), exact != (int) exact);
+    }
+
+    /**
+     * {@code i32::checked_add_unsigned}: {@code const fn(self, rhs: u32) -> Option<Self>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_add_unsigned")
+    public static Option<Integer> checkedAddUnsigned(int self, int rhs) {
+        long exact = (long) self + (rhs & 0xffffffffL); return exact != (int) exact ? Option.none() : Option.some((int) (self + rhs));
+    }
+
+    /**
+     * {@code i32::saturating_add_unsigned}: {@code const fn(self, rhs: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#saturating_add_unsigned")
+    public static int saturatingAddUnsigned(int self, int rhs) {
+        long exact = (long) self + (rhs & 0xffffffffL); return exact != (int) exact ? Integer.MAX_VALUE : (int) (self + rhs);
+    }
+
+    /**
+     * {@code i32::strict_add_unsigned}: {@code const fn(self, rhs: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#strict_add_unsigned")
+    public static int strictAddUnsigned(int self, int rhs) {
+        long exact = (long) self + (rhs & 0xffffffffL); if (exact != (int) exact) throw new Panic("attempt to add with overflow"); return (int) (self + rhs);
+    }
+
+    /**
+     * {@code i32::wrapping_sub_unsigned}: {@code const fn(self, rhs: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#wrapping_sub_unsigned")
+    public static int wrappingSubUnsigned(int self, int rhs) {
+        return (int) (self - rhs);
+    }
+
+    /**
+     * {@code i32::overflowing_sub_unsigned}: {@code const fn(self, rhs: u32) -> (Self, bool)}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_sub_unsigned")
+    public static Tuple2<Integer, Boolean> overflowingSubUnsigned(int self, int rhs) {
+        long exact = (long) self - (rhs & 0xffffffffL); return new Tuple2<>((int) (self - rhs), exact != (int) exact);
+    }
+
+    /**
+     * {@code i32::checked_sub_unsigned}: {@code const fn(self, rhs: u32) -> Option<Self>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_sub_unsigned")
+    public static Option<Integer> checkedSubUnsigned(int self, int rhs) {
+        long exact = (long) self - (rhs & 0xffffffffL); return exact != (int) exact ? Option.none() : Option.some((int) (self - rhs));
+    }
+
+    /**
+     * {@code i32::saturating_sub_unsigned}: {@code const fn(self, rhs: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#saturating_sub_unsigned")
+    public static int saturatingSubUnsigned(int self, int rhs) {
+        long exact = (long) self - (rhs & 0xffffffffL); return exact != (int) exact ? Integer.MIN_VALUE : (int) (self - rhs);
+    }
+
+    /**
+     * {@code i32::strict_sub_unsigned}: {@code const fn(self, rhs: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#strict_sub_unsigned")
+    public static int strictSubUnsigned(int self, int rhs) {
+        long exact = (long) self - (rhs & 0xffffffffL); if (exact != (int) exact) throw new Panic("attempt to subtract with overflow"); return (int) (self - rhs);
+    }
+
+    /**
+     * {@code i32::wrapping_div_euclid}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#wrapping_div_euclid")
+    public static int wrappingDivEuclid(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return (int) (self % rhs < 0 ? (rhs > 0 ? self / rhs - 1 : self / rhs + 1) : self / rhs);
+    }
+
+    /**
+     * {@code i32::overflowing_div_euclid}: {@code const fn(self, rhs: Self) -> (Self, bool)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_div_euclid")
+    public static Tuple2<Integer, Boolean> overflowingDivEuclid(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return new Tuple2<>((int) (self % rhs < 0 ? (rhs > 0 ? self / rhs - 1 : self / rhs + 1) : self / rhs), self == Integer.MIN_VALUE && rhs == -1);
+    }
+
+    /**
+     * {@code i32::checked_div_euclid}: {@code const fn(self, rhs: Self) -> Option<Self>}.
+     */
+    @Rust("#checked_div_euclid")
+    public static Option<Integer> checkedDivEuclid(int self, int rhs) {
+        return rhs == 0 || self == Integer.MIN_VALUE && rhs == -1 ? Option.none() : Option.some((int) (self % rhs < 0 ? (rhs > 0 ? self / rhs - 1 : self / rhs + 1) : self / rhs));
+    }
+
+    /**
+     * {@code i32::strict_div_euclid}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#strict_div_euclid")
+    public static int strictDivEuclid(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); if (self == Integer.MIN_VALUE && rhs == -1) throw new Panic("attempt to divide with overflow"); return (int) (self % rhs < 0 ? (rhs > 0 ? self / rhs - 1 : self / rhs + 1) : self / rhs);
+    }
+
+    /**
+     * {@code i32::wrapping_rem_euclid}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#wrapping_rem_euclid")
+    public static int wrappingRemEuclid(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (int) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs);
+    }
+
+    /**
+     * {@code i32::overflowing_rem_euclid}: {@code const fn(self, rhs: Self) -> (Self, bool)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_rem_euclid")
+    public static Tuple2<Integer, Boolean> overflowingRemEuclid(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return new Tuple2<>((int) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs), self == Integer.MIN_VALUE && rhs == -1);
+    }
+
+    /**
+     * {@code i32::checked_rem_euclid}: {@code const fn(self, rhs: Self) -> Option<Self>}.
+     */
+    @Rust("#checked_rem_euclid")
+    public static Option<Integer> checkedRemEuclid(int self, int rhs) {
+        return rhs == 0 || self == Integer.MIN_VALUE && rhs == -1 ? Option.none() : Option.some((int) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs));
+    }
+
+    /**
+     * {@code i32::strict_rem_euclid}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#strict_rem_euclid")
+    public static int strictRemEuclid(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); if (self == Integer.MIN_VALUE && rhs == -1) throw new Panic("attempt to calculate the remainder with overflow"); return (int) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs);
     }
 
     /**

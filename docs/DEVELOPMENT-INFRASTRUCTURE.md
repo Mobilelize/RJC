@@ -146,10 +146,10 @@ A generated class is in the package of its Rust type
 |---|---|---|
 | primitive types `i32`, `f64`, tuples, slices `[T]` (no module; rustdoc lists them under `std::primitive`) | `dev.rjc.rust.primitive` | `I8` … `USize`, `F32`, `F64`, `Tuple2`–`Tuple4`, `SliceI8` …, `SliceMutI8` … |
 | `core::cmp::Ordering` | `dev.rjc.rust.core.cmp` | `Ordering` |
-| `core::num::FpCategory` | `dev.rjc.rust.core.num` | `FpCategory` |
+| `core::num::FpCategory`, `core::num::Saturating`, `core::num::NonZero` | `dev.rjc.rust.core.num` | `FpCategory`, `SaturatingI8` …, `NonZeroI8` … |
 | `core::option::Option` | `dev.rjc.rust.core.option` | `Option` |
 | `core::result::Result` | `dev.rjc.rust.core.result` | `Result` |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice` | `SliceIterI8` … |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice` | `IterI8` … |
 | `alloc::vec::Vec` | `dev.rjc.rust.alloc.vec` | `VecI8` … |
 | no Rust type | `dev.rjc.rust` | `Panic` |
 
@@ -164,6 +164,41 @@ array, offset and length of a slice class and the constructors of slice
 and iterator classes are public and documented as not Rust. Native code
 cannot use them: they have no row in `RustIntrinsic`, so the build fails.
 
+### Structs around one integer: `Saturating<T>`, `NonZero<T>`
+
+A function of such a struct is the integer's function on the value
+inside, with the result put back into the struct. So a rule is only the
+name of the integer function (`STRUCTS` in `generate_families.py`):
+`Saturating<i32>::abs` is `saturating_abs`, `NonZero<u32>::checked_mul`
+is `checked_mul`. 48 rules give `SaturatingI8` … and `NonZeroI8` …, 350
+functions, with no new Java arithmetic. `NonZero::new` is `new_` in Java
+(`new` is a keyword) and returns an `Option`; the constructor is not
+public, so a `NonZero*` never holds zero. `Saturating(value)` is the
+public constructor and `_0()` the field.
+
+Not provided yet: the operators of `Saturating` (`+`, `-`, `*`, `/`,
+`%`, `-x`, bit operators). They are functions of traits
+(`core::ops::Add::add`), whose associated type `Output` the structure
+gate cannot resolve yet. Also not: the constants `MIN`, `MAX`, `BITS`
+of both structs, `NonZero::abs` (overflow depends on the build), and the
+`i128`/`u128` instances.
+
+### Number functions without a rule, on purpose
+
+- Overflow that depends on the build (a panic with debug assertions,
+  wrapping without): `pow`, `abs`, `next_power_of_two`,
+  `next_multiple_of`, `NonZero::abs`.
+- Float functions whose precision Rust does not fix (`sin`, `exp`,
+  `powf`, `powi`, … 27 per type) and `min`, `max` (either zero for a
+  pair of zeros). The real Rust function could be called in native code;
+  a JVM body cannot promise the same bits.
+- `carrying_mul_add`: four inputs give more than 100,000 test cases per
+  type with the current test values.
+- `to_be`, `from_be`, `to_le`, `from_le` assume a little-endian target.
+  All six packaged targets are little-endian; a big-endian target needs
+  the rule changed.
+- `char` has no class yet (28 functions ready by signature).
+
 ### How far the rules reach: `ports --reach`
 
 `python tools/rjc_dev.py ports --reach` translates every stable function
@@ -177,9 +212,11 @@ function is one row, whatever the number of Java instances. Measured
 - 2,363 of the 4,184 get a Java signature today (696 exact, 1,667 with
   notes). 2,164 of those use only types native code has a value for;
   the rest wait for Java arrays (75), strings (65), closures (59).
-- 703 of the 2,164 are provided. 1,461 are not: about 500 on the integer
+- 703 of the 2,164 were provided. 1,461 were not: about 500 on the integer
   and float classes that already exist, the others on types without a
   class (`VecDeque`, `NonZero`, `Saturating`, `BTreeMap`, `String`, …).
+  After the integer families and the two structs (same day): 2,414 have
+  a signature, 2,214 are native-typed, 1,446 provided, 768 not.
 - 1,821 have no signature. Missing rules in the order that unlocks most:
   a Java class for more Rust types (895), unsafe functions (132), raw
   pointers (121), `i128`/`u128` (239), associated types (79), methods of
@@ -214,9 +251,9 @@ Rules and what they produce (2026-12-07):
 | Tuples | none | records `Tuple2`, `Tuple3`, `Tuple4` |
 | `Vec<T>` for the ten integer element types | 24 bodies, written once (`tools/generate_vec.py`) | `VecI8` … `VecUSize`: 240 functions; `Panic` |
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
-| The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `SliceIterI8` … (130 functions) |
+| The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-165 rules give 1,439 functions in 56 types. An integer operation is
+281 rules give 2,200 functions in 76 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -245,7 +282,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (1,369 rows). The Java body
+  Rust function from the table `RustIntrinsic` (2,150 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -332,7 +369,7 @@ Rules the compiler enforces:
 All expected values are computed by rustc 1.94.1 with overflow checks
 and debug assertions on. A case that panics in Rust prints `panic`.
 
-- `RustFamiliesTest`: 719 functions and 44 constants, 75,159 cases, for
+- `RustFamiliesTest`: 1,480 functions and 44 constants, 135,054 cases, for
   the JVM bodies. A float is compared by its bits; a NaN by name,
   because Rust does not fix the sign or payload of a NaN result.
 - `RustVecTest`: 240 `Vec` functions from four starting states, 4,030
@@ -343,14 +380,14 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   result and the whole array afterwards, so a read or write outside the
   range is caught. An iterator case starts after 0 or 1 calls of
   `next` and compares the result and the remaining elements.
-- `NativeExecutionTest`: packages the generated `RustIntegers`, runs 671
+- `NativeExecutionTest`: packages the generated `RustIntegers`, runs 1,072
   functions natively on the host and compares the output with the same
   rustc values. Results that are not primitives are reduced inside native
   code (`isSome` and `unwrapOr`, tuple components, `isLt` and `isGt`).
   `RustValues` and `RustVectors` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 1,369 native Rust functions
+- `generate_families.py --rustc` compiles all 2,150 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.
@@ -393,7 +430,7 @@ code, as a fallible call.
   `slice[i] = v` is `set(i, v)` (`core::ops::IndexMut::index_mut`,
   adapted: Java cannot assign through a returned reference). Both panic
   outside the slice.
-- Iterator: `SliceIterI32` is `core::slice::Iter<'_, i32>`, an owned
+- Iterator: `IterI32` is `core::slice::Iter<'_, i32>`, an owned
   native value. The item is `&i32` in Rust and the value here. `count`,
   `last`, `min` and `max` take the iterator by value in Rust; Java cannot
   express a move, so they leave it empty (`it.by_ref().count()`), and the
@@ -405,7 +442,7 @@ code, as a fallible call.
   associated types (`Item`, `Output`). The generator fixes them per
   rule; the structure gate does not know them yet, so these methods
   carry a stated difference (151 in total) and are not counted as "same".
-- A class for one instance of a generic type (`SliceIterI32`) is found
+- A class for one instance of a generic type (`IterI32`) is found
   by the translator through `instances`, built from the `@Rust` tags
   (`value` plus the arguments of `instance`).
 - Slices: no `binary_search`

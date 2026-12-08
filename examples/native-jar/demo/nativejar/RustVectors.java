@@ -2,7 +2,7 @@ package demo.nativejar;
 
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.primitive.SliceI32;
-import dev.rjc.rust.core.slice.SliceIterI32;
+import dev.rjc.rust.core.slice.IterI32;
 import dev.rjc.rust.primitive.SliceMutI32;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.alloc.vec.VecI32;
@@ -108,14 +108,14 @@ public final class RustVectors {
         all.set(at, 50);
         SliceI32 view = all.shared();
         long total = view.index(at);
-        SliceIterI32 items = view.iter();
+        IterI32 items = view.iter();
         Option<Integer> back = items.nextBack();
         Option<Integer> item = items.next();
         while (item.isSome()) {
             total = total * 3 + item.unwrapOr(0);
             item = items.next();
         }
-        SliceIterI32 rest = view.iter();
+        IterI32 rest = view.iter();
         Option<Integer> third = rest.nth(2);
         long left = rest.len();
         long tail = rest.asSlice().len();

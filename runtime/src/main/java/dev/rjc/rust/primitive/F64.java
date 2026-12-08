@@ -286,4 +286,12 @@ public final class F64 {
     public static double nextDown(double self) {
         return Math.nextDown(self);
     }
+
+    /**
+     * {@code f64::midpoint}: {@code const fn(self, other: f64) -> f64}.
+     */
+    @Rust("#midpoint")
+    public static double midpoint(double self, double other) {
+        return Math.abs(self) <= Double.MAX_VALUE / 2 && Math.abs(other) <= Double.MAX_VALUE / 2 ? (self + other) / 2 : self / 2 + other / 2;
+    }
 }

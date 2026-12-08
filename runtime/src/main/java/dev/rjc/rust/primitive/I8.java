@@ -335,6 +335,14 @@ public final class I8 {
     }
 
     /**
+     * {@code i8::saturating_div}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#saturating_div")
+    public static byte saturatingDiv(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return self == Byte.MIN_VALUE && rhs == -1 ? Byte.MAX_VALUE : (byte) (self / rhs);
+    }
+
+    /**
      * {@code i8::strict_div}: {@code const fn(self, rhs: Self) -> Self}.
      */
     @Rust("#strict_div")
@@ -573,6 +581,309 @@ public final class I8 {
     @Rust("#unbounded_shr")
     public static byte unboundedShr(byte self, int rhs) {
         return Integer.compareUnsigned(rhs, 8) < 0 ? (byte) (self >> (rhs & 7)) : (byte) (self < 0 ? -1 : 0);
+    }
+
+    /**
+     * {@code i8::checked_pow}: {@code const fn(self, exp: u32) -> Option<Self>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_pow")
+    public static Option<Byte> checkedPow(byte self, int exp) {
+        byte power = 1; byte base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (byte) ((long) power * base); power = (byte) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (byte) ((long) base * base); base = (byte) (base * base); } return overflow ? Option.none() : Option.some(power);
+    }
+
+    /**
+     * {@code i8::overflowing_pow}: {@code const fn(self, exp: u32) -> (Self, bool)}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_pow")
+    public static Tuple2<Byte, Boolean> overflowingPow(byte self, int exp) {
+        byte power = 1; byte base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (byte) ((long) power * base); power = (byte) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (byte) ((long) base * base); base = (byte) (base * base); } return new Tuple2<>(power, overflow);
+    }
+
+    /**
+     * {@code i8::saturating_pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#saturating_pow")
+    public static byte saturatingPow(byte self, int exp) {
+        byte power = 1; byte base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (byte) ((long) power * base); power = (byte) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (byte) ((long) base * base); base = (byte) (base * base); } return overflow ? (self < 0 && (exp & 1) != 0 ? Byte.MIN_VALUE : Byte.MAX_VALUE) : power;
+    }
+
+    /**
+     * {@code i8::strict_pow}: {@code const fn(self, exp: u32) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#strict_pow")
+    public static byte strictPow(byte self, int exp) {
+        byte power = 1; byte base = self; boolean overflow = false; for (int rest = exp; rest != 0; ) { if ((rest & 1) != 0) { overflow |= (long) power * base != (byte) ((long) power * base); power = (byte) (power * base); if (rest == 1) break; } rest >>>= 1; overflow |= (long) base * base != (byte) ((long) base * base); base = (byte) (base * base); } if (overflow) throw new Panic("attempt to multiply with overflow"); return power;
+    }
+
+    /**
+     * {@code i8::ilog}: {@code const fn(self, base: Self) -> u32}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#ilog")
+    public static int ilog(byte self, byte base) {
+        if (self <= 0 || base < 2) throw new Panic("argument of integer logarithm must be positive"); long rest = (self & 0xffL); int count = 0; while (Long.compareUnsigned(rest, (base & 0xffL)) >= 0) { rest = Long.divideUnsigned(rest, (base & 0xffL)); count++; } return count;
+    }
+
+    /**
+     * {@code i8::checked_ilog}: {@code const fn(self, base: Self) -> Option<u32>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_ilog")
+    public static Option<Integer> checkedIlog(byte self, byte base) {
+        if (self <= 0 || base < 2) return Option.none(); long rest = (self & 0xffL); int count = 0; while (Long.compareUnsigned(rest, (base & 0xffL)) >= 0) { rest = Long.divideUnsigned(rest, (base & 0xffL)); count++; } return Option.some(count);
+    }
+
+    /**
+     * {@code i8::ilog10}: {@code const fn(self) -> u32}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#ilog10")
+    public static int ilog10(byte self) {
+        if (self <= 0) throw new Panic("argument of integer logarithm must be positive"); long rest = (self & 0xffL); int count = 0; while (Long.compareUnsigned(rest, 10L) >= 0) { rest = Long.divideUnsigned(rest, 10L); count++; } return count;
+    }
+
+    /**
+     * {@code i8::checked_ilog10}: {@code const fn(self) -> Option<u32>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_ilog10")
+    public static Option<Integer> checkedIlog10(byte self) {
+        if (self <= 0) return Option.none(); long rest = (self & 0xffL); int count = 0; while (Long.compareUnsigned(rest, 10L) >= 0) { rest = Long.divideUnsigned(rest, 10L); count++; } return Option.some(count);
+    }
+
+    /**
+     * {@code i8::isqrt}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#isqrt")
+    public static byte isqrt(byte self) {
+        if (self < 0) throw new Panic("argument of integer square root cannot be negative"); long rest = (self & 0xffL); long root = 0; for (long bit = 1L << 6; bit != 0; bit >>>= 2) { if (Long.compareUnsigned(rest, root + bit) >= 0) { rest -= root + bit; root = (root >>> 1) + bit; } else { root >>>= 1; } } return (byte) (root);
+    }
+
+    /**
+     * {@code i8::checked_isqrt}: {@code const fn(self) -> Option<Self>}.
+     */
+    @Rust("#checked_isqrt")
+    public static Option<Byte> checkedIsqrt(byte self) {
+        if (self < 0) return Option.none(); long rest = (self & 0xffL); long root = 0; for (long bit = 1L << 6; bit != 0; bit >>>= 2) { if (Long.compareUnsigned(rest, root + bit) >= 0) { rest -= root + bit; root = (root >>> 1) + bit; } else { root >>>= 1; } } return Option.some((byte) (root));
+    }
+
+    /**
+     * {@code i8::midpoint}: {@code const fn(self, rhs: i8) -> i8}.
+     */
+    @Rust("#midpoint")
+    public static byte midpoint(byte self, byte rhs) {
+        return (byte) (((long) self + (long) rhs) / 2);
+    }
+
+    /**
+     * {@code i8::to_le}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#to_le")
+    public static byte toLe(byte self) {
+        return self;
+    }
+
+    /**
+     * {@code i8::from_le}: {@code const fn(x: Self) -> Self}.
+     */
+    @Rust("#from_le")
+    public static byte fromLe(byte x) {
+        return x;
+    }
+
+    /**
+     * {@code i8::to_be}: {@code const fn(self) -> Self}.
+     */
+    @Rust("#to_be")
+    public static byte toBe(byte self) {
+        return (byte) (Long.reverseBytes((self & 0xffL)) >>> 56);
+    }
+
+    /**
+     * {@code i8::from_be}: {@code const fn(x: Self) -> Self}.
+     */
+    @Rust("#from_be")
+    public static byte fromBe(byte x) {
+        return (byte) (Long.reverseBytes((x & 0xffL)) >>> 56);
+    }
+
+    /**
+     * {@code i8::min_value}: {@code const fn() -> Self}.
+     */
+    @Rust("#min_value")
+    public static byte minValue() {
+        return Byte.MIN_VALUE;
+    }
+
+    /**
+     * {@code i8::max_value}: {@code const fn() -> Self}.
+     */
+    @Rust("#max_value")
+    public static byte maxValue() {
+        return Byte.MAX_VALUE;
+    }
+
+    /**
+     * {@code i8::wrapping_add_unsigned}: {@code const fn(self, rhs: u8) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#wrapping_add_unsigned")
+    public static byte wrappingAddUnsigned(byte self, byte rhs) {
+        return (byte) (self + rhs);
+    }
+
+    /**
+     * {@code i8::overflowing_add_unsigned}: {@code const fn(self, rhs: u8) -> (Self, bool)}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_add_unsigned")
+    public static Tuple2<Byte, Boolean> overflowingAddUnsigned(byte self, byte rhs) {
+        long exact = (long) self + (rhs & 0xffL); return new Tuple2<>((byte) (self + rhs), exact != (byte) exact);
+    }
+
+    /**
+     * {@code i8::checked_add_unsigned}: {@code const fn(self, rhs: u8) -> Option<Self>}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#checked_add_unsigned")
+    public static Option<Byte> checkedAddUnsigned(byte self, byte rhs) {
+        long exact = (long) self + (rhs & 0xffL); return exact != (byte) exact ? Option.none() : Option.some((byte) (self + rhs));
+    }
+
+    /**
+     * {@code i8::saturating_add_unsigned}: {@code const fn(self, rhs: u8) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#saturating_add_unsigned")
+    public static byte saturatingAddUnsigned(byte self, byte rhs) {
+        long exact = (long) self + (rhs & 0xffL); return exact != (byte) exact ? Byte.MAX_VALUE : (byte) (self + rhs);
+    }
+
+    /**
+     * {@code i8::strict_add_unsigned}: {@code const fn(self, rhs: u8) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#strict_add_unsigned")
+    public static byte strictAddUnsigned(byte self, byte rhs) {
+        long exact = (long) self + (rhs & 0xffL); if (exact != (byte) exact) throw new Panic("attempt to add with overflow"); return (byte) (self + rhs);
+    }
+
+    /**
+     * {@code i8::wrapping_sub_unsigned}: {@code const fn(self, rhs: u8) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#wrapping_sub_unsigned")
+    public static byte wrappingSubUnsigned(byte self, byte rhs) {
+        return (byte) (self - rhs);
+    }
+
+    /**
+     * {@code i8::overflowing_sub_unsigned}: {@code const fn(self, rhs: u8) -> (Self, bool)}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_sub_unsigned")
+    public static Tuple2<Byte, Boolean> overflowingSubUnsigned(byte self, byte rhs) {
+        long exact = (long) self - (rhs & 0xffL); return new Tuple2<>((byte) (self - rhs), exact != (byte) exact);
+    }
+
+    /**
+     * {@code i8::checked_sub_unsigned}: {@code const fn(self, rhs: u8) -> Option<Self>}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#checked_sub_unsigned")
+    public static Option<Byte> checkedSubUnsigned(byte self, byte rhs) {
+        long exact = (long) self - (rhs & 0xffL); return exact != (byte) exact ? Option.none() : Option.some((byte) (self - rhs));
+    }
+
+    /**
+     * {@code i8::saturating_sub_unsigned}: {@code const fn(self, rhs: u8) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#saturating_sub_unsigned")
+    public static byte saturatingSubUnsigned(byte self, byte rhs) {
+        long exact = (long) self - (rhs & 0xffL); return exact != (byte) exact ? Byte.MIN_VALUE : (byte) (self - rhs);
+    }
+
+    /**
+     * {@code i8::strict_sub_unsigned}: {@code const fn(self, rhs: u8) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#strict_sub_unsigned")
+    public static byte strictSubUnsigned(byte self, byte rhs) {
+        long exact = (long) self - (rhs & 0xffL); if (exact != (byte) exact) throw new Panic("attempt to subtract with overflow"); return (byte) (self - rhs);
+    }
+
+    /**
+     * {@code i8::wrapping_div_euclid}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#wrapping_div_euclid")
+    public static byte wrappingDivEuclid(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return (byte) (self % rhs < 0 ? (rhs > 0 ? self / rhs - 1 : self / rhs + 1) : self / rhs);
+    }
+
+    /**
+     * {@code i8::overflowing_div_euclid}: {@code const fn(self, rhs: Self) -> (Self, bool)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_div_euclid")
+    public static Tuple2<Byte, Boolean> overflowingDivEuclid(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return new Tuple2<>((byte) (self % rhs < 0 ? (rhs > 0 ? self / rhs - 1 : self / rhs + 1) : self / rhs), self == Byte.MIN_VALUE && rhs == -1);
+    }
+
+    /**
+     * {@code i8::checked_div_euclid}: {@code const fn(self, rhs: Self) -> Option<Self>}.
+     */
+    @Rust("#checked_div_euclid")
+    public static Option<Byte> checkedDivEuclid(byte self, byte rhs) {
+        return rhs == 0 || self == Byte.MIN_VALUE && rhs == -1 ? Option.none() : Option.some((byte) (self % rhs < 0 ? (rhs > 0 ? self / rhs - 1 : self / rhs + 1) : self / rhs));
+    }
+
+    /**
+     * {@code i8::strict_div_euclid}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#strict_div_euclid")
+    public static byte strictDivEuclid(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); if (self == Byte.MIN_VALUE && rhs == -1) throw new Panic("attempt to divide with overflow"); return (byte) (self % rhs < 0 ? (rhs > 0 ? self / rhs - 1 : self / rhs + 1) : self / rhs);
+    }
+
+    /**
+     * {@code i8::wrapping_rem_euclid}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#wrapping_rem_euclid")
+    public static byte wrappingRemEuclid(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (byte) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs);
+    }
+
+    /**
+     * {@code i8::overflowing_rem_euclid}: {@code const fn(self, rhs: Self) -> (Self, bool)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_rem_euclid")
+    public static Tuple2<Byte, Boolean> overflowingRemEuclid(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return new Tuple2<>((byte) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs), self == Byte.MIN_VALUE && rhs == -1);
+    }
+
+    /**
+     * {@code i8::checked_rem_euclid}: {@code const fn(self, rhs: Self) -> Option<Self>}.
+     */
+    @Rust("#checked_rem_euclid")
+    public static Option<Byte> checkedRemEuclid(byte self, byte rhs) {
+        return rhs == 0 || self == Byte.MIN_VALUE && rhs == -1 ? Option.none() : Option.some((byte) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs));
+    }
+
+    /**
+     * {@code i8::strict_rem_euclid}: {@code const fn(self, rhs: Self) -> Self}.
+     */
+    @Rust("#strict_rem_euclid")
+    public static byte strictRemEuclid(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); if (self == Byte.MIN_VALUE && rhs == -1) throw new Panic("attempt to calculate the remainder with overflow"); return (byte) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs);
     }
 
     /**

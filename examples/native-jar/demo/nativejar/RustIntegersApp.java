@@ -144,6 +144,9 @@ public final class RustIntegersApp {
             System.out.println("i8::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8CheckedDivIsSome(a0, a1) ? text(RustIntegers.i8CheckedDivUnwrapOr(a0, a1)) : "none"));
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
         for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8SaturatingDiv(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
             System.out.println("i8::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8StrictDiv(a0, a1))));
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
         for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
@@ -211,6 +214,99 @@ public final class RustIntegersApp {
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("i8::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8UnboundedShr(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i8::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8CheckedPowIsSome(a0, a1) ? text(RustIntegers.i8CheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i8::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8OverflowingPow0(a0, a1)) + "|" + text(RustIntegers.i8OverflowingPow1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i8::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8SaturatingPow(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i8::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8StrictPow(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8Ilog(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8CheckedIlogIsSome(a0, a1) ? text(RustIntegers.i8CheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i8Ilog10(a0))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.i8CheckedIlog10IsSome(a0) ? text(RustIntegers.i8CheckedIlog10UnwrapOr(a0)) : "none"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i8Isqrt(a0))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::checked_isqrt\t" + text(a0) + "\t" + guard(() -> RustIntegers.i8CheckedIsqrtIsSome(a0) ? text(RustIntegers.i8CheckedIsqrtUnwrapOr(a0)) : "none"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8Midpoint(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i8ToLe(a0))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i8FromLe(a0))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i8ToBe(a0))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i8FromBe(a0))));
+            System.out.println("i8::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.i8MinValue())));
+            System.out.println("i8::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.i8MaxValue())));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::wrapping_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8WrappingAddUnsigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::overflowing_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8OverflowingAddUnsigned0(a0, a1)) + "|" + text(RustIntegers.i8OverflowingAddUnsigned1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::checked_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8CheckedAddUnsignedIsSome(a0, a1) ? text(RustIntegers.i8CheckedAddUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::saturating_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8SaturatingAddUnsigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::strict_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8StrictAddUnsigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::wrapping_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8WrappingSubUnsigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::overflowing_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8OverflowingSubUnsigned0(a0, a1)) + "|" + text(RustIntegers.i8OverflowingSubUnsigned1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::checked_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8CheckedSubUnsignedIsSome(a0, a1) ? text(RustIntegers.i8CheckedSubUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::saturating_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8SaturatingSubUnsigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::strict_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8StrictSubUnsigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8WrappingDivEuclid(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8OverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.i8OverflowingDivEuclid1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8CheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.i8CheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8StrictDivEuclid(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8WrappingRemEuclid(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8OverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.i8OverflowingRemEuclid1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8CheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.i8CheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i8::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8StrictRemEuclid(a0, a1))));
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
         for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
             System.out.println("i8::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.i8CmpIsLt(a0, a1), RustIntegers.i8CmpIsGt(a0, a1))));
@@ -317,6 +413,9 @@ public final class RustIntegersApp {
             System.out.println("i16::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16CheckedDivIsSome(a0, a1) ? text(RustIntegers.i16CheckedDivUnwrapOr(a0, a1)) : "none"));
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
         for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16SaturatingDiv(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
             System.out.println("i16::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16StrictDiv(a0, a1))));
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
         for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
@@ -384,6 +483,99 @@ public final class RustIntegersApp {
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("i16::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16UnboundedShr(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i16::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16CheckedPowIsSome(a0, a1) ? text(RustIntegers.i16CheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i16::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16OverflowingPow0(a0, a1)) + "|" + text(RustIntegers.i16OverflowingPow1(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i16::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16SaturatingPow(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i16::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16StrictPow(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16Ilog(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16CheckedIlogIsSome(a0, a1) ? text(RustIntegers.i16CheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i16Ilog10(a0))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.i16CheckedIlog10IsSome(a0) ? text(RustIntegers.i16CheckedIlog10UnwrapOr(a0)) : "none"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i16Isqrt(a0))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::checked_isqrt\t" + text(a0) + "\t" + guard(() -> RustIntegers.i16CheckedIsqrtIsSome(a0) ? text(RustIntegers.i16CheckedIsqrtUnwrapOr(a0)) : "none"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16Midpoint(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i16ToLe(a0))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i16FromLe(a0))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i16ToBe(a0))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i16FromBe(a0))));
+            System.out.println("i16::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.i16MinValue())));
+            System.out.println("i16::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.i16MaxValue())));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::wrapping_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16WrappingAddUnsigned(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::overflowing_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16OverflowingAddUnsigned0(a0, a1)) + "|" + text(RustIntegers.i16OverflowingAddUnsigned1(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::checked_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16CheckedAddUnsignedIsSome(a0, a1) ? text(RustIntegers.i16CheckedAddUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::saturating_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16SaturatingAddUnsigned(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::strict_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16StrictAddUnsigned(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::wrapping_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16WrappingSubUnsigned(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::overflowing_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16OverflowingSubUnsigned0(a0, a1)) + "|" + text(RustIntegers.i16OverflowingSubUnsigned1(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::checked_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16CheckedSubUnsignedIsSome(a0, a1) ? text(RustIntegers.i16CheckedSubUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::saturating_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16SaturatingSubUnsigned(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::strict_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16StrictSubUnsigned(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16WrappingDivEuclid(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16OverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.i16OverflowingDivEuclid1(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16CheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.i16CheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16StrictDivEuclid(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16WrappingRemEuclid(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16OverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.i16OverflowingRemEuclid1(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16CheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.i16CheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i16::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16StrictRemEuclid(a0, a1))));
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
         for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
             System.out.println("i16::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.i16CmpIsLt(a0, a1), RustIntegers.i16CmpIsGt(a0, a1))));
@@ -490,6 +682,9 @@ public final class RustIntegersApp {
             System.out.println("i32::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32CheckedDivIsSome(a0, a1) ? text(RustIntegers.i32CheckedDivUnwrapOr(a0, a1)) : "none"));
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
         for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32SaturatingDiv(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
             System.out.println("i32::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32StrictDiv(a0, a1))));
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
         for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
@@ -557,6 +752,99 @@ public final class RustIntegersApp {
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("i32::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32UnboundedShr(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32CheckedPowIsSome(a0, a1) ? text(RustIntegers.i32CheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32OverflowingPow0(a0, a1)) + "|" + text(RustIntegers.i32OverflowingPow1(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32SaturatingPow(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32StrictPow(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32Ilog(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32CheckedIlogIsSome(a0, a1) ? text(RustIntegers.i32CheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i32Ilog10(a0))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.i32CheckedIlog10IsSome(a0) ? text(RustIntegers.i32CheckedIlog10UnwrapOr(a0)) : "none"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i32Isqrt(a0))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::checked_isqrt\t" + text(a0) + "\t" + guard(() -> RustIntegers.i32CheckedIsqrtIsSome(a0) ? text(RustIntegers.i32CheckedIsqrtUnwrapOr(a0)) : "none"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32Midpoint(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i32ToLe(a0))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i32FromLe(a0))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i32ToBe(a0))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i32FromBe(a0))));
+            System.out.println("i32::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.i32MinValue())));
+            System.out.println("i32::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.i32MaxValue())));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::wrapping_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32WrappingAddUnsigned(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::overflowing_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32OverflowingAddUnsigned0(a0, a1)) + "|" + text(RustIntegers.i32OverflowingAddUnsigned1(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::checked_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32CheckedAddUnsignedIsSome(a0, a1) ? text(RustIntegers.i32CheckedAddUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::saturating_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32SaturatingAddUnsigned(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::strict_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32StrictAddUnsigned(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::wrapping_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32WrappingSubUnsigned(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::overflowing_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32OverflowingSubUnsigned0(a0, a1)) + "|" + text(RustIntegers.i32OverflowingSubUnsigned1(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::checked_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32CheckedSubUnsignedIsSome(a0, a1) ? text(RustIntegers.i32CheckedSubUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::saturating_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32SaturatingSubUnsigned(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::strict_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32StrictSubUnsigned(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32WrappingDivEuclid(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32OverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.i32OverflowingDivEuclid1(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32CheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.i32CheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32StrictDivEuclid(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32WrappingRemEuclid(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32OverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.i32OverflowingRemEuclid1(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32CheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.i32CheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i32::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32StrictRemEuclid(a0, a1))));
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
         for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
             System.out.println("i32::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.i32CmpIsLt(a0, a1), RustIntegers.i32CmpIsGt(a0, a1))));
@@ -663,6 +951,9 @@ public final class RustIntegersApp {
             System.out.println("i64::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64CheckedDivIsSome(a0, a1) ? text(RustIntegers.i64CheckedDivUnwrapOr(a0, a1)) : "none"));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64SaturatingDiv(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("i64::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64StrictDiv(a0, a1))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
@@ -730,6 +1021,99 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("i64::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64UnboundedShr(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i64::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64CheckedPowIsSome(a0, a1) ? text(RustIntegers.i64CheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i64::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64OverflowingPow0(a0, a1)) + "|" + text(RustIntegers.i64OverflowingPow1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i64::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64SaturatingPow(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i64::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64StrictPow(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64Ilog(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64CheckedIlogIsSome(a0, a1) ? text(RustIntegers.i64CheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i64Ilog10(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.i64CheckedIlog10IsSome(a0) ? text(RustIntegers.i64CheckedIlog10UnwrapOr(a0)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i64Isqrt(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::checked_isqrt\t" + text(a0) + "\t" + guard(() -> RustIntegers.i64CheckedIsqrtIsSome(a0) ? text(RustIntegers.i64CheckedIsqrtUnwrapOr(a0)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64Midpoint(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i64ToLe(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i64FromLe(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i64ToBe(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i64FromBe(a0))));
+            System.out.println("i64::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.i64MinValue())));
+            System.out.println("i64::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.i64MaxValue())));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::wrapping_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64WrappingAddUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::overflowing_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64OverflowingAddUnsigned0(a0, a1)) + "|" + text(RustIntegers.i64OverflowingAddUnsigned1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::checked_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64CheckedAddUnsignedIsSome(a0, a1) ? text(RustIntegers.i64CheckedAddUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::saturating_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64SaturatingAddUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::strict_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64StrictAddUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::wrapping_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64WrappingSubUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::overflowing_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64OverflowingSubUnsigned0(a0, a1)) + "|" + text(RustIntegers.i64OverflowingSubUnsigned1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::checked_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64CheckedSubUnsignedIsSome(a0, a1) ? text(RustIntegers.i64CheckedSubUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::saturating_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64SaturatingSubUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::strict_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64StrictSubUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64WrappingDivEuclid(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64OverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.i64OverflowingDivEuclid1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64CheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.i64CheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64StrictDivEuclid(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64WrappingRemEuclid(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64OverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.i64OverflowingRemEuclid1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64CheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.i64CheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64StrictRemEuclid(a0, a1))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("i64::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.i64CmpIsLt(a0, a1), RustIntegers.i64CmpIsGt(a0, a1))));
@@ -836,6 +1220,9 @@ public final class RustIntegersApp {
             System.out.println("isize::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeCheckedDivIsSome(a0, a1) ? text(RustIntegers.isizeCheckedDivUnwrapOr(a0, a1)) : "none"));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeSaturatingDiv(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("isize::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeStrictDiv(a0, a1))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
@@ -903,6 +1290,99 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("isize::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeUnboundedShr(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("isize::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeCheckedPowIsSome(a0, a1) ? text(RustIntegers.isizeCheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("isize::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeOverflowingPow0(a0, a1)) + "|" + text(RustIntegers.isizeOverflowingPow1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("isize::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeSaturatingPow(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("isize::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeStrictPow(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeIlog(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeCheckedIlogIsSome(a0, a1) ? text(RustIntegers.isizeCheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.isizeIlog10(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.isizeCheckedIlog10IsSome(a0) ? text(RustIntegers.isizeCheckedIlog10UnwrapOr(a0)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.isizeIsqrt(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::checked_isqrt\t" + text(a0) + "\t" + guard(() -> RustIntegers.isizeCheckedIsqrtIsSome(a0) ? text(RustIntegers.isizeCheckedIsqrtUnwrapOr(a0)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeMidpoint(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.isizeToLe(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.isizeFromLe(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.isizeToBe(a0))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.isizeFromBe(a0))));
+            System.out.println("isize::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.isizeMinValue())));
+            System.out.println("isize::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.isizeMaxValue())));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::wrapping_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeWrappingAddUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::overflowing_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeOverflowingAddUnsigned0(a0, a1)) + "|" + text(RustIntegers.isizeOverflowingAddUnsigned1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::checked_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeCheckedAddUnsignedIsSome(a0, a1) ? text(RustIntegers.isizeCheckedAddUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::saturating_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeSaturatingAddUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::strict_add_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeStrictAddUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::wrapping_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeWrappingSubUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::overflowing_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeOverflowingSubUnsigned0(a0, a1)) + "|" + text(RustIntegers.isizeOverflowingSubUnsigned1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::checked_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeCheckedSubUnsignedIsSome(a0, a1) ? text(RustIntegers.isizeCheckedSubUnsignedUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::saturating_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeSaturatingSubUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::strict_sub_unsigned\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeStrictSubUnsigned(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeWrappingDivEuclid(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeOverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.isizeOverflowingDivEuclid1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeCheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.isizeCheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeStrictDivEuclid(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeWrappingRemEuclid(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeOverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.isizeOverflowingRemEuclid1(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeCheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.isizeCheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeStrictRemEuclid(a0, a1))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("isize::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.isizeCmpIsLt(a0, a1), RustIntegers.isizeCmpIsGt(a0, a1))));
@@ -997,6 +1477,9 @@ public final class RustIntegersApp {
             System.out.println("u8::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedDivIsSome(a0, a1) ? text(RustIntegers.u8CheckedDivUnwrapOr(a0, a1)) : "none"));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
         for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8SaturatingDiv(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
             System.out.println("u8::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8StrictDiv(a0, a1))));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
         for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
@@ -1058,6 +1541,144 @@ public final class RustIntegersApp {
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u8::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8UnboundedShr(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::checked_signed_diff\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedSignedDiffIsSome(a0, a1) ? text(RustIntegers.u8CheckedSignedDiffUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u8::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedPowIsSome(a0, a1) ? text(RustIntegers.u8CheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u8::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8OverflowingPow0(a0, a1)) + "|" + text(RustIntegers.u8OverflowingPow1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u8::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8SaturatingPow(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u8::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8StrictPow(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8Ilog(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedIlogIsSome(a0, a1) ? text(RustIntegers.u8CheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8Ilog10(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.u8CheckedIlog10IsSome(a0) ? text(RustIntegers.u8CheckedIlog10UnwrapOr(a0)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8Isqrt(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8Midpoint(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::div_ceil\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8DivCeil(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8IsMultipleOf(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::checked_next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedNextMultipleOfIsSome(a0, a1) ? text(RustIntegers.u8CheckedNextMultipleOfUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::checked_next_power_of_two\t" + text(a0) + "\t" + guard(() -> RustIntegers.u8CheckedNextPowerOfTwoIsSome(a0) ? text(RustIntegers.u8CheckedNextPowerOfTwoUnwrapOr(a0)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a2 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.u8CarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.u8CarryingMul1(a0, a1, a2))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8ToLe(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8FromLe(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8ToBe(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8FromBe(a0))));
+            System.out.println("u8::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.u8MinValue())));
+            System.out.println("u8::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.u8MaxValue())));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::wrapping_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8WrappingAddSigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::overflowing_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8OverflowingAddSigned0(a0, a1)) + "|" + text(RustIntegers.u8OverflowingAddSigned1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::checked_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedAddSignedIsSome(a0, a1) ? text(RustIntegers.u8CheckedAddSignedUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::saturating_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8SaturatingAddSigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::strict_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8StrictAddSigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::wrapping_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8WrappingSubSigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::overflowing_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8OverflowingSubSigned0(a0, a1)) + "|" + text(RustIntegers.u8OverflowingSubSigned1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::checked_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedSubSignedIsSome(a0, a1) ? text(RustIntegers.u8CheckedSubSignedUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::saturating_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8SaturatingSubSigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::strict_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8StrictSubSigned(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8WrappingDivEuclid(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8OverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.u8OverflowingDivEuclid1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.u8CheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8StrictDivEuclid(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8WrappingRemEuclid(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8OverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.u8OverflowingRemEuclid1(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8CheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.u8CheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8StrictRemEuclid(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAscii(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_alphabetic\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiAlphabetic(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_alphanumeric\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiAlphanumeric(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_control\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiControl(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_digit\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiDigit(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_graphic\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiGraphic(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_hexdigit\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiHexdigit(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_lowercase\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiLowercase(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_uppercase\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiUppercase(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_punctuation\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiPunctuation(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::is_ascii_whitespace\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8IsAsciiWhitespace(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::to_ascii_lowercase\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8ToAsciiLowercase(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::to_ascii_uppercase\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u8ToAsciiUppercase(a0))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u8::eq_ignore_ascii_case\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8EqIgnoreAsciiCase(a0, a1))));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
         for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
             System.out.println("u8::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.u8CmpIsLt(a0, a1), RustIntegers.u8CmpIsGt(a0, a1))));
@@ -1152,6 +1773,9 @@ public final class RustIntegersApp {
             System.out.println("u16::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedDivIsSome(a0, a1) ? text(RustIntegers.u16CheckedDivUnwrapOr(a0, a1)) : "none"));
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16SaturatingDiv(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
             System.out.println("u16::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16StrictDiv(a0, a1))));
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
@@ -1213,6 +1837,115 @@ public final class RustIntegersApp {
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u16::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16UnboundedShr(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::checked_signed_diff\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedSignedDiffIsSome(a0, a1) ? text(RustIntegers.u16CheckedSignedDiffUnwrapOr(a0, a1)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u16::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedPowIsSome(a0, a1) ? text(RustIntegers.u16CheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u16::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16OverflowingPow0(a0, a1)) + "|" + text(RustIntegers.u16OverflowingPow1(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u16::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16SaturatingPow(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u16::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16StrictPow(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16Ilog(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedIlogIsSome(a0, a1) ? text(RustIntegers.u16CheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u16Ilog10(a0))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.u16CheckedIlog10IsSome(a0) ? text(RustIntegers.u16CheckedIlog10UnwrapOr(a0)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u16Isqrt(a0))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16Midpoint(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::div_ceil\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16DivCeil(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::is_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16IsMultipleOf(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::checked_next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedNextMultipleOfIsSome(a0, a1) ? text(RustIntegers.u16CheckedNextMultipleOfUnwrapOr(a0, a1)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::checked_next_power_of_two\t" + text(a0) + "\t" + guard(() -> RustIntegers.u16CheckedNextPowerOfTwoIsSome(a0) ? text(RustIntegers.u16CheckedNextPowerOfTwoUnwrapOr(a0)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a2 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.u16CarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.u16CarryingMul1(a0, a1, a2))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u16ToLe(a0))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u16FromLe(a0))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u16ToBe(a0))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u16FromBe(a0))));
+            System.out.println("u16::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.u16MinValue())));
+            System.out.println("u16::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.u16MaxValue())));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::wrapping_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16WrappingAddSigned(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::overflowing_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16OverflowingAddSigned0(a0, a1)) + "|" + text(RustIntegers.u16OverflowingAddSigned1(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::checked_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedAddSignedIsSome(a0, a1) ? text(RustIntegers.u16CheckedAddSignedUnwrapOr(a0, a1)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::saturating_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16SaturatingAddSigned(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::strict_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16StrictAddSigned(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::wrapping_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16WrappingSubSigned(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::overflowing_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16OverflowingSubSigned0(a0, a1)) + "|" + text(RustIntegers.u16OverflowingSubSigned1(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::checked_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedSubSignedIsSome(a0, a1) ? text(RustIntegers.u16CheckedSubSignedUnwrapOr(a0, a1)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::saturating_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16SaturatingSubSigned(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::strict_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16StrictSubSigned(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16WrappingDivEuclid(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16OverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.u16OverflowingDivEuclid1(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.u16CheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16StrictDivEuclid(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16WrappingRemEuclid(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16OverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.u16OverflowingRemEuclid1(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16CheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.u16CheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u16::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16StrictRemEuclid(a0, a1))));
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
             System.out.println("u16::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.u16CmpIsLt(a0, a1), RustIntegers.u16CmpIsGt(a0, a1))));
@@ -1307,6 +2040,9 @@ public final class RustIntegersApp {
             System.out.println("u32::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedDivIsSome(a0, a1) ? text(RustIntegers.u32CheckedDivUnwrapOr(a0, a1)) : "none"));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32SaturatingDiv(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u32::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32StrictDiv(a0, a1))));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
@@ -1368,6 +2104,115 @@ public final class RustIntegersApp {
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u32::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32UnboundedShr(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::checked_signed_diff\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedSignedDiffIsSome(a0, a1) ? text(RustIntegers.u32CheckedSignedDiffUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedPowIsSome(a0, a1) ? text(RustIntegers.u32CheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32OverflowingPow0(a0, a1)) + "|" + text(RustIntegers.u32OverflowingPow1(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32SaturatingPow(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32StrictPow(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32Ilog(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedIlogIsSome(a0, a1) ? text(RustIntegers.u32CheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u32Ilog10(a0))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.u32CheckedIlog10IsSome(a0) ? text(RustIntegers.u32CheckedIlog10UnwrapOr(a0)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u32Isqrt(a0))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32Midpoint(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::div_ceil\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32DivCeil(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::is_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32IsMultipleOf(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::checked_next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedNextMultipleOfIsSome(a0, a1) ? text(RustIntegers.u32CheckedNextMultipleOfUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::checked_next_power_of_two\t" + text(a0) + "\t" + guard(() -> RustIntegers.u32CheckedNextPowerOfTwoIsSome(a0) ? text(RustIntegers.u32CheckedNextPowerOfTwoUnwrapOr(a0)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a2 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.u32CarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.u32CarryingMul1(a0, a1, a2))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u32ToLe(a0))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u32FromLe(a0))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u32ToBe(a0))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u32FromBe(a0))));
+            System.out.println("u32::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.u32MinValue())));
+            System.out.println("u32::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.u32MaxValue())));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::wrapping_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32WrappingAddSigned(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::overflowing_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32OverflowingAddSigned0(a0, a1)) + "|" + text(RustIntegers.u32OverflowingAddSigned1(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::checked_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedAddSignedIsSome(a0, a1) ? text(RustIntegers.u32CheckedAddSignedUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::saturating_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32SaturatingAddSigned(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::strict_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32StrictAddSigned(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::wrapping_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32WrappingSubSigned(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::overflowing_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32OverflowingSubSigned0(a0, a1)) + "|" + text(RustIntegers.u32OverflowingSubSigned1(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::checked_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedSubSignedIsSome(a0, a1) ? text(RustIntegers.u32CheckedSubSignedUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::saturating_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32SaturatingSubSigned(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::strict_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32StrictSubSigned(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32WrappingDivEuclid(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32OverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.u32OverflowingDivEuclid1(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.u32CheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32StrictDivEuclid(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32WrappingRemEuclid(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32OverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.u32OverflowingRemEuclid1(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32CheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.u32CheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u32::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32StrictRemEuclid(a0, a1))));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u32::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.u32CmpIsLt(a0, a1), RustIntegers.u32CmpIsGt(a0, a1))));
@@ -1462,6 +2307,9 @@ public final class RustIntegersApp {
             System.out.println("u64::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedDivIsSome(a0, a1) ? text(RustIntegers.u64CheckedDivUnwrapOr(a0, a1)) : "none"));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64SaturatingDiv(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("u64::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64StrictDiv(a0, a1))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
@@ -1523,6 +2371,115 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u64::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64UnboundedShr(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::checked_signed_diff\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedSignedDiffIsSome(a0, a1) ? text(RustIntegers.u64CheckedSignedDiffUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u64::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedPowIsSome(a0, a1) ? text(RustIntegers.u64CheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u64::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64OverflowingPow0(a0, a1)) + "|" + text(RustIntegers.u64OverflowingPow1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u64::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64SaturatingPow(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u64::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64StrictPow(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64Ilog(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedIlogIsSome(a0, a1) ? text(RustIntegers.u64CheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u64Ilog10(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.u64CheckedIlog10IsSome(a0) ? text(RustIntegers.u64CheckedIlog10UnwrapOr(a0)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u64Isqrt(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64Midpoint(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::div_ceil\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64DivCeil(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::is_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64IsMultipleOf(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::checked_next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedNextMultipleOfIsSome(a0, a1) ? text(RustIntegers.u64CheckedNextMultipleOfUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::checked_next_power_of_two\t" + text(a0) + "\t" + guard(() -> RustIntegers.u64CheckedNextPowerOfTwoIsSome(a0) ? text(RustIntegers.u64CheckedNextPowerOfTwoUnwrapOr(a0)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a2 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.u64CarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.u64CarryingMul1(a0, a1, a2))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u64ToLe(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u64FromLe(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u64ToBe(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.u64FromBe(a0))));
+            System.out.println("u64::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.u64MinValue())));
+            System.out.println("u64::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.u64MaxValue())));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::wrapping_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64WrappingAddSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::overflowing_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64OverflowingAddSigned0(a0, a1)) + "|" + text(RustIntegers.u64OverflowingAddSigned1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::checked_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedAddSignedIsSome(a0, a1) ? text(RustIntegers.u64CheckedAddSignedUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::saturating_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64SaturatingAddSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::strict_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64StrictAddSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::wrapping_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64WrappingSubSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::overflowing_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64OverflowingSubSigned0(a0, a1)) + "|" + text(RustIntegers.u64OverflowingSubSigned1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::checked_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedSubSignedIsSome(a0, a1) ? text(RustIntegers.u64CheckedSubSignedUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::saturating_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64SaturatingSubSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::strict_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64StrictSubSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64WrappingDivEuclid(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64OverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.u64OverflowingDivEuclid1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.u64CheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64StrictDivEuclid(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64WrappingRemEuclid(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64OverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.u64OverflowingRemEuclid1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64CheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.u64CheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64StrictRemEuclid(a0, a1))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("u64::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.u64CmpIsLt(a0, a1), RustIntegers.u64CmpIsGt(a0, a1))));
@@ -1617,6 +2574,9 @@ public final class RustIntegersApp {
             System.out.println("usize::checked_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedDivIsSome(a0, a1) ? text(RustIntegers.usizeCheckedDivUnwrapOr(a0, a1)) : "none"));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::saturating_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeSaturatingDiv(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("usize::strict_div\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeStrictDiv(a0, a1))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
@@ -1678,6 +2638,115 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("usize::unbounded_shr\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeUnboundedShr(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::checked_signed_diff\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedSignedDiffIsSome(a0, a1) ? text(RustIntegers.usizeCheckedSignedDiffUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("usize::checked_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedPowIsSome(a0, a1) ? text(RustIntegers.usizeCheckedPowUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("usize::overflowing_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeOverflowingPow0(a0, a1)) + "|" + text(RustIntegers.usizeOverflowingPow1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("usize::saturating_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeSaturatingPow(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("usize::strict_pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeStrictPow(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeIlog(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::checked_ilog\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedIlogIsSome(a0, a1) ? text(RustIntegers.usizeCheckedIlogUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::ilog10\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.usizeIlog10(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::checked_ilog10\t" + text(a0) + "\t" + guard(() -> RustIntegers.usizeCheckedIlog10IsSome(a0) ? text(RustIntegers.usizeCheckedIlog10UnwrapOr(a0)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::isqrt\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.usizeIsqrt(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeMidpoint(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::div_ceil\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeDivCeil(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::is_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeIsMultipleOf(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::checked_next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedNextMultipleOfIsSome(a0, a1) ? text(RustIntegers.usizeCheckedNextMultipleOfUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::checked_next_power_of_two\t" + text(a0) + "\t" + guard(() -> RustIntegers.usizeCheckedNextPowerOfTwoIsSome(a0) ? text(RustIntegers.usizeCheckedNextPowerOfTwoUnwrapOr(a0)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a2 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::carrying_mul\t" + text(a0) + "," + text(a1) + "," + text(a2) + "\t" + guard(() -> text(RustIntegers.usizeCarryingMul0(a0, a1, a2)) + "|" + text(RustIntegers.usizeCarryingMul1(a0, a1, a2))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::to_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.usizeToLe(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::from_le\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.usizeFromLe(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::to_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.usizeToBe(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::from_be\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.usizeFromBe(a0))));
+            System.out.println("usize::min_value\t" + "" + "\t" + guard(() -> text(RustIntegers.usizeMinValue())));
+            System.out.println("usize::max_value\t" + "" + "\t" + guard(() -> text(RustIntegers.usizeMaxValue())));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::wrapping_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeWrappingAddSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::overflowing_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeOverflowingAddSigned0(a0, a1)) + "|" + text(RustIntegers.usizeOverflowingAddSigned1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::checked_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedAddSignedIsSome(a0, a1) ? text(RustIntegers.usizeCheckedAddSignedUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::saturating_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeSaturatingAddSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::strict_add_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeStrictAddSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::wrapping_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeWrappingSubSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::overflowing_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeOverflowingSubSigned0(a0, a1)) + "|" + text(RustIntegers.usizeOverflowingSubSigned1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::checked_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedSubSignedIsSome(a0, a1) ? text(RustIntegers.usizeCheckedSubSignedUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::saturating_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeSaturatingSubSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::strict_sub_signed\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeStrictSubSigned(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::wrapping_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeWrappingDivEuclid(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::overflowing_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeOverflowingDivEuclid0(a0, a1)) + "|" + text(RustIntegers.usizeOverflowingDivEuclid1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::checked_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedDivEuclidIsSome(a0, a1) ? text(RustIntegers.usizeCheckedDivEuclidUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::strict_div_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeStrictDivEuclid(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::wrapping_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeWrappingRemEuclid(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::overflowing_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeOverflowingRemEuclid0(a0, a1)) + "|" + text(RustIntegers.usizeOverflowingRemEuclid1(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::checked_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeCheckedRemEuclidIsSome(a0, a1) ? text(RustIntegers.usizeCheckedRemEuclidUnwrapOr(a0, a1)) : "none"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeStrictRemEuclid(a0, a1))));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("usize::cmp\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> ordering(RustIntegers.usizeCmpIsLt(a0, a1), RustIntegers.usizeCmpIsGt(a0, a1))));
@@ -1750,6 +2819,9 @@ public final class RustIntegersApp {
             System.out.println("f32::next_up\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.f32NextUp(a0))));
         for (float a0 : new float[] {Float.intBitsToFloat(0x0), Float.intBitsToFloat(0x3f800000), Float.intBitsToFloat(0xbf800000), Float.intBitsToFloat(0x3f000000), Float.intBitsToFloat(0x3fc00000), Float.intBitsToFloat(0x40200000), Float.intBitsToFloat(0xc0200000), Float.intBitsToFloat(0x406ccccd), Float.intBitsToFloat(0xc06ccccd), Float.intBitsToFloat(0x501502f9), Float.intBitsToFloat(0x80000000), Float.intBitsToFloat(0x1), Float.intBitsToFloat(0x7f7fffff), Float.intBitsToFloat(0x7f800000), Float.intBitsToFloat(0xff800000), Float.intBitsToFloat(0x7fc00000)})
             System.out.println("f32::next_down\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.f32NextDown(a0))));
+        for (float a0 : new float[] {Float.intBitsToFloat(0x0), Float.intBitsToFloat(0x3f800000), Float.intBitsToFloat(0xbf800000), Float.intBitsToFloat(0x3f000000), Float.intBitsToFloat(0x3fc00000), Float.intBitsToFloat(0x40200000), Float.intBitsToFloat(0xc0200000), Float.intBitsToFloat(0x406ccccd), Float.intBitsToFloat(0xc06ccccd), Float.intBitsToFloat(0x501502f9), Float.intBitsToFloat(0x80000000), Float.intBitsToFloat(0x1), Float.intBitsToFloat(0x7f7fffff), Float.intBitsToFloat(0x7f800000), Float.intBitsToFloat(0xff800000), Float.intBitsToFloat(0x7fc00000)})
+        for (float a1 : new float[] {Float.intBitsToFloat(0x0), Float.intBitsToFloat(0x3f800000), Float.intBitsToFloat(0xbf800000), Float.intBitsToFloat(0x3f000000), Float.intBitsToFloat(0x3fc00000), Float.intBitsToFloat(0x40200000), Float.intBitsToFloat(0xc0200000), Float.intBitsToFloat(0x406ccccd), Float.intBitsToFloat(0xc06ccccd), Float.intBitsToFloat(0x501502f9), Float.intBitsToFloat(0x80000000), Float.intBitsToFloat(0x1), Float.intBitsToFloat(0x7f7fffff), Float.intBitsToFloat(0x7f800000), Float.intBitsToFloat(0xff800000), Float.intBitsToFloat(0x7fc00000)})
+            System.out.println("f32::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.f32Midpoint(a0, a1))));
     }
 
     private static void f64() {
@@ -1819,6 +2891,9 @@ public final class RustIntegersApp {
             System.out.println("f64::next_up\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.f64NextUp(a0))));
         for (double a0 : new double[] {Double.longBitsToDouble(0x0L), Double.longBitsToDouble(0x3ff0000000000000L), Double.longBitsToDouble(0xbff0000000000000L), Double.longBitsToDouble(0x3fe0000000000000L), Double.longBitsToDouble(0x3ff8000000000000L), Double.longBitsToDouble(0x4004000000000000L), Double.longBitsToDouble(0xc004000000000000L), Double.longBitsToDouble(0x400d99999999999aL), Double.longBitsToDouble(0xc00d99999999999aL), Double.longBitsToDouble(0x4202a05f20000000L), Double.longBitsToDouble(0x8000000000000000L), Double.longBitsToDouble(0x1L), Double.longBitsToDouble(0x7fefffffffffffffL), Double.longBitsToDouble(0x7ff0000000000000L), Double.longBitsToDouble(0xfff0000000000000L), Double.longBitsToDouble(0x7ff8000000000000L)})
             System.out.println("f64::next_down\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.f64NextDown(a0))));
+        for (double a0 : new double[] {Double.longBitsToDouble(0x0L), Double.longBitsToDouble(0x3ff0000000000000L), Double.longBitsToDouble(0xbff0000000000000L), Double.longBitsToDouble(0x3fe0000000000000L), Double.longBitsToDouble(0x3ff8000000000000L), Double.longBitsToDouble(0x4004000000000000L), Double.longBitsToDouble(0xc004000000000000L), Double.longBitsToDouble(0x400d99999999999aL), Double.longBitsToDouble(0xc00d99999999999aL), Double.longBitsToDouble(0x4202a05f20000000L), Double.longBitsToDouble(0x8000000000000000L), Double.longBitsToDouble(0x1L), Double.longBitsToDouble(0x7fefffffffffffffL), Double.longBitsToDouble(0x7ff0000000000000L), Double.longBitsToDouble(0xfff0000000000000L), Double.longBitsToDouble(0x7ff8000000000000L)})
+        for (double a1 : new double[] {Double.longBitsToDouble(0x0L), Double.longBitsToDouble(0x3ff0000000000000L), Double.longBitsToDouble(0xbff0000000000000L), Double.longBitsToDouble(0x3fe0000000000000L), Double.longBitsToDouble(0x3ff8000000000000L), Double.longBitsToDouble(0x4004000000000000L), Double.longBitsToDouble(0xc004000000000000L), Double.longBitsToDouble(0x400d99999999999aL), Double.longBitsToDouble(0xc00d99999999999aL), Double.longBitsToDouble(0x4202a05f20000000L), Double.longBitsToDouble(0x8000000000000000L), Double.longBitsToDouble(0x1L), Double.longBitsToDouble(0x7fefffffffffffffL), Double.longBitsToDouble(0x7ff0000000000000L), Double.longBitsToDouble(0xfff0000000000000L), Double.longBitsToDouble(0x7ff8000000000000L)})
+            System.out.println("f64::midpoint\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.f64Midpoint(a0, a1))));
     }
 
     private static void ordering() {

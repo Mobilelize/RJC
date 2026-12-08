@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 827 | provided | has a Java counterpart (@Rust) |
+| 1572 | provided | has a Java counterpart (@Rust) |
 | 5512 | no packaged target | exists on none of the targets RJC packages for |
-| 177 | deprecated | deprecated in Rust |
+| 157 | deprecated | deprecated in Rust |
 | 4092 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 12092 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 4874 | open | stable, safe, on every target, no Java counterpart yet |
+| 4149 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -30,23 +30,25 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::vec::Vec` | 24 of 44 | 24 of 66 |
 | `core::cmp::Ordering` | 12 of 12 | 12 of 12 |
 | `core::num::FpCategory` | 5 of 5 | 5 of 5 |
+| `core::num::NonZero` | 182 of 261 | 182 of 431 |
+| `core::num::Saturating` | 150 of 222 | 150 of 222 |
 | `core::option::Option` | 17 of 49 | 17 of 56 |
 | `core::result::Result` | 12 of 39 | 12 of 42 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
-| `f32` | 37 of 81 | 37 of 93 |
-| `f64` | 37 of 81 | 37 of 93 |
-| `i16` | 67 of 118 | 67 of 142 |
-| `i32` | 67 of 118 | 67 of 142 |
-| `i64` | 67 of 118 | 67 of 142 |
-| `i8` | 67 of 118 | 67 of 142 |
-| `isize` | 67 of 118 | 67 of 142 |
+| `f32` | 38 of 81 | 38 of 93 |
+| `f64` | 38 of 81 | 38 of 93 |
+| `i16` | 103 of 118 | 103 of 142 |
+| `i32` | 103 of 118 | 103 of 142 |
+| `i64` | 103 of 118 | 103 of 142 |
+| `i8` | 103 of 118 | 103 of 142 |
+| `isize` | 103 of 118 | 103 of 142 |
 | `slice` | 20 of 119 | 20 of 148 |
 | `tuple` | 0 of 0 | 0 of 0 |
-| `u16` | 58 of 117 | 58 of 141 |
-| `u32` | 58 of 117 | 58 of 140 |
-| `u64` | 58 of 117 | 58 of 140 |
-| `u8` | 58 of 134 | 58 of 160 |
-| `usize` | 58 of 117 | 58 of 140 |
+| `u16` | 101 of 117 | 101 of 141 |
+| `u32` | 101 of 117 | 101 of 140 |
+| `u64` | 101 of 117 | 101 of 140 |
+| `u8` | 115 of 134 | 115 of 160 |
+| `usize` | 101 of 117 | 101 of 140 |
 
 List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 
@@ -347,132 +349,502 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ordering::reverse` | `dev.rjc.rust.core.cmp.Ordering.reverse` |  |
 | `core::cmp::Ordering::then` | `dev.rjc.rust.core.cmp.Ordering.then` |  |
 | `core::cmp::Ordering::then_with` | `dev.rjc.rust.core.cmp.Ordering.thenWith` |  |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterI16.nextBack` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterI32.nextBack` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterI64.nextBack` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterI8.nextBack` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterISize.nextBack` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterU16.nextBack` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterU32.nextBack` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterU64.nextBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterU8.nextBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterUSize.nextBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterI16.nthBack` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterI32.nthBack` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterI64.nthBack` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterI8.nthBack` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterISize.nthBack` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterU16.nthBack` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterU32.nthBack` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterU64.nthBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterU8.nthBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterUSize.nthBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterI16.len` | part: core::slice::Iter<i16> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterI32.len` | part: core::slice::Iter<i32> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterI64.len` | part: core::slice::Iter<i64> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterI8.len` | part: core::slice::Iter<i8> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterISize.len` | part: core::slice::Iter<isize> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterU16.len` | part: core::slice::Iter<u16> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterU32.len` | part: core::slice::Iter<u32> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterU64.len` | part: core::slice::Iter<u64> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterU8.len` | part: core::slice::Iter<u8> |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterUSize.len` | part: core::slice::Iter<usize> |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterI16.all` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterI32.all` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterI64.all` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterI8.all` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterISize.all` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterU16.all` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterU32.all` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterU64.all` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterU8.all` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterUSize.all` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterI16.any` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterI32.any` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterI64.any` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterI8.any` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterISize.any` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterU16.any` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterU32.any` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterU64.any` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterU8.any` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterUSize.any` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterI16.count` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterI32.count` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterI64.count` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterI8.count` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterISize.count` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterU16.count` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterU32.count` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterU64.count` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterU8.count` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterUSize.count` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterI16.last` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterI32.last` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterI64.last` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterI8.last` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterISize.last` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterU16.last` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterU32.last` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterU64.last` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterU8.last` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterUSize.last` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterI16.max` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterI32.max` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterI64.max` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterI8.max` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterISize.max` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterU16.max` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterU32.max` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterU64.max` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterU8.max` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterUSize.max` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterI16.min` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterI32.min` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterI64.min` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterI8.min` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterISize.min` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterU16.min` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterU32.min` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterU64.min` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterU8.min` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterUSize.min` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterI16.next` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterI32.next` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterI64.next` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterI8.next` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterISize.next` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterU16.next` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterU32.next` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterU64.next` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterU8.next` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterUSize.next` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterI16.nth` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterI32.nth` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterI64.nth` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterI8.nth` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterISize.nth` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterU16.nth` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterU32.nth` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterU64.nth` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterU8.nth` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterUSize.nth` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterI16.position` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterI32.position` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterI64.position` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterI8.position` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterISize.position` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterU16.position` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterU32.position` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterU64.position` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterU8.position` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterUSize.position` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI16.nextBack` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI32.nextBack` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI64.nextBack` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI8.nextBack` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterISize.nextBack` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU16.nextBack` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU32.nextBack` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU8.nextBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterUSize.nextBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI16.nthBack` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI32.nthBack` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI64.nthBack` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI8.nthBack` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterISize.nthBack` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU16.nthBack` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU32.nthBack` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU64.nthBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU8.nthBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterUSize.nthBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI16.len` | part: core::slice::Iter<i16> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI32.len` | part: core::slice::Iter<i32> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI64.len` | part: core::slice::Iter<i64> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI8.len` | part: core::slice::Iter<i8> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterISize.len` | part: core::slice::Iter<isize> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU16.len` | part: core::slice::Iter<u16> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU32.len` | part: core::slice::Iter<u32> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | part: core::slice::Iter<u64> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU8.len` | part: core::slice::Iter<u8> |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterUSize.len` | part: core::slice::Iter<usize> |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI16.all` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI32.all` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI64.all` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI8.all` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterISize.all` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU16.all` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU32.all` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU64.all` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU8.all` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterUSize.all` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI16.any` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI32.any` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI64.any` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI8.any` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterISize.any` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU16.any` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU32.any` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU64.any` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI16.count` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI32.count` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI64.count` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI8.count` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterISize.count` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU16.count` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU32.count` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU64.count` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU8.count` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterUSize.count` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI16.last` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI32.last` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI64.last` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI8.last` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterISize.last` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU16.last` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU32.last` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU64.last` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU8.last` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterUSize.last` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI16.max` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI32.max` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI64.max` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI8.max` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterISize.max` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU16.max` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU32.max` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU64.max` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU8.max` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterUSize.max` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI16.min` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI32.min` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI64.min` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI8.min` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterISize.min` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU16.min` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU32.min` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU64.min` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU8.min` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterUSize.min` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI16.next` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI32.next` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI64.next` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI8.next` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterISize.next` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU16.next` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU32.next` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU64.next` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU8.next` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterUSize.next` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI16.nth` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI32.nth` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI64.nth` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI8.nth` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterISize.nth` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU16.nth` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU32.nth` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU8.nth` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterUSize.nth` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI16.position` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI32.position` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI64.position` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI8.position` | part: core::slice::Iter<i8>; adapted: the item is a &i8, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterISize.position` | part: core::slice::Iter<isize>; adapted: the item is a &isize, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU16.position` | part: core::slice::Iter<u16>; adapted: the item is a &u16, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU32.position` | part: core::slice::Iter<u32>; adapted: the item is a &u32, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU64.position` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU8.position` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterUSize.position` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
 | `core::num::FpCategory` | `dev.rjc.rust.core.num.FpCategory` |  |
 | `core::num::FpCategory::Infinite` | `dev.rjc.rust.core.num.FpCategory.Infinite` |  |
 | `core::num::FpCategory::Nan` | `dev.rjc.rust.core.num.FpCategory.Nan` |  |
 | `core::num::FpCategory::Normal` | `dev.rjc.rust.core.num.FpCategory.Normal` |  |
 | `core::num::FpCategory::Subnormal` | `dev.rjc.rust.core.num.FpCategory.Subnormal` |  |
 | `core::num::FpCategory::Zero` | `dev.rjc.rust.core.num.FpCategory.Zero` |  |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI16` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI32` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI64` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI8` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroISize` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU16` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU32` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU64` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU8` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroUSize` | tagged more than once; give each a part |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | part: NonZero<i16> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | part: NonZero<i32> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI64.get` | part: NonZero<i64> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI8.get` | part: NonZero<i8> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroISize.get` | part: NonZero<isize> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU16.get` | part: NonZero<u16> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU32.get` | part: NonZero<u32> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU64.get` | part: NonZero<u64> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU8.get` | part: NonZero<u8> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroUSize.get` | part: NonZero<usize> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI16.new_` | part: NonZero<i16> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI32.new_` | part: NonZero<i32> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI64.new_` | part: NonZero<i64> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI8.new_` | part: NonZero<i8> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroISize.new_` | part: NonZero<isize> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU16.new_` | part: NonZero<u16> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU32.new_` | part: NonZero<u32> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU64.new_` | part: NonZero<u64> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU8.new_` | part: NonZero<u8> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroUSize.new_` | part: NonZero<usize> |
+| `core::num::NonZero<i16>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI16.castUnsigned` |  |
+| `core::num::NonZero<i16>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI16.checkedAbs` |  |
+| `core::num::NonZero<i16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI16.checkedMul` |  |
+| `core::num::NonZero<i16>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI16.checkedNeg` |  |
+| `core::num::NonZero<i16>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI16.checkedPow` |  |
+| `core::num::NonZero<i16>::count_ones` | `dev.rjc.rust.core.num.NonZeroI16.countOnes` |  |
+| `core::num::NonZero<i16>::is_negative` | `dev.rjc.rust.core.num.NonZeroI16.isNegative` |  |
+| `core::num::NonZero<i16>::is_positive` | `dev.rjc.rust.core.num.NonZeroI16.isPositive` |  |
+| `core::num::NonZero<i16>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI16.leadingZeros` |  |
+| `core::num::NonZero<i16>::overflowing_abs` | `dev.rjc.rust.core.num.NonZeroI16.NonZeroI16` |  |
+| `core::num::NonZero<i16>::overflowing_neg` | `dev.rjc.rust.core.num.NonZeroI16.NonZeroI16` |  |
+| `core::num::NonZero<i16>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI16.saturatingAbs` |  |
+| `core::num::NonZero<i16>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI16.saturatingMul` |  |
+| `core::num::NonZero<i16>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI16.saturatingNeg` |  |
+| `core::num::NonZero<i16>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI16.saturatingPow` |  |
+| `core::num::NonZero<i16>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI16.trailingZeros` |  |
+| `core::num::NonZero<i16>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI16.unsignedAbs` |  |
+| `core::num::NonZero<i16>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI16.wrappingAbs` |  |
+| `core::num::NonZero<i16>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI16.wrappingNeg` |  |
+| `core::num::NonZero<i32>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI32.castUnsigned` |  |
+| `core::num::NonZero<i32>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI32.checkedAbs` |  |
+| `core::num::NonZero<i32>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI32.checkedMul` |  |
+| `core::num::NonZero<i32>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI32.checkedNeg` |  |
+| `core::num::NonZero<i32>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI32.checkedPow` |  |
+| `core::num::NonZero<i32>::count_ones` | `dev.rjc.rust.core.num.NonZeroI32.countOnes` |  |
+| `core::num::NonZero<i32>::is_negative` | `dev.rjc.rust.core.num.NonZeroI32.isNegative` |  |
+| `core::num::NonZero<i32>::is_positive` | `dev.rjc.rust.core.num.NonZeroI32.isPositive` |  |
+| `core::num::NonZero<i32>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI32.leadingZeros` |  |
+| `core::num::NonZero<i32>::overflowing_abs` | `dev.rjc.rust.core.num.NonZeroI32.NonZeroI32` |  |
+| `core::num::NonZero<i32>::overflowing_neg` | `dev.rjc.rust.core.num.NonZeroI32.NonZeroI32` |  |
+| `core::num::NonZero<i32>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI32.saturatingAbs` |  |
+| `core::num::NonZero<i32>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI32.saturatingMul` |  |
+| `core::num::NonZero<i32>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI32.saturatingNeg` |  |
+| `core::num::NonZero<i32>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI32.saturatingPow` |  |
+| `core::num::NonZero<i32>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI32.trailingZeros` |  |
+| `core::num::NonZero<i32>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI32.unsignedAbs` |  |
+| `core::num::NonZero<i32>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI32.wrappingAbs` |  |
+| `core::num::NonZero<i32>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI32.wrappingNeg` |  |
+| `core::num::NonZero<i64>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI64.castUnsigned` |  |
+| `core::num::NonZero<i64>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI64.checkedAbs` |  |
+| `core::num::NonZero<i64>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI64.checkedMul` |  |
+| `core::num::NonZero<i64>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI64.checkedNeg` |  |
+| `core::num::NonZero<i64>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI64.checkedPow` |  |
+| `core::num::NonZero<i64>::count_ones` | `dev.rjc.rust.core.num.NonZeroI64.countOnes` |  |
+| `core::num::NonZero<i64>::is_negative` | `dev.rjc.rust.core.num.NonZeroI64.isNegative` |  |
+| `core::num::NonZero<i64>::is_positive` | `dev.rjc.rust.core.num.NonZeroI64.isPositive` |  |
+| `core::num::NonZero<i64>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI64.leadingZeros` |  |
+| `core::num::NonZero<i64>::overflowing_abs` | `dev.rjc.rust.core.num.NonZeroI64.NonZeroI64` |  |
+| `core::num::NonZero<i64>::overflowing_neg` | `dev.rjc.rust.core.num.NonZeroI64.NonZeroI64` |  |
+| `core::num::NonZero<i64>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI64.saturatingAbs` |  |
+| `core::num::NonZero<i64>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI64.saturatingMul` |  |
+| `core::num::NonZero<i64>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI64.saturatingNeg` |  |
+| `core::num::NonZero<i64>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI64.saturatingPow` |  |
+| `core::num::NonZero<i64>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI64.trailingZeros` |  |
+| `core::num::NonZero<i64>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI64.unsignedAbs` |  |
+| `core::num::NonZero<i64>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI64.wrappingAbs` |  |
+| `core::num::NonZero<i64>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI64.wrappingNeg` |  |
+| `core::num::NonZero<i8>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI8.castUnsigned` |  |
+| `core::num::NonZero<i8>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI8.checkedAbs` |  |
+| `core::num::NonZero<i8>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI8.checkedMul` |  |
+| `core::num::NonZero<i8>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI8.checkedNeg` |  |
+| `core::num::NonZero<i8>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI8.checkedPow` |  |
+| `core::num::NonZero<i8>::count_ones` | `dev.rjc.rust.core.num.NonZeroI8.countOnes` |  |
+| `core::num::NonZero<i8>::is_negative` | `dev.rjc.rust.core.num.NonZeroI8.isNegative` |  |
+| `core::num::NonZero<i8>::is_positive` | `dev.rjc.rust.core.num.NonZeroI8.isPositive` |  |
+| `core::num::NonZero<i8>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI8.leadingZeros` |  |
+| `core::num::NonZero<i8>::overflowing_abs` | `dev.rjc.rust.core.num.NonZeroI8.NonZeroI8` |  |
+| `core::num::NonZero<i8>::overflowing_neg` | `dev.rjc.rust.core.num.NonZeroI8.NonZeroI8` |  |
+| `core::num::NonZero<i8>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI8.saturatingAbs` |  |
+| `core::num::NonZero<i8>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI8.saturatingMul` |  |
+| `core::num::NonZero<i8>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI8.saturatingNeg` |  |
+| `core::num::NonZero<i8>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI8.saturatingPow` |  |
+| `core::num::NonZero<i8>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI8.trailingZeros` |  |
+| `core::num::NonZero<i8>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI8.unsignedAbs` |  |
+| `core::num::NonZero<i8>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI8.wrappingAbs` |  |
+| `core::num::NonZero<i8>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI8.wrappingNeg` |  |
+| `core::num::NonZero<isize>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroISize.castUnsigned` |  |
+| `core::num::NonZero<isize>::checked_abs` | `dev.rjc.rust.core.num.NonZeroISize.checkedAbs` |  |
+| `core::num::NonZero<isize>::checked_mul` | `dev.rjc.rust.core.num.NonZeroISize.checkedMul` |  |
+| `core::num::NonZero<isize>::checked_neg` | `dev.rjc.rust.core.num.NonZeroISize.checkedNeg` |  |
+| `core::num::NonZero<isize>::checked_pow` | `dev.rjc.rust.core.num.NonZeroISize.checkedPow` |  |
+| `core::num::NonZero<isize>::count_ones` | `dev.rjc.rust.core.num.NonZeroISize.countOnes` |  |
+| `core::num::NonZero<isize>::is_negative` | `dev.rjc.rust.core.num.NonZeroISize.isNegative` |  |
+| `core::num::NonZero<isize>::is_positive` | `dev.rjc.rust.core.num.NonZeroISize.isPositive` |  |
+| `core::num::NonZero<isize>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroISize.leadingZeros` |  |
+| `core::num::NonZero<isize>::overflowing_abs` | `dev.rjc.rust.core.num.NonZeroISize.NonZeroISize` |  |
+| `core::num::NonZero<isize>::overflowing_neg` | `dev.rjc.rust.core.num.NonZeroISize.NonZeroISize` |  |
+| `core::num::NonZero<isize>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroISize.saturatingAbs` |  |
+| `core::num::NonZero<isize>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroISize.saturatingMul` |  |
+| `core::num::NonZero<isize>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroISize.saturatingNeg` |  |
+| `core::num::NonZero<isize>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroISize.saturatingPow` |  |
+| `core::num::NonZero<isize>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroISize.trailingZeros` |  |
+| `core::num::NonZero<isize>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroISize.unsignedAbs` |  |
+| `core::num::NonZero<isize>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroISize.wrappingAbs` |  |
+| `core::num::NonZero<isize>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroISize.wrappingNeg` |  |
+| `core::num::NonZero<u16>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU16.castSigned` |  |
+| `core::num::NonZero<u16>::checked_add` | `dev.rjc.rust.core.num.NonZeroU16.checkedAdd` |  |
+| `core::num::NonZero<u16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU16.checkedMul` |  |
+| `core::num::NonZero<u16>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU16.checkedNextPowerOfTwo` |  |
+| `core::num::NonZero<u16>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU16.checkedPow` |  |
+| `core::num::NonZero<u16>::count_ones` | `dev.rjc.rust.core.num.NonZeroU16.countOnes` |  |
+| `core::num::NonZero<u16>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU16.divCeil` |  |
+| `core::num::NonZero<u16>::ilog10` | `dev.rjc.rust.core.num.NonZeroU16.ilog10` |  |
+| `core::num::NonZero<u16>::ilog2` | `dev.rjc.rust.core.num.NonZeroU16.ilog2` |  |
+| `core::num::NonZero<u16>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU16.isPowerOfTwo` |  |
+| `core::num::NonZero<u16>::isqrt` | `dev.rjc.rust.core.num.NonZeroU16.isqrt` |  |
+| `core::num::NonZero<u16>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU16.leadingZeros` |  |
+| `core::num::NonZero<u16>::midpoint` | `dev.rjc.rust.core.num.NonZeroU16.midpoint` |  |
+| `core::num::NonZero<u16>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU16.saturatingAdd` |  |
+| `core::num::NonZero<u16>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU16.saturatingMul` |  |
+| `core::num::NonZero<u16>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU16.saturatingPow` |  |
+| `core::num::NonZero<u16>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU16.trailingZeros` |  |
+| `core::num::NonZero<u32>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU32.castSigned` |  |
+| `core::num::NonZero<u32>::checked_add` | `dev.rjc.rust.core.num.NonZeroU32.checkedAdd` |  |
+| `core::num::NonZero<u32>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU32.checkedMul` |  |
+| `core::num::NonZero<u32>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU32.checkedNextPowerOfTwo` |  |
+| `core::num::NonZero<u32>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU32.checkedPow` |  |
+| `core::num::NonZero<u32>::count_ones` | `dev.rjc.rust.core.num.NonZeroU32.countOnes` |  |
+| `core::num::NonZero<u32>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU32.divCeil` |  |
+| `core::num::NonZero<u32>::ilog10` | `dev.rjc.rust.core.num.NonZeroU32.ilog10` |  |
+| `core::num::NonZero<u32>::ilog2` | `dev.rjc.rust.core.num.NonZeroU32.ilog2` |  |
+| `core::num::NonZero<u32>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU32.isPowerOfTwo` |  |
+| `core::num::NonZero<u32>::isqrt` | `dev.rjc.rust.core.num.NonZeroU32.isqrt` |  |
+| `core::num::NonZero<u32>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU32.leadingZeros` |  |
+| `core::num::NonZero<u32>::midpoint` | `dev.rjc.rust.core.num.NonZeroU32.midpoint` |  |
+| `core::num::NonZero<u32>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU32.saturatingAdd` |  |
+| `core::num::NonZero<u32>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU32.saturatingMul` |  |
+| `core::num::NonZero<u32>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU32.saturatingPow` |  |
+| `core::num::NonZero<u32>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU32.trailingZeros` |  |
+| `core::num::NonZero<u64>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU64.castSigned` |  |
+| `core::num::NonZero<u64>::checked_add` | `dev.rjc.rust.core.num.NonZeroU64.checkedAdd` |  |
+| `core::num::NonZero<u64>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU64.checkedMul` |  |
+| `core::num::NonZero<u64>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU64.checkedNextPowerOfTwo` |  |
+| `core::num::NonZero<u64>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU64.checkedPow` |  |
+| `core::num::NonZero<u64>::count_ones` | `dev.rjc.rust.core.num.NonZeroU64.countOnes` |  |
+| `core::num::NonZero<u64>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU64.divCeil` |  |
+| `core::num::NonZero<u64>::ilog10` | `dev.rjc.rust.core.num.NonZeroU64.ilog10` |  |
+| `core::num::NonZero<u64>::ilog2` | `dev.rjc.rust.core.num.NonZeroU64.ilog2` |  |
+| `core::num::NonZero<u64>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU64.isPowerOfTwo` |  |
+| `core::num::NonZero<u64>::isqrt` | `dev.rjc.rust.core.num.NonZeroU64.isqrt` |  |
+| `core::num::NonZero<u64>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU64.leadingZeros` |  |
+| `core::num::NonZero<u64>::midpoint` | `dev.rjc.rust.core.num.NonZeroU64.midpoint` |  |
+| `core::num::NonZero<u64>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU64.saturatingAdd` |  |
+| `core::num::NonZero<u64>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU64.saturatingMul` |  |
+| `core::num::NonZero<u64>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU64.saturatingPow` |  |
+| `core::num::NonZero<u64>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU64.trailingZeros` |  |
+| `core::num::NonZero<u8>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU8.castSigned` |  |
+| `core::num::NonZero<u8>::checked_add` | `dev.rjc.rust.core.num.NonZeroU8.checkedAdd` |  |
+| `core::num::NonZero<u8>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU8.checkedMul` |  |
+| `core::num::NonZero<u8>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU8.checkedNextPowerOfTwo` |  |
+| `core::num::NonZero<u8>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU8.checkedPow` |  |
+| `core::num::NonZero<u8>::count_ones` | `dev.rjc.rust.core.num.NonZeroU8.countOnes` |  |
+| `core::num::NonZero<u8>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU8.divCeil` |  |
+| `core::num::NonZero<u8>::ilog10` | `dev.rjc.rust.core.num.NonZeroU8.ilog10` |  |
+| `core::num::NonZero<u8>::ilog2` | `dev.rjc.rust.core.num.NonZeroU8.ilog2` |  |
+| `core::num::NonZero<u8>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU8.isPowerOfTwo` |  |
+| `core::num::NonZero<u8>::isqrt` | `dev.rjc.rust.core.num.NonZeroU8.isqrt` |  |
+| `core::num::NonZero<u8>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU8.leadingZeros` |  |
+| `core::num::NonZero<u8>::midpoint` | `dev.rjc.rust.core.num.NonZeroU8.midpoint` |  |
+| `core::num::NonZero<u8>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU8.saturatingAdd` |  |
+| `core::num::NonZero<u8>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU8.saturatingMul` |  |
+| `core::num::NonZero<u8>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU8.saturatingPow` |  |
+| `core::num::NonZero<u8>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU8.trailingZeros` |  |
+| `core::num::NonZero<usize>::cast_signed` | `dev.rjc.rust.core.num.NonZeroUSize.castSigned` |  |
+| `core::num::NonZero<usize>::checked_add` | `dev.rjc.rust.core.num.NonZeroUSize.checkedAdd` |  |
+| `core::num::NonZero<usize>::checked_mul` | `dev.rjc.rust.core.num.NonZeroUSize.checkedMul` |  |
+| `core::num::NonZero<usize>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroUSize.checkedNextPowerOfTwo` |  |
+| `core::num::NonZero<usize>::checked_pow` | `dev.rjc.rust.core.num.NonZeroUSize.checkedPow` |  |
+| `core::num::NonZero<usize>::count_ones` | `dev.rjc.rust.core.num.NonZeroUSize.countOnes` |  |
+| `core::num::NonZero<usize>::div_ceil` | `dev.rjc.rust.core.num.NonZeroUSize.divCeil` |  |
+| `core::num::NonZero<usize>::ilog10` | `dev.rjc.rust.core.num.NonZeroUSize.ilog10` |  |
+| `core::num::NonZero<usize>::ilog2` | `dev.rjc.rust.core.num.NonZeroUSize.ilog2` |  |
+| `core::num::NonZero<usize>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroUSize.isPowerOfTwo` |  |
+| `core::num::NonZero<usize>::isqrt` | `dev.rjc.rust.core.num.NonZeroUSize.isqrt` |  |
+| `core::num::NonZero<usize>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroUSize.leadingZeros` |  |
+| `core::num::NonZero<usize>::midpoint` | `dev.rjc.rust.core.num.NonZeroUSize.midpoint` |  |
+| `core::num::NonZero<usize>::saturating_add` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingAdd` |  |
+| `core::num::NonZero<usize>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingMul` |  |
+| `core::num::NonZero<usize>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingPow` |  |
+| `core::num::NonZero<usize>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroUSize.trailingZeros` |  |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI16` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI32` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI64` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI8` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingISize` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU16` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU32` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU64` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU8` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingUSize` | tagged more than once; give each a part |
+| `core::num::Saturating<i16>::abs` | `dev.rjc.rust.core.num.SaturatingI16.abs` |  |
+| `core::num::Saturating<i16>::count_ones` | `dev.rjc.rust.core.num.SaturatingI16.countOnes` |  |
+| `core::num::Saturating<i16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI16.countZeros` |  |
+| `core::num::Saturating<i16>::from_be` | `dev.rjc.rust.core.num.SaturatingI16.fromBe` |  |
+| `core::num::Saturating<i16>::from_le` | `dev.rjc.rust.core.num.SaturatingI16.fromLe` |  |
+| `core::num::Saturating<i16>::is_negative` | `dev.rjc.rust.core.num.SaturatingI16.isNegative` |  |
+| `core::num::Saturating<i16>::is_positive` | `dev.rjc.rust.core.num.SaturatingI16.isPositive` |  |
+| `core::num::Saturating<i16>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI16.leadingZeros` |  |
+| `core::num::Saturating<i16>::pow` | `dev.rjc.rust.core.num.SaturatingI16.pow` |  |
+| `core::num::Saturating<i16>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI16.reverseBits` |  |
+| `core::num::Saturating<i16>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI16.rotateLeft` |  |
+| `core::num::Saturating<i16>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI16.rotateRight` |  |
+| `core::num::Saturating<i16>::signum` | `dev.rjc.rust.core.num.SaturatingI16.signum` |  |
+| `core::num::Saturating<i16>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI16.swapBytes` |  |
+| `core::num::Saturating<i16>::to_be` | `dev.rjc.rust.core.num.SaturatingI16.toBe` |  |
+| `core::num::Saturating<i16>::to_le` | `dev.rjc.rust.core.num.SaturatingI16.toLe` |  |
+| `core::num::Saturating<i16>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI16.trailingZeros` |  |
+| `core::num::Saturating<i32>::abs` | `dev.rjc.rust.core.num.SaturatingI32.abs` |  |
+| `core::num::Saturating<i32>::count_ones` | `dev.rjc.rust.core.num.SaturatingI32.countOnes` |  |
+| `core::num::Saturating<i32>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI32.countZeros` |  |
+| `core::num::Saturating<i32>::from_be` | `dev.rjc.rust.core.num.SaturatingI32.fromBe` |  |
+| `core::num::Saturating<i32>::from_le` | `dev.rjc.rust.core.num.SaturatingI32.fromLe` |  |
+| `core::num::Saturating<i32>::is_negative` | `dev.rjc.rust.core.num.SaturatingI32.isNegative` |  |
+| `core::num::Saturating<i32>::is_positive` | `dev.rjc.rust.core.num.SaturatingI32.isPositive` |  |
+| `core::num::Saturating<i32>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI32.leadingZeros` |  |
+| `core::num::Saturating<i32>::pow` | `dev.rjc.rust.core.num.SaturatingI32.pow` |  |
+| `core::num::Saturating<i32>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI32.reverseBits` |  |
+| `core::num::Saturating<i32>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI32.rotateLeft` |  |
+| `core::num::Saturating<i32>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI32.rotateRight` |  |
+| `core::num::Saturating<i32>::signum` | `dev.rjc.rust.core.num.SaturatingI32.signum` |  |
+| `core::num::Saturating<i32>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI32.swapBytes` |  |
+| `core::num::Saturating<i32>::to_be` | `dev.rjc.rust.core.num.SaturatingI32.toBe` |  |
+| `core::num::Saturating<i32>::to_le` | `dev.rjc.rust.core.num.SaturatingI32.toLe` |  |
+| `core::num::Saturating<i32>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI32.trailingZeros` |  |
+| `core::num::Saturating<i64>::abs` | `dev.rjc.rust.core.num.SaturatingI64.abs` |  |
+| `core::num::Saturating<i64>::count_ones` | `dev.rjc.rust.core.num.SaturatingI64.countOnes` |  |
+| `core::num::Saturating<i64>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI64.countZeros` |  |
+| `core::num::Saturating<i64>::from_be` | `dev.rjc.rust.core.num.SaturatingI64.fromBe` |  |
+| `core::num::Saturating<i64>::from_le` | `dev.rjc.rust.core.num.SaturatingI64.fromLe` |  |
+| `core::num::Saturating<i64>::is_negative` | `dev.rjc.rust.core.num.SaturatingI64.isNegative` |  |
+| `core::num::Saturating<i64>::is_positive` | `dev.rjc.rust.core.num.SaturatingI64.isPositive` |  |
+| `core::num::Saturating<i64>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI64.leadingZeros` |  |
+| `core::num::Saturating<i64>::pow` | `dev.rjc.rust.core.num.SaturatingI64.pow` |  |
+| `core::num::Saturating<i64>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI64.reverseBits` |  |
+| `core::num::Saturating<i64>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI64.rotateLeft` |  |
+| `core::num::Saturating<i64>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI64.rotateRight` |  |
+| `core::num::Saturating<i64>::signum` | `dev.rjc.rust.core.num.SaturatingI64.signum` |  |
+| `core::num::Saturating<i64>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI64.swapBytes` |  |
+| `core::num::Saturating<i64>::to_be` | `dev.rjc.rust.core.num.SaturatingI64.toBe` |  |
+| `core::num::Saturating<i64>::to_le` | `dev.rjc.rust.core.num.SaturatingI64.toLe` |  |
+| `core::num::Saturating<i64>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI64.trailingZeros` |  |
+| `core::num::Saturating<i8>::abs` | `dev.rjc.rust.core.num.SaturatingI8.abs` |  |
+| `core::num::Saturating<i8>::count_ones` | `dev.rjc.rust.core.num.SaturatingI8.countOnes` |  |
+| `core::num::Saturating<i8>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI8.countZeros` |  |
+| `core::num::Saturating<i8>::from_be` | `dev.rjc.rust.core.num.SaturatingI8.fromBe` |  |
+| `core::num::Saturating<i8>::from_le` | `dev.rjc.rust.core.num.SaturatingI8.fromLe` |  |
+| `core::num::Saturating<i8>::is_negative` | `dev.rjc.rust.core.num.SaturatingI8.isNegative` |  |
+| `core::num::Saturating<i8>::is_positive` | `dev.rjc.rust.core.num.SaturatingI8.isPositive` |  |
+| `core::num::Saturating<i8>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI8.leadingZeros` |  |
+| `core::num::Saturating<i8>::pow` | `dev.rjc.rust.core.num.SaturatingI8.pow` |  |
+| `core::num::Saturating<i8>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI8.reverseBits` |  |
+| `core::num::Saturating<i8>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI8.rotateLeft` |  |
+| `core::num::Saturating<i8>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI8.rotateRight` |  |
+| `core::num::Saturating<i8>::signum` | `dev.rjc.rust.core.num.SaturatingI8.signum` |  |
+| `core::num::Saturating<i8>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI8.swapBytes` |  |
+| `core::num::Saturating<i8>::to_be` | `dev.rjc.rust.core.num.SaturatingI8.toBe` |  |
+| `core::num::Saturating<i8>::to_le` | `dev.rjc.rust.core.num.SaturatingI8.toLe` |  |
+| `core::num::Saturating<i8>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI8.trailingZeros` |  |
+| `core::num::Saturating<isize>::abs` | `dev.rjc.rust.core.num.SaturatingISize.abs` |  |
+| `core::num::Saturating<isize>::count_ones` | `dev.rjc.rust.core.num.SaturatingISize.countOnes` |  |
+| `core::num::Saturating<isize>::count_zeros` | `dev.rjc.rust.core.num.SaturatingISize.countZeros` |  |
+| `core::num::Saturating<isize>::from_be` | `dev.rjc.rust.core.num.SaturatingISize.fromBe` |  |
+| `core::num::Saturating<isize>::from_le` | `dev.rjc.rust.core.num.SaturatingISize.fromLe` |  |
+| `core::num::Saturating<isize>::is_negative` | `dev.rjc.rust.core.num.SaturatingISize.isNegative` |  |
+| `core::num::Saturating<isize>::is_positive` | `dev.rjc.rust.core.num.SaturatingISize.isPositive` |  |
+| `core::num::Saturating<isize>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingISize.leadingZeros` |  |
+| `core::num::Saturating<isize>::pow` | `dev.rjc.rust.core.num.SaturatingISize.pow` |  |
+| `core::num::Saturating<isize>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingISize.reverseBits` |  |
+| `core::num::Saturating<isize>::rotate_left` | `dev.rjc.rust.core.num.SaturatingISize.rotateLeft` |  |
+| `core::num::Saturating<isize>::rotate_right` | `dev.rjc.rust.core.num.SaturatingISize.rotateRight` |  |
+| `core::num::Saturating<isize>::signum` | `dev.rjc.rust.core.num.SaturatingISize.signum` |  |
+| `core::num::Saturating<isize>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingISize.swapBytes` |  |
+| `core::num::Saturating<isize>::to_be` | `dev.rjc.rust.core.num.SaturatingISize.toBe` |  |
+| `core::num::Saturating<isize>::to_le` | `dev.rjc.rust.core.num.SaturatingISize.toLe` |  |
+| `core::num::Saturating<isize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingISize.trailingZeros` |  |
+| `core::num::Saturating<u16>::count_ones` | `dev.rjc.rust.core.num.SaturatingU16.countOnes` |  |
+| `core::num::Saturating<u16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU16.countZeros` |  |
+| `core::num::Saturating<u16>::from_be` | `dev.rjc.rust.core.num.SaturatingU16.fromBe` |  |
+| `core::num::Saturating<u16>::from_le` | `dev.rjc.rust.core.num.SaturatingU16.fromLe` |  |
+| `core::num::Saturating<u16>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU16.leadingZeros` |  |
+| `core::num::Saturating<u16>::pow` | `dev.rjc.rust.core.num.SaturatingU16.pow` |  |
+| `core::num::Saturating<u16>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU16.reverseBits` |  |
+| `core::num::Saturating<u16>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU16.rotateLeft` |  |
+| `core::num::Saturating<u16>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU16.rotateRight` |  |
+| `core::num::Saturating<u16>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU16.swapBytes` |  |
+| `core::num::Saturating<u16>::to_be` | `dev.rjc.rust.core.num.SaturatingU16.toBe` |  |
+| `core::num::Saturating<u16>::to_le` | `dev.rjc.rust.core.num.SaturatingU16.toLe` |  |
+| `core::num::Saturating<u16>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU16.trailingZeros` |  |
+| `core::num::Saturating<u32>::count_ones` | `dev.rjc.rust.core.num.SaturatingU32.countOnes` |  |
+| `core::num::Saturating<u32>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU32.countZeros` |  |
+| `core::num::Saturating<u32>::from_be` | `dev.rjc.rust.core.num.SaturatingU32.fromBe` |  |
+| `core::num::Saturating<u32>::from_le` | `dev.rjc.rust.core.num.SaturatingU32.fromLe` |  |
+| `core::num::Saturating<u32>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU32.leadingZeros` |  |
+| `core::num::Saturating<u32>::pow` | `dev.rjc.rust.core.num.SaturatingU32.pow` |  |
+| `core::num::Saturating<u32>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU32.reverseBits` |  |
+| `core::num::Saturating<u32>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU32.rotateLeft` |  |
+| `core::num::Saturating<u32>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU32.rotateRight` |  |
+| `core::num::Saturating<u32>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU32.swapBytes` |  |
+| `core::num::Saturating<u32>::to_be` | `dev.rjc.rust.core.num.SaturatingU32.toBe` |  |
+| `core::num::Saturating<u32>::to_le` | `dev.rjc.rust.core.num.SaturatingU32.toLe` |  |
+| `core::num::Saturating<u32>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU32.trailingZeros` |  |
+| `core::num::Saturating<u64>::count_ones` | `dev.rjc.rust.core.num.SaturatingU64.countOnes` |  |
+| `core::num::Saturating<u64>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU64.countZeros` |  |
+| `core::num::Saturating<u64>::from_be` | `dev.rjc.rust.core.num.SaturatingU64.fromBe` |  |
+| `core::num::Saturating<u64>::from_le` | `dev.rjc.rust.core.num.SaturatingU64.fromLe` |  |
+| `core::num::Saturating<u64>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU64.leadingZeros` |  |
+| `core::num::Saturating<u64>::pow` | `dev.rjc.rust.core.num.SaturatingU64.pow` |  |
+| `core::num::Saturating<u64>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU64.reverseBits` |  |
+| `core::num::Saturating<u64>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU64.rotateLeft` |  |
+| `core::num::Saturating<u64>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU64.rotateRight` |  |
+| `core::num::Saturating<u64>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU64.swapBytes` |  |
+| `core::num::Saturating<u64>::to_be` | `dev.rjc.rust.core.num.SaturatingU64.toBe` |  |
+| `core::num::Saturating<u64>::to_le` | `dev.rjc.rust.core.num.SaturatingU64.toLe` |  |
+| `core::num::Saturating<u64>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU64.trailingZeros` |  |
+| `core::num::Saturating<u8>::count_ones` | `dev.rjc.rust.core.num.SaturatingU8.countOnes` |  |
+| `core::num::Saturating<u8>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU8.countZeros` |  |
+| `core::num::Saturating<u8>::from_be` | `dev.rjc.rust.core.num.SaturatingU8.fromBe` |  |
+| `core::num::Saturating<u8>::from_le` | `dev.rjc.rust.core.num.SaturatingU8.fromLe` |  |
+| `core::num::Saturating<u8>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU8.leadingZeros` |  |
+| `core::num::Saturating<u8>::pow` | `dev.rjc.rust.core.num.SaturatingU8.pow` |  |
+| `core::num::Saturating<u8>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU8.reverseBits` |  |
+| `core::num::Saturating<u8>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU8.rotateLeft` |  |
+| `core::num::Saturating<u8>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU8.rotateRight` |  |
+| `core::num::Saturating<u8>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU8.swapBytes` |  |
+| `core::num::Saturating<u8>::to_be` | `dev.rjc.rust.core.num.SaturatingU8.toBe` |  |
+| `core::num::Saturating<u8>::to_le` | `dev.rjc.rust.core.num.SaturatingU8.toLe` |  |
+| `core::num::Saturating<u8>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU8.trailingZeros` |  |
+| `core::num::Saturating<usize>::count_ones` | `dev.rjc.rust.core.num.SaturatingUSize.countOnes` |  |
+| `core::num::Saturating<usize>::count_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.countZeros` |  |
+| `core::num::Saturating<usize>::from_be` | `dev.rjc.rust.core.num.SaturatingUSize.fromBe` |  |
+| `core::num::Saturating<usize>::from_le` | `dev.rjc.rust.core.num.SaturatingUSize.fromLe` |  |
+| `core::num::Saturating<usize>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.leadingZeros` |  |
+| `core::num::Saturating<usize>::pow` | `dev.rjc.rust.core.num.SaturatingUSize.pow` |  |
+| `core::num::Saturating<usize>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingUSize.reverseBits` |  |
+| `core::num::Saturating<usize>::rotate_left` | `dev.rjc.rust.core.num.SaturatingUSize.rotateLeft` |  |
+| `core::num::Saturating<usize>::rotate_right` | `dev.rjc.rust.core.num.SaturatingUSize.rotateRight` |  |
+| `core::num::Saturating<usize>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingUSize.swapBytes` |  |
+| `core::num::Saturating<usize>::to_be` | `dev.rjc.rust.core.num.SaturatingUSize.toBe` |  |
+| `core::num::Saturating<usize>::to_le` | `dev.rjc.rust.core.num.SaturatingUSize.toLe` |  |
+| `core::num::Saturating<usize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.trailingZeros` |  |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI16.index` | part: &[i16]; adapted: slice[index] with a usize index; the element is returned by value |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI32.index` | part: &[i32]; adapted: slice[index] with a usize index; the element is returned by value |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI64.index` | part: &[i64]; adapted: slice[index] with a usize index; the element is returned by value |
@@ -534,26 +906,26 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::result::Result::unwrap` | `dev.rjc.rust.core.result.Result.unwrap` |  |
 | `core::result::Result::unwrap_or` | `dev.rjc.rust.core.result.Result.unwrapOr` |  |
 | `core::result::Result::unwrap_or_else` | `dev.rjc.rust.core.result.Result.unwrapOrElse` |  |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterI16` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterI32` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterI64` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterI8` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterISize` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterU16` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterU32` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterU64` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterU8` | tagged more than once; give each a part |
-| `core::slice::Iter` | `dev.rjc.rust.core.slice.SliceIterUSize` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterI16.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterI32.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterI64.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterI8.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterISize.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterU16.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterU32.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterU64.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterU8.asSlice` | tagged more than once; give each a part |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterUSize.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterI16` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterI32` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterI64` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterI8` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterISize` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterU16` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterU32` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterU64` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterU8` | tagged more than once; give each a part |
+| `core::slice::Iter` | `dev.rjc.rust.core.slice.IterUSize` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterI16.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterI32.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterI64.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterI8.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterISize.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU16.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU32.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU64.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | tagged more than once; give each a part |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | tagged more than once; give each a part |
 | `f32` | `dev.rjc.rust.primitive.F32` |  |
 | `f32::EPSILON` | `dev.rjc.rust.primitive.F32.EPSILON` |  |
 | `f32::INFINITY` | `dev.rjc.rust.primitive.F32.INFINITY` |  |
@@ -578,6 +950,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f32::is_sign_negative` | `dev.rjc.rust.primitive.F32.isSignNegative` |  |
 | `f32::is_sign_positive` | `dev.rjc.rust.primitive.F32.isSignPositive` |  |
 | `f32::is_subnormal` | `dev.rjc.rust.primitive.F32.isSubnormal` |  |
+| `f32::midpoint` | `dev.rjc.rust.primitive.F32.midpoint` |  |
 | `f32::mul_add` | `dev.rjc.rust.primitive.F32.mulAdd` |  |
 | `f32::next_down` | `dev.rjc.rust.primitive.F32.nextDown` |  |
 | `f32::next_up` | `dev.rjc.rust.primitive.F32.nextUp` |  |
@@ -616,6 +989,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `f64::is_sign_negative` | `dev.rjc.rust.primitive.F64.isSignNegative` |  |
 | `f64::is_sign_positive` | `dev.rjc.rust.primitive.F64.isSignPositive` |  |
 | `f64::is_subnormal` | `dev.rjc.rust.primitive.F64.isSubnormal` |  |
+| `f64::midpoint` | `dev.rjc.rust.primitive.F64.midpoint` |  |
 | `f64::mul_add` | `dev.rjc.rust.primitive.F64.mulAdd` |  |
 | `f64::next_down` | `dev.rjc.rust.primitive.F64.nextDown` |  |
 | `f64::next_up` | `dev.rjc.rust.primitive.F64.nextUp` |  |
@@ -638,51 +1012,83 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i16::cast_unsigned` | `dev.rjc.rust.primitive.I16.castUnsigned` |  |
 | `i16::checked_abs` | `dev.rjc.rust.primitive.I16.checkedAbs` |  |
 | `i16::checked_add` | `dev.rjc.rust.primitive.I16.checkedAdd` |  |
+| `i16::checked_add_unsigned` | `dev.rjc.rust.primitive.I16.checkedAddUnsigned` |  |
 | `i16::checked_div` | `dev.rjc.rust.primitive.I16.checkedDiv` |  |
+| `i16::checked_div_euclid` | `dev.rjc.rust.primitive.I16.checkedDivEuclid` |  |
+| `i16::checked_ilog` | `dev.rjc.rust.primitive.I16.checkedIlog` |  |
+| `i16::checked_ilog10` | `dev.rjc.rust.primitive.I16.checkedIlog10` |  |
 | `i16::checked_ilog2` | `dev.rjc.rust.primitive.I16.checkedIlog2` |  |
+| `i16::checked_isqrt` | `dev.rjc.rust.primitive.I16.checkedIsqrt` |  |
 | `i16::checked_mul` | `dev.rjc.rust.primitive.I16.checkedMul` |  |
 | `i16::checked_neg` | `dev.rjc.rust.primitive.I16.checkedNeg` |  |
+| `i16::checked_pow` | `dev.rjc.rust.primitive.I16.checkedPow` |  |
 | `i16::checked_rem` | `dev.rjc.rust.primitive.I16.checkedRem` |  |
+| `i16::checked_rem_euclid` | `dev.rjc.rust.primitive.I16.checkedRemEuclid` |  |
 | `i16::checked_shl` | `dev.rjc.rust.primitive.I16.checkedShl` |  |
 | `i16::checked_shr` | `dev.rjc.rust.primitive.I16.checkedShr` |  |
 | `i16::checked_sub` | `dev.rjc.rust.primitive.I16.checkedSub` |  |
+| `i16::checked_sub_unsigned` | `dev.rjc.rust.primitive.I16.checkedSubUnsigned` |  |
 | `i16::count_ones` | `dev.rjc.rust.primitive.I16.countOnes` |  |
 | `i16::count_zeros` | `dev.rjc.rust.primitive.I16.countZeros` |  |
 | `i16::div_euclid` | `dev.rjc.rust.primitive.I16.divEuclid` |  |
+| `i16::from_be` | `dev.rjc.rust.primitive.I16.fromBe` |  |
+| `i16::from_le` | `dev.rjc.rust.primitive.I16.fromLe` |  |
+| `i16::ilog` | `dev.rjc.rust.primitive.I16.ilog` |  |
+| `i16::ilog10` | `dev.rjc.rust.primitive.I16.ilog10` |  |
 | `i16::ilog2` | `dev.rjc.rust.primitive.I16.ilog2` |  |
 | `i16::is_negative` | `dev.rjc.rust.primitive.I16.isNegative` |  |
 | `i16::is_positive` | `dev.rjc.rust.primitive.I16.isPositive` |  |
+| `i16::isqrt` | `dev.rjc.rust.primitive.I16.isqrt` |  |
 | `i16::leading_ones` | `dev.rjc.rust.primitive.I16.leadingOnes` |  |
 | `i16::leading_zeros` | `dev.rjc.rust.primitive.I16.leadingZeros` |  |
+| `i16::max_value` | `dev.rjc.rust.primitive.I16.maxValue` |  |
+| `i16::midpoint` | `dev.rjc.rust.primitive.I16.midpoint` |  |
+| `i16::min_value` | `dev.rjc.rust.primitive.I16.minValue` |  |
 | `i16::overflowing_abs` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_add` | `dev.rjc.rust.primitive.I16.Short` |  |
+| `i16::overflowing_add_unsigned` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_div` | `dev.rjc.rust.primitive.I16.Short` |  |
+| `i16::overflowing_div_euclid` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_mul` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_neg` | `dev.rjc.rust.primitive.I16.Short` |  |
+| `i16::overflowing_pow` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_rem` | `dev.rjc.rust.primitive.I16.Short` |  |
+| `i16::overflowing_rem_euclid` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_shl` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_shr` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::overflowing_sub` | `dev.rjc.rust.primitive.I16.Short` |  |
+| `i16::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::rem_euclid` | `dev.rjc.rust.primitive.I16.remEuclid` |  |
 | `i16::reverse_bits` | `dev.rjc.rust.primitive.I16.reverseBits` |  |
 | `i16::rotate_left` | `dev.rjc.rust.primitive.I16.rotateLeft` |  |
 | `i16::rotate_right` | `dev.rjc.rust.primitive.I16.rotateRight` |  |
 | `i16::saturating_abs` | `dev.rjc.rust.primitive.I16.saturatingAbs` |  |
 | `i16::saturating_add` | `dev.rjc.rust.primitive.I16.saturatingAdd` |  |
+| `i16::saturating_add_unsigned` | `dev.rjc.rust.primitive.I16.saturatingAddUnsigned` |  |
+| `i16::saturating_div` | `dev.rjc.rust.primitive.I16.saturatingDiv` |  |
 | `i16::saturating_mul` | `dev.rjc.rust.primitive.I16.saturatingMul` |  |
 | `i16::saturating_neg` | `dev.rjc.rust.primitive.I16.saturatingNeg` |  |
+| `i16::saturating_pow` | `dev.rjc.rust.primitive.I16.saturatingPow` |  |
 | `i16::saturating_sub` | `dev.rjc.rust.primitive.I16.saturatingSub` |  |
+| `i16::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I16.saturatingSubUnsigned` |  |
 | `i16::signum` | `dev.rjc.rust.primitive.I16.signum` |  |
 | `i16::strict_abs` | `dev.rjc.rust.primitive.I16.strictAbs` |  |
 | `i16::strict_add` | `dev.rjc.rust.primitive.I16.strictAdd` |  |
+| `i16::strict_add_unsigned` | `dev.rjc.rust.primitive.I16.strictAddUnsigned` |  |
 | `i16::strict_div` | `dev.rjc.rust.primitive.I16.strictDiv` |  |
+| `i16::strict_div_euclid` | `dev.rjc.rust.primitive.I16.strictDivEuclid` |  |
 | `i16::strict_mul` | `dev.rjc.rust.primitive.I16.strictMul` |  |
 | `i16::strict_neg` | `dev.rjc.rust.primitive.I16.strictNeg` |  |
+| `i16::strict_pow` | `dev.rjc.rust.primitive.I16.strictPow` |  |
 | `i16::strict_rem` | `dev.rjc.rust.primitive.I16.strictRem` |  |
+| `i16::strict_rem_euclid` | `dev.rjc.rust.primitive.I16.strictRemEuclid` |  |
 | `i16::strict_shl` | `dev.rjc.rust.primitive.I16.strictShl` |  |
 | `i16::strict_shr` | `dev.rjc.rust.primitive.I16.strictShr` |  |
 | `i16::strict_sub` | `dev.rjc.rust.primitive.I16.strictSub` |  |
+| `i16::strict_sub_unsigned` | `dev.rjc.rust.primitive.I16.strictSubUnsigned` |  |
 | `i16::swap_bytes` | `dev.rjc.rust.primitive.I16.swapBytes` |  |
+| `i16::to_be` | `dev.rjc.rust.primitive.I16.toBe` |  |
+| `i16::to_le` | `dev.rjc.rust.primitive.I16.toLe` |  |
 | `i16::trailing_ones` | `dev.rjc.rust.primitive.I16.trailingOnes` |  |
 | `i16::trailing_zeros` | `dev.rjc.rust.primitive.I16.trailingZeros` |  |
 | `i16::unbounded_shl` | `dev.rjc.rust.primitive.I16.unboundedShl` |  |
@@ -690,14 +1096,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i16::unsigned_abs` | `dev.rjc.rust.primitive.I16.unsignedAbs` |  |
 | `i16::wrapping_abs` | `dev.rjc.rust.primitive.I16.wrappingAbs` |  |
 | `i16::wrapping_add` | `dev.rjc.rust.primitive.I16.wrappingAdd` |  |
+| `i16::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I16.wrappingAddUnsigned` |  |
 | `i16::wrapping_div` | `dev.rjc.rust.primitive.I16.wrappingDiv` |  |
+| `i16::wrapping_div_euclid` | `dev.rjc.rust.primitive.I16.wrappingDivEuclid` |  |
 | `i16::wrapping_mul` | `dev.rjc.rust.primitive.I16.wrappingMul` |  |
 | `i16::wrapping_neg` | `dev.rjc.rust.primitive.I16.wrappingNeg` |  |
 | `i16::wrapping_pow` | `dev.rjc.rust.primitive.I16.wrappingPow` |  |
 | `i16::wrapping_rem` | `dev.rjc.rust.primitive.I16.wrappingRem` |  |
+| `i16::wrapping_rem_euclid` | `dev.rjc.rust.primitive.I16.wrappingRemEuclid` |  |
 | `i16::wrapping_shl` | `dev.rjc.rust.primitive.I16.wrappingShl` |  |
 | `i16::wrapping_shr` | `dev.rjc.rust.primitive.I16.wrappingShr` |  |
 | `i16::wrapping_sub` | `dev.rjc.rust.primitive.I16.wrappingSub` |  |
+| `i16::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I16.wrappingSubUnsigned` |  |
 | `i32` | `dev.rjc.rust.primitive.I32` |  |
 | `i32::BITS` | `dev.rjc.rust.primitive.I32.BITS` |  |
 | `i32::MAX` | `dev.rjc.rust.primitive.I32.MAX` |  |
@@ -706,51 +1116,83 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i32::cast_unsigned` | `dev.rjc.rust.primitive.I32.castUnsigned` |  |
 | `i32::checked_abs` | `dev.rjc.rust.primitive.I32.checkedAbs` |  |
 | `i32::checked_add` | `dev.rjc.rust.primitive.I32.checkedAdd` |  |
+| `i32::checked_add_unsigned` | `dev.rjc.rust.primitive.I32.checkedAddUnsigned` |  |
 | `i32::checked_div` | `dev.rjc.rust.primitive.I32.checkedDiv` |  |
+| `i32::checked_div_euclid` | `dev.rjc.rust.primitive.I32.checkedDivEuclid` |  |
+| `i32::checked_ilog` | `dev.rjc.rust.primitive.I32.checkedIlog` |  |
+| `i32::checked_ilog10` | `dev.rjc.rust.primitive.I32.checkedIlog10` |  |
 | `i32::checked_ilog2` | `dev.rjc.rust.primitive.I32.checkedIlog2` |  |
+| `i32::checked_isqrt` | `dev.rjc.rust.primitive.I32.checkedIsqrt` |  |
 | `i32::checked_mul` | `dev.rjc.rust.primitive.I32.checkedMul` |  |
 | `i32::checked_neg` | `dev.rjc.rust.primitive.I32.checkedNeg` |  |
+| `i32::checked_pow` | `dev.rjc.rust.primitive.I32.checkedPow` |  |
 | `i32::checked_rem` | `dev.rjc.rust.primitive.I32.checkedRem` |  |
+| `i32::checked_rem_euclid` | `dev.rjc.rust.primitive.I32.checkedRemEuclid` |  |
 | `i32::checked_shl` | `dev.rjc.rust.primitive.I32.checkedShl` |  |
 | `i32::checked_shr` | `dev.rjc.rust.primitive.I32.checkedShr` |  |
 | `i32::checked_sub` | `dev.rjc.rust.primitive.I32.checkedSub` |  |
+| `i32::checked_sub_unsigned` | `dev.rjc.rust.primitive.I32.checkedSubUnsigned` |  |
 | `i32::count_ones` | `dev.rjc.rust.primitive.I32.countOnes` |  |
 | `i32::count_zeros` | `dev.rjc.rust.primitive.I32.countZeros` |  |
 | `i32::div_euclid` | `dev.rjc.rust.primitive.I32.divEuclid` |  |
+| `i32::from_be` | `dev.rjc.rust.primitive.I32.fromBe` |  |
+| `i32::from_le` | `dev.rjc.rust.primitive.I32.fromLe` |  |
+| `i32::ilog` | `dev.rjc.rust.primitive.I32.ilog` |  |
+| `i32::ilog10` | `dev.rjc.rust.primitive.I32.ilog10` |  |
 | `i32::ilog2` | `dev.rjc.rust.primitive.I32.ilog2` |  |
 | `i32::is_negative` | `dev.rjc.rust.primitive.I32.isNegative` |  |
 | `i32::is_positive` | `dev.rjc.rust.primitive.I32.isPositive` |  |
+| `i32::isqrt` | `dev.rjc.rust.primitive.I32.isqrt` |  |
 | `i32::leading_ones` | `dev.rjc.rust.primitive.I32.leadingOnes` |  |
 | `i32::leading_zeros` | `dev.rjc.rust.primitive.I32.leadingZeros` |  |
+| `i32::max_value` | `dev.rjc.rust.primitive.I32.maxValue` |  |
+| `i32::midpoint` | `dev.rjc.rust.primitive.I32.midpoint` |  |
+| `i32::min_value` | `dev.rjc.rust.primitive.I32.minValue` |  |
 | `i32::overflowing_abs` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_add` | `dev.rjc.rust.primitive.I32.Integer` |  |
+| `i32::overflowing_add_unsigned` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_div` | `dev.rjc.rust.primitive.I32.Integer` |  |
+| `i32::overflowing_div_euclid` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_mul` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_neg` | `dev.rjc.rust.primitive.I32.Integer` |  |
+| `i32::overflowing_pow` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_rem` | `dev.rjc.rust.primitive.I32.Integer` |  |
+| `i32::overflowing_rem_euclid` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_shl` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_shr` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::overflowing_sub` | `dev.rjc.rust.primitive.I32.Integer` |  |
+| `i32::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::rem_euclid` | `dev.rjc.rust.primitive.I32.remEuclid` |  |
 | `i32::reverse_bits` | `dev.rjc.rust.primitive.I32.reverseBits` |  |
 | `i32::rotate_left` | `dev.rjc.rust.primitive.I32.rotateLeft` |  |
 | `i32::rotate_right` | `dev.rjc.rust.primitive.I32.rotateRight` |  |
 | `i32::saturating_abs` | `dev.rjc.rust.primitive.I32.saturatingAbs` |  |
 | `i32::saturating_add` | `dev.rjc.rust.primitive.I32.saturatingAdd` |  |
+| `i32::saturating_add_unsigned` | `dev.rjc.rust.primitive.I32.saturatingAddUnsigned` |  |
+| `i32::saturating_div` | `dev.rjc.rust.primitive.I32.saturatingDiv` |  |
 | `i32::saturating_mul` | `dev.rjc.rust.primitive.I32.saturatingMul` |  |
 | `i32::saturating_neg` | `dev.rjc.rust.primitive.I32.saturatingNeg` |  |
+| `i32::saturating_pow` | `dev.rjc.rust.primitive.I32.saturatingPow` |  |
 | `i32::saturating_sub` | `dev.rjc.rust.primitive.I32.saturatingSub` |  |
+| `i32::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I32.saturatingSubUnsigned` |  |
 | `i32::signum` | `dev.rjc.rust.primitive.I32.signum` |  |
 | `i32::strict_abs` | `dev.rjc.rust.primitive.I32.strictAbs` |  |
 | `i32::strict_add` | `dev.rjc.rust.primitive.I32.strictAdd` |  |
+| `i32::strict_add_unsigned` | `dev.rjc.rust.primitive.I32.strictAddUnsigned` |  |
 | `i32::strict_div` | `dev.rjc.rust.primitive.I32.strictDiv` |  |
+| `i32::strict_div_euclid` | `dev.rjc.rust.primitive.I32.strictDivEuclid` |  |
 | `i32::strict_mul` | `dev.rjc.rust.primitive.I32.strictMul` |  |
 | `i32::strict_neg` | `dev.rjc.rust.primitive.I32.strictNeg` |  |
+| `i32::strict_pow` | `dev.rjc.rust.primitive.I32.strictPow` |  |
 | `i32::strict_rem` | `dev.rjc.rust.primitive.I32.strictRem` |  |
+| `i32::strict_rem_euclid` | `dev.rjc.rust.primitive.I32.strictRemEuclid` |  |
 | `i32::strict_shl` | `dev.rjc.rust.primitive.I32.strictShl` |  |
 | `i32::strict_shr` | `dev.rjc.rust.primitive.I32.strictShr` |  |
 | `i32::strict_sub` | `dev.rjc.rust.primitive.I32.strictSub` |  |
+| `i32::strict_sub_unsigned` | `dev.rjc.rust.primitive.I32.strictSubUnsigned` |  |
 | `i32::swap_bytes` | `dev.rjc.rust.primitive.I32.swapBytes` |  |
+| `i32::to_be` | `dev.rjc.rust.primitive.I32.toBe` |  |
+| `i32::to_le` | `dev.rjc.rust.primitive.I32.toLe` |  |
 | `i32::trailing_ones` | `dev.rjc.rust.primitive.I32.trailingOnes` |  |
 | `i32::trailing_zeros` | `dev.rjc.rust.primitive.I32.trailingZeros` |  |
 | `i32::unbounded_shl` | `dev.rjc.rust.primitive.I32.unboundedShl` |  |
@@ -759,8 +1201,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i32::wrapping_abs` | `dev.rjc.rust.primitive.I32.wrappingAbs` |  |
 | `i32::wrapping_add` | `dev.rjc.rust.primitive.I32.wrappingAdd` |  |
 | `i32::wrapping_add` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.ADD` | part: Java operator |
+| `i32::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I32.wrappingAddUnsigned` |  |
 | `i32::wrapping_div` | `dev.rjc.rust.primitive.I32.wrappingDiv` |  |
 | `i32::wrapping_div` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.DIVIDE` | part: Java operator |
+| `i32::wrapping_div_euclid` | `dev.rjc.rust.primitive.I32.wrappingDivEuclid` |  |
 | `i32::wrapping_mul` | `dev.rjc.rust.primitive.I32.wrappingMul` |  |
 | `i32::wrapping_mul` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.MULTIPLY` | part: Java operator |
 | `i32::wrapping_neg` | `dev.rjc.rust.primitive.I32.wrappingNeg` |  |
@@ -768,12 +1212,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i32::wrapping_pow` | `dev.rjc.rust.primitive.I32.wrappingPow` |  |
 | `i32::wrapping_rem` | `dev.rjc.rust.primitive.I32.wrappingRem` |  |
 | `i32::wrapping_rem` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.REMAINDER` | part: Java operator |
+| `i32::wrapping_rem_euclid` | `dev.rjc.rust.primitive.I32.wrappingRemEuclid` |  |
 | `i32::wrapping_shl` | `dev.rjc.rust.primitive.I32.wrappingShl` |  |
 | `i32::wrapping_shl` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.LEFT_SHIFT` | part: Java operator |
 | `i32::wrapping_shr` | `dev.rjc.rust.primitive.I32.wrappingShr` |  |
 | `i32::wrapping_shr` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.RIGHT_SHIFT` | part: Java operator |
 | `i32::wrapping_sub` | `dev.rjc.rust.primitive.I32.wrappingSub` |  |
 | `i32::wrapping_sub` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.SUBTRACT` | part: Java operator |
+| `i32::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I32.wrappingSubUnsigned` |  |
 | `i64` | `dev.rjc.rust.primitive.I64` |  |
 | `i64::BITS` | `dev.rjc.rust.primitive.I64.BITS` |  |
 | `i64::MAX` | `dev.rjc.rust.primitive.I64.MAX` |  |
@@ -782,51 +1228,83 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i64::cast_unsigned` | `dev.rjc.rust.primitive.I64.castUnsigned` |  |
 | `i64::checked_abs` | `dev.rjc.rust.primitive.I64.checkedAbs` |  |
 | `i64::checked_add` | `dev.rjc.rust.primitive.I64.checkedAdd` |  |
+| `i64::checked_add_unsigned` | `dev.rjc.rust.primitive.I64.checkedAddUnsigned` |  |
 | `i64::checked_div` | `dev.rjc.rust.primitive.I64.checkedDiv` |  |
+| `i64::checked_div_euclid` | `dev.rjc.rust.primitive.I64.checkedDivEuclid` |  |
+| `i64::checked_ilog` | `dev.rjc.rust.primitive.I64.checkedIlog` |  |
+| `i64::checked_ilog10` | `dev.rjc.rust.primitive.I64.checkedIlog10` |  |
 | `i64::checked_ilog2` | `dev.rjc.rust.primitive.I64.checkedIlog2` |  |
+| `i64::checked_isqrt` | `dev.rjc.rust.primitive.I64.checkedIsqrt` |  |
 | `i64::checked_mul` | `dev.rjc.rust.primitive.I64.checkedMul` |  |
 | `i64::checked_neg` | `dev.rjc.rust.primitive.I64.checkedNeg` |  |
+| `i64::checked_pow` | `dev.rjc.rust.primitive.I64.checkedPow` |  |
 | `i64::checked_rem` | `dev.rjc.rust.primitive.I64.checkedRem` |  |
+| `i64::checked_rem_euclid` | `dev.rjc.rust.primitive.I64.checkedRemEuclid` |  |
 | `i64::checked_shl` | `dev.rjc.rust.primitive.I64.checkedShl` |  |
 | `i64::checked_shr` | `dev.rjc.rust.primitive.I64.checkedShr` |  |
 | `i64::checked_sub` | `dev.rjc.rust.primitive.I64.checkedSub` |  |
+| `i64::checked_sub_unsigned` | `dev.rjc.rust.primitive.I64.checkedSubUnsigned` |  |
 | `i64::count_ones` | `dev.rjc.rust.primitive.I64.countOnes` |  |
 | `i64::count_zeros` | `dev.rjc.rust.primitive.I64.countZeros` |  |
 | `i64::div_euclid` | `dev.rjc.rust.primitive.I64.divEuclid` |  |
+| `i64::from_be` | `dev.rjc.rust.primitive.I64.fromBe` |  |
+| `i64::from_le` | `dev.rjc.rust.primitive.I64.fromLe` |  |
+| `i64::ilog` | `dev.rjc.rust.primitive.I64.ilog` |  |
+| `i64::ilog10` | `dev.rjc.rust.primitive.I64.ilog10` |  |
 | `i64::ilog2` | `dev.rjc.rust.primitive.I64.ilog2` |  |
 | `i64::is_negative` | `dev.rjc.rust.primitive.I64.isNegative` |  |
 | `i64::is_positive` | `dev.rjc.rust.primitive.I64.isPositive` |  |
+| `i64::isqrt` | `dev.rjc.rust.primitive.I64.isqrt` |  |
 | `i64::leading_ones` | `dev.rjc.rust.primitive.I64.leadingOnes` |  |
 | `i64::leading_zeros` | `dev.rjc.rust.primitive.I64.leadingZeros` |  |
+| `i64::max_value` | `dev.rjc.rust.primitive.I64.maxValue` |  |
+| `i64::midpoint` | `dev.rjc.rust.primitive.I64.midpoint` |  |
+| `i64::min_value` | `dev.rjc.rust.primitive.I64.minValue` |  |
 | `i64::overflowing_abs` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_add` | `dev.rjc.rust.primitive.I64.Long` |  |
+| `i64::overflowing_add_unsigned` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_div` | `dev.rjc.rust.primitive.I64.Long` |  |
+| `i64::overflowing_div_euclid` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_mul` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_neg` | `dev.rjc.rust.primitive.I64.Long` |  |
+| `i64::overflowing_pow` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_rem` | `dev.rjc.rust.primitive.I64.Long` |  |
+| `i64::overflowing_rem_euclid` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_shl` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_shr` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::overflowing_sub` | `dev.rjc.rust.primitive.I64.Long` |  |
+| `i64::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::rem_euclid` | `dev.rjc.rust.primitive.I64.remEuclid` |  |
 | `i64::reverse_bits` | `dev.rjc.rust.primitive.I64.reverseBits` |  |
 | `i64::rotate_left` | `dev.rjc.rust.primitive.I64.rotateLeft` |  |
 | `i64::rotate_right` | `dev.rjc.rust.primitive.I64.rotateRight` |  |
 | `i64::saturating_abs` | `dev.rjc.rust.primitive.I64.saturatingAbs` |  |
 | `i64::saturating_add` | `dev.rjc.rust.primitive.I64.saturatingAdd` |  |
+| `i64::saturating_add_unsigned` | `dev.rjc.rust.primitive.I64.saturatingAddUnsigned` |  |
+| `i64::saturating_div` | `dev.rjc.rust.primitive.I64.saturatingDiv` |  |
 | `i64::saturating_mul` | `dev.rjc.rust.primitive.I64.saturatingMul` |  |
 | `i64::saturating_neg` | `dev.rjc.rust.primitive.I64.saturatingNeg` |  |
+| `i64::saturating_pow` | `dev.rjc.rust.primitive.I64.saturatingPow` |  |
 | `i64::saturating_sub` | `dev.rjc.rust.primitive.I64.saturatingSub` |  |
+| `i64::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I64.saturatingSubUnsigned` |  |
 | `i64::signum` | `dev.rjc.rust.primitive.I64.signum` |  |
 | `i64::strict_abs` | `dev.rjc.rust.primitive.I64.strictAbs` |  |
 | `i64::strict_add` | `dev.rjc.rust.primitive.I64.strictAdd` |  |
+| `i64::strict_add_unsigned` | `dev.rjc.rust.primitive.I64.strictAddUnsigned` |  |
 | `i64::strict_div` | `dev.rjc.rust.primitive.I64.strictDiv` |  |
+| `i64::strict_div_euclid` | `dev.rjc.rust.primitive.I64.strictDivEuclid` |  |
 | `i64::strict_mul` | `dev.rjc.rust.primitive.I64.strictMul` |  |
 | `i64::strict_neg` | `dev.rjc.rust.primitive.I64.strictNeg` |  |
+| `i64::strict_pow` | `dev.rjc.rust.primitive.I64.strictPow` |  |
 | `i64::strict_rem` | `dev.rjc.rust.primitive.I64.strictRem` |  |
+| `i64::strict_rem_euclid` | `dev.rjc.rust.primitive.I64.strictRemEuclid` |  |
 | `i64::strict_shl` | `dev.rjc.rust.primitive.I64.strictShl` |  |
 | `i64::strict_shr` | `dev.rjc.rust.primitive.I64.strictShr` |  |
 | `i64::strict_sub` | `dev.rjc.rust.primitive.I64.strictSub` |  |
+| `i64::strict_sub_unsigned` | `dev.rjc.rust.primitive.I64.strictSubUnsigned` |  |
 | `i64::swap_bytes` | `dev.rjc.rust.primitive.I64.swapBytes` |  |
+| `i64::to_be` | `dev.rjc.rust.primitive.I64.toBe` |  |
+| `i64::to_le` | `dev.rjc.rust.primitive.I64.toLe` |  |
 | `i64::trailing_ones` | `dev.rjc.rust.primitive.I64.trailingOnes` |  |
 | `i64::trailing_zeros` | `dev.rjc.rust.primitive.I64.trailingZeros` |  |
 | `i64::unbounded_shl` | `dev.rjc.rust.primitive.I64.unboundedShl` |  |
@@ -835,8 +1313,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i64::wrapping_abs` | `dev.rjc.rust.primitive.I64.wrappingAbs` |  |
 | `i64::wrapping_add` | `dev.rjc.rust.primitive.I64.wrappingAdd` |  |
 | `i64::wrapping_add` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.ADD` | part: Java operator |
+| `i64::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I64.wrappingAddUnsigned` |  |
 | `i64::wrapping_div` | `dev.rjc.rust.primitive.I64.wrappingDiv` |  |
 | `i64::wrapping_div` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.DIVIDE` | part: Java operator |
+| `i64::wrapping_div_euclid` | `dev.rjc.rust.primitive.I64.wrappingDivEuclid` |  |
 | `i64::wrapping_mul` | `dev.rjc.rust.primitive.I64.wrappingMul` |  |
 | `i64::wrapping_mul` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.MULTIPLY` | part: Java operator |
 | `i64::wrapping_neg` | `dev.rjc.rust.primitive.I64.wrappingNeg` |  |
@@ -844,12 +1324,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i64::wrapping_pow` | `dev.rjc.rust.primitive.I64.wrappingPow` |  |
 | `i64::wrapping_rem` | `dev.rjc.rust.primitive.I64.wrappingRem` |  |
 | `i64::wrapping_rem` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.REMAINDER` | part: Java operator |
+| `i64::wrapping_rem_euclid` | `dev.rjc.rust.primitive.I64.wrappingRemEuclid` |  |
 | `i64::wrapping_shl` | `dev.rjc.rust.primitive.I64.wrappingShl` |  |
 | `i64::wrapping_shl` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.LEFT_SHIFT` | part: Java operator |
 | `i64::wrapping_shr` | `dev.rjc.rust.primitive.I64.wrappingShr` |  |
 | `i64::wrapping_shr` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.RIGHT_SHIFT` | part: Java operator |
 | `i64::wrapping_sub` | `dev.rjc.rust.primitive.I64.wrappingSub` |  |
 | `i64::wrapping_sub` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.SUBTRACT` | part: Java operator |
+| `i64::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I64.wrappingSubUnsigned` |  |
 | `i8` | `dev.rjc.rust.primitive.I8` |  |
 | `i8::BITS` | `dev.rjc.rust.primitive.I8.BITS` |  |
 | `i8::MAX` | `dev.rjc.rust.primitive.I8.MAX` |  |
@@ -858,51 +1340,83 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::cast_unsigned` | `dev.rjc.rust.primitive.I8.castUnsigned` |  |
 | `i8::checked_abs` | `dev.rjc.rust.primitive.I8.checkedAbs` |  |
 | `i8::checked_add` | `dev.rjc.rust.primitive.I8.checkedAdd` |  |
+| `i8::checked_add_unsigned` | `dev.rjc.rust.primitive.I8.checkedAddUnsigned` |  |
 | `i8::checked_div` | `dev.rjc.rust.primitive.I8.checkedDiv` |  |
+| `i8::checked_div_euclid` | `dev.rjc.rust.primitive.I8.checkedDivEuclid` |  |
+| `i8::checked_ilog` | `dev.rjc.rust.primitive.I8.checkedIlog` |  |
+| `i8::checked_ilog10` | `dev.rjc.rust.primitive.I8.checkedIlog10` |  |
 | `i8::checked_ilog2` | `dev.rjc.rust.primitive.I8.checkedIlog2` |  |
+| `i8::checked_isqrt` | `dev.rjc.rust.primitive.I8.checkedIsqrt` |  |
 | `i8::checked_mul` | `dev.rjc.rust.primitive.I8.checkedMul` |  |
 | `i8::checked_neg` | `dev.rjc.rust.primitive.I8.checkedNeg` |  |
+| `i8::checked_pow` | `dev.rjc.rust.primitive.I8.checkedPow` |  |
 | `i8::checked_rem` | `dev.rjc.rust.primitive.I8.checkedRem` |  |
+| `i8::checked_rem_euclid` | `dev.rjc.rust.primitive.I8.checkedRemEuclid` |  |
 | `i8::checked_shl` | `dev.rjc.rust.primitive.I8.checkedShl` |  |
 | `i8::checked_shr` | `dev.rjc.rust.primitive.I8.checkedShr` |  |
 | `i8::checked_sub` | `dev.rjc.rust.primitive.I8.checkedSub` |  |
+| `i8::checked_sub_unsigned` | `dev.rjc.rust.primitive.I8.checkedSubUnsigned` |  |
 | `i8::count_ones` | `dev.rjc.rust.primitive.I8.countOnes` |  |
 | `i8::count_zeros` | `dev.rjc.rust.primitive.I8.countZeros` |  |
 | `i8::div_euclid` | `dev.rjc.rust.primitive.I8.divEuclid` |  |
+| `i8::from_be` | `dev.rjc.rust.primitive.I8.fromBe` |  |
+| `i8::from_le` | `dev.rjc.rust.primitive.I8.fromLe` |  |
+| `i8::ilog` | `dev.rjc.rust.primitive.I8.ilog` |  |
+| `i8::ilog10` | `dev.rjc.rust.primitive.I8.ilog10` |  |
 | `i8::ilog2` | `dev.rjc.rust.primitive.I8.ilog2` |  |
 | `i8::is_negative` | `dev.rjc.rust.primitive.I8.isNegative` |  |
 | `i8::is_positive` | `dev.rjc.rust.primitive.I8.isPositive` |  |
+| `i8::isqrt` | `dev.rjc.rust.primitive.I8.isqrt` |  |
 | `i8::leading_ones` | `dev.rjc.rust.primitive.I8.leadingOnes` |  |
 | `i8::leading_zeros` | `dev.rjc.rust.primitive.I8.leadingZeros` |  |
+| `i8::max_value` | `dev.rjc.rust.primitive.I8.maxValue` |  |
+| `i8::midpoint` | `dev.rjc.rust.primitive.I8.midpoint` |  |
+| `i8::min_value` | `dev.rjc.rust.primitive.I8.minValue` |  |
 | `i8::overflowing_abs` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_add` | `dev.rjc.rust.primitive.I8.Byte` |  |
+| `i8::overflowing_add_unsigned` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_div` | `dev.rjc.rust.primitive.I8.Byte` |  |
+| `i8::overflowing_div_euclid` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_mul` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_neg` | `dev.rjc.rust.primitive.I8.Byte` |  |
+| `i8::overflowing_pow` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_rem` | `dev.rjc.rust.primitive.I8.Byte` |  |
+| `i8::overflowing_rem_euclid` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_shl` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_shr` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::overflowing_sub` | `dev.rjc.rust.primitive.I8.Byte` |  |
+| `i8::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::rem_euclid` | `dev.rjc.rust.primitive.I8.remEuclid` |  |
 | `i8::reverse_bits` | `dev.rjc.rust.primitive.I8.reverseBits` |  |
 | `i8::rotate_left` | `dev.rjc.rust.primitive.I8.rotateLeft` |  |
 | `i8::rotate_right` | `dev.rjc.rust.primitive.I8.rotateRight` |  |
 | `i8::saturating_abs` | `dev.rjc.rust.primitive.I8.saturatingAbs` |  |
 | `i8::saturating_add` | `dev.rjc.rust.primitive.I8.saturatingAdd` |  |
+| `i8::saturating_add_unsigned` | `dev.rjc.rust.primitive.I8.saturatingAddUnsigned` |  |
+| `i8::saturating_div` | `dev.rjc.rust.primitive.I8.saturatingDiv` |  |
 | `i8::saturating_mul` | `dev.rjc.rust.primitive.I8.saturatingMul` |  |
 | `i8::saturating_neg` | `dev.rjc.rust.primitive.I8.saturatingNeg` |  |
+| `i8::saturating_pow` | `dev.rjc.rust.primitive.I8.saturatingPow` |  |
 | `i8::saturating_sub` | `dev.rjc.rust.primitive.I8.saturatingSub` |  |
+| `i8::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I8.saturatingSubUnsigned` |  |
 | `i8::signum` | `dev.rjc.rust.primitive.I8.signum` |  |
 | `i8::strict_abs` | `dev.rjc.rust.primitive.I8.strictAbs` |  |
 | `i8::strict_add` | `dev.rjc.rust.primitive.I8.strictAdd` |  |
+| `i8::strict_add_unsigned` | `dev.rjc.rust.primitive.I8.strictAddUnsigned` |  |
 | `i8::strict_div` | `dev.rjc.rust.primitive.I8.strictDiv` |  |
+| `i8::strict_div_euclid` | `dev.rjc.rust.primitive.I8.strictDivEuclid` |  |
 | `i8::strict_mul` | `dev.rjc.rust.primitive.I8.strictMul` |  |
 | `i8::strict_neg` | `dev.rjc.rust.primitive.I8.strictNeg` |  |
+| `i8::strict_pow` | `dev.rjc.rust.primitive.I8.strictPow` |  |
 | `i8::strict_rem` | `dev.rjc.rust.primitive.I8.strictRem` |  |
+| `i8::strict_rem_euclid` | `dev.rjc.rust.primitive.I8.strictRemEuclid` |  |
 | `i8::strict_shl` | `dev.rjc.rust.primitive.I8.strictShl` |  |
 | `i8::strict_shr` | `dev.rjc.rust.primitive.I8.strictShr` |  |
 | `i8::strict_sub` | `dev.rjc.rust.primitive.I8.strictSub` |  |
+| `i8::strict_sub_unsigned` | `dev.rjc.rust.primitive.I8.strictSubUnsigned` |  |
 | `i8::swap_bytes` | `dev.rjc.rust.primitive.I8.swapBytes` |  |
+| `i8::to_be` | `dev.rjc.rust.primitive.I8.toBe` |  |
+| `i8::to_le` | `dev.rjc.rust.primitive.I8.toLe` |  |
 | `i8::trailing_ones` | `dev.rjc.rust.primitive.I8.trailingOnes` |  |
 | `i8::trailing_zeros` | `dev.rjc.rust.primitive.I8.trailingZeros` |  |
 | `i8::unbounded_shl` | `dev.rjc.rust.primitive.I8.unboundedShl` |  |
@@ -910,14 +1424,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::unsigned_abs` | `dev.rjc.rust.primitive.I8.unsignedAbs` |  |
 | `i8::wrapping_abs` | `dev.rjc.rust.primitive.I8.wrappingAbs` |  |
 | `i8::wrapping_add` | `dev.rjc.rust.primitive.I8.wrappingAdd` |  |
+| `i8::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I8.wrappingAddUnsigned` |  |
 | `i8::wrapping_div` | `dev.rjc.rust.primitive.I8.wrappingDiv` |  |
+| `i8::wrapping_div_euclid` | `dev.rjc.rust.primitive.I8.wrappingDivEuclid` |  |
 | `i8::wrapping_mul` | `dev.rjc.rust.primitive.I8.wrappingMul` |  |
 | `i8::wrapping_neg` | `dev.rjc.rust.primitive.I8.wrappingNeg` |  |
 | `i8::wrapping_pow` | `dev.rjc.rust.primitive.I8.wrappingPow` |  |
 | `i8::wrapping_rem` | `dev.rjc.rust.primitive.I8.wrappingRem` |  |
+| `i8::wrapping_rem_euclid` | `dev.rjc.rust.primitive.I8.wrappingRemEuclid` |  |
 | `i8::wrapping_shl` | `dev.rjc.rust.primitive.I8.wrappingShl` |  |
 | `i8::wrapping_shr` | `dev.rjc.rust.primitive.I8.wrappingShr` |  |
 | `i8::wrapping_sub` | `dev.rjc.rust.primitive.I8.wrappingSub` |  |
+| `i8::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I8.wrappingSubUnsigned` |  |
 | `isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `isize::BITS` | `dev.rjc.rust.primitive.ISize.BITS` |  |
 | `isize::MAX` | `dev.rjc.rust.primitive.ISize.MAX` |  |
@@ -926,51 +1444,83 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `isize::cast_unsigned` | `dev.rjc.rust.primitive.ISize.castUnsigned` |  |
 | `isize::checked_abs` | `dev.rjc.rust.primitive.ISize.checkedAbs` |  |
 | `isize::checked_add` | `dev.rjc.rust.primitive.ISize.checkedAdd` |  |
+| `isize::checked_add_unsigned` | `dev.rjc.rust.primitive.ISize.checkedAddUnsigned` |  |
 | `isize::checked_div` | `dev.rjc.rust.primitive.ISize.checkedDiv` |  |
+| `isize::checked_div_euclid` | `dev.rjc.rust.primitive.ISize.checkedDivEuclid` |  |
+| `isize::checked_ilog` | `dev.rjc.rust.primitive.ISize.checkedIlog` |  |
+| `isize::checked_ilog10` | `dev.rjc.rust.primitive.ISize.checkedIlog10` |  |
 | `isize::checked_ilog2` | `dev.rjc.rust.primitive.ISize.checkedIlog2` |  |
+| `isize::checked_isqrt` | `dev.rjc.rust.primitive.ISize.checkedIsqrt` |  |
 | `isize::checked_mul` | `dev.rjc.rust.primitive.ISize.checkedMul` |  |
 | `isize::checked_neg` | `dev.rjc.rust.primitive.ISize.checkedNeg` |  |
+| `isize::checked_pow` | `dev.rjc.rust.primitive.ISize.checkedPow` |  |
 | `isize::checked_rem` | `dev.rjc.rust.primitive.ISize.checkedRem` |  |
+| `isize::checked_rem_euclid` | `dev.rjc.rust.primitive.ISize.checkedRemEuclid` |  |
 | `isize::checked_shl` | `dev.rjc.rust.primitive.ISize.checkedShl` |  |
 | `isize::checked_shr` | `dev.rjc.rust.primitive.ISize.checkedShr` |  |
 | `isize::checked_sub` | `dev.rjc.rust.primitive.ISize.checkedSub` |  |
+| `isize::checked_sub_unsigned` | `dev.rjc.rust.primitive.ISize.checkedSubUnsigned` |  |
 | `isize::count_ones` | `dev.rjc.rust.primitive.ISize.countOnes` |  |
 | `isize::count_zeros` | `dev.rjc.rust.primitive.ISize.countZeros` |  |
 | `isize::div_euclid` | `dev.rjc.rust.primitive.ISize.divEuclid` |  |
+| `isize::from_be` | `dev.rjc.rust.primitive.ISize.fromBe` |  |
+| `isize::from_le` | `dev.rjc.rust.primitive.ISize.fromLe` |  |
+| `isize::ilog` | `dev.rjc.rust.primitive.ISize.ilog` |  |
+| `isize::ilog10` | `dev.rjc.rust.primitive.ISize.ilog10` |  |
 | `isize::ilog2` | `dev.rjc.rust.primitive.ISize.ilog2` |  |
 | `isize::is_negative` | `dev.rjc.rust.primitive.ISize.isNegative` |  |
 | `isize::is_positive` | `dev.rjc.rust.primitive.ISize.isPositive` |  |
+| `isize::isqrt` | `dev.rjc.rust.primitive.ISize.isqrt` |  |
 | `isize::leading_ones` | `dev.rjc.rust.primitive.ISize.leadingOnes` |  |
 | `isize::leading_zeros` | `dev.rjc.rust.primitive.ISize.leadingZeros` |  |
+| `isize::max_value` | `dev.rjc.rust.primitive.ISize.maxValue` |  |
+| `isize::midpoint` | `dev.rjc.rust.primitive.ISize.midpoint` |  |
+| `isize::min_value` | `dev.rjc.rust.primitive.ISize.minValue` |  |
 | `isize::overflowing_abs` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_add` | `dev.rjc.rust.primitive.ISize.Long` |  |
+| `isize::overflowing_add_unsigned` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_div` | `dev.rjc.rust.primitive.ISize.Long` |  |
+| `isize::overflowing_div_euclid` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_mul` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_neg` | `dev.rjc.rust.primitive.ISize.Long` |  |
+| `isize::overflowing_pow` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_rem` | `dev.rjc.rust.primitive.ISize.Long` |  |
+| `isize::overflowing_rem_euclid` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_shl` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_shr` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::overflowing_sub` | `dev.rjc.rust.primitive.ISize.Long` |  |
+| `isize::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::rem_euclid` | `dev.rjc.rust.primitive.ISize.remEuclid` |  |
 | `isize::reverse_bits` | `dev.rjc.rust.primitive.ISize.reverseBits` |  |
 | `isize::rotate_left` | `dev.rjc.rust.primitive.ISize.rotateLeft` |  |
 | `isize::rotate_right` | `dev.rjc.rust.primitive.ISize.rotateRight` |  |
 | `isize::saturating_abs` | `dev.rjc.rust.primitive.ISize.saturatingAbs` |  |
 | `isize::saturating_add` | `dev.rjc.rust.primitive.ISize.saturatingAdd` |  |
+| `isize::saturating_add_unsigned` | `dev.rjc.rust.primitive.ISize.saturatingAddUnsigned` |  |
+| `isize::saturating_div` | `dev.rjc.rust.primitive.ISize.saturatingDiv` |  |
 | `isize::saturating_mul` | `dev.rjc.rust.primitive.ISize.saturatingMul` |  |
 | `isize::saturating_neg` | `dev.rjc.rust.primitive.ISize.saturatingNeg` |  |
+| `isize::saturating_pow` | `dev.rjc.rust.primitive.ISize.saturatingPow` |  |
 | `isize::saturating_sub` | `dev.rjc.rust.primitive.ISize.saturatingSub` |  |
+| `isize::saturating_sub_unsigned` | `dev.rjc.rust.primitive.ISize.saturatingSubUnsigned` |  |
 | `isize::signum` | `dev.rjc.rust.primitive.ISize.signum` |  |
 | `isize::strict_abs` | `dev.rjc.rust.primitive.ISize.strictAbs` |  |
 | `isize::strict_add` | `dev.rjc.rust.primitive.ISize.strictAdd` |  |
+| `isize::strict_add_unsigned` | `dev.rjc.rust.primitive.ISize.strictAddUnsigned` |  |
 | `isize::strict_div` | `dev.rjc.rust.primitive.ISize.strictDiv` |  |
+| `isize::strict_div_euclid` | `dev.rjc.rust.primitive.ISize.strictDivEuclid` |  |
 | `isize::strict_mul` | `dev.rjc.rust.primitive.ISize.strictMul` |  |
 | `isize::strict_neg` | `dev.rjc.rust.primitive.ISize.strictNeg` |  |
+| `isize::strict_pow` | `dev.rjc.rust.primitive.ISize.strictPow` |  |
 | `isize::strict_rem` | `dev.rjc.rust.primitive.ISize.strictRem` |  |
+| `isize::strict_rem_euclid` | `dev.rjc.rust.primitive.ISize.strictRemEuclid` |  |
 | `isize::strict_shl` | `dev.rjc.rust.primitive.ISize.strictShl` |  |
 | `isize::strict_shr` | `dev.rjc.rust.primitive.ISize.strictShr` |  |
 | `isize::strict_sub` | `dev.rjc.rust.primitive.ISize.strictSub` |  |
+| `isize::strict_sub_unsigned` | `dev.rjc.rust.primitive.ISize.strictSubUnsigned` |  |
 | `isize::swap_bytes` | `dev.rjc.rust.primitive.ISize.swapBytes` |  |
+| `isize::to_be` | `dev.rjc.rust.primitive.ISize.toBe` |  |
+| `isize::to_le` | `dev.rjc.rust.primitive.ISize.toLe` |  |
 | `isize::trailing_ones` | `dev.rjc.rust.primitive.ISize.trailingOnes` |  |
 | `isize::trailing_zeros` | `dev.rjc.rust.primitive.ISize.trailingZeros` |  |
 | `isize::unbounded_shl` | `dev.rjc.rust.primitive.ISize.unboundedShl` |  |
@@ -978,14 +1528,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `isize::unsigned_abs` | `dev.rjc.rust.primitive.ISize.unsignedAbs` |  |
 | `isize::wrapping_abs` | `dev.rjc.rust.primitive.ISize.wrappingAbs` |  |
 | `isize::wrapping_add` | `dev.rjc.rust.primitive.ISize.wrappingAdd` |  |
+| `isize::wrapping_add_unsigned` | `dev.rjc.rust.primitive.ISize.wrappingAddUnsigned` |  |
 | `isize::wrapping_div` | `dev.rjc.rust.primitive.ISize.wrappingDiv` |  |
+| `isize::wrapping_div_euclid` | `dev.rjc.rust.primitive.ISize.wrappingDivEuclid` |  |
 | `isize::wrapping_mul` | `dev.rjc.rust.primitive.ISize.wrappingMul` |  |
 | `isize::wrapping_neg` | `dev.rjc.rust.primitive.ISize.wrappingNeg` |  |
 | `isize::wrapping_pow` | `dev.rjc.rust.primitive.ISize.wrappingPow` |  |
 | `isize::wrapping_rem` | `dev.rjc.rust.primitive.ISize.wrappingRem` |  |
+| `isize::wrapping_rem_euclid` | `dev.rjc.rust.primitive.ISize.wrappingRemEuclid` |  |
 | `isize::wrapping_shl` | `dev.rjc.rust.primitive.ISize.wrappingShl` |  |
 | `isize::wrapping_shr` | `dev.rjc.rust.primitive.ISize.wrappingShr` |  |
 | `isize::wrapping_sub` | `dev.rjc.rust.primitive.ISize.wrappingSub` |  |
+| `isize::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.ISize.wrappingSubUnsigned` |  |
 | `slice` | `dev.rjc.rust.primitive.SliceI16` | part: &[i16] |
 | `slice` | `dev.rjc.rust.primitive.SliceI32` | part: &[i32] |
 | `slice` | `dev.rjc.rust.primitive.SliceI64` | part: &[i64] |
@@ -1334,298 +1888,527 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u16::MAX` | `dev.rjc.rust.primitive.U16.MAX` |  |
 | `u16::MIN` | `dev.rjc.rust.primitive.U16.MIN` |  |
 | `u16::abs_diff` | `dev.rjc.rust.primitive.U16.absDiff` |  |
+| `u16::borrowing_sub` | `dev.rjc.rust.primitive.U16.Character` |  |
+| `u16::carrying_add` | `dev.rjc.rust.primitive.U16.Character` |  |
+| `u16::carrying_mul` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::cast_signed` | `dev.rjc.rust.primitive.U16.castSigned` |  |
 | `u16::checked_add` | `dev.rjc.rust.primitive.U16.checkedAdd` |  |
+| `u16::checked_add_signed` | `dev.rjc.rust.primitive.U16.checkedAddSigned` |  |
 | `u16::checked_div` | `dev.rjc.rust.primitive.U16.checkedDiv` |  |
+| `u16::checked_div_euclid` | `dev.rjc.rust.primitive.U16.checkedDivEuclid` |  |
+| `u16::checked_ilog` | `dev.rjc.rust.primitive.U16.checkedIlog` |  |
+| `u16::checked_ilog10` | `dev.rjc.rust.primitive.U16.checkedIlog10` |  |
 | `u16::checked_ilog2` | `dev.rjc.rust.primitive.U16.checkedIlog2` |  |
 | `u16::checked_mul` | `dev.rjc.rust.primitive.U16.checkedMul` |  |
 | `u16::checked_neg` | `dev.rjc.rust.primitive.U16.checkedNeg` |  |
+| `u16::checked_next_multiple_of` | `dev.rjc.rust.primitive.U16.checkedNextMultipleOf` |  |
+| `u16::checked_next_power_of_two` | `dev.rjc.rust.primitive.U16.checkedNextPowerOfTwo` |  |
+| `u16::checked_pow` | `dev.rjc.rust.primitive.U16.checkedPow` |  |
 | `u16::checked_rem` | `dev.rjc.rust.primitive.U16.checkedRem` |  |
+| `u16::checked_rem_euclid` | `dev.rjc.rust.primitive.U16.checkedRemEuclid` |  |
 | `u16::checked_shl` | `dev.rjc.rust.primitive.U16.checkedShl` |  |
 | `u16::checked_shr` | `dev.rjc.rust.primitive.U16.checkedShr` |  |
+| `u16::checked_signed_diff` | `dev.rjc.rust.primitive.U16.checkedSignedDiff` |  |
 | `u16::checked_sub` | `dev.rjc.rust.primitive.U16.checkedSub` |  |
+| `u16::checked_sub_signed` | `dev.rjc.rust.primitive.U16.checkedSubSigned` |  |
 | `u16::count_ones` | `dev.rjc.rust.primitive.U16.countOnes` |  |
 | `u16::count_zeros` | `dev.rjc.rust.primitive.U16.countZeros` |  |
+| `u16::div_ceil` | `dev.rjc.rust.primitive.U16.divCeil` |  |
 | `u16::div_euclid` | `dev.rjc.rust.primitive.U16.divEuclid` |  |
+| `u16::from_be` | `dev.rjc.rust.primitive.U16.fromBe` |  |
+| `u16::from_le` | `dev.rjc.rust.primitive.U16.fromLe` |  |
+| `u16::ilog` | `dev.rjc.rust.primitive.U16.ilog` |  |
+| `u16::ilog10` | `dev.rjc.rust.primitive.U16.ilog10` |  |
 | `u16::ilog2` | `dev.rjc.rust.primitive.U16.ilog2` |  |
+| `u16::is_multiple_of` | `dev.rjc.rust.primitive.U16.isMultipleOf` |  |
 | `u16::is_power_of_two` | `dev.rjc.rust.primitive.U16.isPowerOfTwo` |  |
+| `u16::isqrt` | `dev.rjc.rust.primitive.U16.isqrt` |  |
 | `u16::leading_ones` | `dev.rjc.rust.primitive.U16.leadingOnes` |  |
 | `u16::leading_zeros` | `dev.rjc.rust.primitive.U16.leadingZeros` |  |
+| `u16::max_value` | `dev.rjc.rust.primitive.U16.maxValue` |  |
+| `u16::midpoint` | `dev.rjc.rust.primitive.U16.midpoint` |  |
+| `u16::min_value` | `dev.rjc.rust.primitive.U16.minValue` |  |
 | `u16::overflowing_add` | `dev.rjc.rust.primitive.U16.Character` |  |
+| `u16::overflowing_add_signed` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_div` | `dev.rjc.rust.primitive.U16.Character` |  |
+| `u16::overflowing_div_euclid` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_mul` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_neg` | `dev.rjc.rust.primitive.U16.Character` |  |
+| `u16::overflowing_pow` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_rem` | `dev.rjc.rust.primitive.U16.Character` |  |
+| `u16::overflowing_rem_euclid` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_shl` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_shr` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::overflowing_sub` | `dev.rjc.rust.primitive.U16.Character` |  |
+| `u16::overflowing_sub_signed` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::rem_euclid` | `dev.rjc.rust.primitive.U16.remEuclid` |  |
 | `u16::reverse_bits` | `dev.rjc.rust.primitive.U16.reverseBits` |  |
 | `u16::rotate_left` | `dev.rjc.rust.primitive.U16.rotateLeft` |  |
 | `u16::rotate_right` | `dev.rjc.rust.primitive.U16.rotateRight` |  |
 | `u16::saturating_add` | `dev.rjc.rust.primitive.U16.saturatingAdd` |  |
+| `u16::saturating_add_signed` | `dev.rjc.rust.primitive.U16.saturatingAddSigned` |  |
+| `u16::saturating_div` | `dev.rjc.rust.primitive.U16.saturatingDiv` |  |
 | `u16::saturating_mul` | `dev.rjc.rust.primitive.U16.saturatingMul` |  |
+| `u16::saturating_pow` | `dev.rjc.rust.primitive.U16.saturatingPow` |  |
 | `u16::saturating_sub` | `dev.rjc.rust.primitive.U16.saturatingSub` |  |
+| `u16::saturating_sub_signed` | `dev.rjc.rust.primitive.U16.saturatingSubSigned` |  |
 | `u16::strict_add` | `dev.rjc.rust.primitive.U16.strictAdd` |  |
+| `u16::strict_add_signed` | `dev.rjc.rust.primitive.U16.strictAddSigned` |  |
 | `u16::strict_div` | `dev.rjc.rust.primitive.U16.strictDiv` |  |
+| `u16::strict_div_euclid` | `dev.rjc.rust.primitive.U16.strictDivEuclid` |  |
 | `u16::strict_mul` | `dev.rjc.rust.primitive.U16.strictMul` |  |
 | `u16::strict_neg` | `dev.rjc.rust.primitive.U16.strictNeg` |  |
+| `u16::strict_pow` | `dev.rjc.rust.primitive.U16.strictPow` |  |
 | `u16::strict_rem` | `dev.rjc.rust.primitive.U16.strictRem` |  |
+| `u16::strict_rem_euclid` | `dev.rjc.rust.primitive.U16.strictRemEuclid` |  |
 | `u16::strict_shl` | `dev.rjc.rust.primitive.U16.strictShl` |  |
 | `u16::strict_shr` | `dev.rjc.rust.primitive.U16.strictShr` |  |
 | `u16::strict_sub` | `dev.rjc.rust.primitive.U16.strictSub` |  |
+| `u16::strict_sub_signed` | `dev.rjc.rust.primitive.U16.strictSubSigned` |  |
 | `u16::swap_bytes` | `dev.rjc.rust.primitive.U16.swapBytes` |  |
+| `u16::to_be` | `dev.rjc.rust.primitive.U16.toBe` |  |
+| `u16::to_le` | `dev.rjc.rust.primitive.U16.toLe` |  |
 | `u16::trailing_ones` | `dev.rjc.rust.primitive.U16.trailingOnes` |  |
 | `u16::trailing_zeros` | `dev.rjc.rust.primitive.U16.trailingZeros` |  |
 | `u16::unbounded_shl` | `dev.rjc.rust.primitive.U16.unboundedShl` |  |
 | `u16::unbounded_shr` | `dev.rjc.rust.primitive.U16.unboundedShr` |  |
 | `u16::wrapping_add` | `dev.rjc.rust.primitive.U16.wrappingAdd` |  |
+| `u16::wrapping_add_signed` | `dev.rjc.rust.primitive.U16.wrappingAddSigned` |  |
 | `u16::wrapping_div` | `dev.rjc.rust.primitive.U16.wrappingDiv` |  |
+| `u16::wrapping_div_euclid` | `dev.rjc.rust.primitive.U16.wrappingDivEuclid` |  |
 | `u16::wrapping_mul` | `dev.rjc.rust.primitive.U16.wrappingMul` |  |
 | `u16::wrapping_neg` | `dev.rjc.rust.primitive.U16.wrappingNeg` |  |
 | `u16::wrapping_pow` | `dev.rjc.rust.primitive.U16.wrappingPow` |  |
 | `u16::wrapping_rem` | `dev.rjc.rust.primitive.U16.wrappingRem` |  |
+| `u16::wrapping_rem_euclid` | `dev.rjc.rust.primitive.U16.wrappingRemEuclid` |  |
 | `u16::wrapping_shl` | `dev.rjc.rust.primitive.U16.wrappingShl` |  |
 | `u16::wrapping_shr` | `dev.rjc.rust.primitive.U16.wrappingShr` |  |
 | `u16::wrapping_sub` | `dev.rjc.rust.primitive.U16.wrappingSub` |  |
+| `u16::wrapping_sub_signed` | `dev.rjc.rust.primitive.U16.wrappingSubSigned` |  |
 | `u32` | `dev.rjc.rust.primitive.U32` |  |
 | `u32::BITS` | `dev.rjc.rust.primitive.U32.BITS` |  |
 | `u32::MAX` | `dev.rjc.rust.primitive.U32.MAX` |  |
 | `u32::MIN` | `dev.rjc.rust.primitive.U32.MIN` |  |
 | `u32::abs_diff` | `dev.rjc.rust.primitive.U32.absDiff` |  |
+| `u32::borrowing_sub` | `dev.rjc.rust.primitive.U32.Integer` |  |
+| `u32::carrying_add` | `dev.rjc.rust.primitive.U32.Integer` |  |
+| `u32::carrying_mul` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::cast_signed` | `dev.rjc.rust.primitive.U32.castSigned` |  |
 | `u32::checked_add` | `dev.rjc.rust.primitive.U32.checkedAdd` |  |
+| `u32::checked_add_signed` | `dev.rjc.rust.primitive.U32.checkedAddSigned` |  |
 | `u32::checked_div` | `dev.rjc.rust.primitive.U32.checkedDiv` |  |
+| `u32::checked_div_euclid` | `dev.rjc.rust.primitive.U32.checkedDivEuclid` |  |
+| `u32::checked_ilog` | `dev.rjc.rust.primitive.U32.checkedIlog` |  |
+| `u32::checked_ilog10` | `dev.rjc.rust.primitive.U32.checkedIlog10` |  |
 | `u32::checked_ilog2` | `dev.rjc.rust.primitive.U32.checkedIlog2` |  |
 | `u32::checked_mul` | `dev.rjc.rust.primitive.U32.checkedMul` |  |
 | `u32::checked_neg` | `dev.rjc.rust.primitive.U32.checkedNeg` |  |
+| `u32::checked_next_multiple_of` | `dev.rjc.rust.primitive.U32.checkedNextMultipleOf` |  |
+| `u32::checked_next_power_of_two` | `dev.rjc.rust.primitive.U32.checkedNextPowerOfTwo` |  |
+| `u32::checked_pow` | `dev.rjc.rust.primitive.U32.checkedPow` |  |
 | `u32::checked_rem` | `dev.rjc.rust.primitive.U32.checkedRem` |  |
+| `u32::checked_rem_euclid` | `dev.rjc.rust.primitive.U32.checkedRemEuclid` |  |
 | `u32::checked_shl` | `dev.rjc.rust.primitive.U32.checkedShl` |  |
 | `u32::checked_shr` | `dev.rjc.rust.primitive.U32.checkedShr` |  |
+| `u32::checked_signed_diff` | `dev.rjc.rust.primitive.U32.checkedSignedDiff` |  |
 | `u32::checked_sub` | `dev.rjc.rust.primitive.U32.checkedSub` |  |
+| `u32::checked_sub_signed` | `dev.rjc.rust.primitive.U32.checkedSubSigned` |  |
 | `u32::count_ones` | `dev.rjc.rust.primitive.U32.countOnes` |  |
 | `u32::count_zeros` | `dev.rjc.rust.primitive.U32.countZeros` |  |
+| `u32::div_ceil` | `dev.rjc.rust.primitive.U32.divCeil` |  |
 | `u32::div_euclid` | `dev.rjc.rust.primitive.U32.divEuclid` |  |
+| `u32::from_be` | `dev.rjc.rust.primitive.U32.fromBe` |  |
+| `u32::from_le` | `dev.rjc.rust.primitive.U32.fromLe` |  |
+| `u32::ilog` | `dev.rjc.rust.primitive.U32.ilog` |  |
+| `u32::ilog10` | `dev.rjc.rust.primitive.U32.ilog10` |  |
 | `u32::ilog2` | `dev.rjc.rust.primitive.U32.ilog2` |  |
+| `u32::is_multiple_of` | `dev.rjc.rust.primitive.U32.isMultipleOf` |  |
 | `u32::is_power_of_two` | `dev.rjc.rust.primitive.U32.isPowerOfTwo` |  |
+| `u32::isqrt` | `dev.rjc.rust.primitive.U32.isqrt` |  |
 | `u32::leading_ones` | `dev.rjc.rust.primitive.U32.leadingOnes` |  |
 | `u32::leading_zeros` | `dev.rjc.rust.primitive.U32.leadingZeros` |  |
+| `u32::max_value` | `dev.rjc.rust.primitive.U32.maxValue` |  |
+| `u32::midpoint` | `dev.rjc.rust.primitive.U32.midpoint` |  |
+| `u32::min_value` | `dev.rjc.rust.primitive.U32.minValue` |  |
 | `u32::overflowing_add` | `dev.rjc.rust.primitive.U32.Integer` |  |
+| `u32::overflowing_add_signed` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_div` | `dev.rjc.rust.primitive.U32.Integer` |  |
+| `u32::overflowing_div_euclid` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_mul` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_neg` | `dev.rjc.rust.primitive.U32.Integer` |  |
+| `u32::overflowing_pow` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_rem` | `dev.rjc.rust.primitive.U32.Integer` |  |
+| `u32::overflowing_rem_euclid` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_shl` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_shr` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::overflowing_sub` | `dev.rjc.rust.primitive.U32.Integer` |  |
+| `u32::overflowing_sub_signed` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::rem_euclid` | `dev.rjc.rust.primitive.U32.remEuclid` |  |
 | `u32::reverse_bits` | `dev.rjc.rust.primitive.U32.reverseBits` |  |
 | `u32::rotate_left` | `dev.rjc.rust.primitive.U32.rotateLeft` |  |
 | `u32::rotate_right` | `dev.rjc.rust.primitive.U32.rotateRight` |  |
 | `u32::saturating_add` | `dev.rjc.rust.primitive.U32.saturatingAdd` |  |
+| `u32::saturating_add_signed` | `dev.rjc.rust.primitive.U32.saturatingAddSigned` |  |
+| `u32::saturating_div` | `dev.rjc.rust.primitive.U32.saturatingDiv` |  |
 | `u32::saturating_mul` | `dev.rjc.rust.primitive.U32.saturatingMul` |  |
+| `u32::saturating_pow` | `dev.rjc.rust.primitive.U32.saturatingPow` |  |
 | `u32::saturating_sub` | `dev.rjc.rust.primitive.U32.saturatingSub` |  |
+| `u32::saturating_sub_signed` | `dev.rjc.rust.primitive.U32.saturatingSubSigned` |  |
 | `u32::strict_add` | `dev.rjc.rust.primitive.U32.strictAdd` |  |
+| `u32::strict_add_signed` | `dev.rjc.rust.primitive.U32.strictAddSigned` |  |
 | `u32::strict_div` | `dev.rjc.rust.primitive.U32.strictDiv` |  |
+| `u32::strict_div_euclid` | `dev.rjc.rust.primitive.U32.strictDivEuclid` |  |
 | `u32::strict_mul` | `dev.rjc.rust.primitive.U32.strictMul` |  |
 | `u32::strict_neg` | `dev.rjc.rust.primitive.U32.strictNeg` |  |
+| `u32::strict_pow` | `dev.rjc.rust.primitive.U32.strictPow` |  |
 | `u32::strict_rem` | `dev.rjc.rust.primitive.U32.strictRem` |  |
+| `u32::strict_rem_euclid` | `dev.rjc.rust.primitive.U32.strictRemEuclid` |  |
 | `u32::strict_shl` | `dev.rjc.rust.primitive.U32.strictShl` |  |
 | `u32::strict_shr` | `dev.rjc.rust.primitive.U32.strictShr` |  |
 | `u32::strict_sub` | `dev.rjc.rust.primitive.U32.strictSub` |  |
+| `u32::strict_sub_signed` | `dev.rjc.rust.primitive.U32.strictSubSigned` |  |
 | `u32::swap_bytes` | `dev.rjc.rust.primitive.U32.swapBytes` |  |
+| `u32::to_be` | `dev.rjc.rust.primitive.U32.toBe` |  |
+| `u32::to_le` | `dev.rjc.rust.primitive.U32.toLe` |  |
 | `u32::trailing_ones` | `dev.rjc.rust.primitive.U32.trailingOnes` |  |
 | `u32::trailing_zeros` | `dev.rjc.rust.primitive.U32.trailingZeros` |  |
 | `u32::unbounded_shl` | `dev.rjc.rust.primitive.U32.unboundedShl` |  |
 | `u32::unbounded_shr` | `dev.rjc.rust.primitive.U32.unboundedShr` |  |
 | `u32::wrapping_add` | `dev.rjc.rust.primitive.U32.wrappingAdd` |  |
+| `u32::wrapping_add_signed` | `dev.rjc.rust.primitive.U32.wrappingAddSigned` |  |
 | `u32::wrapping_div` | `dev.rjc.rust.primitive.U32.wrappingDiv` |  |
+| `u32::wrapping_div_euclid` | `dev.rjc.rust.primitive.U32.wrappingDivEuclid` |  |
 | `u32::wrapping_mul` | `dev.rjc.rust.primitive.U32.wrappingMul` |  |
 | `u32::wrapping_neg` | `dev.rjc.rust.primitive.U32.wrappingNeg` |  |
 | `u32::wrapping_pow` | `dev.rjc.rust.primitive.U32.wrappingPow` |  |
 | `u32::wrapping_rem` | `dev.rjc.rust.primitive.U32.wrappingRem` |  |
+| `u32::wrapping_rem_euclid` | `dev.rjc.rust.primitive.U32.wrappingRemEuclid` |  |
 | `u32::wrapping_shl` | `dev.rjc.rust.primitive.U32.wrappingShl` |  |
 | `u32::wrapping_shr` | `dev.rjc.rust.primitive.U32.wrappingShr` |  |
 | `u32::wrapping_shr` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.UNSIGNED_RIGHT_SHIFT` | part: Java operator |
 | `u32::wrapping_sub` | `dev.rjc.rust.primitive.U32.wrappingSub` |  |
+| `u32::wrapping_sub_signed` | `dev.rjc.rust.primitive.U32.wrappingSubSigned` |  |
 | `u64` | `dev.rjc.rust.primitive.U64` |  |
 | `u64::BITS` | `dev.rjc.rust.primitive.U64.BITS` |  |
 | `u64::MAX` | `dev.rjc.rust.primitive.U64.MAX` |  |
 | `u64::MIN` | `dev.rjc.rust.primitive.U64.MIN` |  |
 | `u64::abs_diff` | `dev.rjc.rust.primitive.U64.absDiff` |  |
+| `u64::borrowing_sub` | `dev.rjc.rust.primitive.U64.Long` |  |
+| `u64::carrying_add` | `dev.rjc.rust.primitive.U64.Long` |  |
+| `u64::carrying_mul` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::cast_signed` | `dev.rjc.rust.primitive.U64.castSigned` |  |
 | `u64::checked_add` | `dev.rjc.rust.primitive.U64.checkedAdd` |  |
+| `u64::checked_add_signed` | `dev.rjc.rust.primitive.U64.checkedAddSigned` |  |
 | `u64::checked_div` | `dev.rjc.rust.primitive.U64.checkedDiv` |  |
+| `u64::checked_div_euclid` | `dev.rjc.rust.primitive.U64.checkedDivEuclid` |  |
+| `u64::checked_ilog` | `dev.rjc.rust.primitive.U64.checkedIlog` |  |
+| `u64::checked_ilog10` | `dev.rjc.rust.primitive.U64.checkedIlog10` |  |
 | `u64::checked_ilog2` | `dev.rjc.rust.primitive.U64.checkedIlog2` |  |
 | `u64::checked_mul` | `dev.rjc.rust.primitive.U64.checkedMul` |  |
 | `u64::checked_neg` | `dev.rjc.rust.primitive.U64.checkedNeg` |  |
+| `u64::checked_next_multiple_of` | `dev.rjc.rust.primitive.U64.checkedNextMultipleOf` |  |
+| `u64::checked_next_power_of_two` | `dev.rjc.rust.primitive.U64.checkedNextPowerOfTwo` |  |
+| `u64::checked_pow` | `dev.rjc.rust.primitive.U64.checkedPow` |  |
 | `u64::checked_rem` | `dev.rjc.rust.primitive.U64.checkedRem` |  |
+| `u64::checked_rem_euclid` | `dev.rjc.rust.primitive.U64.checkedRemEuclid` |  |
 | `u64::checked_shl` | `dev.rjc.rust.primitive.U64.checkedShl` |  |
 | `u64::checked_shr` | `dev.rjc.rust.primitive.U64.checkedShr` |  |
+| `u64::checked_signed_diff` | `dev.rjc.rust.primitive.U64.checkedSignedDiff` |  |
 | `u64::checked_sub` | `dev.rjc.rust.primitive.U64.checkedSub` |  |
+| `u64::checked_sub_signed` | `dev.rjc.rust.primitive.U64.checkedSubSigned` |  |
 | `u64::count_ones` | `dev.rjc.rust.primitive.U64.countOnes` |  |
 | `u64::count_zeros` | `dev.rjc.rust.primitive.U64.countZeros` |  |
+| `u64::div_ceil` | `dev.rjc.rust.primitive.U64.divCeil` |  |
 | `u64::div_euclid` | `dev.rjc.rust.primitive.U64.divEuclid` |  |
+| `u64::from_be` | `dev.rjc.rust.primitive.U64.fromBe` |  |
+| `u64::from_le` | `dev.rjc.rust.primitive.U64.fromLe` |  |
+| `u64::ilog` | `dev.rjc.rust.primitive.U64.ilog` |  |
+| `u64::ilog10` | `dev.rjc.rust.primitive.U64.ilog10` |  |
 | `u64::ilog2` | `dev.rjc.rust.primitive.U64.ilog2` |  |
+| `u64::is_multiple_of` | `dev.rjc.rust.primitive.U64.isMultipleOf` |  |
 | `u64::is_power_of_two` | `dev.rjc.rust.primitive.U64.isPowerOfTwo` |  |
+| `u64::isqrt` | `dev.rjc.rust.primitive.U64.isqrt` |  |
 | `u64::leading_ones` | `dev.rjc.rust.primitive.U64.leadingOnes` |  |
 | `u64::leading_zeros` | `dev.rjc.rust.primitive.U64.leadingZeros` |  |
+| `u64::max_value` | `dev.rjc.rust.primitive.U64.maxValue` |  |
+| `u64::midpoint` | `dev.rjc.rust.primitive.U64.midpoint` |  |
+| `u64::min_value` | `dev.rjc.rust.primitive.U64.minValue` |  |
 | `u64::overflowing_add` | `dev.rjc.rust.primitive.U64.Long` |  |
+| `u64::overflowing_add_signed` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_div` | `dev.rjc.rust.primitive.U64.Long` |  |
+| `u64::overflowing_div_euclid` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_mul` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_neg` | `dev.rjc.rust.primitive.U64.Long` |  |
+| `u64::overflowing_pow` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_rem` | `dev.rjc.rust.primitive.U64.Long` |  |
+| `u64::overflowing_rem_euclid` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_shl` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_shr` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::overflowing_sub` | `dev.rjc.rust.primitive.U64.Long` |  |
+| `u64::overflowing_sub_signed` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::rem_euclid` | `dev.rjc.rust.primitive.U64.remEuclid` |  |
 | `u64::reverse_bits` | `dev.rjc.rust.primitive.U64.reverseBits` |  |
 | `u64::rotate_left` | `dev.rjc.rust.primitive.U64.rotateLeft` |  |
 | `u64::rotate_right` | `dev.rjc.rust.primitive.U64.rotateRight` |  |
 | `u64::saturating_add` | `dev.rjc.rust.primitive.U64.saturatingAdd` |  |
+| `u64::saturating_add_signed` | `dev.rjc.rust.primitive.U64.saturatingAddSigned` |  |
+| `u64::saturating_div` | `dev.rjc.rust.primitive.U64.saturatingDiv` |  |
 | `u64::saturating_mul` | `dev.rjc.rust.primitive.U64.saturatingMul` |  |
+| `u64::saturating_pow` | `dev.rjc.rust.primitive.U64.saturatingPow` |  |
 | `u64::saturating_sub` | `dev.rjc.rust.primitive.U64.saturatingSub` |  |
+| `u64::saturating_sub_signed` | `dev.rjc.rust.primitive.U64.saturatingSubSigned` |  |
 | `u64::strict_add` | `dev.rjc.rust.primitive.U64.strictAdd` |  |
+| `u64::strict_add_signed` | `dev.rjc.rust.primitive.U64.strictAddSigned` |  |
 | `u64::strict_div` | `dev.rjc.rust.primitive.U64.strictDiv` |  |
+| `u64::strict_div_euclid` | `dev.rjc.rust.primitive.U64.strictDivEuclid` |  |
 | `u64::strict_mul` | `dev.rjc.rust.primitive.U64.strictMul` |  |
 | `u64::strict_neg` | `dev.rjc.rust.primitive.U64.strictNeg` |  |
+| `u64::strict_pow` | `dev.rjc.rust.primitive.U64.strictPow` |  |
 | `u64::strict_rem` | `dev.rjc.rust.primitive.U64.strictRem` |  |
+| `u64::strict_rem_euclid` | `dev.rjc.rust.primitive.U64.strictRemEuclid` |  |
 | `u64::strict_shl` | `dev.rjc.rust.primitive.U64.strictShl` |  |
 | `u64::strict_shr` | `dev.rjc.rust.primitive.U64.strictShr` |  |
 | `u64::strict_sub` | `dev.rjc.rust.primitive.U64.strictSub` |  |
+| `u64::strict_sub_signed` | `dev.rjc.rust.primitive.U64.strictSubSigned` |  |
 | `u64::swap_bytes` | `dev.rjc.rust.primitive.U64.swapBytes` |  |
+| `u64::to_be` | `dev.rjc.rust.primitive.U64.toBe` |  |
+| `u64::to_le` | `dev.rjc.rust.primitive.U64.toLe` |  |
 | `u64::trailing_ones` | `dev.rjc.rust.primitive.U64.trailingOnes` |  |
 | `u64::trailing_zeros` | `dev.rjc.rust.primitive.U64.trailingZeros` |  |
 | `u64::unbounded_shl` | `dev.rjc.rust.primitive.U64.unboundedShl` |  |
 | `u64::unbounded_shr` | `dev.rjc.rust.primitive.U64.unboundedShr` |  |
 | `u64::wrapping_add` | `dev.rjc.rust.primitive.U64.wrappingAdd` |  |
+| `u64::wrapping_add_signed` | `dev.rjc.rust.primitive.U64.wrappingAddSigned` |  |
 | `u64::wrapping_div` | `dev.rjc.rust.primitive.U64.wrappingDiv` |  |
+| `u64::wrapping_div_euclid` | `dev.rjc.rust.primitive.U64.wrappingDivEuclid` |  |
 | `u64::wrapping_mul` | `dev.rjc.rust.primitive.U64.wrappingMul` |  |
 | `u64::wrapping_neg` | `dev.rjc.rust.primitive.U64.wrappingNeg` |  |
 | `u64::wrapping_pow` | `dev.rjc.rust.primitive.U64.wrappingPow` |  |
 | `u64::wrapping_rem` | `dev.rjc.rust.primitive.U64.wrappingRem` |  |
+| `u64::wrapping_rem_euclid` | `dev.rjc.rust.primitive.U64.wrappingRemEuclid` |  |
 | `u64::wrapping_shl` | `dev.rjc.rust.primitive.U64.wrappingShl` |  |
 | `u64::wrapping_shr` | `dev.rjc.rust.primitive.U64.wrappingShr` |  |
 | `u64::wrapping_shr` | `dev.rjc.compiler.nativebridge.PrimitiveOperator.UNSIGNED_RIGHT_SHIFT` | part: Java operator |
 | `u64::wrapping_sub` | `dev.rjc.rust.primitive.U64.wrappingSub` |  |
+| `u64::wrapping_sub_signed` | `dev.rjc.rust.primitive.U64.wrappingSubSigned` |  |
 | `u8` | `dev.rjc.rust.primitive.U8` |  |
 | `u8::BITS` | `dev.rjc.rust.primitive.U8.BITS` |  |
 | `u8::MAX` | `dev.rjc.rust.primitive.U8.MAX` |  |
 | `u8::MIN` | `dev.rjc.rust.primitive.U8.MIN` |  |
 | `u8::abs_diff` | `dev.rjc.rust.primitive.U8.absDiff` |  |
+| `u8::borrowing_sub` | `dev.rjc.rust.primitive.U8.Byte` |  |
+| `u8::carrying_add` | `dev.rjc.rust.primitive.U8.Byte` |  |
+| `u8::carrying_mul` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::cast_signed` | `dev.rjc.rust.primitive.U8.castSigned` |  |
 | `u8::checked_add` | `dev.rjc.rust.primitive.U8.checkedAdd` |  |
+| `u8::checked_add_signed` | `dev.rjc.rust.primitive.U8.checkedAddSigned` |  |
 | `u8::checked_div` | `dev.rjc.rust.primitive.U8.checkedDiv` |  |
+| `u8::checked_div_euclid` | `dev.rjc.rust.primitive.U8.checkedDivEuclid` |  |
+| `u8::checked_ilog` | `dev.rjc.rust.primitive.U8.checkedIlog` |  |
+| `u8::checked_ilog10` | `dev.rjc.rust.primitive.U8.checkedIlog10` |  |
 | `u8::checked_ilog2` | `dev.rjc.rust.primitive.U8.checkedIlog2` |  |
 | `u8::checked_mul` | `dev.rjc.rust.primitive.U8.checkedMul` |  |
 | `u8::checked_neg` | `dev.rjc.rust.primitive.U8.checkedNeg` |  |
+| `u8::checked_next_multiple_of` | `dev.rjc.rust.primitive.U8.checkedNextMultipleOf` |  |
+| `u8::checked_next_power_of_two` | `dev.rjc.rust.primitive.U8.checkedNextPowerOfTwo` |  |
+| `u8::checked_pow` | `dev.rjc.rust.primitive.U8.checkedPow` |  |
 | `u8::checked_rem` | `dev.rjc.rust.primitive.U8.checkedRem` |  |
+| `u8::checked_rem_euclid` | `dev.rjc.rust.primitive.U8.checkedRemEuclid` |  |
 | `u8::checked_shl` | `dev.rjc.rust.primitive.U8.checkedShl` |  |
 | `u8::checked_shr` | `dev.rjc.rust.primitive.U8.checkedShr` |  |
+| `u8::checked_signed_diff` | `dev.rjc.rust.primitive.U8.checkedSignedDiff` |  |
 | `u8::checked_sub` | `dev.rjc.rust.primitive.U8.checkedSub` |  |
+| `u8::checked_sub_signed` | `dev.rjc.rust.primitive.U8.checkedSubSigned` |  |
 | `u8::count_ones` | `dev.rjc.rust.primitive.U8.countOnes` |  |
 | `u8::count_zeros` | `dev.rjc.rust.primitive.U8.countZeros` |  |
+| `u8::div_ceil` | `dev.rjc.rust.primitive.U8.divCeil` |  |
 | `u8::div_euclid` | `dev.rjc.rust.primitive.U8.divEuclid` |  |
+| `u8::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.U8.eqIgnoreAsciiCase` |  |
+| `u8::from_be` | `dev.rjc.rust.primitive.U8.fromBe` |  |
+| `u8::from_le` | `dev.rjc.rust.primitive.U8.fromLe` |  |
+| `u8::ilog` | `dev.rjc.rust.primitive.U8.ilog` |  |
+| `u8::ilog10` | `dev.rjc.rust.primitive.U8.ilog10` |  |
 | `u8::ilog2` | `dev.rjc.rust.primitive.U8.ilog2` |  |
+| `u8::is_ascii` | `dev.rjc.rust.primitive.U8.isAscii` |  |
+| `u8::is_ascii_alphabetic` | `dev.rjc.rust.primitive.U8.isAsciiAlphabetic` |  |
+| `u8::is_ascii_alphanumeric` | `dev.rjc.rust.primitive.U8.isAsciiAlphanumeric` |  |
+| `u8::is_ascii_control` | `dev.rjc.rust.primitive.U8.isAsciiControl` |  |
+| `u8::is_ascii_digit` | `dev.rjc.rust.primitive.U8.isAsciiDigit` |  |
+| `u8::is_ascii_graphic` | `dev.rjc.rust.primitive.U8.isAsciiGraphic` |  |
+| `u8::is_ascii_hexdigit` | `dev.rjc.rust.primitive.U8.isAsciiHexdigit` |  |
+| `u8::is_ascii_lowercase` | `dev.rjc.rust.primitive.U8.isAsciiLowercase` |  |
+| `u8::is_ascii_punctuation` | `dev.rjc.rust.primitive.U8.isAsciiPunctuation` |  |
+| `u8::is_ascii_uppercase` | `dev.rjc.rust.primitive.U8.isAsciiUppercase` |  |
+| `u8::is_ascii_whitespace` | `dev.rjc.rust.primitive.U8.isAsciiWhitespace` |  |
+| `u8::is_multiple_of` | `dev.rjc.rust.primitive.U8.isMultipleOf` |  |
 | `u8::is_power_of_two` | `dev.rjc.rust.primitive.U8.isPowerOfTwo` |  |
+| `u8::isqrt` | `dev.rjc.rust.primitive.U8.isqrt` |  |
 | `u8::leading_ones` | `dev.rjc.rust.primitive.U8.leadingOnes` |  |
 | `u8::leading_zeros` | `dev.rjc.rust.primitive.U8.leadingZeros` |  |
+| `u8::max_value` | `dev.rjc.rust.primitive.U8.maxValue` |  |
+| `u8::midpoint` | `dev.rjc.rust.primitive.U8.midpoint` |  |
+| `u8::min_value` | `dev.rjc.rust.primitive.U8.minValue` |  |
 | `u8::overflowing_add` | `dev.rjc.rust.primitive.U8.Byte` |  |
+| `u8::overflowing_add_signed` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_div` | `dev.rjc.rust.primitive.U8.Byte` |  |
+| `u8::overflowing_div_euclid` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_mul` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_neg` | `dev.rjc.rust.primitive.U8.Byte` |  |
+| `u8::overflowing_pow` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_rem` | `dev.rjc.rust.primitive.U8.Byte` |  |
+| `u8::overflowing_rem_euclid` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_shl` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_shr` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::overflowing_sub` | `dev.rjc.rust.primitive.U8.Byte` |  |
+| `u8::overflowing_sub_signed` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::rem_euclid` | `dev.rjc.rust.primitive.U8.remEuclid` |  |
 | `u8::reverse_bits` | `dev.rjc.rust.primitive.U8.reverseBits` |  |
 | `u8::rotate_left` | `dev.rjc.rust.primitive.U8.rotateLeft` |  |
 | `u8::rotate_right` | `dev.rjc.rust.primitive.U8.rotateRight` |  |
 | `u8::saturating_add` | `dev.rjc.rust.primitive.U8.saturatingAdd` |  |
+| `u8::saturating_add_signed` | `dev.rjc.rust.primitive.U8.saturatingAddSigned` |  |
+| `u8::saturating_div` | `dev.rjc.rust.primitive.U8.saturatingDiv` |  |
 | `u8::saturating_mul` | `dev.rjc.rust.primitive.U8.saturatingMul` |  |
+| `u8::saturating_pow` | `dev.rjc.rust.primitive.U8.saturatingPow` |  |
 | `u8::saturating_sub` | `dev.rjc.rust.primitive.U8.saturatingSub` |  |
+| `u8::saturating_sub_signed` | `dev.rjc.rust.primitive.U8.saturatingSubSigned` |  |
 | `u8::strict_add` | `dev.rjc.rust.primitive.U8.strictAdd` |  |
+| `u8::strict_add_signed` | `dev.rjc.rust.primitive.U8.strictAddSigned` |  |
 | `u8::strict_div` | `dev.rjc.rust.primitive.U8.strictDiv` |  |
+| `u8::strict_div_euclid` | `dev.rjc.rust.primitive.U8.strictDivEuclid` |  |
 | `u8::strict_mul` | `dev.rjc.rust.primitive.U8.strictMul` |  |
 | `u8::strict_neg` | `dev.rjc.rust.primitive.U8.strictNeg` |  |
+| `u8::strict_pow` | `dev.rjc.rust.primitive.U8.strictPow` |  |
 | `u8::strict_rem` | `dev.rjc.rust.primitive.U8.strictRem` |  |
+| `u8::strict_rem_euclid` | `dev.rjc.rust.primitive.U8.strictRemEuclid` |  |
 | `u8::strict_shl` | `dev.rjc.rust.primitive.U8.strictShl` |  |
 | `u8::strict_shr` | `dev.rjc.rust.primitive.U8.strictShr` |  |
 | `u8::strict_sub` | `dev.rjc.rust.primitive.U8.strictSub` |  |
+| `u8::strict_sub_signed` | `dev.rjc.rust.primitive.U8.strictSubSigned` |  |
 | `u8::swap_bytes` | `dev.rjc.rust.primitive.U8.swapBytes` |  |
+| `u8::to_ascii_lowercase` | `dev.rjc.rust.primitive.U8.toAsciiLowercase` |  |
+| `u8::to_ascii_uppercase` | `dev.rjc.rust.primitive.U8.toAsciiUppercase` |  |
+| `u8::to_be` | `dev.rjc.rust.primitive.U8.toBe` |  |
+| `u8::to_le` | `dev.rjc.rust.primitive.U8.toLe` |  |
 | `u8::trailing_ones` | `dev.rjc.rust.primitive.U8.trailingOnes` |  |
 | `u8::trailing_zeros` | `dev.rjc.rust.primitive.U8.trailingZeros` |  |
 | `u8::unbounded_shl` | `dev.rjc.rust.primitive.U8.unboundedShl` |  |
 | `u8::unbounded_shr` | `dev.rjc.rust.primitive.U8.unboundedShr` |  |
 | `u8::wrapping_add` | `dev.rjc.rust.primitive.U8.wrappingAdd` |  |
+| `u8::wrapping_add_signed` | `dev.rjc.rust.primitive.U8.wrappingAddSigned` |  |
 | `u8::wrapping_div` | `dev.rjc.rust.primitive.U8.wrappingDiv` |  |
+| `u8::wrapping_div_euclid` | `dev.rjc.rust.primitive.U8.wrappingDivEuclid` |  |
 | `u8::wrapping_mul` | `dev.rjc.rust.primitive.U8.wrappingMul` |  |
 | `u8::wrapping_neg` | `dev.rjc.rust.primitive.U8.wrappingNeg` |  |
 | `u8::wrapping_pow` | `dev.rjc.rust.primitive.U8.wrappingPow` |  |
 | `u8::wrapping_rem` | `dev.rjc.rust.primitive.U8.wrappingRem` |  |
+| `u8::wrapping_rem_euclid` | `dev.rjc.rust.primitive.U8.wrappingRemEuclid` |  |
 | `u8::wrapping_shl` | `dev.rjc.rust.primitive.U8.wrappingShl` |  |
 | `u8::wrapping_shr` | `dev.rjc.rust.primitive.U8.wrappingShr` |  |
 | `u8::wrapping_sub` | `dev.rjc.rust.primitive.U8.wrappingSub` |  |
+| `u8::wrapping_sub_signed` | `dev.rjc.rust.primitive.U8.wrappingSubSigned` |  |
 | `usize` | `dev.rjc.rust.primitive.USize` |  |
 | `usize::BITS` | `dev.rjc.rust.primitive.USize.BITS` |  |
 | `usize::MAX` | `dev.rjc.rust.primitive.USize.MAX` |  |
 | `usize::MIN` | `dev.rjc.rust.primitive.USize.MIN` |  |
 | `usize::abs_diff` | `dev.rjc.rust.primitive.USize.absDiff` |  |
+| `usize::borrowing_sub` | `dev.rjc.rust.primitive.USize.Long` |  |
+| `usize::carrying_add` | `dev.rjc.rust.primitive.USize.Long` |  |
+| `usize::carrying_mul` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::cast_signed` | `dev.rjc.rust.primitive.USize.castSigned` |  |
 | `usize::checked_add` | `dev.rjc.rust.primitive.USize.checkedAdd` |  |
+| `usize::checked_add_signed` | `dev.rjc.rust.primitive.USize.checkedAddSigned` |  |
 | `usize::checked_div` | `dev.rjc.rust.primitive.USize.checkedDiv` |  |
+| `usize::checked_div_euclid` | `dev.rjc.rust.primitive.USize.checkedDivEuclid` |  |
+| `usize::checked_ilog` | `dev.rjc.rust.primitive.USize.checkedIlog` |  |
+| `usize::checked_ilog10` | `dev.rjc.rust.primitive.USize.checkedIlog10` |  |
 | `usize::checked_ilog2` | `dev.rjc.rust.primitive.USize.checkedIlog2` |  |
 | `usize::checked_mul` | `dev.rjc.rust.primitive.USize.checkedMul` |  |
 | `usize::checked_neg` | `dev.rjc.rust.primitive.USize.checkedNeg` |  |
+| `usize::checked_next_multiple_of` | `dev.rjc.rust.primitive.USize.checkedNextMultipleOf` |  |
+| `usize::checked_next_power_of_two` | `dev.rjc.rust.primitive.USize.checkedNextPowerOfTwo` |  |
+| `usize::checked_pow` | `dev.rjc.rust.primitive.USize.checkedPow` |  |
 | `usize::checked_rem` | `dev.rjc.rust.primitive.USize.checkedRem` |  |
+| `usize::checked_rem_euclid` | `dev.rjc.rust.primitive.USize.checkedRemEuclid` |  |
 | `usize::checked_shl` | `dev.rjc.rust.primitive.USize.checkedShl` |  |
 | `usize::checked_shr` | `dev.rjc.rust.primitive.USize.checkedShr` |  |
+| `usize::checked_signed_diff` | `dev.rjc.rust.primitive.USize.checkedSignedDiff` |  |
 | `usize::checked_sub` | `dev.rjc.rust.primitive.USize.checkedSub` |  |
+| `usize::checked_sub_signed` | `dev.rjc.rust.primitive.USize.checkedSubSigned` |  |
 | `usize::count_ones` | `dev.rjc.rust.primitive.USize.countOnes` |  |
 | `usize::count_zeros` | `dev.rjc.rust.primitive.USize.countZeros` |  |
+| `usize::div_ceil` | `dev.rjc.rust.primitive.USize.divCeil` |  |
 | `usize::div_euclid` | `dev.rjc.rust.primitive.USize.divEuclid` |  |
+| `usize::from_be` | `dev.rjc.rust.primitive.USize.fromBe` |  |
+| `usize::from_le` | `dev.rjc.rust.primitive.USize.fromLe` |  |
+| `usize::ilog` | `dev.rjc.rust.primitive.USize.ilog` |  |
+| `usize::ilog10` | `dev.rjc.rust.primitive.USize.ilog10` |  |
 | `usize::ilog2` | `dev.rjc.rust.primitive.USize.ilog2` |  |
+| `usize::is_multiple_of` | `dev.rjc.rust.primitive.USize.isMultipleOf` |  |
 | `usize::is_power_of_two` | `dev.rjc.rust.primitive.USize.isPowerOfTwo` |  |
+| `usize::isqrt` | `dev.rjc.rust.primitive.USize.isqrt` |  |
 | `usize::leading_ones` | `dev.rjc.rust.primitive.USize.leadingOnes` |  |
 | `usize::leading_zeros` | `dev.rjc.rust.primitive.USize.leadingZeros` |  |
+| `usize::max_value` | `dev.rjc.rust.primitive.USize.maxValue` |  |
+| `usize::midpoint` | `dev.rjc.rust.primitive.USize.midpoint` |  |
+| `usize::min_value` | `dev.rjc.rust.primitive.USize.minValue` |  |
 | `usize::overflowing_add` | `dev.rjc.rust.primitive.USize.Long` |  |
+| `usize::overflowing_add_signed` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_div` | `dev.rjc.rust.primitive.USize.Long` |  |
+| `usize::overflowing_div_euclid` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_mul` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_neg` | `dev.rjc.rust.primitive.USize.Long` |  |
+| `usize::overflowing_pow` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_rem` | `dev.rjc.rust.primitive.USize.Long` |  |
+| `usize::overflowing_rem_euclid` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_shl` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_shr` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::overflowing_sub` | `dev.rjc.rust.primitive.USize.Long` |  |
+| `usize::overflowing_sub_signed` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::rem_euclid` | `dev.rjc.rust.primitive.USize.remEuclid` |  |
 | `usize::reverse_bits` | `dev.rjc.rust.primitive.USize.reverseBits` |  |
 | `usize::rotate_left` | `dev.rjc.rust.primitive.USize.rotateLeft` |  |
 | `usize::rotate_right` | `dev.rjc.rust.primitive.USize.rotateRight` |  |
 | `usize::saturating_add` | `dev.rjc.rust.primitive.USize.saturatingAdd` |  |
+| `usize::saturating_add_signed` | `dev.rjc.rust.primitive.USize.saturatingAddSigned` |  |
+| `usize::saturating_div` | `dev.rjc.rust.primitive.USize.saturatingDiv` |  |
 | `usize::saturating_mul` | `dev.rjc.rust.primitive.USize.saturatingMul` |  |
+| `usize::saturating_pow` | `dev.rjc.rust.primitive.USize.saturatingPow` |  |
 | `usize::saturating_sub` | `dev.rjc.rust.primitive.USize.saturatingSub` |  |
+| `usize::saturating_sub_signed` | `dev.rjc.rust.primitive.USize.saturatingSubSigned` |  |
 | `usize::strict_add` | `dev.rjc.rust.primitive.USize.strictAdd` |  |
+| `usize::strict_add_signed` | `dev.rjc.rust.primitive.USize.strictAddSigned` |  |
 | `usize::strict_div` | `dev.rjc.rust.primitive.USize.strictDiv` |  |
+| `usize::strict_div_euclid` | `dev.rjc.rust.primitive.USize.strictDivEuclid` |  |
 | `usize::strict_mul` | `dev.rjc.rust.primitive.USize.strictMul` |  |
 | `usize::strict_neg` | `dev.rjc.rust.primitive.USize.strictNeg` |  |
+| `usize::strict_pow` | `dev.rjc.rust.primitive.USize.strictPow` |  |
 | `usize::strict_rem` | `dev.rjc.rust.primitive.USize.strictRem` |  |
+| `usize::strict_rem_euclid` | `dev.rjc.rust.primitive.USize.strictRemEuclid` |  |
 | `usize::strict_shl` | `dev.rjc.rust.primitive.USize.strictShl` |  |
 | `usize::strict_shr` | `dev.rjc.rust.primitive.USize.strictShr` |  |
 | `usize::strict_sub` | `dev.rjc.rust.primitive.USize.strictSub` |  |
+| `usize::strict_sub_signed` | `dev.rjc.rust.primitive.USize.strictSubSigned` |  |
 | `usize::swap_bytes` | `dev.rjc.rust.primitive.USize.swapBytes` |  |
+| `usize::to_be` | `dev.rjc.rust.primitive.USize.toBe` |  |
+| `usize::to_le` | `dev.rjc.rust.primitive.USize.toLe` |  |
 | `usize::trailing_ones` | `dev.rjc.rust.primitive.USize.trailingOnes` |  |
 | `usize::trailing_zeros` | `dev.rjc.rust.primitive.USize.trailingZeros` |  |
 | `usize::unbounded_shl` | `dev.rjc.rust.primitive.USize.unboundedShl` |  |
 | `usize::unbounded_shr` | `dev.rjc.rust.primitive.USize.unboundedShr` |  |
 | `usize::wrapping_add` | `dev.rjc.rust.primitive.USize.wrappingAdd` |  |
+| `usize::wrapping_add_signed` | `dev.rjc.rust.primitive.USize.wrappingAddSigned` |  |
 | `usize::wrapping_div` | `dev.rjc.rust.primitive.USize.wrappingDiv` |  |
+| `usize::wrapping_div_euclid` | `dev.rjc.rust.primitive.USize.wrappingDivEuclid` |  |
 | `usize::wrapping_mul` | `dev.rjc.rust.primitive.USize.wrappingMul` |  |
 | `usize::wrapping_neg` | `dev.rjc.rust.primitive.USize.wrappingNeg` |  |
 | `usize::wrapping_pow` | `dev.rjc.rust.primitive.USize.wrappingPow` |  |
 | `usize::wrapping_rem` | `dev.rjc.rust.primitive.USize.wrappingRem` |  |
+| `usize::wrapping_rem_euclid` | `dev.rjc.rust.primitive.USize.wrappingRemEuclid` |  |
 | `usize::wrapping_shl` | `dev.rjc.rust.primitive.USize.wrappingShl` |  |
 | `usize::wrapping_shr` | `dev.rjc.rust.primitive.USize.wrappingShr` |  |
 | `usize::wrapping_sub` | `dev.rjc.rust.primitive.USize.wrappingSub` |  |
+| `usize::wrapping_sub_signed` | `dev.rjc.rust.primitive.USize.wrappingSubSigned` |  |
 
 ## Structure of tagged methods
 
@@ -1914,126 +2697,466 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ordering::reverse` | `dev.rjc.rust.core.cmp.Ordering.reverse` | `Ordering()` | `Ordering()` | same |
 | `core::cmp::Ordering::then` | `dev.rjc.rust.core.cmp.Ordering.then` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ordering::then_with` | `dev.rjc.rust.core.cmp.Ordering.thenWith` | `Ordering(Supplier<Ordering>)` | `Ordering(Supplier<Ordering>)` | same |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterI16.nextBack` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterI32.nextBack` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterI64.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterI8.nextBack` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterISize.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterU16.nextBack` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterU32.nextBack` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterU64.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterU8.nextBack` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.SliceIterUSize.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterI16.nthBack` | `no rule: Self::Item: associated type` | `Option<Short>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterI32.nthBack` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterI64.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterI8.nthBack` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterISize.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterU16.nthBack` | `no rule: Self::Item: associated type` | `Option<Character>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterU32.nthBack` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterU64.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterU8.nthBack` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
-| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.SliceIterUSize.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterI16.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterI32.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterI64.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterI8.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterISize.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterU16.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterU32.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterU64.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterU8.len` | `long()` | `long()` | same |
-| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.SliceIterUSize.len` | `long()` | `long()` | same |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterI16.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Short>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterI32.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterI64.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterI8.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterISize.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterU16.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Character>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterU32.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterU64.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterU8.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.SliceIterUSize.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterI16.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Short>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterI32.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterI64.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterI8.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterISize.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterU16.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Character>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterU32.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterU64.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterU8.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.SliceIterUSize.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterI16.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterI32.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterI64.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterI8.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterISize.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterU16.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterU32.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterU64.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterU8.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.SliceIterUSize.count` | `long()` | `long()` | same |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterI16.last` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterI32.last` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterI64.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterI8.last` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterISize.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterU16.last` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterU32.last` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterU64.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterU8.last` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.SliceIterUSize.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterI16.max` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterI32.max` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterI64.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterI8.max` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterISize.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterU16.max` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterU32.max` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterU64.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterU8.max` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.SliceIterUSize.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterI16.min` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterI32.min` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterI64.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterI8.min` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterISize.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterU16.min` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterU32.min` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterU64.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterU8.min` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.SliceIterUSize.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterI16.next` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterI32.next` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterI64.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterI8.next` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterISize.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterU16.next` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterU32.next` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterU64.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterU8.next` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SliceIterUSize.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterI16.nth` | `no rule: Self::Item: associated type` | `Option<Short>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterI32.nth` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterI64.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterI8.nth` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterISize.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterU16.nth` | `no rule: Self::Item: associated type` | `Option<Character>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterU32.nth` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterU64.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterU8.nth` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
-| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.SliceIterUSize.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterI16.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Short>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterI32.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterI64.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterI8.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterISize.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterU16.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Character>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterU32.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Integer>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterU64.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterU8.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Byte>)` | differs, stated |
-| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.SliceIterUSize.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI16.nextBack` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI32.nextBack` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI64.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI8.nextBack` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterISize.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU16.nextBack` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU32.nextBack` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU8.nextBack` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterUSize.nextBack` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI16.nthBack` | `no rule: Self::Item: associated type` | `Option<Short>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI32.nthBack` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI64.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI8.nthBack` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterISize.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU16.nthBack` | `no rule: Self::Item: associated type` | `Option<Character>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU32.nthBack` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU64.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU8.nthBack` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterUSize.nthBack` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI16.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI32.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI64.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI8.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterISize.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU16.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU32.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU8.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterUSize.len` | `long()` | `long()` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI16.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Short>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI32.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI64.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI8.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterISize.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU16.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Character>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU32.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU64.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU8.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterUSize.all` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI16.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Short>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI32.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI64.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI8.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterISize.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU16.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Character>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU32.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Integer>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU64.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Byte>)` | differs, stated |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | `no rule: Self::Item: associated type` | `boolean(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI16.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI32.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI64.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI8.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterISize.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU16.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU32.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU64.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU8.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterUSize.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI16.last` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI32.last` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI64.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI8.last` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterISize.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU16.last` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU32.last` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU64.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU8.last` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterUSize.last` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI16.max` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI32.max` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI64.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI8.max` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterISize.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU16.max` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU32.max` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU64.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterU8.max` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterUSize.max` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI16.min` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI32.min` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI64.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI8.min` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterISize.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU16.min` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU32.min` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU64.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU8.min` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterUSize.min` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI16.next` | `no rule: Self::Item: associated type` | `Option<Short>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI32.next` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI64.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI8.next` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterISize.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU16.next` | `no rule: Self::Item: associated type` | `Option<Character>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU32.next` | `no rule: Self::Item: associated type` | `Option<Integer>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU64.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU8.next` | `no rule: Self::Item: associated type` | `Option<Byte>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterUSize.next` | `no rule: Self::Item: associated type` | `Option<Long>()` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI16.nth` | `no rule: Self::Item: associated type` | `Option<Short>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI32.nth` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI64.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI8.nth` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterISize.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU16.nth` | `no rule: Self::Item: associated type` | `Option<Character>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU32.nth` | `no rule: Self::Item: associated type` | `Option<Integer>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU8.nth` | `no rule: Self::Item: associated type` | `Option<Byte>(long)` | differs, stated |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterUSize.nth` | `no rule: Self::Item: associated type` | `Option<Long>(long)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI16.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Short>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI32.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Integer>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI64.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI8.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Byte>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterISize.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU16.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Character>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU32.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Integer>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU64.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU8.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Byte>)` | differs, stated |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterUSize.position` | `no rule: Self::Item: associated type` | `Option<Long>(Predicate<Long>)` | differs, stated |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | `short()` | `short()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | `int()` | `int()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI64.get` | `long()` | `long()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI8.get` | `byte()` | `byte()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroISize.get` | `long()` | `long()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU16.get` | `char()` | `char()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU32.get` | `int()` | `int()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU64.get` | `long()` | `long()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU8.get` | `byte()` | `byte()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroUSize.get` | `long()` | `long()` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI16.new_` | `Option<NonZeroI16>(short)` | `Option<NonZeroI16>(short)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI32.new_` | `Option<NonZeroI32>(int)` | `Option<NonZeroI32>(int)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI64.new_` | `Option<NonZeroI64>(long)` | `Option<NonZeroI64>(long)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI8.new_` | `Option<NonZeroI8>(byte)` | `Option<NonZeroI8>(byte)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroISize.new_` | `Option<NonZeroISize>(long)` | `Option<NonZeroISize>(long)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU16.new_` | `Option<NonZeroU16>(char)` | `Option<NonZeroU16>(char)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU32.new_` | `Option<NonZeroU32>(int)` | `Option<NonZeroU32>(int)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU64.new_` | `Option<NonZeroU64>(long)` | `Option<NonZeroU64>(long)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU8.new_` | `Option<NonZeroU8>(byte)` | `Option<NonZeroU8>(byte)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroUSize.new_` | `Option<NonZeroUSize>(long)` | `Option<NonZeroUSize>(long)` | same |
+| `core::num::NonZero<i16>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI16.castUnsigned` | `NonZeroU16()` | `NonZeroU16()` | same |
+| `core::num::NonZero<i16>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI16.checkedAbs` | `Option<NonZeroI16>()` | `Option<NonZeroI16>()` | same |
+| `core::num::NonZero<i16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI16.checkedMul` | `Option<NonZeroI16>(NonZeroI16)` | `Option<NonZeroI16>(NonZeroI16)` | same |
+| `core::num::NonZero<i16>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI16.checkedNeg` | `Option<NonZeroI16>()` | `Option<NonZeroI16>()` | same |
+| `core::num::NonZero<i16>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI16.checkedPow` | `Option<NonZeroI16>(int)` | `Option<NonZeroI16>(int)` | same |
+| `core::num::NonZero<i16>::count_ones` | `dev.rjc.rust.core.num.NonZeroI16.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<i16>::is_negative` | `dev.rjc.rust.core.num.NonZeroI16.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i16>::is_positive` | `dev.rjc.rust.core.num.NonZeroI16.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i16>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI16.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i16>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI16.saturatingAbs` | `NonZeroI16()` | `NonZeroI16()` | same |
+| `core::num::NonZero<i16>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI16.saturatingMul` | `NonZeroI16(NonZeroI16)` | `NonZeroI16(NonZeroI16)` | same |
+| `core::num::NonZero<i16>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI16.saturatingNeg` | `NonZeroI16()` | `NonZeroI16()` | same |
+| `core::num::NonZero<i16>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI16.saturatingPow` | `NonZeroI16(int)` | `NonZeroI16(int)` | same |
+| `core::num::NonZero<i16>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI16.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i16>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI16.unsignedAbs` | `NonZeroU16()` | `NonZeroU16()` | same |
+| `core::num::NonZero<i16>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI16.wrappingAbs` | `NonZeroI16()` | `NonZeroI16()` | same |
+| `core::num::NonZero<i16>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI16.wrappingNeg` | `NonZeroI16()` | `NonZeroI16()` | same |
+| `core::num::NonZero<i32>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI32.castUnsigned` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<i32>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI32.checkedAbs` | `Option<NonZeroI32>()` | `Option<NonZeroI32>()` | same |
+| `core::num::NonZero<i32>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI32.checkedMul` | `Option<NonZeroI32>(NonZeroI32)` | `Option<NonZeroI32>(NonZeroI32)` | same |
+| `core::num::NonZero<i32>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI32.checkedNeg` | `Option<NonZeroI32>()` | `Option<NonZeroI32>()` | same |
+| `core::num::NonZero<i32>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI32.checkedPow` | `Option<NonZeroI32>(int)` | `Option<NonZeroI32>(int)` | same |
+| `core::num::NonZero<i32>::count_ones` | `dev.rjc.rust.core.num.NonZeroI32.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<i32>::is_negative` | `dev.rjc.rust.core.num.NonZeroI32.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i32>::is_positive` | `dev.rjc.rust.core.num.NonZeroI32.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i32>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI32.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i32>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI32.saturatingAbs` | `NonZeroI32()` | `NonZeroI32()` | same |
+| `core::num::NonZero<i32>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI32.saturatingMul` | `NonZeroI32(NonZeroI32)` | `NonZeroI32(NonZeroI32)` | same |
+| `core::num::NonZero<i32>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI32.saturatingNeg` | `NonZeroI32()` | `NonZeroI32()` | same |
+| `core::num::NonZero<i32>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI32.saturatingPow` | `NonZeroI32(int)` | `NonZeroI32(int)` | same |
+| `core::num::NonZero<i32>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI32.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i32>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI32.unsignedAbs` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<i32>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI32.wrappingAbs` | `NonZeroI32()` | `NonZeroI32()` | same |
+| `core::num::NonZero<i32>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI32.wrappingNeg` | `NonZeroI32()` | `NonZeroI32()` | same |
+| `core::num::NonZero<i64>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI64.castUnsigned` | `NonZeroU64()` | `NonZeroU64()` | same |
+| `core::num::NonZero<i64>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI64.checkedAbs` | `Option<NonZeroI64>()` | `Option<NonZeroI64>()` | same |
+| `core::num::NonZero<i64>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI64.checkedMul` | `Option<NonZeroI64>(NonZeroI64)` | `Option<NonZeroI64>(NonZeroI64)` | same |
+| `core::num::NonZero<i64>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI64.checkedNeg` | `Option<NonZeroI64>()` | `Option<NonZeroI64>()` | same |
+| `core::num::NonZero<i64>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI64.checkedPow` | `Option<NonZeroI64>(int)` | `Option<NonZeroI64>(int)` | same |
+| `core::num::NonZero<i64>::count_ones` | `dev.rjc.rust.core.num.NonZeroI64.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<i64>::is_negative` | `dev.rjc.rust.core.num.NonZeroI64.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i64>::is_positive` | `dev.rjc.rust.core.num.NonZeroI64.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i64>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI64.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i64>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI64.saturatingAbs` | `NonZeroI64()` | `NonZeroI64()` | same |
+| `core::num::NonZero<i64>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI64.saturatingMul` | `NonZeroI64(NonZeroI64)` | `NonZeroI64(NonZeroI64)` | same |
+| `core::num::NonZero<i64>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI64.saturatingNeg` | `NonZeroI64()` | `NonZeroI64()` | same |
+| `core::num::NonZero<i64>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI64.saturatingPow` | `NonZeroI64(int)` | `NonZeroI64(int)` | same |
+| `core::num::NonZero<i64>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI64.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i64>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI64.unsignedAbs` | `NonZeroU64()` | `NonZeroU64()` | same |
+| `core::num::NonZero<i64>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI64.wrappingAbs` | `NonZeroI64()` | `NonZeroI64()` | same |
+| `core::num::NonZero<i64>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI64.wrappingNeg` | `NonZeroI64()` | `NonZeroI64()` | same |
+| `core::num::NonZero<i8>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI8.castUnsigned` | `NonZeroU8()` | `NonZeroU8()` | same |
+| `core::num::NonZero<i8>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI8.checkedAbs` | `Option<NonZeroI8>()` | `Option<NonZeroI8>()` | same |
+| `core::num::NonZero<i8>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI8.checkedMul` | `Option<NonZeroI8>(NonZeroI8)` | `Option<NonZeroI8>(NonZeroI8)` | same |
+| `core::num::NonZero<i8>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI8.checkedNeg` | `Option<NonZeroI8>()` | `Option<NonZeroI8>()` | same |
+| `core::num::NonZero<i8>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI8.checkedPow` | `Option<NonZeroI8>(int)` | `Option<NonZeroI8>(int)` | same |
+| `core::num::NonZero<i8>::count_ones` | `dev.rjc.rust.core.num.NonZeroI8.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<i8>::is_negative` | `dev.rjc.rust.core.num.NonZeroI8.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i8>::is_positive` | `dev.rjc.rust.core.num.NonZeroI8.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i8>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI8.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i8>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI8.saturatingAbs` | `NonZeroI8()` | `NonZeroI8()` | same |
+| `core::num::NonZero<i8>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI8.saturatingMul` | `NonZeroI8(NonZeroI8)` | `NonZeroI8(NonZeroI8)` | same |
+| `core::num::NonZero<i8>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI8.saturatingNeg` | `NonZeroI8()` | `NonZeroI8()` | same |
+| `core::num::NonZero<i8>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI8.saturatingPow` | `NonZeroI8(int)` | `NonZeroI8(int)` | same |
+| `core::num::NonZero<i8>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI8.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i8>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI8.unsignedAbs` | `NonZeroU8()` | `NonZeroU8()` | same |
+| `core::num::NonZero<i8>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI8.wrappingAbs` | `NonZeroI8()` | `NonZeroI8()` | same |
+| `core::num::NonZero<i8>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI8.wrappingNeg` | `NonZeroI8()` | `NonZeroI8()` | same |
+| `core::num::NonZero<isize>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroISize.castUnsigned` | `NonZeroUSize()` | `NonZeroUSize()` | same |
+| `core::num::NonZero<isize>::checked_abs` | `dev.rjc.rust.core.num.NonZeroISize.checkedAbs` | `Option<NonZeroISize>()` | `Option<NonZeroISize>()` | same |
+| `core::num::NonZero<isize>::checked_mul` | `dev.rjc.rust.core.num.NonZeroISize.checkedMul` | `Option<NonZeroISize>(NonZeroISize)` | `Option<NonZeroISize>(NonZeroISize)` | same |
+| `core::num::NonZero<isize>::checked_neg` | `dev.rjc.rust.core.num.NonZeroISize.checkedNeg` | `Option<NonZeroISize>()` | `Option<NonZeroISize>()` | same |
+| `core::num::NonZero<isize>::checked_pow` | `dev.rjc.rust.core.num.NonZeroISize.checkedPow` | `Option<NonZeroISize>(int)` | `Option<NonZeroISize>(int)` | same |
+| `core::num::NonZero<isize>::count_ones` | `dev.rjc.rust.core.num.NonZeroISize.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<isize>::is_negative` | `dev.rjc.rust.core.num.NonZeroISize.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<isize>::is_positive` | `dev.rjc.rust.core.num.NonZeroISize.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<isize>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroISize.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<isize>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroISize.saturatingAbs` | `NonZeroISize()` | `NonZeroISize()` | same |
+| `core::num::NonZero<isize>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroISize.saturatingMul` | `NonZeroISize(NonZeroISize)` | `NonZeroISize(NonZeroISize)` | same |
+| `core::num::NonZero<isize>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroISize.saturatingNeg` | `NonZeroISize()` | `NonZeroISize()` | same |
+| `core::num::NonZero<isize>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroISize.saturatingPow` | `NonZeroISize(int)` | `NonZeroISize(int)` | same |
+| `core::num::NonZero<isize>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroISize.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<isize>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroISize.unsignedAbs` | `NonZeroUSize()` | `NonZeroUSize()` | same |
+| `core::num::NonZero<isize>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroISize.wrappingAbs` | `NonZeroISize()` | `NonZeroISize()` | same |
+| `core::num::NonZero<isize>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroISize.wrappingNeg` | `NonZeroISize()` | `NonZeroISize()` | same |
+| `core::num::NonZero<u16>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU16.castSigned` | `NonZeroI16()` | `NonZeroI16()` | same |
+| `core::num::NonZero<u16>::checked_add` | `dev.rjc.rust.core.num.NonZeroU16.checkedAdd` | `Option<NonZeroU16>(char)` | `Option<NonZeroU16>(char)` | same |
+| `core::num::NonZero<u16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU16.checkedMul` | `Option<NonZeroU16>(NonZeroU16)` | `Option<NonZeroU16>(NonZeroU16)` | same |
+| `core::num::NonZero<u16>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU16.checkedNextPowerOfTwo` | `Option<NonZeroU16>()` | `Option<NonZeroU16>()` | same |
+| `core::num::NonZero<u16>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU16.checkedPow` | `Option<NonZeroU16>(int)` | `Option<NonZeroU16>(int)` | same |
+| `core::num::NonZero<u16>::count_ones` | `dev.rjc.rust.core.num.NonZeroU16.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<u16>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU16.divCeil` | `NonZeroU16(NonZeroU16)` | `NonZeroU16(NonZeroU16)` | same |
+| `core::num::NonZero<u16>::ilog10` | `dev.rjc.rust.core.num.NonZeroU16.ilog10` | `int()` | `int()` | same |
+| `core::num::NonZero<u16>::ilog2` | `dev.rjc.rust.core.num.NonZeroU16.ilog2` | `int()` | `int()` | same |
+| `core::num::NonZero<u16>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU16.isPowerOfTwo` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<u16>::isqrt` | `dev.rjc.rust.core.num.NonZeroU16.isqrt` | `NonZeroU16()` | `NonZeroU16()` | same |
+| `core::num::NonZero<u16>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU16.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<u16>::midpoint` | `dev.rjc.rust.core.num.NonZeroU16.midpoint` | `NonZeroU16(NonZeroU16)` | `NonZeroU16(NonZeroU16)` | same |
+| `core::num::NonZero<u16>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU16.saturatingAdd` | `NonZeroU16(char)` | `NonZeroU16(char)` | same |
+| `core::num::NonZero<u16>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU16.saturatingMul` | `NonZeroU16(NonZeroU16)` | `NonZeroU16(NonZeroU16)` | same |
+| `core::num::NonZero<u16>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU16.saturatingPow` | `NonZeroU16(int)` | `NonZeroU16(int)` | same |
+| `core::num::NonZero<u16>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU16.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<u32>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU32.castSigned` | `NonZeroI32()` | `NonZeroI32()` | same |
+| `core::num::NonZero<u32>::checked_add` | `dev.rjc.rust.core.num.NonZeroU32.checkedAdd` | `Option<NonZeroU32>(int)` | `Option<NonZeroU32>(int)` | same |
+| `core::num::NonZero<u32>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU32.checkedMul` | `Option<NonZeroU32>(NonZeroU32)` | `Option<NonZeroU32>(NonZeroU32)` | same |
+| `core::num::NonZero<u32>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU32.checkedNextPowerOfTwo` | `Option<NonZeroU32>()` | `Option<NonZeroU32>()` | same |
+| `core::num::NonZero<u32>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU32.checkedPow` | `Option<NonZeroU32>(int)` | `Option<NonZeroU32>(int)` | same |
+| `core::num::NonZero<u32>::count_ones` | `dev.rjc.rust.core.num.NonZeroU32.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<u32>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU32.divCeil` | `NonZeroU32(NonZeroU32)` | `NonZeroU32(NonZeroU32)` | same |
+| `core::num::NonZero<u32>::ilog10` | `dev.rjc.rust.core.num.NonZeroU32.ilog10` | `int()` | `int()` | same |
+| `core::num::NonZero<u32>::ilog2` | `dev.rjc.rust.core.num.NonZeroU32.ilog2` | `int()` | `int()` | same |
+| `core::num::NonZero<u32>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU32.isPowerOfTwo` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<u32>::isqrt` | `dev.rjc.rust.core.num.NonZeroU32.isqrt` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<u32>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU32.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<u32>::midpoint` | `dev.rjc.rust.core.num.NonZeroU32.midpoint` | `NonZeroU32(NonZeroU32)` | `NonZeroU32(NonZeroU32)` | same |
+| `core::num::NonZero<u32>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU32.saturatingAdd` | `NonZeroU32(int)` | `NonZeroU32(int)` | same |
+| `core::num::NonZero<u32>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU32.saturatingMul` | `NonZeroU32(NonZeroU32)` | `NonZeroU32(NonZeroU32)` | same |
+| `core::num::NonZero<u32>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU32.saturatingPow` | `NonZeroU32(int)` | `NonZeroU32(int)` | same |
+| `core::num::NonZero<u32>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU32.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<u64>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU64.castSigned` | `NonZeroI64()` | `NonZeroI64()` | same |
+| `core::num::NonZero<u64>::checked_add` | `dev.rjc.rust.core.num.NonZeroU64.checkedAdd` | `Option<NonZeroU64>(long)` | `Option<NonZeroU64>(long)` | same |
+| `core::num::NonZero<u64>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU64.checkedMul` | `Option<NonZeroU64>(NonZeroU64)` | `Option<NonZeroU64>(NonZeroU64)` | same |
+| `core::num::NonZero<u64>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU64.checkedNextPowerOfTwo` | `Option<NonZeroU64>()` | `Option<NonZeroU64>()` | same |
+| `core::num::NonZero<u64>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU64.checkedPow` | `Option<NonZeroU64>(int)` | `Option<NonZeroU64>(int)` | same |
+| `core::num::NonZero<u64>::count_ones` | `dev.rjc.rust.core.num.NonZeroU64.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<u64>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU64.divCeil` | `NonZeroU64(NonZeroU64)` | `NonZeroU64(NonZeroU64)` | same |
+| `core::num::NonZero<u64>::ilog10` | `dev.rjc.rust.core.num.NonZeroU64.ilog10` | `int()` | `int()` | same |
+| `core::num::NonZero<u64>::ilog2` | `dev.rjc.rust.core.num.NonZeroU64.ilog2` | `int()` | `int()` | same |
+| `core::num::NonZero<u64>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU64.isPowerOfTwo` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<u64>::isqrt` | `dev.rjc.rust.core.num.NonZeroU64.isqrt` | `NonZeroU64()` | `NonZeroU64()` | same |
+| `core::num::NonZero<u64>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU64.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<u64>::midpoint` | `dev.rjc.rust.core.num.NonZeroU64.midpoint` | `NonZeroU64(NonZeroU64)` | `NonZeroU64(NonZeroU64)` | same |
+| `core::num::NonZero<u64>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU64.saturatingAdd` | `NonZeroU64(long)` | `NonZeroU64(long)` | same |
+| `core::num::NonZero<u64>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU64.saturatingMul` | `NonZeroU64(NonZeroU64)` | `NonZeroU64(NonZeroU64)` | same |
+| `core::num::NonZero<u64>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU64.saturatingPow` | `NonZeroU64(int)` | `NonZeroU64(int)` | same |
+| `core::num::NonZero<u64>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU64.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<u8>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU8.castSigned` | `NonZeroI8()` | `NonZeroI8()` | same |
+| `core::num::NonZero<u8>::checked_add` | `dev.rjc.rust.core.num.NonZeroU8.checkedAdd` | `Option<NonZeroU8>(byte)` | `Option<NonZeroU8>(byte)` | same |
+| `core::num::NonZero<u8>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU8.checkedMul` | `Option<NonZeroU8>(NonZeroU8)` | `Option<NonZeroU8>(NonZeroU8)` | same |
+| `core::num::NonZero<u8>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU8.checkedNextPowerOfTwo` | `Option<NonZeroU8>()` | `Option<NonZeroU8>()` | same |
+| `core::num::NonZero<u8>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU8.checkedPow` | `Option<NonZeroU8>(int)` | `Option<NonZeroU8>(int)` | same |
+| `core::num::NonZero<u8>::count_ones` | `dev.rjc.rust.core.num.NonZeroU8.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<u8>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU8.divCeil` | `NonZeroU8(NonZeroU8)` | `NonZeroU8(NonZeroU8)` | same |
+| `core::num::NonZero<u8>::ilog10` | `dev.rjc.rust.core.num.NonZeroU8.ilog10` | `int()` | `int()` | same |
+| `core::num::NonZero<u8>::ilog2` | `dev.rjc.rust.core.num.NonZeroU8.ilog2` | `int()` | `int()` | same |
+| `core::num::NonZero<u8>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU8.isPowerOfTwo` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<u8>::isqrt` | `dev.rjc.rust.core.num.NonZeroU8.isqrt` | `NonZeroU8()` | `NonZeroU8()` | same |
+| `core::num::NonZero<u8>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU8.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<u8>::midpoint` | `dev.rjc.rust.core.num.NonZeroU8.midpoint` | `NonZeroU8(NonZeroU8)` | `NonZeroU8(NonZeroU8)` | same |
+| `core::num::NonZero<u8>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU8.saturatingAdd` | `NonZeroU8(byte)` | `NonZeroU8(byte)` | same |
+| `core::num::NonZero<u8>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU8.saturatingMul` | `NonZeroU8(NonZeroU8)` | `NonZeroU8(NonZeroU8)` | same |
+| `core::num::NonZero<u8>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU8.saturatingPow` | `NonZeroU8(int)` | `NonZeroU8(int)` | same |
+| `core::num::NonZero<u8>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU8.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<usize>::cast_signed` | `dev.rjc.rust.core.num.NonZeroUSize.castSigned` | `NonZeroISize()` | `NonZeroISize()` | same |
+| `core::num::NonZero<usize>::checked_add` | `dev.rjc.rust.core.num.NonZeroUSize.checkedAdd` | `Option<NonZeroUSize>(long)` | `Option<NonZeroUSize>(long)` | same |
+| `core::num::NonZero<usize>::checked_mul` | `dev.rjc.rust.core.num.NonZeroUSize.checkedMul` | `Option<NonZeroUSize>(NonZeroUSize)` | `Option<NonZeroUSize>(NonZeroUSize)` | same |
+| `core::num::NonZero<usize>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroUSize.checkedNextPowerOfTwo` | `Option<NonZeroUSize>()` | `Option<NonZeroUSize>()` | same |
+| `core::num::NonZero<usize>::checked_pow` | `dev.rjc.rust.core.num.NonZeroUSize.checkedPow` | `Option<NonZeroUSize>(int)` | `Option<NonZeroUSize>(int)` | same |
+| `core::num::NonZero<usize>::count_ones` | `dev.rjc.rust.core.num.NonZeroUSize.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<usize>::div_ceil` | `dev.rjc.rust.core.num.NonZeroUSize.divCeil` | `NonZeroUSize(NonZeroUSize)` | `NonZeroUSize(NonZeroUSize)` | same |
+| `core::num::NonZero<usize>::ilog10` | `dev.rjc.rust.core.num.NonZeroUSize.ilog10` | `int()` | `int()` | same |
+| `core::num::NonZero<usize>::ilog2` | `dev.rjc.rust.core.num.NonZeroUSize.ilog2` | `int()` | `int()` | same |
+| `core::num::NonZero<usize>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroUSize.isPowerOfTwo` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<usize>::isqrt` | `dev.rjc.rust.core.num.NonZeroUSize.isqrt` | `NonZeroUSize()` | `NonZeroUSize()` | same |
+| `core::num::NonZero<usize>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroUSize.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<usize>::midpoint` | `dev.rjc.rust.core.num.NonZeroUSize.midpoint` | `NonZeroUSize(NonZeroUSize)` | `NonZeroUSize(NonZeroUSize)` | same |
+| `core::num::NonZero<usize>::saturating_add` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingAdd` | `NonZeroUSize(long)` | `NonZeroUSize(long)` | same |
+| `core::num::NonZero<usize>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingMul` | `NonZeroUSize(NonZeroUSize)` | `NonZeroUSize(NonZeroUSize)` | same |
+| `core::num::NonZero<usize>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingPow` | `NonZeroUSize(int)` | `NonZeroUSize(int)` | same |
+| `core::num::NonZero<usize>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroUSize.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i16>::abs` | `dev.rjc.rust.core.num.SaturatingI16.abs` | `SaturatingI16()` | `SaturatingI16()` | same |
+| `core::num::Saturating<i16>::count_ones` | `dev.rjc.rust.core.num.SaturatingI16.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<i16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI16.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i16>::from_be` | `dev.rjc.rust.core.num.SaturatingI16.fromBe` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::num::Saturating<i16>::from_le` | `dev.rjc.rust.core.num.SaturatingI16.fromLe` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
+| `core::num::Saturating<i16>::is_negative` | `dev.rjc.rust.core.num.SaturatingI16.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i16>::is_positive` | `dev.rjc.rust.core.num.SaturatingI16.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i16>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI16.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i16>::pow` | `dev.rjc.rust.core.num.SaturatingI16.pow` | `SaturatingI16(int)` | `SaturatingI16(int)` | same |
+| `core::num::Saturating<i16>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI16.reverseBits` | `SaturatingI16()` | `SaturatingI16()` | same |
+| `core::num::Saturating<i16>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI16.rotateLeft` | `SaturatingI16(int)` | `SaturatingI16(int)` | same |
+| `core::num::Saturating<i16>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI16.rotateRight` | `SaturatingI16(int)` | `SaturatingI16(int)` | same |
+| `core::num::Saturating<i16>::signum` | `dev.rjc.rust.core.num.SaturatingI16.signum` | `SaturatingI16()` | `SaturatingI16()` | same |
+| `core::num::Saturating<i16>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI16.swapBytes` | `SaturatingI16()` | `SaturatingI16()` | same |
+| `core::num::Saturating<i16>::to_be` | `dev.rjc.rust.core.num.SaturatingI16.toBe` | `SaturatingI16()` | `SaturatingI16()` | same |
+| `core::num::Saturating<i16>::to_le` | `dev.rjc.rust.core.num.SaturatingI16.toLe` | `SaturatingI16()` | `SaturatingI16()` | same |
+| `core::num::Saturating<i16>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI16.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i32>::abs` | `dev.rjc.rust.core.num.SaturatingI32.abs` | `SaturatingI32()` | `SaturatingI32()` | same |
+| `core::num::Saturating<i32>::count_ones` | `dev.rjc.rust.core.num.SaturatingI32.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<i32>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI32.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i32>::from_be` | `dev.rjc.rust.core.num.SaturatingI32.fromBe` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::num::Saturating<i32>::from_le` | `dev.rjc.rust.core.num.SaturatingI32.fromLe` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
+| `core::num::Saturating<i32>::is_negative` | `dev.rjc.rust.core.num.SaturatingI32.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i32>::is_positive` | `dev.rjc.rust.core.num.SaturatingI32.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i32>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI32.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i32>::pow` | `dev.rjc.rust.core.num.SaturatingI32.pow` | `SaturatingI32(int)` | `SaturatingI32(int)` | same |
+| `core::num::Saturating<i32>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI32.reverseBits` | `SaturatingI32()` | `SaturatingI32()` | same |
+| `core::num::Saturating<i32>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI32.rotateLeft` | `SaturatingI32(int)` | `SaturatingI32(int)` | same |
+| `core::num::Saturating<i32>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI32.rotateRight` | `SaturatingI32(int)` | `SaturatingI32(int)` | same |
+| `core::num::Saturating<i32>::signum` | `dev.rjc.rust.core.num.SaturatingI32.signum` | `SaturatingI32()` | `SaturatingI32()` | same |
+| `core::num::Saturating<i32>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI32.swapBytes` | `SaturatingI32()` | `SaturatingI32()` | same |
+| `core::num::Saturating<i32>::to_be` | `dev.rjc.rust.core.num.SaturatingI32.toBe` | `SaturatingI32()` | `SaturatingI32()` | same |
+| `core::num::Saturating<i32>::to_le` | `dev.rjc.rust.core.num.SaturatingI32.toLe` | `SaturatingI32()` | `SaturatingI32()` | same |
+| `core::num::Saturating<i32>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI32.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i64>::abs` | `dev.rjc.rust.core.num.SaturatingI64.abs` | `SaturatingI64()` | `SaturatingI64()` | same |
+| `core::num::Saturating<i64>::count_ones` | `dev.rjc.rust.core.num.SaturatingI64.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<i64>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI64.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i64>::from_be` | `dev.rjc.rust.core.num.SaturatingI64.fromBe` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::num::Saturating<i64>::from_le` | `dev.rjc.rust.core.num.SaturatingI64.fromLe` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
+| `core::num::Saturating<i64>::is_negative` | `dev.rjc.rust.core.num.SaturatingI64.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i64>::is_positive` | `dev.rjc.rust.core.num.SaturatingI64.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i64>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI64.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i64>::pow` | `dev.rjc.rust.core.num.SaturatingI64.pow` | `SaturatingI64(int)` | `SaturatingI64(int)` | same |
+| `core::num::Saturating<i64>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI64.reverseBits` | `SaturatingI64()` | `SaturatingI64()` | same |
+| `core::num::Saturating<i64>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI64.rotateLeft` | `SaturatingI64(int)` | `SaturatingI64(int)` | same |
+| `core::num::Saturating<i64>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI64.rotateRight` | `SaturatingI64(int)` | `SaturatingI64(int)` | same |
+| `core::num::Saturating<i64>::signum` | `dev.rjc.rust.core.num.SaturatingI64.signum` | `SaturatingI64()` | `SaturatingI64()` | same |
+| `core::num::Saturating<i64>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI64.swapBytes` | `SaturatingI64()` | `SaturatingI64()` | same |
+| `core::num::Saturating<i64>::to_be` | `dev.rjc.rust.core.num.SaturatingI64.toBe` | `SaturatingI64()` | `SaturatingI64()` | same |
+| `core::num::Saturating<i64>::to_le` | `dev.rjc.rust.core.num.SaturatingI64.toLe` | `SaturatingI64()` | `SaturatingI64()` | same |
+| `core::num::Saturating<i64>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI64.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i8>::abs` | `dev.rjc.rust.core.num.SaturatingI8.abs` | `SaturatingI8()` | `SaturatingI8()` | same |
+| `core::num::Saturating<i8>::count_ones` | `dev.rjc.rust.core.num.SaturatingI8.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<i8>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI8.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i8>::from_be` | `dev.rjc.rust.core.num.SaturatingI8.fromBe` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::num::Saturating<i8>::from_le` | `dev.rjc.rust.core.num.SaturatingI8.fromLe` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
+| `core::num::Saturating<i8>::is_negative` | `dev.rjc.rust.core.num.SaturatingI8.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i8>::is_positive` | `dev.rjc.rust.core.num.SaturatingI8.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i8>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI8.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i8>::pow` | `dev.rjc.rust.core.num.SaturatingI8.pow` | `SaturatingI8(int)` | `SaturatingI8(int)` | same |
+| `core::num::Saturating<i8>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI8.reverseBits` | `SaturatingI8()` | `SaturatingI8()` | same |
+| `core::num::Saturating<i8>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI8.rotateLeft` | `SaturatingI8(int)` | `SaturatingI8(int)` | same |
+| `core::num::Saturating<i8>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI8.rotateRight` | `SaturatingI8(int)` | `SaturatingI8(int)` | same |
+| `core::num::Saturating<i8>::signum` | `dev.rjc.rust.core.num.SaturatingI8.signum` | `SaturatingI8()` | `SaturatingI8()` | same |
+| `core::num::Saturating<i8>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI8.swapBytes` | `SaturatingI8()` | `SaturatingI8()` | same |
+| `core::num::Saturating<i8>::to_be` | `dev.rjc.rust.core.num.SaturatingI8.toBe` | `SaturatingI8()` | `SaturatingI8()` | same |
+| `core::num::Saturating<i8>::to_le` | `dev.rjc.rust.core.num.SaturatingI8.toLe` | `SaturatingI8()` | `SaturatingI8()` | same |
+| `core::num::Saturating<i8>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI8.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<isize>::abs` | `dev.rjc.rust.core.num.SaturatingISize.abs` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::num::Saturating<isize>::count_ones` | `dev.rjc.rust.core.num.SaturatingISize.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<isize>::count_zeros` | `dev.rjc.rust.core.num.SaturatingISize.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<isize>::from_be` | `dev.rjc.rust.core.num.SaturatingISize.fromBe` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::num::Saturating<isize>::from_le` | `dev.rjc.rust.core.num.SaturatingISize.fromLe` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::num::Saturating<isize>::is_negative` | `dev.rjc.rust.core.num.SaturatingISize.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<isize>::is_positive` | `dev.rjc.rust.core.num.SaturatingISize.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<isize>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingISize.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<isize>::pow` | `dev.rjc.rust.core.num.SaturatingISize.pow` | `SaturatingISize(int)` | `SaturatingISize(int)` | same |
+| `core::num::Saturating<isize>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingISize.reverseBits` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::num::Saturating<isize>::rotate_left` | `dev.rjc.rust.core.num.SaturatingISize.rotateLeft` | `SaturatingISize(int)` | `SaturatingISize(int)` | same |
+| `core::num::Saturating<isize>::rotate_right` | `dev.rjc.rust.core.num.SaturatingISize.rotateRight` | `SaturatingISize(int)` | `SaturatingISize(int)` | same |
+| `core::num::Saturating<isize>::signum` | `dev.rjc.rust.core.num.SaturatingISize.signum` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::num::Saturating<isize>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingISize.swapBytes` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::num::Saturating<isize>::to_be` | `dev.rjc.rust.core.num.SaturatingISize.toBe` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::num::Saturating<isize>::to_le` | `dev.rjc.rust.core.num.SaturatingISize.toLe` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::num::Saturating<isize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingISize.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u16>::count_ones` | `dev.rjc.rust.core.num.SaturatingU16.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<u16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU16.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u16>::from_be` | `dev.rjc.rust.core.num.SaturatingU16.fromBe` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::num::Saturating<u16>::from_le` | `dev.rjc.rust.core.num.SaturatingU16.fromLe` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
+| `core::num::Saturating<u16>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU16.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u16>::pow` | `dev.rjc.rust.core.num.SaturatingU16.pow` | `SaturatingU16(int)` | `SaturatingU16(int)` | same |
+| `core::num::Saturating<u16>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU16.reverseBits` | `SaturatingU16()` | `SaturatingU16()` | same |
+| `core::num::Saturating<u16>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU16.rotateLeft` | `SaturatingU16(int)` | `SaturatingU16(int)` | same |
+| `core::num::Saturating<u16>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU16.rotateRight` | `SaturatingU16(int)` | `SaturatingU16(int)` | same |
+| `core::num::Saturating<u16>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU16.swapBytes` | `SaturatingU16()` | `SaturatingU16()` | same |
+| `core::num::Saturating<u16>::to_be` | `dev.rjc.rust.core.num.SaturatingU16.toBe` | `SaturatingU16()` | `SaturatingU16()` | same |
+| `core::num::Saturating<u16>::to_le` | `dev.rjc.rust.core.num.SaturatingU16.toLe` | `SaturatingU16()` | `SaturatingU16()` | same |
+| `core::num::Saturating<u16>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU16.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u32>::count_ones` | `dev.rjc.rust.core.num.SaturatingU32.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<u32>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU32.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u32>::from_be` | `dev.rjc.rust.core.num.SaturatingU32.fromBe` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::num::Saturating<u32>::from_le` | `dev.rjc.rust.core.num.SaturatingU32.fromLe` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
+| `core::num::Saturating<u32>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU32.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u32>::pow` | `dev.rjc.rust.core.num.SaturatingU32.pow` | `SaturatingU32(int)` | `SaturatingU32(int)` | same |
+| `core::num::Saturating<u32>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU32.reverseBits` | `SaturatingU32()` | `SaturatingU32()` | same |
+| `core::num::Saturating<u32>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU32.rotateLeft` | `SaturatingU32(int)` | `SaturatingU32(int)` | same |
+| `core::num::Saturating<u32>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU32.rotateRight` | `SaturatingU32(int)` | `SaturatingU32(int)` | same |
+| `core::num::Saturating<u32>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU32.swapBytes` | `SaturatingU32()` | `SaturatingU32()` | same |
+| `core::num::Saturating<u32>::to_be` | `dev.rjc.rust.core.num.SaturatingU32.toBe` | `SaturatingU32()` | `SaturatingU32()` | same |
+| `core::num::Saturating<u32>::to_le` | `dev.rjc.rust.core.num.SaturatingU32.toLe` | `SaturatingU32()` | `SaturatingU32()` | same |
+| `core::num::Saturating<u32>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU32.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u64>::count_ones` | `dev.rjc.rust.core.num.SaturatingU64.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<u64>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU64.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u64>::from_be` | `dev.rjc.rust.core.num.SaturatingU64.fromBe` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::num::Saturating<u64>::from_le` | `dev.rjc.rust.core.num.SaturatingU64.fromLe` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
+| `core::num::Saturating<u64>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU64.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u64>::pow` | `dev.rjc.rust.core.num.SaturatingU64.pow` | `SaturatingU64(int)` | `SaturatingU64(int)` | same |
+| `core::num::Saturating<u64>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU64.reverseBits` | `SaturatingU64()` | `SaturatingU64()` | same |
+| `core::num::Saturating<u64>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU64.rotateLeft` | `SaturatingU64(int)` | `SaturatingU64(int)` | same |
+| `core::num::Saturating<u64>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU64.rotateRight` | `SaturatingU64(int)` | `SaturatingU64(int)` | same |
+| `core::num::Saturating<u64>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU64.swapBytes` | `SaturatingU64()` | `SaturatingU64()` | same |
+| `core::num::Saturating<u64>::to_be` | `dev.rjc.rust.core.num.SaturatingU64.toBe` | `SaturatingU64()` | `SaturatingU64()` | same |
+| `core::num::Saturating<u64>::to_le` | `dev.rjc.rust.core.num.SaturatingU64.toLe` | `SaturatingU64()` | `SaturatingU64()` | same |
+| `core::num::Saturating<u64>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU64.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u8>::count_ones` | `dev.rjc.rust.core.num.SaturatingU8.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<u8>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU8.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u8>::from_be` | `dev.rjc.rust.core.num.SaturatingU8.fromBe` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::num::Saturating<u8>::from_le` | `dev.rjc.rust.core.num.SaturatingU8.fromLe` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
+| `core::num::Saturating<u8>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU8.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u8>::pow` | `dev.rjc.rust.core.num.SaturatingU8.pow` | `SaturatingU8(int)` | `SaturatingU8(int)` | same |
+| `core::num::Saturating<u8>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU8.reverseBits` | `SaturatingU8()` | `SaturatingU8()` | same |
+| `core::num::Saturating<u8>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU8.rotateLeft` | `SaturatingU8(int)` | `SaturatingU8(int)` | same |
+| `core::num::Saturating<u8>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU8.rotateRight` | `SaturatingU8(int)` | `SaturatingU8(int)` | same |
+| `core::num::Saturating<u8>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU8.swapBytes` | `SaturatingU8()` | `SaturatingU8()` | same |
+| `core::num::Saturating<u8>::to_be` | `dev.rjc.rust.core.num.SaturatingU8.toBe` | `SaturatingU8()` | `SaturatingU8()` | same |
+| `core::num::Saturating<u8>::to_le` | `dev.rjc.rust.core.num.SaturatingU8.toLe` | `SaturatingU8()` | `SaturatingU8()` | same |
+| `core::num::Saturating<u8>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU8.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<usize>::count_ones` | `dev.rjc.rust.core.num.SaturatingUSize.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<usize>::count_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<usize>::from_be` | `dev.rjc.rust.core.num.SaturatingUSize.fromBe` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::num::Saturating<usize>::from_le` | `dev.rjc.rust.core.num.SaturatingUSize.fromLe` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::num::Saturating<usize>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<usize>::pow` | `dev.rjc.rust.core.num.SaturatingUSize.pow` | `SaturatingUSize(int)` | `SaturatingUSize(int)` | same |
+| `core::num::Saturating<usize>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingUSize.reverseBits` | `SaturatingUSize()` | `SaturatingUSize()` | same |
+| `core::num::Saturating<usize>::rotate_left` | `dev.rjc.rust.core.num.SaturatingUSize.rotateLeft` | `SaturatingUSize(int)` | `SaturatingUSize(int)` | same |
+| `core::num::Saturating<usize>::rotate_right` | `dev.rjc.rust.core.num.SaturatingUSize.rotateRight` | `SaturatingUSize(int)` | `SaturatingUSize(int)` | same |
+| `core::num::Saturating<usize>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingUSize.swapBytes` | `SaturatingUSize()` | `SaturatingUSize()` | same |
+| `core::num::Saturating<usize>::to_be` | `dev.rjc.rust.core.num.SaturatingUSize.toBe` | `SaturatingUSize()` | `SaturatingUSize()` | same |
+| `core::num::Saturating<usize>::to_le` | `dev.rjc.rust.core.num.SaturatingUSize.toLe` | `SaturatingUSize()` | `SaturatingUSize()` | same |
+| `core::num::Saturating<usize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.trailingZeros` | `int()` | `int()` | same |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI16.index` | `no rule: Self::Output: associated type` | `short(long)` | differs, stated |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI32.index` | `no rule: Self::Output: associated type` | `int(long)` | differs, stated |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI64.index` | `no rule: Self::Output: associated type` | `long(long)` | differs, stated |
@@ -2084,16 +3207,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::result::Result::unwrap` | `dev.rjc.rust.core.result.Result.unwrap` | `T()` | `T()` | same |
 | `core::result::Result::unwrap_or` | `dev.rjc.rust.core.result.Result.unwrapOr` | `T(T)` | `T(T)` | same |
 | `core::result::Result::unwrap_or_else` | `dev.rjc.rust.core.result.Result.unwrapOrElse` | `T(Function<E, T>)` | `T(Function<E,T>)` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterI16.asSlice` | `SliceI16()` | `SliceI16()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterI32.asSlice` | `SliceI32()` | `SliceI32()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterI64.asSlice` | `SliceI64()` | `SliceI64()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterI8.asSlice` | `SliceI8()` | `SliceI8()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterISize.asSlice` | `SliceISize()` | `SliceISize()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterU16.asSlice` | `SliceU16()` | `SliceU16()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterU32.asSlice` | `SliceU32()` | `SliceU32()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterU64.asSlice` | `SliceU64()` | `SliceU64()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterU8.asSlice` | `SliceU8()` | `SliceU8()` | same |
-| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.SliceIterUSize.asSlice` | `SliceUSize()` | `SliceUSize()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterI16.asSlice` | `SliceI16()` | `SliceI16()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterI32.asSlice` | `SliceI32()` | `SliceI32()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterI64.asSlice` | `SliceI64()` | `SliceI64()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterI8.asSlice` | `SliceI8()` | `SliceI8()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterISize.asSlice` | `SliceISize()` | `SliceISize()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU16.asSlice` | `SliceU16()` | `SliceU16()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU32.asSlice` | `SliceU32()` | `SliceU32()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU64.asSlice` | `SliceU64()` | `SliceU64()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | `SliceU8()` | `SliceU8()` | same |
+| `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | `SliceUSize()` | `SliceUSize()` | same |
 | `f32::abs` | `dev.rjc.rust.primitive.F32.abs` | `float(float)` | `float(float)` | same |
 | `f32::ceil` | `dev.rjc.rust.primitive.F32.ceil` | `float(float)` | `float(float)` | same |
 | `f32::clamp` | `dev.rjc.rust.primitive.F32.clamp` | `float(float, float, float)` | `float(float, float, float)` | same |
@@ -2110,6 +3233,7 @@ the method or its class; an unstated difference fails the gate.
 | `f32::is_sign_negative` | `dev.rjc.rust.primitive.F32.isSignNegative` | `boolean(float)` | `boolean(float)` | same |
 | `f32::is_sign_positive` | `dev.rjc.rust.primitive.F32.isSignPositive` | `boolean(float)` | `boolean(float)` | same |
 | `f32::is_subnormal` | `dev.rjc.rust.primitive.F32.isSubnormal` | `boolean(float)` | `boolean(float)` | same |
+| `f32::midpoint` | `dev.rjc.rust.primitive.F32.midpoint` | `float(float, float)` | `float(float, float)` | same |
 | `f32::mul_add` | `dev.rjc.rust.primitive.F32.mulAdd` | `float(float, float, float)` | `float(float, float, float)` | same |
 | `f32::next_down` | `dev.rjc.rust.primitive.F32.nextDown` | `float(float)` | `float(float)` | same |
 | `f32::next_up` | `dev.rjc.rust.primitive.F32.nextUp` | `float(float)` | `float(float)` | same |
@@ -2140,6 +3264,7 @@ the method or its class; an unstated difference fails the gate.
 | `f64::is_sign_negative` | `dev.rjc.rust.primitive.F64.isSignNegative` | `boolean(double)` | `boolean(double)` | same |
 | `f64::is_sign_positive` | `dev.rjc.rust.primitive.F64.isSignPositive` | `boolean(double)` | `boolean(double)` | same |
 | `f64::is_subnormal` | `dev.rjc.rust.primitive.F64.isSubnormal` | `boolean(double)` | `boolean(double)` | same |
+| `f64::midpoint` | `dev.rjc.rust.primitive.F64.midpoint` | `double(double, double)` | `double(double, double)` | same |
 | `f64::mul_add` | `dev.rjc.rust.primitive.F64.mulAdd` | `double(double, double, double)` | `double(double, double, double)` | same |
 | `f64::next_down` | `dev.rjc.rust.primitive.F64.nextDown` | `double(double)` | `double(double)` | same |
 | `f64::next_up` | `dev.rjc.rust.primitive.F64.nextUp` | `double(double)` | `double(double)` | same |
@@ -2158,42 +3283,69 @@ the method or its class; an unstated difference fails the gate.
 | `i16::cast_unsigned` | `dev.rjc.rust.primitive.I16.castUnsigned` | `char(short)` | `char(short)` | same |
 | `i16::checked_abs` | `dev.rjc.rust.primitive.I16.checkedAbs` | `Option<Short>(short)` | `Option<Short>(short)` | same |
 | `i16::checked_add` | `dev.rjc.rust.primitive.I16.checkedAdd` | `Option<Short>(short, short)` | `Option<Short>(short, short)` | same |
+| `i16::checked_add_unsigned` | `dev.rjc.rust.primitive.I16.checkedAddUnsigned` | `Option<Short>(short, char)` | `Option<Short>(short, char)` | same |
 | `i16::checked_div` | `dev.rjc.rust.primitive.I16.checkedDiv` | `Option<Short>(short, short)` | `Option<Short>(short, short)` | same |
+| `i16::checked_div_euclid` | `dev.rjc.rust.primitive.I16.checkedDivEuclid` | `Option<Short>(short, short)` | `Option<Short>(short, short)` | same |
+| `i16::checked_ilog` | `dev.rjc.rust.primitive.I16.checkedIlog` | `Option<Integer>(short, short)` | `Option<Integer>(short, short)` | same |
+| `i16::checked_ilog10` | `dev.rjc.rust.primitive.I16.checkedIlog10` | `Option<Integer>(short)` | `Option<Integer>(short)` | same |
 | `i16::checked_ilog2` | `dev.rjc.rust.primitive.I16.checkedIlog2` | `Option<Integer>(short)` | `Option<Integer>(short)` | same |
+| `i16::checked_isqrt` | `dev.rjc.rust.primitive.I16.checkedIsqrt` | `Option<Short>(short)` | `Option<Short>(short)` | same |
 | `i16::checked_mul` | `dev.rjc.rust.primitive.I16.checkedMul` | `Option<Short>(short, short)` | `Option<Short>(short, short)` | same |
 | `i16::checked_neg` | `dev.rjc.rust.primitive.I16.checkedNeg` | `Option<Short>(short)` | `Option<Short>(short)` | same |
+| `i16::checked_pow` | `dev.rjc.rust.primitive.I16.checkedPow` | `Option<Short>(short, int)` | `Option<Short>(short, int)` | same |
 | `i16::checked_rem` | `dev.rjc.rust.primitive.I16.checkedRem` | `Option<Short>(short, short)` | `Option<Short>(short, short)` | same |
+| `i16::checked_rem_euclid` | `dev.rjc.rust.primitive.I16.checkedRemEuclid` | `Option<Short>(short, short)` | `Option<Short>(short, short)` | same |
 | `i16::checked_shl` | `dev.rjc.rust.primitive.I16.checkedShl` | `Option<Short>(short, int)` | `Option<Short>(short, int)` | same |
 | `i16::checked_shr` | `dev.rjc.rust.primitive.I16.checkedShr` | `Option<Short>(short, int)` | `Option<Short>(short, int)` | same |
 | `i16::checked_sub` | `dev.rjc.rust.primitive.I16.checkedSub` | `Option<Short>(short, short)` | `Option<Short>(short, short)` | same |
+| `i16::checked_sub_unsigned` | `dev.rjc.rust.primitive.I16.checkedSubUnsigned` | `Option<Short>(short, char)` | `Option<Short>(short, char)` | same |
 | `i16::count_ones` | `dev.rjc.rust.primitive.I16.countOnes` | `int(short)` | `int(short)` | same |
 | `i16::count_zeros` | `dev.rjc.rust.primitive.I16.countZeros` | `int(short)` | `int(short)` | same |
 | `i16::div_euclid` | `dev.rjc.rust.primitive.I16.divEuclid` | `short(short, short)` | `short(short, short)` | same |
+| `i16::from_be` | `dev.rjc.rust.primitive.I16.fromBe` | `short(short)` | `short(short)` | same |
+| `i16::from_le` | `dev.rjc.rust.primitive.I16.fromLe` | `short(short)` | `short(short)` | same |
+| `i16::ilog` | `dev.rjc.rust.primitive.I16.ilog` | `int(short, short)` | `int(short, short)` | same |
+| `i16::ilog10` | `dev.rjc.rust.primitive.I16.ilog10` | `int(short)` | `int(short)` | same |
 | `i16::ilog2` | `dev.rjc.rust.primitive.I16.ilog2` | `int(short)` | `int(short)` | same |
 | `i16::is_negative` | `dev.rjc.rust.primitive.I16.isNegative` | `boolean(short)` | `boolean(short)` | same |
 | `i16::is_positive` | `dev.rjc.rust.primitive.I16.isPositive` | `boolean(short)` | `boolean(short)` | same |
+| `i16::isqrt` | `dev.rjc.rust.primitive.I16.isqrt` | `short(short)` | `short(short)` | same |
 | `i16::leading_ones` | `dev.rjc.rust.primitive.I16.leadingOnes` | `int(short)` | `int(short)` | same |
 | `i16::leading_zeros` | `dev.rjc.rust.primitive.I16.leadingZeros` | `int(short)` | `int(short)` | same |
+| `i16::max_value` | `dev.rjc.rust.primitive.I16.maxValue` | `short()` | `short()` | same |
+| `i16::midpoint` | `dev.rjc.rust.primitive.I16.midpoint` | `short(short, short)` | `short(short, short)` | same |
+| `i16::min_value` | `dev.rjc.rust.primitive.I16.minValue` | `short()` | `short()` | same |
 | `i16::rem_euclid` | `dev.rjc.rust.primitive.I16.remEuclid` | `short(short, short)` | `short(short, short)` | same |
 | `i16::reverse_bits` | `dev.rjc.rust.primitive.I16.reverseBits` | `short(short)` | `short(short)` | same |
 | `i16::rotate_left` | `dev.rjc.rust.primitive.I16.rotateLeft` | `short(short, int)` | `short(short, int)` | same |
 | `i16::rotate_right` | `dev.rjc.rust.primitive.I16.rotateRight` | `short(short, int)` | `short(short, int)` | same |
 | `i16::saturating_abs` | `dev.rjc.rust.primitive.I16.saturatingAbs` | `short(short)` | `short(short)` | same |
 | `i16::saturating_add` | `dev.rjc.rust.primitive.I16.saturatingAdd` | `short(short, short)` | `short(short, short)` | same |
+| `i16::saturating_add_unsigned` | `dev.rjc.rust.primitive.I16.saturatingAddUnsigned` | `short(short, char)` | `short(short, char)` | same |
+| `i16::saturating_div` | `dev.rjc.rust.primitive.I16.saturatingDiv` | `short(short, short)` | `short(short, short)` | same |
 | `i16::saturating_mul` | `dev.rjc.rust.primitive.I16.saturatingMul` | `short(short, short)` | `short(short, short)` | same |
 | `i16::saturating_neg` | `dev.rjc.rust.primitive.I16.saturatingNeg` | `short(short)` | `short(short)` | same |
+| `i16::saturating_pow` | `dev.rjc.rust.primitive.I16.saturatingPow` | `short(short, int)` | `short(short, int)` | same |
 | `i16::saturating_sub` | `dev.rjc.rust.primitive.I16.saturatingSub` | `short(short, short)` | `short(short, short)` | same |
+| `i16::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I16.saturatingSubUnsigned` | `short(short, char)` | `short(short, char)` | same |
 | `i16::signum` | `dev.rjc.rust.primitive.I16.signum` | `short(short)` | `short(short)` | same |
 | `i16::strict_abs` | `dev.rjc.rust.primitive.I16.strictAbs` | `short(short)` | `short(short)` | same |
 | `i16::strict_add` | `dev.rjc.rust.primitive.I16.strictAdd` | `short(short, short)` | `short(short, short)` | same |
+| `i16::strict_add_unsigned` | `dev.rjc.rust.primitive.I16.strictAddUnsigned` | `short(short, char)` | `short(short, char)` | same |
 | `i16::strict_div` | `dev.rjc.rust.primitive.I16.strictDiv` | `short(short, short)` | `short(short, short)` | same |
+| `i16::strict_div_euclid` | `dev.rjc.rust.primitive.I16.strictDivEuclid` | `short(short, short)` | `short(short, short)` | same |
 | `i16::strict_mul` | `dev.rjc.rust.primitive.I16.strictMul` | `short(short, short)` | `short(short, short)` | same |
 | `i16::strict_neg` | `dev.rjc.rust.primitive.I16.strictNeg` | `short(short)` | `short(short)` | same |
+| `i16::strict_pow` | `dev.rjc.rust.primitive.I16.strictPow` | `short(short, int)` | `short(short, int)` | same |
 | `i16::strict_rem` | `dev.rjc.rust.primitive.I16.strictRem` | `short(short, short)` | `short(short, short)` | same |
+| `i16::strict_rem_euclid` | `dev.rjc.rust.primitive.I16.strictRemEuclid` | `short(short, short)` | `short(short, short)` | same |
 | `i16::strict_shl` | `dev.rjc.rust.primitive.I16.strictShl` | `short(short, int)` | `short(short, int)` | same |
 | `i16::strict_shr` | `dev.rjc.rust.primitive.I16.strictShr` | `short(short, int)` | `short(short, int)` | same |
 | `i16::strict_sub` | `dev.rjc.rust.primitive.I16.strictSub` | `short(short, short)` | `short(short, short)` | same |
+| `i16::strict_sub_unsigned` | `dev.rjc.rust.primitive.I16.strictSubUnsigned` | `short(short, char)` | `short(short, char)` | same |
 | `i16::swap_bytes` | `dev.rjc.rust.primitive.I16.swapBytes` | `short(short)` | `short(short)` | same |
+| `i16::to_be` | `dev.rjc.rust.primitive.I16.toBe` | `short(short)` | `short(short)` | same |
+| `i16::to_le` | `dev.rjc.rust.primitive.I16.toLe` | `short(short)` | `short(short)` | same |
 | `i16::trailing_ones` | `dev.rjc.rust.primitive.I16.trailingOnes` | `int(short)` | `int(short)` | same |
 | `i16::trailing_zeros` | `dev.rjc.rust.primitive.I16.trailingZeros` | `int(short)` | `int(short)` | same |
 | `i16::unbounded_shl` | `dev.rjc.rust.primitive.I16.unboundedShl` | `short(short, int)` | `short(short, int)` | same |
@@ -2201,54 +3353,85 @@ the method or its class; an unstated difference fails the gate.
 | `i16::unsigned_abs` | `dev.rjc.rust.primitive.I16.unsignedAbs` | `char(short)` | `char(short)` | same |
 | `i16::wrapping_abs` | `dev.rjc.rust.primitive.I16.wrappingAbs` | `short(short)` | `short(short)` | same |
 | `i16::wrapping_add` | `dev.rjc.rust.primitive.I16.wrappingAdd` | `short(short, short)` | `short(short, short)` | same |
+| `i16::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I16.wrappingAddUnsigned` | `short(short, char)` | `short(short, char)` | same |
 | `i16::wrapping_div` | `dev.rjc.rust.primitive.I16.wrappingDiv` | `short(short, short)` | `short(short, short)` | same |
+| `i16::wrapping_div_euclid` | `dev.rjc.rust.primitive.I16.wrappingDivEuclid` | `short(short, short)` | `short(short, short)` | same |
 | `i16::wrapping_mul` | `dev.rjc.rust.primitive.I16.wrappingMul` | `short(short, short)` | `short(short, short)` | same |
 | `i16::wrapping_neg` | `dev.rjc.rust.primitive.I16.wrappingNeg` | `short(short)` | `short(short)` | same |
 | `i16::wrapping_pow` | `dev.rjc.rust.primitive.I16.wrappingPow` | `short(short, int)` | `short(short, int)` | same |
 | `i16::wrapping_rem` | `dev.rjc.rust.primitive.I16.wrappingRem` | `short(short, short)` | `short(short, short)` | same |
+| `i16::wrapping_rem_euclid` | `dev.rjc.rust.primitive.I16.wrappingRemEuclid` | `short(short, short)` | `short(short, short)` | same |
 | `i16::wrapping_shl` | `dev.rjc.rust.primitive.I16.wrappingShl` | `short(short, int)` | `short(short, int)` | same |
 | `i16::wrapping_shr` | `dev.rjc.rust.primitive.I16.wrappingShr` | `short(short, int)` | `short(short, int)` | same |
 | `i16::wrapping_sub` | `dev.rjc.rust.primitive.I16.wrappingSub` | `short(short, short)` | `short(short, short)` | same |
+| `i16::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I16.wrappingSubUnsigned` | `short(short, char)` | `short(short, char)` | same |
 | `i32::abs_diff` | `dev.rjc.rust.primitive.I32.absDiff` | `int(int, int)` | `int(int, int)` | same |
 | `i32::cast_unsigned` | `dev.rjc.rust.primitive.I32.castUnsigned` | `int(int)` | `int(int)` | same |
 | `i32::checked_abs` | `dev.rjc.rust.primitive.I32.checkedAbs` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
 | `i32::checked_add` | `dev.rjc.rust.primitive.I32.checkedAdd` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `i32::checked_add_unsigned` | `dev.rjc.rust.primitive.I32.checkedAddUnsigned` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `i32::checked_div` | `dev.rjc.rust.primitive.I32.checkedDiv` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `i32::checked_div_euclid` | `dev.rjc.rust.primitive.I32.checkedDivEuclid` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `i32::checked_ilog` | `dev.rjc.rust.primitive.I32.checkedIlog` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `i32::checked_ilog10` | `dev.rjc.rust.primitive.I32.checkedIlog10` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
 | `i32::checked_ilog2` | `dev.rjc.rust.primitive.I32.checkedIlog2` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
+| `i32::checked_isqrt` | `dev.rjc.rust.primitive.I32.checkedIsqrt` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
 | `i32::checked_mul` | `dev.rjc.rust.primitive.I32.checkedMul` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `i32::checked_neg` | `dev.rjc.rust.primitive.I32.checkedNeg` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
+| `i32::checked_pow` | `dev.rjc.rust.primitive.I32.checkedPow` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `i32::checked_rem` | `dev.rjc.rust.primitive.I32.checkedRem` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `i32::checked_rem_euclid` | `dev.rjc.rust.primitive.I32.checkedRemEuclid` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `i32::checked_shl` | `dev.rjc.rust.primitive.I32.checkedShl` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `i32::checked_shr` | `dev.rjc.rust.primitive.I32.checkedShr` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `i32::checked_sub` | `dev.rjc.rust.primitive.I32.checkedSub` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `i32::checked_sub_unsigned` | `dev.rjc.rust.primitive.I32.checkedSubUnsigned` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `i32::count_ones` | `dev.rjc.rust.primitive.I32.countOnes` | `int(int)` | `int(int)` | same |
 | `i32::count_zeros` | `dev.rjc.rust.primitive.I32.countZeros` | `int(int)` | `int(int)` | same |
 | `i32::div_euclid` | `dev.rjc.rust.primitive.I32.divEuclid` | `int(int, int)` | `int(int, int)` | same |
+| `i32::from_be` | `dev.rjc.rust.primitive.I32.fromBe` | `int(int)` | `int(int)` | same |
+| `i32::from_le` | `dev.rjc.rust.primitive.I32.fromLe` | `int(int)` | `int(int)` | same |
+| `i32::ilog` | `dev.rjc.rust.primitive.I32.ilog` | `int(int, int)` | `int(int, int)` | same |
+| `i32::ilog10` | `dev.rjc.rust.primitive.I32.ilog10` | `int(int)` | `int(int)` | same |
 | `i32::ilog2` | `dev.rjc.rust.primitive.I32.ilog2` | `int(int)` | `int(int)` | same |
 | `i32::is_negative` | `dev.rjc.rust.primitive.I32.isNegative` | `boolean(int)` | `boolean(int)` | same |
 | `i32::is_positive` | `dev.rjc.rust.primitive.I32.isPositive` | `boolean(int)` | `boolean(int)` | same |
+| `i32::isqrt` | `dev.rjc.rust.primitive.I32.isqrt` | `int(int)` | `int(int)` | same |
 | `i32::leading_ones` | `dev.rjc.rust.primitive.I32.leadingOnes` | `int(int)` | `int(int)` | same |
 | `i32::leading_zeros` | `dev.rjc.rust.primitive.I32.leadingZeros` | `int(int)` | `int(int)` | same |
+| `i32::max_value` | `dev.rjc.rust.primitive.I32.maxValue` | `int()` | `int()` | same |
+| `i32::midpoint` | `dev.rjc.rust.primitive.I32.midpoint` | `int(int, int)` | `int(int, int)` | same |
+| `i32::min_value` | `dev.rjc.rust.primitive.I32.minValue` | `int()` | `int()` | same |
 | `i32::rem_euclid` | `dev.rjc.rust.primitive.I32.remEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `i32::reverse_bits` | `dev.rjc.rust.primitive.I32.reverseBits` | `int(int)` | `int(int)` | same |
 | `i32::rotate_left` | `dev.rjc.rust.primitive.I32.rotateLeft` | `int(int, int)` | `int(int, int)` | same |
 | `i32::rotate_right` | `dev.rjc.rust.primitive.I32.rotateRight` | `int(int, int)` | `int(int, int)` | same |
 | `i32::saturating_abs` | `dev.rjc.rust.primitive.I32.saturatingAbs` | `int(int)` | `int(int)` | same |
 | `i32::saturating_add` | `dev.rjc.rust.primitive.I32.saturatingAdd` | `int(int, int)` | `int(int, int)` | same |
+| `i32::saturating_add_unsigned` | `dev.rjc.rust.primitive.I32.saturatingAddUnsigned` | `int(int, int)` | `int(int, int)` | same |
+| `i32::saturating_div` | `dev.rjc.rust.primitive.I32.saturatingDiv` | `int(int, int)` | `int(int, int)` | same |
 | `i32::saturating_mul` | `dev.rjc.rust.primitive.I32.saturatingMul` | `int(int, int)` | `int(int, int)` | same |
 | `i32::saturating_neg` | `dev.rjc.rust.primitive.I32.saturatingNeg` | `int(int)` | `int(int)` | same |
+| `i32::saturating_pow` | `dev.rjc.rust.primitive.I32.saturatingPow` | `int(int, int)` | `int(int, int)` | same |
 | `i32::saturating_sub` | `dev.rjc.rust.primitive.I32.saturatingSub` | `int(int, int)` | `int(int, int)` | same |
+| `i32::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I32.saturatingSubUnsigned` | `int(int, int)` | `int(int, int)` | same |
 | `i32::signum` | `dev.rjc.rust.primitive.I32.signum` | `int(int)` | `int(int)` | same |
 | `i32::strict_abs` | `dev.rjc.rust.primitive.I32.strictAbs` | `int(int)` | `int(int)` | same |
 | `i32::strict_add` | `dev.rjc.rust.primitive.I32.strictAdd` | `int(int, int)` | `int(int, int)` | same |
+| `i32::strict_add_unsigned` | `dev.rjc.rust.primitive.I32.strictAddUnsigned` | `int(int, int)` | `int(int, int)` | same |
 | `i32::strict_div` | `dev.rjc.rust.primitive.I32.strictDiv` | `int(int, int)` | `int(int, int)` | same |
+| `i32::strict_div_euclid` | `dev.rjc.rust.primitive.I32.strictDivEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `i32::strict_mul` | `dev.rjc.rust.primitive.I32.strictMul` | `int(int, int)` | `int(int, int)` | same |
 | `i32::strict_neg` | `dev.rjc.rust.primitive.I32.strictNeg` | `int(int)` | `int(int)` | same |
+| `i32::strict_pow` | `dev.rjc.rust.primitive.I32.strictPow` | `int(int, int)` | `int(int, int)` | same |
 | `i32::strict_rem` | `dev.rjc.rust.primitive.I32.strictRem` | `int(int, int)` | `int(int, int)` | same |
+| `i32::strict_rem_euclid` | `dev.rjc.rust.primitive.I32.strictRemEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `i32::strict_shl` | `dev.rjc.rust.primitive.I32.strictShl` | `int(int, int)` | `int(int, int)` | same |
 | `i32::strict_shr` | `dev.rjc.rust.primitive.I32.strictShr` | `int(int, int)` | `int(int, int)` | same |
 | `i32::strict_sub` | `dev.rjc.rust.primitive.I32.strictSub` | `int(int, int)` | `int(int, int)` | same |
+| `i32::strict_sub_unsigned` | `dev.rjc.rust.primitive.I32.strictSubUnsigned` | `int(int, int)` | `int(int, int)` | same |
 | `i32::swap_bytes` | `dev.rjc.rust.primitive.I32.swapBytes` | `int(int)` | `int(int)` | same |
+| `i32::to_be` | `dev.rjc.rust.primitive.I32.toBe` | `int(int)` | `int(int)` | same |
+| `i32::to_le` | `dev.rjc.rust.primitive.I32.toLe` | `int(int)` | `int(int)` | same |
 | `i32::trailing_ones` | `dev.rjc.rust.primitive.I32.trailingOnes` | `int(int)` | `int(int)` | same |
 | `i32::trailing_zeros` | `dev.rjc.rust.primitive.I32.trailingZeros` | `int(int)` | `int(int)` | same |
 | `i32::unbounded_shl` | `dev.rjc.rust.primitive.I32.unboundedShl` | `int(int, int)` | `int(int, int)` | same |
@@ -2256,54 +3439,85 @@ the method or its class; an unstated difference fails the gate.
 | `i32::unsigned_abs` | `dev.rjc.rust.primitive.I32.unsignedAbs` | `int(int)` | `int(int)` | same |
 | `i32::wrapping_abs` | `dev.rjc.rust.primitive.I32.wrappingAbs` | `int(int)` | `int(int)` | same |
 | `i32::wrapping_add` | `dev.rjc.rust.primitive.I32.wrappingAdd` | `int(int, int)` | `int(int, int)` | same |
+| `i32::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I32.wrappingAddUnsigned` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_div` | `dev.rjc.rust.primitive.I32.wrappingDiv` | `int(int, int)` | `int(int, int)` | same |
+| `i32::wrapping_div_euclid` | `dev.rjc.rust.primitive.I32.wrappingDivEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_mul` | `dev.rjc.rust.primitive.I32.wrappingMul` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_neg` | `dev.rjc.rust.primitive.I32.wrappingNeg` | `int(int)` | `int(int)` | same |
 | `i32::wrapping_pow` | `dev.rjc.rust.primitive.I32.wrappingPow` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_rem` | `dev.rjc.rust.primitive.I32.wrappingRem` | `int(int, int)` | `int(int, int)` | same |
+| `i32::wrapping_rem_euclid` | `dev.rjc.rust.primitive.I32.wrappingRemEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_shl` | `dev.rjc.rust.primitive.I32.wrappingShl` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_shr` | `dev.rjc.rust.primitive.I32.wrappingShr` | `int(int, int)` | `int(int, int)` | same |
 | `i32::wrapping_sub` | `dev.rjc.rust.primitive.I32.wrappingSub` | `int(int, int)` | `int(int, int)` | same |
+| `i32::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I32.wrappingSubUnsigned` | `int(int, int)` | `int(int, int)` | same |
 | `i64::abs_diff` | `dev.rjc.rust.primitive.I64.absDiff` | `long(long, long)` | `long(long, long)` | same |
 | `i64::cast_unsigned` | `dev.rjc.rust.primitive.I64.castUnsigned` | `long(long)` | `long(long)` | same |
 | `i64::checked_abs` | `dev.rjc.rust.primitive.I64.checkedAbs` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `i64::checked_add` | `dev.rjc.rust.primitive.I64.checkedAdd` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `i64::checked_add_unsigned` | `dev.rjc.rust.primitive.I64.checkedAddUnsigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `i64::checked_div` | `dev.rjc.rust.primitive.I64.checkedDiv` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `i64::checked_div_euclid` | `dev.rjc.rust.primitive.I64.checkedDivEuclid` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `i64::checked_ilog` | `dev.rjc.rust.primitive.I64.checkedIlog` | `Option<Integer>(long, long)` | `Option<Integer>(long, long)` | same |
+| `i64::checked_ilog10` | `dev.rjc.rust.primitive.I64.checkedIlog10` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `i64::checked_ilog2` | `dev.rjc.rust.primitive.I64.checkedIlog2` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `i64::checked_isqrt` | `dev.rjc.rust.primitive.I64.checkedIsqrt` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `i64::checked_mul` | `dev.rjc.rust.primitive.I64.checkedMul` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `i64::checked_neg` | `dev.rjc.rust.primitive.I64.checkedNeg` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `i64::checked_pow` | `dev.rjc.rust.primitive.I64.checkedPow` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `i64::checked_rem` | `dev.rjc.rust.primitive.I64.checkedRem` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `i64::checked_rem_euclid` | `dev.rjc.rust.primitive.I64.checkedRemEuclid` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `i64::checked_shl` | `dev.rjc.rust.primitive.I64.checkedShl` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `i64::checked_shr` | `dev.rjc.rust.primitive.I64.checkedShr` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `i64::checked_sub` | `dev.rjc.rust.primitive.I64.checkedSub` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `i64::checked_sub_unsigned` | `dev.rjc.rust.primitive.I64.checkedSubUnsigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `i64::count_ones` | `dev.rjc.rust.primitive.I64.countOnes` | `int(long)` | `int(long)` | same |
 | `i64::count_zeros` | `dev.rjc.rust.primitive.I64.countZeros` | `int(long)` | `int(long)` | same |
 | `i64::div_euclid` | `dev.rjc.rust.primitive.I64.divEuclid` | `long(long, long)` | `long(long, long)` | same |
+| `i64::from_be` | `dev.rjc.rust.primitive.I64.fromBe` | `long(long)` | `long(long)` | same |
+| `i64::from_le` | `dev.rjc.rust.primitive.I64.fromLe` | `long(long)` | `long(long)` | same |
+| `i64::ilog` | `dev.rjc.rust.primitive.I64.ilog` | `int(long, long)` | `int(long, long)` | same |
+| `i64::ilog10` | `dev.rjc.rust.primitive.I64.ilog10` | `int(long)` | `int(long)` | same |
 | `i64::ilog2` | `dev.rjc.rust.primitive.I64.ilog2` | `int(long)` | `int(long)` | same |
 | `i64::is_negative` | `dev.rjc.rust.primitive.I64.isNegative` | `boolean(long)` | `boolean(long)` | same |
 | `i64::is_positive` | `dev.rjc.rust.primitive.I64.isPositive` | `boolean(long)` | `boolean(long)` | same |
+| `i64::isqrt` | `dev.rjc.rust.primitive.I64.isqrt` | `long(long)` | `long(long)` | same |
 | `i64::leading_ones` | `dev.rjc.rust.primitive.I64.leadingOnes` | `int(long)` | `int(long)` | same |
 | `i64::leading_zeros` | `dev.rjc.rust.primitive.I64.leadingZeros` | `int(long)` | `int(long)` | same |
+| `i64::max_value` | `dev.rjc.rust.primitive.I64.maxValue` | `long()` | `long()` | same |
+| `i64::midpoint` | `dev.rjc.rust.primitive.I64.midpoint` | `long(long, long)` | `long(long, long)` | same |
+| `i64::min_value` | `dev.rjc.rust.primitive.I64.minValue` | `long()` | `long()` | same |
 | `i64::rem_euclid` | `dev.rjc.rust.primitive.I64.remEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `i64::reverse_bits` | `dev.rjc.rust.primitive.I64.reverseBits` | `long(long)` | `long(long)` | same |
 | `i64::rotate_left` | `dev.rjc.rust.primitive.I64.rotateLeft` | `long(long, int)` | `long(long, int)` | same |
 | `i64::rotate_right` | `dev.rjc.rust.primitive.I64.rotateRight` | `long(long, int)` | `long(long, int)` | same |
 | `i64::saturating_abs` | `dev.rjc.rust.primitive.I64.saturatingAbs` | `long(long)` | `long(long)` | same |
 | `i64::saturating_add` | `dev.rjc.rust.primitive.I64.saturatingAdd` | `long(long, long)` | `long(long, long)` | same |
+| `i64::saturating_add_unsigned` | `dev.rjc.rust.primitive.I64.saturatingAddUnsigned` | `long(long, long)` | `long(long, long)` | same |
+| `i64::saturating_div` | `dev.rjc.rust.primitive.I64.saturatingDiv` | `long(long, long)` | `long(long, long)` | same |
 | `i64::saturating_mul` | `dev.rjc.rust.primitive.I64.saturatingMul` | `long(long, long)` | `long(long, long)` | same |
 | `i64::saturating_neg` | `dev.rjc.rust.primitive.I64.saturatingNeg` | `long(long)` | `long(long)` | same |
+| `i64::saturating_pow` | `dev.rjc.rust.primitive.I64.saturatingPow` | `long(long, int)` | `long(long, int)` | same |
 | `i64::saturating_sub` | `dev.rjc.rust.primitive.I64.saturatingSub` | `long(long, long)` | `long(long, long)` | same |
+| `i64::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I64.saturatingSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `i64::signum` | `dev.rjc.rust.primitive.I64.signum` | `long(long)` | `long(long)` | same |
 | `i64::strict_abs` | `dev.rjc.rust.primitive.I64.strictAbs` | `long(long)` | `long(long)` | same |
 | `i64::strict_add` | `dev.rjc.rust.primitive.I64.strictAdd` | `long(long, long)` | `long(long, long)` | same |
+| `i64::strict_add_unsigned` | `dev.rjc.rust.primitive.I64.strictAddUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `i64::strict_div` | `dev.rjc.rust.primitive.I64.strictDiv` | `long(long, long)` | `long(long, long)` | same |
+| `i64::strict_div_euclid` | `dev.rjc.rust.primitive.I64.strictDivEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `i64::strict_mul` | `dev.rjc.rust.primitive.I64.strictMul` | `long(long, long)` | `long(long, long)` | same |
 | `i64::strict_neg` | `dev.rjc.rust.primitive.I64.strictNeg` | `long(long)` | `long(long)` | same |
+| `i64::strict_pow` | `dev.rjc.rust.primitive.I64.strictPow` | `long(long, int)` | `long(long, int)` | same |
 | `i64::strict_rem` | `dev.rjc.rust.primitive.I64.strictRem` | `long(long, long)` | `long(long, long)` | same |
+| `i64::strict_rem_euclid` | `dev.rjc.rust.primitive.I64.strictRemEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `i64::strict_shl` | `dev.rjc.rust.primitive.I64.strictShl` | `long(long, int)` | `long(long, int)` | same |
 | `i64::strict_shr` | `dev.rjc.rust.primitive.I64.strictShr` | `long(long, int)` | `long(long, int)` | same |
 | `i64::strict_sub` | `dev.rjc.rust.primitive.I64.strictSub` | `long(long, long)` | `long(long, long)` | same |
+| `i64::strict_sub_unsigned` | `dev.rjc.rust.primitive.I64.strictSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `i64::swap_bytes` | `dev.rjc.rust.primitive.I64.swapBytes` | `long(long)` | `long(long)` | same |
+| `i64::to_be` | `dev.rjc.rust.primitive.I64.toBe` | `long(long)` | `long(long)` | same |
+| `i64::to_le` | `dev.rjc.rust.primitive.I64.toLe` | `long(long)` | `long(long)` | same |
 | `i64::trailing_ones` | `dev.rjc.rust.primitive.I64.trailingOnes` | `int(long)` | `int(long)` | same |
 | `i64::trailing_zeros` | `dev.rjc.rust.primitive.I64.trailingZeros` | `int(long)` | `int(long)` | same |
 | `i64::unbounded_shl` | `dev.rjc.rust.primitive.I64.unboundedShl` | `long(long, int)` | `long(long, int)` | same |
@@ -2311,54 +3525,85 @@ the method or its class; an unstated difference fails the gate.
 | `i64::unsigned_abs` | `dev.rjc.rust.primitive.I64.unsignedAbs` | `long(long)` | `long(long)` | same |
 | `i64::wrapping_abs` | `dev.rjc.rust.primitive.I64.wrappingAbs` | `long(long)` | `long(long)` | same |
 | `i64::wrapping_add` | `dev.rjc.rust.primitive.I64.wrappingAdd` | `long(long, long)` | `long(long, long)` | same |
+| `i64::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I64.wrappingAddUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `i64::wrapping_div` | `dev.rjc.rust.primitive.I64.wrappingDiv` | `long(long, long)` | `long(long, long)` | same |
+| `i64::wrapping_div_euclid` | `dev.rjc.rust.primitive.I64.wrappingDivEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `i64::wrapping_mul` | `dev.rjc.rust.primitive.I64.wrappingMul` | `long(long, long)` | `long(long, long)` | same |
 | `i64::wrapping_neg` | `dev.rjc.rust.primitive.I64.wrappingNeg` | `long(long)` | `long(long)` | same |
 | `i64::wrapping_pow` | `dev.rjc.rust.primitive.I64.wrappingPow` | `long(long, int)` | `long(long, int)` | same |
 | `i64::wrapping_rem` | `dev.rjc.rust.primitive.I64.wrappingRem` | `long(long, long)` | `long(long, long)` | same |
+| `i64::wrapping_rem_euclid` | `dev.rjc.rust.primitive.I64.wrappingRemEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `i64::wrapping_shl` | `dev.rjc.rust.primitive.I64.wrappingShl` | `long(long, int)` | `long(long, int)` | same |
 | `i64::wrapping_shr` | `dev.rjc.rust.primitive.I64.wrappingShr` | `long(long, int)` | `long(long, int)` | same |
 | `i64::wrapping_sub` | `dev.rjc.rust.primitive.I64.wrappingSub` | `long(long, long)` | `long(long, long)` | same |
+| `i64::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I64.wrappingSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `i8::abs_diff` | `dev.rjc.rust.primitive.I8.absDiff` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::cast_unsigned` | `dev.rjc.rust.primitive.I8.castUnsigned` | `byte(byte)` | `byte(byte)` | same |
 | `i8::checked_abs` | `dev.rjc.rust.primitive.I8.checkedAbs` | `Option<Byte>(byte)` | `Option<Byte>(byte)` | same |
 | `i8::checked_add` | `dev.rjc.rust.primitive.I8.checkedAdd` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `i8::checked_add_unsigned` | `dev.rjc.rust.primitive.I8.checkedAddUnsigned` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `i8::checked_div` | `dev.rjc.rust.primitive.I8.checkedDiv` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `i8::checked_div_euclid` | `dev.rjc.rust.primitive.I8.checkedDivEuclid` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `i8::checked_ilog` | `dev.rjc.rust.primitive.I8.checkedIlog` | `Option<Integer>(byte, byte)` | `Option<Integer>(byte, byte)` | same |
+| `i8::checked_ilog10` | `dev.rjc.rust.primitive.I8.checkedIlog10` | `Option<Integer>(byte)` | `Option<Integer>(byte)` | same |
 | `i8::checked_ilog2` | `dev.rjc.rust.primitive.I8.checkedIlog2` | `Option<Integer>(byte)` | `Option<Integer>(byte)` | same |
+| `i8::checked_isqrt` | `dev.rjc.rust.primitive.I8.checkedIsqrt` | `Option<Byte>(byte)` | `Option<Byte>(byte)` | same |
 | `i8::checked_mul` | `dev.rjc.rust.primitive.I8.checkedMul` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `i8::checked_neg` | `dev.rjc.rust.primitive.I8.checkedNeg` | `Option<Byte>(byte)` | `Option<Byte>(byte)` | same |
+| `i8::checked_pow` | `dev.rjc.rust.primitive.I8.checkedPow` | `Option<Byte>(byte, int)` | `Option<Byte>(byte, int)` | same |
 | `i8::checked_rem` | `dev.rjc.rust.primitive.I8.checkedRem` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `i8::checked_rem_euclid` | `dev.rjc.rust.primitive.I8.checkedRemEuclid` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `i8::checked_shl` | `dev.rjc.rust.primitive.I8.checkedShl` | `Option<Byte>(byte, int)` | `Option<Byte>(byte, int)` | same |
 | `i8::checked_shr` | `dev.rjc.rust.primitive.I8.checkedShr` | `Option<Byte>(byte, int)` | `Option<Byte>(byte, int)` | same |
 | `i8::checked_sub` | `dev.rjc.rust.primitive.I8.checkedSub` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `i8::checked_sub_unsigned` | `dev.rjc.rust.primitive.I8.checkedSubUnsigned` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `i8::count_ones` | `dev.rjc.rust.primitive.I8.countOnes` | `int(byte)` | `int(byte)` | same |
 | `i8::count_zeros` | `dev.rjc.rust.primitive.I8.countZeros` | `int(byte)` | `int(byte)` | same |
 | `i8::div_euclid` | `dev.rjc.rust.primitive.I8.divEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::from_be` | `dev.rjc.rust.primitive.I8.fromBe` | `byte(byte)` | `byte(byte)` | same |
+| `i8::from_le` | `dev.rjc.rust.primitive.I8.fromLe` | `byte(byte)` | `byte(byte)` | same |
+| `i8::ilog` | `dev.rjc.rust.primitive.I8.ilog` | `int(byte, byte)` | `int(byte, byte)` | same |
+| `i8::ilog10` | `dev.rjc.rust.primitive.I8.ilog10` | `int(byte)` | `int(byte)` | same |
 | `i8::ilog2` | `dev.rjc.rust.primitive.I8.ilog2` | `int(byte)` | `int(byte)` | same |
 | `i8::is_negative` | `dev.rjc.rust.primitive.I8.isNegative` | `boolean(byte)` | `boolean(byte)` | same |
 | `i8::is_positive` | `dev.rjc.rust.primitive.I8.isPositive` | `boolean(byte)` | `boolean(byte)` | same |
+| `i8::isqrt` | `dev.rjc.rust.primitive.I8.isqrt` | `byte(byte)` | `byte(byte)` | same |
 | `i8::leading_ones` | `dev.rjc.rust.primitive.I8.leadingOnes` | `int(byte)` | `int(byte)` | same |
 | `i8::leading_zeros` | `dev.rjc.rust.primitive.I8.leadingZeros` | `int(byte)` | `int(byte)` | same |
+| `i8::max_value` | `dev.rjc.rust.primitive.I8.maxValue` | `byte()` | `byte()` | same |
+| `i8::midpoint` | `dev.rjc.rust.primitive.I8.midpoint` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::min_value` | `dev.rjc.rust.primitive.I8.minValue` | `byte()` | `byte()` | same |
 | `i8::rem_euclid` | `dev.rjc.rust.primitive.I8.remEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::reverse_bits` | `dev.rjc.rust.primitive.I8.reverseBits` | `byte(byte)` | `byte(byte)` | same |
 | `i8::rotate_left` | `dev.rjc.rust.primitive.I8.rotateLeft` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::rotate_right` | `dev.rjc.rust.primitive.I8.rotateRight` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::saturating_abs` | `dev.rjc.rust.primitive.I8.saturatingAbs` | `byte(byte)` | `byte(byte)` | same |
 | `i8::saturating_add` | `dev.rjc.rust.primitive.I8.saturatingAdd` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::saturating_add_unsigned` | `dev.rjc.rust.primitive.I8.saturatingAddUnsigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::saturating_div` | `dev.rjc.rust.primitive.I8.saturatingDiv` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::saturating_mul` | `dev.rjc.rust.primitive.I8.saturatingMul` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::saturating_neg` | `dev.rjc.rust.primitive.I8.saturatingNeg` | `byte(byte)` | `byte(byte)` | same |
+| `i8::saturating_pow` | `dev.rjc.rust.primitive.I8.saturatingPow` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::saturating_sub` | `dev.rjc.rust.primitive.I8.saturatingSub` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I8.saturatingSubUnsigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::signum` | `dev.rjc.rust.primitive.I8.signum` | `byte(byte)` | `byte(byte)` | same |
 | `i8::strict_abs` | `dev.rjc.rust.primitive.I8.strictAbs` | `byte(byte)` | `byte(byte)` | same |
 | `i8::strict_add` | `dev.rjc.rust.primitive.I8.strictAdd` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::strict_add_unsigned` | `dev.rjc.rust.primitive.I8.strictAddUnsigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::strict_div` | `dev.rjc.rust.primitive.I8.strictDiv` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::strict_div_euclid` | `dev.rjc.rust.primitive.I8.strictDivEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::strict_mul` | `dev.rjc.rust.primitive.I8.strictMul` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::strict_neg` | `dev.rjc.rust.primitive.I8.strictNeg` | `byte(byte)` | `byte(byte)` | same |
+| `i8::strict_pow` | `dev.rjc.rust.primitive.I8.strictPow` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::strict_rem` | `dev.rjc.rust.primitive.I8.strictRem` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::strict_rem_euclid` | `dev.rjc.rust.primitive.I8.strictRemEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::strict_shl` | `dev.rjc.rust.primitive.I8.strictShl` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::strict_shr` | `dev.rjc.rust.primitive.I8.strictShr` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::strict_sub` | `dev.rjc.rust.primitive.I8.strictSub` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::strict_sub_unsigned` | `dev.rjc.rust.primitive.I8.strictSubUnsigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::swap_bytes` | `dev.rjc.rust.primitive.I8.swapBytes` | `byte(byte)` | `byte(byte)` | same |
+| `i8::to_be` | `dev.rjc.rust.primitive.I8.toBe` | `byte(byte)` | `byte(byte)` | same |
+| `i8::to_le` | `dev.rjc.rust.primitive.I8.toLe` | `byte(byte)` | `byte(byte)` | same |
 | `i8::trailing_ones` | `dev.rjc.rust.primitive.I8.trailingOnes` | `int(byte)` | `int(byte)` | same |
 | `i8::trailing_zeros` | `dev.rjc.rust.primitive.I8.trailingZeros` | `int(byte)` | `int(byte)` | same |
 | `i8::unbounded_shl` | `dev.rjc.rust.primitive.I8.unboundedShl` | `byte(byte, int)` | `byte(byte, int)` | same |
@@ -2366,54 +3611,85 @@ the method or its class; an unstated difference fails the gate.
 | `i8::unsigned_abs` | `dev.rjc.rust.primitive.I8.unsignedAbs` | `byte(byte)` | `byte(byte)` | same |
 | `i8::wrapping_abs` | `dev.rjc.rust.primitive.I8.wrappingAbs` | `byte(byte)` | `byte(byte)` | same |
 | `i8::wrapping_add` | `dev.rjc.rust.primitive.I8.wrappingAdd` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I8.wrappingAddUnsigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::wrapping_div` | `dev.rjc.rust.primitive.I8.wrappingDiv` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::wrapping_div_euclid` | `dev.rjc.rust.primitive.I8.wrappingDivEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::wrapping_mul` | `dev.rjc.rust.primitive.I8.wrappingMul` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::wrapping_neg` | `dev.rjc.rust.primitive.I8.wrappingNeg` | `byte(byte)` | `byte(byte)` | same |
 | `i8::wrapping_pow` | `dev.rjc.rust.primitive.I8.wrappingPow` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::wrapping_rem` | `dev.rjc.rust.primitive.I8.wrappingRem` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::wrapping_rem_euclid` | `dev.rjc.rust.primitive.I8.wrappingRemEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `i8::wrapping_shl` | `dev.rjc.rust.primitive.I8.wrappingShl` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::wrapping_shr` | `dev.rjc.rust.primitive.I8.wrappingShr` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `i8::wrapping_sub` | `dev.rjc.rust.primitive.I8.wrappingSub` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `i8::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I8.wrappingSubUnsigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `isize::abs_diff` | `dev.rjc.rust.primitive.ISize.absDiff` | `long(long, long)` | `long(long, long)` | same |
 | `isize::cast_unsigned` | `dev.rjc.rust.primitive.ISize.castUnsigned` | `long(long)` | `long(long)` | same |
 | `isize::checked_abs` | `dev.rjc.rust.primitive.ISize.checkedAbs` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `isize::checked_add` | `dev.rjc.rust.primitive.ISize.checkedAdd` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `isize::checked_add_unsigned` | `dev.rjc.rust.primitive.ISize.checkedAddUnsigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `isize::checked_div` | `dev.rjc.rust.primitive.ISize.checkedDiv` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `isize::checked_div_euclid` | `dev.rjc.rust.primitive.ISize.checkedDivEuclid` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `isize::checked_ilog` | `dev.rjc.rust.primitive.ISize.checkedIlog` | `Option<Integer>(long, long)` | `Option<Integer>(long, long)` | same |
+| `isize::checked_ilog10` | `dev.rjc.rust.primitive.ISize.checkedIlog10` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `isize::checked_ilog2` | `dev.rjc.rust.primitive.ISize.checkedIlog2` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `isize::checked_isqrt` | `dev.rjc.rust.primitive.ISize.checkedIsqrt` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `isize::checked_mul` | `dev.rjc.rust.primitive.ISize.checkedMul` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `isize::checked_neg` | `dev.rjc.rust.primitive.ISize.checkedNeg` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `isize::checked_pow` | `dev.rjc.rust.primitive.ISize.checkedPow` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `isize::checked_rem` | `dev.rjc.rust.primitive.ISize.checkedRem` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `isize::checked_rem_euclid` | `dev.rjc.rust.primitive.ISize.checkedRemEuclid` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `isize::checked_shl` | `dev.rjc.rust.primitive.ISize.checkedShl` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `isize::checked_shr` | `dev.rjc.rust.primitive.ISize.checkedShr` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `isize::checked_sub` | `dev.rjc.rust.primitive.ISize.checkedSub` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `isize::checked_sub_unsigned` | `dev.rjc.rust.primitive.ISize.checkedSubUnsigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `isize::count_ones` | `dev.rjc.rust.primitive.ISize.countOnes` | `int(long)` | `int(long)` | same |
 | `isize::count_zeros` | `dev.rjc.rust.primitive.ISize.countZeros` | `int(long)` | `int(long)` | same |
 | `isize::div_euclid` | `dev.rjc.rust.primitive.ISize.divEuclid` | `long(long, long)` | `long(long, long)` | same |
+| `isize::from_be` | `dev.rjc.rust.primitive.ISize.fromBe` | `long(long)` | `long(long)` | same |
+| `isize::from_le` | `dev.rjc.rust.primitive.ISize.fromLe` | `long(long)` | `long(long)` | same |
+| `isize::ilog` | `dev.rjc.rust.primitive.ISize.ilog` | `int(long, long)` | `int(long, long)` | same |
+| `isize::ilog10` | `dev.rjc.rust.primitive.ISize.ilog10` | `int(long)` | `int(long)` | same |
 | `isize::ilog2` | `dev.rjc.rust.primitive.ISize.ilog2` | `int(long)` | `int(long)` | same |
 | `isize::is_negative` | `dev.rjc.rust.primitive.ISize.isNegative` | `boolean(long)` | `boolean(long)` | same |
 | `isize::is_positive` | `dev.rjc.rust.primitive.ISize.isPositive` | `boolean(long)` | `boolean(long)` | same |
+| `isize::isqrt` | `dev.rjc.rust.primitive.ISize.isqrt` | `long(long)` | `long(long)` | same |
 | `isize::leading_ones` | `dev.rjc.rust.primitive.ISize.leadingOnes` | `int(long)` | `int(long)` | same |
 | `isize::leading_zeros` | `dev.rjc.rust.primitive.ISize.leadingZeros` | `int(long)` | `int(long)` | same |
+| `isize::max_value` | `dev.rjc.rust.primitive.ISize.maxValue` | `long()` | `long()` | same |
+| `isize::midpoint` | `dev.rjc.rust.primitive.ISize.midpoint` | `long(long, long)` | `long(long, long)` | same |
+| `isize::min_value` | `dev.rjc.rust.primitive.ISize.minValue` | `long()` | `long()` | same |
 | `isize::rem_euclid` | `dev.rjc.rust.primitive.ISize.remEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `isize::reverse_bits` | `dev.rjc.rust.primitive.ISize.reverseBits` | `long(long)` | `long(long)` | same |
 | `isize::rotate_left` | `dev.rjc.rust.primitive.ISize.rotateLeft` | `long(long, int)` | `long(long, int)` | same |
 | `isize::rotate_right` | `dev.rjc.rust.primitive.ISize.rotateRight` | `long(long, int)` | `long(long, int)` | same |
 | `isize::saturating_abs` | `dev.rjc.rust.primitive.ISize.saturatingAbs` | `long(long)` | `long(long)` | same |
 | `isize::saturating_add` | `dev.rjc.rust.primitive.ISize.saturatingAdd` | `long(long, long)` | `long(long, long)` | same |
+| `isize::saturating_add_unsigned` | `dev.rjc.rust.primitive.ISize.saturatingAddUnsigned` | `long(long, long)` | `long(long, long)` | same |
+| `isize::saturating_div` | `dev.rjc.rust.primitive.ISize.saturatingDiv` | `long(long, long)` | `long(long, long)` | same |
 | `isize::saturating_mul` | `dev.rjc.rust.primitive.ISize.saturatingMul` | `long(long, long)` | `long(long, long)` | same |
 | `isize::saturating_neg` | `dev.rjc.rust.primitive.ISize.saturatingNeg` | `long(long)` | `long(long)` | same |
+| `isize::saturating_pow` | `dev.rjc.rust.primitive.ISize.saturatingPow` | `long(long, int)` | `long(long, int)` | same |
 | `isize::saturating_sub` | `dev.rjc.rust.primitive.ISize.saturatingSub` | `long(long, long)` | `long(long, long)` | same |
+| `isize::saturating_sub_unsigned` | `dev.rjc.rust.primitive.ISize.saturatingSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `isize::signum` | `dev.rjc.rust.primitive.ISize.signum` | `long(long)` | `long(long)` | same |
 | `isize::strict_abs` | `dev.rjc.rust.primitive.ISize.strictAbs` | `long(long)` | `long(long)` | same |
 | `isize::strict_add` | `dev.rjc.rust.primitive.ISize.strictAdd` | `long(long, long)` | `long(long, long)` | same |
+| `isize::strict_add_unsigned` | `dev.rjc.rust.primitive.ISize.strictAddUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `isize::strict_div` | `dev.rjc.rust.primitive.ISize.strictDiv` | `long(long, long)` | `long(long, long)` | same |
+| `isize::strict_div_euclid` | `dev.rjc.rust.primitive.ISize.strictDivEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `isize::strict_mul` | `dev.rjc.rust.primitive.ISize.strictMul` | `long(long, long)` | `long(long, long)` | same |
 | `isize::strict_neg` | `dev.rjc.rust.primitive.ISize.strictNeg` | `long(long)` | `long(long)` | same |
+| `isize::strict_pow` | `dev.rjc.rust.primitive.ISize.strictPow` | `long(long, int)` | `long(long, int)` | same |
 | `isize::strict_rem` | `dev.rjc.rust.primitive.ISize.strictRem` | `long(long, long)` | `long(long, long)` | same |
+| `isize::strict_rem_euclid` | `dev.rjc.rust.primitive.ISize.strictRemEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `isize::strict_shl` | `dev.rjc.rust.primitive.ISize.strictShl` | `long(long, int)` | `long(long, int)` | same |
 | `isize::strict_shr` | `dev.rjc.rust.primitive.ISize.strictShr` | `long(long, int)` | `long(long, int)` | same |
 | `isize::strict_sub` | `dev.rjc.rust.primitive.ISize.strictSub` | `long(long, long)` | `long(long, long)` | same |
+| `isize::strict_sub_unsigned` | `dev.rjc.rust.primitive.ISize.strictSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `isize::swap_bytes` | `dev.rjc.rust.primitive.ISize.swapBytes` | `long(long)` | `long(long)` | same |
+| `isize::to_be` | `dev.rjc.rust.primitive.ISize.toBe` | `long(long)` | `long(long)` | same |
+| `isize::to_le` | `dev.rjc.rust.primitive.ISize.toLe` | `long(long)` | `long(long)` | same |
 | `isize::trailing_ones` | `dev.rjc.rust.primitive.ISize.trailingOnes` | `int(long)` | `int(long)` | same |
 | `isize::trailing_zeros` | `dev.rjc.rust.primitive.ISize.trailingZeros` | `int(long)` | `int(long)` | same |
 | `isize::unbounded_shl` | `dev.rjc.rust.primitive.ISize.unboundedShl` | `long(long, int)` | `long(long, int)` | same |
@@ -2421,14 +3697,18 @@ the method or its class; an unstated difference fails the gate.
 | `isize::unsigned_abs` | `dev.rjc.rust.primitive.ISize.unsignedAbs` | `long(long)` | `long(long)` | same |
 | `isize::wrapping_abs` | `dev.rjc.rust.primitive.ISize.wrappingAbs` | `long(long)` | `long(long)` | same |
 | `isize::wrapping_add` | `dev.rjc.rust.primitive.ISize.wrappingAdd` | `long(long, long)` | `long(long, long)` | same |
+| `isize::wrapping_add_unsigned` | `dev.rjc.rust.primitive.ISize.wrappingAddUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `isize::wrapping_div` | `dev.rjc.rust.primitive.ISize.wrappingDiv` | `long(long, long)` | `long(long, long)` | same |
+| `isize::wrapping_div_euclid` | `dev.rjc.rust.primitive.ISize.wrappingDivEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `isize::wrapping_mul` | `dev.rjc.rust.primitive.ISize.wrappingMul` | `long(long, long)` | `long(long, long)` | same |
 | `isize::wrapping_neg` | `dev.rjc.rust.primitive.ISize.wrappingNeg` | `long(long)` | `long(long)` | same |
 | `isize::wrapping_pow` | `dev.rjc.rust.primitive.ISize.wrappingPow` | `long(long, int)` | `long(long, int)` | same |
 | `isize::wrapping_rem` | `dev.rjc.rust.primitive.ISize.wrappingRem` | `long(long, long)` | `long(long, long)` | same |
+| `isize::wrapping_rem_euclid` | `dev.rjc.rust.primitive.ISize.wrappingRemEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `isize::wrapping_shl` | `dev.rjc.rust.primitive.ISize.wrappingShl` | `long(long, int)` | `long(long, int)` | same |
 | `isize::wrapping_shr` | `dev.rjc.rust.primitive.ISize.wrappingShr` | `long(long, int)` | `long(long, int)` | same |
 | `isize::wrapping_sub` | `dev.rjc.rust.primitive.ISize.wrappingSub` | `long(long, long)` | `long(long, long)` | same |
+| `isize::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.ISize.wrappingSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceI16.contains` | `boolean(short)` | `boolean(short)` | same |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceI32.contains` | `boolean(int)` | `boolean(int)` | same |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceI64.contains` | `boolean(long)` | `boolean(long)` | same |
@@ -2569,26 +3849,26 @@ the method or its class; an unstated difference fails the gate.
 | `slice::is_sorted` | `dev.rjc.rust.primitive.SliceU64.isSorted` | `boolean()` | `boolean()` | same |
 | `slice::is_sorted` | `dev.rjc.rust.primitive.SliceU8.isSorted` | `boolean()` | `boolean()` | same |
 | `slice::is_sorted` | `dev.rjc.rust.primitive.SliceUSize.isSorted` | `boolean()` | `boolean()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceI16.iter` | `SliceIterI16()` | `SliceIterI16()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceI32.iter` | `SliceIterI32()` | `SliceIterI32()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceI64.iter` | `SliceIterI64()` | `SliceIterI64()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceI8.iter` | `SliceIterI8()` | `SliceIterI8()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceISize.iter` | `SliceIterISize()` | `SliceIterISize()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutI16.iter` | `SliceIterI16()` | `SliceIterI16()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutI32.iter` | `SliceIterI32()` | `SliceIterI32()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutI64.iter` | `SliceIterI64()` | `SliceIterI64()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutI8.iter` | `SliceIterI8()` | `SliceIterI8()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutISize.iter` | `SliceIterISize()` | `SliceIterISize()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutU16.iter` | `SliceIterU16()` | `SliceIterU16()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutU32.iter` | `SliceIterU32()` | `SliceIterU32()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutU64.iter` | `SliceIterU64()` | `SliceIterU64()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutU8.iter` | `SliceIterU8()` | `SliceIterU8()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceMutUSize.iter` | `SliceIterUSize()` | `SliceIterUSize()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceU16.iter` | `SliceIterU16()` | `SliceIterU16()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceU32.iter` | `SliceIterU32()` | `SliceIterU32()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceU64.iter` | `SliceIterU64()` | `SliceIterU64()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceU8.iter` | `SliceIterU8()` | `SliceIterU8()` | same |
-| `slice::iter` | `dev.rjc.rust.primitive.SliceUSize.iter` | `SliceIterUSize()` | `SliceIterUSize()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceI16.iter` | `IterI16()` | `IterI16()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceI32.iter` | `IterI32()` | `IterI32()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceI64.iter` | `IterI64()` | `IterI64()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceI8.iter` | `IterI8()` | `IterI8()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceISize.iter` | `IterISize()` | `IterISize()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutI16.iter` | `IterI16()` | `IterI16()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutI32.iter` | `IterI32()` | `IterI32()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutI64.iter` | `IterI64()` | `IterI64()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutI8.iter` | `IterI8()` | `IterI8()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutISize.iter` | `IterISize()` | `IterISize()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutU16.iter` | `IterU16()` | `IterU16()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutU32.iter` | `IterU32()` | `IterU32()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutU64.iter` | `IterU64()` | `IterU64()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutU8.iter` | `IterU8()` | `IterU8()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceMutUSize.iter` | `IterUSize()` | `IterUSize()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceU16.iter` | `IterU16()` | `IterU16()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceU32.iter` | `IterU32()` | `IterU32()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceU64.iter` | `IterU64()` | `IterU64()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceU8.iter` | `IterU8()` | `IterU8()` | same |
+| `slice::iter` | `dev.rjc.rust.primitive.SliceUSize.iter` | `IterUSize()` | `IterUSize()` | same |
 | `slice::last` | `dev.rjc.rust.primitive.SliceI16.last` | `Option<Short>()` | `Option<Short>()` | same |
 | `slice::last` | `dev.rjc.rust.primitive.SliceI32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `slice::last` | `dev.rjc.rust.primitive.SliceI64.last` | `Option<Long>()` | `Option<Long>()` | same |
@@ -2702,251 +3982,439 @@ the method or its class; an unstated difference fails the gate.
 | `u16::abs_diff` | `dev.rjc.rust.primitive.U16.absDiff` | `char(char, char)` | `char(char, char)` | same |
 | `u16::cast_signed` | `dev.rjc.rust.primitive.U16.castSigned` | `short(char)` | `short(char)` | same |
 | `u16::checked_add` | `dev.rjc.rust.primitive.U16.checkedAdd` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
+| `u16::checked_add_signed` | `dev.rjc.rust.primitive.U16.checkedAddSigned` | `Option<Character>(char, short)` | `Option<Character>(char, short)` | same |
 | `u16::checked_div` | `dev.rjc.rust.primitive.U16.checkedDiv` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
+| `u16::checked_div_euclid` | `dev.rjc.rust.primitive.U16.checkedDivEuclid` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
+| `u16::checked_ilog` | `dev.rjc.rust.primitive.U16.checkedIlog` | `Option<Integer>(char, char)` | `Option<Integer>(char, char)` | same |
+| `u16::checked_ilog10` | `dev.rjc.rust.primitive.U16.checkedIlog10` | `Option<Integer>(char)` | `Option<Integer>(char)` | same |
 | `u16::checked_ilog2` | `dev.rjc.rust.primitive.U16.checkedIlog2` | `Option<Integer>(char)` | `Option<Integer>(char)` | same |
 | `u16::checked_mul` | `dev.rjc.rust.primitive.U16.checkedMul` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
 | `u16::checked_neg` | `dev.rjc.rust.primitive.U16.checkedNeg` | `Option<Character>(char)` | `Option<Character>(char)` | same |
+| `u16::checked_next_multiple_of` | `dev.rjc.rust.primitive.U16.checkedNextMultipleOf` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
+| `u16::checked_next_power_of_two` | `dev.rjc.rust.primitive.U16.checkedNextPowerOfTwo` | `Option<Character>(char)` | `Option<Character>(char)` | same |
+| `u16::checked_pow` | `dev.rjc.rust.primitive.U16.checkedPow` | `Option<Character>(char, int)` | `Option<Character>(char, int)` | same |
 | `u16::checked_rem` | `dev.rjc.rust.primitive.U16.checkedRem` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
+| `u16::checked_rem_euclid` | `dev.rjc.rust.primitive.U16.checkedRemEuclid` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
 | `u16::checked_shl` | `dev.rjc.rust.primitive.U16.checkedShl` | `Option<Character>(char, int)` | `Option<Character>(char, int)` | same |
 | `u16::checked_shr` | `dev.rjc.rust.primitive.U16.checkedShr` | `Option<Character>(char, int)` | `Option<Character>(char, int)` | same |
+| `u16::checked_signed_diff` | `dev.rjc.rust.primitive.U16.checkedSignedDiff` | `Option<Short>(char, char)` | `Option<Short>(char, char)` | same |
 | `u16::checked_sub` | `dev.rjc.rust.primitive.U16.checkedSub` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
+| `u16::checked_sub_signed` | `dev.rjc.rust.primitive.U16.checkedSubSigned` | `Option<Character>(char, short)` | `Option<Character>(char, short)` | same |
 | `u16::count_ones` | `dev.rjc.rust.primitive.U16.countOnes` | `int(char)` | `int(char)` | same |
 | `u16::count_zeros` | `dev.rjc.rust.primitive.U16.countZeros` | `int(char)` | `int(char)` | same |
+| `u16::div_ceil` | `dev.rjc.rust.primitive.U16.divCeil` | `char(char, char)` | `char(char, char)` | same |
 | `u16::div_euclid` | `dev.rjc.rust.primitive.U16.divEuclid` | `char(char, char)` | `char(char, char)` | same |
+| `u16::from_be` | `dev.rjc.rust.primitive.U16.fromBe` | `char(char)` | `char(char)` | same |
+| `u16::from_le` | `dev.rjc.rust.primitive.U16.fromLe` | `char(char)` | `char(char)` | same |
+| `u16::ilog` | `dev.rjc.rust.primitive.U16.ilog` | `int(char, char)` | `int(char, char)` | same |
+| `u16::ilog10` | `dev.rjc.rust.primitive.U16.ilog10` | `int(char)` | `int(char)` | same |
 | `u16::ilog2` | `dev.rjc.rust.primitive.U16.ilog2` | `int(char)` | `int(char)` | same |
+| `u16::is_multiple_of` | `dev.rjc.rust.primitive.U16.isMultipleOf` | `boolean(char, char)` | `boolean(char, char)` | same |
 | `u16::is_power_of_two` | `dev.rjc.rust.primitive.U16.isPowerOfTwo` | `boolean(char)` | `boolean(char)` | same |
+| `u16::isqrt` | `dev.rjc.rust.primitive.U16.isqrt` | `char(char)` | `char(char)` | same |
 | `u16::leading_ones` | `dev.rjc.rust.primitive.U16.leadingOnes` | `int(char)` | `int(char)` | same |
 | `u16::leading_zeros` | `dev.rjc.rust.primitive.U16.leadingZeros` | `int(char)` | `int(char)` | same |
+| `u16::max_value` | `dev.rjc.rust.primitive.U16.maxValue` | `char()` | `char()` | same |
+| `u16::midpoint` | `dev.rjc.rust.primitive.U16.midpoint` | `char(char, char)` | `char(char, char)` | same |
+| `u16::min_value` | `dev.rjc.rust.primitive.U16.minValue` | `char()` | `char()` | same |
 | `u16::rem_euclid` | `dev.rjc.rust.primitive.U16.remEuclid` | `char(char, char)` | `char(char, char)` | same |
 | `u16::reverse_bits` | `dev.rjc.rust.primitive.U16.reverseBits` | `char(char)` | `char(char)` | same |
 | `u16::rotate_left` | `dev.rjc.rust.primitive.U16.rotateLeft` | `char(char, int)` | `char(char, int)` | same |
 | `u16::rotate_right` | `dev.rjc.rust.primitive.U16.rotateRight` | `char(char, int)` | `char(char, int)` | same |
 | `u16::saturating_add` | `dev.rjc.rust.primitive.U16.saturatingAdd` | `char(char, char)` | `char(char, char)` | same |
+| `u16::saturating_add_signed` | `dev.rjc.rust.primitive.U16.saturatingAddSigned` | `char(char, short)` | `char(char, short)` | same |
+| `u16::saturating_div` | `dev.rjc.rust.primitive.U16.saturatingDiv` | `char(char, char)` | `char(char, char)` | same |
 | `u16::saturating_mul` | `dev.rjc.rust.primitive.U16.saturatingMul` | `char(char, char)` | `char(char, char)` | same |
+| `u16::saturating_pow` | `dev.rjc.rust.primitive.U16.saturatingPow` | `char(char, int)` | `char(char, int)` | same |
 | `u16::saturating_sub` | `dev.rjc.rust.primitive.U16.saturatingSub` | `char(char, char)` | `char(char, char)` | same |
+| `u16::saturating_sub_signed` | `dev.rjc.rust.primitive.U16.saturatingSubSigned` | `char(char, short)` | `char(char, short)` | same |
 | `u16::strict_add` | `dev.rjc.rust.primitive.U16.strictAdd` | `char(char, char)` | `char(char, char)` | same |
+| `u16::strict_add_signed` | `dev.rjc.rust.primitive.U16.strictAddSigned` | `char(char, short)` | `char(char, short)` | same |
 | `u16::strict_div` | `dev.rjc.rust.primitive.U16.strictDiv` | `char(char, char)` | `char(char, char)` | same |
+| `u16::strict_div_euclid` | `dev.rjc.rust.primitive.U16.strictDivEuclid` | `char(char, char)` | `char(char, char)` | same |
 | `u16::strict_mul` | `dev.rjc.rust.primitive.U16.strictMul` | `char(char, char)` | `char(char, char)` | same |
 | `u16::strict_neg` | `dev.rjc.rust.primitive.U16.strictNeg` | `char(char)` | `char(char)` | same |
+| `u16::strict_pow` | `dev.rjc.rust.primitive.U16.strictPow` | `char(char, int)` | `char(char, int)` | same |
 | `u16::strict_rem` | `dev.rjc.rust.primitive.U16.strictRem` | `char(char, char)` | `char(char, char)` | same |
+| `u16::strict_rem_euclid` | `dev.rjc.rust.primitive.U16.strictRemEuclid` | `char(char, char)` | `char(char, char)` | same |
 | `u16::strict_shl` | `dev.rjc.rust.primitive.U16.strictShl` | `char(char, int)` | `char(char, int)` | same |
 | `u16::strict_shr` | `dev.rjc.rust.primitive.U16.strictShr` | `char(char, int)` | `char(char, int)` | same |
 | `u16::strict_sub` | `dev.rjc.rust.primitive.U16.strictSub` | `char(char, char)` | `char(char, char)` | same |
+| `u16::strict_sub_signed` | `dev.rjc.rust.primitive.U16.strictSubSigned` | `char(char, short)` | `char(char, short)` | same |
 | `u16::swap_bytes` | `dev.rjc.rust.primitive.U16.swapBytes` | `char(char)` | `char(char)` | same |
+| `u16::to_be` | `dev.rjc.rust.primitive.U16.toBe` | `char(char)` | `char(char)` | same |
+| `u16::to_le` | `dev.rjc.rust.primitive.U16.toLe` | `char(char)` | `char(char)` | same |
 | `u16::trailing_ones` | `dev.rjc.rust.primitive.U16.trailingOnes` | `int(char)` | `int(char)` | same |
 | `u16::trailing_zeros` | `dev.rjc.rust.primitive.U16.trailingZeros` | `int(char)` | `int(char)` | same |
 | `u16::unbounded_shl` | `dev.rjc.rust.primitive.U16.unboundedShl` | `char(char, int)` | `char(char, int)` | same |
 | `u16::unbounded_shr` | `dev.rjc.rust.primitive.U16.unboundedShr` | `char(char, int)` | `char(char, int)` | same |
 | `u16::wrapping_add` | `dev.rjc.rust.primitive.U16.wrappingAdd` | `char(char, char)` | `char(char, char)` | same |
+| `u16::wrapping_add_signed` | `dev.rjc.rust.primitive.U16.wrappingAddSigned` | `char(char, short)` | `char(char, short)` | same |
 | `u16::wrapping_div` | `dev.rjc.rust.primitive.U16.wrappingDiv` | `char(char, char)` | `char(char, char)` | same |
+| `u16::wrapping_div_euclid` | `dev.rjc.rust.primitive.U16.wrappingDivEuclid` | `char(char, char)` | `char(char, char)` | same |
 | `u16::wrapping_mul` | `dev.rjc.rust.primitive.U16.wrappingMul` | `char(char, char)` | `char(char, char)` | same |
 | `u16::wrapping_neg` | `dev.rjc.rust.primitive.U16.wrappingNeg` | `char(char)` | `char(char)` | same |
 | `u16::wrapping_pow` | `dev.rjc.rust.primitive.U16.wrappingPow` | `char(char, int)` | `char(char, int)` | same |
 | `u16::wrapping_rem` | `dev.rjc.rust.primitive.U16.wrappingRem` | `char(char, char)` | `char(char, char)` | same |
+| `u16::wrapping_rem_euclid` | `dev.rjc.rust.primitive.U16.wrappingRemEuclid` | `char(char, char)` | `char(char, char)` | same |
 | `u16::wrapping_shl` | `dev.rjc.rust.primitive.U16.wrappingShl` | `char(char, int)` | `char(char, int)` | same |
 | `u16::wrapping_shr` | `dev.rjc.rust.primitive.U16.wrappingShr` | `char(char, int)` | `char(char, int)` | same |
 | `u16::wrapping_sub` | `dev.rjc.rust.primitive.U16.wrappingSub` | `char(char, char)` | `char(char, char)` | same |
+| `u16::wrapping_sub_signed` | `dev.rjc.rust.primitive.U16.wrappingSubSigned` | `char(char, short)` | `char(char, short)` | same |
 | `u32::abs_diff` | `dev.rjc.rust.primitive.U32.absDiff` | `int(int, int)` | `int(int, int)` | same |
 | `u32::cast_signed` | `dev.rjc.rust.primitive.U32.castSigned` | `int(int)` | `int(int)` | same |
 | `u32::checked_add` | `dev.rjc.rust.primitive.U32.checkedAdd` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `u32::checked_add_signed` | `dev.rjc.rust.primitive.U32.checkedAddSigned` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `u32::checked_div` | `dev.rjc.rust.primitive.U32.checkedDiv` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `u32::checked_div_euclid` | `dev.rjc.rust.primitive.U32.checkedDivEuclid` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `u32::checked_ilog` | `dev.rjc.rust.primitive.U32.checkedIlog` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `u32::checked_ilog10` | `dev.rjc.rust.primitive.U32.checkedIlog10` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
 | `u32::checked_ilog2` | `dev.rjc.rust.primitive.U32.checkedIlog2` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
 | `u32::checked_mul` | `dev.rjc.rust.primitive.U32.checkedMul` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `u32::checked_neg` | `dev.rjc.rust.primitive.U32.checkedNeg` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
+| `u32::checked_next_multiple_of` | `dev.rjc.rust.primitive.U32.checkedNextMultipleOf` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `u32::checked_next_power_of_two` | `dev.rjc.rust.primitive.U32.checkedNextPowerOfTwo` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
+| `u32::checked_pow` | `dev.rjc.rust.primitive.U32.checkedPow` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `u32::checked_rem` | `dev.rjc.rust.primitive.U32.checkedRem` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `u32::checked_rem_euclid` | `dev.rjc.rust.primitive.U32.checkedRemEuclid` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `u32::checked_shl` | `dev.rjc.rust.primitive.U32.checkedShl` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `u32::checked_shr` | `dev.rjc.rust.primitive.U32.checkedShr` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `u32::checked_signed_diff` | `dev.rjc.rust.primitive.U32.checkedSignedDiff` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `u32::checked_sub` | `dev.rjc.rust.primitive.U32.checkedSub` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `u32::checked_sub_signed` | `dev.rjc.rust.primitive.U32.checkedSubSigned` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `u32::count_ones` | `dev.rjc.rust.primitive.U32.countOnes` | `int(int)` | `int(int)` | same |
 | `u32::count_zeros` | `dev.rjc.rust.primitive.U32.countZeros` | `int(int)` | `int(int)` | same |
+| `u32::div_ceil` | `dev.rjc.rust.primitive.U32.divCeil` | `int(int, int)` | `int(int, int)` | same |
 | `u32::div_euclid` | `dev.rjc.rust.primitive.U32.divEuclid` | `int(int, int)` | `int(int, int)` | same |
+| `u32::from_be` | `dev.rjc.rust.primitive.U32.fromBe` | `int(int)` | `int(int)` | same |
+| `u32::from_le` | `dev.rjc.rust.primitive.U32.fromLe` | `int(int)` | `int(int)` | same |
+| `u32::ilog` | `dev.rjc.rust.primitive.U32.ilog` | `int(int, int)` | `int(int, int)` | same |
+| `u32::ilog10` | `dev.rjc.rust.primitive.U32.ilog10` | `int(int)` | `int(int)` | same |
 | `u32::ilog2` | `dev.rjc.rust.primitive.U32.ilog2` | `int(int)` | `int(int)` | same |
+| `u32::is_multiple_of` | `dev.rjc.rust.primitive.U32.isMultipleOf` | `boolean(int, int)` | `boolean(int, int)` | same |
 | `u32::is_power_of_two` | `dev.rjc.rust.primitive.U32.isPowerOfTwo` | `boolean(int)` | `boolean(int)` | same |
+| `u32::isqrt` | `dev.rjc.rust.primitive.U32.isqrt` | `int(int)` | `int(int)` | same |
 | `u32::leading_ones` | `dev.rjc.rust.primitive.U32.leadingOnes` | `int(int)` | `int(int)` | same |
 | `u32::leading_zeros` | `dev.rjc.rust.primitive.U32.leadingZeros` | `int(int)` | `int(int)` | same |
+| `u32::max_value` | `dev.rjc.rust.primitive.U32.maxValue` | `int()` | `int()` | same |
+| `u32::midpoint` | `dev.rjc.rust.primitive.U32.midpoint` | `int(int, int)` | `int(int, int)` | same |
+| `u32::min_value` | `dev.rjc.rust.primitive.U32.minValue` | `int()` | `int()` | same |
 | `u32::rem_euclid` | `dev.rjc.rust.primitive.U32.remEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `u32::reverse_bits` | `dev.rjc.rust.primitive.U32.reverseBits` | `int(int)` | `int(int)` | same |
 | `u32::rotate_left` | `dev.rjc.rust.primitive.U32.rotateLeft` | `int(int, int)` | `int(int, int)` | same |
 | `u32::rotate_right` | `dev.rjc.rust.primitive.U32.rotateRight` | `int(int, int)` | `int(int, int)` | same |
 | `u32::saturating_add` | `dev.rjc.rust.primitive.U32.saturatingAdd` | `int(int, int)` | `int(int, int)` | same |
+| `u32::saturating_add_signed` | `dev.rjc.rust.primitive.U32.saturatingAddSigned` | `int(int, int)` | `int(int, int)` | same |
+| `u32::saturating_div` | `dev.rjc.rust.primitive.U32.saturatingDiv` | `int(int, int)` | `int(int, int)` | same |
 | `u32::saturating_mul` | `dev.rjc.rust.primitive.U32.saturatingMul` | `int(int, int)` | `int(int, int)` | same |
+| `u32::saturating_pow` | `dev.rjc.rust.primitive.U32.saturatingPow` | `int(int, int)` | `int(int, int)` | same |
 | `u32::saturating_sub` | `dev.rjc.rust.primitive.U32.saturatingSub` | `int(int, int)` | `int(int, int)` | same |
+| `u32::saturating_sub_signed` | `dev.rjc.rust.primitive.U32.saturatingSubSigned` | `int(int, int)` | `int(int, int)` | same |
 | `u32::strict_add` | `dev.rjc.rust.primitive.U32.strictAdd` | `int(int, int)` | `int(int, int)` | same |
+| `u32::strict_add_signed` | `dev.rjc.rust.primitive.U32.strictAddSigned` | `int(int, int)` | `int(int, int)` | same |
 | `u32::strict_div` | `dev.rjc.rust.primitive.U32.strictDiv` | `int(int, int)` | `int(int, int)` | same |
+| `u32::strict_div_euclid` | `dev.rjc.rust.primitive.U32.strictDivEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `u32::strict_mul` | `dev.rjc.rust.primitive.U32.strictMul` | `int(int, int)` | `int(int, int)` | same |
 | `u32::strict_neg` | `dev.rjc.rust.primitive.U32.strictNeg` | `int(int)` | `int(int)` | same |
+| `u32::strict_pow` | `dev.rjc.rust.primitive.U32.strictPow` | `int(int, int)` | `int(int, int)` | same |
 | `u32::strict_rem` | `dev.rjc.rust.primitive.U32.strictRem` | `int(int, int)` | `int(int, int)` | same |
+| `u32::strict_rem_euclid` | `dev.rjc.rust.primitive.U32.strictRemEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `u32::strict_shl` | `dev.rjc.rust.primitive.U32.strictShl` | `int(int, int)` | `int(int, int)` | same |
 | `u32::strict_shr` | `dev.rjc.rust.primitive.U32.strictShr` | `int(int, int)` | `int(int, int)` | same |
 | `u32::strict_sub` | `dev.rjc.rust.primitive.U32.strictSub` | `int(int, int)` | `int(int, int)` | same |
+| `u32::strict_sub_signed` | `dev.rjc.rust.primitive.U32.strictSubSigned` | `int(int, int)` | `int(int, int)` | same |
 | `u32::swap_bytes` | `dev.rjc.rust.primitive.U32.swapBytes` | `int(int)` | `int(int)` | same |
+| `u32::to_be` | `dev.rjc.rust.primitive.U32.toBe` | `int(int)` | `int(int)` | same |
+| `u32::to_le` | `dev.rjc.rust.primitive.U32.toLe` | `int(int)` | `int(int)` | same |
 | `u32::trailing_ones` | `dev.rjc.rust.primitive.U32.trailingOnes` | `int(int)` | `int(int)` | same |
 | `u32::trailing_zeros` | `dev.rjc.rust.primitive.U32.trailingZeros` | `int(int)` | `int(int)` | same |
 | `u32::unbounded_shl` | `dev.rjc.rust.primitive.U32.unboundedShl` | `int(int, int)` | `int(int, int)` | same |
 | `u32::unbounded_shr` | `dev.rjc.rust.primitive.U32.unboundedShr` | `int(int, int)` | `int(int, int)` | same |
 | `u32::wrapping_add` | `dev.rjc.rust.primitive.U32.wrappingAdd` | `int(int, int)` | `int(int, int)` | same |
+| `u32::wrapping_add_signed` | `dev.rjc.rust.primitive.U32.wrappingAddSigned` | `int(int, int)` | `int(int, int)` | same |
 | `u32::wrapping_div` | `dev.rjc.rust.primitive.U32.wrappingDiv` | `int(int, int)` | `int(int, int)` | same |
+| `u32::wrapping_div_euclid` | `dev.rjc.rust.primitive.U32.wrappingDivEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `u32::wrapping_mul` | `dev.rjc.rust.primitive.U32.wrappingMul` | `int(int, int)` | `int(int, int)` | same |
 | `u32::wrapping_neg` | `dev.rjc.rust.primitive.U32.wrappingNeg` | `int(int)` | `int(int)` | same |
 | `u32::wrapping_pow` | `dev.rjc.rust.primitive.U32.wrappingPow` | `int(int, int)` | `int(int, int)` | same |
 | `u32::wrapping_rem` | `dev.rjc.rust.primitive.U32.wrappingRem` | `int(int, int)` | `int(int, int)` | same |
+| `u32::wrapping_rem_euclid` | `dev.rjc.rust.primitive.U32.wrappingRemEuclid` | `int(int, int)` | `int(int, int)` | same |
 | `u32::wrapping_shl` | `dev.rjc.rust.primitive.U32.wrappingShl` | `int(int, int)` | `int(int, int)` | same |
 | `u32::wrapping_shr` | `dev.rjc.rust.primitive.U32.wrappingShr` | `int(int, int)` | `int(int, int)` | same |
 | `u32::wrapping_sub` | `dev.rjc.rust.primitive.U32.wrappingSub` | `int(int, int)` | `int(int, int)` | same |
+| `u32::wrapping_sub_signed` | `dev.rjc.rust.primitive.U32.wrappingSubSigned` | `int(int, int)` | `int(int, int)` | same |
 | `u64::abs_diff` | `dev.rjc.rust.primitive.U64.absDiff` | `long(long, long)` | `long(long, long)` | same |
 | `u64::cast_signed` | `dev.rjc.rust.primitive.U64.castSigned` | `long(long)` | `long(long)` | same |
 | `u64::checked_add` | `dev.rjc.rust.primitive.U64.checkedAdd` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `u64::checked_add_signed` | `dev.rjc.rust.primitive.U64.checkedAddSigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `u64::checked_div` | `dev.rjc.rust.primitive.U64.checkedDiv` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `u64::checked_div_euclid` | `dev.rjc.rust.primitive.U64.checkedDivEuclid` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `u64::checked_ilog` | `dev.rjc.rust.primitive.U64.checkedIlog` | `Option<Integer>(long, long)` | `Option<Integer>(long, long)` | same |
+| `u64::checked_ilog10` | `dev.rjc.rust.primitive.U64.checkedIlog10` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `u64::checked_ilog2` | `dev.rjc.rust.primitive.U64.checkedIlog2` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `u64::checked_mul` | `dev.rjc.rust.primitive.U64.checkedMul` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `u64::checked_neg` | `dev.rjc.rust.primitive.U64.checkedNeg` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `u64::checked_next_multiple_of` | `dev.rjc.rust.primitive.U64.checkedNextMultipleOf` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `u64::checked_next_power_of_two` | `dev.rjc.rust.primitive.U64.checkedNextPowerOfTwo` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `u64::checked_pow` | `dev.rjc.rust.primitive.U64.checkedPow` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `u64::checked_rem` | `dev.rjc.rust.primitive.U64.checkedRem` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `u64::checked_rem_euclid` | `dev.rjc.rust.primitive.U64.checkedRemEuclid` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `u64::checked_shl` | `dev.rjc.rust.primitive.U64.checkedShl` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `u64::checked_shr` | `dev.rjc.rust.primitive.U64.checkedShr` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
+| `u64::checked_signed_diff` | `dev.rjc.rust.primitive.U64.checkedSignedDiff` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `u64::checked_sub` | `dev.rjc.rust.primitive.U64.checkedSub` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `u64::checked_sub_signed` | `dev.rjc.rust.primitive.U64.checkedSubSigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `u64::count_ones` | `dev.rjc.rust.primitive.U64.countOnes` | `int(long)` | `int(long)` | same |
 | `u64::count_zeros` | `dev.rjc.rust.primitive.U64.countZeros` | `int(long)` | `int(long)` | same |
+| `u64::div_ceil` | `dev.rjc.rust.primitive.U64.divCeil` | `long(long, long)` | `long(long, long)` | same |
 | `u64::div_euclid` | `dev.rjc.rust.primitive.U64.divEuclid` | `long(long, long)` | `long(long, long)` | same |
+| `u64::from_be` | `dev.rjc.rust.primitive.U64.fromBe` | `long(long)` | `long(long)` | same |
+| `u64::from_le` | `dev.rjc.rust.primitive.U64.fromLe` | `long(long)` | `long(long)` | same |
+| `u64::ilog` | `dev.rjc.rust.primitive.U64.ilog` | `int(long, long)` | `int(long, long)` | same |
+| `u64::ilog10` | `dev.rjc.rust.primitive.U64.ilog10` | `int(long)` | `int(long)` | same |
 | `u64::ilog2` | `dev.rjc.rust.primitive.U64.ilog2` | `int(long)` | `int(long)` | same |
+| `u64::is_multiple_of` | `dev.rjc.rust.primitive.U64.isMultipleOf` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `u64::is_power_of_two` | `dev.rjc.rust.primitive.U64.isPowerOfTwo` | `boolean(long)` | `boolean(long)` | same |
+| `u64::isqrt` | `dev.rjc.rust.primitive.U64.isqrt` | `long(long)` | `long(long)` | same |
 | `u64::leading_ones` | `dev.rjc.rust.primitive.U64.leadingOnes` | `int(long)` | `int(long)` | same |
 | `u64::leading_zeros` | `dev.rjc.rust.primitive.U64.leadingZeros` | `int(long)` | `int(long)` | same |
+| `u64::max_value` | `dev.rjc.rust.primitive.U64.maxValue` | `long()` | `long()` | same |
+| `u64::midpoint` | `dev.rjc.rust.primitive.U64.midpoint` | `long(long, long)` | `long(long, long)` | same |
+| `u64::min_value` | `dev.rjc.rust.primitive.U64.minValue` | `long()` | `long()` | same |
 | `u64::rem_euclid` | `dev.rjc.rust.primitive.U64.remEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `u64::reverse_bits` | `dev.rjc.rust.primitive.U64.reverseBits` | `long(long)` | `long(long)` | same |
 | `u64::rotate_left` | `dev.rjc.rust.primitive.U64.rotateLeft` | `long(long, int)` | `long(long, int)` | same |
 | `u64::rotate_right` | `dev.rjc.rust.primitive.U64.rotateRight` | `long(long, int)` | `long(long, int)` | same |
 | `u64::saturating_add` | `dev.rjc.rust.primitive.U64.saturatingAdd` | `long(long, long)` | `long(long, long)` | same |
+| `u64::saturating_add_signed` | `dev.rjc.rust.primitive.U64.saturatingAddSigned` | `long(long, long)` | `long(long, long)` | same |
+| `u64::saturating_div` | `dev.rjc.rust.primitive.U64.saturatingDiv` | `long(long, long)` | `long(long, long)` | same |
 | `u64::saturating_mul` | `dev.rjc.rust.primitive.U64.saturatingMul` | `long(long, long)` | `long(long, long)` | same |
+| `u64::saturating_pow` | `dev.rjc.rust.primitive.U64.saturatingPow` | `long(long, int)` | `long(long, int)` | same |
 | `u64::saturating_sub` | `dev.rjc.rust.primitive.U64.saturatingSub` | `long(long, long)` | `long(long, long)` | same |
+| `u64::saturating_sub_signed` | `dev.rjc.rust.primitive.U64.saturatingSubSigned` | `long(long, long)` | `long(long, long)` | same |
 | `u64::strict_add` | `dev.rjc.rust.primitive.U64.strictAdd` | `long(long, long)` | `long(long, long)` | same |
+| `u64::strict_add_signed` | `dev.rjc.rust.primitive.U64.strictAddSigned` | `long(long, long)` | `long(long, long)` | same |
 | `u64::strict_div` | `dev.rjc.rust.primitive.U64.strictDiv` | `long(long, long)` | `long(long, long)` | same |
+| `u64::strict_div_euclid` | `dev.rjc.rust.primitive.U64.strictDivEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `u64::strict_mul` | `dev.rjc.rust.primitive.U64.strictMul` | `long(long, long)` | `long(long, long)` | same |
 | `u64::strict_neg` | `dev.rjc.rust.primitive.U64.strictNeg` | `long(long)` | `long(long)` | same |
+| `u64::strict_pow` | `dev.rjc.rust.primitive.U64.strictPow` | `long(long, int)` | `long(long, int)` | same |
 | `u64::strict_rem` | `dev.rjc.rust.primitive.U64.strictRem` | `long(long, long)` | `long(long, long)` | same |
+| `u64::strict_rem_euclid` | `dev.rjc.rust.primitive.U64.strictRemEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `u64::strict_shl` | `dev.rjc.rust.primitive.U64.strictShl` | `long(long, int)` | `long(long, int)` | same |
 | `u64::strict_shr` | `dev.rjc.rust.primitive.U64.strictShr` | `long(long, int)` | `long(long, int)` | same |
 | `u64::strict_sub` | `dev.rjc.rust.primitive.U64.strictSub` | `long(long, long)` | `long(long, long)` | same |
+| `u64::strict_sub_signed` | `dev.rjc.rust.primitive.U64.strictSubSigned` | `long(long, long)` | `long(long, long)` | same |
 | `u64::swap_bytes` | `dev.rjc.rust.primitive.U64.swapBytes` | `long(long)` | `long(long)` | same |
+| `u64::to_be` | `dev.rjc.rust.primitive.U64.toBe` | `long(long)` | `long(long)` | same |
+| `u64::to_le` | `dev.rjc.rust.primitive.U64.toLe` | `long(long)` | `long(long)` | same |
 | `u64::trailing_ones` | `dev.rjc.rust.primitive.U64.trailingOnes` | `int(long)` | `int(long)` | same |
 | `u64::trailing_zeros` | `dev.rjc.rust.primitive.U64.trailingZeros` | `int(long)` | `int(long)` | same |
 | `u64::unbounded_shl` | `dev.rjc.rust.primitive.U64.unboundedShl` | `long(long, int)` | `long(long, int)` | same |
 | `u64::unbounded_shr` | `dev.rjc.rust.primitive.U64.unboundedShr` | `long(long, int)` | `long(long, int)` | same |
 | `u64::wrapping_add` | `dev.rjc.rust.primitive.U64.wrappingAdd` | `long(long, long)` | `long(long, long)` | same |
+| `u64::wrapping_add_signed` | `dev.rjc.rust.primitive.U64.wrappingAddSigned` | `long(long, long)` | `long(long, long)` | same |
 | `u64::wrapping_div` | `dev.rjc.rust.primitive.U64.wrappingDiv` | `long(long, long)` | `long(long, long)` | same |
+| `u64::wrapping_div_euclid` | `dev.rjc.rust.primitive.U64.wrappingDivEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `u64::wrapping_mul` | `dev.rjc.rust.primitive.U64.wrappingMul` | `long(long, long)` | `long(long, long)` | same |
 | `u64::wrapping_neg` | `dev.rjc.rust.primitive.U64.wrappingNeg` | `long(long)` | `long(long)` | same |
 | `u64::wrapping_pow` | `dev.rjc.rust.primitive.U64.wrappingPow` | `long(long, int)` | `long(long, int)` | same |
 | `u64::wrapping_rem` | `dev.rjc.rust.primitive.U64.wrappingRem` | `long(long, long)` | `long(long, long)` | same |
+| `u64::wrapping_rem_euclid` | `dev.rjc.rust.primitive.U64.wrappingRemEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `u64::wrapping_shl` | `dev.rjc.rust.primitive.U64.wrappingShl` | `long(long, int)` | `long(long, int)` | same |
 | `u64::wrapping_shr` | `dev.rjc.rust.primitive.U64.wrappingShr` | `long(long, int)` | `long(long, int)` | same |
 | `u64::wrapping_sub` | `dev.rjc.rust.primitive.U64.wrappingSub` | `long(long, long)` | `long(long, long)` | same |
+| `u64::wrapping_sub_signed` | `dev.rjc.rust.primitive.U64.wrappingSubSigned` | `long(long, long)` | `long(long, long)` | same |
 | `u8::abs_diff` | `dev.rjc.rust.primitive.U8.absDiff` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::cast_signed` | `dev.rjc.rust.primitive.U8.castSigned` | `byte(byte)` | `byte(byte)` | same |
 | `u8::checked_add` | `dev.rjc.rust.primitive.U8.checkedAdd` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `u8::checked_add_signed` | `dev.rjc.rust.primitive.U8.checkedAddSigned` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `u8::checked_div` | `dev.rjc.rust.primitive.U8.checkedDiv` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `u8::checked_div_euclid` | `dev.rjc.rust.primitive.U8.checkedDivEuclid` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `u8::checked_ilog` | `dev.rjc.rust.primitive.U8.checkedIlog` | `Option<Integer>(byte, byte)` | `Option<Integer>(byte, byte)` | same |
+| `u8::checked_ilog10` | `dev.rjc.rust.primitive.U8.checkedIlog10` | `Option<Integer>(byte)` | `Option<Integer>(byte)` | same |
 | `u8::checked_ilog2` | `dev.rjc.rust.primitive.U8.checkedIlog2` | `Option<Integer>(byte)` | `Option<Integer>(byte)` | same |
 | `u8::checked_mul` | `dev.rjc.rust.primitive.U8.checkedMul` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `u8::checked_neg` | `dev.rjc.rust.primitive.U8.checkedNeg` | `Option<Byte>(byte)` | `Option<Byte>(byte)` | same |
+| `u8::checked_next_multiple_of` | `dev.rjc.rust.primitive.U8.checkedNextMultipleOf` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `u8::checked_next_power_of_two` | `dev.rjc.rust.primitive.U8.checkedNextPowerOfTwo` | `Option<Byte>(byte)` | `Option<Byte>(byte)` | same |
+| `u8::checked_pow` | `dev.rjc.rust.primitive.U8.checkedPow` | `Option<Byte>(byte, int)` | `Option<Byte>(byte, int)` | same |
 | `u8::checked_rem` | `dev.rjc.rust.primitive.U8.checkedRem` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `u8::checked_rem_euclid` | `dev.rjc.rust.primitive.U8.checkedRemEuclid` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `u8::checked_shl` | `dev.rjc.rust.primitive.U8.checkedShl` | `Option<Byte>(byte, int)` | `Option<Byte>(byte, int)` | same |
 | `u8::checked_shr` | `dev.rjc.rust.primitive.U8.checkedShr` | `Option<Byte>(byte, int)` | `Option<Byte>(byte, int)` | same |
+| `u8::checked_signed_diff` | `dev.rjc.rust.primitive.U8.checkedSignedDiff` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `u8::checked_sub` | `dev.rjc.rust.primitive.U8.checkedSub` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
+| `u8::checked_sub_signed` | `dev.rjc.rust.primitive.U8.checkedSubSigned` | `Option<Byte>(byte, byte)` | `Option<Byte>(byte, byte)` | same |
 | `u8::count_ones` | `dev.rjc.rust.primitive.U8.countOnes` | `int(byte)` | `int(byte)` | same |
 | `u8::count_zeros` | `dev.rjc.rust.primitive.U8.countZeros` | `int(byte)` | `int(byte)` | same |
+| `u8::div_ceil` | `dev.rjc.rust.primitive.U8.divCeil` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::div_euclid` | `dev.rjc.rust.primitive.U8.divEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.U8.eqIgnoreAsciiCase` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
+| `u8::from_be` | `dev.rjc.rust.primitive.U8.fromBe` | `byte(byte)` | `byte(byte)` | same |
+| `u8::from_le` | `dev.rjc.rust.primitive.U8.fromLe` | `byte(byte)` | `byte(byte)` | same |
+| `u8::ilog` | `dev.rjc.rust.primitive.U8.ilog` | `int(byte, byte)` | `int(byte, byte)` | same |
+| `u8::ilog10` | `dev.rjc.rust.primitive.U8.ilog10` | `int(byte)` | `int(byte)` | same |
 | `u8::ilog2` | `dev.rjc.rust.primitive.U8.ilog2` | `int(byte)` | `int(byte)` | same |
+| `u8::is_ascii` | `dev.rjc.rust.primitive.U8.isAscii` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_alphabetic` | `dev.rjc.rust.primitive.U8.isAsciiAlphabetic` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_alphanumeric` | `dev.rjc.rust.primitive.U8.isAsciiAlphanumeric` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_control` | `dev.rjc.rust.primitive.U8.isAsciiControl` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_digit` | `dev.rjc.rust.primitive.U8.isAsciiDigit` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_graphic` | `dev.rjc.rust.primitive.U8.isAsciiGraphic` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_hexdigit` | `dev.rjc.rust.primitive.U8.isAsciiHexdigit` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_lowercase` | `dev.rjc.rust.primitive.U8.isAsciiLowercase` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_punctuation` | `dev.rjc.rust.primitive.U8.isAsciiPunctuation` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_uppercase` | `dev.rjc.rust.primitive.U8.isAsciiUppercase` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_ascii_whitespace` | `dev.rjc.rust.primitive.U8.isAsciiWhitespace` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::is_multiple_of` | `dev.rjc.rust.primitive.U8.isMultipleOf` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `u8::is_power_of_two` | `dev.rjc.rust.primitive.U8.isPowerOfTwo` | `boolean(byte)` | `boolean(byte)` | same |
+| `u8::isqrt` | `dev.rjc.rust.primitive.U8.isqrt` | `byte(byte)` | `byte(byte)` | same |
 | `u8::leading_ones` | `dev.rjc.rust.primitive.U8.leadingOnes` | `int(byte)` | `int(byte)` | same |
 | `u8::leading_zeros` | `dev.rjc.rust.primitive.U8.leadingZeros` | `int(byte)` | `int(byte)` | same |
+| `u8::max_value` | `dev.rjc.rust.primitive.U8.maxValue` | `byte()` | `byte()` | same |
+| `u8::midpoint` | `dev.rjc.rust.primitive.U8.midpoint` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::min_value` | `dev.rjc.rust.primitive.U8.minValue` | `byte()` | `byte()` | same |
 | `u8::rem_euclid` | `dev.rjc.rust.primitive.U8.remEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::reverse_bits` | `dev.rjc.rust.primitive.U8.reverseBits` | `byte(byte)` | `byte(byte)` | same |
 | `u8::rotate_left` | `dev.rjc.rust.primitive.U8.rotateLeft` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::rotate_right` | `dev.rjc.rust.primitive.U8.rotateRight` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::saturating_add` | `dev.rjc.rust.primitive.U8.saturatingAdd` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::saturating_add_signed` | `dev.rjc.rust.primitive.U8.saturatingAddSigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::saturating_div` | `dev.rjc.rust.primitive.U8.saturatingDiv` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::saturating_mul` | `dev.rjc.rust.primitive.U8.saturatingMul` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::saturating_pow` | `dev.rjc.rust.primitive.U8.saturatingPow` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::saturating_sub` | `dev.rjc.rust.primitive.U8.saturatingSub` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::saturating_sub_signed` | `dev.rjc.rust.primitive.U8.saturatingSubSigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::strict_add` | `dev.rjc.rust.primitive.U8.strictAdd` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::strict_add_signed` | `dev.rjc.rust.primitive.U8.strictAddSigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::strict_div` | `dev.rjc.rust.primitive.U8.strictDiv` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::strict_div_euclid` | `dev.rjc.rust.primitive.U8.strictDivEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::strict_mul` | `dev.rjc.rust.primitive.U8.strictMul` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::strict_neg` | `dev.rjc.rust.primitive.U8.strictNeg` | `byte(byte)` | `byte(byte)` | same |
+| `u8::strict_pow` | `dev.rjc.rust.primitive.U8.strictPow` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::strict_rem` | `dev.rjc.rust.primitive.U8.strictRem` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::strict_rem_euclid` | `dev.rjc.rust.primitive.U8.strictRemEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::strict_shl` | `dev.rjc.rust.primitive.U8.strictShl` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::strict_shr` | `dev.rjc.rust.primitive.U8.strictShr` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::strict_sub` | `dev.rjc.rust.primitive.U8.strictSub` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::strict_sub_signed` | `dev.rjc.rust.primitive.U8.strictSubSigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::swap_bytes` | `dev.rjc.rust.primitive.U8.swapBytes` | `byte(byte)` | `byte(byte)` | same |
+| `u8::to_ascii_lowercase` | `dev.rjc.rust.primitive.U8.toAsciiLowercase` | `byte(byte)` | `byte(byte)` | same |
+| `u8::to_ascii_uppercase` | `dev.rjc.rust.primitive.U8.toAsciiUppercase` | `byte(byte)` | `byte(byte)` | same |
+| `u8::to_be` | `dev.rjc.rust.primitive.U8.toBe` | `byte(byte)` | `byte(byte)` | same |
+| `u8::to_le` | `dev.rjc.rust.primitive.U8.toLe` | `byte(byte)` | `byte(byte)` | same |
 | `u8::trailing_ones` | `dev.rjc.rust.primitive.U8.trailingOnes` | `int(byte)` | `int(byte)` | same |
 | `u8::trailing_zeros` | `dev.rjc.rust.primitive.U8.trailingZeros` | `int(byte)` | `int(byte)` | same |
 | `u8::unbounded_shl` | `dev.rjc.rust.primitive.U8.unboundedShl` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::unbounded_shr` | `dev.rjc.rust.primitive.U8.unboundedShr` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::wrapping_add` | `dev.rjc.rust.primitive.U8.wrappingAdd` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::wrapping_add_signed` | `dev.rjc.rust.primitive.U8.wrappingAddSigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::wrapping_div` | `dev.rjc.rust.primitive.U8.wrappingDiv` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::wrapping_div_euclid` | `dev.rjc.rust.primitive.U8.wrappingDivEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::wrapping_mul` | `dev.rjc.rust.primitive.U8.wrappingMul` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::wrapping_neg` | `dev.rjc.rust.primitive.U8.wrappingNeg` | `byte(byte)` | `byte(byte)` | same |
 | `u8::wrapping_pow` | `dev.rjc.rust.primitive.U8.wrappingPow` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::wrapping_rem` | `dev.rjc.rust.primitive.U8.wrappingRem` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::wrapping_rem_euclid` | `dev.rjc.rust.primitive.U8.wrappingRemEuclid` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `u8::wrapping_shl` | `dev.rjc.rust.primitive.U8.wrappingShl` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::wrapping_shr` | `dev.rjc.rust.primitive.U8.wrappingShr` | `byte(byte, int)` | `byte(byte, int)` | same |
 | `u8::wrapping_sub` | `dev.rjc.rust.primitive.U8.wrappingSub` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `u8::wrapping_sub_signed` | `dev.rjc.rust.primitive.U8.wrappingSubSigned` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `usize::abs_diff` | `dev.rjc.rust.primitive.USize.absDiff` | `long(long, long)` | `long(long, long)` | same |
 | `usize::cast_signed` | `dev.rjc.rust.primitive.USize.castSigned` | `long(long)` | `long(long)` | same |
 | `usize::checked_add` | `dev.rjc.rust.primitive.USize.checkedAdd` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `usize::checked_add_signed` | `dev.rjc.rust.primitive.USize.checkedAddSigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `usize::checked_div` | `dev.rjc.rust.primitive.USize.checkedDiv` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `usize::checked_div_euclid` | `dev.rjc.rust.primitive.USize.checkedDivEuclid` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `usize::checked_ilog` | `dev.rjc.rust.primitive.USize.checkedIlog` | `Option<Integer>(long, long)` | `Option<Integer>(long, long)` | same |
+| `usize::checked_ilog10` | `dev.rjc.rust.primitive.USize.checkedIlog10` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `usize::checked_ilog2` | `dev.rjc.rust.primitive.USize.checkedIlog2` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `usize::checked_mul` | `dev.rjc.rust.primitive.USize.checkedMul` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `usize::checked_neg` | `dev.rjc.rust.primitive.USize.checkedNeg` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `usize::checked_next_multiple_of` | `dev.rjc.rust.primitive.USize.checkedNextMultipleOf` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `usize::checked_next_power_of_two` | `dev.rjc.rust.primitive.USize.checkedNextPowerOfTwo` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `usize::checked_pow` | `dev.rjc.rust.primitive.USize.checkedPow` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `usize::checked_rem` | `dev.rjc.rust.primitive.USize.checkedRem` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `usize::checked_rem_euclid` | `dev.rjc.rust.primitive.USize.checkedRemEuclid` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `usize::checked_shl` | `dev.rjc.rust.primitive.USize.checkedShl` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
 | `usize::checked_shr` | `dev.rjc.rust.primitive.USize.checkedShr` | `Option<Long>(long, int)` | `Option<Long>(long, int)` | same |
+| `usize::checked_signed_diff` | `dev.rjc.rust.primitive.USize.checkedSignedDiff` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `usize::checked_sub` | `dev.rjc.rust.primitive.USize.checkedSub` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
+| `usize::checked_sub_signed` | `dev.rjc.rust.primitive.USize.checkedSubSigned` | `Option<Long>(long, long)` | `Option<Long>(long, long)` | same |
 | `usize::count_ones` | `dev.rjc.rust.primitive.USize.countOnes` | `int(long)` | `int(long)` | same |
 | `usize::count_zeros` | `dev.rjc.rust.primitive.USize.countZeros` | `int(long)` | `int(long)` | same |
+| `usize::div_ceil` | `dev.rjc.rust.primitive.USize.divCeil` | `long(long, long)` | `long(long, long)` | same |
 | `usize::div_euclid` | `dev.rjc.rust.primitive.USize.divEuclid` | `long(long, long)` | `long(long, long)` | same |
+| `usize::from_be` | `dev.rjc.rust.primitive.USize.fromBe` | `long(long)` | `long(long)` | same |
+| `usize::from_le` | `dev.rjc.rust.primitive.USize.fromLe` | `long(long)` | `long(long)` | same |
+| `usize::ilog` | `dev.rjc.rust.primitive.USize.ilog` | `int(long, long)` | `int(long, long)` | same |
+| `usize::ilog10` | `dev.rjc.rust.primitive.USize.ilog10` | `int(long)` | `int(long)` | same |
 | `usize::ilog2` | `dev.rjc.rust.primitive.USize.ilog2` | `int(long)` | `int(long)` | same |
+| `usize::is_multiple_of` | `dev.rjc.rust.primitive.USize.isMultipleOf` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `usize::is_power_of_two` | `dev.rjc.rust.primitive.USize.isPowerOfTwo` | `boolean(long)` | `boolean(long)` | same |
+| `usize::isqrt` | `dev.rjc.rust.primitive.USize.isqrt` | `long(long)` | `long(long)` | same |
 | `usize::leading_ones` | `dev.rjc.rust.primitive.USize.leadingOnes` | `int(long)` | `int(long)` | same |
 | `usize::leading_zeros` | `dev.rjc.rust.primitive.USize.leadingZeros` | `int(long)` | `int(long)` | same |
+| `usize::max_value` | `dev.rjc.rust.primitive.USize.maxValue` | `long()` | `long()` | same |
+| `usize::midpoint` | `dev.rjc.rust.primitive.USize.midpoint` | `long(long, long)` | `long(long, long)` | same |
+| `usize::min_value` | `dev.rjc.rust.primitive.USize.minValue` | `long()` | `long()` | same |
 | `usize::rem_euclid` | `dev.rjc.rust.primitive.USize.remEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `usize::reverse_bits` | `dev.rjc.rust.primitive.USize.reverseBits` | `long(long)` | `long(long)` | same |
 | `usize::rotate_left` | `dev.rjc.rust.primitive.USize.rotateLeft` | `long(long, int)` | `long(long, int)` | same |
 | `usize::rotate_right` | `dev.rjc.rust.primitive.USize.rotateRight` | `long(long, int)` | `long(long, int)` | same |
 | `usize::saturating_add` | `dev.rjc.rust.primitive.USize.saturatingAdd` | `long(long, long)` | `long(long, long)` | same |
+| `usize::saturating_add_signed` | `dev.rjc.rust.primitive.USize.saturatingAddSigned` | `long(long, long)` | `long(long, long)` | same |
+| `usize::saturating_div` | `dev.rjc.rust.primitive.USize.saturatingDiv` | `long(long, long)` | `long(long, long)` | same |
 | `usize::saturating_mul` | `dev.rjc.rust.primitive.USize.saturatingMul` | `long(long, long)` | `long(long, long)` | same |
+| `usize::saturating_pow` | `dev.rjc.rust.primitive.USize.saturatingPow` | `long(long, int)` | `long(long, int)` | same |
 | `usize::saturating_sub` | `dev.rjc.rust.primitive.USize.saturatingSub` | `long(long, long)` | `long(long, long)` | same |
+| `usize::saturating_sub_signed` | `dev.rjc.rust.primitive.USize.saturatingSubSigned` | `long(long, long)` | `long(long, long)` | same |
 | `usize::strict_add` | `dev.rjc.rust.primitive.USize.strictAdd` | `long(long, long)` | `long(long, long)` | same |
+| `usize::strict_add_signed` | `dev.rjc.rust.primitive.USize.strictAddSigned` | `long(long, long)` | `long(long, long)` | same |
 | `usize::strict_div` | `dev.rjc.rust.primitive.USize.strictDiv` | `long(long, long)` | `long(long, long)` | same |
+| `usize::strict_div_euclid` | `dev.rjc.rust.primitive.USize.strictDivEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `usize::strict_mul` | `dev.rjc.rust.primitive.USize.strictMul` | `long(long, long)` | `long(long, long)` | same |
 | `usize::strict_neg` | `dev.rjc.rust.primitive.USize.strictNeg` | `long(long)` | `long(long)` | same |
+| `usize::strict_pow` | `dev.rjc.rust.primitive.USize.strictPow` | `long(long, int)` | `long(long, int)` | same |
 | `usize::strict_rem` | `dev.rjc.rust.primitive.USize.strictRem` | `long(long, long)` | `long(long, long)` | same |
+| `usize::strict_rem_euclid` | `dev.rjc.rust.primitive.USize.strictRemEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `usize::strict_shl` | `dev.rjc.rust.primitive.USize.strictShl` | `long(long, int)` | `long(long, int)` | same |
 | `usize::strict_shr` | `dev.rjc.rust.primitive.USize.strictShr` | `long(long, int)` | `long(long, int)` | same |
 | `usize::strict_sub` | `dev.rjc.rust.primitive.USize.strictSub` | `long(long, long)` | `long(long, long)` | same |
+| `usize::strict_sub_signed` | `dev.rjc.rust.primitive.USize.strictSubSigned` | `long(long, long)` | `long(long, long)` | same |
 | `usize::swap_bytes` | `dev.rjc.rust.primitive.USize.swapBytes` | `long(long)` | `long(long)` | same |
+| `usize::to_be` | `dev.rjc.rust.primitive.USize.toBe` | `long(long)` | `long(long)` | same |
+| `usize::to_le` | `dev.rjc.rust.primitive.USize.toLe` | `long(long)` | `long(long)` | same |
 | `usize::trailing_ones` | `dev.rjc.rust.primitive.USize.trailingOnes` | `int(long)` | `int(long)` | same |
 | `usize::trailing_zeros` | `dev.rjc.rust.primitive.USize.trailingZeros` | `int(long)` | `int(long)` | same |
 | `usize::unbounded_shl` | `dev.rjc.rust.primitive.USize.unboundedShl` | `long(long, int)` | `long(long, int)` | same |
 | `usize::unbounded_shr` | `dev.rjc.rust.primitive.USize.unboundedShr` | `long(long, int)` | `long(long, int)` | same |
 | `usize::wrapping_add` | `dev.rjc.rust.primitive.USize.wrappingAdd` | `long(long, long)` | `long(long, long)` | same |
+| `usize::wrapping_add_signed` | `dev.rjc.rust.primitive.USize.wrappingAddSigned` | `long(long, long)` | `long(long, long)` | same |
 | `usize::wrapping_div` | `dev.rjc.rust.primitive.USize.wrappingDiv` | `long(long, long)` | `long(long, long)` | same |
+| `usize::wrapping_div_euclid` | `dev.rjc.rust.primitive.USize.wrappingDivEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `usize::wrapping_mul` | `dev.rjc.rust.primitive.USize.wrappingMul` | `long(long, long)` | `long(long, long)` | same |
 | `usize::wrapping_neg` | `dev.rjc.rust.primitive.USize.wrappingNeg` | `long(long)` | `long(long)` | same |
 | `usize::wrapping_pow` | `dev.rjc.rust.primitive.USize.wrappingPow` | `long(long, int)` | `long(long, int)` | same |
 | `usize::wrapping_rem` | `dev.rjc.rust.primitive.USize.wrappingRem` | `long(long, long)` | `long(long, long)` | same |
+| `usize::wrapping_rem_euclid` | `dev.rjc.rust.primitive.USize.wrappingRemEuclid` | `long(long, long)` | `long(long, long)` | same |
 | `usize::wrapping_shl` | `dev.rjc.rust.primitive.USize.wrappingShl` | `long(long, int)` | `long(long, int)` | same |
 | `usize::wrapping_shr` | `dev.rjc.rust.primitive.USize.wrappingShr` | `long(long, int)` | `long(long, int)` | same |
 | `usize::wrapping_sub` | `dev.rjc.rust.primitive.USize.wrappingSub` | `long(long, long)` | `long(long, long)` | same |
+| `usize::wrapping_sub_signed` | `dev.rjc.rust.primitive.USize.wrappingSubSigned` | `long(long, long)` | `long(long, long)` | same |
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1288 exactly and 2747 with notes; 15850 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1295 exactly and 2805 with notes; 15785 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
 
 | Rust type | Functions |
 |---|---|
-| `std::io::Result` | 209 |
+| `std::io::Result` | 211 |
 | `core::sync::atomic::Ordering` | 131 |
-| `NonZero` | 44 |
 | `__m128i` | 43 |
 | `__m128` | 37 |
 | `__m256i` | 36 |
@@ -2964,6 +4432,7 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `float64x2_t` | 18 |
 | `process::Command` | 17 |
 | `Arc` | 16 |
+| `Rc` | 16 |
 
 ## Tags the snapshot does not contain
 

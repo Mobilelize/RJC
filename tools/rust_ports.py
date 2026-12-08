@@ -373,7 +373,10 @@ def translator(ports, items):
             tagged[port.item] = java
         elif "<" in port.instance:
             # The class of one instance, found where a signature names that instance by its full path.
-            instances[port.item + port.instance[port.instance.index("<"):]] = java
+            arguments = port.instance[port.instance.index("<"):]
+            # Also by the short name, which the snapshot writes when no other type shares it.
+            for name in rust_signature.class_map({port.item: java}, items):
+                instances[name + arguments] = java
     complete = {element: tuple(pair) for element, pair in slices.items() if all(pair)}
     return rust_signature.Translator(rust_signature.class_map(tagged, items), tuples, complete, instances)
 

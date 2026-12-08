@@ -31,7 +31,7 @@ def mut_class(integer):
 
 
 def iter_class(integer):
-    return "SliceIter" + integer.java_class
+    return "Iter" + integer.java_class
 
 
 def slices():

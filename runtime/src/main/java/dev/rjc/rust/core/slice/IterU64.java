@@ -16,13 +16,13 @@ import java.util.function.Predicate;
  * the real Rust iterator. Java's {@code for (x : slice)} is not provided: call {@code next()}.
  */
 @Rust(value = "core::slice::Iter", instance = "Iter<u64>")
-public final class SliceIterU64 {
+public final class IterU64 {
     private final long[] data;
     private int start;
     private int end;
 
     /** The iterator over a range of a Java array. Not a Rust function. */
-    public SliceIterU64(long[] data, int start, int end) {
+    public IterU64(long[] data, int start, int end) {
         this.data = data;
         this.start = start;
         this.end = end;

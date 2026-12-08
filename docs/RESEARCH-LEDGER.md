@@ -2080,3 +2080,16 @@ is MIT OR Apache-2.0; no implementation was copied.
   Adaptation, stated on each method: consuming functions were measured
   as `it.by_ref().f()`. Negative results: `sum` has no rule (overflow
   panics only with debug assertions); closures have no native form.
+- D055 (verified finding, 2026-12-08): integer families and the structs
+  `core::num::Saturating`, `core::num::NonZero` of Rust 1.94.1. Signatures
+  from the snapshot; bodies not read, except the two facts used as rules
+  and confirmed by execution: the mixed-sign overflow flag is the
+  same-sign flag inverted when `rhs` has its top bit set, and the `pow`
+  loop never squares the base after the last multiplication. Execution
+  evidence: every new function agrees with rustc on all cases of
+  `rust-families.tsv` (135,054 lines) on the first run of the test;
+  1,072 functions also run natively and agree. Signed `midpoint` rounds
+  towards zero (measured). Negative results: functions whose overflow
+  depends on debug assertions and float functions of unspecified
+  precision have no rule; one Java enum cannot hold 2,150 entries (javac:
+  "code too large"), so the table rows are a resource file.
