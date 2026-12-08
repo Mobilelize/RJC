@@ -2,6 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.slice.IterUSize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -15,7 +16,7 @@ import java.util.Arrays;
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
 @Rust(value = "slice", instance = "[usize]", part = "&[usize]")
-public final class SliceUSize {
+public final class SliceUSize implements IntoIterator<Long, IterUSize> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final long[] data;
     public final int offset;
@@ -162,5 +163,14 @@ public final class SliceUSize {
     public Option<Tuple2<SliceUSize, SliceUSize>> splitAtChecked(long mid) {
         if (Long.compareUnsigned(mid, length) > 0) return Option.none();
         return Option.some(new Tuple2<>(new SliceUSize(data, offset, (int) mid), new SliceUSize(data, offset + (int) mid, length - (int) mid)));
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code &[usize]}: the same iterator as {@code iter()}.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "&[usize]",
+            adapted = "Java has no associated type: the iterator is the class of core::slice::Iter")
+    @Override public IterUSize intoIter() {
+        return iter();
     }
 }

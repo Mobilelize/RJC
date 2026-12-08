@@ -2213,4 +2213,15 @@ is MIT OR Apache-2.0; no implementation was copied.
   inside. Evidence: `NativeExecutionTest`, example
   `RustIterators.blocks`, plain Java and native runs equal for 42 inputs
   (32 values, 10 `ArithmeticException` from inside a loop in a lambda).
+- D066 (verified finding, 2026-12-08): `core::ops::RangeInclusive` of
+  Rust 1.94.1, checked against rustc for ten integer types, not taken
+  from the source: Debug prints `1..=3` and adds ` (exhausted)` after
+  the last value was taken; `nth` that lands on `end` yields it and
+  exhausts the range; `(i64::MIN..=i64::MAX).count()` and the same for
+  `u64`, `isize`, `usize` panic. `Vec<T>: Extend<&T>` and `&[T]:
+  IntoIterator` accept a slice where an iterator is expected; a chain of
+  `&i32` items with `i32` items is E0271. Evidence: `RustSourcesTest`
+  20,760 cases equal on the JVM at the first run; `NativeExecutionTest`
+  example `RustIterators.everyday` and
+  `chainingReferencesWithValuesFailsTheBuild`.
 

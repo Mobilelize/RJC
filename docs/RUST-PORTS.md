@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 1658 | provided | has a Java counterpart (@Rust) |
+| 1664 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 157 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 4063 | open | stable, safe, on every target, no Java counterpart yet |
+| 4057 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -31,13 +31,15 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::vec::Vec` | 24 of 44 | 24 of 66 |
 | `core::cmp::Ordering` | 12 of 12 | 12 of 12 |
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
+| `core::iter::Copied` | 0 of 0 | 0 of 0 |
 | `core::iter::DoubleEndedIterator` | 4 of 5 | 4 of 6 |
 | `core::iter::Enumerate` | 0 of 0 | 0 of 1 |
 | `core::iter::Filter` | 0 of 0 | 0 of 0 |
 | `core::iter::FilterMap` | 0 of 0 | 0 of 0 |
 | `core::iter::Fuse` | 0 of 0 | 0 of 0 |
 | `core::iter::Inspect` | 0 of 0 | 0 of 0 |
-| `core::iter::Iterator` | 34 of 62 | 34 of 77 |
+| `core::iter::IntoIterator` | 1 of 3 | 1 of 3 |
+| `core::iter::Iterator` | 35 of 62 | 35 of 77 |
 | `core::iter::Map` | 0 of 0 | 0 of 0 |
 | `core::iter::MapWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Peekable` | 2 of 6 | 2 of 6 |
@@ -53,6 +55,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::num::Saturating` | 150 of 222 | 150 of 222 |
 | `core::num::Wrapping` | 10 of 12 | 10 of 228 |
 | `core::ops::Range` | 1 of 4 | 1 of 4 |
+| `core::ops::RangeInclusive` | 2 of 6 | 2 of 6 |
 | `core::option::Option` | 17 of 49 | 17 of 56 |
 | `core::result::Result` | 12 of 39 | 12 of 42 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
@@ -885,6 +888,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | part: u8 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | part: usize |
 | `core::iter::Chain` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Copied` | `dev.rjc.rust.core.iter.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::DoubleEndedIterator` | `dev.rjc.rust.core.iter.DoubleEndedIterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` |  |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterI16.nextBack` | part: IntoIter<i16> |
@@ -907,6 +911,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU64.nextBack` | part: Range<u64> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU8.nextBack` | part: Range<u8> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeUSize.nextBack` | part: Range<usize> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveI16.nextBack` | part: RangeInclusive<i16> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveI32.nextBack` | part: RangeInclusive<i32> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveI64.nextBack` | part: RangeInclusive<i64> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveI8.nextBack` | part: RangeInclusive<i8> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveISize.nextBack` | part: RangeInclusive<isize> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU16.nextBack` | part: RangeInclusive<u16> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU32.nextBack` | part: RangeInclusive<u32> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU64.nextBack` | part: RangeInclusive<u64> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU8.nextBack` | part: RangeInclusive<u8> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.nextBack` | part: RangeInclusive<usize> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Rev.nextBack` | part: Rev |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI16.nextBack` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI32.nextBack` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
@@ -929,6 +943,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeU64.nthBack` | part: Range<u64> |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeU8.nthBack` | part: Range<u8> |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeUSize.nthBack` | part: Range<usize> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveI16.nthBack` | part: RangeInclusive<i16> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveI32.nthBack` | part: RangeInclusive<i32> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveI64.nthBack` | part: RangeInclusive<i64> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveI8.nthBack` | part: RangeInclusive<i8> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveISize.nthBack` | part: RangeInclusive<isize> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveU16.nthBack` | part: RangeInclusive<u16> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveU32.nthBack` | part: RangeInclusive<u32> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveU64.nthBack` | part: RangeInclusive<u64> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveU8.nthBack` | part: RangeInclusive<u8> |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.nthBack` | part: RangeInclusive<usize> |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI16.nthBack` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI32.nthBack` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI64.nthBack` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -952,30 +976,43 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | part: core::slice::Iter<u64> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU8.len` | part: core::slice::Iter<u8> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterUSize.len` | part: core::slice::Iter<usize> |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
 | `core::iter::Filter` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FilterMap` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
 | `core::iter::Fuse` | `dev.rjc.rust.core.iter.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Inspect` | `dev.rjc.rust.core.iter.Inspect` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::IntoIterator` | `dev.rjc.rust.core.iter.IntoIterator` | adapted: Java has no associated type: T is Item and I is IntoIter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.IntoIterator.intoIter` |  |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI16.intoIter` | part: &[i16]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI32.intoIter` | part: &[i32]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI64.intoIter` | part: &[i64]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI8.intoIter` | part: &[i8]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceISize.intoIter` | part: &[isize]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU16.intoIter` | part: &[u16]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU32.intoIter` | part: &[u32]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU64.intoIter` | part: &[u64]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU8.intoIter` | part: &[u8]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceUSize.intoIter` | part: &[usize]; adapted: Java has no associated type: the iterator is the class of core::slice::Iter |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.Iterator.intoIter` | part: I; adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI16.intoIter` | part: Vec<i16>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI32.intoIter` | part: Vec<i32>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI64.intoIter` | part: Vec<i64>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
@@ -1010,6 +1047,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
 | `core::iter::Iterator::chain` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::copied` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.iter.Iterator.count` |  |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeI16.count` | part: Range<i16>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeI32.count` | part: Range<i32>; adapted: Rust moves the iterator; here it is left empty |
@@ -1021,6 +1059,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeU64.count` | part: Range<u64>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeU8.count` | part: Range<u8>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeUSize.count` | part: Range<usize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveI16.count` | part: RangeInclusive<i16>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveI32.count` | part: RangeInclusive<i32>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveI64.count` | part: RangeInclusive<i64>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveI8.count` | part: RangeInclusive<i8>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveISize.count` | part: RangeInclusive<isize>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveU16.count` | part: RangeInclusive<u16>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveU32.count` | part: RangeInclusive<u32>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveU64.count` | part: RangeInclusive<u64>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveU8.count` | part: RangeInclusive<u8>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.count` | part: RangeInclusive<usize>; adapted: Rust moves the iterator; here it is left empty; a range of every value of a 64-bit type has more values than a usize counts, and panics |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI16.count` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI32.count` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI64.count` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
@@ -1051,6 +1099,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeU64.last` | part: Range<u64>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeU8.last` | part: Range<u8>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeUSize.last` | part: Range<usize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveI16.last` | part: RangeInclusive<i16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveI32.last` | part: RangeInclusive<i32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveI64.last` | part: RangeInclusive<i64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveI8.last` | part: RangeInclusive<i8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveISize.last` | part: RangeInclusive<isize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveU16.last` | part: RangeInclusive<u16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveU32.last` | part: RangeInclusive<u32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveU64.last` | part: RangeInclusive<u64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveU8.last` | part: RangeInclusive<u8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.last` | part: RangeInclusive<usize>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI16.last` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI32.last` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI64.last` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
@@ -1083,6 +1141,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeU64.max` | part: Range<u64>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeU8.max` | part: Range<u8>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeUSize.max` | part: Range<usize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveI16.max` | part: RangeInclusive<i16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveI32.max` | part: RangeInclusive<i32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveI64.max` | part: RangeInclusive<i64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveI8.max` | part: RangeInclusive<i8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveISize.max` | part: RangeInclusive<isize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveU16.max` | part: RangeInclusive<u16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveU32.max` | part: RangeInclusive<u32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveU64.max` | part: RangeInclusive<u64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveU8.max` | part: RangeInclusive<u8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.max` | part: RangeInclusive<usize>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI16.max` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI32.max` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI64.max` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
@@ -1115,6 +1183,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeU64.min` | part: Range<u64>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeU8.min` | part: Range<u8>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeUSize.min` | part: Range<usize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveI16.min` | part: RangeInclusive<i16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveI32.min` | part: RangeInclusive<i32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveI64.min` | part: RangeInclusive<i64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveI8.min` | part: RangeInclusive<i8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveISize.min` | part: RangeInclusive<isize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveU16.min` | part: RangeInclusive<u16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveU32.min` | part: RangeInclusive<u32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveU64.min` | part: RangeInclusive<u64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveU8.min` | part: RangeInclusive<u8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.min` | part: RangeInclusive<usize>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI16.min` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI32.min` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterI64.min` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
@@ -1129,6 +1207,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::min_by_key` | `dev.rjc.rust.core.iter.Iterator.minByKey` |  |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Iterator.next` |  |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | part: Chain |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | part: Copied |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Enumerate.Long` | part: Enumerate |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | part: Filter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FilterMap.next` | part: FilterMap |
@@ -1157,6 +1236,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU64.next` | part: Range<u64> |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU8.next` | part: Range<u8> |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeUSize.next` | part: Range<usize> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveI16.next` | part: RangeInclusive<i16> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveI32.next` | part: RangeInclusive<i32> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveI64.next` | part: RangeInclusive<i64> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveI8.next` | part: RangeInclusive<i8> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveISize.next` | part: RangeInclusive<isize> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU16.next` | part: RangeInclusive<u16> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU32.next` | part: RangeInclusive<u32> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU64.next` | part: RangeInclusive<u64> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU8.next` | part: RangeInclusive<u8> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.next` | part: RangeInclusive<usize> |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | part: Rev |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | part: Skip |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.SkipWhile.next` | part: SkipWhile |
@@ -1185,6 +1274,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeU64.nth` | part: Range<u64> |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeU8.nth` | part: Range<u8> |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeUSize.nth` | part: Range<usize> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveI16.nth` | part: RangeInclusive<i16> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveI32.nth` | part: RangeInclusive<i32> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveI64.nth` | part: RangeInclusive<i64> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveI8.nth` | part: RangeInclusive<i8> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveISize.nth` | part: RangeInclusive<isize> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveU16.nth` | part: RangeInclusive<u16> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveU32.nth` | part: RangeInclusive<u32> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveU64.nth` | part: RangeInclusive<u64> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveU8.nth` | part: RangeInclusive<u8> |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.nth` | part: RangeInclusive<usize> |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI16.nth` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI32.nth` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI64.nth` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -1828,6 +1927,36 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeU64.isEmpty` | tagged more than once; give each a part |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeU8.isEmpty` | tagged more than once; give each a part |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeUSize.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveI16` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveI32` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveI64` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveI8` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveISize` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveU16` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveU32` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveU64` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI16.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI32.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI64.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI8.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveISize.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveU16.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveU32.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveU64.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveU8.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.isEmpty` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveI16.RangeInclusiveI16` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveI32.RangeInclusiveI32` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveI64.RangeInclusiveI64` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveI8.RangeInclusiveI8` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveISize.RangeInclusiveISize` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU16.RangeInclusiveU16` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU32.RangeInclusiveU32` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU64.RangeInclusiveU64` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU8.RangeInclusiveU8` | tagged more than once; give each a part |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.RangeInclusiveUSize` | tagged more than once; give each a part |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI16.rem` | part: Saturating<i16> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI32.rem` | part: Saturating<i32> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI64.rem` | part: Saturating<i64> |
@@ -4231,6 +4360,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeISize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveI16.nextBack` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveI32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveI64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveI8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveISize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU16.nextBack` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU16.nextBack` | `Option<Character>()` | `Option<Character>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
@@ -4252,6 +4391,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeI64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeI8.nthBack` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeISize.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveI16.nthBack` | `Option<Short>(long)` | `Option<Short>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveI32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveI64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveI8.nthBack` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveISize.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveU16.nthBack` | `Option<Character>(long)` | `Option<Character>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveU32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveU64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveU8.nthBack` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeU16.nthBack` | `Option<Character>(long)` | `Option<Character>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeU32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.ops.RangeU64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -4289,6 +4438,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU64.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterU64()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecU8.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterU8()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecUSize.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterUSize()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.IntoIterator.intoIter` | `no rule: Self::IntoIter: associated type` | `I()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.Iterator.intoIter` | `no rule: Self::IntoIter: associated type` | `S()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI16.intoIter` | `no rule: Self::IntoIter: associated type` | `IterI16()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI32.intoIter` | `no rule: Self::IntoIter: associated type` | `IterI32()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterI64()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI8.intoIter` | `no rule: Self::IntoIter: associated type` | `IterI8()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceISize.intoIter` | `no rule: Self::IntoIter: associated type` | `IterISize()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU16.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU16()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU32.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU32()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU64()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceU8.intoIter` | `no rule: Self::IntoIter: associated type` | `IterU8()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceUSize.intoIter` | `no rule: Self::IntoIter: associated type` | `IterUSize()` | differs, stated |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.iter.Iterator.all` | `boolean(Predicate<T>)` | `boolean(Predicate<T>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI16.all` | `boolean(Predicate<Short>)` | `boolean(Predicate<Short>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI32.all` | `boolean(Predicate<Integer>)` | `boolean(Predicate<Integer>)` | same |
@@ -4317,6 +4478,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeI64.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeI8.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeISize.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveI16.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveI32.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveI64.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveI8.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveISize.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveU16.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveU32.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveU64.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveU8.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeU16.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeU32.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeU64.count` | `long()` | `long()` | same |
@@ -4342,6 +4513,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeI64.last` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeI8.last` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeISize.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveI16.last` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveI32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveI64.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveI8.last` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveISize.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveU16.last` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveU32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveU64.last` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveU8.last` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.last` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeU16.last` | `Option<Character>()` | `Option<Character>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeU32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeU64.last` | `Option<Long>()` | `Option<Long>()` | same |
@@ -4372,6 +4553,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeI64.max` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeI8.max` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeISize.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveI16.max` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveI32.max` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveI64.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveI8.max` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveISize.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveU16.max` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveU32.max` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveU64.max` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveU8.max` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.max` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeU16.max` | `Option<Character>()` | `Option<Character>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeU32.max` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.ops.RangeU64.max` | `Option<Long>()` | `Option<Long>()` | same |
@@ -4404,6 +4595,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeI64.min` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeI8.min` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeISize.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveI16.min` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveI32.min` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveI64.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveI8.min` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveISize.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveU16.min` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveU32.min` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveU64.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveU8.min` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.min` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeU16.min` | `Option<Character>()` | `Option<Character>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeU32.min` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.ops.RangeU64.min` | `Option<Long>()` | `Option<Long>()` | same |
@@ -4432,6 +4633,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FilterMap.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Fuse.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
@@ -4451,6 +4653,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeI64.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeI8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeISize.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveI16.next` | `Option<Short>()` | `Option<Short>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveI32.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveI64.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveI8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveISize.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU16.next` | `Option<Character>()` | `Option<Character>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU32.next` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU64.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU16.next` | `Option<Character>()` | `Option<Character>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU32.next` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU64.next` | `Option<Long>()` | `Option<Long>()` | same |
@@ -4472,6 +4684,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeI64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeI8.nth` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeISize.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveI16.nth` | `Option<Short>(long)` | `Option<Short>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveI32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveI64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveI8.nth` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveISize.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveU16.nth` | `Option<Character>(long)` | `Option<Character>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveU32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveU64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveU8.nth` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeU16.nth` | `Option<Character>(long)` | `Option<Character>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeU32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeU64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -5046,6 +5268,26 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeU64.isEmpty` | `boolean()` | `boolean()` | same |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeU8.isEmpty` | `boolean()` | `boolean()` | same |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeUSize.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI16.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI32.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI64.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI8.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveISize.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveU16.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveU32.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveU64.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveU8.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.isEmpty` | `boolean()` | `boolean()` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveI16.RangeInclusiveI16` | `new(short, short)` | `new(short, short)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveI32.RangeInclusiveI32` | `new(int, int)` | `new(int, int)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveI64.RangeInclusiveI64` | `new(long, long)` | `new(long, long)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveI8.RangeInclusiveI8` | `new(byte, byte)` | `new(byte, byte)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveISize.RangeInclusiveISize` | `new(long, long)` | `new(long, long)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU16.RangeInclusiveU16` | `new(char, char)` | `new(char, char)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU32.RangeInclusiveU32` | `new(int, int)` | `new(int, int)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU64.RangeInclusiveU64` | `new(long, long)` | `new(long, long)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU8.RangeInclusiveU8` | `new(byte, byte)` | `new(byte, byte)` | same |
+| `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.RangeInclusiveUSize` | `new(long, long)` | `new(long, long)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI16.rem` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI32.rem` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI64.rem` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
@@ -6325,7 +6567,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1296 exactly and 2822 with notes; 15767 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1296 exactly and 2823 with notes; 15766 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

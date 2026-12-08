@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * The expected values in rust-iter.tsv were printed by a program compiled with rustc.
  */
 class RustIterTest {
-    static final int PIPELINES = 174;
+    static final int PIPELINES = 175;
     private static final int[][] SOURCES = {{}, {5}, {1, 2, 3}, {3, 1, 2, 2}, {7, 7, 9, 4, 1, -2}};
     private static final int[] OTHER = {9, 8, -3};
 
@@ -49,7 +49,7 @@ class RustIterTest {
             }
         }
         assertEquals(PIPELINES, seen.size(), "every generated chain needs cases");
-        assertEquals(15750, cases);
+        assertEquals(15840, cases);
     }
 
     private static String run(String pipeline, String end, int[] data) {
@@ -68,166 +68,167 @@ class RustIterTest {
             case "map" -> pipeline11(end, data);
             case "filter" -> pipeline12(end, data);
             case "rev" -> pipeline13(end, data);
-            case "takewhile" -> pipeline14(end, data);
-            case "skipwhile" -> pipeline15(end, data);
-            case "mapwhile" -> pipeline16(end, data);
-            case "filtermap" -> pipeline17(end, data);
-            case "fuse" -> pipeline18(end, data);
-            case "inspect" -> pipeline19(end, data);
-            case "peekable" -> pipeline20(end, data);
-            case "skip2_skip2" -> pipeline21(end, data);
-            case "skip2_take2" -> pipeline22(end, data);
-            case "skip2_step2" -> pipeline23(end, data);
-            case "skip2_chain" -> pipeline24(end, data);
-            case "skip2_zip" -> pipeline25(end, data);
-            case "skip2_enumerate" -> pipeline26(end, data);
-            case "skip2_map" -> pipeline27(end, data);
-            case "skip2_filter" -> pipeline28(end, data);
-            case "skip2_takewhile" -> pipeline29(end, data);
-            case "skip2_skipwhile" -> pipeline30(end, data);
-            case "skip2_filtermap" -> pipeline31(end, data);
-            case "skip2_peekable" -> pipeline32(end, data);
-            case "take2_skip2" -> pipeline33(end, data);
-            case "take2_take2" -> pipeline34(end, data);
-            case "take2_step2" -> pipeline35(end, data);
-            case "take2_chain" -> pipeline36(end, data);
-            case "take2_zip" -> pipeline37(end, data);
-            case "take2_enumerate" -> pipeline38(end, data);
-            case "take2_map" -> pipeline39(end, data);
-            case "take2_filter" -> pipeline40(end, data);
-            case "take2_takewhile" -> pipeline41(end, data);
-            case "take2_skipwhile" -> pipeline42(end, data);
-            case "take2_filtermap" -> pipeline43(end, data);
-            case "take2_peekable" -> pipeline44(end, data);
-            case "step2_skip2" -> pipeline45(end, data);
-            case "step2_take2" -> pipeline46(end, data);
-            case "step2_step2" -> pipeline47(end, data);
-            case "step2_chain" -> pipeline48(end, data);
-            case "step2_zip" -> pipeline49(end, data);
-            case "step2_enumerate" -> pipeline50(end, data);
-            case "step2_map" -> pipeline51(end, data);
-            case "step2_filter" -> pipeline52(end, data);
-            case "step2_takewhile" -> pipeline53(end, data);
-            case "step2_skipwhile" -> pipeline54(end, data);
-            case "step2_filtermap" -> pipeline55(end, data);
-            case "step2_peekable" -> pipeline56(end, data);
-            case "chain_skip2" -> pipeline57(end, data);
-            case "chain_take2" -> pipeline58(end, data);
-            case "chain_step2" -> pipeline59(end, data);
-            case "chain_chain" -> pipeline60(end, data);
-            case "chain_zip" -> pipeline61(end, data);
-            case "chain_enumerate" -> pipeline62(end, data);
-            case "chain_map" -> pipeline63(end, data);
-            case "chain_filter" -> pipeline64(end, data);
-            case "chain_takewhile" -> pipeline65(end, data);
-            case "chain_skipwhile" -> pipeline66(end, data);
-            case "chain_filtermap" -> pipeline67(end, data);
-            case "chain_peekable" -> pipeline68(end, data);
-            case "zip_skip2" -> pipeline69(end, data);
-            case "zip_take2" -> pipeline70(end, data);
-            case "zip_step2" -> pipeline71(end, data);
-            case "zip_zip" -> pipeline72(end, data);
-            case "zip_enumerate" -> pipeline73(end, data);
-            case "zip_map" -> pipeline74(end, data);
-            case "zip_filter" -> pipeline75(end, data);
-            case "zip_takewhile" -> pipeline76(end, data);
-            case "zip_skipwhile" -> pipeline77(end, data);
-            case "zip_filtermap" -> pipeline78(end, data);
-            case "zip_peekable" -> pipeline79(end, data);
-            case "enumerate_skip2" -> pipeline80(end, data);
-            case "enumerate_take2" -> pipeline81(end, data);
-            case "enumerate_step2" -> pipeline82(end, data);
-            case "enumerate_zip" -> pipeline83(end, data);
-            case "enumerate_enumerate" -> pipeline84(end, data);
-            case "enumerate_map" -> pipeline85(end, data);
-            case "enumerate_filter" -> pipeline86(end, data);
-            case "enumerate_takewhile" -> pipeline87(end, data);
-            case "enumerate_skipwhile" -> pipeline88(end, data);
-            case "enumerate_filtermap" -> pipeline89(end, data);
-            case "enumerate_peekable" -> pipeline90(end, data);
-            case "map_skip2" -> pipeline91(end, data);
-            case "map_take2" -> pipeline92(end, data);
-            case "map_step2" -> pipeline93(end, data);
-            case "map_zip" -> pipeline94(end, data);
-            case "map_enumerate" -> pipeline95(end, data);
-            case "map_map" -> pipeline96(end, data);
-            case "map_filter" -> pipeline97(end, data);
-            case "map_takewhile" -> pipeline98(end, data);
-            case "map_skipwhile" -> pipeline99(end, data);
-            case "map_filtermap" -> pipeline100(end, data);
-            case "map_peekable" -> pipeline101(end, data);
-            case "filter_skip2" -> pipeline102(end, data);
-            case "filter_take2" -> pipeline103(end, data);
-            case "filter_step2" -> pipeline104(end, data);
-            case "filter_chain" -> pipeline105(end, data);
-            case "filter_zip" -> pipeline106(end, data);
-            case "filter_enumerate" -> pipeline107(end, data);
-            case "filter_map" -> pipeline108(end, data);
-            case "filter_filter" -> pipeline109(end, data);
-            case "filter_takewhile" -> pipeline110(end, data);
-            case "filter_skipwhile" -> pipeline111(end, data);
-            case "filter_filtermap" -> pipeline112(end, data);
-            case "filter_peekable" -> pipeline113(end, data);
-            case "rev_skip2" -> pipeline114(end, data);
-            case "rev_take2" -> pipeline115(end, data);
-            case "rev_step2" -> pipeline116(end, data);
-            case "rev_chain" -> pipeline117(end, data);
-            case "rev_zip" -> pipeline118(end, data);
-            case "rev_enumerate" -> pipeline119(end, data);
-            case "rev_map" -> pipeline120(end, data);
-            case "rev_filter" -> pipeline121(end, data);
-            case "rev_rev" -> pipeline122(end, data);
-            case "rev_takewhile" -> pipeline123(end, data);
-            case "rev_skipwhile" -> pipeline124(end, data);
-            case "rev_filtermap" -> pipeline125(end, data);
-            case "rev_peekable" -> pipeline126(end, data);
-            case "takewhile_skip2" -> pipeline127(end, data);
-            case "takewhile_take2" -> pipeline128(end, data);
-            case "takewhile_step2" -> pipeline129(end, data);
-            case "takewhile_chain" -> pipeline130(end, data);
-            case "takewhile_zip" -> pipeline131(end, data);
-            case "takewhile_enumerate" -> pipeline132(end, data);
-            case "takewhile_map" -> pipeline133(end, data);
-            case "takewhile_filter" -> pipeline134(end, data);
-            case "takewhile_takewhile" -> pipeline135(end, data);
-            case "takewhile_skipwhile" -> pipeline136(end, data);
-            case "takewhile_filtermap" -> pipeline137(end, data);
-            case "takewhile_peekable" -> pipeline138(end, data);
-            case "skipwhile_skip2" -> pipeline139(end, data);
-            case "skipwhile_take2" -> pipeline140(end, data);
-            case "skipwhile_step2" -> pipeline141(end, data);
-            case "skipwhile_chain" -> pipeline142(end, data);
-            case "skipwhile_zip" -> pipeline143(end, data);
-            case "skipwhile_enumerate" -> pipeline144(end, data);
-            case "skipwhile_map" -> pipeline145(end, data);
-            case "skipwhile_filter" -> pipeline146(end, data);
-            case "skipwhile_takewhile" -> pipeline147(end, data);
-            case "skipwhile_skipwhile" -> pipeline148(end, data);
-            case "skipwhile_filtermap" -> pipeline149(end, data);
-            case "skipwhile_peekable" -> pipeline150(end, data);
-            case "filtermap_skip2" -> pipeline151(end, data);
-            case "filtermap_take2" -> pipeline152(end, data);
-            case "filtermap_step2" -> pipeline153(end, data);
-            case "filtermap_zip" -> pipeline154(end, data);
-            case "filtermap_enumerate" -> pipeline155(end, data);
-            case "filtermap_map" -> pipeline156(end, data);
-            case "filtermap_filter" -> pipeline157(end, data);
-            case "filtermap_takewhile" -> pipeline158(end, data);
-            case "filtermap_skipwhile" -> pipeline159(end, data);
-            case "filtermap_filtermap" -> pipeline160(end, data);
-            case "filtermap_peekable" -> pipeline161(end, data);
-            case "peekable_skip2" -> pipeline162(end, data);
-            case "peekable_take2" -> pipeline163(end, data);
-            case "peekable_step2" -> pipeline164(end, data);
-            case "peekable_chain" -> pipeline165(end, data);
-            case "peekable_zip" -> pipeline166(end, data);
-            case "peekable_enumerate" -> pipeline167(end, data);
-            case "peekable_map" -> pipeline168(end, data);
-            case "peekable_filter" -> pipeline169(end, data);
-            case "peekable_takewhile" -> pipeline170(end, data);
-            case "peekable_skipwhile" -> pipeline171(end, data);
-            case "peekable_filtermap" -> pipeline172(end, data);
-            case "peekable_peekable" -> pipeline173(end, data);
+            case "copied" -> pipeline14(end, data);
+            case "takewhile" -> pipeline15(end, data);
+            case "skipwhile" -> pipeline16(end, data);
+            case "mapwhile" -> pipeline17(end, data);
+            case "filtermap" -> pipeline18(end, data);
+            case "fuse" -> pipeline19(end, data);
+            case "inspect" -> pipeline20(end, data);
+            case "peekable" -> pipeline21(end, data);
+            case "skip2_skip2" -> pipeline22(end, data);
+            case "skip2_take2" -> pipeline23(end, data);
+            case "skip2_step2" -> pipeline24(end, data);
+            case "skip2_chain" -> pipeline25(end, data);
+            case "skip2_zip" -> pipeline26(end, data);
+            case "skip2_enumerate" -> pipeline27(end, data);
+            case "skip2_map" -> pipeline28(end, data);
+            case "skip2_filter" -> pipeline29(end, data);
+            case "skip2_takewhile" -> pipeline30(end, data);
+            case "skip2_skipwhile" -> pipeline31(end, data);
+            case "skip2_filtermap" -> pipeline32(end, data);
+            case "skip2_peekable" -> pipeline33(end, data);
+            case "take2_skip2" -> pipeline34(end, data);
+            case "take2_take2" -> pipeline35(end, data);
+            case "take2_step2" -> pipeline36(end, data);
+            case "take2_chain" -> pipeline37(end, data);
+            case "take2_zip" -> pipeline38(end, data);
+            case "take2_enumerate" -> pipeline39(end, data);
+            case "take2_map" -> pipeline40(end, data);
+            case "take2_filter" -> pipeline41(end, data);
+            case "take2_takewhile" -> pipeline42(end, data);
+            case "take2_skipwhile" -> pipeline43(end, data);
+            case "take2_filtermap" -> pipeline44(end, data);
+            case "take2_peekable" -> pipeline45(end, data);
+            case "step2_skip2" -> pipeline46(end, data);
+            case "step2_take2" -> pipeline47(end, data);
+            case "step2_step2" -> pipeline48(end, data);
+            case "step2_chain" -> pipeline49(end, data);
+            case "step2_zip" -> pipeline50(end, data);
+            case "step2_enumerate" -> pipeline51(end, data);
+            case "step2_map" -> pipeline52(end, data);
+            case "step2_filter" -> pipeline53(end, data);
+            case "step2_takewhile" -> pipeline54(end, data);
+            case "step2_skipwhile" -> pipeline55(end, data);
+            case "step2_filtermap" -> pipeline56(end, data);
+            case "step2_peekable" -> pipeline57(end, data);
+            case "chain_skip2" -> pipeline58(end, data);
+            case "chain_take2" -> pipeline59(end, data);
+            case "chain_step2" -> pipeline60(end, data);
+            case "chain_chain" -> pipeline61(end, data);
+            case "chain_zip" -> pipeline62(end, data);
+            case "chain_enumerate" -> pipeline63(end, data);
+            case "chain_map" -> pipeline64(end, data);
+            case "chain_filter" -> pipeline65(end, data);
+            case "chain_takewhile" -> pipeline66(end, data);
+            case "chain_skipwhile" -> pipeline67(end, data);
+            case "chain_filtermap" -> pipeline68(end, data);
+            case "chain_peekable" -> pipeline69(end, data);
+            case "zip_skip2" -> pipeline70(end, data);
+            case "zip_take2" -> pipeline71(end, data);
+            case "zip_step2" -> pipeline72(end, data);
+            case "zip_zip" -> pipeline73(end, data);
+            case "zip_enumerate" -> pipeline74(end, data);
+            case "zip_map" -> pipeline75(end, data);
+            case "zip_filter" -> pipeline76(end, data);
+            case "zip_takewhile" -> pipeline77(end, data);
+            case "zip_skipwhile" -> pipeline78(end, data);
+            case "zip_filtermap" -> pipeline79(end, data);
+            case "zip_peekable" -> pipeline80(end, data);
+            case "enumerate_skip2" -> pipeline81(end, data);
+            case "enumerate_take2" -> pipeline82(end, data);
+            case "enumerate_step2" -> pipeline83(end, data);
+            case "enumerate_zip" -> pipeline84(end, data);
+            case "enumerate_enumerate" -> pipeline85(end, data);
+            case "enumerate_map" -> pipeline86(end, data);
+            case "enumerate_filter" -> pipeline87(end, data);
+            case "enumerate_takewhile" -> pipeline88(end, data);
+            case "enumerate_skipwhile" -> pipeline89(end, data);
+            case "enumerate_filtermap" -> pipeline90(end, data);
+            case "enumerate_peekable" -> pipeline91(end, data);
+            case "map_skip2" -> pipeline92(end, data);
+            case "map_take2" -> pipeline93(end, data);
+            case "map_step2" -> pipeline94(end, data);
+            case "map_zip" -> pipeline95(end, data);
+            case "map_enumerate" -> pipeline96(end, data);
+            case "map_map" -> pipeline97(end, data);
+            case "map_filter" -> pipeline98(end, data);
+            case "map_takewhile" -> pipeline99(end, data);
+            case "map_skipwhile" -> pipeline100(end, data);
+            case "map_filtermap" -> pipeline101(end, data);
+            case "map_peekable" -> pipeline102(end, data);
+            case "filter_skip2" -> pipeline103(end, data);
+            case "filter_take2" -> pipeline104(end, data);
+            case "filter_step2" -> pipeline105(end, data);
+            case "filter_chain" -> pipeline106(end, data);
+            case "filter_zip" -> pipeline107(end, data);
+            case "filter_enumerate" -> pipeline108(end, data);
+            case "filter_map" -> pipeline109(end, data);
+            case "filter_filter" -> pipeline110(end, data);
+            case "filter_takewhile" -> pipeline111(end, data);
+            case "filter_skipwhile" -> pipeline112(end, data);
+            case "filter_filtermap" -> pipeline113(end, data);
+            case "filter_peekable" -> pipeline114(end, data);
+            case "rev_skip2" -> pipeline115(end, data);
+            case "rev_take2" -> pipeline116(end, data);
+            case "rev_step2" -> pipeline117(end, data);
+            case "rev_chain" -> pipeline118(end, data);
+            case "rev_zip" -> pipeline119(end, data);
+            case "rev_enumerate" -> pipeline120(end, data);
+            case "rev_map" -> pipeline121(end, data);
+            case "rev_filter" -> pipeline122(end, data);
+            case "rev_rev" -> pipeline123(end, data);
+            case "rev_takewhile" -> pipeline124(end, data);
+            case "rev_skipwhile" -> pipeline125(end, data);
+            case "rev_filtermap" -> pipeline126(end, data);
+            case "rev_peekable" -> pipeline127(end, data);
+            case "takewhile_skip2" -> pipeline128(end, data);
+            case "takewhile_take2" -> pipeline129(end, data);
+            case "takewhile_step2" -> pipeline130(end, data);
+            case "takewhile_chain" -> pipeline131(end, data);
+            case "takewhile_zip" -> pipeline132(end, data);
+            case "takewhile_enumerate" -> pipeline133(end, data);
+            case "takewhile_map" -> pipeline134(end, data);
+            case "takewhile_filter" -> pipeline135(end, data);
+            case "takewhile_takewhile" -> pipeline136(end, data);
+            case "takewhile_skipwhile" -> pipeline137(end, data);
+            case "takewhile_filtermap" -> pipeline138(end, data);
+            case "takewhile_peekable" -> pipeline139(end, data);
+            case "skipwhile_skip2" -> pipeline140(end, data);
+            case "skipwhile_take2" -> pipeline141(end, data);
+            case "skipwhile_step2" -> pipeline142(end, data);
+            case "skipwhile_chain" -> pipeline143(end, data);
+            case "skipwhile_zip" -> pipeline144(end, data);
+            case "skipwhile_enumerate" -> pipeline145(end, data);
+            case "skipwhile_map" -> pipeline146(end, data);
+            case "skipwhile_filter" -> pipeline147(end, data);
+            case "skipwhile_takewhile" -> pipeline148(end, data);
+            case "skipwhile_skipwhile" -> pipeline149(end, data);
+            case "skipwhile_filtermap" -> pipeline150(end, data);
+            case "skipwhile_peekable" -> pipeline151(end, data);
+            case "filtermap_skip2" -> pipeline152(end, data);
+            case "filtermap_take2" -> pipeline153(end, data);
+            case "filtermap_step2" -> pipeline154(end, data);
+            case "filtermap_zip" -> pipeline155(end, data);
+            case "filtermap_enumerate" -> pipeline156(end, data);
+            case "filtermap_map" -> pipeline157(end, data);
+            case "filtermap_filter" -> pipeline158(end, data);
+            case "filtermap_takewhile" -> pipeline159(end, data);
+            case "filtermap_skipwhile" -> pipeline160(end, data);
+            case "filtermap_filtermap" -> pipeline161(end, data);
+            case "filtermap_peekable" -> pipeline162(end, data);
+            case "peekable_skip2" -> pipeline163(end, data);
+            case "peekable_take2" -> pipeline164(end, data);
+            case "peekable_step2" -> pipeline165(end, data);
+            case "peekable_chain" -> pipeline166(end, data);
+            case "peekable_zip" -> pipeline167(end, data);
+            case "peekable_enumerate" -> pipeline168(end, data);
+            case "peekable_map" -> pipeline169(end, data);
+            case "peekable_filter" -> pipeline170(end, data);
+            case "peekable_takewhile" -> pipeline171(end, data);
+            case "peekable_skipwhile" -> pipeline172(end, data);
+            case "peekable_filtermap" -> pipeline173(end, data);
+            case "peekable_peekable" -> pipeline174(end, data);
             default -> throw new AssertionError("no generated chain " + pipeline);
         };
     }
@@ -635,6 +636,30 @@ class RustIterTest {
 
     private static String pipeline14(String end, int[] data) {
         return switch (end) {
+            case "count" -> show(source(data).copied().count());
+            case "last" -> show(source(data).copied().last());
+            case "nth0" -> show(source(data).copied().nth(0L));
+            case "nth2" -> show(source(data).copied().nth(2L));
+            case "all" -> show(source(data).copied().all(v -> val(v) > 1));
+            case "any" -> show(source(data).copied().any(v -> val(v) > 6));
+            case "position" -> show(source(data).copied().position(v -> val(v) > 2));
+            case "find" -> show(source(data).copied().find(v -> val(v) > 2));
+            case "fold" -> show(source(data).copied().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).copied().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).copied().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).copied().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).copied().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).copied().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).copied().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).copied());
+            case "drain" -> drain(source(data).copied());
+            case "seen" -> seen(source(data).copied());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline15(String end, int[] data) {
+        return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).last());
             case "nth0" -> show(source(data).takeWhile(v -> val(v) < 7).nth(0L));
@@ -657,7 +682,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline15(String end, int[] data) {
+    private static String pipeline16(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).last());
@@ -681,7 +706,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline16(String end, int[] data) {
+    private static String pipeline17(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).count());
             case "last" -> show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).last());
@@ -705,7 +730,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline17(String end, int[] data) {
+    private static String pipeline18(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -729,7 +754,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline18(String end, int[] data) {
+    private static String pipeline19(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).fuse().count());
             case "last" -> show(source(data).fuse().last());
@@ -753,7 +778,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline19(String end, int[] data) {
+    private static String pipeline20(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).inspect(v -> seen = seen * 7 + val(v)).count());
             case "last" -> show(source(data).inspect(v -> seen = seen * 7 + val(v)).last());
@@ -777,7 +802,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline20(String end, int[] data) {
+    private static String pipeline21(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().count());
             case "last" -> show(source(data).peekable().last());
@@ -802,7 +827,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline21(String end, int[] data) {
+    private static String pipeline22(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).skip(2L).count());
             case "last" -> show(source(data).skip(2L).skip(2L).last());
@@ -826,7 +851,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline22(String end, int[] data) {
+    private static String pipeline23(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).take(2L).count());
             case "last" -> show(source(data).skip(2L).take(2L).last());
@@ -850,7 +875,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline23(String end, int[] data) {
+    private static String pipeline24(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).stepBy(2L).count());
             case "last" -> show(source(data).skip(2L).stepBy(2L).last());
@@ -874,7 +899,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline24(String end, int[] data) {
+    private static String pipeline25(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).chain(other()).count());
             case "last" -> show(source(data).skip(2L).chain(other()).last());
@@ -898,7 +923,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline25(String end, int[] data) {
+    private static String pipeline26(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).zip(other()).count());
             case "last" -> show(source(data).skip(2L).zip(other()).last());
@@ -922,7 +947,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline26(String end, int[] data) {
+    private static String pipeline27(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).enumerate().count());
             case "last" -> show(source(data).skip(2L).enumerate().last());
@@ -946,7 +971,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline27(String end, int[] data) {
+    private static String pipeline28(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).skip(2L).map(v -> val(v) * 2).last());
@@ -970,7 +995,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline28(String end, int[] data) {
+    private static String pipeline29(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).last());
@@ -994,7 +1019,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline29(String end, int[] data) {
+    private static String pipeline30(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).last());
@@ -1018,7 +1043,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline30(String end, int[] data) {
+    private static String pipeline31(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).last());
@@ -1042,7 +1067,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline31(String end, int[] data) {
+    private static String pipeline32(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -1066,7 +1091,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline32(String end, int[] data) {
+    private static String pipeline33(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).peekable().count());
             case "last" -> show(source(data).skip(2L).peekable().last());
@@ -1091,7 +1116,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline33(String end, int[] data) {
+    private static String pipeline34(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).skip(2L).count());
             case "last" -> show(source(data).take(2L).skip(2L).last());
@@ -1115,7 +1140,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline34(String end, int[] data) {
+    private static String pipeline35(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).take(2L).count());
             case "last" -> show(source(data).take(2L).take(2L).last());
@@ -1139,7 +1164,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline35(String end, int[] data) {
+    private static String pipeline36(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).stepBy(2L).count());
             case "last" -> show(source(data).take(2L).stepBy(2L).last());
@@ -1163,7 +1188,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline36(String end, int[] data) {
+    private static String pipeline37(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).chain(other()).count());
             case "last" -> show(source(data).take(2L).chain(other()).last());
@@ -1187,7 +1212,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline37(String end, int[] data) {
+    private static String pipeline38(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).zip(other()).count());
             case "last" -> show(source(data).take(2L).zip(other()).last());
@@ -1211,7 +1236,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline38(String end, int[] data) {
+    private static String pipeline39(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).enumerate().count());
             case "last" -> show(source(data).take(2L).enumerate().last());
@@ -1235,7 +1260,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline39(String end, int[] data) {
+    private static String pipeline40(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).take(2L).map(v -> val(v) * 2).last());
@@ -1259,7 +1284,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline40(String end, int[] data) {
+    private static String pipeline41(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).last());
@@ -1283,7 +1308,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline41(String end, int[] data) {
+    private static String pipeline42(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).last());
@@ -1307,7 +1332,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline42(String end, int[] data) {
+    private static String pipeline43(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).last());
@@ -1331,7 +1356,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline43(String end, int[] data) {
+    private static String pipeline44(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -1355,7 +1380,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline44(String end, int[] data) {
+    private static String pipeline45(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).peekable().count());
             case "last" -> show(source(data).take(2L).peekable().last());
@@ -1380,7 +1405,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline45(String end, int[] data) {
+    private static String pipeline46(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).skip(2L).count());
             case "last" -> show(source(data).stepBy(2L).skip(2L).last());
@@ -1404,7 +1429,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline46(String end, int[] data) {
+    private static String pipeline47(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).take(2L).count());
             case "last" -> show(source(data).stepBy(2L).take(2L).last());
@@ -1428,7 +1453,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline47(String end, int[] data) {
+    private static String pipeline48(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).stepBy(2L).count());
             case "last" -> show(source(data).stepBy(2L).stepBy(2L).last());
@@ -1452,7 +1477,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline48(String end, int[] data) {
+    private static String pipeline49(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).chain(other()).count());
             case "last" -> show(source(data).stepBy(2L).chain(other()).last());
@@ -1476,7 +1501,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline49(String end, int[] data) {
+    private static String pipeline50(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).zip(other()).count());
             case "last" -> show(source(data).stepBy(2L).zip(other()).last());
@@ -1500,7 +1525,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline50(String end, int[] data) {
+    private static String pipeline51(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).enumerate().count());
             case "last" -> show(source(data).stepBy(2L).enumerate().last());
@@ -1524,7 +1549,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline51(String end, int[] data) {
+    private static String pipeline52(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).last());
@@ -1548,7 +1573,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline52(String end, int[] data) {
+    private static String pipeline53(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).last());
@@ -1572,7 +1597,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline53(String end, int[] data) {
+    private static String pipeline54(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).last());
@@ -1596,7 +1621,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline54(String end, int[] data) {
+    private static String pipeline55(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).last());
@@ -1620,7 +1645,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline55(String end, int[] data) {
+    private static String pipeline56(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -1644,7 +1669,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline56(String end, int[] data) {
+    private static String pipeline57(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).peekable().count());
             case "last" -> show(source(data).stepBy(2L).peekable().last());
@@ -1669,7 +1694,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline57(String end, int[] data) {
+    private static String pipeline58(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).skip(2L).count());
             case "last" -> show(source(data).chain(other()).skip(2L).last());
@@ -1693,7 +1718,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline58(String end, int[] data) {
+    private static String pipeline59(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).take(2L).count());
             case "last" -> show(source(data).chain(other()).take(2L).last());
@@ -1717,7 +1742,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline59(String end, int[] data) {
+    private static String pipeline60(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).stepBy(2L).count());
             case "last" -> show(source(data).chain(other()).stepBy(2L).last());
@@ -1741,7 +1766,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline60(String end, int[] data) {
+    private static String pipeline61(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).chain(other()).count());
             case "last" -> show(source(data).chain(other()).chain(other()).last());
@@ -1765,7 +1790,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline61(String end, int[] data) {
+    private static String pipeline62(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).zip(other()).count());
             case "last" -> show(source(data).chain(other()).zip(other()).last());
@@ -1789,7 +1814,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline62(String end, int[] data) {
+    private static String pipeline63(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).enumerate().count());
             case "last" -> show(source(data).chain(other()).enumerate().last());
@@ -1813,7 +1838,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline63(String end, int[] data) {
+    private static String pipeline64(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).chain(other()).map(v -> val(v) * 2).last());
@@ -1837,7 +1862,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline64(String end, int[] data) {
+    private static String pipeline65(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).last());
@@ -1861,7 +1886,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline65(String end, int[] data) {
+    private static String pipeline66(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).last());
@@ -1885,7 +1910,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline66(String end, int[] data) {
+    private static String pipeline67(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).last());
@@ -1909,7 +1934,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline67(String end, int[] data) {
+    private static String pipeline68(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -1933,7 +1958,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline68(String end, int[] data) {
+    private static String pipeline69(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).peekable().count());
             case "last" -> show(source(data).chain(other()).peekable().last());
@@ -1958,7 +1983,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline69(String end, int[] data) {
+    private static String pipeline70(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).skip(2L).count());
             case "last" -> show(source(data).zip(other()).skip(2L).last());
@@ -1982,7 +2007,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline70(String end, int[] data) {
+    private static String pipeline71(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).take(2L).count());
             case "last" -> show(source(data).zip(other()).take(2L).last());
@@ -2006,7 +2031,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline71(String end, int[] data) {
+    private static String pipeline72(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).stepBy(2L).count());
             case "last" -> show(source(data).zip(other()).stepBy(2L).last());
@@ -2030,7 +2055,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline72(String end, int[] data) {
+    private static String pipeline73(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).zip(other()).count());
             case "last" -> show(source(data).zip(other()).zip(other()).last());
@@ -2054,7 +2079,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline73(String end, int[] data) {
+    private static String pipeline74(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).enumerate().count());
             case "last" -> show(source(data).zip(other()).enumerate().last());
@@ -2078,7 +2103,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline74(String end, int[] data) {
+    private static String pipeline75(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).zip(other()).map(v -> val(v) * 2).last());
@@ -2102,7 +2127,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline75(String end, int[] data) {
+    private static String pipeline76(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).last());
@@ -2126,7 +2151,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline76(String end, int[] data) {
+    private static String pipeline77(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).last());
@@ -2150,7 +2175,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline77(String end, int[] data) {
+    private static String pipeline78(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).last());
@@ -2174,7 +2199,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline78(String end, int[] data) {
+    private static String pipeline79(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -2198,7 +2223,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline79(String end, int[] data) {
+    private static String pipeline80(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).peekable().count());
             case "last" -> show(source(data).zip(other()).peekable().last());
@@ -2223,7 +2248,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline80(String end, int[] data) {
+    private static String pipeline81(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().skip(2L).count());
             case "last" -> show(source(data).enumerate().skip(2L).last());
@@ -2247,7 +2272,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline81(String end, int[] data) {
+    private static String pipeline82(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().take(2L).count());
             case "last" -> show(source(data).enumerate().take(2L).last());
@@ -2271,7 +2296,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline82(String end, int[] data) {
+    private static String pipeline83(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().stepBy(2L).count());
             case "last" -> show(source(data).enumerate().stepBy(2L).last());
@@ -2295,7 +2320,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline83(String end, int[] data) {
+    private static String pipeline84(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().zip(other()).count());
             case "last" -> show(source(data).enumerate().zip(other()).last());
@@ -2319,7 +2344,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline84(String end, int[] data) {
+    private static String pipeline85(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().enumerate().count());
             case "last" -> show(source(data).enumerate().enumerate().last());
@@ -2343,7 +2368,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline85(String end, int[] data) {
+    private static String pipeline86(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().map(v -> val(v) * 2).count());
             case "last" -> show(source(data).enumerate().map(v -> val(v) * 2).last());
@@ -2367,7 +2392,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline86(String end, int[] data) {
+    private static String pipeline87(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).last());
@@ -2391,7 +2416,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline87(String end, int[] data) {
+    private static String pipeline88(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).last());
@@ -2415,7 +2440,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline88(String end, int[] data) {
+    private static String pipeline89(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).last());
@@ -2439,7 +2464,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline89(String end, int[] data) {
+    private static String pipeline90(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -2463,7 +2488,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline90(String end, int[] data) {
+    private static String pipeline91(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().peekable().count());
             case "last" -> show(source(data).enumerate().peekable().last());
@@ -2488,7 +2513,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline91(String end, int[] data) {
+    private static String pipeline92(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).skip(2L).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).skip(2L).last());
@@ -2512,7 +2537,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline92(String end, int[] data) {
+    private static String pipeline93(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).take(2L).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).take(2L).last());
@@ -2536,7 +2561,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline93(String end, int[] data) {
+    private static String pipeline94(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).last());
@@ -2560,7 +2585,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline94(String end, int[] data) {
+    private static String pipeline95(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).zip(other()).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).zip(other()).last());
@@ -2584,7 +2609,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline95(String end, int[] data) {
+    private static String pipeline96(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).enumerate().count());
             case "last" -> show(source(data).map(v -> val(v) * 2).enumerate().last());
@@ -2608,7 +2633,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline96(String end, int[] data) {
+    private static String pipeline97(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).last());
@@ -2632,7 +2657,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline97(String end, int[] data) {
+    private static String pipeline98(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).last());
@@ -2656,7 +2681,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline98(String end, int[] data) {
+    private static String pipeline99(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).last());
@@ -2680,7 +2705,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline99(String end, int[] data) {
+    private static String pipeline100(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).last());
@@ -2704,7 +2729,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline100(String end, int[] data) {
+    private static String pipeline101(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -2728,7 +2753,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline101(String end, int[] data) {
+    private static String pipeline102(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).peekable().count());
             case "last" -> show(source(data).map(v -> val(v) * 2).peekable().last());
@@ -2753,7 +2778,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline102(String end, int[] data) {
+    private static String pipeline103(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).last());
@@ -2777,7 +2802,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline103(String end, int[] data) {
+    private static String pipeline104(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).last());
@@ -2801,7 +2826,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline104(String end, int[] data) {
+    private static String pipeline105(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).last());
@@ -2825,7 +2850,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline105(String end, int[] data) {
+    private static String pipeline106(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).last());
@@ -2849,7 +2874,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline106(String end, int[] data) {
+    private static String pipeline107(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).last());
@@ -2873,7 +2898,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline107(String end, int[] data) {
+    private static String pipeline108(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().last());
@@ -2897,7 +2922,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline108(String end, int[] data) {
+    private static String pipeline109(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).last());
@@ -2921,7 +2946,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline109(String end, int[] data) {
+    private static String pipeline110(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).last());
@@ -2945,7 +2970,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline110(String end, int[] data) {
+    private static String pipeline111(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).last());
@@ -2969,7 +2994,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline111(String end, int[] data) {
+    private static String pipeline112(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).last());
@@ -2993,7 +3018,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline112(String end, int[] data) {
+    private static String pipeline113(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -3017,7 +3042,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline113(String end, int[] data) {
+    private static String pipeline114(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().last());
@@ -3042,7 +3067,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline114(String end, int[] data) {
+    private static String pipeline115(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().skip(2L).count());
             case "last" -> show(source(data).rev().skip(2L).last());
@@ -3066,7 +3091,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline115(String end, int[] data) {
+    private static String pipeline116(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().take(2L).count());
             case "last" -> show(source(data).rev().take(2L).last());
@@ -3090,7 +3115,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline116(String end, int[] data) {
+    private static String pipeline117(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().stepBy(2L).count());
             case "last" -> show(source(data).rev().stepBy(2L).last());
@@ -3114,7 +3139,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline117(String end, int[] data) {
+    private static String pipeline118(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().chain(other()).count());
             case "last" -> show(source(data).rev().chain(other()).last());
@@ -3138,7 +3163,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline118(String end, int[] data) {
+    private static String pipeline119(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().zip(other()).count());
             case "last" -> show(source(data).rev().zip(other()).last());
@@ -3162,7 +3187,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline119(String end, int[] data) {
+    private static String pipeline120(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().enumerate().count());
             case "last" -> show(source(data).rev().enumerate().last());
@@ -3186,7 +3211,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline120(String end, int[] data) {
+    private static String pipeline121(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().map(v -> val(v) * 2).count());
             case "last" -> show(source(data).rev().map(v -> val(v) * 2).last());
@@ -3210,7 +3235,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline121(String end, int[] data) {
+    private static String pipeline122(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).last());
@@ -3234,7 +3259,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline122(String end, int[] data) {
+    private static String pipeline123(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().rev().count());
             case "last" -> show(source(data).rev().rev().last());
@@ -3260,7 +3285,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline123(String end, int[] data) {
+    private static String pipeline124(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).rev().takeWhile(v -> val(v) < 7).last());
@@ -3284,7 +3309,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline124(String end, int[] data) {
+    private static String pipeline125(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).rev().skipWhile(v -> val(v) < 3).last());
@@ -3308,7 +3333,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline125(String end, int[] data) {
+    private static String pipeline126(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -3332,7 +3357,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline126(String end, int[] data) {
+    private static String pipeline127(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().peekable().count());
             case "last" -> show(source(data).rev().peekable().last());
@@ -3357,7 +3382,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline127(String end, int[] data) {
+    private static String pipeline128(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).last());
@@ -3381,7 +3406,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline128(String end, int[] data) {
+    private static String pipeline129(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).last());
@@ -3405,7 +3430,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline129(String end, int[] data) {
+    private static String pipeline130(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).last());
@@ -3429,7 +3454,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline130(String end, int[] data) {
+    private static String pipeline131(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).last());
@@ -3453,7 +3478,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline131(String end, int[] data) {
+    private static String pipeline132(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).last());
@@ -3477,7 +3502,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline132(String end, int[] data) {
+    private static String pipeline133(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().last());
@@ -3501,7 +3526,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline133(String end, int[] data) {
+    private static String pipeline134(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).last());
@@ -3525,7 +3550,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline134(String end, int[] data) {
+    private static String pipeline135(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).last());
@@ -3549,7 +3574,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline135(String end, int[] data) {
+    private static String pipeline136(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).last());
@@ -3573,7 +3598,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline136(String end, int[] data) {
+    private static String pipeline137(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).last());
@@ -3597,7 +3622,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline137(String end, int[] data) {
+    private static String pipeline138(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -3621,7 +3646,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline138(String end, int[] data) {
+    private static String pipeline139(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().last());
@@ -3646,7 +3671,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline139(String end, int[] data) {
+    private static String pipeline140(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).last());
@@ -3670,7 +3695,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline140(String end, int[] data) {
+    private static String pipeline141(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).last());
@@ -3694,7 +3719,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline141(String end, int[] data) {
+    private static String pipeline142(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).last());
@@ -3718,7 +3743,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline142(String end, int[] data) {
+    private static String pipeline143(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).last());
@@ -3742,7 +3767,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline143(String end, int[] data) {
+    private static String pipeline144(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).last());
@@ -3766,7 +3791,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline144(String end, int[] data) {
+    private static String pipeline145(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().last());
@@ -3790,7 +3815,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline145(String end, int[] data) {
+    private static String pipeline146(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).last());
@@ -3814,7 +3839,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline146(String end, int[] data) {
+    private static String pipeline147(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).last());
@@ -3838,7 +3863,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline147(String end, int[] data) {
+    private static String pipeline148(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).last());
@@ -3862,7 +3887,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline148(String end, int[] data) {
+    private static String pipeline149(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).last());
@@ -3886,7 +3911,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline149(String end, int[] data) {
+    private static String pipeline150(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -3910,7 +3935,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline150(String end, int[] data) {
+    private static String pipeline151(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().last());
@@ -3935,7 +3960,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline151(String end, int[] data) {
+    private static String pipeline152(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).last());
@@ -3959,7 +3984,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline152(String end, int[] data) {
+    private static String pipeline153(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).last());
@@ -3983,7 +4008,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline153(String end, int[] data) {
+    private static String pipeline154(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).last());
@@ -4007,7 +4032,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline154(String end, int[] data) {
+    private static String pipeline155(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).last());
@@ -4031,7 +4056,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline155(String end, int[] data) {
+    private static String pipeline156(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().last());
@@ -4055,7 +4080,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline156(String end, int[] data) {
+    private static String pipeline157(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).last());
@@ -4079,7 +4104,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline157(String end, int[] data) {
+    private static String pipeline158(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).last());
@@ -4103,7 +4128,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline158(String end, int[] data) {
+    private static String pipeline159(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).last());
@@ -4127,7 +4152,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline159(String end, int[] data) {
+    private static String pipeline160(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).last());
@@ -4151,7 +4176,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline160(String end, int[] data) {
+    private static String pipeline161(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -4175,7 +4200,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline161(String end, int[] data) {
+    private static String pipeline162(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().last());
@@ -4200,7 +4225,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline162(String end, int[] data) {
+    private static String pipeline163(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().skip(2L).count());
             case "last" -> show(source(data).peekable().skip(2L).last());
@@ -4224,7 +4249,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline163(String end, int[] data) {
+    private static String pipeline164(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().take(2L).count());
             case "last" -> show(source(data).peekable().take(2L).last());
@@ -4248,7 +4273,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline164(String end, int[] data) {
+    private static String pipeline165(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().stepBy(2L).count());
             case "last" -> show(source(data).peekable().stepBy(2L).last());
@@ -4272,7 +4297,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline165(String end, int[] data) {
+    private static String pipeline166(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().chain(other()).count());
             case "last" -> show(source(data).peekable().chain(other()).last());
@@ -4296,7 +4321,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline166(String end, int[] data) {
+    private static String pipeline167(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().zip(other()).count());
             case "last" -> show(source(data).peekable().zip(other()).last());
@@ -4320,7 +4345,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline167(String end, int[] data) {
+    private static String pipeline168(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().enumerate().count());
             case "last" -> show(source(data).peekable().enumerate().last());
@@ -4344,7 +4369,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline168(String end, int[] data) {
+    private static String pipeline169(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().map(v -> val(v) * 2).count());
             case "last" -> show(source(data).peekable().map(v -> val(v) * 2).last());
@@ -4368,7 +4393,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline169(String end, int[] data) {
+    private static String pipeline170(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).last());
@@ -4392,7 +4417,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline170(String end, int[] data) {
+    private static String pipeline171(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).last());
@@ -4416,7 +4441,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline171(String end, int[] data) {
+    private static String pipeline172(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).last());
@@ -4440,7 +4465,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline172(String end, int[] data) {
+    private static String pipeline173(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -4464,7 +4489,7 @@ class RustIterTest {
         };
     }
 
-    private static String pipeline173(String end, int[] data) {
+    private static String pipeline174(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().peekable().count());
             case "last" -> show(source(data).peekable().peekable().last());

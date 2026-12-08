@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.SliceMutUSize;
 import dev.rjc.rust.primitive.SliceUSize;
@@ -19,7 +20,7 @@ import java.util.function.Predicate;
  * Rust panics, these methods throw {@link Panic}. The capacity grows by Rust's rule.
  */
 @Rust(value = "alloc::vec::Vec", instance = "Vec<usize>", part = "Vec<usize>")
-public final class VecUSize {
+public final class VecUSize implements IntoIterator<Long, IntoIterUSize> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;
 
@@ -302,7 +303,7 @@ public final class VecUSize {
      * {@code core::iter::IntoIterator::into_iter} for {@code Vec<usize>}.
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "Vec<usize>", adapted = "Rust moves the vector into the iterator; here the vector is left empty")
-    public IntoIterUSize intoIter() {
+    @Override public IntoIterUSize intoIter() {
         var iterator = new IntoIterUSize(data, 0, length);
         data = new long[0];
         length = 0;
@@ -312,8 +313,8 @@ public final class VecUSize {
     /**
      * {@code core::iter::FromIterator::from_iter} for {@code Vec<usize>}.
      */
-    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<usize>", adapted = "Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves")
-    public static <S extends Iterator<Long, S>> VecUSize fromIter(S iter) {
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<usize>", adapted = "the capacity grows as by push: Rust does not specify the capacity this leaves")
+    public static <S extends Iterator<Long, S>> VecUSize fromIter(IntoIterator<Long, S> iter) {
         var vector = new VecUSize();
         vector.extend(iter);
         return vector;
@@ -322,8 +323,9 @@ public final class VecUSize {
     /**
      * {@code core::iter::Extend::extend} for {@code Vec<usize>}.
      */
-    @Rust(value = "core::iter::Extend::extend", part = "Vec<usize>", adapted = "Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves")
-    public <S extends Iterator<Long, S>> void extend(S iter) {
-        for (Option<Long> item = iter.next(); item.isSome(); item = iter.next()) push(item.unwrap());
+    @Rust(value = "core::iter::Extend::extend", part = "Vec<usize>", adapted = "the capacity grows as by push: Rust does not specify the capacity this leaves")
+    public <S extends Iterator<Long, S>> void extend(IntoIterator<Long, S> iter) {
+        S items = iter.intoIter();
+        for (Option<Long> item = items.next(); item.isSome(); item = items.next()) push(item.unwrap());
     }
 }

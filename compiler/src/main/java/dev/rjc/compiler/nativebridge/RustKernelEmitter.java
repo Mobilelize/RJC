@@ -918,6 +918,14 @@ public final class RustKernelEmitter {
                 return new Select(scalar(select.getCondition(), names, callees),
                         scalar(select.getTrueExpression(), names, callees), scalar(select.getFalseExpression(), names, callees));
             }
+            // condition ? a : b of a box type (two Integer lambda parameters): the value of the chosen
+            // arm. Each arm is lowered by this method, which has no form for null.
+            if (expression instanceof ConditionalExpressionTree select && typeOf(expression) instanceof DeclaredType
+                    && valueType(typeOf(expression)) instanceof Primitive unboxed) {
+                return new Select(scalar(select.getCondition(), names, callees),
+                        PrimitiveSemantics.convert(scalar(select.getTrueExpression(), names, callees), unboxed),
+                        PrimitiveSemantics.convert(scalar(select.getFalseExpression(), names, callees), unboxed));
+            }
             var primitive = primitiveOf(expression);
             if (primitive == null) throw unsupported(expression, "native expression requires a primitive type without boxing");
             if (expression instanceof BinaryTree comparison) {
@@ -1143,7 +1151,12 @@ public final class RustKernelEmitter {
                     parameters.add(function.type());
                     continue;
                 }
-                var expected = valueType(method.getParameterTypes().get(index));
+                // Rust's IntoIterator is a bound, not a type: the Rust function is generic over what it
+                // is given (a vector, a slice, an iterator), so the argument's own type is the parameter's.
+                var declaredParameter = method.getParameterTypes().get(index);
+                boolean anyIterable = declaredParameter instanceof DeclaredType bound && bound.asElement() instanceof TypeElement into
+                        && into.getQualifiedName().contentEquals(INTO_ITERATOR);
+                var expected = valueType(anyIterable ? typeOf(call.getArguments().get(index)) : declaredParameter);
                 if (expected == null) throw unsupported(call.getArguments().get(index), "this parameter type has no native form");
                 var passed = ownedLocal(call.getArguments().get(index), names);
                 if (passed != null && !borrowed.add(passed)) {
@@ -1162,6 +1175,8 @@ public final class RustKernelEmitter {
             }
             return new StaticCall(intrinsic.rustName, new Signature(result, parameters), arguments, intrinsic.fallible, intrinsic.moves);
         }
+
+        private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator";
 
         /** Java's function types a Rust library function takes: the type arguments that are parameters, then the result. */
         private static final Map<String, int[]> FUNCTIONS = Map.of("java.util.function.Predicate", new int[] {0, -1},

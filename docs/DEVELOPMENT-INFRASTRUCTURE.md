@@ -398,6 +398,7 @@ each of the ten integer types, as for `Vec`.
 | Rust | Java |
 |---|---|
 | `start..end`, `core::ops::Range<i32>` | `new RangeI32(start, end)`; the range is the iterator |
+| `start..=end`, `core::ops::RangeInclusive<i32>` | `new RangeInclusiveI32(start, end)` |
 | `Range::is_empty`, and `next`, `nth`, `count`, `last`, `max`, `min`, `next_back`, `nth_back` for a range | methods of `RangeI32`; none steps through the range |
 | `vec.into_iter()`, `alloc::vec::IntoIter<i32>` | `vec.intoIter()`, `IntoIterI32` (with `next`, `next_back`, `max`, `min`) |
 | `iter.collect::<Vec<i32>>()`, which is `Vec::from_iter(iter)` | `VecI32.fromIter(iter)` |
@@ -438,14 +439,35 @@ Decisions and limits:
   vector is left empty. `extend` borrows the vector and takes the
   iterator: the table's `moves` column has three values, `NONE`, `ALL`
   and `REST` (all arguments but the receiver).
-- Rust's `chain`, `zip`, `from_iter` and `extend` take any
-  `IntoIterator`, so a `Vec` or a slice directly. Here they take an
-  iterator: write `vec.intoIter()` or `slice.iter()`.
-- Not provided: `RangeInclusive` (`a..=b`), `RangeFrom` (`a..`),
+- **`start..=end`** is `new RangeInclusiveI32(start, end)`
+  (`core::ops::RangeInclusive::new`), with the same functions as
+  `Range`. It can hold every value of the type, so it has a flag for
+  "the last value was taken" where `Range` moves a bound. `count` of a
+  range of every 64-bit value panics, in Rust and here.
+- **`IntoIterator`.** Rust's `chain`, `zip`, `from_iter` and `extend`
+  take anything that can be turned into an iterator. The Java interface
+  `IntoIterator<T, I>` has one method, `intoIter()`; a vector, a shared
+  slice and every iterator implement it, so
+  `VecI32.fromIter(slice)`, `vec.extend(slice)` and `iter.chain(vec)`
+  are written as in Rust. In native code the Rust function is generic
+  over what it is given (`U: IntoIterator`), and the compiler takes the
+  parameter's Rust type from the argument. A vector given this way is
+  moved.
+- **References and values.** A slice iterator yields `&i32`, a range or
+  `IntoIter` yields `i32`. Java sees `Integer` for both. Rust does not
+  chain the two, so `slice.iter().chain(new RangeI32(0, 3))` runs on the
+  JVM and fails the native build with rustc's E0271
+  (`chainingReferencesWithValuesFailsTheBuild`). Write it as in Rust:
+  `slice.iter().copied().chain(...)`. `copied` (`core::iter::Copied`)
+  does nothing on the JVM; in native code it is the Rust function and
+  needs an iterator of references.
+- Not provided: `RangeFrom` (`a..`),
   `Vec::drain`, `IntoIter::as_slice`, `Range::contains`,
-  `ExactSizeIterator::len` of a range, ranges of `char`.
+  `ExactSizeIterator::len` of a range, ranges of `char`, `start()` and
+  `end()` of `RangeInclusive`, `IntoIterator` for `&mut [T]` and
+  `&Vec<T>`.
 
-Tests: `RustSourcesTest`, 10,460 cases printed by rustc, for every
+Tests: `RustSourcesTest`, 20,760 cases printed by rustc, for every
 integer type: ranges between the edges of the type (also empty and
 reversed ones) with each function, short ranges read to the end, forward,
 reversed, through adapters and collected; vectors read by `into_iter`;
@@ -570,6 +592,10 @@ an effect such as `out.push(v)`. The closure borrows `out` for as long
 as it lives; using `out` while an adapter still holds the closure is
 rustc's error E0499 (`aLambdaThatHoldsAVectorWhileItIsUsedFailsTheBuild`).
 
+**A conditional on boxes.** `(a, b) -> a > b ? a : b` has the type
+`Integer`. The native compiler lowers it to the value of the chosen arm;
+each arm is an expression with a native form, which `null` is not.
+
 **A lambda with a block.** The statements of the block are lowered as
 the statements of a method are (`JavaScalarControlFlow`): locals, `if`,
 loops, `break`, `continue`, `return`. The result is the body of the
@@ -609,8 +635,6 @@ Fails the build (tests in `NativeExecutionTest`):
   instance method), a method of a value that is not a local.
 - In a block, what a native method body also cannot have: `try`,
   `switch`, a local of a type without a native form.
-- A conditional `a > b ? a : b` on boxed lambda parameters: the native
-  compiler has no boxed conditional. Unrelated to closures, found here.
 
 `RustIterators.blocks` runs block lambdas with `if`/`else`, an early
 `return`, locals and a `for` loop that may divide by zero, and the three
@@ -690,7 +714,7 @@ Rules and what they produce (2026-12-07):
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-424 rules give 3,144 functions in 124 types. An integer operation is
+430 rules give 3,258 functions in 136 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -719,7 +743,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (3,099 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (3,213 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -813,9 +837,9 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   cases. Each case compares the result, the elements, the capacity, and
   whether Rust panicked.
 - `RustSliceTest`: 220 slice and 130 iterator functions, 10,000 cases.
-- `RustIterTest`: 174 chains of iterator functions (each adapter alone,
+- `RustIterTest`: 175 chains of iterator functions (each adapter alone,
   each ordered pair of two kinds), ended by every consuming function and
-  by `next()` until `None`, on five slices: 15,750 cases against rustc.
+  by `next()` until `None`, on five slices: 15,840 cases against rustc.
   `rfind`/`rfold` end the chains that are double-ended, `peek`/`next_if`
   the ones that end in `peekable`; what `inspect` saw is compared too.
   Each slice is the middle of a longer array; the case compares the
@@ -829,7 +853,7 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   `RustValues`, `RustVectors` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 3,099 native Rust functions
+- `generate_families.py --rustc` compiles all 3,213 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.

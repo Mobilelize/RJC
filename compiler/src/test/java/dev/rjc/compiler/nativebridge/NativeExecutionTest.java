@@ -174,6 +174,17 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0382"), failure::getMessage);
     }
 
+    /**
+     * A slice iterator yields references and a range yields values. Java sees Integer for both;
+     * Rust does not chain them, so the native build fails. copied() makes the items values.
+     */
+    @org.junit.jupiter.api.Test
+    void chainingReferencesWithValuesFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory,
+                "return values.asSlice().iter().chain(new dev.rjc.rust.core.ops.RangeI32(0, 3)).count();");
+        assertTrue(failure.getMessage().contains("E0271"), failure::getMessage);
+    }
+
     private static RuntimeException iteratorBuildFailure(Path directory, String body) {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
         var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();

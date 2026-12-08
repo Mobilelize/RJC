@@ -2847,13 +2847,24 @@ dev.rjc.rust.core.ops.RangeI8	nextBack	0	true	true	NONE	__rjc_doubleendediterato
 dev.rjc.rust.core.ops.RangeI8	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeI8	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeI8	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveI8	<init>	2	false	false	NONE	__rjc_rangeinclusivei8_new	#[inline]\nfn __rjc_rangeinclusivei8_new(a0: i8, a1: i8) -> core::ops::RangeInclusive<i8> {\n    (a0)..=(a1)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveI8	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveI8	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveI8	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveI8	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveI8	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveI8	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveI8	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveI8	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveI8	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceI8	intoIter	0	true	true	NONE	__rjc_slicei8_iter	
 dev.rjc.rust.alloc.vec.IntoIterI8	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterI8	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterI8	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterI8	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecI8	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecI8	fromIter	1	false	true	ALL	__rjc_veci8_from_iter	#[inline]\nfn __rjc_veci8_from_iter<I: Iterator<Item: RjcItem<Java = i8>>>(a0: I) -> Result<Vec<i8>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci8_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecI8	extend	1	true	true	REST	__rjc_veci8_extend	#[inline]\nfn __rjc_veci8_extend<I: Iterator<Item: RjcItem<Java = i8>>>(a0: &mut Vec<i8>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecI8	fromIter	1	false	true	ALL	__rjc_veci8_from_iter	#[inline]\nfn __rjc_veci8_from_iter<I: IntoIterator<Item: RjcItem<Java = i8>>>(a0: I) -> Result<Vec<i8>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci8_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecI8	extend	1	true	true	REST	__rjc_veci8_extend	#[inline]\nfn __rjc_veci8_extend<I: IntoIterator<Item: RjcItem<Java = i8>>>(a0: &mut Vec<i8>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeI16	<init>	2	false	false	NONE	__rjc_rangei16_new	#[inline]\nfn __rjc_rangei16_new(a0: i16, a1: i16) -> core::ops::Range<i16> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeI16	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeI16	next	0	true	true	NONE	__rjc_iterator_next	
@@ -2864,13 +2875,24 @@ dev.rjc.rust.core.ops.RangeI16	nextBack	0	true	true	NONE	__rjc_doubleendediterat
 dev.rjc.rust.core.ops.RangeI16	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeI16	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeI16	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveI16	<init>	2	false	false	NONE	__rjc_rangeinclusivei16_new	#[inline]\nfn __rjc_rangeinclusivei16_new(a0: i16, a1: i16) -> core::ops::RangeInclusive<i16> {\n    (a0)..=(a1)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveI16	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveI16	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveI16	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveI16	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveI16	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveI16	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveI16	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveI16	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveI16	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceI16	intoIter	0	true	true	NONE	__rjc_slicei16_iter	
 dev.rjc.rust.alloc.vec.IntoIterI16	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterI16	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterI16	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterI16	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecI16	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecI16	fromIter	1	false	true	ALL	__rjc_veci16_from_iter	#[inline]\nfn __rjc_veci16_from_iter<I: Iterator<Item: RjcItem<Java = i16>>>(a0: I) -> Result<Vec<i16>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci16_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecI16	extend	1	true	true	REST	__rjc_veci16_extend	#[inline]\nfn __rjc_veci16_extend<I: Iterator<Item: RjcItem<Java = i16>>>(a0: &mut Vec<i16>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecI16	fromIter	1	false	true	ALL	__rjc_veci16_from_iter	#[inline]\nfn __rjc_veci16_from_iter<I: IntoIterator<Item: RjcItem<Java = i16>>>(a0: I) -> Result<Vec<i16>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci16_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecI16	extend	1	true	true	REST	__rjc_veci16_extend	#[inline]\nfn __rjc_veci16_extend<I: IntoIterator<Item: RjcItem<Java = i16>>>(a0: &mut Vec<i16>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeI32	<init>	2	false	false	NONE	__rjc_rangei32_new	#[inline]\nfn __rjc_rangei32_new(a0: i32, a1: i32) -> core::ops::Range<i32> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeI32	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeI32	next	0	true	true	NONE	__rjc_iterator_next	
@@ -2881,13 +2903,24 @@ dev.rjc.rust.core.ops.RangeI32	nextBack	0	true	true	NONE	__rjc_doubleendediterat
 dev.rjc.rust.core.ops.RangeI32	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeI32	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeI32	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveI32	<init>	2	false	false	NONE	__rjc_rangeinclusivei32_new	#[inline]\nfn __rjc_rangeinclusivei32_new(a0: i32, a1: i32) -> core::ops::RangeInclusive<i32> {\n    (a0)..=(a1)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveI32	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveI32	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveI32	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveI32	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveI32	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveI32	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveI32	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveI32	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveI32	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceI32	intoIter	0	true	true	NONE	__rjc_slicei32_iter	
 dev.rjc.rust.alloc.vec.IntoIterI32	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterI32	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterI32	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterI32	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecI32	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecI32	fromIter	1	false	true	ALL	__rjc_veci32_from_iter	#[inline]\nfn __rjc_veci32_from_iter<I: Iterator<Item: RjcItem<Java = i32>>>(a0: I) -> Result<Vec<i32>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci32_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecI32	extend	1	true	true	REST	__rjc_veci32_extend	#[inline]\nfn __rjc_veci32_extend<I: Iterator<Item: RjcItem<Java = i32>>>(a0: &mut Vec<i32>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecI32	fromIter	1	false	true	ALL	__rjc_veci32_from_iter	#[inline]\nfn __rjc_veci32_from_iter<I: IntoIterator<Item: RjcItem<Java = i32>>>(a0: I) -> Result<Vec<i32>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci32_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecI32	extend	1	true	true	REST	__rjc_veci32_extend	#[inline]\nfn __rjc_veci32_extend<I: IntoIterator<Item: RjcItem<Java = i32>>>(a0: &mut Vec<i32>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeI64	<init>	2	false	false	NONE	__rjc_rangei64_new	#[inline]\nfn __rjc_rangei64_new(a0: i64, a1: i64) -> core::ops::Range<i64> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeI64	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeI64	next	0	true	true	NONE	__rjc_iterator_next	
@@ -2898,13 +2931,24 @@ dev.rjc.rust.core.ops.RangeI64	nextBack	0	true	true	NONE	__rjc_doubleendediterat
 dev.rjc.rust.core.ops.RangeI64	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeI64	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeI64	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveI64	<init>	2	false	false	NONE	__rjc_rangeinclusivei64_new	#[inline]\nfn __rjc_rangeinclusivei64_new(a0: i64, a1: i64) -> core::ops::RangeInclusive<i64> {\n    (a0)..=(a1)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveI64	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveI64	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveI64	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveI64	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveI64	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveI64	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveI64	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveI64	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveI64	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceI64	intoIter	0	true	true	NONE	__rjc_slicei64_iter	
 dev.rjc.rust.alloc.vec.IntoIterI64	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterI64	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterI64	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterI64	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecI64	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecI64	fromIter	1	false	true	ALL	__rjc_veci64_from_iter	#[inline]\nfn __rjc_veci64_from_iter<I: Iterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<i64>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci64_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecI64	extend	1	true	true	REST	__rjc_veci64_extend	#[inline]\nfn __rjc_veci64_extend<I: Iterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<i64>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecI64	fromIter	1	false	true	ALL	__rjc_veci64_from_iter	#[inline]\nfn __rjc_veci64_from_iter<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<i64>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci64_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecI64	extend	1	true	true	REST	__rjc_veci64_extend	#[inline]\nfn __rjc_veci64_extend<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<i64>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeISize	<init>	2	false	false	NONE	__rjc_rangeisize_new	#[inline]\nfn __rjc_rangeisize_new(a0: i64, a1: i64) -> core::ops::Range<isize> {\n    (a0 as isize)..(a1 as isize)\n}\n
 dev.rjc.rust.core.ops.RangeISize	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeISize	next	0	true	true	NONE	__rjc_iterator_next	
@@ -2915,13 +2959,24 @@ dev.rjc.rust.core.ops.RangeISize	nextBack	0	true	true	NONE	__rjc_doubleendediter
 dev.rjc.rust.core.ops.RangeISize	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeISize	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeISize	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveISize	<init>	2	false	false	NONE	__rjc_rangeinclusiveisize_new	#[inline]\nfn __rjc_rangeinclusiveisize_new(a0: i64, a1: i64) -> core::ops::RangeInclusive<isize> {\n    (a0 as isize)..=(a1 as isize)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveISize	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveISize	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveISize	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveISize	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveISize	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveISize	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveISize	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveISize	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveISize	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceISize	intoIter	0	true	true	NONE	__rjc_sliceisize_iter	
 dev.rjc.rust.alloc.vec.IntoIterISize	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterISize	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterISize	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterISize	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecISize	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecISize	fromIter	1	false	true	ALL	__rjc_vecisize_from_iter	#[inline]\nfn __rjc_vecisize_from_iter<I: Iterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<isize>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecisize_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecISize	extend	1	true	true	REST	__rjc_vecisize_extend	#[inline]\nfn __rjc_vecisize_extend<I: Iterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<isize>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as isize);\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecISize	fromIter	1	false	true	ALL	__rjc_vecisize_from_iter	#[inline]\nfn __rjc_vecisize_from_iter<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<isize>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecisize_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecISize	extend	1	true	true	REST	__rjc_vecisize_extend	#[inline]\nfn __rjc_vecisize_extend<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<isize>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as isize);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeU8	<init>	2	false	false	NONE	__rjc_rangeu8_new	#[inline]\nfn __rjc_rangeu8_new(a0: i8, a1: i8) -> core::ops::Range<u8> {\n    (a0 as u8)..(a1 as u8)\n}\n
 dev.rjc.rust.core.ops.RangeU8	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeU8	next	0	true	true	NONE	__rjc_iterator_next	
@@ -2932,13 +2987,24 @@ dev.rjc.rust.core.ops.RangeU8	nextBack	0	true	true	NONE	__rjc_doubleendediterato
 dev.rjc.rust.core.ops.RangeU8	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeU8	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeU8	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveU8	<init>	2	false	false	NONE	__rjc_rangeinclusiveu8_new	#[inline]\nfn __rjc_rangeinclusiveu8_new(a0: i8, a1: i8) -> core::ops::RangeInclusive<u8> {\n    (a0 as u8)..=(a1 as u8)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveU8	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveU8	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveU8	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveU8	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveU8	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveU8	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveU8	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveU8	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveU8	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceU8	intoIter	0	true	true	NONE	__rjc_sliceu8_iter	
 dev.rjc.rust.alloc.vec.IntoIterU8	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterU8	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterU8	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterU8	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecU8	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecU8	fromIter	1	false	true	ALL	__rjc_vecu8_from_iter	#[inline]\nfn __rjc_vecu8_from_iter<I: Iterator<Item: RjcItem<Java = i8>>>(a0: I) -> Result<Vec<u8>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu8_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecU8	extend	1	true	true	REST	__rjc_vecu8_extend	#[inline]\nfn __rjc_vecu8_extend<I: Iterator<Item: RjcItem<Java = i8>>>(a0: &mut Vec<u8>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u8);\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecU8	fromIter	1	false	true	ALL	__rjc_vecu8_from_iter	#[inline]\nfn __rjc_vecu8_from_iter<I: IntoIterator<Item: RjcItem<Java = i8>>>(a0: I) -> Result<Vec<u8>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu8_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecU8	extend	1	true	true	REST	__rjc_vecu8_extend	#[inline]\nfn __rjc_vecu8_extend<I: IntoIterator<Item: RjcItem<Java = i8>>>(a0: &mut Vec<u8>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u8);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeU16	<init>	2	false	false	NONE	__rjc_rangeu16_new	#[inline]\nfn __rjc_rangeu16_new(a0: u16, a1: u16) -> core::ops::Range<u16> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeU16	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeU16	next	0	true	true	NONE	__rjc_iterator_next	
@@ -2949,13 +3015,24 @@ dev.rjc.rust.core.ops.RangeU16	nextBack	0	true	true	NONE	__rjc_doubleendediterat
 dev.rjc.rust.core.ops.RangeU16	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeU16	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeU16	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveU16	<init>	2	false	false	NONE	__rjc_rangeinclusiveu16_new	#[inline]\nfn __rjc_rangeinclusiveu16_new(a0: u16, a1: u16) -> core::ops::RangeInclusive<u16> {\n    (a0)..=(a1)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveU16	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveU16	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveU16	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveU16	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveU16	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveU16	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveU16	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveU16	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveU16	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceU16	intoIter	0	true	true	NONE	__rjc_sliceu16_iter	
 dev.rjc.rust.alloc.vec.IntoIterU16	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterU16	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterU16	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterU16	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecU16	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecU16	fromIter	1	false	true	ALL	__rjc_vecu16_from_iter	#[inline]\nfn __rjc_vecu16_from_iter<I: Iterator<Item: RjcItem<Java = u16>>>(a0: I) -> Result<Vec<u16>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu16_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecU16	extend	1	true	true	REST	__rjc_vecu16_extend	#[inline]\nfn __rjc_vecu16_extend<I: Iterator<Item: RjcItem<Java = u16>>>(a0: &mut Vec<u16>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecU16	fromIter	1	false	true	ALL	__rjc_vecu16_from_iter	#[inline]\nfn __rjc_vecu16_from_iter<I: IntoIterator<Item: RjcItem<Java = u16>>>(a0: I) -> Result<Vec<u16>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu16_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecU16	extend	1	true	true	REST	__rjc_vecu16_extend	#[inline]\nfn __rjc_vecu16_extend<I: IntoIterator<Item: RjcItem<Java = u16>>>(a0: &mut Vec<u16>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeU32	<init>	2	false	false	NONE	__rjc_rangeu32_new	#[inline]\nfn __rjc_rangeu32_new(a0: i32, a1: i32) -> core::ops::Range<u32> {\n    (a0 as u32)..(a1 as u32)\n}\n
 dev.rjc.rust.core.ops.RangeU32	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeU32	next	0	true	true	NONE	__rjc_iterator_next	
@@ -2966,13 +3043,24 @@ dev.rjc.rust.core.ops.RangeU32	nextBack	0	true	true	NONE	__rjc_doubleendediterat
 dev.rjc.rust.core.ops.RangeU32	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeU32	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeU32	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveU32	<init>	2	false	false	NONE	__rjc_rangeinclusiveu32_new	#[inline]\nfn __rjc_rangeinclusiveu32_new(a0: i32, a1: i32) -> core::ops::RangeInclusive<u32> {\n    (a0 as u32)..=(a1 as u32)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveU32	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveU32	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveU32	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveU32	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveU32	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveU32	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveU32	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveU32	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveU32	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceU32	intoIter	0	true	true	NONE	__rjc_sliceu32_iter	
 dev.rjc.rust.alloc.vec.IntoIterU32	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterU32	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterU32	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterU32	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecU32	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecU32	fromIter	1	false	true	ALL	__rjc_vecu32_from_iter	#[inline]\nfn __rjc_vecu32_from_iter<I: Iterator<Item: RjcItem<Java = i32>>>(a0: I) -> Result<Vec<u32>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu32_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecU32	extend	1	true	true	REST	__rjc_vecu32_extend	#[inline]\nfn __rjc_vecu32_extend<I: Iterator<Item: RjcItem<Java = i32>>>(a0: &mut Vec<u32>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u32);\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecU32	fromIter	1	false	true	ALL	__rjc_vecu32_from_iter	#[inline]\nfn __rjc_vecu32_from_iter<I: IntoIterator<Item: RjcItem<Java = i32>>>(a0: I) -> Result<Vec<u32>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu32_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecU32	extend	1	true	true	REST	__rjc_vecu32_extend	#[inline]\nfn __rjc_vecu32_extend<I: IntoIterator<Item: RjcItem<Java = i32>>>(a0: &mut Vec<u32>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u32);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeU64	<init>	2	false	false	NONE	__rjc_rangeu64_new	#[inline]\nfn __rjc_rangeu64_new(a0: i64, a1: i64) -> core::ops::Range<u64> {\n    (a0 as u64)..(a1 as u64)\n}\n
 dev.rjc.rust.core.ops.RangeU64	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeU64	next	0	true	true	NONE	__rjc_iterator_next	
@@ -2983,13 +3071,24 @@ dev.rjc.rust.core.ops.RangeU64	nextBack	0	true	true	NONE	__rjc_doubleendediterat
 dev.rjc.rust.core.ops.RangeU64	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeU64	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeU64	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveU64	<init>	2	false	false	NONE	__rjc_rangeinclusiveu64_new	#[inline]\nfn __rjc_rangeinclusiveu64_new(a0: i64, a1: i64) -> core::ops::RangeInclusive<u64> {\n    (a0 as u64)..=(a1 as u64)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveU64	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveU64	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveU64	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveU64	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveU64	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveU64	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveU64	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveU64	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveU64	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceU64	intoIter	0	true	true	NONE	__rjc_sliceu64_iter	
 dev.rjc.rust.alloc.vec.IntoIterU64	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterU64	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterU64	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterU64	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecU64	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecU64	fromIter	1	false	true	ALL	__rjc_vecu64_from_iter	#[inline]\nfn __rjc_vecu64_from_iter<I: Iterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<u64>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu64_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecU64	extend	1	true	true	REST	__rjc_vecu64_extend	#[inline]\nfn __rjc_vecu64_extend<I: Iterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<u64>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u64);\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecU64	fromIter	1	false	true	ALL	__rjc_vecu64_from_iter	#[inline]\nfn __rjc_vecu64_from_iter<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<u64>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu64_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecU64	extend	1	true	true	REST	__rjc_vecu64_extend	#[inline]\nfn __rjc_vecu64_extend<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<u64>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u64);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeUSize	<init>	2	false	false	NONE	__rjc_rangeusize_new	#[inline]\nfn __rjc_rangeusize_new(a0: i64, a1: i64) -> core::ops::Range<usize> {\n    (a0 as usize)..(a1 as usize)\n}\n
 dev.rjc.rust.core.ops.RangeUSize	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
 dev.rjc.rust.core.ops.RangeUSize	next	0	true	true	NONE	__rjc_iterator_next	
@@ -3000,16 +3099,28 @@ dev.rjc.rust.core.ops.RangeUSize	nextBack	0	true	true	NONE	__rjc_doubleendediter
 dev.rjc.rust.core.ops.RangeUSize	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
 dev.rjc.rust.core.ops.RangeUSize	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.core.ops.RangeUSize	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	<init>	2	false	false	NONE	__rjc_rangeinclusiveusize_new	#[inline]\nfn __rjc_rangeinclusiveusize_new(a0: i64, a1: i64) -> core::ops::RangeInclusive<usize> {\n    (a0 as usize)..=(a1 as usize)\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveUSize	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	next	0	true	true	NONE	__rjc_iterator_next	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	nth	1	true	true	NONE	__rjc_iterator_nth	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	count	0	true	true	ALL	__rjc_iterator_count	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	last	0	true	true	ALL	__rjc_iterator_last	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	nthBack	1	true	true	NONE	__rjc_doubleendediterator_nthback	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	max	0	true	true	ALL	__rjc_iterator_max	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.primitive.SliceUSize	intoIter	0	true	true	NONE	__rjc_sliceusize_iter	
 dev.rjc.rust.alloc.vec.IntoIterUSize	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.alloc.vec.IntoIterUSize	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterUSize	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterUSize	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.alloc.vec.VecUSize	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
-dev.rjc.rust.alloc.vec.VecUSize	fromIter	1	false	true	ALL	__rjc_vecusize_from_iter	#[inline]\nfn __rjc_vecusize_from_iter<I: Iterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<usize>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecusize_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
-dev.rjc.rust.alloc.vec.VecUSize	extend	1	true	true	REST	__rjc_vecusize_extend	#[inline]\nfn __rjc_vecusize_extend<I: Iterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<usize>, mut a1: I) -> Result<(), JavaFault> {\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as usize);\n            }\n        }\n    }\n}\n
+dev.rjc.rust.alloc.vec.VecUSize	fromIter	1	false	true	ALL	__rjc_vecusize_from_iter	#[inline]\nfn __rjc_vecusize_from_iter<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<usize>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecusize_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
+dev.rjc.rust.alloc.vec.VecUSize	extend	1	true	true	REST	__rjc_vecusize_extend	#[inline]\nfn __rjc_vecusize_extend<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<usize>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as usize);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.iter.Iterator	<max>	-2	false	false	NONE	__rjc_iterator_max	#[inline]\nfn __rjc_iterator_max<I: Iterator<Item: RjcItem + Ord>>(a0: I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.max().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Iterator	<min>	-2	false	false	NONE	__rjc_iterator_min	#[inline]\nfn __rjc_iterator_min<I: Iterator<Item: RjcItem + Ord>>(a0: I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.min().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Iterator	<range_is_empty>	-2	false	false	NONE	__rjc_range_is_empty	#[inline]\nfn __rjc_range_is_empty<T: PartialOrd>(a0: &mut core::ops::Range<T>) -> bool {\n    a0.is_empty()\n}\n
+dev.rjc.rust.core.iter.Iterator	<range_inclusive_is_empty>	-2	false	false	NONE	__rjc_rangeinclusive_is_empty	#[inline]\nfn __rjc_rangeinclusive_is_empty<T: PartialOrd>(a0: &mut core::ops::RangeInclusive<T>) -> bool {\n    a0.is_empty()\n}\n
 dev.rjc.rust.core.iter.Iterator	<vec_into_iter>	-2	false	false	NONE	__rjc_vec_into_iter	#[inline]\nfn __rjc_vec_into_iter<T>(a0: Vec<T>) -> std::vec::IntoIter<T> {\n    a0.into_iter()\n}\n
 dev.rjc.rust.core.iter.Iterator	next	0	true	true	NONE	__rjc_iterator_next	#[inline]\nfn __rjc_iterator_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Iterator	nth	1	true	true	NONE	__rjc_iterator_nth	#[inline]\nfn __rjc_iterator_nth<I: Iterator<Item: RjcItem>>(a0: &mut I, a1: i64) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.nth(a1 as usize).map(|item| RjcItem::java(item)))\n}\n
@@ -3019,8 +3130,10 @@ dev.rjc.rust.core.iter.Iterator	skip	1	true	true	ALL	__rjc_iterator_skip	#[inlin
 dev.rjc.rust.core.iter.Iterator	take	1	true	true	ALL	__rjc_iterator_take	#[inline]\nfn __rjc_iterator_take<I: Iterator>(a0: I, a1: i64) -> Result<core::iter::Take<I>, JavaFault> {\n    __rjc_catch(move || a0.take(a1 as usize))\n}\n
 dev.rjc.rust.core.iter.Iterator	stepBy	1	true	true	ALL	__rjc_iterator_stepby	#[inline]\nfn __rjc_iterator_stepby<I: Iterator>(a0: I, a1: i64) -> Result<core::iter::StepBy<I>, JavaFault> {\n    __rjc_catch(move || a0.step_by(a1 as usize))\n}\n
 dev.rjc.rust.core.iter.Iterator	enumerate	0	true	true	ALL	__rjc_iterator_enumerate	#[inline]\nfn __rjc_iterator_enumerate<I: Iterator>(a0: I) -> Result<core::iter::Enumerate<I>, JavaFault> {\n    __rjc_catch(move || a0.enumerate())\n}\n
-dev.rjc.rust.core.iter.Iterator	chain	1	true	true	ALL	__rjc_iterator_chain	#[inline]\nfn __rjc_iterator_chain<I: Iterator, U: Iterator<Item = I::Item>>(a0: I, a1: U) -> Result<core::iter::Chain<I, U>, JavaFault> {\n    __rjc_catch(move || a0.chain(a1))\n}\n
-dev.rjc.rust.core.iter.Iterator	zip	1	true	true	ALL	__rjc_iterator_zip	#[inline]\nfn __rjc_iterator_zip<I: Iterator, U: Iterator>(a0: I, a1: U) -> Result<core::iter::Zip<I, U>, JavaFault> {\n    __rjc_catch(move || a0.zip(a1))\n}\n
+dev.rjc.rust.core.iter.Iterator	chain	1	true	true	ALL	__rjc_iterator_chain	#[inline]\nfn __rjc_iterator_chain<I: Iterator, U: IntoIterator<Item = I::Item>>(a0: I, a1: U) -> Result<core::iter::Chain<I, U::IntoIter>, JavaFault> {\n    __rjc_catch(move || a0.chain(a1))\n}\n
+dev.rjc.rust.core.iter.Iterator	zip	1	true	true	ALL	__rjc_iterator_zip	#[inline]\nfn __rjc_iterator_zip<I: Iterator, U: IntoIterator>(a0: I, a1: U) -> Result<core::iter::Zip<I, U::IntoIter>, JavaFault> {\n    __rjc_catch(move || a0.zip(a1))\n}\n
+dev.rjc.rust.core.iter.Iterator	intoIter	0	true	true	ALL	__rjc_iterator_intoiter	#[inline]\nfn __rjc_iterator_intoiter<I: Iterator>(a0: I) -> Result<I, JavaFault> {\n    __rjc_catch(move || a0)\n}\n
+dev.rjc.rust.core.iter.Iterator	copied	0	true	true	ALL	__rjc_iterator_copied	#[inline]\nfn __rjc_iterator_copied<'a, T: Copy + 'a, I: Iterator<Item = &'a T>>(a0: I) -> Result<core::iter::Copied<I>, JavaFault> {\n    __rjc_catch(move || a0.copied())\n}\n
 dev.rjc.rust.core.iter.Iterator	all	1	true	true	NONE	__rjc_iterator_all	#[inline]\nfn __rjc_iterator_all<I: Iterator<Item: RjcItem>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: &mut I, mut a1: F) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.all(|item| a1(RjcItem::java(item))))\n}\n
 dev.rjc.rust.core.iter.Iterator	any	1	true	true	NONE	__rjc_iterator_any	#[inline]\nfn __rjc_iterator_any<I: Iterator<Item: RjcItem>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: &mut I, mut a1: F) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.any(|item| a1(RjcItem::java(item))))\n}\n
 dev.rjc.rust.core.iter.Iterator	position	1	true	true	NONE	__rjc_iterator_position	#[inline]\nfn __rjc_iterator_position<I: Iterator<Item: RjcItem>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: &mut I, mut a1: F) -> Result<Option<i64>, JavaFault> {\n    __rjc_catch(move || a0.position(|item| a1(RjcItem::java(item))).map(|index| index as i64))\n}\n
@@ -3054,6 +3167,7 @@ dev.rjc.rust.core.iter.Chain	next	0	true	true	NONE	__rjc_chain_next	#[inline]\nf
 dev.rjc.rust.core.iter.Enumerate	next	0	true	true	NONE	__rjc_enumerate_next	#[inline]\nfn __rjc_enumerate_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Zip	next	0	true	true	NONE	__rjc_zip_next	#[inline]\nfn __rjc_zip_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Rev	next	0	true	true	NONE	__rjc_rev_next	#[inline]\nfn __rjc_rev_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Copied	next	0	true	true	NONE	__rjc_copied_next	#[inline]\nfn __rjc_copied_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Fuse	next	0	true	true	NONE	__rjc_fuse_next	#[inline]\nfn __rjc_fuse_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Peekable	next	0	true	true	NONE	__rjc_peekable_next	#[inline]\nfn __rjc_peekable_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Inspect	next	0	true	true	NONE	__rjc_inspect_next	#[inline]\nfn __rjc_inspect_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n

@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.SliceMutU64;
 import dev.rjc.rust.primitive.SliceU64;
@@ -19,7 +20,7 @@ import java.util.function.Predicate;
  * Rust panics, these methods throw {@link Panic}. The capacity grows by Rust's rule.
  */
 @Rust(value = "alloc::vec::Vec", instance = "Vec<u64>", part = "Vec<u64>")
-public final class VecU64 {
+public final class VecU64 implements IntoIterator<Long, IntoIterU64> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;
 
@@ -306,7 +307,7 @@ public final class VecU64 {
      * {@code core::iter::IntoIterator::into_iter} for {@code Vec<u64>}.
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "Vec<u64>", adapted = "Rust moves the vector into the iterator; here the vector is left empty")
-    public IntoIterU64 intoIter() {
+    @Override public IntoIterU64 intoIter() {
         var iterator = new IntoIterU64(data, 0, length);
         data = new long[0];
         length = 0;
@@ -316,8 +317,8 @@ public final class VecU64 {
     /**
      * {@code core::iter::FromIterator::from_iter} for {@code Vec<u64>}.
      */
-    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<u64>", adapted = "Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves")
-    public static <S extends Iterator<Long, S>> VecU64 fromIter(S iter) {
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<u64>", adapted = "the capacity grows as by push: Rust does not specify the capacity this leaves")
+    public static <S extends Iterator<Long, S>> VecU64 fromIter(IntoIterator<Long, S> iter) {
         var vector = new VecU64();
         vector.extend(iter);
         return vector;
@@ -326,8 +327,9 @@ public final class VecU64 {
     /**
      * {@code core::iter::Extend::extend} for {@code Vec<u64>}.
      */
-    @Rust(value = "core::iter::Extend::extend", part = "Vec<u64>", adapted = "Rust takes any IntoIterator, here an iterator; the capacity grows as by push: Rust does not specify the capacity this leaves")
-    public <S extends Iterator<Long, S>> void extend(S iter) {
-        for (Option<Long> item = iter.next(); item.isSome(); item = iter.next()) push(item.unwrap());
+    @Rust(value = "core::iter::Extend::extend", part = "Vec<u64>", adapted = "the capacity grows as by push: Rust does not specify the capacity this leaves")
+    public <S extends Iterator<Long, S>> void extend(IntoIterator<Long, S> iter) {
+        S items = iter.intoIter();
+        for (Option<Long> item = items.next(); item.isSome(); item = items.next()) push(item.unwrap());
     }
 }

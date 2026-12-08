@@ -146,7 +146,7 @@ ADAPTERS = [
         }
         return iter.nth(step - 1);""", "a step of zero panics"),
     Adapter("chain", "Chain", "A extends Iterator<T, A>, B extends Iterator<T, B>",
-            "<U extends Iterator<T, U>> Chain<T, S, U> chain(U other)", "new Chain<>(self(), other)",
+            "<U extends Iterator<T, U>> Chain<T, S, U> chain(IntoIterator<T, U> other)", "new Chain<>(self(), other.intoIter())",
             "private A a;\n    private final B b;", "Chain(A a, B b) {\n        this.a = a;\n        this.b = b;\n    }",
             """if (a != null) {
             Option<T> item = a.next();
@@ -160,7 +160,7 @@ ADAPTERS = [
         if (item.isNone()) return Option.none();
         return Option.some(new Tuple2<>(count++, item.unwrap()));"""),
     Adapter("zip", "Zip", "U, A extends Iterator<T, A>, B extends Iterator<U, B>",
-            "<U, J extends Iterator<U, J>> Zip<T, U, S, J> zip(J other)", "new Zip<>(self(), other)",
+            "<U, J extends Iterator<U, J>> Zip<T, U, S, J> zip(IntoIterator<U, J> other)", "new Zip<>(self(), other.intoIter())",
             "private final A a;\n    private final B b;", "Zip(A a, B b) {\n        this.a = a;\n        this.b = b;\n    }",
             """Option<T> left = a.next();
         if (left.isNone()) return Option.none();
@@ -175,6 +175,8 @@ ADAPTERS = [
             "private final I iter;\n    private final Predicate<T> predicate;",
             "Filter(I iter, Predicate<T> predicate) {\n        this.iter = iter;\n        this.predicate = predicate;\n    }",
             "return iter.find(predicate);"),
+    Adapter("copied", "Copied", "I extends Iterator<T, I>", "Copied<T, S> copied()", "new Copied<>(self())",
+            "private final I iter;", "Copied(I iter) {\n        this.iter = iter;\n    }", "return iter.next();"),
     Adapter("take_while", "TakeWhile", "I extends Iterator<T, I>", "TakeWhile<T, S> takeWhile(Predicate<T> predicate)",
             "new TakeWhile<>(self(), predicate)",
             "private final I iter;\n    private final Predicate<T> predicate;\n    private boolean done;",
@@ -283,7 +285,15 @@ def iterator_interface(items):
  * items ({{@code max}}, {{@code min}}) are on the classes that know the order of their items.
  */
 @Rust(value = "{ITERATOR}", adapted = "{ITEM}")
-public interface Iterator<T, S extends Iterator<T, S>> {{
+public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S> {{
+    /**
+     * {{@code core::iter::IntoIterator::into_iter}} for an iterator: the iterator itself.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "I", adapted = "{ITEM}")
+    @Override default S intoIter() {{
+        return self();
+    }}
+
     /**
      * {{@code {ITERATOR}::next}}: {{@code {items[ITERATOR + '::next']['signature']}}}.
      */
@@ -297,6 +307,27 @@ public interface Iterator<T, S extends Iterator<T, S>> {{
     }}
 
 {chr(10).join(methods)}}}
+"""
+
+
+INTO_ITERATOR = f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.upstream.Rust;
+
+/**
+ * Rust's {{@code core::iter::IntoIterator}}: what can be turned into an iterator. A vector, a shared
+ * slice and every iterator are; a function that takes an {{@code IntoIterator}} takes any of them.
+ *
+ * <p>{{@code T}} is Rust's {{@code Item}} and {{@code I}} is {{@code IntoIter}}, the iterator's class.
+ */
+@Rust(value = "core::iter::IntoIterator", adapted = "Java has no associated type: T is Item and I is IntoIter")
+public interface IntoIterator<T, I extends Iterator<T, I>> {{
+    /**
+     * {{@code core::iter::IntoIterator::into_iter}}: {{@code fn(self) -> Self::IntoIter}}.
+     */
+    @Rust("core::iter::IntoIterator::into_iter")
+    I intoIter();
+}}
 """
 
 
@@ -420,6 +451,7 @@ STEPS = [
     ("map", ".map(|v| v.val() * 2)", ".map(v -> val(v) * 2)", None, "other"),
     ("filter", ".filter(|v| v.val() % 2 != 0)", ".filter(v -> val(v) % 2 != 0)", None, None),
     ("rev", ".rev()", ".rev()", "ends", None),
+    ("copied", ".copied()", ".copied()", "element", "other"),
     ("takewhile", ".take_while(|v| v.val() < 7)", ".takeWhile(v -> val(v) < 7)", None, None),
     ("skipwhile", ".skip_while(|v| v.val() < 3)", ".skipWhile(v -> val(v) < 3)", None, None),
     ("mapwhile", ".map_while(|v| if v.val() < 7 { Some(v.val() + 1) } else { None })", ".mapWhile(v -> when(val(v) < 7, val(v) + 1))", None, "other"),
@@ -690,6 +722,7 @@ NATIVE_TYPES = {
     "Enumerate": ("core::iter::Enumerate<{1}>", "Iterator::enumerate({1})"),
     "Zip": ("core::iter::Zip<{2}, {3}>", "Iterator::zip({2}, {3})"),
     "Rev": ("core::iter::Rev<{1}>", "Iterator::rev({1})"),
+    "Copied": ("core::iter::Copied<{1}>", "Iterator::copied({1})"),
 }
 # Function of the Java interface -> (Java parameter count, moves, generics, Rust parameters, result, body).
 NATIVE_ITERATOR = {
@@ -701,8 +734,11 @@ NATIVE_ITERATOR = {
     "take": (1, True, ["I: Iterator"], ["a0: I", "a1: i64"], "core::iter::Take<I>", "a0.take(a1 as usize)"),
     "stepBy": (1, True, ["I: Iterator"], ["a0: I", "a1: i64"], "core::iter::StepBy<I>", "a0.step_by(a1 as usize)"),
     "enumerate": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Enumerate<I>", "a0.enumerate()"),
-    "chain": (1, True, ["I: Iterator", "U: Iterator<Item = I::Item>"], ["a0: I", "a1: U"], "core::iter::Chain<I, U>", "a0.chain(a1)"),
-    "zip": (1, True, ["I: Iterator", "U: Iterator"], ["a0: I", "a1: U"], "core::iter::Zip<I, U>", "a0.zip(a1)"),
+    "chain": (1, True, ["I: Iterator", "U: IntoIterator<Item = I::Item>"], ["a0: I", "a1: U"],
+              "core::iter::Chain<I, U::IntoIter>", "a0.chain(a1)"),
+    "zip": (1, True, ["I: Iterator", "U: IntoIterator"], ["a0: I", "a1: U"], "core::iter::Zip<I, U::IntoIter>", "a0.zip(a1)"),
+    "intoIter": (0, True, ["I: Iterator"], ["a0: I"], "I", "a0"),
+    "copied": (0, True, ["'a", "T: Copy + 'a", "I: Iterator<Item = &'a T>"], ["a0: I"], "core::iter::Copied<I>", "a0.copied()"),
 }
 # Functions that take a closure. The Java lambda is a Rust closure over the Java value of an item,
 # so the wrapper gives it RjcItem::java(item). Where Rust's closure gets `&Item`, the item is copied.
@@ -832,8 +868,10 @@ class Generated:
 
     def __init__(self, items, slice_iterators=()):
         self.files = {JAVA / "Iterator.java": iterator_interface(items), JAVA / "DoubleEndedIterator.java": double_ended_interface(items),
+                      JAVA / "IntoIterator.java": INTO_ITERATOR,
                       JAVA / "Rev.java": REV, TEST: test_class()}
-        self.rust_types = {"Iterator": ITERATOR, "DoubleEndedIterator": DOUBLE_ENDED, "Rev": "core::iter::Rev"}
+        self.rust_types = {"Iterator": ITERATOR, "DoubleEndedIterator": DOUBLE_ENDED, "Rev": "core::iter::Rev",
+                           "IntoIterator": "core::iter::IntoIterator"}
         for adapter in ADAPTERS:
             if items.get(adapter.rust, {}).get("kind") != "struct":
                 raise ValueError(f"{adapter.rust} is not a struct of the snapshot")
@@ -845,7 +883,8 @@ class Generated:
                 if not families.usable(items, f"{adapter.rust}::{name}"):
                     raise ValueError(f"{adapter.rust}::{name} has a rule but is not a stable function on every packaged target")
         own = sum(adapter.extra.count("@Rust(") for adapter in ADAPTERS)
-        self.rules = len(CONSUMERS) + len(ADAPTERS) + 5 + len(ADAPTERS) + 2 + own
+        # ... and into_iter, of the trait and of every iterator.
+        self.rules = len(CONSUMERS) + len(ADAPTERS) + 5 + len(ADAPTERS) + 2 + own + 2
         self.count = self.rules + 1         # next of Iterator itself
         self.classes = len(self.rust_types)
         self.rows, self.types = native_rows(slice_iterators), native_types()

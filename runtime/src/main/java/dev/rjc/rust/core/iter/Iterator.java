@@ -18,7 +18,15 @@ import java.util.function.Predicate;
  * items ({@code max}, {@code min}) are on the classes that know the order of their items.
  */
 @Rust(value = "core::iter::Iterator", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
-public interface Iterator<T, S extends Iterator<T, S>> {
+public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S> {
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for an iterator: the iterator itself.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "I", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+    @Override default S intoIter() {
+        return self();
+    }
+
     /**
      * {@code core::iter::Iterator::next}: {@code fn(&mut self) -> Option<Self::Item>}.
      */
@@ -243,8 +251,8 @@ public interface Iterator<T, S extends Iterator<T, S>> {
      * <p>Rust moves the iterator into the result; here the result reads from it.
      */
     @Rust("core::iter::Iterator::chain")
-    default <U extends Iterator<T, U>> Chain<T, S, U> chain(U other) {
-        return new Chain<>(self(), other);
+    default <U extends Iterator<T, U>> Chain<T, S, U> chain(IntoIterator<T, U> other) {
+        return new Chain<>(self(), other.intoIter());
     }
 
     /**
@@ -261,8 +269,8 @@ public interface Iterator<T, S extends Iterator<T, S>> {
      * <p>Rust moves the iterator into the result; here the result reads from it.
      */
     @Rust("core::iter::Iterator::zip")
-    default <U, J extends Iterator<U, J>> Zip<T, U, S, J> zip(J other) {
-        return new Zip<>(self(), other);
+    default <U, J extends Iterator<U, J>> Zip<T, U, S, J> zip(IntoIterator<U, J> other) {
+        return new Zip<>(self(), other.intoIter());
     }
 
     /**
@@ -281,6 +289,15 @@ public interface Iterator<T, S extends Iterator<T, S>> {
     @Rust("core::iter::Iterator::filter")
     default Filter<T, S> filter(Predicate<T> predicate) {
         return new Filter<>(self(), predicate);
+    }
+
+    /**
+     * {@code core::iter::Iterator::copied}.
+     * <p>Rust moves the iterator into the result; here the result reads from it.
+     */
+    @Rust("core::iter::Iterator::copied")
+    default Copied<T, S> copied() {
+        return new Copied<>(self());
     }
 
     /**

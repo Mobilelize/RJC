@@ -4,6 +4,8 @@ import dev.rjc.rust.alloc.vec.IntoIterI32;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.alloc.vec.VecI64;
 import dev.rjc.rust.core.ops.RangeI32;
+import dev.rjc.rust.core.ops.RangeInclusiveI32;
+import dev.rjc.rust.core.ops.RangeInclusiveI64;
 import dev.rjc.rust.core.ops.RangeI64;
 import dev.rjc.rust.core.ops.RangeU8;
 import dev.rjc.rust.core.iter.Chain;
@@ -256,5 +258,31 @@ public final class RustIterators {
         view.iter().rev().forEach(copy::push);
         return even + weighed * 3 + kept * 5 + greatest * 7L + out.len() * 11 + out.pop().unwrapOr(-2) * 13L
                 + copy.len() * 17 + copy.pop().unwrapOr(-3) * 19L;
+    }
+
+    /**
+     * start..=end, a vector or a slice given where Rust takes any IntoIterator, and a conditional
+     * on two boxed lambda parameters.
+     */
+    public static long everyday(int count, long n) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 - 7);
+        }
+        SliceI32 view = values.asSlice();
+        RangeInclusiveI32 through = new RangeInclusiveI32(1, count);
+        long sum = through.fold(0L, (total, v) -> total + v);
+        RangeInclusiveI64 wide = new RangeInclusiveI64(-9223372036854775807L - 1, n);
+        long reach = wide.nthBack(2L).unwrapOr(-1L) ^ wide.count();
+        int greatest = view.iter().reduce((a, b) -> a > b ? a : b).unwrapOr(-3);
+        VecI32 kept = VecI32.fromIter(view);
+        kept.extend(new RangeInclusiveI32(7, 9));
+        kept.extend(view);
+        long capacity = kept.capacity();
+        VecI32 more = VecI32.fromIter(new RangeI32(0, 3));
+        long joined = view.iter().copied().chain(more).zip(view).fold(0L, (total, pair) -> total * 3 + pair._0() - pair._1());
+        long last = kept.intoIter().chain(new RangeI32(50, 52)).last().unwrapOr(-4);
+        boolean empty = new RangeInclusiveI32(count, 0).isEmpty();
+        return sum + reach * 3 + greatest * 5L + capacity * 7 + joined * 11 + last * 13 + (empty ? 17 : 0);
     }
 }

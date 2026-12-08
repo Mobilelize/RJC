@@ -357,7 +357,7 @@ import java.util.function.Predicate;
  * Rust panics, these methods throw {{@link Panic}}. The capacity grows by Rust's rule.
  */
 @Rust(value = "{VEC}", instance = "Vec<{integer.rust}>", part = "Vec<{integer.rust}>")
-public final class {name} {{
+public final class {name} implements IntoIterator<{integer.wrapper}, IntoIter{integer.java_class}> {{
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = {8 if integer.width == 8 else 4};
 

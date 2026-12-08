@@ -348,6 +348,18 @@ def slice_class(integer, group, mutable):
         return new {shared_class(integer)}(data, offset, length);
     }}
 """ if mutable else ""
+    # A shared slice is an IntoIterator in Rust (impl IntoIterator for &[T]); &mut [T] gives IterMut, which has no class.
+    into = "" if mutable else f" implements IntoIterator<{integer.wrapper}, {iter_class(integer)}>"
+    into_iter = "" if mutable else f"""
+    /**
+     * {{@code core::iter::IntoIterator::into_iter}} for {{@code &[{integer.rust}]}}: the same iterator as {{@code iter()}}.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "&[{integer.rust}]",
+            adapted = "Java has no associated type: the iterator is the class of core::slice::Iter")
+    @Override public {iter_class(integer)} intoIter() {{
+        return iter();
+    }}
+"""
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;
@@ -362,7 +374,7 @@ import java.util.Arrays;
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {{@link Panic}}.
  */
 @Rust(value = "{SLICE}", instance = "[{integer.rust}]", part = "{reference}")
-public final class {name} {{
+public final class {name}{into} {{
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final {carrier}[] data;
     public final int offset;
@@ -390,7 +402,7 @@ public final class {name} {{
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group)}{into_iter}}}
 """
 
 
