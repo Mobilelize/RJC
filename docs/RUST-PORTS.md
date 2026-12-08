@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 1738 | provided | has a Java counterpart (@Rust) |
+| 1771 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 157 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3983 | open | stable, safe, on every target, no Java counterpart yet |
+| 3950 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -29,6 +29,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 |---|---|---|
 | `alloc::vec::IntoIter` | 0 of 2 | 0 of 3 |
 | `alloc::vec::Vec` | 24 of 44 | 24 of 66 |
+| `char` | 32 of 44 | 32 of 47 |
 | `core::cmp::Ordering` | 12 of 12 | 12 of 12 |
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
 | `core::iter::Copied` | 0 of 0 | 0 of 0 |
@@ -392,6 +393,39 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU64.withCapacity` | part: Vec<u64> |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU8.withCapacity` | part: Vec<u8> |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecUSize.withCapacity` | part: Vec<usize> |
+| `char` | `dev.rjc.rust.primitive.Char` |  |
+| `char::MAX` | `dev.rjc.rust.primitive.Char.MAX` |  |
+| `char::MAX_LEN_UTF16` | `dev.rjc.rust.primitive.Char.MAX_LEN_UTF16` |  |
+| `char::MAX_LEN_UTF8` | `dev.rjc.rust.primitive.Char.MAX_LEN_UTF8` |  |
+| `char::MIN` | `dev.rjc.rust.primitive.Char.MIN` |  |
+| `char::REPLACEMENT_CHARACTER` | `dev.rjc.rust.primitive.Char.REPLACEMENT_CHARACTER` |  |
+| `char::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Char.eqIgnoreAsciiCase` |  |
+| `char::from_digit` | `dev.rjc.rust.primitive.Char.fromDigit` |  |
+| `char::from_u32` | `dev.rjc.rust.primitive.Char.fromU32` |  |
+| `char::is_alphabetic` | `dev.rjc.rust.primitive.Char.isAlphabetic` |  |
+| `char::is_alphanumeric` | `dev.rjc.rust.primitive.Char.isAlphanumeric` |  |
+| `char::is_ascii` | `dev.rjc.rust.primitive.Char.isAscii` |  |
+| `char::is_ascii_alphabetic` | `dev.rjc.rust.primitive.Char.isAsciiAlphabetic` |  |
+| `char::is_ascii_alphanumeric` | `dev.rjc.rust.primitive.Char.isAsciiAlphanumeric` |  |
+| `char::is_ascii_control` | `dev.rjc.rust.primitive.Char.isAsciiControl` |  |
+| `char::is_ascii_digit` | `dev.rjc.rust.primitive.Char.isAsciiDigit` |  |
+| `char::is_ascii_graphic` | `dev.rjc.rust.primitive.Char.isAsciiGraphic` |  |
+| `char::is_ascii_hexdigit` | `dev.rjc.rust.primitive.Char.isAsciiHexdigit` |  |
+| `char::is_ascii_lowercase` | `dev.rjc.rust.primitive.Char.isAsciiLowercase` |  |
+| `char::is_ascii_punctuation` | `dev.rjc.rust.primitive.Char.isAsciiPunctuation` |  |
+| `char::is_ascii_uppercase` | `dev.rjc.rust.primitive.Char.isAsciiUppercase` |  |
+| `char::is_ascii_whitespace` | `dev.rjc.rust.primitive.Char.isAsciiWhitespace` |  |
+| `char::is_control` | `dev.rjc.rust.primitive.Char.isControl` |  |
+| `char::is_digit` | `dev.rjc.rust.primitive.Char.isDigit` |  |
+| `char::is_lowercase` | `dev.rjc.rust.primitive.Char.isLowercase` |  |
+| `char::is_numeric` | `dev.rjc.rust.primitive.Char.isNumeric` |  |
+| `char::is_uppercase` | `dev.rjc.rust.primitive.Char.isUppercase` |  |
+| `char::is_whitespace` | `dev.rjc.rust.primitive.Char.isWhitespace` |  |
+| `char::len_utf16` | `dev.rjc.rust.primitive.Char.lenUtf16` |  |
+| `char::len_utf8` | `dev.rjc.rust.primitive.Char.lenUtf8` |  |
+| `char::to_ascii_lowercase` | `dev.rjc.rust.primitive.Char.toAsciiLowercase` |  |
+| `char::to_ascii_uppercase` | `dev.rjc.rust.primitive.Char.toAsciiUppercase` |  |
+| `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` |  |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI16.clone` | part: NonZero<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI32.clone` | part: NonZero<i32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI64.clone` | part: NonZero<i64> |
@@ -4532,6 +4566,33 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU64.withCapacity` | `VecU64(long)` | `VecU64(long)` | same |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU8.withCapacity` | `VecU8(long)` | `VecU8(long)` | same |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecUSize.withCapacity` | `VecUSize(long)` | `VecUSize(long)` | same |
+| `char::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Char.eqIgnoreAsciiCase` | `boolean(int, int)` | `boolean(int, int)` | same |
+| `char::from_digit` | `dev.rjc.rust.primitive.Char.fromDigit` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
+| `char::from_u32` | `dev.rjc.rust.primitive.Char.fromU32` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
+| `char::is_alphabetic` | `dev.rjc.rust.primitive.Char.isAlphabetic` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_alphanumeric` | `dev.rjc.rust.primitive.Char.isAlphanumeric` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii` | `dev.rjc.rust.primitive.Char.isAscii` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_alphabetic` | `dev.rjc.rust.primitive.Char.isAsciiAlphabetic` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_alphanumeric` | `dev.rjc.rust.primitive.Char.isAsciiAlphanumeric` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_control` | `dev.rjc.rust.primitive.Char.isAsciiControl` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_digit` | `dev.rjc.rust.primitive.Char.isAsciiDigit` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_graphic` | `dev.rjc.rust.primitive.Char.isAsciiGraphic` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_hexdigit` | `dev.rjc.rust.primitive.Char.isAsciiHexdigit` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_lowercase` | `dev.rjc.rust.primitive.Char.isAsciiLowercase` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_punctuation` | `dev.rjc.rust.primitive.Char.isAsciiPunctuation` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_uppercase` | `dev.rjc.rust.primitive.Char.isAsciiUppercase` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_ascii_whitespace` | `dev.rjc.rust.primitive.Char.isAsciiWhitespace` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_control` | `dev.rjc.rust.primitive.Char.isControl` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_digit` | `dev.rjc.rust.primitive.Char.isDigit` | `boolean(int, int)` | `boolean(int, int)` | same |
+| `char::is_lowercase` | `dev.rjc.rust.primitive.Char.isLowercase` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_numeric` | `dev.rjc.rust.primitive.Char.isNumeric` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_uppercase` | `dev.rjc.rust.primitive.Char.isUppercase` | `boolean(int)` | `boolean(int)` | same |
+| `char::is_whitespace` | `dev.rjc.rust.primitive.Char.isWhitespace` | `boolean(int)` | `boolean(int)` | same |
+| `char::len_utf16` | `dev.rjc.rust.primitive.Char.lenUtf16` | `long(int)` | `long(int)` | same |
+| `char::len_utf8` | `dev.rjc.rust.primitive.Char.lenUtf8` | `long(int)` | `long(int)` | same |
+| `char::to_ascii_lowercase` | `dev.rjc.rust.primitive.Char.toAsciiLowercase` | `int(int)` | `int(int)` | same |
+| `char::to_ascii_uppercase` | `dev.rjc.rust.primitive.Char.toAsciiUppercase` | `int(int)` | `int(int)` | same |
+| `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF32.clone` | `VecF32()` | `VecF32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecF64.clone` | `VecF64()` | `VecF64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecI16.clone` | `VecI16()` | `VecI16()` | same |

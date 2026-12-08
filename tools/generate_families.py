@@ -304,6 +304,103 @@ FLOAT_NEAR = {"sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh
 # The most a FLOAT_NEAR result may differ from rustc's on the machine that printed the cases, in
 # units of the last place. Measured, not specified by either side; see docs/ARCHITECTURE.md.
 FLOAT_NEAR_ULPS = 1
+# ---- char: a Unicode scalar value, carried as an int code point -----------------------------------
+# A Java int holds values that are no char (a surrogate, above 10FFFF, negative). A Rust char never
+# does, so native code refuses such an int before the function runs, and so does every body here.
+CHAR = "char"
+LETTER = "(self | 0x20) >= 'a' && (self | 0x20) <= 'z'"
+DIGIT_VALUE = "(self >= '0' && self <= '9' ? self - '0' : " + LETTER + " ? (self | 0x20) - 'a' + 10 : -1)"
+RADIX_CHECK = 'if (radix < 2 || radix > 36) throw new Panic("to_digit: invalid radix -- radix must be in the range 2 to 36 inclusive"); '
+
+
+def char_rule(expression, *also, before=""):
+    """A body that first requires each char argument to be a Unicode scalar value."""
+    return "".join(f"scalar({name}); " for name in ("self",) + also) + before + f"return {expression};"
+
+
+CHAR_RULES = {
+    "is_ascii": char_rule("self < 0x80"),
+    "is_ascii_alphabetic": char_rule(LETTER),
+    "is_ascii_uppercase": char_rule("self >= 'A' && self <= 'Z'"),
+    "is_ascii_lowercase": char_rule("self >= 'a' && self <= 'z'"),
+    "is_ascii_digit": char_rule("self >= '0' && self <= '9'"),
+    "is_ascii_hexdigit": char_rule("self >= '0' && self <= '9' || (self | 0x20) >= 'a' && (self | 0x20) <= 'f'"),
+    "is_ascii_alphanumeric": char_rule("self >= '0' && self <= '9' || " + LETTER),
+    "is_ascii_punctuation": char_rule("self >= 33 && self <= 47 || self >= 58 && self <= 64 || self >= 91 && self <= 96 "
+                                      "|| self >= 123 && self <= 126"),
+    "is_ascii_graphic": char_rule("self >= 33 && self <= 126"),
+    # Not U+000B: Rust follows the WhatWG definition of ASCII whitespace.
+    "is_ascii_whitespace": char_rule("self == ' ' || self == 9 || self == 10 || self == 12 || self == 13"),
+    "is_ascii_control": char_rule("self < 0x20 || self == 0x7f"),
+    "to_ascii_uppercase": char_rule("self >= 'a' && self <= 'z' ? self - 32 : self"),
+    "to_ascii_lowercase": char_rule("self >= 'A' && self <= 'Z' ? self + 32 : self"),
+    "eq_ignore_ascii_case": char_rule("(self >= 'A' && self <= 'Z' ? self + 32 : self) == (other >= 'A' && other <= 'Z' ? other + 32 : other)",
+                                      "other"),
+    "len_utf8": char_rule("self < 0x80 ? 1 : self < 0x800 ? 2 : self < 0x10000 ? 3 : 4"),
+    "len_utf16": char_rule("self < 0x10000 ? 1 : 2"),
+    "to_digit": char_rule("digit >= 0 && digit < radix ? Option.some(digit) : Option.none()",
+                          before=RADIX_CHECK + "int digit = " + DIGIT_VALUE + "; "),
+    "is_digit": char_rule("digit >= 0 && digit < radix", before=RADIX_CHECK + "int digit = " + DIGIT_VALUE + "; "),
+    "from_digit": ('if (Integer.compareUnsigned(radix, 36) > 0) throw new Panic("from_digit: radix is too high (maximum 36)"); '
+                   "if (Integer.compareUnsigned(num, radix) >= 0) return Option.none(); "
+                   "return Option.some(num < 10 ? '0' + num : 'a' + num - 10);"),
+    "from_u32": "i >= 0 && i <= 0x10FFFF && (i < 0xD800 || i > 0xDFFF) ? Option.some(i) : Option.none()",
+}
+# Functions that read Unicode's tables. The JVM's own tables are those of its release (Java 8 has
+# Unicode 6.2), so the tables here are rustc's: tools/generate_families.py --rustc prints, for each
+# function, the ranges of the chars it accepts, into definitions/rust-unicode.tsv.
+UNICODE_PROPERTIES = ["is_alphabetic", "is_alphanumeric", "is_numeric", "is_lowercase", "is_uppercase", "is_whitespace", "is_control"]
+UNICODE = ROOT / "definitions/rust-unicode.tsv"
+UNICODE_TABLES = {}        # function -> [(first, last)], filled by load_unicode
+UNICODE_PROGRAM = """fn main() {
+    let (major, minor, patch) = char::UNICODE_VERSION;
+    println!("unicode\\t{}.{}.{}", major, minor, patch);
+    let properties: [(&str, fn(char) -> bool); 7] = [PROPERTIES];
+    for (name, accepts) in properties {
+        let mut ranges = Vec::new();
+        let mut first: Option<u32> = None;
+        let mut last = 0u32;
+        for value in 0..=0x10FFFFu32 {
+            let yes = char::from_u32(value).map_or(false, accepts);
+            if yes && first.is_none() { first = Some(value); }
+            if !yes { if let Some(start) = first.take() { ranges.push(format!("{:x}-{:x}", start, last)); } }
+            if yes { last = value; }
+        }
+        if let Some(start) = first { ranges.push(format!("{:x}-{:x}", start, last)); }
+        println!("{}\\t{}", name, ranges.join(","));
+    }
+}
+""".replace("PROPERTIES", ", ".join(f'("{name}", char::{name})' for name in UNICODE_PROPERTIES))
+
+
+def load_unicode(rustc):
+    """Fills UNICODE_TABLES from rustc, or from the recorded file; returns the file's text."""
+    if rustc:
+        with tempfile.TemporaryDirectory(prefix="rjc-unicode-") as directory:
+            text = run_rust(rustc, directory, "unicode", UNICODE_PROGRAM)
+    elif UNICODE.is_file():
+        text = UNICODE.read_text(encoding="utf-8")
+    else:
+        raise ValueError(f"{UNICODE.name} is missing. Run python tools/generate_families.py --rustc <rustc>")
+    for line in text.splitlines()[1:]:
+        name, ranges = line.split("\t")
+        UNICODE_TABLES[name] = [tuple(int(bound, 16) for bound in entry.split("-")) for entry in ranges.split(",")]
+    if sorted(UNICODE_TABLES) != sorted(UNICODE_PROPERTIES):
+        raise ValueError(f"{UNICODE.name} does not hold the tables of {', '.join(UNICODE_PROPERTIES)}")
+    return text
+
+
+def table_class(name):
+    return "".join(part.title() for part in name.split("_"))
+
+
+CHAR_RULES.update({name: char_rule(f"within({table_class(name)}.RANGES, self)") for name in UNICODE_PROPERTIES})
+CHAR_CONSTANTS = {"MIN": "0", "MAX": "0x10FFFF", "REPLACEMENT_CHARACTER": "0xFFFD", "MAX_LEN_UTF8": "4", "MAX_LEN_UTF16": "2"}
+# Test values: ASCII of every class the rules name, the edges of each UTF-8 and UTF-16 length and of the surrogates.
+CHAR_VALUES = [0, 9, 0x0b, 0x0c, 0x20, 0x21, 0x2f, 0x30, 0x39, 0x3a, 0x40, 0x41, 0x46, 0x47, 0x5a, 0x5b, 0x60, 0x61, 0x66, 0x67,
+               0x7a, 0x7b, 0x7e, 0x7f, 0x80, 0xe9, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xfffd, 0xffff, 0x10000, 0x1f600, 0x10ffff,
+               # for the tables: controls and spaces beyond ASCII, letters without case, a titlecase letter, digits and numbers
+               0x85, 0x9f, 0xa0, 0xaa, 0xb2, 0xbc, 0x1c5, 0x3a9, 0x3c9, 0x430, 0x661, 0x2028, 0x2160, 0x3000, 0x4e2d, 0x1d7ce]
 FLOAT_CONSTANTS = {
     "MIN": lambda t: f"-{t.wrapper}.MAX_VALUE", "MAX": lambda t: f"{t.wrapper}.MAX_VALUE",
     "EPSILON": lambda t: f"Math.ulp({t.one})", "MIN_POSITIVE": lambda t: f"{t.wrapper}.MIN_NORMAL",
@@ -976,6 +1073,8 @@ def rust_values(kind):
         return ["Ok::<i32, i32>(1)", "Ok::<i32, i32>(7)", "Err::<i32, i32>(3)"]
     if kind == "bool":
         return ["false", "true"]
+    if kind == CHAR:
+        return [f"'\\u{{{value:x}}}'" for value in CHAR_VALUES]
     if struct_type(kind):
         struct, integer = struct_type(kind)
         return [struct_value(struct, integer, rust_literal(integer, value)) for value in integer.values() if struct.public or value]
@@ -999,6 +1098,8 @@ def rust_text(expression, kind):
                 f'if value.is_nan() {{ String::from("NaN") }} else {{ value.to_bits().to_string() }} }}')
     if kind.kind == "primitive" and kind.name == "bool":
         return f"({expression}).to_string()"
+    if kind.kind == "primitive" and kind.name == CHAR:
+        return f"(({expression}) as u32).to_string()"
     if kind.kind == "primitive" and kind.name == "str":
         return f"String::from({expression})"
     if kind.kind == "path" and (kind.name in ENUMS or kind.name in ENUMS.values()):
@@ -1045,6 +1146,8 @@ def java_value(kind, text):
         return f"result({text})"
     if kind == "bool":
         return f"Boolean.parseBoolean({text})"
+    if kind == CHAR:
+        return f"Integer.parseInt({text})"
     if struct_type(kind):
         struct, integer = struct_type(kind)
         value = java_parse(integer.carrier, text)
@@ -1088,6 +1191,8 @@ def carrier_type(kind):
         return struct.instance(integer)             # a struct is its own native value
     if kind.kind == "primitive" and kind.name in BY_RUST:
         return CARRIER[BY_RUST[kind.name].carrier][0]
+    if kind.kind == "primitive" and kind.name == CHAR:
+        return "i32"
     if kind.kind == "tuple":
         return "(" + ", ".join(carrier_type(part) for part in kind.arguments) + ")"
     if kind.kind == "path" and kind.arguments:
@@ -1323,6 +1428,8 @@ class Member:
             parsed = rust_signature.parse_type(kind, names)
             parameters.append(f"a{index}: {carrier_type(parsed)}")
             value = f"a{index}" if carrier_type(parsed) == parsed.text or struct_type(kind) else f"(a{index} as {kind})"
+            if kind == CHAR:        # an int that is no char is refused, as the JVM body refuses it
+                value = f'char::from_u32(a{index} as u32).expect("the int is not a Unicode scalar value")'
             arguments.append(("&" if by_reference else "") + value)
         result = rust_signature.parse_type(re.sub(r"\bSelf\b", self.self_rust, self.bind(self.signature.result.text)), names)
         debug = [clause.split(":")[0] for clause in self.signature.where if clause.endswith("fmt::Debug")]
@@ -1662,6 +1769,10 @@ def build(items, facts):
                     raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
                 groups[float_type.rust].append(Member(float_type.rust, float_type.java_class, name, rule(float_type), items, rules, facts, trait))
         groups[float_type.rust] += from_members(float_type, items, rules, facts)
+    for name in list(CHAR_RULES) + list(CHAR_CONSTANTS):
+        if not usable(items, f"{CHAR}::{name}"):
+            raise ValueError(f"{CHAR}::{name} has a rule but is not a stable function on every packaged target")
+    groups[CHAR] = [Member(CHAR, "Char", name, body, items, rules, facts) for name, body in CHAR_RULES.items()]
     groups[ORDERING] = [Member(ORDERING, "Ordering", name, body, items, rules, facts) for name, body in ORDERING_RULES.items()]
     for trait, trait_rules in ORDERING_TRAIT_RULES.items():
         if f"impl {trait} for {ORDERING}" not in items:
@@ -1800,6 +1911,64 @@ public final class {float_type.java_class} {{
     }}
 
 {constants}{chr(10).join(member.java() for member in group)}}}
+"""
+
+
+def char_class(group, items):
+    constants = ""
+    for constant, value in CHAR_CONSTANTS.items():
+        java = rust_signature.JAVA_PRIMITIVES[concrete(items[f"{CHAR}::{constant}"]["signature"], CHAR, ())][0]
+        constants += (f"    /** {{@code char::{constant}}}. */\n    @Rust(\"#{constant}\")\n"
+                      f"    public static final {java} {constant} = {value};\n\n")
+    tables = ""
+    for name in UNICODE_PROPERTIES:
+        numbers = [f"{bound:#x}" for pair in UNICODE_TABLES[name] for bound in pair]
+        rows = ",\n".join("            " + ", ".join(numbers[index:index + 12]) for index in range(0, len(numbers), 12))
+        tables += (f"    /** The chars {{@code char::{name}}} accepts, from rustc: {len(UNICODE_TABLES[name])} ranges. In a class of its own, so it loads on first use. */\n"
+                   f"    private static final class {table_class(name)} {{\n        static final int[] RANGES = {{\n{rows}\n        }};\n    }}\n\n")
+    return f"""{HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+
+/**
+ * The functions of Rust's {{@code char}}. A Rust {{@code char}} is a Unicode scalar value: a code point
+ * that is no surrogate. A Java {{@code char}} is 16 bits, so a Rust {{@code char}} is carried as an
+ * {{@code int}} code point, and each Rust method is a static method that takes the receiver first.
+ *
+ * <p>An {{@code int}} that is no Unicode scalar value (negative, a surrogate, above U+10FFFF) is refused
+ * with a {{@link Panic}}, on the JVM by the bodies below and in native code before the Rust
+ * function runs: Rust has no such {{@code char}}.
+ *
+ * <p>The functions that read Unicode's tables ({{@code is_alphabetic}} and the like) use the tables
+ * of the rustc that generated this class, not the JVM's, which differ with the Java release.
+ */
+@Rust("char")
+public final class Char {{
+    private Char() {{}}
+
+{constants}{tables}    /** Whether a value is in one of the ranges, given as first and last in turn, ascending. */
+    private static boolean within(int[] ranges, int value) {{
+        int low = 0;
+        int high = ranges.length / 2 - 1;
+        while (low <= high) {{
+            int middle = (low + high) >>> 1;
+            if (value < ranges[2 * middle]) high = middle - 1;
+            else if (value > ranges[2 * middle + 1]) low = middle + 1;
+            else return true;
+        }}
+        return false;
+    }}
+
+    /** Requires a Unicode scalar value. */
+    private static int scalar(int value) {{
+        if (value < 0 || value > 0x10FFFF || value >= 0xD800 && value <= 0xDFFF) {{
+            throw new Panic("the int is not a Unicode scalar value");
+        }}
+        return value;
+    }}
+
+{chr(10).join(member.java() for member in group)}}}
 """
 
 
@@ -2050,6 +2219,10 @@ def test_class(groups, items):
         if identifier in SCALARS:
             constants = "".join(f'            case "{identifier}::{constant}" -> show({SCALARS[identifier].java_class}.{constant});\n'
                                 for constant in (INTEGER_CONSTANTS if identifier in BY_RUST else FLOAT_CONSTANTS))
+        if identifier == CHAR:
+            constants = "".join(f'            case "char::{constant}" -> show(Char.{constant});\n' for constant in CHAR_CONSTANTS)
+            constants += "".join(f'            case "char::{name}#all" -> all(Char::{rust_signature.java_name(name)});\n'
+                                 for name in UNICODE_PROPERTIES)
         methods += f"""
     private static String {method_name(identifier)}(String function, String[] a) {{
         return switch (function) {{
@@ -2058,7 +2231,7 @@ def test_class(groups, items):
     }}
 """
     count = sum(len(group) for group in groups.values()) + len(INTEGERS) * len(INTEGER_CONSTANTS) \
-        + len(FLOATS) * len(FLOAT_CONSTANTS)
+        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES)
     either_zero = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_EITHER_ZERO))
     near = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_NEAR))
     return f"""{HEADER}package dev.rjc.rust;
@@ -2105,12 +2278,38 @@ class RustFamiliesTest {{
         assertTrue(cases > FUNCTIONS);
     }}
 
+    /** Rust has no char for these ints, so rustc has no case for them: every function of char refuses them. */
+    @Test void anIntThatIsNoCharIsRefused() {{
+        for (int value : new int[] {{-1, 0xD800, 0xDBFF, 0xDFFF, 0x110000, Integer.MIN_VALUE, Integer.MAX_VALUE}}) {{
+            assertEquals("panic", guard(() -> String.valueOf(Char.isAscii(value))), Integer.toHexString(value));
+            assertEquals("panic", guard(() -> String.valueOf(Char.isAlphabetic(value))), Integer.toHexString(value));
+            assertEquals("panic", guard(() -> String.valueOf(Char.eqIgnoreAsciiCase('a', value))), Integer.toHexString(value));
+            assertTrue(Char.fromU32(value).isNone(), Integer.toHexString(value));
+        }}
+        assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xD7FF))));
+        assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xE000))));
+    }}
+
     private static String guard(Supplier<String> body) {{
         try {{
             return body.get();
         }} catch (Panic panic) {{
             return "panic";
         }}
+    }}
+
+    /** How many Unicode scalar values a function of char accepts, and their sum: every value is asked. */
+    private static String all(java.util.function.IntPredicate accepts) {{
+        long count = 0;
+        long sum = 0;
+        for (int value = 0; value <= 0x10FFFF; value++) {{
+            if (value >= 0xD800 && value <= 0xDFFF) continue;
+            if (accepts.test(value)) {{
+                count++;
+                sum += value;
+            }}
+        }}
+        return count + "|" + sum;
     }}
 
     /** Functions of the floats that may return either zero for -0 and +0. */
@@ -2220,7 +2419,7 @@ public final class RustIntegers {{
 
 def example_app(probed):
     owners = list(dict.fromkeys(member.owner for member in probed))
-    name = lambda owner: owner.rsplit("::", 1)[-1].lower()
+    name = lambda owner: rust_signature.java_name(owner.rsplit("::", 1)[-1].lower())      # char is char_
     methods = "".join(f"\n    private static void {name(owner)}() {{\n"
                       f"{''.join(member.loops() for member in probed if member.owner == owner)}    }}\n" for owner in owners)
     return f"""{HEADER}package demo.nativejar;
@@ -2274,6 +2473,13 @@ def rust_program(groups, items):
             kind = rust_signature.parse_type(concrete(items[f"{float_type.rust}::{constant}"]["signature"], float_type.rust, ()))
             lines += (f'    println!("{float_type.rust}::{constant}\\t\\t{{}}", '
                       f'{rust_text(f"{float_type.rust}::{constant}", kind)});\n')
+    for constant in CHAR_CONSTANTS:
+        kind = rust_signature.parse_type(concrete(items[f"{CHAR}::{constant}"]["signature"], CHAR, ()))
+        lines += f'    println!("char::{constant}\\t\\t{{}}", {rust_text(f"char::{constant}", kind)});\n'
+    for name in UNICODE_PROPERTIES:
+        lines += (f'    {{ let mut count = 0u64; let mut sum = 0u64; for value in 0..=0x10FFFFu32 {{ '
+                  f'if char::from_u32(value).map_or(false, char::{name}) {{ count += 1; sum += value as u64; }} }} '
+                  f'println!("char::{name}#all\\t\\t{{}}|{{}}", count, sum); }}\n')
     # One Rust function per member: rustc's time grows faster than the size of a single function.
     members = [member for group in groups.values() for member in group]
     lines += "".join(f"    cases_{index}();\n" for index in range(len(members))) + "}\n"
@@ -2387,6 +2593,7 @@ def main():
     try:
         import generate_vec     # it imports this module, so it is loaded here and not at the top
         _, items, _ = rust_snapshot.load()
+        unicode = load_unicode(args.rustc)
         groups = build(items, rust_effects.load())
         import generate_slice
         vec = generate_vec.Generated(items)
@@ -2402,6 +2609,8 @@ def main():
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})
+        expected[JAVA / "Char.java"] = char_class(groups[CHAR], items)
+        expected[UNICODE] = unicode
         for identifier, java_class in ENUMS.items():
             expected[JAVA / f"{java_class}.java"] = enum_class(identifier, java_class, groups[identifier], items)
         for sum_type in SUMS:
@@ -2416,6 +2625,7 @@ def main():
         expected.update(sources.files)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
+        types["Char"] = CHAR
         types.update({java_class: identifier for identifier, java_class in ENUMS.items()})
         types.update({sum_type.java_class: sum_type.rust for sum_type in SUMS})
         types.update({f"Tuple{length}": "tuple" for length in TUPLES})
@@ -2459,7 +2669,7 @@ def main():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(expected[path], encoding="utf-8", newline="\n")
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
-            + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) \
+            + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
             + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules
         cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS)) if args.rustc else 0

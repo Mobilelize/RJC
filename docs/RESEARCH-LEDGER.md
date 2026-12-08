@@ -2485,3 +2485,16 @@ is MIT OR Apache-2.0; no implementation was copied.
   one `f64::powf` case on one JVM. Not verified: other targets;
   compiler-rt source for the `powi` loop (written from the known
   algorithm, agrees with rustc on every compared case).
+- D088 (implementation, 2026-12-08): `char`, D-2026-12-08-14.
+  Evidence is rustc 1.94.1 itself: `char::UNICODE_VERSION` printed
+  17.0.0; ranges per function printed by a program over all scalar
+  values (`is_alphabetic` 761 ranges and 147,421 values,
+  `is_alphanumeric` 844 and 149,106, `is_numeric` 146 and 1,924,
+  `is_lowercase` 677 and 2,595, `is_uppercase` 660 and 2,006,
+  `is_whitespace` 10 and 25, `is_control` 2 and 65). Source of the
+  panics not read in `library/core/src/char/methods.rs`; the rustc
+  cases decide them (`to_digit` and `is_digit` panic for a radix
+  outside 2 to 36, `from_digit` above 36). Hypothesis not tested:
+  that Java 8's `Character.isLetter` differs from Rust's
+  `is_alphabetic`; the design does not depend on it, because the
+  JVM's tables are not used.

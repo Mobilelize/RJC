@@ -33,6 +33,7 @@ import dev.rjc.rust.core.num.WrappingU32;
 import dev.rjc.rust.core.num.WrappingU64;
 import dev.rjc.rust.core.num.WrappingU8;
 import dev.rjc.rust.core.num.WrappingUSize;
+import dev.rjc.rust.primitive.Char;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
 import dev.rjc.rust.primitive.I16;
@@ -63,7 +64,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 2539;
+    static final int FUNCTIONS = 2578;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -87,6 +88,7 @@ class RustFamiliesTest {
                     case "usize" -> callUsize(fields[0], arguments);
                     case "f32" -> callF32(fields[0], arguments);
                     case "f64" -> callF64(fields[0], arguments);
+                    case "char" -> callChar(fields[0], arguments);
                     case "core::cmp::Ordering" -> callOrdering(fields[0], arguments);
                     case "core::option::Option" -> callOption(fields[0], arguments);
                     case "core::result::Result" -> callResult(fields[0], arguments);
@@ -133,12 +135,38 @@ class RustFamiliesTest {
         assertTrue(cases > FUNCTIONS);
     }
 
+    /** Rust has no char for these ints, so rustc has no case for them: every function of char refuses them. */
+    @Test void anIntThatIsNoCharIsRefused() {
+        for (int value : new int[] {-1, 0xD800, 0xDBFF, 0xDFFF, 0x110000, Integer.MIN_VALUE, Integer.MAX_VALUE}) {
+            assertEquals("panic", guard(() -> String.valueOf(Char.isAscii(value))), Integer.toHexString(value));
+            assertEquals("panic", guard(() -> String.valueOf(Char.isAlphabetic(value))), Integer.toHexString(value));
+            assertEquals("panic", guard(() -> String.valueOf(Char.eqIgnoreAsciiCase('a', value))), Integer.toHexString(value));
+            assertTrue(Char.fromU32(value).isNone(), Integer.toHexString(value));
+        }
+        assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xD7FF))));
+        assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xE000))));
+    }
+
     private static String guard(Supplier<String> body) {
         try {
             return body.get();
         } catch (Panic panic) {
             return "panic";
         }
+    }
+
+    /** How many Unicode scalar values a function of char accepts, and their sum: every value is asked. */
+    private static String all(java.util.function.IntPredicate accepts) {
+        long count = 0;
+        long sum = 0;
+        for (int value = 0; value <= 0x10FFFF; value++) {
+            if (value >= 0xD800 && value <= 0xDFFF) continue;
+            if (accepts.test(value)) {
+                count++;
+                sum += value;
+            }
+        }
+        return count + "|" + sum;
     }
 
     /** Functions of the floats that may return either zero for -0 and +0. */
@@ -1835,6 +1863,51 @@ class RustFamiliesTest {
             case "f64::from<u16>" -> guard(() -> show(F64.fromU16((char) Integer.parseInt(a[0]))));
             case "f64::from<u32>" -> guard(() -> show(F64.fromU32((int) Long.parseLong(a[0]))));
             case "f64::from<f32>" -> guard(() -> show(F64.fromF32(f32(a[0]))));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callChar(String function, String[] a) {
+        return switch (function) {
+            case "char::MIN" -> show(Char.MIN);
+            case "char::MAX" -> show(Char.MAX);
+            case "char::REPLACEMENT_CHARACTER" -> show(Char.REPLACEMENT_CHARACTER);
+            case "char::MAX_LEN_UTF8" -> show(Char.MAX_LEN_UTF8);
+            case "char::MAX_LEN_UTF16" -> show(Char.MAX_LEN_UTF16);
+            case "char::is_alphabetic#all" -> all(Char::isAlphabetic);
+            case "char::is_alphanumeric#all" -> all(Char::isAlphanumeric);
+            case "char::is_numeric#all" -> all(Char::isNumeric);
+            case "char::is_lowercase#all" -> all(Char::isLowercase);
+            case "char::is_uppercase#all" -> all(Char::isUppercase);
+            case "char::is_whitespace#all" -> all(Char::isWhitespace);
+            case "char::is_control#all" -> all(Char::isControl);
+            case "char::is_ascii" -> guard(() -> show(Char.isAscii(Integer.parseInt(a[0]))));
+            case "char::is_ascii_alphabetic" -> guard(() -> show(Char.isAsciiAlphabetic(Integer.parseInt(a[0]))));
+            case "char::is_ascii_uppercase" -> guard(() -> show(Char.isAsciiUppercase(Integer.parseInt(a[0]))));
+            case "char::is_ascii_lowercase" -> guard(() -> show(Char.isAsciiLowercase(Integer.parseInt(a[0]))));
+            case "char::is_ascii_digit" -> guard(() -> show(Char.isAsciiDigit(Integer.parseInt(a[0]))));
+            case "char::is_ascii_hexdigit" -> guard(() -> show(Char.isAsciiHexdigit(Integer.parseInt(a[0]))));
+            case "char::is_ascii_alphanumeric" -> guard(() -> show(Char.isAsciiAlphanumeric(Integer.parseInt(a[0]))));
+            case "char::is_ascii_punctuation" -> guard(() -> show(Char.isAsciiPunctuation(Integer.parseInt(a[0]))));
+            case "char::is_ascii_graphic" -> guard(() -> show(Char.isAsciiGraphic(Integer.parseInt(a[0]))));
+            case "char::is_ascii_whitespace" -> guard(() -> show(Char.isAsciiWhitespace(Integer.parseInt(a[0]))));
+            case "char::is_ascii_control" -> guard(() -> show(Char.isAsciiControl(Integer.parseInt(a[0]))));
+            case "char::to_ascii_uppercase" -> guard(() -> show(Char.toAsciiUppercase(Integer.parseInt(a[0]))));
+            case "char::to_ascii_lowercase" -> guard(() -> show(Char.toAsciiLowercase(Integer.parseInt(a[0]))));
+            case "char::eq_ignore_ascii_case" -> guard(() -> show(Char.eqIgnoreAsciiCase(Integer.parseInt(a[0]), Integer.parseInt(a[1]))));
+            case "char::len_utf8" -> guard(() -> show(Char.lenUtf8(Integer.parseInt(a[0]))));
+            case "char::len_utf16" -> guard(() -> show(Char.lenUtf16(Integer.parseInt(a[0]))));
+            case "char::to_digit" -> guard(() -> show(Char.toDigit(Integer.parseInt(a[0]), (int) Long.parseLong(a[1]))));
+            case "char::is_digit" -> guard(() -> show(Char.isDigit(Integer.parseInt(a[0]), (int) Long.parseLong(a[1]))));
+            case "char::from_digit" -> guard(() -> show(Char.fromDigit((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "char::from_u32" -> guard(() -> show(Char.fromU32((int) Long.parseLong(a[0]))));
+            case "char::is_alphabetic" -> guard(() -> show(Char.isAlphabetic(Integer.parseInt(a[0]))));
+            case "char::is_alphanumeric" -> guard(() -> show(Char.isAlphanumeric(Integer.parseInt(a[0]))));
+            case "char::is_numeric" -> guard(() -> show(Char.isNumeric(Integer.parseInt(a[0]))));
+            case "char::is_lowercase" -> guard(() -> show(Char.isLowercase(Integer.parseInt(a[0]))));
+            case "char::is_uppercase" -> guard(() -> show(Char.isUppercase(Integer.parseInt(a[0]))));
+            case "char::is_whitespace" -> guard(() -> show(Char.isWhitespace(Integer.parseInt(a[0]))));
+            case "char::is_control" -> guard(() -> show(Char.isControl(Integer.parseInt(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

@@ -21,6 +21,7 @@ public final class RustIntegersApp {
         usize();
         f32();
         f64();
+        char_();
         ordering();
     }
 
@@ -3678,6 +3679,14 @@ public final class RustIntegersApp {
             System.out.println("f64::from<u32>\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.f64FromU32(a0))));
         for (float a0 : new float[] {Float.intBitsToFloat(0x0), Float.intBitsToFloat(0x3f800000), Float.intBitsToFloat(0xbf800000), Float.intBitsToFloat(0x3f000000), Float.intBitsToFloat(0x3fc00000), Float.intBitsToFloat(0x40200000), Float.intBitsToFloat(0xc0200000), Float.intBitsToFloat(0x406ccccd), Float.intBitsToFloat(0xc06ccccd), Float.intBitsToFloat(0x501502f9), Float.intBitsToFloat(0x80000000), Float.intBitsToFloat(0x1), Float.intBitsToFloat(0x7f7fffff), Float.intBitsToFloat(0x7f800000), Float.intBitsToFloat(0xff800000), Float.intBitsToFloat(0x7fc00000)})
             System.out.println("f64::from<f32>\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.f64FromF32(a0))));
+    }
+
+    private static void char_() {
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("char::from_digit\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> RustIntegers.charFromDigitIsSome(a0, a1) ? text(RustIntegers.charFromDigitUnwrapOr(a0, a1)) : "none"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("char::from_u32\t" + text(a0) + "\t" + guard(() -> RustIntegers.charFromU32IsSome(a0) ? text(RustIntegers.charFromU32UnwrapOr(a0)) : "none"));
     }
 
     private static void ordering() {

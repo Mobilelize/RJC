@@ -381,6 +381,57 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-14 — `char`: an `int` code point, checked, with rustc's Unicode tables
+
+Implemented 2026-12-08. Class `dev.rjc.rust.primitive.Char`: 27
+functions and 5 constants of Rust's `char`, generated.
+
+- **Carrier.** A Rust `char` is a Unicode scalar value (21 bits, no
+  surrogate); a Java `char` is 16 bits. The signature rules already
+  carry it as an `int` code point.
+- **Invariant.** An `int` can hold what is no `char`: negative, a
+  surrogate, above U+10FFFF. Rust has no such value and its functions
+  assume there is none. So every function with a `char` argument
+  refuses such an `int` with a `Panic`: the JVM body first
+  (`scalar`), and the native wrapper with `char::from_u32(..)`
+  before the Rust function runs. Nothing is converted unchecked.
+- **Unicode tables.** `is_alphabetic`, `is_alphanumeric`,
+  `is_numeric`, `is_lowercase`, `is_uppercase`, `is_whitespace`,
+  `is_control` depend on the Unicode version. The JVM's tables are
+  those of its release (Java 8 has Unicode 6.2), so
+  `Character.isLetter` would answer differently per JVM and
+  differently from native code. The tables are therefore rustc's own:
+  `generate_families.py --rustc` runs a Rust program that asks every
+  scalar value and records the accepted ranges in
+  `definitions/rust-unicode.tsv` (Unicode 17.0.0 from rustc 1.94.1;
+  761 ranges for `is_alphabetic`), and the class holds them as sorted
+  arrays, each in a nested class that loads on first use.
+
+Verified: 5,913 cases against rustc for 51 values (ASCII of every
+class, the edges of each UTF-8 and UTF-16 length and of the
+surrogates, letters, digits and spaces beyond ASCII); for each table
+function, the count and the sum of all accepted scalar values equal
+rustc's (all 1,112,064 values asked on the JVM); the refusal of seven
+ints that are no `char`. On Java 8, 11, 17 and 22. `from_digit` and
+`from_u32` also run as native code in the example.
+
+Limits:
+
+- A function with a `char` argument has a native wrapper that rustc
+  compiles, but no native run: the example's probes take only
+  numbers. The refusal in native code is therefore compiled, not run.
+- The tables are those of the rustc that generated the class. Native
+  code built with a rustc of another Unicode version answers by its
+  own tables; the generator records the version but nothing compares
+  it at build time.
+- Not provided: `to_lowercase`, `to_uppercase`, the three `escape_*`
+  and `decode_utf16` (they return iterator types without a Java
+  class), `encode_utf8` (`&mut str`), `encode_utf16`,
+  `make_ascii_*` (`&mut` to a primitive), `UNICODE_VERSION` (a tuple
+  of three), `from_u32_unchecked` (unsafe).
+- Table lookup is a binary search without an ASCII fast path; not
+  measured.
+
 ### D-2026-12-08-13 — Float functions whose result Rust leaves open
 
 Implemented 2026-12-08. Until now a float function had a rule only
