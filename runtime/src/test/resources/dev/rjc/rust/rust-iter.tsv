@@ -1,0 +1,5040 @@
+skip0|count	0	0
+skip0|last	0	None
+skip0|nth0	0	None
+skip0|nth2	0	None
+skip0|all	0	true
+skip0|any	0	false
+skip0|position	0	None
+skip0|find	0	None
+skip0|fold	0	0
+skip0|reduce	0	None
+skip0|for_each	0	[]
+skip0|drain	0	
+skip2|count	0	0
+skip2|last	0	None
+skip2|nth0	0	None
+skip2|nth2	0	None
+skip2|all	0	true
+skip2|any	0	false
+skip2|position	0	None
+skip2|find	0	None
+skip2|fold	0	0
+skip2|reduce	0	None
+skip2|for_each	0	[]
+skip2|drain	0	
+take0|count	0	0
+take0|last	0	None
+take0|nth0	0	None
+take0|nth2	0	None
+take0|all	0	true
+take0|any	0	false
+take0|position	0	None
+take0|find	0	None
+take0|fold	0	0
+take0|reduce	0	None
+take0|for_each	0	[]
+take0|drain	0	
+take2|count	0	0
+take2|last	0	None
+take2|nth0	0	None
+take2|nth2	0	None
+take2|all	0	true
+take2|any	0	false
+take2|position	0	None
+take2|find	0	None
+take2|fold	0	0
+take2|reduce	0	None
+take2|for_each	0	[]
+take2|drain	0	
+take9|count	0	0
+take9|last	0	None
+take9|nth0	0	None
+take9|nth2	0	None
+take9|all	0	true
+take9|any	0	false
+take9|position	0	None
+take9|find	0	None
+take9|fold	0	0
+take9|reduce	0	None
+take9|for_each	0	[]
+take9|drain	0	
+step1|count	0	0
+step1|last	0	None
+step1|nth0	0	None
+step1|nth2	0	None
+step1|all	0	true
+step1|any	0	false
+step1|position	0	None
+step1|find	0	None
+step1|fold	0	0
+step1|reduce	0	None
+step1|for_each	0	[]
+step1|drain	0	
+step2|count	0	0
+step2|last	0	None
+step2|nth0	0	None
+step2|nth2	0	None
+step2|all	0	true
+step2|any	0	false
+step2|position	0	None
+step2|find	0	None
+step2|fold	0	0
+step2|reduce	0	None
+step2|for_each	0	[]
+step2|drain	0	
+step0|count	0	panic
+step0|last	0	panic
+step0|nth0	0	panic
+step0|nth2	0	panic
+step0|all	0	panic
+step0|any	0	panic
+step0|position	0	panic
+step0|find	0	panic
+step0|fold	0	panic
+step0|reduce	0	panic
+step0|for_each	0	panic
+step0|drain	0	panic
+chain|count	0	3
+chain|last	0	Some(-3)
+chain|nth0	0	Some(9)
+chain|nth2	0	Some(-3)
+chain|all	0	false
+chain|any	0	true
+chain|position	0	Some(0)
+chain|find	0	Some(9)
+chain|fold	0	102
+chain|reduce	0	Some(9)
+chain|for_each	0	[9, 8, -3]
+chain|drain	0	9;8;-3
+zip|count	0	0
+zip|last	0	None
+zip|nth0	0	None
+zip|nth2	0	None
+zip|all	0	true
+zip|any	0	false
+zip|position	0	None
+zip|find	0	None
+zip|fold	0	0
+zip|reduce	0	None
+zip|for_each	0	[]
+zip|drain	0	
+enumerate|count	0	0
+enumerate|last	0	None
+enumerate|nth0	0	None
+enumerate|nth2	0	None
+enumerate|all	0	true
+enumerate|any	0	false
+enumerate|position	0	None
+enumerate|find	0	None
+enumerate|fold	0	0
+enumerate|reduce	0	None
+enumerate|for_each	0	[]
+enumerate|drain	0	
+map|count	0	0
+map|last	0	None
+map|nth0	0	None
+map|nth2	0	None
+map|all	0	true
+map|any	0	false
+map|position	0	None
+map|find	0	None
+map|fold	0	0
+map|reduce	0	None
+map|for_each	0	[]
+map|drain	0	
+filter|count	0	0
+filter|last	0	None
+filter|nth0	0	None
+filter|nth2	0	None
+filter|all	0	true
+filter|any	0	false
+filter|position	0	None
+filter|find	0	None
+filter|fold	0	0
+filter|reduce	0	None
+filter|for_each	0	[]
+filter|drain	0	
+rev|count	0	0
+rev|last	0	None
+rev|nth0	0	None
+rev|nth2	0	None
+rev|all	0	true
+rev|any	0	false
+rev|position	0	None
+rev|find	0	None
+rev|fold	0	0
+rev|reduce	0	None
+rev|for_each	0	[]
+rev|drain	0	
+skip2_skip2|count	0	0
+skip2_skip2|last	0	None
+skip2_skip2|nth0	0	None
+skip2_skip2|nth2	0	None
+skip2_skip2|all	0	true
+skip2_skip2|any	0	false
+skip2_skip2|position	0	None
+skip2_skip2|find	0	None
+skip2_skip2|fold	0	0
+skip2_skip2|reduce	0	None
+skip2_skip2|for_each	0	[]
+skip2_skip2|drain	0	
+skip2_take2|count	0	0
+skip2_take2|last	0	None
+skip2_take2|nth0	0	None
+skip2_take2|nth2	0	None
+skip2_take2|all	0	true
+skip2_take2|any	0	false
+skip2_take2|position	0	None
+skip2_take2|find	0	None
+skip2_take2|fold	0	0
+skip2_take2|reduce	0	None
+skip2_take2|for_each	0	[]
+skip2_take2|drain	0	
+skip2_step2|count	0	0
+skip2_step2|last	0	None
+skip2_step2|nth0	0	None
+skip2_step2|nth2	0	None
+skip2_step2|all	0	true
+skip2_step2|any	0	false
+skip2_step2|position	0	None
+skip2_step2|find	0	None
+skip2_step2|fold	0	0
+skip2_step2|reduce	0	None
+skip2_step2|for_each	0	[]
+skip2_step2|drain	0	
+skip2_chain|count	0	3
+skip2_chain|last	0	Some(-3)
+skip2_chain|nth0	0	Some(9)
+skip2_chain|nth2	0	Some(-3)
+skip2_chain|all	0	false
+skip2_chain|any	0	true
+skip2_chain|position	0	Some(0)
+skip2_chain|find	0	Some(9)
+skip2_chain|fold	0	102
+skip2_chain|reduce	0	Some(9)
+skip2_chain|for_each	0	[9, 8, -3]
+skip2_chain|drain	0	9;8;-3
+skip2_zip|count	0	0
+skip2_zip|last	0	None
+skip2_zip|nth0	0	None
+skip2_zip|nth2	0	None
+skip2_zip|all	0	true
+skip2_zip|any	0	false
+skip2_zip|position	0	None
+skip2_zip|find	0	None
+skip2_zip|fold	0	0
+skip2_zip|reduce	0	None
+skip2_zip|for_each	0	[]
+skip2_zip|drain	0	
+skip2_enumerate|count	0	0
+skip2_enumerate|last	0	None
+skip2_enumerate|nth0	0	None
+skip2_enumerate|nth2	0	None
+skip2_enumerate|all	0	true
+skip2_enumerate|any	0	false
+skip2_enumerate|position	0	None
+skip2_enumerate|find	0	None
+skip2_enumerate|fold	0	0
+skip2_enumerate|reduce	0	None
+skip2_enumerate|for_each	0	[]
+skip2_enumerate|drain	0	
+skip2_map|count	0	0
+skip2_map|last	0	None
+skip2_map|nth0	0	None
+skip2_map|nth2	0	None
+skip2_map|all	0	true
+skip2_map|any	0	false
+skip2_map|position	0	None
+skip2_map|find	0	None
+skip2_map|fold	0	0
+skip2_map|reduce	0	None
+skip2_map|for_each	0	[]
+skip2_map|drain	0	
+skip2_filter|count	0	0
+skip2_filter|last	0	None
+skip2_filter|nth0	0	None
+skip2_filter|nth2	0	None
+skip2_filter|all	0	true
+skip2_filter|any	0	false
+skip2_filter|position	0	None
+skip2_filter|find	0	None
+skip2_filter|fold	0	0
+skip2_filter|reduce	0	None
+skip2_filter|for_each	0	[]
+skip2_filter|drain	0	
+take2_skip2|count	0	0
+take2_skip2|last	0	None
+take2_skip2|nth0	0	None
+take2_skip2|nth2	0	None
+take2_skip2|all	0	true
+take2_skip2|any	0	false
+take2_skip2|position	0	None
+take2_skip2|find	0	None
+take2_skip2|fold	0	0
+take2_skip2|reduce	0	None
+take2_skip2|for_each	0	[]
+take2_skip2|drain	0	
+take2_take2|count	0	0
+take2_take2|last	0	None
+take2_take2|nth0	0	None
+take2_take2|nth2	0	None
+take2_take2|all	0	true
+take2_take2|any	0	false
+take2_take2|position	0	None
+take2_take2|find	0	None
+take2_take2|fold	0	0
+take2_take2|reduce	0	None
+take2_take2|for_each	0	[]
+take2_take2|drain	0	
+take2_step2|count	0	0
+take2_step2|last	0	None
+take2_step2|nth0	0	None
+take2_step2|nth2	0	None
+take2_step2|all	0	true
+take2_step2|any	0	false
+take2_step2|position	0	None
+take2_step2|find	0	None
+take2_step2|fold	0	0
+take2_step2|reduce	0	None
+take2_step2|for_each	0	[]
+take2_step2|drain	0	
+take2_chain|count	0	3
+take2_chain|last	0	Some(-3)
+take2_chain|nth0	0	Some(9)
+take2_chain|nth2	0	Some(-3)
+take2_chain|all	0	false
+take2_chain|any	0	true
+take2_chain|position	0	Some(0)
+take2_chain|find	0	Some(9)
+take2_chain|fold	0	102
+take2_chain|reduce	0	Some(9)
+take2_chain|for_each	0	[9, 8, -3]
+take2_chain|drain	0	9;8;-3
+take2_zip|count	0	0
+take2_zip|last	0	None
+take2_zip|nth0	0	None
+take2_zip|nth2	0	None
+take2_zip|all	0	true
+take2_zip|any	0	false
+take2_zip|position	0	None
+take2_zip|find	0	None
+take2_zip|fold	0	0
+take2_zip|reduce	0	None
+take2_zip|for_each	0	[]
+take2_zip|drain	0	
+take2_enumerate|count	0	0
+take2_enumerate|last	0	None
+take2_enumerate|nth0	0	None
+take2_enumerate|nth2	0	None
+take2_enumerate|all	0	true
+take2_enumerate|any	0	false
+take2_enumerate|position	0	None
+take2_enumerate|find	0	None
+take2_enumerate|fold	0	0
+take2_enumerate|reduce	0	None
+take2_enumerate|for_each	0	[]
+take2_enumerate|drain	0	
+take2_map|count	0	0
+take2_map|last	0	None
+take2_map|nth0	0	None
+take2_map|nth2	0	None
+take2_map|all	0	true
+take2_map|any	0	false
+take2_map|position	0	None
+take2_map|find	0	None
+take2_map|fold	0	0
+take2_map|reduce	0	None
+take2_map|for_each	0	[]
+take2_map|drain	0	
+take2_filter|count	0	0
+take2_filter|last	0	None
+take2_filter|nth0	0	None
+take2_filter|nth2	0	None
+take2_filter|all	0	true
+take2_filter|any	0	false
+take2_filter|position	0	None
+take2_filter|find	0	None
+take2_filter|fold	0	0
+take2_filter|reduce	0	None
+take2_filter|for_each	0	[]
+take2_filter|drain	0	
+step2_skip2|count	0	0
+step2_skip2|last	0	None
+step2_skip2|nth0	0	None
+step2_skip2|nth2	0	None
+step2_skip2|all	0	true
+step2_skip2|any	0	false
+step2_skip2|position	0	None
+step2_skip2|find	0	None
+step2_skip2|fold	0	0
+step2_skip2|reduce	0	None
+step2_skip2|for_each	0	[]
+step2_skip2|drain	0	
+step2_take2|count	0	0
+step2_take2|last	0	None
+step2_take2|nth0	0	None
+step2_take2|nth2	0	None
+step2_take2|all	0	true
+step2_take2|any	0	false
+step2_take2|position	0	None
+step2_take2|find	0	None
+step2_take2|fold	0	0
+step2_take2|reduce	0	None
+step2_take2|for_each	0	[]
+step2_take2|drain	0	
+step2_step2|count	0	0
+step2_step2|last	0	None
+step2_step2|nth0	0	None
+step2_step2|nth2	0	None
+step2_step2|all	0	true
+step2_step2|any	0	false
+step2_step2|position	0	None
+step2_step2|find	0	None
+step2_step2|fold	0	0
+step2_step2|reduce	0	None
+step2_step2|for_each	0	[]
+step2_step2|drain	0	
+step2_chain|count	0	3
+step2_chain|last	0	Some(-3)
+step2_chain|nth0	0	Some(9)
+step2_chain|nth2	0	Some(-3)
+step2_chain|all	0	false
+step2_chain|any	0	true
+step2_chain|position	0	Some(0)
+step2_chain|find	0	Some(9)
+step2_chain|fold	0	102
+step2_chain|reduce	0	Some(9)
+step2_chain|for_each	0	[9, 8, -3]
+step2_chain|drain	0	9;8;-3
+step2_zip|count	0	0
+step2_zip|last	0	None
+step2_zip|nth0	0	None
+step2_zip|nth2	0	None
+step2_zip|all	0	true
+step2_zip|any	0	false
+step2_zip|position	0	None
+step2_zip|find	0	None
+step2_zip|fold	0	0
+step2_zip|reduce	0	None
+step2_zip|for_each	0	[]
+step2_zip|drain	0	
+step2_enumerate|count	0	0
+step2_enumerate|last	0	None
+step2_enumerate|nth0	0	None
+step2_enumerate|nth2	0	None
+step2_enumerate|all	0	true
+step2_enumerate|any	0	false
+step2_enumerate|position	0	None
+step2_enumerate|find	0	None
+step2_enumerate|fold	0	0
+step2_enumerate|reduce	0	None
+step2_enumerate|for_each	0	[]
+step2_enumerate|drain	0	
+step2_map|count	0	0
+step2_map|last	0	None
+step2_map|nth0	0	None
+step2_map|nth2	0	None
+step2_map|all	0	true
+step2_map|any	0	false
+step2_map|position	0	None
+step2_map|find	0	None
+step2_map|fold	0	0
+step2_map|reduce	0	None
+step2_map|for_each	0	[]
+step2_map|drain	0	
+step2_filter|count	0	0
+step2_filter|last	0	None
+step2_filter|nth0	0	None
+step2_filter|nth2	0	None
+step2_filter|all	0	true
+step2_filter|any	0	false
+step2_filter|position	0	None
+step2_filter|find	0	None
+step2_filter|fold	0	0
+step2_filter|reduce	0	None
+step2_filter|for_each	0	[]
+step2_filter|drain	0	
+chain_skip2|count	0	1
+chain_skip2|last	0	Some(-3)
+chain_skip2|nth0	0	Some(-3)
+chain_skip2|nth2	0	None
+chain_skip2|all	0	false
+chain_skip2|any	0	false
+chain_skip2|position	0	None
+chain_skip2|find	0	None
+chain_skip2|fold	0	-3
+chain_skip2|reduce	0	Some(-3)
+chain_skip2|for_each	0	[-3]
+chain_skip2|drain	0	-3
+chain_take2|count	0	2
+chain_take2|last	0	Some(8)
+chain_take2|nth0	0	Some(9)
+chain_take2|nth2	0	None
+chain_take2|all	0	true
+chain_take2|any	0	true
+chain_take2|position	0	Some(0)
+chain_take2|find	0	Some(9)
+chain_take2|fold	0	35
+chain_take2|reduce	0	Some(9)
+chain_take2|for_each	0	[9, 8]
+chain_take2|drain	0	9;8
+chain_step2|count	0	2
+chain_step2|last	0	Some(-3)
+chain_step2|nth0	0	Some(9)
+chain_step2|nth2	0	None
+chain_step2|all	0	false
+chain_step2|any	0	true
+chain_step2|position	0	Some(0)
+chain_step2|find	0	Some(9)
+chain_step2|fold	0	24
+chain_step2|reduce	0	Some(9)
+chain_step2|for_each	0	[9, -3]
+chain_step2|drain	0	9;-3
+chain_chain|count	0	6
+chain_chain|last	0	Some(-3)
+chain_chain|nth0	0	Some(9)
+chain_chain|nth2	0	Some(-3)
+chain_chain|all	0	false
+chain_chain|any	0	true
+chain_chain|position	0	Some(0)
+chain_chain|find	0	Some(9)
+chain_chain|fold	0	2856
+chain_chain|reduce	0	Some(9)
+chain_chain|for_each	0	[9, 8, -3, 9, 8, -3]
+chain_chain|drain	0	9;8;-3;9;8;-3
+chain_zip|count	0	3
+chain_zip|last	0	Some((-3, -3))
+chain_zip|nth0	0	Some((9, 9))
+chain_zip|nth2	0	Some((-3, -3))
+chain_zip|all	0	false
+chain_zip|any	0	true
+chain_zip|position	0	Some(0)
+chain_zip|find	0	Some((9, 9))
+chain_zip|fold	0	3264
+chain_zip|reduce	0	Some((9, 9))
+chain_zip|for_each	0	[288, 256, -96]
+chain_zip|drain	0	(9, 9);(8, 8);(-3, -3)
+chain_enumerate|count	0	3
+chain_enumerate|last	0	Some((2, -3))
+chain_enumerate|nth0	0	Some((0, 9))
+chain_enumerate|nth2	0	Some((2, -3))
+chain_enumerate|all	0	true
+chain_enumerate|any	0	true
+chain_enumerate|position	0	Some(0)
+chain_enumerate|find	0	Some((0, 9))
+chain_enumerate|fold	0	257
+chain_enumerate|reduce	0	Some((2, -3))
+chain_enumerate|for_each	0	[9, 39, 59]
+chain_enumerate|drain	0	(0, 9);(1, 8);(2, -3)
+chain_map|count	0	3
+chain_map|last	0	Some(-6)
+chain_map|nth0	0	Some(18)
+chain_map|nth2	0	Some(-6)
+chain_map|all	0	false
+chain_map|any	0	true
+chain_map|position	0	Some(0)
+chain_map|find	0	Some(18)
+chain_map|fold	0	204
+chain_map|reduce	0	Some(18)
+chain_map|for_each	0	[18, 16, -6]
+chain_map|drain	0	18;16;-6
+chain_filter|count	0	2
+chain_filter|last	0	Some(-3)
+chain_filter|nth0	0	Some(9)
+chain_filter|nth2	0	None
+chain_filter|all	0	false
+chain_filter|any	0	true
+chain_filter|position	0	Some(0)
+chain_filter|find	0	Some(9)
+chain_filter|fold	0	24
+chain_filter|reduce	0	Some(9)
+chain_filter|for_each	0	[9, -3]
+chain_filter|drain	0	9;-3
+zip_skip2|count	0	0
+zip_skip2|last	0	None
+zip_skip2|nth0	0	None
+zip_skip2|nth2	0	None
+zip_skip2|all	0	true
+zip_skip2|any	0	false
+zip_skip2|position	0	None
+zip_skip2|find	0	None
+zip_skip2|fold	0	0
+zip_skip2|reduce	0	None
+zip_skip2|for_each	0	[]
+zip_skip2|drain	0	
+zip_take2|count	0	0
+zip_take2|last	0	None
+zip_take2|nth0	0	None
+zip_take2|nth2	0	None
+zip_take2|all	0	true
+zip_take2|any	0	false
+zip_take2|position	0	None
+zip_take2|find	0	None
+zip_take2|fold	0	0
+zip_take2|reduce	0	None
+zip_take2|for_each	0	[]
+zip_take2|drain	0	
+zip_step2|count	0	0
+zip_step2|last	0	None
+zip_step2|nth0	0	None
+zip_step2|nth2	0	None
+zip_step2|all	0	true
+zip_step2|any	0	false
+zip_step2|position	0	None
+zip_step2|find	0	None
+zip_step2|fold	0	0
+zip_step2|reduce	0	None
+zip_step2|for_each	0	[]
+zip_step2|drain	0	
+zip_zip|count	0	0
+zip_zip|last	0	None
+zip_zip|nth0	0	None
+zip_zip|nth2	0	None
+zip_zip|all	0	true
+zip_zip|any	0	false
+zip_zip|position	0	None
+zip_zip|find	0	None
+zip_zip|fold	0	0
+zip_zip|reduce	0	None
+zip_zip|for_each	0	[]
+zip_zip|drain	0	
+zip_enumerate|count	0	0
+zip_enumerate|last	0	None
+zip_enumerate|nth0	0	None
+zip_enumerate|nth2	0	None
+zip_enumerate|all	0	true
+zip_enumerate|any	0	false
+zip_enumerate|position	0	None
+zip_enumerate|find	0	None
+zip_enumerate|fold	0	0
+zip_enumerate|reduce	0	None
+zip_enumerate|for_each	0	[]
+zip_enumerate|drain	0	
+zip_map|count	0	0
+zip_map|last	0	None
+zip_map|nth0	0	None
+zip_map|nth2	0	None
+zip_map|all	0	true
+zip_map|any	0	false
+zip_map|position	0	None
+zip_map|find	0	None
+zip_map|fold	0	0
+zip_map|reduce	0	None
+zip_map|for_each	0	[]
+zip_map|drain	0	
+zip_filter|count	0	0
+zip_filter|last	0	None
+zip_filter|nth0	0	None
+zip_filter|nth2	0	None
+zip_filter|all	0	true
+zip_filter|any	0	false
+zip_filter|position	0	None
+zip_filter|find	0	None
+zip_filter|fold	0	0
+zip_filter|reduce	0	None
+zip_filter|for_each	0	[]
+zip_filter|drain	0	
+enumerate_skip2|count	0	0
+enumerate_skip2|last	0	None
+enumerate_skip2|nth0	0	None
+enumerate_skip2|nth2	0	None
+enumerate_skip2|all	0	true
+enumerate_skip2|any	0	false
+enumerate_skip2|position	0	None
+enumerate_skip2|find	0	None
+enumerate_skip2|fold	0	0
+enumerate_skip2|reduce	0	None
+enumerate_skip2|for_each	0	[]
+enumerate_skip2|drain	0	
+enumerate_take2|count	0	0
+enumerate_take2|last	0	None
+enumerate_take2|nth0	0	None
+enumerate_take2|nth2	0	None
+enumerate_take2|all	0	true
+enumerate_take2|any	0	false
+enumerate_take2|position	0	None
+enumerate_take2|find	0	None
+enumerate_take2|fold	0	0
+enumerate_take2|reduce	0	None
+enumerate_take2|for_each	0	[]
+enumerate_take2|drain	0	
+enumerate_step2|count	0	0
+enumerate_step2|last	0	None
+enumerate_step2|nth0	0	None
+enumerate_step2|nth2	0	None
+enumerate_step2|all	0	true
+enumerate_step2|any	0	false
+enumerate_step2|position	0	None
+enumerate_step2|find	0	None
+enumerate_step2|fold	0	0
+enumerate_step2|reduce	0	None
+enumerate_step2|for_each	0	[]
+enumerate_step2|drain	0	
+enumerate_zip|count	0	0
+enumerate_zip|last	0	None
+enumerate_zip|nth0	0	None
+enumerate_zip|nth2	0	None
+enumerate_zip|all	0	true
+enumerate_zip|any	0	false
+enumerate_zip|position	0	None
+enumerate_zip|find	0	None
+enumerate_zip|fold	0	0
+enumerate_zip|reduce	0	None
+enumerate_zip|for_each	0	[]
+enumerate_zip|drain	0	
+enumerate_enumerate|count	0	0
+enumerate_enumerate|last	0	None
+enumerate_enumerate|nth0	0	None
+enumerate_enumerate|nth2	0	None
+enumerate_enumerate|all	0	true
+enumerate_enumerate|any	0	false
+enumerate_enumerate|position	0	None
+enumerate_enumerate|find	0	None
+enumerate_enumerate|fold	0	0
+enumerate_enumerate|reduce	0	None
+enumerate_enumerate|for_each	0	[]
+enumerate_enumerate|drain	0	
+enumerate_map|count	0	0
+enumerate_map|last	0	None
+enumerate_map|nth0	0	None
+enumerate_map|nth2	0	None
+enumerate_map|all	0	true
+enumerate_map|any	0	false
+enumerate_map|position	0	None
+enumerate_map|find	0	None
+enumerate_map|fold	0	0
+enumerate_map|reduce	0	None
+enumerate_map|for_each	0	[]
+enumerate_map|drain	0	
+enumerate_filter|count	0	0
+enumerate_filter|last	0	None
+enumerate_filter|nth0	0	None
+enumerate_filter|nth2	0	None
+enumerate_filter|all	0	true
+enumerate_filter|any	0	false
+enumerate_filter|position	0	None
+enumerate_filter|find	0	None
+enumerate_filter|fold	0	0
+enumerate_filter|reduce	0	None
+enumerate_filter|for_each	0	[]
+enumerate_filter|drain	0	
+map_skip2|count	0	0
+map_skip2|last	0	None
+map_skip2|nth0	0	None
+map_skip2|nth2	0	None
+map_skip2|all	0	true
+map_skip2|any	0	false
+map_skip2|position	0	None
+map_skip2|find	0	None
+map_skip2|fold	0	0
+map_skip2|reduce	0	None
+map_skip2|for_each	0	[]
+map_skip2|drain	0	
+map_take2|count	0	0
+map_take2|last	0	None
+map_take2|nth0	0	None
+map_take2|nth2	0	None
+map_take2|all	0	true
+map_take2|any	0	false
+map_take2|position	0	None
+map_take2|find	0	None
+map_take2|fold	0	0
+map_take2|reduce	0	None
+map_take2|for_each	0	[]
+map_take2|drain	0	
+map_step2|count	0	0
+map_step2|last	0	None
+map_step2|nth0	0	None
+map_step2|nth2	0	None
+map_step2|all	0	true
+map_step2|any	0	false
+map_step2|position	0	None
+map_step2|find	0	None
+map_step2|fold	0	0
+map_step2|reduce	0	None
+map_step2|for_each	0	[]
+map_step2|drain	0	
+map_zip|count	0	0
+map_zip|last	0	None
+map_zip|nth0	0	None
+map_zip|nth2	0	None
+map_zip|all	0	true
+map_zip|any	0	false
+map_zip|position	0	None
+map_zip|find	0	None
+map_zip|fold	0	0
+map_zip|reduce	0	None
+map_zip|for_each	0	[]
+map_zip|drain	0	
+map_enumerate|count	0	0
+map_enumerate|last	0	None
+map_enumerate|nth0	0	None
+map_enumerate|nth2	0	None
+map_enumerate|all	0	true
+map_enumerate|any	0	false
+map_enumerate|position	0	None
+map_enumerate|find	0	None
+map_enumerate|fold	0	0
+map_enumerate|reduce	0	None
+map_enumerate|for_each	0	[]
+map_enumerate|drain	0	
+map_map|count	0	0
+map_map|last	0	None
+map_map|nth0	0	None
+map_map|nth2	0	None
+map_map|all	0	true
+map_map|any	0	false
+map_map|position	0	None
+map_map|find	0	None
+map_map|fold	0	0
+map_map|reduce	0	None
+map_map|for_each	0	[]
+map_map|drain	0	
+map_filter|count	0	0
+map_filter|last	0	None
+map_filter|nth0	0	None
+map_filter|nth2	0	None
+map_filter|all	0	true
+map_filter|any	0	false
+map_filter|position	0	None
+map_filter|find	0	None
+map_filter|fold	0	0
+map_filter|reduce	0	None
+map_filter|for_each	0	[]
+map_filter|drain	0	
+filter_skip2|count	0	0
+filter_skip2|last	0	None
+filter_skip2|nth0	0	None
+filter_skip2|nth2	0	None
+filter_skip2|all	0	true
+filter_skip2|any	0	false
+filter_skip2|position	0	None
+filter_skip2|find	0	None
+filter_skip2|fold	0	0
+filter_skip2|reduce	0	None
+filter_skip2|for_each	0	[]
+filter_skip2|drain	0	
+filter_take2|count	0	0
+filter_take2|last	0	None
+filter_take2|nth0	0	None
+filter_take2|nth2	0	None
+filter_take2|all	0	true
+filter_take2|any	0	false
+filter_take2|position	0	None
+filter_take2|find	0	None
+filter_take2|fold	0	0
+filter_take2|reduce	0	None
+filter_take2|for_each	0	[]
+filter_take2|drain	0	
+filter_step2|count	0	0
+filter_step2|last	0	None
+filter_step2|nth0	0	None
+filter_step2|nth2	0	None
+filter_step2|all	0	true
+filter_step2|any	0	false
+filter_step2|position	0	None
+filter_step2|find	0	None
+filter_step2|fold	0	0
+filter_step2|reduce	0	None
+filter_step2|for_each	0	[]
+filter_step2|drain	0	
+filter_chain|count	0	3
+filter_chain|last	0	Some(-3)
+filter_chain|nth0	0	Some(9)
+filter_chain|nth2	0	Some(-3)
+filter_chain|all	0	false
+filter_chain|any	0	true
+filter_chain|position	0	Some(0)
+filter_chain|find	0	Some(9)
+filter_chain|fold	0	102
+filter_chain|reduce	0	Some(9)
+filter_chain|for_each	0	[9, 8, -3]
+filter_chain|drain	0	9;8;-3
+filter_zip|count	0	0
+filter_zip|last	0	None
+filter_zip|nth0	0	None
+filter_zip|nth2	0	None
+filter_zip|all	0	true
+filter_zip|any	0	false
+filter_zip|position	0	None
+filter_zip|find	0	None
+filter_zip|fold	0	0
+filter_zip|reduce	0	None
+filter_zip|for_each	0	[]
+filter_zip|drain	0	
+filter_enumerate|count	0	0
+filter_enumerate|last	0	None
+filter_enumerate|nth0	0	None
+filter_enumerate|nth2	0	None
+filter_enumerate|all	0	true
+filter_enumerate|any	0	false
+filter_enumerate|position	0	None
+filter_enumerate|find	0	None
+filter_enumerate|fold	0	0
+filter_enumerate|reduce	0	None
+filter_enumerate|for_each	0	[]
+filter_enumerate|drain	0	
+filter_map|count	0	0
+filter_map|last	0	None
+filter_map|nth0	0	None
+filter_map|nth2	0	None
+filter_map|all	0	true
+filter_map|any	0	false
+filter_map|position	0	None
+filter_map|find	0	None
+filter_map|fold	0	0
+filter_map|reduce	0	None
+filter_map|for_each	0	[]
+filter_map|drain	0	
+filter_filter|count	0	0
+filter_filter|last	0	None
+filter_filter|nth0	0	None
+filter_filter|nth2	0	None
+filter_filter|all	0	true
+filter_filter|any	0	false
+filter_filter|position	0	None
+filter_filter|find	0	None
+filter_filter|fold	0	0
+filter_filter|reduce	0	None
+filter_filter|for_each	0	[]
+filter_filter|drain	0	
+rev_skip2|count	0	0
+rev_skip2|last	0	None
+rev_skip2|nth0	0	None
+rev_skip2|nth2	0	None
+rev_skip2|all	0	true
+rev_skip2|any	0	false
+rev_skip2|position	0	None
+rev_skip2|find	0	None
+rev_skip2|fold	0	0
+rev_skip2|reduce	0	None
+rev_skip2|for_each	0	[]
+rev_skip2|drain	0	
+rev_take2|count	0	0
+rev_take2|last	0	None
+rev_take2|nth0	0	None
+rev_take2|nth2	0	None
+rev_take2|all	0	true
+rev_take2|any	0	false
+rev_take2|position	0	None
+rev_take2|find	0	None
+rev_take2|fold	0	0
+rev_take2|reduce	0	None
+rev_take2|for_each	0	[]
+rev_take2|drain	0	
+rev_step2|count	0	0
+rev_step2|last	0	None
+rev_step2|nth0	0	None
+rev_step2|nth2	0	None
+rev_step2|all	0	true
+rev_step2|any	0	false
+rev_step2|position	0	None
+rev_step2|find	0	None
+rev_step2|fold	0	0
+rev_step2|reduce	0	None
+rev_step2|for_each	0	[]
+rev_step2|drain	0	
+rev_chain|count	0	3
+rev_chain|last	0	Some(-3)
+rev_chain|nth0	0	Some(9)
+rev_chain|nth2	0	Some(-3)
+rev_chain|all	0	false
+rev_chain|any	0	true
+rev_chain|position	0	Some(0)
+rev_chain|find	0	Some(9)
+rev_chain|fold	0	102
+rev_chain|reduce	0	Some(9)
+rev_chain|for_each	0	[9, 8, -3]
+rev_chain|drain	0	9;8;-3
+rev_zip|count	0	0
+rev_zip|last	0	None
+rev_zip|nth0	0	None
+rev_zip|nth2	0	None
+rev_zip|all	0	true
+rev_zip|any	0	false
+rev_zip|position	0	None
+rev_zip|find	0	None
+rev_zip|fold	0	0
+rev_zip|reduce	0	None
+rev_zip|for_each	0	[]
+rev_zip|drain	0	
+rev_enumerate|count	0	0
+rev_enumerate|last	0	None
+rev_enumerate|nth0	0	None
+rev_enumerate|nth2	0	None
+rev_enumerate|all	0	true
+rev_enumerate|any	0	false
+rev_enumerate|position	0	None
+rev_enumerate|find	0	None
+rev_enumerate|fold	0	0
+rev_enumerate|reduce	0	None
+rev_enumerate|for_each	0	[]
+rev_enumerate|drain	0	
+rev_map|count	0	0
+rev_map|last	0	None
+rev_map|nth0	0	None
+rev_map|nth2	0	None
+rev_map|all	0	true
+rev_map|any	0	false
+rev_map|position	0	None
+rev_map|find	0	None
+rev_map|fold	0	0
+rev_map|reduce	0	None
+rev_map|for_each	0	[]
+rev_map|drain	0	
+rev_filter|count	0	0
+rev_filter|last	0	None
+rev_filter|nth0	0	None
+rev_filter|nth2	0	None
+rev_filter|all	0	true
+rev_filter|any	0	false
+rev_filter|position	0	None
+rev_filter|find	0	None
+rev_filter|fold	0	0
+rev_filter|reduce	0	None
+rev_filter|for_each	0	[]
+rev_filter|drain	0	
+rev_rev|count	0	0
+rev_rev|last	0	None
+rev_rev|nth0	0	None
+rev_rev|nth2	0	None
+rev_rev|all	0	true
+rev_rev|any	0	false
+rev_rev|position	0	None
+rev_rev|find	0	None
+rev_rev|fold	0	0
+rev_rev|reduce	0	None
+rev_rev|for_each	0	[]
+rev_rev|drain	0	
+skip0|count	1	1
+skip0|last	1	Some(5)
+skip0|nth0	1	Some(5)
+skip0|nth2	1	None
+skip0|all	1	true
+skip0|any	1	false
+skip0|position	1	Some(0)
+skip0|find	1	Some(5)
+skip0|fold	1	5
+skip0|reduce	1	Some(5)
+skip0|for_each	1	[5]
+skip0|drain	1	5
+skip2|count	1	0
+skip2|last	1	None
+skip2|nth0	1	None
+skip2|nth2	1	None
+skip2|all	1	true
+skip2|any	1	false
+skip2|position	1	None
+skip2|find	1	None
+skip2|fold	1	0
+skip2|reduce	1	None
+skip2|for_each	1	[]
+skip2|drain	1	
+take0|count	1	0
+take0|last	1	None
+take0|nth0	1	None
+take0|nth2	1	None
+take0|all	1	true
+take0|any	1	false
+take0|position	1	None
+take0|find	1	None
+take0|fold	1	0
+take0|reduce	1	None
+take0|for_each	1	[]
+take0|drain	1	
+take2|count	1	1
+take2|last	1	Some(5)
+take2|nth0	1	Some(5)
+take2|nth2	1	None
+take2|all	1	true
+take2|any	1	false
+take2|position	1	Some(0)
+take2|find	1	Some(5)
+take2|fold	1	5
+take2|reduce	1	Some(5)
+take2|for_each	1	[5]
+take2|drain	1	5
+take9|count	1	1
+take9|last	1	Some(5)
+take9|nth0	1	Some(5)
+take9|nth2	1	None
+take9|all	1	true
+take9|any	1	false
+take9|position	1	Some(0)
+take9|find	1	Some(5)
+take9|fold	1	5
+take9|reduce	1	Some(5)
+take9|for_each	1	[5]
+take9|drain	1	5
+step1|count	1	1
+step1|last	1	Some(5)
+step1|nth0	1	Some(5)
+step1|nth2	1	None
+step1|all	1	true
+step1|any	1	false
+step1|position	1	Some(0)
+step1|find	1	Some(5)
+step1|fold	1	5
+step1|reduce	1	Some(5)
+step1|for_each	1	[5]
+step1|drain	1	5
+step2|count	1	1
+step2|last	1	Some(5)
+step2|nth0	1	Some(5)
+step2|nth2	1	None
+step2|all	1	true
+step2|any	1	false
+step2|position	1	Some(0)
+step2|find	1	Some(5)
+step2|fold	1	5
+step2|reduce	1	Some(5)
+step2|for_each	1	[5]
+step2|drain	1	5
+step0|count	1	panic
+step0|last	1	panic
+step0|nth0	1	panic
+step0|nth2	1	panic
+step0|all	1	panic
+step0|any	1	panic
+step0|position	1	panic
+step0|find	1	panic
+step0|fold	1	panic
+step0|reduce	1	panic
+step0|for_each	1	panic
+step0|drain	1	panic
+chain|count	1	4
+chain|last	1	Some(-3)
+chain|nth0	1	Some(5)
+chain|nth2	1	Some(8)
+chain|all	1	false
+chain|any	1	true
+chain|position	1	Some(0)
+chain|find	1	Some(5)
+chain|fold	1	237
+chain|reduce	1	Some(9)
+chain|for_each	1	[5, 9, 8, -3]
+chain|drain	1	5;9;8;-3
+zip|count	1	1
+zip|last	1	Some((5, 9))
+zip|nth0	1	Some((5, 9))
+zip|nth2	1	None
+zip|all	1	true
+zip|any	1	true
+zip|position	1	Some(0)
+zip|find	1	Some((5, 9))
+zip|fold	1	164
+zip|reduce	1	Some((5, 9))
+zip|for_each	1	[164]
+zip|drain	1	(5, 9)
+enumerate|count	1	1
+enumerate|last	1	Some((0, 5))
+enumerate|nth0	1	Some((0, 5))
+enumerate|nth2	1	None
+enumerate|all	1	true
+enumerate|any	1	false
+enumerate|position	1	Some(0)
+enumerate|find	1	Some((0, 5))
+enumerate|fold	1	5
+enumerate|reduce	1	Some((0, 5))
+enumerate|for_each	1	[5]
+enumerate|drain	1	(0, 5)
+map|count	1	1
+map|last	1	Some(10)
+map|nth0	1	Some(10)
+map|nth2	1	None
+map|all	1	true
+map|any	1	true
+map|position	1	Some(0)
+map|find	1	Some(10)
+map|fold	1	10
+map|reduce	1	Some(10)
+map|for_each	1	[10]
+map|drain	1	10
+filter|count	1	1
+filter|last	1	Some(5)
+filter|nth0	1	Some(5)
+filter|nth2	1	None
+filter|all	1	true
+filter|any	1	false
+filter|position	1	Some(0)
+filter|find	1	Some(5)
+filter|fold	1	5
+filter|reduce	1	Some(5)
+filter|for_each	1	[5]
+filter|drain	1	5
+rev|count	1	1
+rev|last	1	Some(5)
+rev|nth0	1	Some(5)
+rev|nth2	1	None
+rev|all	1	true
+rev|any	1	false
+rev|position	1	Some(0)
+rev|find	1	Some(5)
+rev|fold	1	5
+rev|reduce	1	Some(5)
+rev|for_each	1	[5]
+rev|drain	1	5
+skip2_skip2|count	1	0
+skip2_skip2|last	1	None
+skip2_skip2|nth0	1	None
+skip2_skip2|nth2	1	None
+skip2_skip2|all	1	true
+skip2_skip2|any	1	false
+skip2_skip2|position	1	None
+skip2_skip2|find	1	None
+skip2_skip2|fold	1	0
+skip2_skip2|reduce	1	None
+skip2_skip2|for_each	1	[]
+skip2_skip2|drain	1	
+skip2_take2|count	1	0
+skip2_take2|last	1	None
+skip2_take2|nth0	1	None
+skip2_take2|nth2	1	None
+skip2_take2|all	1	true
+skip2_take2|any	1	false
+skip2_take2|position	1	None
+skip2_take2|find	1	None
+skip2_take2|fold	1	0
+skip2_take2|reduce	1	None
+skip2_take2|for_each	1	[]
+skip2_take2|drain	1	
+skip2_step2|count	1	0
+skip2_step2|last	1	None
+skip2_step2|nth0	1	None
+skip2_step2|nth2	1	None
+skip2_step2|all	1	true
+skip2_step2|any	1	false
+skip2_step2|position	1	None
+skip2_step2|find	1	None
+skip2_step2|fold	1	0
+skip2_step2|reduce	1	None
+skip2_step2|for_each	1	[]
+skip2_step2|drain	1	
+skip2_chain|count	1	3
+skip2_chain|last	1	Some(-3)
+skip2_chain|nth0	1	Some(9)
+skip2_chain|nth2	1	Some(-3)
+skip2_chain|all	1	false
+skip2_chain|any	1	true
+skip2_chain|position	1	Some(0)
+skip2_chain|find	1	Some(9)
+skip2_chain|fold	1	102
+skip2_chain|reduce	1	Some(9)
+skip2_chain|for_each	1	[9, 8, -3]
+skip2_chain|drain	1	9;8;-3
+skip2_zip|count	1	0
+skip2_zip|last	1	None
+skip2_zip|nth0	1	None
+skip2_zip|nth2	1	None
+skip2_zip|all	1	true
+skip2_zip|any	1	false
+skip2_zip|position	1	None
+skip2_zip|find	1	None
+skip2_zip|fold	1	0
+skip2_zip|reduce	1	None
+skip2_zip|for_each	1	[]
+skip2_zip|drain	1	
+skip2_enumerate|count	1	0
+skip2_enumerate|last	1	None
+skip2_enumerate|nth0	1	None
+skip2_enumerate|nth2	1	None
+skip2_enumerate|all	1	true
+skip2_enumerate|any	1	false
+skip2_enumerate|position	1	None
+skip2_enumerate|find	1	None
+skip2_enumerate|fold	1	0
+skip2_enumerate|reduce	1	None
+skip2_enumerate|for_each	1	[]
+skip2_enumerate|drain	1	
+skip2_map|count	1	0
+skip2_map|last	1	None
+skip2_map|nth0	1	None
+skip2_map|nth2	1	None
+skip2_map|all	1	true
+skip2_map|any	1	false
+skip2_map|position	1	None
+skip2_map|find	1	None
+skip2_map|fold	1	0
+skip2_map|reduce	1	None
+skip2_map|for_each	1	[]
+skip2_map|drain	1	
+skip2_filter|count	1	0
+skip2_filter|last	1	None
+skip2_filter|nth0	1	None
+skip2_filter|nth2	1	None
+skip2_filter|all	1	true
+skip2_filter|any	1	false
+skip2_filter|position	1	None
+skip2_filter|find	1	None
+skip2_filter|fold	1	0
+skip2_filter|reduce	1	None
+skip2_filter|for_each	1	[]
+skip2_filter|drain	1	
+take2_skip2|count	1	0
+take2_skip2|last	1	None
+take2_skip2|nth0	1	None
+take2_skip2|nth2	1	None
+take2_skip2|all	1	true
+take2_skip2|any	1	false
+take2_skip2|position	1	None
+take2_skip2|find	1	None
+take2_skip2|fold	1	0
+take2_skip2|reduce	1	None
+take2_skip2|for_each	1	[]
+take2_skip2|drain	1	
+take2_take2|count	1	1
+take2_take2|last	1	Some(5)
+take2_take2|nth0	1	Some(5)
+take2_take2|nth2	1	None
+take2_take2|all	1	true
+take2_take2|any	1	false
+take2_take2|position	1	Some(0)
+take2_take2|find	1	Some(5)
+take2_take2|fold	1	5
+take2_take2|reduce	1	Some(5)
+take2_take2|for_each	1	[5]
+take2_take2|drain	1	5
+take2_step2|count	1	1
+take2_step2|last	1	Some(5)
+take2_step2|nth0	1	Some(5)
+take2_step2|nth2	1	None
+take2_step2|all	1	true
+take2_step2|any	1	false
+take2_step2|position	1	Some(0)
+take2_step2|find	1	Some(5)
+take2_step2|fold	1	5
+take2_step2|reduce	1	Some(5)
+take2_step2|for_each	1	[5]
+take2_step2|drain	1	5
+take2_chain|count	1	4
+take2_chain|last	1	Some(-3)
+take2_chain|nth0	1	Some(5)
+take2_chain|nth2	1	Some(8)
+take2_chain|all	1	false
+take2_chain|any	1	true
+take2_chain|position	1	Some(0)
+take2_chain|find	1	Some(5)
+take2_chain|fold	1	237
+take2_chain|reduce	1	Some(9)
+take2_chain|for_each	1	[5, 9, 8, -3]
+take2_chain|drain	1	5;9;8;-3
+take2_zip|count	1	1
+take2_zip|last	1	Some((5, 9))
+take2_zip|nth0	1	Some((5, 9))
+take2_zip|nth2	1	None
+take2_zip|all	1	true
+take2_zip|any	1	true
+take2_zip|position	1	Some(0)
+take2_zip|find	1	Some((5, 9))
+take2_zip|fold	1	164
+take2_zip|reduce	1	Some((5, 9))
+take2_zip|for_each	1	[164]
+take2_zip|drain	1	(5, 9)
+take2_enumerate|count	1	1
+take2_enumerate|last	1	Some((0, 5))
+take2_enumerate|nth0	1	Some((0, 5))
+take2_enumerate|nth2	1	None
+take2_enumerate|all	1	true
+take2_enumerate|any	1	false
+take2_enumerate|position	1	Some(0)
+take2_enumerate|find	1	Some((0, 5))
+take2_enumerate|fold	1	5
+take2_enumerate|reduce	1	Some((0, 5))
+take2_enumerate|for_each	1	[5]
+take2_enumerate|drain	1	(0, 5)
+take2_map|count	1	1
+take2_map|last	1	Some(10)
+take2_map|nth0	1	Some(10)
+take2_map|nth2	1	None
+take2_map|all	1	true
+take2_map|any	1	true
+take2_map|position	1	Some(0)
+take2_map|find	1	Some(10)
+take2_map|fold	1	10
+take2_map|reduce	1	Some(10)
+take2_map|for_each	1	[10]
+take2_map|drain	1	10
+take2_filter|count	1	1
+take2_filter|last	1	Some(5)
+take2_filter|nth0	1	Some(5)
+take2_filter|nth2	1	None
+take2_filter|all	1	true
+take2_filter|any	1	false
+take2_filter|position	1	Some(0)
+take2_filter|find	1	Some(5)
+take2_filter|fold	1	5
+take2_filter|reduce	1	Some(5)
+take2_filter|for_each	1	[5]
+take2_filter|drain	1	5
+step2_skip2|count	1	0
+step2_skip2|last	1	None
+step2_skip2|nth0	1	None
+step2_skip2|nth2	1	None
+step2_skip2|all	1	true
+step2_skip2|any	1	false
+step2_skip2|position	1	None
+step2_skip2|find	1	None
+step2_skip2|fold	1	0
+step2_skip2|reduce	1	None
+step2_skip2|for_each	1	[]
+step2_skip2|drain	1	
+step2_take2|count	1	1
+step2_take2|last	1	Some(5)
+step2_take2|nth0	1	Some(5)
+step2_take2|nth2	1	None
+step2_take2|all	1	true
+step2_take2|any	1	false
+step2_take2|position	1	Some(0)
+step2_take2|find	1	Some(5)
+step2_take2|fold	1	5
+step2_take2|reduce	1	Some(5)
+step2_take2|for_each	1	[5]
+step2_take2|drain	1	5
+step2_step2|count	1	1
+step2_step2|last	1	Some(5)
+step2_step2|nth0	1	Some(5)
+step2_step2|nth2	1	None
+step2_step2|all	1	true
+step2_step2|any	1	false
+step2_step2|position	1	Some(0)
+step2_step2|find	1	Some(5)
+step2_step2|fold	1	5
+step2_step2|reduce	1	Some(5)
+step2_step2|for_each	1	[5]
+step2_step2|drain	1	5
+step2_chain|count	1	4
+step2_chain|last	1	Some(-3)
+step2_chain|nth0	1	Some(5)
+step2_chain|nth2	1	Some(8)
+step2_chain|all	1	false
+step2_chain|any	1	true
+step2_chain|position	1	Some(0)
+step2_chain|find	1	Some(5)
+step2_chain|fold	1	237
+step2_chain|reduce	1	Some(9)
+step2_chain|for_each	1	[5, 9, 8, -3]
+step2_chain|drain	1	5;9;8;-3
+step2_zip|count	1	1
+step2_zip|last	1	Some((5, 9))
+step2_zip|nth0	1	Some((5, 9))
+step2_zip|nth2	1	None
+step2_zip|all	1	true
+step2_zip|any	1	true
+step2_zip|position	1	Some(0)
+step2_zip|find	1	Some((5, 9))
+step2_zip|fold	1	164
+step2_zip|reduce	1	Some((5, 9))
+step2_zip|for_each	1	[164]
+step2_zip|drain	1	(5, 9)
+step2_enumerate|count	1	1
+step2_enumerate|last	1	Some((0, 5))
+step2_enumerate|nth0	1	Some((0, 5))
+step2_enumerate|nth2	1	None
+step2_enumerate|all	1	true
+step2_enumerate|any	1	false
+step2_enumerate|position	1	Some(0)
+step2_enumerate|find	1	Some((0, 5))
+step2_enumerate|fold	1	5
+step2_enumerate|reduce	1	Some((0, 5))
+step2_enumerate|for_each	1	[5]
+step2_enumerate|drain	1	(0, 5)
+step2_map|count	1	1
+step2_map|last	1	Some(10)
+step2_map|nth0	1	Some(10)
+step2_map|nth2	1	None
+step2_map|all	1	true
+step2_map|any	1	true
+step2_map|position	1	Some(0)
+step2_map|find	1	Some(10)
+step2_map|fold	1	10
+step2_map|reduce	1	Some(10)
+step2_map|for_each	1	[10]
+step2_map|drain	1	10
+step2_filter|count	1	1
+step2_filter|last	1	Some(5)
+step2_filter|nth0	1	Some(5)
+step2_filter|nth2	1	None
+step2_filter|all	1	true
+step2_filter|any	1	false
+step2_filter|position	1	Some(0)
+step2_filter|find	1	Some(5)
+step2_filter|fold	1	5
+step2_filter|reduce	1	Some(5)
+step2_filter|for_each	1	[5]
+step2_filter|drain	1	5
+chain_skip2|count	1	2
+chain_skip2|last	1	Some(-3)
+chain_skip2|nth0	1	Some(8)
+chain_skip2|nth2	1	None
+chain_skip2|all	1	false
+chain_skip2|any	1	true
+chain_skip2|position	1	Some(0)
+chain_skip2|find	1	Some(8)
+chain_skip2|fold	1	21
+chain_skip2|reduce	1	Some(8)
+chain_skip2|for_each	1	[8, -3]
+chain_skip2|drain	1	8;-3
+chain_take2|count	1	2
+chain_take2|last	1	Some(9)
+chain_take2|nth0	1	Some(5)
+chain_take2|nth2	1	None
+chain_take2|all	1	true
+chain_take2|any	1	true
+chain_take2|position	1	Some(0)
+chain_take2|find	1	Some(5)
+chain_take2|fold	1	24
+chain_take2|reduce	1	Some(9)
+chain_take2|for_each	1	[5, 9]
+chain_take2|drain	1	5;9
+chain_step2|count	1	2
+chain_step2|last	1	Some(8)
+chain_step2|nth0	1	Some(5)
+chain_step2|nth2	1	None
+chain_step2|all	1	true
+chain_step2|any	1	true
+chain_step2|position	1	Some(0)
+chain_step2|find	1	Some(5)
+chain_step2|fold	1	23
+chain_step2|reduce	1	Some(8)
+chain_step2|for_each	1	[5, 8]
+chain_step2|drain	1	5;8
+chain_chain|count	1	7
+chain_chain|last	1	Some(-3)
+chain_chain|nth0	1	Some(5)
+chain_chain|nth2	1	Some(8)
+chain_chain|all	1	false
+chain_chain|any	1	true
+chain_chain|position	1	Some(0)
+chain_chain|find	1	Some(5)
+chain_chain|fold	1	6501
+chain_chain|reduce	1	Some(9)
+chain_chain|for_each	1	[5, 9, 8, -3, 9, 8, -3]
+chain_chain|drain	1	5;9;8;-3;9;8;-3
+chain_zip|count	1	3
+chain_zip|last	1	Some((8, -3))
+chain_zip|nth0	1	Some((5, 9))
+chain_zip|nth2	1	Some((8, -3))
+chain_zip|all	1	true
+chain_zip|any	1	true
+chain_zip|position	1	Some(0)
+chain_zip|find	1	Some((5, 9))
+chain_zip|fold	1	2582
+chain_zip|reduce	1	Some((9, 8))
+chain_zip|for_each	1	[164, 287, 245]
+chain_zip|drain	1	(5, 9);(9, 8);(8, -3)
+chain_enumerate|count	1	4
+chain_enumerate|last	1	Some((3, -3))
+chain_enumerate|nth0	1	Some((0, 5))
+chain_enumerate|nth2	1	Some((2, 8))
+chain_enumerate|all	1	true
+chain_enumerate|any	1	true
+chain_enumerate|position	1	Some(0)
+chain_enumerate|find	1	Some((0, 5))
+chain_enumerate|fold	1	795
+chain_enumerate|reduce	1	Some((3, -3))
+chain_enumerate|for_each	1	[5, 40, 70, 90]
+chain_enumerate|drain	1	(0, 5);(1, 9);(2, 8);(3, -3)
+chain_map|count	1	4
+chain_map|last	1	Some(-6)
+chain_map|nth0	1	Some(10)
+chain_map|nth2	1	Some(16)
+chain_map|all	1	false
+chain_map|any	1	true
+chain_map|position	1	Some(0)
+chain_map|find	1	Some(10)
+chain_map|fold	1	474
+chain_map|reduce	1	Some(18)
+chain_map|for_each	1	[10, 18, 16, -6]
+chain_map|drain	1	10;18;16;-6
+chain_filter|count	1	3
+chain_filter|last	1	Some(-3)
+chain_filter|nth0	1	Some(5)
+chain_filter|nth2	1	Some(-3)
+chain_filter|all	1	false
+chain_filter|any	1	true
+chain_filter|position	1	Some(0)
+chain_filter|find	1	Some(5)
+chain_filter|fold	1	69
+chain_filter|reduce	1	Some(9)
+chain_filter|for_each	1	[5, 9, -3]
+chain_filter|drain	1	5;9;-3
+zip_skip2|count	1	0
+zip_skip2|last	1	None
+zip_skip2|nth0	1	None
+zip_skip2|nth2	1	None
+zip_skip2|all	1	true
+zip_skip2|any	1	false
+zip_skip2|position	1	None
+zip_skip2|find	1	None
+zip_skip2|fold	1	0
+zip_skip2|reduce	1	None
+zip_skip2|for_each	1	[]
+zip_skip2|drain	1	
+zip_take2|count	1	1
+zip_take2|last	1	Some((5, 9))
+zip_take2|nth0	1	Some((5, 9))
+zip_take2|nth2	1	None
+zip_take2|all	1	true
+zip_take2|any	1	true
+zip_take2|position	1	Some(0)
+zip_take2|find	1	Some((5, 9))
+zip_take2|fold	1	164
+zip_take2|reduce	1	Some((5, 9))
+zip_take2|for_each	1	[164]
+zip_take2|drain	1	(5, 9)
+zip_step2|count	1	1
+zip_step2|last	1	Some((5, 9))
+zip_step2|nth0	1	Some((5, 9))
+zip_step2|nth2	1	None
+zip_step2|all	1	true
+zip_step2|any	1	true
+zip_step2|position	1	Some(0)
+zip_step2|find	1	Some((5, 9))
+zip_step2|fold	1	164
+zip_step2|reduce	1	Some((5, 9))
+zip_step2|for_each	1	[164]
+zip_step2|drain	1	(5, 9)
+zip_zip|count	1	1
+zip_zip|last	1	Some(((5, 9), 9))
+zip_zip|nth0	1	Some(((5, 9), 9))
+zip_zip|nth2	1	None
+zip_zip|all	1	true
+zip_zip|any	1	true
+zip_zip|position	1	Some(0)
+zip_zip|find	1	Some(((5, 9), 9))
+zip_zip|fold	1	5093
+zip_zip|reduce	1	Some(((5, 9), 9))
+zip_zip|for_each	1	[5093]
+zip_zip|drain	1	((5, 9), 9)
+zip_enumerate|count	1	1
+zip_enumerate|last	1	Some((0, (5, 9)))
+zip_enumerate|nth0	1	Some((0, (5, 9)))
+zip_enumerate|nth2	1	None
+zip_enumerate|all	1	true
+zip_enumerate|any	1	true
+zip_enumerate|position	1	Some(0)
+zip_enumerate|find	1	Some((0, (5, 9)))
+zip_enumerate|fold	1	164
+zip_enumerate|reduce	1	Some((0, (5, 9)))
+zip_enumerate|for_each	1	[164]
+zip_enumerate|drain	1	(0, (5, 9))
+zip_map|count	1	1
+zip_map|last	1	Some(328)
+zip_map|nth0	1	Some(328)
+zip_map|nth2	1	None
+zip_map|all	1	true
+zip_map|any	1	true
+zip_map|position	1	Some(0)
+zip_map|find	1	Some(328)
+zip_map|fold	1	328
+zip_map|reduce	1	Some(328)
+zip_map|for_each	1	[328]
+zip_map|drain	1	328
+zip_filter|count	1	0
+zip_filter|last	1	None
+zip_filter|nth0	1	None
+zip_filter|nth2	1	None
+zip_filter|all	1	true
+zip_filter|any	1	false
+zip_filter|position	1	None
+zip_filter|find	1	None
+zip_filter|fold	1	0
+zip_filter|reduce	1	None
+zip_filter|for_each	1	[]
+zip_filter|drain	1	
+enumerate_skip2|count	1	0
+enumerate_skip2|last	1	None
+enumerate_skip2|nth0	1	None
+enumerate_skip2|nth2	1	None
+enumerate_skip2|all	1	true
+enumerate_skip2|any	1	false
+enumerate_skip2|position	1	None
+enumerate_skip2|find	1	None
+enumerate_skip2|fold	1	0
+enumerate_skip2|reduce	1	None
+enumerate_skip2|for_each	1	[]
+enumerate_skip2|drain	1	
+enumerate_take2|count	1	1
+enumerate_take2|last	1	Some((0, 5))
+enumerate_take2|nth0	1	Some((0, 5))
+enumerate_take2|nth2	1	None
+enumerate_take2|all	1	true
+enumerate_take2|any	1	false
+enumerate_take2|position	1	Some(0)
+enumerate_take2|find	1	Some((0, 5))
+enumerate_take2|fold	1	5
+enumerate_take2|reduce	1	Some((0, 5))
+enumerate_take2|for_each	1	[5]
+enumerate_take2|drain	1	(0, 5)
+enumerate_step2|count	1	1
+enumerate_step2|last	1	Some((0, 5))
+enumerate_step2|nth0	1	Some((0, 5))
+enumerate_step2|nth2	1	None
+enumerate_step2|all	1	true
+enumerate_step2|any	1	false
+enumerate_step2|position	1	Some(0)
+enumerate_step2|find	1	Some((0, 5))
+enumerate_step2|fold	1	5
+enumerate_step2|reduce	1	Some((0, 5))
+enumerate_step2|for_each	1	[5]
+enumerate_step2|drain	1	(0, 5)
+enumerate_zip|count	1	1
+enumerate_zip|last	1	Some(((0, 5), 9))
+enumerate_zip|nth0	1	Some(((0, 5), 9))
+enumerate_zip|nth2	1	None
+enumerate_zip|all	1	true
+enumerate_zip|any	1	true
+enumerate_zip|position	1	Some(0)
+enumerate_zip|find	1	Some(((0, 5), 9))
+enumerate_zip|fold	1	164
+enumerate_zip|reduce	1	Some(((0, 5), 9))
+enumerate_zip|for_each	1	[164]
+enumerate_zip|drain	1	((0, 5), 9)
+enumerate_enumerate|count	1	1
+enumerate_enumerate|last	1	Some((0, (0, 5)))
+enumerate_enumerate|nth0	1	Some((0, (0, 5)))
+enumerate_enumerate|nth2	1	None
+enumerate_enumerate|all	1	true
+enumerate_enumerate|any	1	false
+enumerate_enumerate|position	1	Some(0)
+enumerate_enumerate|find	1	Some((0, (0, 5)))
+enumerate_enumerate|fold	1	5
+enumerate_enumerate|reduce	1	Some((0, (0, 5)))
+enumerate_enumerate|for_each	1	[5]
+enumerate_enumerate|drain	1	(0, (0, 5))
+enumerate_map|count	1	1
+enumerate_map|last	1	Some(10)
+enumerate_map|nth0	1	Some(10)
+enumerate_map|nth2	1	None
+enumerate_map|all	1	true
+enumerate_map|any	1	true
+enumerate_map|position	1	Some(0)
+enumerate_map|find	1	Some(10)
+enumerate_map|fold	1	10
+enumerate_map|reduce	1	Some(10)
+enumerate_map|for_each	1	[10]
+enumerate_map|drain	1	10
+enumerate_filter|count	1	1
+enumerate_filter|last	1	Some((0, 5))
+enumerate_filter|nth0	1	Some((0, 5))
+enumerate_filter|nth2	1	None
+enumerate_filter|all	1	true
+enumerate_filter|any	1	false
+enumerate_filter|position	1	Some(0)
+enumerate_filter|find	1	Some((0, 5))
+enumerate_filter|fold	1	5
+enumerate_filter|reduce	1	Some((0, 5))
+enumerate_filter|for_each	1	[5]
+enumerate_filter|drain	1	(0, 5)
+map_skip2|count	1	0
+map_skip2|last	1	None
+map_skip2|nth0	1	None
+map_skip2|nth2	1	None
+map_skip2|all	1	true
+map_skip2|any	1	false
+map_skip2|position	1	None
+map_skip2|find	1	None
+map_skip2|fold	1	0
+map_skip2|reduce	1	None
+map_skip2|for_each	1	[]
+map_skip2|drain	1	
+map_take2|count	1	1
+map_take2|last	1	Some(10)
+map_take2|nth0	1	Some(10)
+map_take2|nth2	1	None
+map_take2|all	1	true
+map_take2|any	1	true
+map_take2|position	1	Some(0)
+map_take2|find	1	Some(10)
+map_take2|fold	1	10
+map_take2|reduce	1	Some(10)
+map_take2|for_each	1	[10]
+map_take2|drain	1	10
+map_step2|count	1	1
+map_step2|last	1	Some(10)
+map_step2|nth0	1	Some(10)
+map_step2|nth2	1	None
+map_step2|all	1	true
+map_step2|any	1	true
+map_step2|position	1	Some(0)
+map_step2|find	1	Some(10)
+map_step2|fold	1	10
+map_step2|reduce	1	Some(10)
+map_step2|for_each	1	[10]
+map_step2|drain	1	10
+map_zip|count	1	1
+map_zip|last	1	Some((10, 9))
+map_zip|nth0	1	Some((10, 9))
+map_zip|nth2	1	None
+map_zip|all	1	true
+map_zip|any	1	true
+map_zip|position	1	Some(0)
+map_zip|find	1	Some((10, 9))
+map_zip|fold	1	319
+map_zip|reduce	1	Some((10, 9))
+map_zip|for_each	1	[319]
+map_zip|drain	1	(10, 9)
+map_enumerate|count	1	1
+map_enumerate|last	1	Some((0, 10))
+map_enumerate|nth0	1	Some((0, 10))
+map_enumerate|nth2	1	None
+map_enumerate|all	1	true
+map_enumerate|any	1	true
+map_enumerate|position	1	Some(0)
+map_enumerate|find	1	Some((0, 10))
+map_enumerate|fold	1	10
+map_enumerate|reduce	1	Some((0, 10))
+map_enumerate|for_each	1	[10]
+map_enumerate|drain	1	(0, 10)
+map_map|count	1	1
+map_map|last	1	Some(20)
+map_map|nth0	1	Some(20)
+map_map|nth2	1	None
+map_map|all	1	true
+map_map|any	1	true
+map_map|position	1	Some(0)
+map_map|find	1	Some(20)
+map_map|fold	1	20
+map_map|reduce	1	Some(20)
+map_map|for_each	1	[20]
+map_map|drain	1	20
+map_filter|count	1	0
+map_filter|last	1	None
+map_filter|nth0	1	None
+map_filter|nth2	1	None
+map_filter|all	1	true
+map_filter|any	1	false
+map_filter|position	1	None
+map_filter|find	1	None
+map_filter|fold	1	0
+map_filter|reduce	1	None
+map_filter|for_each	1	[]
+map_filter|drain	1	
+filter_skip2|count	1	0
+filter_skip2|last	1	None
+filter_skip2|nth0	1	None
+filter_skip2|nth2	1	None
+filter_skip2|all	1	true
+filter_skip2|any	1	false
+filter_skip2|position	1	None
+filter_skip2|find	1	None
+filter_skip2|fold	1	0
+filter_skip2|reduce	1	None
+filter_skip2|for_each	1	[]
+filter_skip2|drain	1	
+filter_take2|count	1	1
+filter_take2|last	1	Some(5)
+filter_take2|nth0	1	Some(5)
+filter_take2|nth2	1	None
+filter_take2|all	1	true
+filter_take2|any	1	false
+filter_take2|position	1	Some(0)
+filter_take2|find	1	Some(5)
+filter_take2|fold	1	5
+filter_take2|reduce	1	Some(5)
+filter_take2|for_each	1	[5]
+filter_take2|drain	1	5
+filter_step2|count	1	1
+filter_step2|last	1	Some(5)
+filter_step2|nth0	1	Some(5)
+filter_step2|nth2	1	None
+filter_step2|all	1	true
+filter_step2|any	1	false
+filter_step2|position	1	Some(0)
+filter_step2|find	1	Some(5)
+filter_step2|fold	1	5
+filter_step2|reduce	1	Some(5)
+filter_step2|for_each	1	[5]
+filter_step2|drain	1	5
+filter_chain|count	1	4
+filter_chain|last	1	Some(-3)
+filter_chain|nth0	1	Some(5)
+filter_chain|nth2	1	Some(8)
+filter_chain|all	1	false
+filter_chain|any	1	true
+filter_chain|position	1	Some(0)
+filter_chain|find	1	Some(5)
+filter_chain|fold	1	237
+filter_chain|reduce	1	Some(9)
+filter_chain|for_each	1	[5, 9, 8, -3]
+filter_chain|drain	1	5;9;8;-3
+filter_zip|count	1	1
+filter_zip|last	1	Some((5, 9))
+filter_zip|nth0	1	Some((5, 9))
+filter_zip|nth2	1	None
+filter_zip|all	1	true
+filter_zip|any	1	true
+filter_zip|position	1	Some(0)
+filter_zip|find	1	Some((5, 9))
+filter_zip|fold	1	164
+filter_zip|reduce	1	Some((5, 9))
+filter_zip|for_each	1	[164]
+filter_zip|drain	1	(5, 9)
+filter_enumerate|count	1	1
+filter_enumerate|last	1	Some((0, 5))
+filter_enumerate|nth0	1	Some((0, 5))
+filter_enumerate|nth2	1	None
+filter_enumerate|all	1	true
+filter_enumerate|any	1	false
+filter_enumerate|position	1	Some(0)
+filter_enumerate|find	1	Some((0, 5))
+filter_enumerate|fold	1	5
+filter_enumerate|reduce	1	Some((0, 5))
+filter_enumerate|for_each	1	[5]
+filter_enumerate|drain	1	(0, 5)
+filter_map|count	1	1
+filter_map|last	1	Some(10)
+filter_map|nth0	1	Some(10)
+filter_map|nth2	1	None
+filter_map|all	1	true
+filter_map|any	1	true
+filter_map|position	1	Some(0)
+filter_map|find	1	Some(10)
+filter_map|fold	1	10
+filter_map|reduce	1	Some(10)
+filter_map|for_each	1	[10]
+filter_map|drain	1	10
+filter_filter|count	1	1
+filter_filter|last	1	Some(5)
+filter_filter|nth0	1	Some(5)
+filter_filter|nth2	1	None
+filter_filter|all	1	true
+filter_filter|any	1	false
+filter_filter|position	1	Some(0)
+filter_filter|find	1	Some(5)
+filter_filter|fold	1	5
+filter_filter|reduce	1	Some(5)
+filter_filter|for_each	1	[5]
+filter_filter|drain	1	5
+rev_skip2|count	1	0
+rev_skip2|last	1	None
+rev_skip2|nth0	1	None
+rev_skip2|nth2	1	None
+rev_skip2|all	1	true
+rev_skip2|any	1	false
+rev_skip2|position	1	None
+rev_skip2|find	1	None
+rev_skip2|fold	1	0
+rev_skip2|reduce	1	None
+rev_skip2|for_each	1	[]
+rev_skip2|drain	1	
+rev_take2|count	1	1
+rev_take2|last	1	Some(5)
+rev_take2|nth0	1	Some(5)
+rev_take2|nth2	1	None
+rev_take2|all	1	true
+rev_take2|any	1	false
+rev_take2|position	1	Some(0)
+rev_take2|find	1	Some(5)
+rev_take2|fold	1	5
+rev_take2|reduce	1	Some(5)
+rev_take2|for_each	1	[5]
+rev_take2|drain	1	5
+rev_step2|count	1	1
+rev_step2|last	1	Some(5)
+rev_step2|nth0	1	Some(5)
+rev_step2|nth2	1	None
+rev_step2|all	1	true
+rev_step2|any	1	false
+rev_step2|position	1	Some(0)
+rev_step2|find	1	Some(5)
+rev_step2|fold	1	5
+rev_step2|reduce	1	Some(5)
+rev_step2|for_each	1	[5]
+rev_step2|drain	1	5
+rev_chain|count	1	4
+rev_chain|last	1	Some(-3)
+rev_chain|nth0	1	Some(5)
+rev_chain|nth2	1	Some(8)
+rev_chain|all	1	false
+rev_chain|any	1	true
+rev_chain|position	1	Some(0)
+rev_chain|find	1	Some(5)
+rev_chain|fold	1	237
+rev_chain|reduce	1	Some(9)
+rev_chain|for_each	1	[5, 9, 8, -3]
+rev_chain|drain	1	5;9;8;-3
+rev_zip|count	1	1
+rev_zip|last	1	Some((5, 9))
+rev_zip|nth0	1	Some((5, 9))
+rev_zip|nth2	1	None
+rev_zip|all	1	true
+rev_zip|any	1	true
+rev_zip|position	1	Some(0)
+rev_zip|find	1	Some((5, 9))
+rev_zip|fold	1	164
+rev_zip|reduce	1	Some((5, 9))
+rev_zip|for_each	1	[164]
+rev_zip|drain	1	(5, 9)
+rev_enumerate|count	1	1
+rev_enumerate|last	1	Some((0, 5))
+rev_enumerate|nth0	1	Some((0, 5))
+rev_enumerate|nth2	1	None
+rev_enumerate|all	1	true
+rev_enumerate|any	1	false
+rev_enumerate|position	1	Some(0)
+rev_enumerate|find	1	Some((0, 5))
+rev_enumerate|fold	1	5
+rev_enumerate|reduce	1	Some((0, 5))
+rev_enumerate|for_each	1	[5]
+rev_enumerate|drain	1	(0, 5)
+rev_map|count	1	1
+rev_map|last	1	Some(10)
+rev_map|nth0	1	Some(10)
+rev_map|nth2	1	None
+rev_map|all	1	true
+rev_map|any	1	true
+rev_map|position	1	Some(0)
+rev_map|find	1	Some(10)
+rev_map|fold	1	10
+rev_map|reduce	1	Some(10)
+rev_map|for_each	1	[10]
+rev_map|drain	1	10
+rev_filter|count	1	1
+rev_filter|last	1	Some(5)
+rev_filter|nth0	1	Some(5)
+rev_filter|nth2	1	None
+rev_filter|all	1	true
+rev_filter|any	1	false
+rev_filter|position	1	Some(0)
+rev_filter|find	1	Some(5)
+rev_filter|fold	1	5
+rev_filter|reduce	1	Some(5)
+rev_filter|for_each	1	[5]
+rev_filter|drain	1	5
+rev_rev|count	1	1
+rev_rev|last	1	Some(5)
+rev_rev|nth0	1	Some(5)
+rev_rev|nth2	1	None
+rev_rev|all	1	true
+rev_rev|any	1	false
+rev_rev|position	1	Some(0)
+rev_rev|find	1	Some(5)
+rev_rev|fold	1	5
+rev_rev|reduce	1	Some(5)
+rev_rev|for_each	1	[5]
+rev_rev|drain	1	5
+skip0|count	2	3
+skip0|last	2	Some(3)
+skip0|nth0	2	Some(1)
+skip0|nth2	2	Some(3)
+skip0|all	2	false
+skip0|any	2	false
+skip0|position	2	Some(2)
+skip0|find	2	Some(3)
+skip0|fold	2	18
+skip0|reduce	2	Some(3)
+skip0|for_each	2	[1, 2, 3]
+skip0|drain	2	1;2;3
+skip2|count	2	1
+skip2|last	2	Some(3)
+skip2|nth0	2	Some(3)
+skip2|nth2	2	None
+skip2|all	2	true
+skip2|any	2	false
+skip2|position	2	Some(0)
+skip2|find	2	Some(3)
+skip2|fold	2	3
+skip2|reduce	2	Some(3)
+skip2|for_each	2	[3]
+skip2|drain	2	3
+take0|count	2	0
+take0|last	2	None
+take0|nth0	2	None
+take0|nth2	2	None
+take0|all	2	true
+take0|any	2	false
+take0|position	2	None
+take0|find	2	None
+take0|fold	2	0
+take0|reduce	2	None
+take0|for_each	2	[]
+take0|drain	2	
+take2|count	2	2
+take2|last	2	Some(2)
+take2|nth0	2	Some(1)
+take2|nth2	2	None
+take2|all	2	false
+take2|any	2	false
+take2|position	2	None
+take2|find	2	None
+take2|fold	2	5
+take2|reduce	2	Some(2)
+take2|for_each	2	[1, 2]
+take2|drain	2	1;2
+take9|count	2	3
+take9|last	2	Some(3)
+take9|nth0	2	Some(1)
+take9|nth2	2	Some(3)
+take9|all	2	false
+take9|any	2	false
+take9|position	2	Some(2)
+take9|find	2	Some(3)
+take9|fold	2	18
+take9|reduce	2	Some(3)
+take9|for_each	2	[1, 2, 3]
+take9|drain	2	1;2;3
+step1|count	2	3
+step1|last	2	Some(3)
+step1|nth0	2	Some(1)
+step1|nth2	2	Some(3)
+step1|all	2	false
+step1|any	2	false
+step1|position	2	Some(2)
+step1|find	2	Some(3)
+step1|fold	2	18
+step1|reduce	2	Some(3)
+step1|for_each	2	[1, 2, 3]
+step1|drain	2	1;2;3
+step2|count	2	2
+step2|last	2	Some(3)
+step2|nth0	2	Some(1)
+step2|nth2	2	None
+step2|all	2	false
+step2|any	2	false
+step2|position	2	Some(1)
+step2|find	2	Some(3)
+step2|fold	2	6
+step2|reduce	2	Some(3)
+step2|for_each	2	[1, 3]
+step2|drain	2	1;3
+step0|count	2	panic
+step0|last	2	panic
+step0|nth0	2	panic
+step0|nth2	2	panic
+step0|all	2	panic
+step0|any	2	panic
+step0|position	2	panic
+step0|find	2	panic
+step0|fold	2	panic
+step0|reduce	2	panic
+step0|for_each	2	panic
+step0|drain	2	panic
+chain|count	2	6
+chain|last	2	Some(-3)
+chain|nth0	2	Some(1)
+chain|nth2	2	Some(3)
+chain|all	2	false
+chain|any	2	true
+chain|position	2	Some(2)
+chain|find	2	Some(3)
+chain|fold	2	588
+chain|reduce	2	Some(9)
+chain|for_each	2	[1, 2, 3, 9, 8, -3]
+chain|drain	2	1;2;3;9;8;-3
+zip|count	2	3
+zip|last	2	Some((3, -3))
+zip|nth0	2	Some((1, 9))
+zip|nth2	2	Some((3, -3))
+zip|all	2	true
+zip|any	2	true
+zip|position	2	Some(0)
+zip|find	2	Some((1, 9))
+zip|fold	2	660
+zip|reduce	2	Some((3, -3))
+zip|for_each	2	[40, 70, 90]
+zip|drain	2	(1, 9);(2, 8);(3, -3)
+enumerate|count	2	3
+enumerate|last	2	Some((2, 3))
+enumerate|nth0	2	Some((0, 1))
+enumerate|nth2	2	Some((2, 3))
+enumerate|all	2	false
+enumerate|any	2	true
+enumerate|position	2	Some(1)
+enumerate|find	2	Some((1, 2))
+enumerate|fold	2	173
+enumerate|reduce	2	Some((2, 3))
+enumerate|for_each	2	[1, 33, 65]
+enumerate|drain	2	(0, 1);(1, 2);(2, 3)
+map|count	2	3
+map|last	2	Some(6)
+map|nth0	2	Some(2)
+map|nth2	2	Some(6)
+map|all	2	true
+map|any	2	false
+map|position	2	Some(1)
+map|find	2	Some(4)
+map|fold	2	36
+map|reduce	2	Some(6)
+map|for_each	2	[2, 4, 6]
+map|drain	2	2;4;6
+filter|count	2	2
+filter|last	2	Some(3)
+filter|nth0	2	Some(1)
+filter|nth2	2	None
+filter|all	2	false
+filter|any	2	false
+filter|position	2	Some(1)
+filter|find	2	Some(3)
+filter|fold	2	6
+filter|reduce	2	Some(3)
+filter|for_each	2	[1, 3]
+filter|drain	2	1;3
+rev|count	2	3
+rev|last	2	Some(1)
+rev|nth0	2	Some(3)
+rev|nth2	2	Some(1)
+rev|all	2	false
+rev|any	2	false
+rev|position	2	Some(0)
+rev|find	2	Some(3)
+rev|fold	2	34
+rev|reduce	2	Some(3)
+rev|for_each	2	[3, 2, 1]
+rev|drain	2	3;2;1
+skip2_skip2|count	2	0
+skip2_skip2|last	2	None
+skip2_skip2|nth0	2	None
+skip2_skip2|nth2	2	None
+skip2_skip2|all	2	true
+skip2_skip2|any	2	false
+skip2_skip2|position	2	None
+skip2_skip2|find	2	None
+skip2_skip2|fold	2	0
+skip2_skip2|reduce	2	None
+skip2_skip2|for_each	2	[]
+skip2_skip2|drain	2	
+skip2_take2|count	2	1
+skip2_take2|last	2	Some(3)
+skip2_take2|nth0	2	Some(3)
+skip2_take2|nth2	2	None
+skip2_take2|all	2	true
+skip2_take2|any	2	false
+skip2_take2|position	2	Some(0)
+skip2_take2|find	2	Some(3)
+skip2_take2|fold	2	3
+skip2_take2|reduce	2	Some(3)
+skip2_take2|for_each	2	[3]
+skip2_take2|drain	2	3
+skip2_step2|count	2	1
+skip2_step2|last	2	Some(3)
+skip2_step2|nth0	2	Some(3)
+skip2_step2|nth2	2	None
+skip2_step2|all	2	true
+skip2_step2|any	2	false
+skip2_step2|position	2	Some(0)
+skip2_step2|find	2	Some(3)
+skip2_step2|fold	2	3
+skip2_step2|reduce	2	Some(3)
+skip2_step2|for_each	2	[3]
+skip2_step2|drain	2	3
+skip2_chain|count	2	4
+skip2_chain|last	2	Some(-3)
+skip2_chain|nth0	2	Some(3)
+skip2_chain|nth2	2	Some(8)
+skip2_chain|all	2	false
+skip2_chain|any	2	true
+skip2_chain|position	2	Some(0)
+skip2_chain|find	2	Some(3)
+skip2_chain|fold	2	183
+skip2_chain|reduce	2	Some(9)
+skip2_chain|for_each	2	[3, 9, 8, -3]
+skip2_chain|drain	2	3;9;8;-3
+skip2_zip|count	2	1
+skip2_zip|last	2	Some((3, 9))
+skip2_zip|nth0	2	Some((3, 9))
+skip2_zip|nth2	2	None
+skip2_zip|all	2	true
+skip2_zip|any	2	true
+skip2_zip|position	2	Some(0)
+skip2_zip|find	2	Some((3, 9))
+skip2_zip|fold	2	102
+skip2_zip|reduce	2	Some((3, 9))
+skip2_zip|for_each	2	[102]
+skip2_zip|drain	2	(3, 9)
+skip2_enumerate|count	2	1
+skip2_enumerate|last	2	Some((0, 3))
+skip2_enumerate|nth0	2	Some((0, 3))
+skip2_enumerate|nth2	2	None
+skip2_enumerate|all	2	true
+skip2_enumerate|any	2	false
+skip2_enumerate|position	2	Some(0)
+skip2_enumerate|find	2	Some((0, 3))
+skip2_enumerate|fold	2	3
+skip2_enumerate|reduce	2	Some((0, 3))
+skip2_enumerate|for_each	2	[3]
+skip2_enumerate|drain	2	(0, 3)
+skip2_map|count	2	1
+skip2_map|last	2	Some(6)
+skip2_map|nth0	2	Some(6)
+skip2_map|nth2	2	None
+skip2_map|all	2	true
+skip2_map|any	2	false
+skip2_map|position	2	Some(0)
+skip2_map|find	2	Some(6)
+skip2_map|fold	2	6
+skip2_map|reduce	2	Some(6)
+skip2_map|for_each	2	[6]
+skip2_map|drain	2	6
+skip2_filter|count	2	1
+skip2_filter|last	2	Some(3)
+skip2_filter|nth0	2	Some(3)
+skip2_filter|nth2	2	None
+skip2_filter|all	2	true
+skip2_filter|any	2	false
+skip2_filter|position	2	Some(0)
+skip2_filter|find	2	Some(3)
+skip2_filter|fold	2	3
+skip2_filter|reduce	2	Some(3)
+skip2_filter|for_each	2	[3]
+skip2_filter|drain	2	3
+take2_skip2|count	2	0
+take2_skip2|last	2	None
+take2_skip2|nth0	2	None
+take2_skip2|nth2	2	None
+take2_skip2|all	2	true
+take2_skip2|any	2	false
+take2_skip2|position	2	None
+take2_skip2|find	2	None
+take2_skip2|fold	2	0
+take2_skip2|reduce	2	None
+take2_skip2|for_each	2	[]
+take2_skip2|drain	2	
+take2_take2|count	2	2
+take2_take2|last	2	Some(2)
+take2_take2|nth0	2	Some(1)
+take2_take2|nth2	2	None
+take2_take2|all	2	false
+take2_take2|any	2	false
+take2_take2|position	2	None
+take2_take2|find	2	None
+take2_take2|fold	2	5
+take2_take2|reduce	2	Some(2)
+take2_take2|for_each	2	[1, 2]
+take2_take2|drain	2	1;2
+take2_step2|count	2	1
+take2_step2|last	2	Some(1)
+take2_step2|nth0	2	Some(1)
+take2_step2|nth2	2	None
+take2_step2|all	2	false
+take2_step2|any	2	false
+take2_step2|position	2	None
+take2_step2|find	2	None
+take2_step2|fold	2	1
+take2_step2|reduce	2	Some(1)
+take2_step2|for_each	2	[1]
+take2_step2|drain	2	1
+take2_chain|count	2	5
+take2_chain|last	2	Some(-3)
+take2_chain|nth0	2	Some(1)
+take2_chain|nth2	2	Some(9)
+take2_chain|all	2	false
+take2_chain|any	2	true
+take2_chain|position	2	Some(2)
+take2_chain|find	2	Some(9)
+take2_chain|fold	2	237
+take2_chain|reduce	2	Some(9)
+take2_chain|for_each	2	[1, 2, 9, 8, -3]
+take2_chain|drain	2	1;2;9;8;-3
+take2_zip|count	2	2
+take2_zip|last	2	Some((2, 8))
+take2_zip|nth0	2	Some((1, 9))
+take2_zip|nth2	2	None
+take2_zip|all	2	true
+take2_zip|any	2	true
+take2_zip|position	2	Some(0)
+take2_zip|find	2	Some((1, 9))
+take2_zip|fold	2	190
+take2_zip|reduce	2	Some((2, 8))
+take2_zip|for_each	2	[40, 70]
+take2_zip|drain	2	(1, 9);(2, 8)
+take2_enumerate|count	2	2
+take2_enumerate|last	2	Some((1, 2))
+take2_enumerate|nth0	2	Some((0, 1))
+take2_enumerate|nth2	2	None
+take2_enumerate|all	2	false
+take2_enumerate|any	2	true
+take2_enumerate|position	2	Some(1)
+take2_enumerate|find	2	Some((1, 2))
+take2_enumerate|fold	2	36
+take2_enumerate|reduce	2	Some((1, 2))
+take2_enumerate|for_each	2	[1, 33]
+take2_enumerate|drain	2	(0, 1);(1, 2)
+take2_map|count	2	2
+take2_map|last	2	Some(4)
+take2_map|nth0	2	Some(2)
+take2_map|nth2	2	None
+take2_map|all	2	true
+take2_map|any	2	false
+take2_map|position	2	Some(1)
+take2_map|find	2	Some(4)
+take2_map|fold	2	10
+take2_map|reduce	2	Some(4)
+take2_map|for_each	2	[2, 4]
+take2_map|drain	2	2;4
+take2_filter|count	2	1
+take2_filter|last	2	Some(1)
+take2_filter|nth0	2	Some(1)
+take2_filter|nth2	2	None
+take2_filter|all	2	false
+take2_filter|any	2	false
+take2_filter|position	2	None
+take2_filter|find	2	None
+take2_filter|fold	2	1
+take2_filter|reduce	2	Some(1)
+take2_filter|for_each	2	[1]
+take2_filter|drain	2	1
+step2_skip2|count	2	0
+step2_skip2|last	2	None
+step2_skip2|nth0	2	None
+step2_skip2|nth2	2	None
+step2_skip2|all	2	true
+step2_skip2|any	2	false
+step2_skip2|position	2	None
+step2_skip2|find	2	None
+step2_skip2|fold	2	0
+step2_skip2|reduce	2	None
+step2_skip2|for_each	2	[]
+step2_skip2|drain	2	
+step2_take2|count	2	2
+step2_take2|last	2	Some(3)
+step2_take2|nth0	2	Some(1)
+step2_take2|nth2	2	None
+step2_take2|all	2	false
+step2_take2|any	2	false
+step2_take2|position	2	Some(1)
+step2_take2|find	2	Some(3)
+step2_take2|fold	2	6
+step2_take2|reduce	2	Some(3)
+step2_take2|for_each	2	[1, 3]
+step2_take2|drain	2	1;3
+step2_step2|count	2	1
+step2_step2|last	2	Some(1)
+step2_step2|nth0	2	Some(1)
+step2_step2|nth2	2	None
+step2_step2|all	2	false
+step2_step2|any	2	false
+step2_step2|position	2	None
+step2_step2|find	2	None
+step2_step2|fold	2	1
+step2_step2|reduce	2	Some(1)
+step2_step2|for_each	2	[1]
+step2_step2|drain	2	1
+step2_chain|count	2	5
+step2_chain|last	2	Some(-3)
+step2_chain|nth0	2	Some(1)
+step2_chain|nth2	2	Some(9)
+step2_chain|all	2	false
+step2_chain|any	2	true
+step2_chain|position	2	Some(1)
+step2_chain|find	2	Some(3)
+step2_chain|fold	2	264
+step2_chain|reduce	2	Some(9)
+step2_chain|for_each	2	[1, 3, 9, 8, -3]
+step2_chain|drain	2	1;3;9;8;-3
+step2_zip|count	2	2
+step2_zip|last	2	Some((3, 8))
+step2_zip|nth0	2	Some((1, 9))
+step2_zip|nth2	2	None
+step2_zip|all	2	true
+step2_zip|any	2	true
+step2_zip|position	2	Some(0)
+step2_zip|find	2	Some((1, 9))
+step2_zip|fold	2	221
+step2_zip|reduce	2	Some((3, 8))
+step2_zip|for_each	2	[40, 101]
+step2_zip|drain	2	(1, 9);(3, 8)
+step2_enumerate|count	2	2
+step2_enumerate|last	2	Some((1, 3))
+step2_enumerate|nth0	2	Some((0, 1))
+step2_enumerate|nth2	2	None
+step2_enumerate|all	2	false
+step2_enumerate|any	2	true
+step2_enumerate|position	2	Some(1)
+step2_enumerate|find	2	Some((1, 3))
+step2_enumerate|fold	2	37
+step2_enumerate|reduce	2	Some((1, 3))
+step2_enumerate|for_each	2	[1, 34]
+step2_enumerate|drain	2	(0, 1);(1, 3)
+step2_map|count	2	2
+step2_map|last	2	Some(6)
+step2_map|nth0	2	Some(2)
+step2_map|nth2	2	None
+step2_map|all	2	true
+step2_map|any	2	false
+step2_map|position	2	Some(1)
+step2_map|find	2	Some(6)
+step2_map|fold	2	12
+step2_map|reduce	2	Some(6)
+step2_map|for_each	2	[2, 6]
+step2_map|drain	2	2;6
+step2_filter|count	2	2
+step2_filter|last	2	Some(3)
+step2_filter|nth0	2	Some(1)
+step2_filter|nth2	2	None
+step2_filter|all	2	false
+step2_filter|any	2	false
+step2_filter|position	2	Some(1)
+step2_filter|find	2	Some(3)
+step2_filter|fold	2	6
+step2_filter|reduce	2	Some(3)
+step2_filter|for_each	2	[1, 3]
+step2_filter|drain	2	1;3
+chain_skip2|count	2	4
+chain_skip2|last	2	Some(-3)
+chain_skip2|nth0	2	Some(3)
+chain_skip2|nth2	2	Some(8)
+chain_skip2|all	2	false
+chain_skip2|any	2	true
+chain_skip2|position	2	Some(0)
+chain_skip2|find	2	Some(3)
+chain_skip2|fold	2	183
+chain_skip2|reduce	2	Some(9)
+chain_skip2|for_each	2	[3, 9, 8, -3]
+chain_skip2|drain	2	3;9;8;-3
+chain_take2|count	2	2
+chain_take2|last	2	Some(2)
+chain_take2|nth0	2	Some(1)
+chain_take2|nth2	2	None
+chain_take2|all	2	false
+chain_take2|any	2	false
+chain_take2|position	2	None
+chain_take2|find	2	None
+chain_take2|fold	2	5
+chain_take2|reduce	2	Some(2)
+chain_take2|for_each	2	[1, 2]
+chain_take2|drain	2	1;2
+chain_step2|count	2	3
+chain_step2|last	2	Some(8)
+chain_step2|nth0	2	Some(1)
+chain_step2|nth2	2	Some(8)
+chain_step2|all	2	false
+chain_step2|any	2	true
+chain_step2|position	2	Some(1)
+chain_step2|find	2	Some(3)
+chain_step2|fold	2	26
+chain_step2|reduce	2	Some(8)
+chain_step2|for_each	2	[1, 3, 8]
+chain_step2|drain	2	1;3;8
+chain_chain|count	2	9
+chain_chain|last	2	Some(-3)
+chain_chain|nth0	2	Some(1)
+chain_chain|nth2	2	Some(3)
+chain_chain|all	2	false
+chain_chain|any	2	true
+chain_chain|position	2	Some(2)
+chain_chain|find	2	Some(3)
+chain_chain|fold	2	15978
+chain_chain|reduce	2	Some(9)
+chain_chain|for_each	2	[1, 2, 3, 9, 8, -3, 9, 8, -3]
+chain_chain|drain	2	1;2;3;9;8;-3;9;8;-3
+chain_zip|count	2	3
+chain_zip|last	2	Some((3, -3))
+chain_zip|nth0	2	Some((1, 9))
+chain_zip|nth2	2	Some((3, -3))
+chain_zip|all	2	true
+chain_zip|any	2	true
+chain_zip|position	2	Some(0)
+chain_zip|find	2	Some((1, 9))
+chain_zip|fold	2	660
+chain_zip|reduce	2	Some((3, -3))
+chain_zip|for_each	2	[40, 70, 90]
+chain_zip|drain	2	(1, 9);(2, 8);(3, -3)
+chain_enumerate|count	2	6
+chain_enumerate|last	2	Some((5, -3))
+chain_enumerate|nth0	2	Some((0, 1))
+chain_enumerate|nth2	2	Some((2, 3))
+chain_enumerate|all	2	false
+chain_enumerate|any	2	true
+chain_enumerate|position	2	Some(1)
+chain_enumerate|find	2	Some((1, 2))
+chain_enumerate|fold	2	6137
+chain_enumerate|reduce	2	Some((5, -3))
+chain_enumerate|for_each	2	[1, 33, 65, 102, 132, 152]
+chain_enumerate|drain	2	(0, 1);(1, 2);(2, 3);(3, 9);(4, 8);(5, -3)
+chain_map|count	2	6
+chain_map|last	2	Some(-6)
+chain_map|nth0	2	Some(2)
+chain_map|nth2	2	Some(6)
+chain_map|all	2	false
+chain_map|any	2	true
+chain_map|position	2	Some(1)
+chain_map|find	2	Some(4)
+chain_map|fold	2	1176
+chain_map|reduce	2	Some(18)
+chain_map|for_each	2	[2, 4, 6, 18, 16, -6]
+chain_map|drain	2	2;4;6;18;16;-6
+chain_filter|count	2	4
+chain_filter|last	2	Some(-3)
+chain_filter|nth0	2	Some(1)
+chain_filter|nth2	2	Some(9)
+chain_filter|all	2	false
+chain_filter|any	2	true
+chain_filter|position	2	Some(1)
+chain_filter|find	2	Some(3)
+chain_filter|fold	2	78
+chain_filter|reduce	2	Some(9)
+chain_filter|for_each	2	[1, 3, 9, -3]
+chain_filter|drain	2	1;3;9;-3
+zip_skip2|count	2	1
+zip_skip2|last	2	Some((3, -3))
+zip_skip2|nth0	2	Some((3, -3))
+zip_skip2|nth2	2	None
+zip_skip2|all	2	true
+zip_skip2|any	2	true
+zip_skip2|position	2	Some(0)
+zip_skip2|find	2	Some((3, -3))
+zip_skip2|fold	2	90
+zip_skip2|reduce	2	Some((3, -3))
+zip_skip2|for_each	2	[90]
+zip_skip2|drain	2	(3, -3)
+zip_take2|count	2	2
+zip_take2|last	2	Some((2, 8))
+zip_take2|nth0	2	Some((1, 9))
+zip_take2|nth2	2	None
+zip_take2|all	2	true
+zip_take2|any	2	true
+zip_take2|position	2	Some(0)
+zip_take2|find	2	Some((1, 9))
+zip_take2|fold	2	190
+zip_take2|reduce	2	Some((2, 8))
+zip_take2|for_each	2	[40, 70]
+zip_take2|drain	2	(1, 9);(2, 8)
+zip_step2|count	2	2
+zip_step2|last	2	Some((3, -3))
+zip_step2|nth0	2	Some((1, 9))
+zip_step2|nth2	2	None
+zip_step2|all	2	true
+zip_step2|any	2	true
+zip_step2|position	2	Some(0)
+zip_step2|find	2	Some((1, 9))
+zip_step2|fold	2	210
+zip_step2|reduce	2	Some((3, -3))
+zip_step2|for_each	2	[40, 90]
+zip_step2|drain	2	(1, 9);(3, -3)
+zip_zip|count	2	3
+zip_zip|last	2	Some(((3, -3), -3))
+zip_zip|nth0	2	Some(((1, 9), 9))
+zip_zip|nth2	2	Some(((3, -3), -3))
+zip_zip|all	2	true
+zip_zip|any	2	true
+zip_zip|position	2	Some(0)
+zip_zip|find	2	Some(((1, 9), 9))
+zip_zip|fold	2	20562
+zip_zip|reduce	2	Some(((3, -3), -3))
+zip_zip|for_each	2	[1249, 2178, 2787]
+zip_zip|drain	2	((1, 9), 9);((2, 8), 8);((3, -3), -3)
+zip_enumerate|count	2	3
+zip_enumerate|last	2	Some((2, (3, -3)))
+zip_enumerate|nth0	2	Some((0, (1, 9)))
+zip_enumerate|nth2	2	Some((2, (3, -3)))
+zip_enumerate|all	2	true
+zip_enumerate|any	2	true
+zip_enumerate|position	2	Some(0)
+zip_enumerate|find	2	Some((0, (1, 9)))
+zip_enumerate|fold	2	815
+zip_enumerate|reduce	2	Some((2, (3, -3)))
+zip_enumerate|for_each	2	[40, 101, 152]
+zip_enumerate|drain	2	(0, (1, 9));(1, (2, 8));(2, (3, -3))
+zip_map|count	2	3
+zip_map|last	2	Some(180)
+zip_map|nth0	2	Some(80)
+zip_map|nth2	2	Some(180)
+zip_map|all	2	true
+zip_map|any	2	true
+zip_map|position	2	Some(0)
+zip_map|find	2	Some(80)
+zip_map|fold	2	1320
+zip_map|reduce	2	Some(180)
+zip_map|for_each	2	[80, 140, 180]
+zip_map|drain	2	80;140;180
+zip_filter|count	2	0
+zip_filter|last	2	None
+zip_filter|nth0	2	None
+zip_filter|nth2	2	None
+zip_filter|all	2	true
+zip_filter|any	2	false
+zip_filter|position	2	None
+zip_filter|find	2	None
+zip_filter|fold	2	0
+zip_filter|reduce	2	None
+zip_filter|for_each	2	[]
+zip_filter|drain	2	
+enumerate_skip2|count	2	1
+enumerate_skip2|last	2	Some((2, 3))
+enumerate_skip2|nth0	2	Some((2, 3))
+enumerate_skip2|nth2	2	None
+enumerate_skip2|all	2	true
+enumerate_skip2|any	2	true
+enumerate_skip2|position	2	Some(0)
+enumerate_skip2|find	2	Some((2, 3))
+enumerate_skip2|fold	2	65
+enumerate_skip2|reduce	2	Some((2, 3))
+enumerate_skip2|for_each	2	[65]
+enumerate_skip2|drain	2	(2, 3)
+enumerate_take2|count	2	2
+enumerate_take2|last	2	Some((1, 2))
+enumerate_take2|nth0	2	Some((0, 1))
+enumerate_take2|nth2	2	None
+enumerate_take2|all	2	false
+enumerate_take2|any	2	true
+enumerate_take2|position	2	Some(1)
+enumerate_take2|find	2	Some((1, 2))
+enumerate_take2|fold	2	36
+enumerate_take2|reduce	2	Some((1, 2))
+enumerate_take2|for_each	2	[1, 33]
+enumerate_take2|drain	2	(0, 1);(1, 2)
+enumerate_step2|count	2	2
+enumerate_step2|last	2	Some((2, 3))
+enumerate_step2|nth0	2	Some((0, 1))
+enumerate_step2|nth2	2	None
+enumerate_step2|all	2	false
+enumerate_step2|any	2	true
+enumerate_step2|position	2	Some(1)
+enumerate_step2|find	2	Some((2, 3))
+enumerate_step2|fold	2	68
+enumerate_step2|reduce	2	Some((2, 3))
+enumerate_step2|for_each	2	[1, 65]
+enumerate_step2|drain	2	(0, 1);(2, 3)
+enumerate_zip|count	2	3
+enumerate_zip|last	2	Some(((2, 3), -3))
+enumerate_zip|nth0	2	Some(((0, 1), 9))
+enumerate_zip|nth2	2	Some(((2, 3), -3))
+enumerate_zip|all	2	true
+enumerate_zip|any	2	true
+enumerate_zip|position	2	Some(0)
+enumerate_zip|find	2	Some(((0, 1), 9))
+enumerate_zip|fold	2	5465
+enumerate_zip|reduce	2	Some(((2, 3), -3))
+enumerate_zip|for_each	2	[40, 1031, 2012]
+enumerate_zip|drain	2	((0, 1), 9);((1, 2), 8);((2, 3), -3)
+enumerate_enumerate|count	2	3
+enumerate_enumerate|last	2	Some((2, (2, 3)))
+enumerate_enumerate|nth0	2	Some((0, (0, 1)))
+enumerate_enumerate|nth2	2	Some((2, (2, 3)))
+enumerate_enumerate|all	2	false
+enumerate_enumerate|any	2	true
+enumerate_enumerate|position	2	Some(1)
+enumerate_enumerate|find	2	Some((1, (1, 2)))
+enumerate_enumerate|fold	2	328
+enumerate_enumerate|reduce	2	Some((2, (2, 3)))
+enumerate_enumerate|for_each	2	[1, 64, 127]
+enumerate_enumerate|drain	2	(0, (0, 1));(1, (1, 2));(2, (2, 3))
+enumerate_map|count	2	3
+enumerate_map|last	2	Some(130)
+enumerate_map|nth0	2	Some(2)
+enumerate_map|nth2	2	Some(130)
+enumerate_map|all	2	true
+enumerate_map|any	2	true
+enumerate_map|position	2	Some(1)
+enumerate_map|find	2	Some(66)
+enumerate_map|fold	2	346
+enumerate_map|reduce	2	Some(130)
+enumerate_map|for_each	2	[2, 66, 130]
+enumerate_map|drain	2	2;66;130
+enumerate_filter|count	2	3
+enumerate_filter|last	2	Some((2, 3))
+enumerate_filter|nth0	2	Some((0, 1))
+enumerate_filter|nth2	2	Some((2, 3))
+enumerate_filter|all	2	false
+enumerate_filter|any	2	true
+enumerate_filter|position	2	Some(1)
+enumerate_filter|find	2	Some((1, 2))
+enumerate_filter|fold	2	173
+enumerate_filter|reduce	2	Some((2, 3))
+enumerate_filter|for_each	2	[1, 33, 65]
+enumerate_filter|drain	2	(0, 1);(1, 2);(2, 3)
+map_skip2|count	2	1
+map_skip2|last	2	Some(6)
+map_skip2|nth0	2	Some(6)
+map_skip2|nth2	2	None
+map_skip2|all	2	true
+map_skip2|any	2	false
+map_skip2|position	2	Some(0)
+map_skip2|find	2	Some(6)
+map_skip2|fold	2	6
+map_skip2|reduce	2	Some(6)
+map_skip2|for_each	2	[6]
+map_skip2|drain	2	6
+map_take2|count	2	2
+map_take2|last	2	Some(4)
+map_take2|nth0	2	Some(2)
+map_take2|nth2	2	None
+map_take2|all	2	true
+map_take2|any	2	false
+map_take2|position	2	Some(1)
+map_take2|find	2	Some(4)
+map_take2|fold	2	10
+map_take2|reduce	2	Some(4)
+map_take2|for_each	2	[2, 4]
+map_take2|drain	2	2;4
+map_step2|count	2	2
+map_step2|last	2	Some(6)
+map_step2|nth0	2	Some(2)
+map_step2|nth2	2	None
+map_step2|all	2	true
+map_step2|any	2	false
+map_step2|position	2	Some(1)
+map_step2|find	2	Some(6)
+map_step2|fold	2	12
+map_step2|reduce	2	Some(6)
+map_step2|for_each	2	[2, 6]
+map_step2|drain	2	2;6
+map_zip|count	2	3
+map_zip|last	2	Some((6, -3))
+map_zip|nth0	2	Some((2, 9))
+map_zip|nth2	2	Some((6, -3))
+map_zip|all	2	true
+map_zip|any	2	true
+map_zip|position	2	Some(0)
+map_zip|find	2	Some((2, 9))
+map_zip|fold	2	1218
+map_zip|reduce	2	Some((6, -3))
+map_zip|for_each	2	[71, 132, 183]
+map_zip|drain	2	(2, 9);(4, 8);(6, -3)
+map_enumerate|count	2	3
+map_enumerate|last	2	Some((2, 6))
+map_enumerate|nth0	2	Some((0, 2))
+map_enumerate|nth2	2	Some((2, 6))
+map_enumerate|all	2	true
+map_enumerate|any	2	true
+map_enumerate|position	2	Some(1)
+map_enumerate|find	2	Some((1, 4))
+map_enumerate|fold	2	191
+map_enumerate|reduce	2	Some((2, 6))
+map_enumerate|for_each	2	[2, 35, 68]
+map_enumerate|drain	2	(0, 2);(1, 4);(2, 6)
+map_map|count	2	3
+map_map|last	2	Some(12)
+map_map|nth0	2	Some(4)
+map_map|nth2	2	Some(12)
+map_map|all	2	true
+map_map|any	2	true
+map_map|position	2	Some(0)
+map_map|find	2	Some(4)
+map_map|fold	2	72
+map_map|reduce	2	Some(12)
+map_map|for_each	2	[4, 8, 12]
+map_map|drain	2	4;8;12
+map_filter|count	2	0
+map_filter|last	2	None
+map_filter|nth0	2	None
+map_filter|nth2	2	None
+map_filter|all	2	true
+map_filter|any	2	false
+map_filter|position	2	None
+map_filter|find	2	None
+map_filter|fold	2	0
+map_filter|reduce	2	None
+map_filter|for_each	2	[]
+map_filter|drain	2	
+filter_skip2|count	2	0
+filter_skip2|last	2	None
+filter_skip2|nth0	2	None
+filter_skip2|nth2	2	None
+filter_skip2|all	2	true
+filter_skip2|any	2	false
+filter_skip2|position	2	None
+filter_skip2|find	2	None
+filter_skip2|fold	2	0
+filter_skip2|reduce	2	None
+filter_skip2|for_each	2	[]
+filter_skip2|drain	2	
+filter_take2|count	2	2
+filter_take2|last	2	Some(3)
+filter_take2|nth0	2	Some(1)
+filter_take2|nth2	2	None
+filter_take2|all	2	false
+filter_take2|any	2	false
+filter_take2|position	2	Some(1)
+filter_take2|find	2	Some(3)
+filter_take2|fold	2	6
+filter_take2|reduce	2	Some(3)
+filter_take2|for_each	2	[1, 3]
+filter_take2|drain	2	1;3
+filter_step2|count	2	1
+filter_step2|last	2	Some(1)
+filter_step2|nth0	2	Some(1)
+filter_step2|nth2	2	None
+filter_step2|all	2	false
+filter_step2|any	2	false
+filter_step2|position	2	None
+filter_step2|find	2	None
+filter_step2|fold	2	1
+filter_step2|reduce	2	Some(1)
+filter_step2|for_each	2	[1]
+filter_step2|drain	2	1
+filter_chain|count	2	5
+filter_chain|last	2	Some(-3)
+filter_chain|nth0	2	Some(1)
+filter_chain|nth2	2	Some(9)
+filter_chain|all	2	false
+filter_chain|any	2	true
+filter_chain|position	2	Some(1)
+filter_chain|find	2	Some(3)
+filter_chain|fold	2	264
+filter_chain|reduce	2	Some(9)
+filter_chain|for_each	2	[1, 3, 9, 8, -3]
+filter_chain|drain	2	1;3;9;8;-3
+filter_zip|count	2	2
+filter_zip|last	2	Some((3, 8))
+filter_zip|nth0	2	Some((1, 9))
+filter_zip|nth2	2	None
+filter_zip|all	2	true
+filter_zip|any	2	true
+filter_zip|position	2	Some(0)
+filter_zip|find	2	Some((1, 9))
+filter_zip|fold	2	221
+filter_zip|reduce	2	Some((3, 8))
+filter_zip|for_each	2	[40, 101]
+filter_zip|drain	2	(1, 9);(3, 8)
+filter_enumerate|count	2	2
+filter_enumerate|last	2	Some((1, 3))
+filter_enumerate|nth0	2	Some((0, 1))
+filter_enumerate|nth2	2	None
+filter_enumerate|all	2	false
+filter_enumerate|any	2	true
+filter_enumerate|position	2	Some(1)
+filter_enumerate|find	2	Some((1, 3))
+filter_enumerate|fold	2	37
+filter_enumerate|reduce	2	Some((1, 3))
+filter_enumerate|for_each	2	[1, 34]
+filter_enumerate|drain	2	(0, 1);(1, 3)
+filter_map|count	2	2
+filter_map|last	2	Some(6)
+filter_map|nth0	2	Some(2)
+filter_map|nth2	2	None
+filter_map|all	2	true
+filter_map|any	2	false
+filter_map|position	2	Some(1)
+filter_map|find	2	Some(6)
+filter_map|fold	2	12
+filter_map|reduce	2	Some(6)
+filter_map|for_each	2	[2, 6]
+filter_map|drain	2	2;6
+filter_filter|count	2	2
+filter_filter|last	2	Some(3)
+filter_filter|nth0	2	Some(1)
+filter_filter|nth2	2	None
+filter_filter|all	2	false
+filter_filter|any	2	false
+filter_filter|position	2	Some(1)
+filter_filter|find	2	Some(3)
+filter_filter|fold	2	6
+filter_filter|reduce	2	Some(3)
+filter_filter|for_each	2	[1, 3]
+filter_filter|drain	2	1;3
+rev_skip2|count	2	1
+rev_skip2|last	2	Some(1)
+rev_skip2|nth0	2	Some(1)
+rev_skip2|nth2	2	None
+rev_skip2|all	2	false
+rev_skip2|any	2	false
+rev_skip2|position	2	None
+rev_skip2|find	2	None
+rev_skip2|fold	2	1
+rev_skip2|reduce	2	Some(1)
+rev_skip2|for_each	2	[1]
+rev_skip2|drain	2	1
+rev_take2|count	2	2
+rev_take2|last	2	Some(2)
+rev_take2|nth0	2	Some(3)
+rev_take2|nth2	2	None
+rev_take2|all	2	true
+rev_take2|any	2	false
+rev_take2|position	2	Some(0)
+rev_take2|find	2	Some(3)
+rev_take2|fold	2	11
+rev_take2|reduce	2	Some(3)
+rev_take2|for_each	2	[3, 2]
+rev_take2|drain	2	3;2
+rev_step2|count	2	2
+rev_step2|last	2	Some(1)
+rev_step2|nth0	2	Some(3)
+rev_step2|nth2	2	None
+rev_step2|all	2	false
+rev_step2|any	2	false
+rev_step2|position	2	Some(0)
+rev_step2|find	2	Some(3)
+rev_step2|fold	2	10
+rev_step2|reduce	2	Some(3)
+rev_step2|for_each	2	[3, 1]
+rev_step2|drain	2	3;1
+rev_chain|count	2	6
+rev_chain|last	2	Some(-3)
+rev_chain|nth0	2	Some(3)
+rev_chain|nth2	2	Some(1)
+rev_chain|all	2	false
+rev_chain|any	2	true
+rev_chain|position	2	Some(0)
+rev_chain|find	2	Some(3)
+rev_chain|fold	2	1020
+rev_chain|reduce	2	Some(9)
+rev_chain|for_each	2	[3, 2, 1, 9, 8, -3]
+rev_chain|drain	2	3;2;1;9;8;-3
+rev_zip|count	2	3
+rev_zip|last	2	Some((1, -3))
+rev_zip|nth0	2	Some((3, 9))
+rev_zip|nth2	2	Some((1, -3))
+rev_zip|all	2	true
+rev_zip|any	2	true
+rev_zip|position	2	Some(0)
+rev_zip|find	2	Some((3, 9))
+rev_zip|fold	2	1156
+rev_zip|reduce	2	Some((3, 9))
+rev_zip|for_each	2	[102, 70, 28]
+rev_zip|drain	2	(3, 9);(2, 8);(1, -3)
+rev_enumerate|count	2	3
+rev_enumerate|last	2	Some((2, 1))
+rev_enumerate|nth0	2	Some((0, 3))
+rev_enumerate|nth2	2	Some((2, 1))
+rev_enumerate|all	2	true
+rev_enumerate|any	2	true
+rev_enumerate|position	2	Some(0)
+rev_enumerate|find	2	Some((0, 3))
+rev_enumerate|fold	2	189
+rev_enumerate|reduce	2	Some((2, 1))
+rev_enumerate|for_each	2	[3, 33, 63]
+rev_enumerate|drain	2	(0, 3);(1, 2);(2, 1)
+rev_map|count	2	3
+rev_map|last	2	Some(2)
+rev_map|nth0	2	Some(6)
+rev_map|nth2	2	Some(2)
+rev_map|all	2	true
+rev_map|any	2	false
+rev_map|position	2	Some(0)
+rev_map|find	2	Some(6)
+rev_map|fold	2	68
+rev_map|reduce	2	Some(6)
+rev_map|for_each	2	[6, 4, 2]
+rev_map|drain	2	6;4;2
+rev_filter|count	2	2
+rev_filter|last	2	Some(1)
+rev_filter|nth0	2	Some(3)
+rev_filter|nth2	2	None
+rev_filter|all	2	false
+rev_filter|any	2	false
+rev_filter|position	2	Some(0)
+rev_filter|find	2	Some(3)
+rev_filter|fold	2	10
+rev_filter|reduce	2	Some(3)
+rev_filter|for_each	2	[3, 1]
+rev_filter|drain	2	3;1
+rev_rev|count	2	3
+rev_rev|last	2	Some(3)
+rev_rev|nth0	2	Some(1)
+rev_rev|nth2	2	Some(3)
+rev_rev|all	2	false
+rev_rev|any	2	false
+rev_rev|position	2	Some(2)
+rev_rev|find	2	Some(3)
+rev_rev|fold	2	18
+rev_rev|reduce	2	Some(3)
+rev_rev|for_each	2	[1, 2, 3]
+rev_rev|drain	2	1;2;3
+skip0|count	3	4
+skip0|last	3	Some(2)
+skip0|nth0	3	Some(3)
+skip0|nth2	3	Some(2)
+skip0|all	3	false
+skip0|any	3	false
+skip0|position	3	Some(0)
+skip0|find	3	Some(3)
+skip0|fold	3	98
+skip0|reduce	3	Some(3)
+skip0|for_each	3	[3, 1, 2, 2]
+skip0|drain	3	3;1;2;2
+skip2|count	3	2
+skip2|last	3	Some(2)
+skip2|nth0	3	Some(2)
+skip2|nth2	3	None
+skip2|all	3	true
+skip2|any	3	false
+skip2|position	3	None
+skip2|find	3	None
+skip2|fold	3	8
+skip2|reduce	3	Some(2)
+skip2|for_each	3	[2, 2]
+skip2|drain	3	2;2
+take0|count	3	0
+take0|last	3	None
+take0|nth0	3	None
+take0|nth2	3	None
+take0|all	3	true
+take0|any	3	false
+take0|position	3	None
+take0|find	3	None
+take0|fold	3	0
+take0|reduce	3	None
+take0|for_each	3	[]
+take0|drain	3	
+take2|count	3	2
+take2|last	3	Some(1)
+take2|nth0	3	Some(3)
+take2|nth2	3	None
+take2|all	3	false
+take2|any	3	false
+take2|position	3	Some(0)
+take2|find	3	Some(3)
+take2|fold	3	10
+take2|reduce	3	Some(3)
+take2|for_each	3	[3, 1]
+take2|drain	3	3;1
+take9|count	3	4
+take9|last	3	Some(2)
+take9|nth0	3	Some(3)
+take9|nth2	3	Some(2)
+take9|all	3	false
+take9|any	3	false
+take9|position	3	Some(0)
+take9|find	3	Some(3)
+take9|fold	3	98
+take9|reduce	3	Some(3)
+take9|for_each	3	[3, 1, 2, 2]
+take9|drain	3	3;1;2;2
+step1|count	3	4
+step1|last	3	Some(2)
+step1|nth0	3	Some(3)
+step1|nth2	3	Some(2)
+step1|all	3	false
+step1|any	3	false
+step1|position	3	Some(0)
+step1|find	3	Some(3)
+step1|fold	3	98
+step1|reduce	3	Some(3)
+step1|for_each	3	[3, 1, 2, 2]
+step1|drain	3	3;1;2;2
+step2|count	3	2
+step2|last	3	Some(2)
+step2|nth0	3	Some(3)
+step2|nth2	3	None
+step2|all	3	true
+step2|any	3	false
+step2|position	3	Some(0)
+step2|find	3	Some(3)
+step2|fold	3	11
+step2|reduce	3	Some(3)
+step2|for_each	3	[3, 2]
+step2|drain	3	3;2
+step0|count	3	panic
+step0|last	3	panic
+step0|nth0	3	panic
+step0|nth2	3	panic
+step0|all	3	panic
+step0|any	3	panic
+step0|position	3	panic
+step0|find	3	panic
+step0|fold	3	panic
+step0|reduce	3	panic
+step0|for_each	3	panic
+step0|drain	3	panic
+chain|count	3	7
+chain|last	3	Some(-3)
+chain|nth0	3	Some(3)
+chain|nth2	3	Some(2)
+chain|all	3	false
+chain|any	3	true
+chain|position	3	Some(0)
+chain|find	3	Some(3)
+chain|fold	3	2748
+chain|reduce	3	Some(9)
+chain|for_each	3	[3, 1, 2, 2, 9, 8, -3]
+chain|drain	3	3;1;2;2;9;8;-3
+zip|count	3	3
+zip|last	3	Some((2, -3))
+zip|nth0	3	Some((3, 9))
+zip|nth2	3	Some((2, -3))
+zip|all	3	true
+zip|any	3	true
+zip|position	3	Some(0)
+zip|find	3	Some((3, 9))
+zip|fold	3	1094
+zip|reduce	3	Some((3, 9))
+zip|for_each	3	[102, 39, 59]
+zip|drain	3	(3, 9);(1, 8);(2, -3)
+enumerate|count	3	4
+enumerate|last	3	Some((3, 2))
+enumerate|nth0	3	Some((0, 3))
+enumerate|nth2	3	Some((2, 2))
+enumerate|all	3	true
+enumerate|any	3	true
+enumerate|position	3	Some(0)
+enumerate|find	3	Some((0, 3))
+enumerate|fold	3	656
+enumerate|reduce	3	Some((3, 2))
+enumerate|for_each	3	[3, 32, 64, 95]
+enumerate|drain	3	(0, 3);(1, 1);(2, 2);(3, 2)
+map|count	3	4
+map|last	3	Some(4)
+map|nth0	3	Some(6)
+map|nth2	3	Some(4)
+map|all	3	true
+map|any	3	false
+map|position	3	Some(0)
+map|find	3	Some(6)
+map|fold	3	196
+map|reduce	3	Some(6)
+map|for_each	3	[6, 2, 4, 4]
+map|drain	3	6;2;4;4
+filter|count	3	2
+filter|last	3	Some(1)
+filter|nth0	3	Some(3)
+filter|nth2	3	None
+filter|all	3	false
+filter|any	3	false
+filter|position	3	Some(0)
+filter|find	3	Some(3)
+filter|fold	3	10
+filter|reduce	3	Some(3)
+filter|for_each	3	[3, 1]
+filter|drain	3	3;1
+rev|count	3	4
+rev|last	3	Some(3)
+rev|nth0	3	Some(2)
+rev|nth2	3	Some(1)
+rev|all	3	false
+rev|any	3	false
+rev|position	3	Some(3)
+rev|find	3	Some(3)
+rev|fold	3	78
+rev|reduce	3	Some(3)
+rev|for_each	3	[2, 2, 1, 3]
+rev|drain	3	2;2;1;3
+skip2_skip2|count	3	0
+skip2_skip2|last	3	None
+skip2_skip2|nth0	3	None
+skip2_skip2|nth2	3	None
+skip2_skip2|all	3	true
+skip2_skip2|any	3	false
+skip2_skip2|position	3	None
+skip2_skip2|find	3	None
+skip2_skip2|fold	3	0
+skip2_skip2|reduce	3	None
+skip2_skip2|for_each	3	[]
+skip2_skip2|drain	3	
+skip2_take2|count	3	2
+skip2_take2|last	3	Some(2)
+skip2_take2|nth0	3	Some(2)
+skip2_take2|nth2	3	None
+skip2_take2|all	3	true
+skip2_take2|any	3	false
+skip2_take2|position	3	None
+skip2_take2|find	3	None
+skip2_take2|fold	3	8
+skip2_take2|reduce	3	Some(2)
+skip2_take2|for_each	3	[2, 2]
+skip2_take2|drain	3	2;2
+skip2_step2|count	3	1
+skip2_step2|last	3	Some(2)
+skip2_step2|nth0	3	Some(2)
+skip2_step2|nth2	3	None
+skip2_step2|all	3	true
+skip2_step2|any	3	false
+skip2_step2|position	3	None
+skip2_step2|find	3	None
+skip2_step2|fold	3	2
+skip2_step2|reduce	3	Some(2)
+skip2_step2|for_each	3	[2]
+skip2_step2|drain	3	2
+skip2_chain|count	3	5
+skip2_chain|last	3	Some(-3)
+skip2_chain|nth0	3	Some(2)
+skip2_chain|nth2	3	Some(9)
+skip2_chain|all	3	false
+skip2_chain|any	3	true
+skip2_chain|position	3	Some(2)
+skip2_chain|find	3	Some(9)
+skip2_chain|fold	3	318
+skip2_chain|reduce	3	Some(9)
+skip2_chain|for_each	3	[2, 2, 9, 8, -3]
+skip2_chain|drain	3	2;2;9;8;-3
+skip2_zip|count	3	2
+skip2_zip|last	3	Some((2, 8))
+skip2_zip|nth0	3	Some((2, 9))
+skip2_zip|nth2	3	None
+skip2_zip|all	3	true
+skip2_zip|any	3	true
+skip2_zip|position	3	Some(0)
+skip2_zip|find	3	Some((2, 9))
+skip2_zip|fold	3	283
+skip2_zip|reduce	3	Some((2, 9))
+skip2_zip|for_each	3	[71, 70]
+skip2_zip|drain	3	(2, 9);(2, 8)
+skip2_enumerate|count	3	2
+skip2_enumerate|last	3	Some((1, 2))
+skip2_enumerate|nth0	3	Some((0, 2))
+skip2_enumerate|nth2	3	None
+skip2_enumerate|all	3	true
+skip2_enumerate|any	3	true
+skip2_enumerate|position	3	Some(1)
+skip2_enumerate|find	3	Some((1, 2))
+skip2_enumerate|fold	3	39
+skip2_enumerate|reduce	3	Some((1, 2))
+skip2_enumerate|for_each	3	[2, 33]
+skip2_enumerate|drain	3	(0, 2);(1, 2)
+skip2_map|count	3	2
+skip2_map|last	3	Some(4)
+skip2_map|nth0	3	Some(4)
+skip2_map|nth2	3	None
+skip2_map|all	3	true
+skip2_map|any	3	false
+skip2_map|position	3	Some(0)
+skip2_map|find	3	Some(4)
+skip2_map|fold	3	16
+skip2_map|reduce	3	Some(4)
+skip2_map|for_each	3	[4, 4]
+skip2_map|drain	3	4;4
+skip2_filter|count	3	0
+skip2_filter|last	3	None
+skip2_filter|nth0	3	None
+skip2_filter|nth2	3	None
+skip2_filter|all	3	true
+skip2_filter|any	3	false
+skip2_filter|position	3	None
+skip2_filter|find	3	None
+skip2_filter|fold	3	0
+skip2_filter|reduce	3	None
+skip2_filter|for_each	3	[]
+skip2_filter|drain	3	
+take2_skip2|count	3	0
+take2_skip2|last	3	None
+take2_skip2|nth0	3	None
+take2_skip2|nth2	3	None
+take2_skip2|all	3	true
+take2_skip2|any	3	false
+take2_skip2|position	3	None
+take2_skip2|find	3	None
+take2_skip2|fold	3	0
+take2_skip2|reduce	3	None
+take2_skip2|for_each	3	[]
+take2_skip2|drain	3	
+take2_take2|count	3	2
+take2_take2|last	3	Some(1)
+take2_take2|nth0	3	Some(3)
+take2_take2|nth2	3	None
+take2_take2|all	3	false
+take2_take2|any	3	false
+take2_take2|position	3	Some(0)
+take2_take2|find	3	Some(3)
+take2_take2|fold	3	10
+take2_take2|reduce	3	Some(3)
+take2_take2|for_each	3	[3, 1]
+take2_take2|drain	3	3;1
+take2_step2|count	3	1
+take2_step2|last	3	Some(3)
+take2_step2|nth0	3	Some(3)
+take2_step2|nth2	3	None
+take2_step2|all	3	true
+take2_step2|any	3	false
+take2_step2|position	3	Some(0)
+take2_step2|find	3	Some(3)
+take2_step2|fold	3	3
+take2_step2|reduce	3	Some(3)
+take2_step2|for_each	3	[3]
+take2_step2|drain	3	3
+take2_chain|count	3	5
+take2_chain|last	3	Some(-3)
+take2_chain|nth0	3	Some(3)
+take2_chain|nth2	3	Some(9)
+take2_chain|all	3	false
+take2_chain|any	3	true
+take2_chain|position	3	Some(0)
+take2_chain|find	3	Some(3)
+take2_chain|fold	3	372
+take2_chain|reduce	3	Some(9)
+take2_chain|for_each	3	[3, 1, 9, 8, -3]
+take2_chain|drain	3	3;1;9;8;-3
+take2_zip|count	3	2
+take2_zip|last	3	Some((1, 8))
+take2_zip|nth0	3	Some((3, 9))
+take2_zip|nth2	3	None
+take2_zip|all	3	true
+take2_zip|any	3	true
+take2_zip|position	3	Some(0)
+take2_zip|find	3	Some((3, 9))
+take2_zip|fold	3	345
+take2_zip|reduce	3	Some((3, 9))
+take2_zip|for_each	3	[102, 39]
+take2_zip|drain	3	(3, 9);(1, 8)
+take2_enumerate|count	3	2
+take2_enumerate|last	3	Some((1, 1))
+take2_enumerate|nth0	3	Some((0, 3))
+take2_enumerate|nth2	3	None
+take2_enumerate|all	3	true
+take2_enumerate|any	3	true
+take2_enumerate|position	3	Some(0)
+take2_enumerate|find	3	Some((0, 3))
+take2_enumerate|fold	3	41
+take2_enumerate|reduce	3	Some((1, 1))
+take2_enumerate|for_each	3	[3, 32]
+take2_enumerate|drain	3	(0, 3);(1, 1)
+take2_map|count	3	2
+take2_map|last	3	Some(2)
+take2_map|nth0	3	Some(6)
+take2_map|nth2	3	None
+take2_map|all	3	true
+take2_map|any	3	false
+take2_map|position	3	Some(0)
+take2_map|find	3	Some(6)
+take2_map|fold	3	20
+take2_map|reduce	3	Some(6)
+take2_map|for_each	3	[6, 2]
+take2_map|drain	3	6;2
+take2_filter|count	3	2
+take2_filter|last	3	Some(1)
+take2_filter|nth0	3	Some(3)
+take2_filter|nth2	3	None
+take2_filter|all	3	false
+take2_filter|any	3	false
+take2_filter|position	3	Some(0)
+take2_filter|find	3	Some(3)
+take2_filter|fold	3	10
+take2_filter|reduce	3	Some(3)
+take2_filter|for_each	3	[3, 1]
+take2_filter|drain	3	3;1
+step2_skip2|count	3	0
+step2_skip2|last	3	None
+step2_skip2|nth0	3	None
+step2_skip2|nth2	3	None
+step2_skip2|all	3	true
+step2_skip2|any	3	false
+step2_skip2|position	3	None
+step2_skip2|find	3	None
+step2_skip2|fold	3	0
+step2_skip2|reduce	3	None
+step2_skip2|for_each	3	[]
+step2_skip2|drain	3	
+step2_take2|count	3	2
+step2_take2|last	3	Some(2)
+step2_take2|nth0	3	Some(3)
+step2_take2|nth2	3	None
+step2_take2|all	3	true
+step2_take2|any	3	false
+step2_take2|position	3	Some(0)
+step2_take2|find	3	Some(3)
+step2_take2|fold	3	11
+step2_take2|reduce	3	Some(3)
+step2_take2|for_each	3	[3, 2]
+step2_take2|drain	3	3;2
+step2_step2|count	3	1
+step2_step2|last	3	Some(3)
+step2_step2|nth0	3	Some(3)
+step2_step2|nth2	3	None
+step2_step2|all	3	true
+step2_step2|any	3	false
+step2_step2|position	3	Some(0)
+step2_step2|find	3	Some(3)
+step2_step2|fold	3	3
+step2_step2|reduce	3	Some(3)
+step2_step2|for_each	3	[3]
+step2_step2|drain	3	3
+step2_chain|count	3	5
+step2_chain|last	3	Some(-3)
+step2_chain|nth0	3	Some(3)
+step2_chain|nth2	3	Some(9)
+step2_chain|all	3	false
+step2_chain|any	3	true
+step2_chain|position	3	Some(0)
+step2_chain|find	3	Some(3)
+step2_chain|fold	3	399
+step2_chain|reduce	3	Some(9)
+step2_chain|for_each	3	[3, 2, 9, 8, -3]
+step2_chain|drain	3	3;2;9;8;-3
+step2_zip|count	3	2
+step2_zip|last	3	Some((2, 8))
+step2_zip|nth0	3	Some((3, 9))
+step2_zip|nth2	3	None
+step2_zip|all	3	true
+step2_zip|any	3	true
+step2_zip|position	3	Some(0)
+step2_zip|find	3	Some((3, 9))
+step2_zip|fold	3	376
+step2_zip|reduce	3	Some((3, 9))
+step2_zip|for_each	3	[102, 70]
+step2_zip|drain	3	(3, 9);(2, 8)
+step2_enumerate|count	3	2
+step2_enumerate|last	3	Some((1, 2))
+step2_enumerate|nth0	3	Some((0, 3))
+step2_enumerate|nth2	3	None
+step2_enumerate|all	3	true
+step2_enumerate|any	3	true
+step2_enumerate|position	3	Some(0)
+step2_enumerate|find	3	Some((0, 3))
+step2_enumerate|fold	3	42
+step2_enumerate|reduce	3	Some((1, 2))
+step2_enumerate|for_each	3	[3, 33]
+step2_enumerate|drain	3	(0, 3);(1, 2)
+step2_map|count	3	2
+step2_map|last	3	Some(4)
+step2_map|nth0	3	Some(6)
+step2_map|nth2	3	None
+step2_map|all	3	true
+step2_map|any	3	false
+step2_map|position	3	Some(0)
+step2_map|find	3	Some(6)
+step2_map|fold	3	22
+step2_map|reduce	3	Some(6)
+step2_map|for_each	3	[6, 4]
+step2_map|drain	3	6;4
+step2_filter|count	3	1
+step2_filter|last	3	Some(3)
+step2_filter|nth0	3	Some(3)
+step2_filter|nth2	3	None
+step2_filter|all	3	true
+step2_filter|any	3	false
+step2_filter|position	3	Some(0)
+step2_filter|find	3	Some(3)
+step2_filter|fold	3	3
+step2_filter|reduce	3	Some(3)
+step2_filter|for_each	3	[3]
+step2_filter|drain	3	3
+chain_skip2|count	3	5
+chain_skip2|last	3	Some(-3)
+chain_skip2|nth0	3	Some(2)
+chain_skip2|nth2	3	Some(9)
+chain_skip2|all	3	false
+chain_skip2|any	3	true
+chain_skip2|position	3	Some(2)
+chain_skip2|find	3	Some(9)
+chain_skip2|fold	3	318
+chain_skip2|reduce	3	Some(9)
+chain_skip2|for_each	3	[2, 2, 9, 8, -3]
+chain_skip2|drain	3	2;2;9;8;-3
+chain_take2|count	3	2
+chain_take2|last	3	Some(1)
+chain_take2|nth0	3	Some(3)
+chain_take2|nth2	3	None
+chain_take2|all	3	false
+chain_take2|any	3	false
+chain_take2|position	3	Some(0)
+chain_take2|find	3	Some(3)
+chain_take2|fold	3	10
+chain_take2|reduce	3	Some(3)
+chain_take2|for_each	3	[3, 1]
+chain_take2|drain	3	3;1
+chain_step2|count	3	4
+chain_step2|last	3	Some(-3)
+chain_step2|nth0	3	Some(3)
+chain_step2|nth2	3	Some(9)
+chain_step2|all	3	false
+chain_step2|any	3	true
+chain_step2|position	3	Some(0)
+chain_step2|find	3	Some(3)
+chain_step2|fold	3	123
+chain_step2|reduce	3	Some(9)
+chain_step2|for_each	3	[3, 2, 9, -3]
+chain_step2|drain	3	3;2;9;-3
+chain_chain|count	3	10
+chain_chain|last	3	Some(-3)
+chain_chain|nth0	3	Some(3)
+chain_chain|nth2	3	Some(2)
+chain_chain|all	3	false
+chain_chain|any	3	true
+chain_chain|position	3	Some(0)
+chain_chain|find	3	Some(3)
+chain_chain|fold	3	74298
+chain_chain|reduce	3	Some(9)
+chain_chain|for_each	3	[3, 1, 2, 2, 9, 8, -3, 9, 8, -3]
+chain_chain|drain	3	3;1;2;2;9;8;-3;9;8;-3
+chain_zip|count	3	3
+chain_zip|last	3	Some((2, -3))
+chain_zip|nth0	3	Some((3, 9))
+chain_zip|nth2	3	Some((2, -3))
+chain_zip|all	3	true
+chain_zip|any	3	true
+chain_zip|position	3	Some(0)
+chain_zip|find	3	Some((3, 9))
+chain_zip|fold	3	1094
+chain_zip|reduce	3	Some((3, 9))
+chain_zip|for_each	3	[102, 39, 59]
+chain_zip|drain	3	(3, 9);(1, 8);(2, -3)
+chain_enumerate|count	3	7
+chain_enumerate|last	3	Some((6, -3))
+chain_enumerate|nth0	3	Some((0, 3))
+chain_enumerate|nth2	3	Some((2, 2))
+chain_enumerate|all	3	true
+chain_enumerate|any	3	true
+chain_enumerate|position	3	Some(0)
+chain_enumerate|find	3	Some((0, 3))
+chain_enumerate|fold	3	19581
+chain_enumerate|reduce	3	Some((6, -3))
+chain_enumerate|for_each	3	[3, 32, 64, 95, 133, 163, 183]
+chain_enumerate|drain	3	(0, 3);(1, 1);(2, 2);(3, 2);(4, 9);(5, 8);(6, -3)
+chain_map|count	3	7
+chain_map|last	3	Some(-6)
+chain_map|nth0	3	Some(6)
+chain_map|nth2	3	Some(4)
+chain_map|all	3	false
+chain_map|any	3	true
+chain_map|position	3	Some(0)
+chain_map|find	3	Some(6)
+chain_map|fold	3	5496
+chain_map|reduce	3	Some(18)
+chain_map|for_each	3	[6, 2, 4, 4, 18, 16, -6]
+chain_map|drain	3	6;2;4;4;18;16;-6
+chain_filter|count	3	4
+chain_filter|last	3	Some(-3)
+chain_filter|nth0	3	Some(3)
+chain_filter|nth2	3	Some(9)
+chain_filter|all	3	false
+chain_filter|any	3	true
+chain_filter|position	3	Some(0)
+chain_filter|find	3	Some(3)
+chain_filter|fold	3	114
+chain_filter|reduce	3	Some(9)
+chain_filter|for_each	3	[3, 1, 9, -3]
+chain_filter|drain	3	3;1;9;-3
+zip_skip2|count	3	1
+zip_skip2|last	3	Some((2, -3))
+zip_skip2|nth0	3	Some((2, -3))
+zip_skip2|nth2	3	None
+zip_skip2|all	3	true
+zip_skip2|any	3	true
+zip_skip2|position	3	Some(0)
+zip_skip2|find	3	Some((2, -3))
+zip_skip2|fold	3	59
+zip_skip2|reduce	3	Some((2, -3))
+zip_skip2|for_each	3	[59]
+zip_skip2|drain	3	(2, -3)
+zip_take2|count	3	2
+zip_take2|last	3	Some((1, 8))
+zip_take2|nth0	3	Some((3, 9))
+zip_take2|nth2	3	None
+zip_take2|all	3	true
+zip_take2|any	3	true
+zip_take2|position	3	Some(0)
+zip_take2|find	3	Some((3, 9))
+zip_take2|fold	3	345
+zip_take2|reduce	3	Some((3, 9))
+zip_take2|for_each	3	[102, 39]
+zip_take2|drain	3	(3, 9);(1, 8)
+zip_step2|count	3	2
+zip_step2|last	3	Some((2, -3))
+zip_step2|nth0	3	Some((3, 9))
+zip_step2|nth2	3	None
+zip_step2|all	3	true
+zip_step2|any	3	true
+zip_step2|position	3	Some(0)
+zip_step2|find	3	Some((3, 9))
+zip_step2|fold	3	365
+zip_step2|reduce	3	Some((3, 9))
+zip_step2|for_each	3	[102, 59]
+zip_step2|drain	3	(3, 9);(2, -3)
+zip_zip|count	3	3
+zip_zip|last	3	Some(((2, -3), -3))
+zip_zip|nth0	3	Some(((3, 9), 9))
+zip_zip|nth2	3	Some(((2, -3), -3))
+zip_zip|all	3	true
+zip_zip|any	3	true
+zip_zip|position	3	Some(0)
+zip_zip|find	3	Some(((3, 9), 9))
+zip_zip|fold	3	34016
+zip_zip|reduce	3	Some(((3, 9), 9))
+zip_zip|for_each	3	[3171, 1217, 1826]
+zip_zip|drain	3	((3, 9), 9);((1, 8), 8);((2, -3), -3)
+zip_enumerate|count	3	3
+zip_enumerate|last	3	Some((2, (2, -3)))
+zip_enumerate|nth0	3	Some((0, (3, 9)))
+zip_enumerate|nth2	3	Some((2, (2, -3)))
+zip_enumerate|all	3	true
+zip_enumerate|any	3	true
+zip_enumerate|position	3	Some(0)
+zip_enumerate|find	3	Some((0, (3, 9)))
+zip_enumerate|fold	3	1249
+zip_enumerate|reduce	3	Some((2, (2, -3)))
+zip_enumerate|for_each	3	[102, 70, 121]
+zip_enumerate|drain	3	(0, (3, 9));(1, (1, 8));(2, (2, -3))
+zip_map|count	3	3
+zip_map|last	3	Some(118)
+zip_map|nth0	3	Some(204)
+zip_map|nth2	3	Some(118)
+zip_map|all	3	true
+zip_map|any	3	true
+zip_map|position	3	Some(0)
+zip_map|find	3	Some(204)
+zip_map|fold	3	2188
+zip_map|reduce	3	Some(204)
+zip_map|for_each	3	[204, 78, 118]
+zip_map|drain	3	204;78;118
+zip_filter|count	3	2
+zip_filter|last	3	Some((2, -3))
+zip_filter|nth0	3	Some((1, 8))
+zip_filter|nth2	3	None
+zip_filter|all	3	true
+zip_filter|any	3	true
+zip_filter|position	3	Some(0)
+zip_filter|find	3	Some((1, 8))
+zip_filter|fold	3	176
+zip_filter|reduce	3	Some((2, -3))
+zip_filter|for_each	3	[39, 59]
+zip_filter|drain	3	(1, 8);(2, -3)
+enumerate_skip2|count	3	2
+enumerate_skip2|last	3	Some((3, 2))
+enumerate_skip2|nth0	3	Some((2, 2))
+enumerate_skip2|nth2	3	None
+enumerate_skip2|all	3	true
+enumerate_skip2|any	3	true
+enumerate_skip2|position	3	Some(0)
+enumerate_skip2|find	3	Some((2, 2))
+enumerate_skip2|fold	3	287
+enumerate_skip2|reduce	3	Some((3, 2))
+enumerate_skip2|for_each	3	[64, 95]
+enumerate_skip2|drain	3	(2, 2);(3, 2)
+enumerate_take2|count	3	2
+enumerate_take2|last	3	Some((1, 1))
+enumerate_take2|nth0	3	Some((0, 3))
+enumerate_take2|nth2	3	None
+enumerate_take2|all	3	true
+enumerate_take2|any	3	true
+enumerate_take2|position	3	Some(0)
+enumerate_take2|find	3	Some((0, 3))
+enumerate_take2|fold	3	41
+enumerate_take2|reduce	3	Some((1, 1))
+enumerate_take2|for_each	3	[3, 32]
+enumerate_take2|drain	3	(0, 3);(1, 1)
+enumerate_step2|count	3	2
+enumerate_step2|last	3	Some((2, 2))
+enumerate_step2|nth0	3	Some((0, 3))
+enumerate_step2|nth2	3	None
+enumerate_step2|all	3	true
+enumerate_step2|any	3	true
+enumerate_step2|position	3	Some(0)
+enumerate_step2|find	3	Some((0, 3))
+enumerate_step2|fold	3	73
+enumerate_step2|reduce	3	Some((2, 2))
+enumerate_step2|for_each	3	[3, 64]
+enumerate_step2|drain	3	(0, 3);(2, 2)
+enumerate_zip|count	3	3
+enumerate_zip|last	3	Some(((2, 2), -3))
+enumerate_zip|nth0	3	Some(((0, 3), 9))
+enumerate_zip|nth2	3	Some(((2, 2), -3))
+enumerate_zip|all	3	true
+enumerate_zip|any	3	true
+enumerate_zip|position	3	Some(0)
+enumerate_zip|find	3	Some(((0, 3), 9))
+enumerate_zip|fold	3	5899
+enumerate_zip|reduce	3	Some(((2, 2), -3))
+enumerate_zip|for_each	3	[102, 1000, 1981]
+enumerate_zip|drain	3	((0, 3), 9);((1, 1), 8);((2, 2), -3)
+enumerate_enumerate|count	3	4
+enumerate_enumerate|last	3	Some((3, (3, 2)))
+enumerate_enumerate|nth0	3	Some((0, (0, 3)))
+enumerate_enumerate|nth2	3	Some((2, (2, 2)))
+enumerate_enumerate|all	3	true
+enumerate_enumerate|any	3	true
+enumerate_enumerate|position	3	Some(0)
+enumerate_enumerate|find	3	Some((0, (0, 3)))
+enumerate_enumerate|fold	3	1214
+enumerate_enumerate|reduce	3	Some((3, (3, 2)))
+enumerate_enumerate|for_each	3	[3, 63, 126, 188]
+enumerate_enumerate|drain	3	(0, (0, 3));(1, (1, 1));(2, (2, 2));(3, (3, 2))
+enumerate_map|count	3	4
+enumerate_map|last	3	Some(190)
+enumerate_map|nth0	3	Some(6)
+enumerate_map|nth2	3	Some(128)
+enumerate_map|all	3	true
+enumerate_map|any	3	true
+enumerate_map|position	3	Some(0)
+enumerate_map|find	3	Some(6)
+enumerate_map|fold	3	1312
+enumerate_map|reduce	3	Some(190)
+enumerate_map|for_each	3	[6, 64, 128, 190]
+enumerate_map|drain	3	6;64;128;190
+enumerate_filter|count	3	2
+enumerate_filter|last	3	Some((3, 2))
+enumerate_filter|nth0	3	Some((0, 3))
+enumerate_filter|nth2	3	None
+enumerate_filter|all	3	true
+enumerate_filter|any	3	true
+enumerate_filter|position	3	Some(0)
+enumerate_filter|find	3	Some((0, 3))
+enumerate_filter|fold	3	104
+enumerate_filter|reduce	3	Some((3, 2))
+enumerate_filter|for_each	3	[3, 95]
+enumerate_filter|drain	3	(0, 3);(3, 2)
+map_skip2|count	3	2
+map_skip2|last	3	Some(4)
+map_skip2|nth0	3	Some(4)
+map_skip2|nth2	3	None
+map_skip2|all	3	true
+map_skip2|any	3	false
+map_skip2|position	3	Some(0)
+map_skip2|find	3	Some(4)
+map_skip2|fold	3	16
+map_skip2|reduce	3	Some(4)
+map_skip2|for_each	3	[4, 4]
+map_skip2|drain	3	4;4
+map_take2|count	3	2
+map_take2|last	3	Some(2)
+map_take2|nth0	3	Some(6)
+map_take2|nth2	3	None
+map_take2|all	3	true
+map_take2|any	3	false
+map_take2|position	3	Some(0)
+map_take2|find	3	Some(6)
+map_take2|fold	3	20
+map_take2|reduce	3	Some(6)
+map_take2|for_each	3	[6, 2]
+map_take2|drain	3	6;2
+map_step2|count	3	2
+map_step2|last	3	Some(4)
+map_step2|nth0	3	Some(6)
+map_step2|nth2	3	None
+map_step2|all	3	true
+map_step2|any	3	false
+map_step2|position	3	Some(0)
+map_step2|find	3	Some(6)
+map_step2|fold	3	22
+map_step2|reduce	3	Some(6)
+map_step2|for_each	3	[6, 4]
+map_step2|drain	3	6;4
+map_zip|count	3	3
+map_zip|last	3	Some((4, -3))
+map_zip|nth0	3	Some((6, 9))
+map_zip|nth2	3	Some((4, -3))
+map_zip|all	3	true
+map_zip|any	3	true
+map_zip|position	3	Some(0)
+map_zip|find	3	Some((6, 9))
+map_zip|fold	3	2086
+map_zip|reduce	3	Some((6, 9))
+map_zip|for_each	3	[195, 70, 121]
+map_zip|drain	3	(6, 9);(2, 8);(4, -3)
+map_enumerate|count	3	4
+map_enumerate|last	3	Some((3, 4))
+map_enumerate|nth0	3	Some((0, 6))
+map_enumerate|nth2	3	Some((2, 4))
+map_enumerate|all	3	true
+map_enumerate|any	3	true
+map_enumerate|position	3	Some(0)
+map_enumerate|find	3	Some((0, 6))
+map_enumerate|fold	3	754
+map_enumerate|reduce	3	Some((3, 4))
+map_enumerate|for_each	3	[6, 33, 66, 97]
+map_enumerate|drain	3	(0, 6);(1, 2);(2, 4);(3, 4)
+map_map|count	3	4
+map_map|last	3	Some(8)
+map_map|nth0	3	Some(12)
+map_map|nth2	3	Some(8)
+map_map|all	3	true
+map_map|any	3	true
+map_map|position	3	Some(0)
+map_map|find	3	Some(12)
+map_map|fold	3	392
+map_map|reduce	3	Some(12)
+map_map|for_each	3	[12, 4, 8, 8]
+map_map|drain	3	12;4;8;8
+map_filter|count	3	0
+map_filter|last	3	None
+map_filter|nth0	3	None
+map_filter|nth2	3	None
+map_filter|all	3	true
+map_filter|any	3	false
+map_filter|position	3	None
+map_filter|find	3	None
+map_filter|fold	3	0
+map_filter|reduce	3	None
+map_filter|for_each	3	[]
+map_filter|drain	3	
+filter_skip2|count	3	0
+filter_skip2|last	3	None
+filter_skip2|nth0	3	None
+filter_skip2|nth2	3	None
+filter_skip2|all	3	true
+filter_skip2|any	3	false
+filter_skip2|position	3	None
+filter_skip2|find	3	None
+filter_skip2|fold	3	0
+filter_skip2|reduce	3	None
+filter_skip2|for_each	3	[]
+filter_skip2|drain	3	
+filter_take2|count	3	2
+filter_take2|last	3	Some(1)
+filter_take2|nth0	3	Some(3)
+filter_take2|nth2	3	None
+filter_take2|all	3	false
+filter_take2|any	3	false
+filter_take2|position	3	Some(0)
+filter_take2|find	3	Some(3)
+filter_take2|fold	3	10
+filter_take2|reduce	3	Some(3)
+filter_take2|for_each	3	[3, 1]
+filter_take2|drain	3	3;1
+filter_step2|count	3	1
+filter_step2|last	3	Some(3)
+filter_step2|nth0	3	Some(3)
+filter_step2|nth2	3	None
+filter_step2|all	3	true
+filter_step2|any	3	false
+filter_step2|position	3	Some(0)
+filter_step2|find	3	Some(3)
+filter_step2|fold	3	3
+filter_step2|reduce	3	Some(3)
+filter_step2|for_each	3	[3]
+filter_step2|drain	3	3
+filter_chain|count	3	5
+filter_chain|last	3	Some(-3)
+filter_chain|nth0	3	Some(3)
+filter_chain|nth2	3	Some(9)
+filter_chain|all	3	false
+filter_chain|any	3	true
+filter_chain|position	3	Some(0)
+filter_chain|find	3	Some(3)
+filter_chain|fold	3	372
+filter_chain|reduce	3	Some(9)
+filter_chain|for_each	3	[3, 1, 9, 8, -3]
+filter_chain|drain	3	3;1;9;8;-3
+filter_zip|count	3	2
+filter_zip|last	3	Some((1, 8))
+filter_zip|nth0	3	Some((3, 9))
+filter_zip|nth2	3	None
+filter_zip|all	3	true
+filter_zip|any	3	true
+filter_zip|position	3	Some(0)
+filter_zip|find	3	Some((3, 9))
+filter_zip|fold	3	345
+filter_zip|reduce	3	Some((3, 9))
+filter_zip|for_each	3	[102, 39]
+filter_zip|drain	3	(3, 9);(1, 8)
+filter_enumerate|count	3	2
+filter_enumerate|last	3	Some((1, 1))
+filter_enumerate|nth0	3	Some((0, 3))
+filter_enumerate|nth2	3	None
+filter_enumerate|all	3	true
+filter_enumerate|any	3	true
+filter_enumerate|position	3	Some(0)
+filter_enumerate|find	3	Some((0, 3))
+filter_enumerate|fold	3	41
+filter_enumerate|reduce	3	Some((1, 1))
+filter_enumerate|for_each	3	[3, 32]
+filter_enumerate|drain	3	(0, 3);(1, 1)
+filter_map|count	3	2
+filter_map|last	3	Some(2)
+filter_map|nth0	3	Some(6)
+filter_map|nth2	3	None
+filter_map|all	3	true
+filter_map|any	3	false
+filter_map|position	3	Some(0)
+filter_map|find	3	Some(6)
+filter_map|fold	3	20
+filter_map|reduce	3	Some(6)
+filter_map|for_each	3	[6, 2]
+filter_map|drain	3	6;2
+filter_filter|count	3	2
+filter_filter|last	3	Some(1)
+filter_filter|nth0	3	Some(3)
+filter_filter|nth2	3	None
+filter_filter|all	3	false
+filter_filter|any	3	false
+filter_filter|position	3	Some(0)
+filter_filter|find	3	Some(3)
+filter_filter|fold	3	10
+filter_filter|reduce	3	Some(3)
+filter_filter|for_each	3	[3, 1]
+filter_filter|drain	3	3;1
+rev_skip2|count	3	2
+rev_skip2|last	3	Some(3)
+rev_skip2|nth0	3	Some(1)
+rev_skip2|nth2	3	None
+rev_skip2|all	3	false
+rev_skip2|any	3	false
+rev_skip2|position	3	Some(1)
+rev_skip2|find	3	Some(3)
+rev_skip2|fold	3	6
+rev_skip2|reduce	3	Some(3)
+rev_skip2|for_each	3	[1, 3]
+rev_skip2|drain	3	1;3
+rev_take2|count	3	2
+rev_take2|last	3	Some(2)
+rev_take2|nth0	3	Some(2)
+rev_take2|nth2	3	None
+rev_take2|all	3	true
+rev_take2|any	3	false
+rev_take2|position	3	None
+rev_take2|find	3	None
+rev_take2|fold	3	8
+rev_take2|reduce	3	Some(2)
+rev_take2|for_each	3	[2, 2]
+rev_take2|drain	3	2;2
+rev_step2|count	3	2
+rev_step2|last	3	Some(1)
+rev_step2|nth0	3	Some(2)
+rev_step2|nth2	3	None
+rev_step2|all	3	false
+rev_step2|any	3	false
+rev_step2|position	3	None
+rev_step2|find	3	None
+rev_step2|fold	3	7
+rev_step2|reduce	3	Some(2)
+rev_step2|for_each	3	[2, 1]
+rev_step2|drain	3	2;1
+rev_chain|count	3	7
+rev_chain|last	3	Some(-3)
+rev_chain|nth0	3	Some(2)
+rev_chain|nth2	3	Some(1)
+rev_chain|all	3	false
+rev_chain|any	3	true
+rev_chain|position	3	Some(3)
+rev_chain|find	3	Some(3)
+rev_chain|fold	3	2208
+rev_chain|reduce	3	Some(9)
+rev_chain|for_each	3	[2, 2, 1, 3, 9, 8, -3]
+rev_chain|drain	3	2;2;1;3;9;8;-3
+rev_zip|count	3	3
+rev_zip|last	3	Some((1, -3))
+rev_zip|nth0	3	Some((2, 9))
+rev_zip|nth2	3	Some((1, -3))
+rev_zip|all	3	true
+rev_zip|any	3	true
+rev_zip|position	3	Some(0)
+rev_zip|find	3	Some((2, 9))
+rev_zip|fold	3	877
+rev_zip|reduce	3	Some((2, 9))
+rev_zip|for_each	3	[71, 70, 28]
+rev_zip|drain	3	(2, 9);(2, 8);(1, -3)
+rev_enumerate|count	3	4
+rev_enumerate|last	3	Some((3, 3))
+rev_enumerate|nth0	3	Some((0, 2))
+rev_enumerate|nth2	3	Some((2, 1))
+rev_enumerate|all	3	true
+rev_enumerate|any	3	true
+rev_enumerate|position	3	Some(1)
+rev_enumerate|find	3	Some((1, 2))
+rev_enumerate|fold	3	636
+rev_enumerate|reduce	3	Some((3, 3))
+rev_enumerate|for_each	3	[2, 33, 63, 96]
+rev_enumerate|drain	3	(0, 2);(1, 2);(2, 1);(3, 3)
+rev_map|count	3	4
+rev_map|last	3	Some(6)
+rev_map|nth0	3	Some(4)
+rev_map|nth2	3	Some(2)
+rev_map|all	3	true
+rev_map|any	3	false
+rev_map|position	3	Some(0)
+rev_map|find	3	Some(4)
+rev_map|fold	3	156
+rev_map|reduce	3	Some(6)
+rev_map|for_each	3	[4, 4, 2, 6]
+rev_map|drain	3	4;4;2;6
+rev_filter|count	3	2
+rev_filter|last	3	Some(3)
+rev_filter|nth0	3	Some(1)
+rev_filter|nth2	3	None
+rev_filter|all	3	false
+rev_filter|any	3	false
+rev_filter|position	3	Some(1)
+rev_filter|find	3	Some(3)
+rev_filter|fold	3	6
+rev_filter|reduce	3	Some(3)
+rev_filter|for_each	3	[1, 3]
+rev_filter|drain	3	1;3
+rev_rev|count	3	4
+rev_rev|last	3	Some(2)
+rev_rev|nth0	3	Some(3)
+rev_rev|nth2	3	Some(2)
+rev_rev|all	3	false
+rev_rev|any	3	false
+rev_rev|position	3	Some(0)
+rev_rev|find	3	Some(3)
+rev_rev|fold	3	98
+rev_rev|reduce	3	Some(3)
+rev_rev|for_each	3	[3, 1, 2, 2]
+rev_rev|drain	3	3;1;2;2
+skip0|count	4	6
+skip0|last	4	Some(-2)
+skip0|nth0	4	Some(7)
+skip0|nth2	4	Some(9)
+skip0|all	4	false
+skip0|any	4	true
+skip0|position	4	Some(0)
+skip0|find	4	Some(7)
+skip0|fold	4	2548
+skip0|reduce	4	Some(9)
+skip0|for_each	4	[7, 7, 9, 4, 1, -2]
+skip0|drain	4	7;7;9;4;1;-2
+skip2|count	4	4
+skip2|last	4	Some(-2)
+skip2|nth0	4	Some(9)
+skip2|nth2	4	Some(1)
+skip2|all	4	false
+skip2|any	4	true
+skip2|position	4	Some(0)
+skip2|find	4	Some(9)
+skip2|fold	4	280
+skip2|reduce	4	Some(9)
+skip2|for_each	4	[9, 4, 1, -2]
+skip2|drain	4	9;4;1;-2
+take0|count	4	0
+take0|last	4	None
+take0|nth0	4	None
+take0|nth2	4	None
+take0|all	4	true
+take0|any	4	false
+take0|position	4	None
+take0|find	4	None
+take0|fold	4	0
+take0|reduce	4	None
+take0|for_each	4	[]
+take0|drain	4	
+take2|count	4	2
+take2|last	4	Some(7)
+take2|nth0	4	Some(7)
+take2|nth2	4	None
+take2|all	4	true
+take2|any	4	true
+take2|position	4	Some(0)
+take2|find	4	Some(7)
+take2|fold	4	28
+take2|reduce	4	Some(7)
+take2|for_each	4	[7, 7]
+take2|drain	4	7;7
+take9|count	4	6
+take9|last	4	Some(-2)
+take9|nth0	4	Some(7)
+take9|nth2	4	Some(9)
+take9|all	4	false
+take9|any	4	true
+take9|position	4	Some(0)
+take9|find	4	Some(7)
+take9|fold	4	2548
+take9|reduce	4	Some(9)
+take9|for_each	4	[7, 7, 9, 4, 1, -2]
+take9|drain	4	7;7;9;4;1;-2
+step1|count	4	6
+step1|last	4	Some(-2)
+step1|nth0	4	Some(7)
+step1|nth2	4	Some(9)
+step1|all	4	false
+step1|any	4	true
+step1|position	4	Some(0)
+step1|find	4	Some(7)
+step1|fold	4	2548
+step1|reduce	4	Some(9)
+step1|for_each	4	[7, 7, 9, 4, 1, -2]
+step1|drain	4	7;7;9;4;1;-2
+step2|count	4	3
+step2|last	4	Some(1)
+step2|nth0	4	Some(7)
+step2|nth2	4	Some(1)
+step2|all	4	false
+step2|any	4	true
+step2|position	4	Some(0)
+step2|find	4	Some(7)
+step2|fold	4	91
+step2|reduce	4	Some(9)
+step2|for_each	4	[7, 9, 1]
+step2|drain	4	7;9;1
+step0|count	4	panic
+step0|last	4	panic
+step0|nth0	4	panic
+step0|nth2	4	panic
+step0|all	4	panic
+step0|any	4	panic
+step0|position	4	panic
+step0|find	4	panic
+step0|fold	4	panic
+step0|reduce	4	panic
+step0|for_each	4	panic
+step0|drain	4	panic
+chain|count	4	9
+chain|last	4	Some(-3)
+chain|nth0	4	Some(7)
+chain|nth2	4	Some(9)
+chain|all	4	false
+chain|any	4	true
+chain|position	4	Some(0)
+chain|find	4	Some(7)
+chain|fold	4	68898
+chain|reduce	4	Some(9)
+chain|for_each	4	[7, 7, 9, 4, 1, -2, 9, 8, -3]
+chain|drain	4	7;7;9;4;1;-2;9;8;-3
+zip|count	4	3
+zip|last	4	Some((9, -3))
+zip|nth0	4	Some((7, 9))
+zip|nth2	4	Some((9, -3))
+zip|all	4	true
+zip|any	4	true
+zip|position	4	Some(0)
+zip|find	4	Some((7, 9))
+zip|fold	4	2985
+zip|reduce	4	Some((9, -3))
+zip|for_each	4	[226, 225, 276]
+zip|drain	4	(7, 9);(7, 8);(9, -3)
+enumerate|count	4	6
+enumerate|last	4	Some((5, -2))
+enumerate|nth0	4	Some((0, 7))
+enumerate|nth2	4	Some((2, 9))
+enumerate|all	4	true
+enumerate|any	4	true
+enumerate|position	4	Some(0)
+enumerate|find	4	Some((0, 7))
+enumerate|fold	4	8097
+enumerate|reduce	4	Some((5, -2))
+enumerate|for_each	4	[7, 38, 71, 97, 125, 153]
+enumerate|drain	4	(0, 7);(1, 7);(2, 9);(3, 4);(4, 1);(5, -2)
+map|count	4	6
+map|last	4	Some(-4)
+map|nth0	4	Some(14)
+map|nth2	4	Some(18)
+map|all	4	false
+map|any	4	true
+map|position	4	Some(0)
+map|find	4	Some(14)
+map|fold	4	5096
+map|reduce	4	Some(18)
+map|for_each	4	[14, 14, 18, 8, 2, -4]
+map|drain	4	14;14;18;8;2;-4
+filter|count	4	4
+filter|last	4	Some(1)
+filter|nth0	4	Some(7)
+filter|nth2	4	Some(9)
+filter|all	4	false
+filter|any	4	true
+filter|position	4	Some(0)
+filter|find	4	Some(7)
+filter|fold	4	280
+filter|reduce	4	Some(9)
+filter|for_each	4	[7, 7, 9, 1]
+filter|drain	4	7;7;9;1
+rev|count	4	6
+rev|last	4	Some(7)
+rev|nth0	4	Some(-2)
+rev|nth2	4	Some(4)
+rev|all	4	false
+rev|any	4	true
+rev|position	4	Some(2)
+rev|find	4	Some(4)
+rev|fold	4	-188
+rev|reduce	4	Some(9)
+rev|for_each	4	[-2, 1, 4, 9, 7, 7]
+rev|drain	4	-2;1;4;9;7;7
+skip2_skip2|count	4	2
+skip2_skip2|last	4	Some(-2)
+skip2_skip2|nth0	4	Some(1)
+skip2_skip2|nth2	4	None
+skip2_skip2|all	4	false
+skip2_skip2|any	4	false
+skip2_skip2|position	4	None
+skip2_skip2|find	4	None
+skip2_skip2|fold	4	1
+skip2_skip2|reduce	4	Some(1)
+skip2_skip2|for_each	4	[1, -2]
+skip2_skip2|drain	4	1;-2
+skip2_take2|count	4	2
+skip2_take2|last	4	Some(4)
+skip2_take2|nth0	4	Some(9)
+skip2_take2|nth2	4	None
+skip2_take2|all	4	true
+skip2_take2|any	4	true
+skip2_take2|position	4	Some(0)
+skip2_take2|find	4	Some(9)
+skip2_take2|fold	4	31
+skip2_take2|reduce	4	Some(9)
+skip2_take2|for_each	4	[9, 4]
+skip2_take2|drain	4	9;4
+skip2_step2|count	4	2
+skip2_step2|last	4	Some(1)
+skip2_step2|nth0	4	Some(9)
+skip2_step2|nth2	4	None
+skip2_step2|all	4	false
+skip2_step2|any	4	true
+skip2_step2|position	4	Some(0)
+skip2_step2|find	4	Some(9)
+skip2_step2|fold	4	28
+skip2_step2|reduce	4	Some(9)
+skip2_step2|for_each	4	[9, 1]
+skip2_step2|drain	4	9;1
+skip2_chain|count	4	7
+skip2_chain|last	4	Some(-3)
+skip2_chain|nth0	4	Some(9)
+skip2_chain|nth2	4	Some(1)
+skip2_chain|all	4	false
+skip2_chain|any	4	true
+skip2_chain|position	4	Some(0)
+skip2_chain|find	4	Some(9)
+skip2_chain|fold	4	7662
+skip2_chain|reduce	4	Some(9)
+skip2_chain|for_each	4	[9, 4, 1, -2, 9, 8, -3]
+skip2_chain|drain	4	9;4;1;-2;9;8;-3
+skip2_zip|count	4	3
+skip2_zip|last	4	Some((1, -3))
+skip2_zip|nth0	4	Some((9, 9))
+skip2_zip|nth2	4	Some((1, -3))
+skip2_zip|all	4	true
+skip2_zip|any	4	true
+skip2_zip|position	4	Some(0)
+skip2_zip|find	4	Some((9, 9))
+skip2_zip|fold	4	3016
+skip2_zip|reduce	4	Some((9, 9))
+skip2_zip|for_each	4	[288, 132, 28]
+skip2_zip|drain	4	(9, 9);(4, 8);(1, -3)
+skip2_enumerate|count	4	4
+skip2_enumerate|last	4	Some((3, -2))
+skip2_enumerate|nth0	4	Some((0, 9))
+skip2_enumerate|nth2	4	Some((2, 1))
+skip2_enumerate|all	4	true
+skip2_enumerate|any	4	true
+skip2_enumerate|position	4	Some(0)
+skip2_enumerate|find	4	Some((0, 9))
+skip2_enumerate|fold	4	838
+skip2_enumerate|reduce	4	Some((3, -2))
+skip2_enumerate|for_each	4	[9, 35, 63, 91]
+skip2_enumerate|drain	4	(0, 9);(1, 4);(2, 1);(3, -2)
+skip2_map|count	4	4
+skip2_map|last	4	Some(-4)
+skip2_map|nth0	4	Some(18)
+skip2_map|nth2	4	Some(2)
+skip2_map|all	4	false
+skip2_map|any	4	true
+skip2_map|position	4	Some(0)
+skip2_map|find	4	Some(18)
+skip2_map|fold	4	560
+skip2_map|reduce	4	Some(18)
+skip2_map|for_each	4	[18, 8, 2, -4]
+skip2_map|drain	4	18;8;2;-4
+skip2_filter|count	4	2
+skip2_filter|last	4	Some(1)
+skip2_filter|nth0	4	Some(9)
+skip2_filter|nth2	4	None
+skip2_filter|all	4	false
+skip2_filter|any	4	true
+skip2_filter|position	4	Some(0)
+skip2_filter|find	4	Some(9)
+skip2_filter|fold	4	28
+skip2_filter|reduce	4	Some(9)
+skip2_filter|for_each	4	[9, 1]
+skip2_filter|drain	4	9;1
+take2_skip2|count	4	0
+take2_skip2|last	4	None
+take2_skip2|nth0	4	None
+take2_skip2|nth2	4	None
+take2_skip2|all	4	true
+take2_skip2|any	4	false
+take2_skip2|position	4	None
+take2_skip2|find	4	None
+take2_skip2|fold	4	0
+take2_skip2|reduce	4	None
+take2_skip2|for_each	4	[]
+take2_skip2|drain	4	
+take2_take2|count	4	2
+take2_take2|last	4	Some(7)
+take2_take2|nth0	4	Some(7)
+take2_take2|nth2	4	None
+take2_take2|all	4	true
+take2_take2|any	4	true
+take2_take2|position	4	Some(0)
+take2_take2|find	4	Some(7)
+take2_take2|fold	4	28
+take2_take2|reduce	4	Some(7)
+take2_take2|for_each	4	[7, 7]
+take2_take2|drain	4	7;7
+take2_step2|count	4	1
+take2_step2|last	4	Some(7)
+take2_step2|nth0	4	Some(7)
+take2_step2|nth2	4	None
+take2_step2|all	4	true
+take2_step2|any	4	true
+take2_step2|position	4	Some(0)
+take2_step2|find	4	Some(7)
+take2_step2|fold	4	7
+take2_step2|reduce	4	Some(7)
+take2_step2|for_each	4	[7]
+take2_step2|drain	4	7
+take2_chain|count	4	5
+take2_chain|last	4	Some(-3)
+take2_chain|nth0	4	Some(7)
+take2_chain|nth2	4	Some(9)
+take2_chain|all	4	false
+take2_chain|any	4	true
+take2_chain|position	4	Some(0)
+take2_chain|find	4	Some(7)
+take2_chain|fold	4	858
+take2_chain|reduce	4	Some(9)
+take2_chain|for_each	4	[7, 7, 9, 8, -3]
+take2_chain|drain	4	7;7;9;8;-3
+take2_zip|count	4	2
+take2_zip|last	4	Some((7, 8))
+take2_zip|nth0	4	Some((7, 9))
+take2_zip|nth2	4	None
+take2_zip|all	4	true
+take2_zip|any	4	true
+take2_zip|position	4	Some(0)
+take2_zip|find	4	Some((7, 9))
+take2_zip|fold	4	903
+take2_zip|reduce	4	Some((7, 9))
+take2_zip|for_each	4	[226, 225]
+take2_zip|drain	4	(7, 9);(7, 8)
+take2_enumerate|count	4	2
+take2_enumerate|last	4	Some((1, 7))
+take2_enumerate|nth0	4	Some((0, 7))
+take2_enumerate|nth2	4	None
+take2_enumerate|all	4	true
+take2_enumerate|any	4	true
+take2_enumerate|position	4	Some(0)
+take2_enumerate|find	4	Some((0, 7))
+take2_enumerate|fold	4	59
+take2_enumerate|reduce	4	Some((1, 7))
+take2_enumerate|for_each	4	[7, 38]
+take2_enumerate|drain	4	(0, 7);(1, 7)
+take2_map|count	4	2
+take2_map|last	4	Some(14)
+take2_map|nth0	4	Some(14)
+take2_map|nth2	4	None
+take2_map|all	4	true
+take2_map|any	4	true
+take2_map|position	4	Some(0)
+take2_map|find	4	Some(14)
+take2_map|fold	4	56
+take2_map|reduce	4	Some(14)
+take2_map|for_each	4	[14, 14]
+take2_map|drain	4	14;14
+take2_filter|count	4	2
+take2_filter|last	4	Some(7)
+take2_filter|nth0	4	Some(7)
+take2_filter|nth2	4	None
+take2_filter|all	4	true
+take2_filter|any	4	true
+take2_filter|position	4	Some(0)
+take2_filter|find	4	Some(7)
+take2_filter|fold	4	28
+take2_filter|reduce	4	Some(7)
+take2_filter|for_each	4	[7, 7]
+take2_filter|drain	4	7;7
+step2_skip2|count	4	1
+step2_skip2|last	4	Some(1)
+step2_skip2|nth0	4	Some(1)
+step2_skip2|nth2	4	None
+step2_skip2|all	4	false
+step2_skip2|any	4	false
+step2_skip2|position	4	None
+step2_skip2|find	4	None
+step2_skip2|fold	4	1
+step2_skip2|reduce	4	Some(1)
+step2_skip2|for_each	4	[1]
+step2_skip2|drain	4	1
+step2_take2|count	4	2
+step2_take2|last	4	Some(9)
+step2_take2|nth0	4	Some(7)
+step2_take2|nth2	4	None
+step2_take2|all	4	true
+step2_take2|any	4	true
+step2_take2|position	4	Some(0)
+step2_take2|find	4	Some(7)
+step2_take2|fold	4	30
+step2_take2|reduce	4	Some(9)
+step2_take2|for_each	4	[7, 9]
+step2_take2|drain	4	7;9
+step2_step2|count	4	2
+step2_step2|last	4	Some(1)
+step2_step2|nth0	4	Some(7)
+step2_step2|nth2	4	None
+step2_step2|all	4	false
+step2_step2|any	4	true
+step2_step2|position	4	Some(0)
+step2_step2|find	4	Some(7)
+step2_step2|fold	4	22
+step2_step2|reduce	4	Some(7)
+step2_step2|for_each	4	[7, 1]
+step2_step2|drain	4	7;1
+step2_chain|count	4	6
+step2_chain|last	4	Some(-3)
+step2_chain|nth0	4	Some(7)
+step2_chain|nth2	4	Some(1)
+step2_chain|all	4	false
+step2_chain|any	4	true
+step2_chain|position	4	Some(0)
+step2_chain|find	4	Some(7)
+step2_chain|fold	4	2559
+step2_chain|reduce	4	Some(9)
+step2_chain|for_each	4	[7, 9, 1, 9, 8, -3]
+step2_chain|drain	4	7;9;1;9;8;-3
+step2_zip|count	4	3
+step2_zip|last	4	Some((1, -3))
+step2_zip|nth0	4	Some((7, 9))
+step2_zip|nth2	4	Some((1, -3))
+step2_zip|all	4	true
+step2_zip|any	4	true
+step2_zip|position	4	Some(0)
+step2_zip|find	4	Some((7, 9))
+step2_zip|fold	4	2923
+step2_zip|reduce	4	Some((9, 8))
+step2_zip|for_each	4	[226, 287, 28]
+step2_zip|drain	4	(7, 9);(9, 8);(1, -3)
+step2_enumerate|count	4	3
+step2_enumerate|last	4	Some((2, 1))
+step2_enumerate|nth0	4	Some((0, 7))
+step2_enumerate|nth2	4	Some((2, 1))
+step2_enumerate|all	4	true
+step2_enumerate|any	4	true
+step2_enumerate|position	4	Some(0)
+step2_enumerate|find	4	Some((0, 7))
+step2_enumerate|fold	4	246
+step2_enumerate|reduce	4	Some((2, 1))
+step2_enumerate|for_each	4	[7, 40, 63]
+step2_enumerate|drain	4	(0, 7);(1, 9);(2, 1)
+step2_map|count	4	3
+step2_map|last	4	Some(2)
+step2_map|nth0	4	Some(14)
+step2_map|nth2	4	Some(2)
+step2_map|all	4	true
+step2_map|any	4	true
+step2_map|position	4	Some(0)
+step2_map|find	4	Some(14)
+step2_map|fold	4	182
+step2_map|reduce	4	Some(18)
+step2_map|for_each	4	[14, 18, 2]
+step2_map|drain	4	14;18;2
+step2_filter|count	4	3
+step2_filter|last	4	Some(1)
+step2_filter|nth0	4	Some(7)
+step2_filter|nth2	4	Some(1)
+step2_filter|all	4	false
+step2_filter|any	4	true
+step2_filter|position	4	Some(0)
+step2_filter|find	4	Some(7)
+step2_filter|fold	4	91
+step2_filter|reduce	4	Some(9)
+step2_filter|for_each	4	[7, 9, 1]
+step2_filter|drain	4	7;9;1
+chain_skip2|count	4	7
+chain_skip2|last	4	Some(-3)
+chain_skip2|nth0	4	Some(9)
+chain_skip2|nth2	4	Some(1)
+chain_skip2|all	4	false
+chain_skip2|any	4	true
+chain_skip2|position	4	Some(0)
+chain_skip2|find	4	Some(9)
+chain_skip2|fold	4	7662
+chain_skip2|reduce	4	Some(9)
+chain_skip2|for_each	4	[9, 4, 1, -2, 9, 8, -3]
+chain_skip2|drain	4	9;4;1;-2;9;8;-3
+chain_take2|count	4	2
+chain_take2|last	4	Some(7)
+chain_take2|nth0	4	Some(7)
+chain_take2|nth2	4	None
+chain_take2|all	4	true
+chain_take2|any	4	true
+chain_take2|position	4	Some(0)
+chain_take2|find	4	Some(7)
+chain_take2|fold	4	28
+chain_take2|reduce	4	Some(7)
+chain_take2|for_each	4	[7, 7]
+chain_take2|drain	4	7;7
+chain_step2|count	4	5
+chain_step2|last	4	Some(-3)
+chain_step2|nth0	4	Some(7)
+chain_step2|nth2	4	Some(1)
+chain_step2|all	4	false
+chain_step2|any	4	true
+chain_step2|position	4	Some(0)
+chain_step2|find	4	Some(7)
+chain_step2|fold	4	843
+chain_step2|reduce	4	Some(9)
+chain_step2|for_each	4	[7, 9, 1, 9, -3]
+chain_step2|drain	4	7;9;1;9;-3
+chain_chain|count	4	12
+chain_chain|last	4	Some(-3)
+chain_chain|nth0	4	Some(7)
+chain_chain|nth2	4	Some(9)
+chain_chain|all	4	false
+chain_chain|any	4	true
+chain_chain|position	4	Some(0)
+chain_chain|find	4	Some(7)
+chain_chain|fold	4	1860348
+chain_chain|reduce	4	Some(9)
+chain_chain|for_each	4	[7, 7, 9, 4, 1, -2, 9, 8, -3, 9, 8, -3]
+chain_chain|drain	4	7;7;9;4;1;-2;9;8;-3;9;8;-3
+chain_zip|count	4	3
+chain_zip|last	4	Some((9, -3))
+chain_zip|nth0	4	Some((7, 9))
+chain_zip|nth2	4	Some((9, -3))
+chain_zip|all	4	true
+chain_zip|any	4	true
+chain_zip|position	4	Some(0)
+chain_zip|find	4	Some((7, 9))
+chain_zip|fold	4	2985
+chain_zip|reduce	4	Some((9, -3))
+chain_zip|for_each	4	[226, 225, 276]
+chain_zip|drain	4	(7, 9);(7, 8);(9, -3)
+chain_enumerate|count	4	9
+chain_enumerate|last	4	Some((8, -3))
+chain_enumerate|nth0	4	Some((0, 7))
+chain_enumerate|nth2	4	Some((2, 9))
+chain_enumerate|all	4	true
+chain_enumerate|any	4	true
+chain_enumerate|position	4	Some(0)
+chain_enumerate|find	4	Some((0, 7))
+chain_enumerate|fold	4	221294
+chain_enumerate|reduce	4	Some((8, -3))
+chain_enumerate|for_each	4	[7, 38, 71, 97, 125, 153, 195, 225, 245]
+chain_enumerate|drain	4	(0, 7);(1, 7);(2, 9);(3, 4);(4, 1);(5, -2);(6, 9);(7, 8);(8, -3)
+chain_map|count	4	9
+chain_map|last	4	Some(-6)
+chain_map|nth0	4	Some(14)
+chain_map|nth2	4	Some(18)
+chain_map|all	4	false
+chain_map|any	4	true
+chain_map|position	4	Some(0)
+chain_map|find	4	Some(14)
+chain_map|fold	4	137796
+chain_map|reduce	4	Some(18)
+chain_map|for_each	4	[14, 14, 18, 8, 2, -4, 18, 16, -6]
+chain_map|drain	4	14;14;18;8;2;-4;18;16;-6
+chain_filter|count	4	6
+chain_filter|last	4	Some(-3)
+chain_filter|nth0	4	Some(7)
+chain_filter|nth2	4	Some(9)
+chain_filter|all	4	false
+chain_filter|any	4	true
+chain_filter|position	4	Some(0)
+chain_filter|find	4	Some(7)
+chain_filter|fold	4	2544
+chain_filter|reduce	4	Some(9)
+chain_filter|for_each	4	[7, 7, 9, 1, 9, -3]
+chain_filter|drain	4	7;7;9;1;9;-3
+zip_skip2|count	4	1
+zip_skip2|last	4	Some((9, -3))
+zip_skip2|nth0	4	Some((9, -3))
+zip_skip2|nth2	4	None
+zip_skip2|all	4	true
+zip_skip2|any	4	true
+zip_skip2|position	4	Some(0)
+zip_skip2|find	4	Some((9, -3))
+zip_skip2|fold	4	276
+zip_skip2|reduce	4	Some((9, -3))
+zip_skip2|for_each	4	[276]
+zip_skip2|drain	4	(9, -3)
+zip_take2|count	4	2
+zip_take2|last	4	Some((7, 8))
+zip_take2|nth0	4	Some((7, 9))
+zip_take2|nth2	4	None
+zip_take2|all	4	true
+zip_take2|any	4	true
+zip_take2|position	4	Some(0)
+zip_take2|find	4	Some((7, 9))
+zip_take2|fold	4	903
+zip_take2|reduce	4	Some((7, 9))
+zip_take2|for_each	4	[226, 225]
+zip_take2|drain	4	(7, 9);(7, 8)
+zip_step2|count	4	2
+zip_step2|last	4	Some((9, -3))
+zip_step2|nth0	4	Some((7, 9))
+zip_step2|nth2	4	None
+zip_step2|all	4	true
+zip_step2|any	4	true
+zip_step2|position	4	Some(0)
+zip_step2|find	4	Some((7, 9))
+zip_step2|fold	4	954
+zip_step2|reduce	4	Some((9, -3))
+zip_step2|for_each	4	[226, 276]
+zip_step2|drain	4	(7, 9);(9, -3)
+zip_zip|count	4	3
+zip_zip|last	4	Some(((9, -3), -3))
+zip_zip|nth0	4	Some(((7, 9), 9))
+zip_zip|nth2	4	Some(((9, -3), -3))
+zip_zip|all	4	true
+zip_zip|any	4	true
+zip_zip|position	4	Some(0)
+zip_zip|find	4	Some(((7, 9), 9))
+zip_zip|fold	4	92637
+zip_zip|reduce	4	Some(((9, -3), -3))
+zip_zip|for_each	4	[7015, 6983, 8553]
+zip_zip|drain	4	((7, 9), 9);((7, 8), 8);((9, -3), -3)
+zip_enumerate|count	4	3
+zip_enumerate|last	4	Some((2, (9, -3)))
+zip_enumerate|nth0	4	Some((0, (7, 9)))
+zip_enumerate|nth2	4	Some((2, (9, -3)))
+zip_enumerate|all	4	true
+zip_enumerate|any	4	true
+zip_enumerate|position	4	Some(0)
+zip_enumerate|find	4	Some((0, (7, 9)))
+zip_enumerate|fold	4	3140
+zip_enumerate|reduce	4	Some((2, (9, -3)))
+zip_enumerate|for_each	4	[226, 256, 338]
+zip_enumerate|drain	4	(0, (7, 9));(1, (7, 8));(2, (9, -3))
+zip_map|count	4	3
+zip_map|last	4	Some(552)
+zip_map|nth0	4	Some(452)
+zip_map|nth2	4	Some(552)
+zip_map|all	4	true
+zip_map|any	4	true
+zip_map|position	4	Some(0)
+zip_map|find	4	Some(452)
+zip_map|fold	4	5970
+zip_map|reduce	4	Some(552)
+zip_map|for_each	4	[452, 450, 552]
+zip_map|drain	4	452;450;552
+zip_filter|count	4	1
+zip_filter|last	4	Some((7, 8))
+zip_filter|nth0	4	Some((7, 8))
+zip_filter|nth2	4	None
+zip_filter|all	4	true
+zip_filter|any	4	true
+zip_filter|position	4	Some(0)
+zip_filter|find	4	Some((7, 8))
+zip_filter|fold	4	225
+zip_filter|reduce	4	Some((7, 8))
+zip_filter|for_each	4	[225]
+zip_filter|drain	4	(7, 8)
+enumerate_skip2|count	4	4
+enumerate_skip2|last	4	Some((5, -2))
+enumerate_skip2|nth0	4	Some((2, 9))
+enumerate_skip2|nth2	4	Some((4, 1))
+enumerate_skip2|all	4	true
+enumerate_skip2|any	4	true
+enumerate_skip2|position	4	Some(0)
+enumerate_skip2|find	4	Some((2, 9))
+enumerate_skip2|fold	4	3318
+enumerate_skip2|reduce	4	Some((5, -2))
+enumerate_skip2|for_each	4	[71, 97, 125, 153]
+enumerate_skip2|drain	4	(2, 9);(3, 4);(4, 1);(5, -2)
+enumerate_take2|count	4	2
+enumerate_take2|last	4	Some((1, 7))
+enumerate_take2|nth0	4	Some((0, 7))
+enumerate_take2|nth2	4	None
+enumerate_take2|all	4	true
+enumerate_take2|any	4	true
+enumerate_take2|position	4	Some(0)
+enumerate_take2|find	4	Some((0, 7))
+enumerate_take2|fold	4	59
+enumerate_take2|reduce	4	Some((1, 7))
+enumerate_take2|for_each	4	[7, 38]
+enumerate_take2|drain	4	(0, 7);(1, 7)
+enumerate_step2|count	4	3
+enumerate_step2|last	4	Some((4, 1))
+enumerate_step2|nth0	4	Some((0, 7))
+enumerate_step2|nth2	4	Some((4, 1))
+enumerate_step2|all	4	true
+enumerate_step2|any	4	true
+enumerate_step2|position	4	Some(0)
+enumerate_step2|find	4	Some((0, 7))
+enumerate_step2|fold	4	401
+enumerate_step2|reduce	4	Some((4, 1))
+enumerate_step2|for_each	4	[7, 71, 125]
+enumerate_step2|drain	4	(0, 7);(2, 9);(4, 1)
+enumerate_zip|count	4	3
+enumerate_zip|last	4	Some(((2, 9), -3))
+enumerate_zip|nth0	4	Some(((0, 7), 9))
+enumerate_zip|nth2	4	Some(((2, 9), -3))
+enumerate_zip|all	4	true
+enumerate_zip|any	4	true
+enumerate_zip|position	4	Some(0)
+enumerate_zip|find	4	Some(((0, 7), 9))
+enumerate_zip|fold	4	7790
+enumerate_zip|reduce	4	Some(((2, 9), -3))
+enumerate_zip|for_each	4	[226, 1186, 2198]
+enumerate_zip|drain	4	((0, 7), 9);((1, 7), 8);((2, 9), -3)
+enumerate_enumerate|count	4	6
+enumerate_enumerate|last	4	Some((5, (5, -2)))
+enumerate_enumerate|nth0	4	Some((0, (0, 7)))
+enumerate_enumerate|nth2	4	Some((2, (2, 9)))
+enumerate_enumerate|all	4	true
+enumerate_enumerate|any	4	true
+enumerate_enumerate|position	4	Some(0)
+enumerate_enumerate|find	4	Some((0, (0, 7)))
+enumerate_enumerate|fold	4	13646
+enumerate_enumerate|reduce	4	Some((5, (5, -2)))
+enumerate_enumerate|for_each	4	[7, 69, 133, 190, 249, 308]
+enumerate_enumerate|drain	4	(0, (0, 7));(1, (1, 7));(2, (2, 9));(3, (3, 4));(4, (4, 1));(5, (5, -2))
+enumerate_map|count	4	6
+enumerate_map|last	4	Some(306)
+enumerate_map|nth0	4	Some(14)
+enumerate_map|nth2	4	Some(142)
+enumerate_map|all	4	true
+enumerate_map|any	4	true
+enumerate_map|position	4	Some(0)
+enumerate_map|find	4	Some(14)
+enumerate_map|fold	4	16194
+enumerate_map|reduce	4	Some(306)
+enumerate_map|for_each	4	[14, 76, 142, 194, 250, 306]
+enumerate_map|drain	4	14;76;142;194;250;306
+enumerate_filter|count	4	5
+enumerate_filter|last	4	Some((5, -2))
+enumerate_filter|nth0	4	Some((0, 7))
+enumerate_filter|nth2	4	Some((3, 4))
+enumerate_filter|all	4	true
+enumerate_filter|any	4	true
+enumerate_filter|position	4	Some(0)
+enumerate_filter|find	4	Some((0, 7))
+enumerate_filter|fold	4	3885
+enumerate_filter|reduce	4	Some((5, -2))
+enumerate_filter|for_each	4	[7, 71, 97, 125, 153]
+enumerate_filter|drain	4	(0, 7);(2, 9);(3, 4);(4, 1);(5, -2)
+map_skip2|count	4	4
+map_skip2|last	4	Some(-4)
+map_skip2|nth0	4	Some(18)
+map_skip2|nth2	4	Some(2)
+map_skip2|all	4	false
+map_skip2|any	4	true
+map_skip2|position	4	Some(0)
+map_skip2|find	4	Some(18)
+map_skip2|fold	4	560
+map_skip2|reduce	4	Some(18)
+map_skip2|for_each	4	[18, 8, 2, -4]
+map_skip2|drain	4	18;8;2;-4
+map_take2|count	4	2
+map_take2|last	4	Some(14)
+map_take2|nth0	4	Some(14)
+map_take2|nth2	4	None
+map_take2|all	4	true
+map_take2|any	4	true
+map_take2|position	4	Some(0)
+map_take2|find	4	Some(14)
+map_take2|fold	4	56
+map_take2|reduce	4	Some(14)
+map_take2|for_each	4	[14, 14]
+map_take2|drain	4	14;14
+map_step2|count	4	3
+map_step2|last	4	Some(2)
+map_step2|nth0	4	Some(14)
+map_step2|nth2	4	Some(2)
+map_step2|all	4	true
+map_step2|any	4	true
+map_step2|position	4	Some(0)
+map_step2|find	4	Some(14)
+map_step2|fold	4	182
+map_step2|reduce	4	Some(18)
+map_step2|for_each	4	[14, 18, 2]
+map_step2|drain	4	14;18;2
+map_zip|count	4	3
+map_zip|last	4	Some((18, -3))
+map_zip|nth0	4	Some((14, 9))
+map_zip|nth2	4	Some((18, -3))
+map_zip|all	4	true
+map_zip|any	4	true
+map_zip|position	4	Some(0)
+map_zip|find	4	Some((14, 9))
+map_zip|fold	4	5868
+map_zip|reduce	4	Some((18, -3))
+map_zip|for_each	4	[443, 442, 555]
+map_zip|drain	4	(14, 9);(14, 8);(18, -3)
+map_enumerate|count	4	6
+map_enumerate|last	4	Some((5, -4))
+map_enumerate|nth0	4	Some((0, 14))
+map_enumerate|nth2	4	Some((2, 18))
+map_enumerate|all	4	true
+map_enumerate|any	4	true
+map_enumerate|position	4	Some(0)
+map_enumerate|find	4	Some((0, 14))
+map_enumerate|fold	4	10645
+map_enumerate|reduce	4	Some((5, -4))
+map_enumerate|for_each	4	[14, 45, 80, 101, 126, 151]
+map_enumerate|drain	4	(0, 14);(1, 14);(2, 18);(3, 8);(4, 2);(5, -4)
+map_map|count	4	6
+map_map|last	4	Some(-8)
+map_map|nth0	4	Some(28)
+map_map|nth2	4	Some(36)
+map_map|all	4	false
+map_map|any	4	true
+map_map|position	4	Some(0)
+map_map|find	4	Some(28)
+map_map|fold	4	10192
+map_map|reduce	4	Some(36)
+map_map|for_each	4	[28, 28, 36, 16, 4, -8]
+map_map|drain	4	28;28;36;16;4;-8
+map_filter|count	4	0
+map_filter|last	4	None
+map_filter|nth0	4	None
+map_filter|nth2	4	None
+map_filter|all	4	true
+map_filter|any	4	false
+map_filter|position	4	None
+map_filter|find	4	None
+map_filter|fold	4	0
+map_filter|reduce	4	None
+map_filter|for_each	4	[]
+map_filter|drain	4	
+filter_skip2|count	4	2
+filter_skip2|last	4	Some(1)
+filter_skip2|nth0	4	Some(9)
+filter_skip2|nth2	4	None
+filter_skip2|all	4	false
+filter_skip2|any	4	true
+filter_skip2|position	4	Some(0)
+filter_skip2|find	4	Some(9)
+filter_skip2|fold	4	28
+filter_skip2|reduce	4	Some(9)
+filter_skip2|for_each	4	[9, 1]
+filter_skip2|drain	4	9;1
+filter_take2|count	4	2
+filter_take2|last	4	Some(7)
+filter_take2|nth0	4	Some(7)
+filter_take2|nth2	4	None
+filter_take2|all	4	true
+filter_take2|any	4	true
+filter_take2|position	4	Some(0)
+filter_take2|find	4	Some(7)
+filter_take2|fold	4	28
+filter_take2|reduce	4	Some(7)
+filter_take2|for_each	4	[7, 7]
+filter_take2|drain	4	7;7
+filter_step2|count	4	2
+filter_step2|last	4	Some(9)
+filter_step2|nth0	4	Some(7)
+filter_step2|nth2	4	None
+filter_step2|all	4	true
+filter_step2|any	4	true
+filter_step2|position	4	Some(0)
+filter_step2|find	4	Some(7)
+filter_step2|fold	4	30
+filter_step2|reduce	4	Some(9)
+filter_step2|for_each	4	[7, 9]
+filter_step2|drain	4	7;9
+filter_chain|count	4	7
+filter_chain|last	4	Some(-3)
+filter_chain|nth0	4	Some(7)
+filter_chain|nth2	4	Some(9)
+filter_chain|all	4	false
+filter_chain|any	4	true
+filter_chain|position	4	Some(0)
+filter_chain|find	4	Some(7)
+filter_chain|fold	4	7662
+filter_chain|reduce	4	Some(9)
+filter_chain|for_each	4	[7, 7, 9, 1, 9, 8, -3]
+filter_chain|drain	4	7;7;9;1;9;8;-3
+filter_zip|count	4	3
+filter_zip|last	4	Some((9, -3))
+filter_zip|nth0	4	Some((7, 9))
+filter_zip|nth2	4	Some((9, -3))
+filter_zip|all	4	true
+filter_zip|any	4	true
+filter_zip|position	4	Some(0)
+filter_zip|find	4	Some((7, 9))
+filter_zip|fold	4	2985
+filter_zip|reduce	4	Some((9, -3))
+filter_zip|for_each	4	[226, 225, 276]
+filter_zip|drain	4	(7, 9);(7, 8);(9, -3)
+filter_enumerate|count	4	4
+filter_enumerate|last	4	Some((3, 1))
+filter_enumerate|nth0	4	Some((0, 7))
+filter_enumerate|nth2	4	Some((2, 9))
+filter_enumerate|all	4	true
+filter_enumerate|any	4	true
+filter_enumerate|position	4	Some(0)
+filter_enumerate|find	4	Some((0, 7))
+filter_enumerate|fold	4	838
+filter_enumerate|reduce	4	Some((3, 1))
+filter_enumerate|for_each	4	[7, 38, 71, 94]
+filter_enumerate|drain	4	(0, 7);(1, 7);(2, 9);(3, 1)
+filter_map|count	4	4
+filter_map|last	4	Some(2)
+filter_map|nth0	4	Some(14)
+filter_map|nth2	4	Some(18)
+filter_map|all	4	true
+filter_map|any	4	true
+filter_map|position	4	Some(0)
+filter_map|find	4	Some(14)
+filter_map|fold	4	560
+filter_map|reduce	4	Some(18)
+filter_map|for_each	4	[14, 14, 18, 2]
+filter_map|drain	4	14;14;18;2
+filter_filter|count	4	4
+filter_filter|last	4	Some(1)
+filter_filter|nth0	4	Some(7)
+filter_filter|nth2	4	Some(9)
+filter_filter|all	4	false
+filter_filter|any	4	true
+filter_filter|position	4	Some(0)
+filter_filter|find	4	Some(7)
+filter_filter|fold	4	280
+filter_filter|reduce	4	Some(9)
+filter_filter|for_each	4	[7, 7, 9, 1]
+filter_filter|drain	4	7;7;9;1
+rev_skip2|count	4	4
+rev_skip2|last	4	Some(7)
+rev_skip2|nth0	4	Some(4)
+rev_skip2|nth2	4	Some(7)
+rev_skip2|all	4	true
+rev_skip2|any	4	true
+rev_skip2|position	4	Some(0)
+rev_skip2|find	4	Some(4)
+rev_skip2|fold	4	217
+rev_skip2|reduce	4	Some(9)
+rev_skip2|for_each	4	[4, 9, 7, 7]
+rev_skip2|drain	4	4;9;7;7
+rev_take2|count	4	2
+rev_take2|last	4	Some(1)
+rev_take2|nth0	4	Some(-2)
+rev_take2|nth2	4	None
+rev_take2|all	4	false
+rev_take2|any	4	false
+rev_take2|position	4	None
+rev_take2|find	4	None
+rev_take2|fold	4	-5
+rev_take2|reduce	4	Some(1)
+rev_take2|for_each	4	[-2, 1]
+rev_take2|drain	4	-2;1
+rev_step2|count	4	3
+rev_step2|last	4	Some(7)
+rev_step2|nth0	4	Some(-2)
+rev_step2|nth2	4	Some(7)
+rev_step2|all	4	false
+rev_step2|any	4	true
+rev_step2|position	4	Some(1)
+rev_step2|find	4	Some(4)
+rev_step2|fold	4	1
+rev_step2|reduce	4	Some(7)
+rev_step2|for_each	4	[-2, 4, 7]
+rev_step2|drain	4	-2;4;7
+rev_chain|count	4	9
+rev_chain|last	4	Some(-3)
+rev_chain|nth0	4	Some(-2)
+rev_chain|nth2	4	Some(4)
+rev_chain|all	4	false
+rev_chain|any	4	true
+rev_chain|position	4	Some(2)
+rev_chain|find	4	Some(4)
+rev_chain|fold	4	-4974
+rev_chain|reduce	4	Some(9)
+rev_chain|for_each	4	[-2, 1, 4, 9, 7, 7, 9, 8, -3]
+rev_chain|drain	4	-2;1;4;9;7;7;9;8;-3
+rev_zip|count	4	3
+rev_zip|last	4	Some((4, -3))
+rev_zip|nth0	4	Some((-2, 9))
+rev_zip|nth2	4	Some((4, -3))
+rev_zip|all	4	false
+rev_zip|any	4	true
+rev_zip|position	4	Some(1)
+rev_zip|find	4	Some((1, 8))
+rev_zip|fold	4	-239
+rev_zip|reduce	4	Some((4, -3))
+rev_zip|for_each	4	[-53, 39, 121]
+rev_zip|drain	4	(-2, 9);(1, 8);(4, -3)
+rev_enumerate|count	4	6
+rev_enumerate|last	4	Some((5, 7))
+rev_enumerate|nth0	4	Some((0, -2))
+rev_enumerate|nth2	4	Some((2, 4))
+rev_enumerate|all	4	false
+rev_enumerate|any	4	true
+rev_enumerate|position	4	Some(1)
+rev_enumerate|find	4	Some((1, 1))
+rev_enumerate|fold	4	5361
+rev_enumerate|reduce	4	Some((5, 7))
+rev_enumerate|for_each	4	[-2, 32, 66, 102, 131, 162]
+rev_enumerate|drain	4	(0, -2);(1, 1);(2, 4);(3, 9);(4, 7);(5, 7)
+rev_map|count	4	6
+rev_map|last	4	Some(14)
+rev_map|nth0	4	Some(-4)
+rev_map|nth2	4	Some(8)
+rev_map|all	4	false
+rev_map|any	4	true
+rev_map|position	4	Some(2)
+rev_map|find	4	Some(8)
+rev_map|fold	4	-376
+rev_map|reduce	4	Some(18)
+rev_map|for_each	4	[-4, 2, 8, 18, 14, 14]
+rev_map|drain	4	-4;2;8;18;14;14
+rev_filter|count	4	4
+rev_filter|last	4	Some(7)
+rev_filter|nth0	4	Some(1)
+rev_filter|nth2	4	Some(7)
+rev_filter|all	4	false
+rev_filter|any	4	true
+rev_filter|position	4	Some(1)
+rev_filter|find	4	Some(9)
+rev_filter|fold	4	136
+rev_filter|reduce	4	Some(9)
+rev_filter|for_each	4	[1, 9, 7, 7]
+rev_filter|drain	4	1;9;7;7
+rev_rev|count	4	6
+rev_rev|last	4	Some(-2)
+rev_rev|nth0	4	Some(7)
+rev_rev|nth2	4	Some(9)
+rev_rev|all	4	false
+rev_rev|any	4	true
+rev_rev|position	4	Some(0)
+rev_rev|find	4	Some(7)
+rev_rev|fold	4	2548
+rev_rev|reduce	4	Some(9)
+rev_rev|for_each	4	[7, 7, 9, 4, 1, -2]
+rev_rev|drain	4	7;7;9;4;1;-2

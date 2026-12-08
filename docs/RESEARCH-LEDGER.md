@@ -2139,3 +2139,15 @@ is MIT OR Apache-2.0; no implementation was copied.
   per member takes 36 seconds for generation, compile and run together.
   Negative result: `Shl`/`Shr` of plain integers have no rule (overflow
   depends on the build).
+- D059 (verified finding, 2026-12-08): iterator adapters of Rust 1.94.1
+  on the JVM. Signatures from the snapshot (`core::iter::Iterator::skip`
+  and the others, `core::iter::Skip` … as structs); the standard
+  library's bodies were not copied. Each Java body is the documented
+  behavior written with `next()` and `nth()` only. Execution evidence:
+  `RustIterTest`, 84 chains x 12 endings x 5 slices = 5,040 cases printed
+  by a rustc-compiled program, all equal on the JVM at the first run,
+  including `step_by(0)` (panics when the adapter is made). Measured
+  tool times after the test program split: generation with rustc 19 s,
+  full gate with every task rerun 2 min (`NativeExecutionTest` 38 s).
+  Not verified: side-effect order of closures where Rust specializes an
+  adapter (`Zip` of two slice iterators); the tests observe results only.

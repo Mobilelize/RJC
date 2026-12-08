@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 1605 | provided | has a Java counterpart (@Rust) |
+| 1629 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 157 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 4116 | open | stable, safe, on every target, no Java counterpart yet |
+| 4092 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -29,6 +29,17 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 |---|---|---|
 | `alloc::vec::Vec` | 24 of 44 | 24 of 66 |
 | `core::cmp::Ordering` | 12 of 12 | 12 of 12 |
+| `core::iter::Chain` | 0 of 0 | 0 of 0 |
+| `core::iter::DoubleEndedIterator` | 2 of 5 | 2 of 6 |
+| `core::iter::Enumerate` | 0 of 0 | 0 of 1 |
+| `core::iter::Filter` | 0 of 0 | 0 of 0 |
+| `core::iter::Iterator` | 22 of 62 | 22 of 77 |
+| `core::iter::Map` | 0 of 0 | 0 of 0 |
+| `core::iter::Rev` | 0 of 0 | 0 of 1 |
+| `core::iter::Skip` | 0 of 0 | 0 of 0 |
+| `core::iter::StepBy` | 0 of 0 | 0 of 0 |
+| `core::iter::Take` | 0 of 0 | 0 of 0 |
+| `core::iter::Zip` | 0 of 0 | 0 of 0 |
 | `core::num::FpCategory` | 5 of 5 | 5 of 5 |
 | `core::num::NonZero` | 182 of 261 | 182 of 431 |
 | `core::num::Saturating` | 150 of 222 | 150 of 222 |
@@ -854,6 +865,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | part: u64 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | part: u8 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | part: usize |
+| `core::iter::Chain` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::DoubleEndedIterator` | `dev.rjc.rust.core.iter.DoubleEndedIterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` |  |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Rev.nextBack` | part: Rev |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI16.nextBack` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI32.nextBack` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI64.nextBack` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -864,6 +879,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU8.nextBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterUSize.nextBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nthBack` |  |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI16.nthBack` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI32.nthBack` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI64.nthBack` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -874,6 +890,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU64.nthBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterU8.nthBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterUSize.nthBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Enumerate` | `dev.rjc.rust.core.iter.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI16.len` | part: core::slice::Iter<i16> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI32.len` | part: core::slice::Iter<i32> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI64.len` | part: core::slice::Iter<i64> |
@@ -884,6 +901,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | part: core::slice::Iter<u64> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU8.len` | part: core::slice::Iter<u8> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterUSize.len` | part: core::slice::Iter<usize> |
+| `core::iter::Filter` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Iterator` | `dev.rjc.rust.core.iter.Iterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.iter.Iterator.all` |  |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI16.all` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI32.all` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI64.all` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -894,6 +914,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU64.all` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU8.all` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterUSize.all` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.iter.Iterator.any` |  |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI16.any` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI32.any` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI64.any` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -904,6 +925,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU64.any` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::chain` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.iter.Iterator.count` |  |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI16.count` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI32.count` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI64.count` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
@@ -914,6 +937,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU64.count` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU8.count` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterUSize.count` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::enumerate` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::filter` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::find` | `dev.rjc.rust.core.iter.Iterator.find` |  |
+| `core::iter::Iterator::fold` | `dev.rjc.rust.core.iter.Iterator.fold` |  |
+| `core::iter::Iterator::for_each` | `dev.rjc.rust.core.iter.Iterator.forEach` |  |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.iter.Iterator.last` |  |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI16.last` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI32.last` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI64.last` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
@@ -924,6 +953,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU64.last` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU8.last` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterUSize.last` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::map` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI16.max` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI32.max` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::max` | `dev.rjc.rust.core.slice.IterI64.max` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value; Rust moves the iterator, here it is left empty |
@@ -944,6 +974,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU64.min` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU8.min` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterUSize.min` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Iterator.next` |  |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | part: Chain |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Enumerate.Long` | part: Enumerate |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | part: Filter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Map.next` | part: Map |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | part: Rev |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | part: Skip |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.StepBy.next` | part: StepBy |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Take.next` | part: Take |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Zip.T` | part: Zip |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI16.next` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI32.next` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI64.next` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -954,6 +994,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU64.next` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU8.next` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterUSize.next` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.iter.Iterator.nth` |  |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI16.nth` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI32.nth` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI64.nth` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -964,6 +1005,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU8.nth` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterUSize.nth` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.iter.Iterator.position` |  |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI16.position` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI32.position` | part: core::slice::Iter<i32>; adapted: the item is a &i32, returned or passed by value |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI64.position` | part: core::slice::Iter<i64>; adapted: the item is a &i64, returned or passed by value |
@@ -974,6 +1016,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU64.position` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU8.position` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterUSize.position` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::reduce` | `dev.rjc.rust.core.iter.Iterator.reduce` |  |
+| `core::iter::Iterator::rev` | `dev.rjc.rust.core.iter.DoubleEndedIterator.T` |  |
+| `core::iter::Iterator::skip` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::step_by` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::take` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::zip` | `dev.rjc.rust.core.iter.Iterator.U` |  |
+| `core::iter::Map` | `dev.rjc.rust.core.iter.Map` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Rev` | `dev.rjc.rust.core.iter.Rev` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Skip` | `dev.rjc.rust.core.iter.Skip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::StepBy` | `dev.rjc.rust.core.iter.StepBy` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Take` | `dev.rjc.rust.core.iter.Take` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Zip` | `dev.rjc.rust.core.iter.Zip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::num::FpCategory` | `dev.rjc.rust.core.num.FpCategory` |  |
 | `core::num::FpCategory::Infinite` | `dev.rjc.rust.core.num.FpCategory.Infinite` |  |
 | `core::num::FpCategory::Nan` | `dev.rjc.rust.core.num.FpCategory.Nan` |  |
@@ -3941,6 +3995,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | `long()` | `long()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | `byte()` | `byte()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | `long()` | `long()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` | `Option<T>()` | `Option<T>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Rev.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI16.nextBack` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterI64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
@@ -3951,6 +4007,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nthBack` | `Option<T>(long)` | `Option<T>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI16.nthBack` | `Option<Short>(long)` | `Option<Short>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI32.nthBack` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterI64.nthBack` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -3971,6 +4028,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU64.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterU8.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterUSize.len` | `long()` | `long()` | same |
+| `core::iter::Iterator::all` | `dev.rjc.rust.core.iter.Iterator.all` | `boolean(Predicate<T>)` | `boolean(Predicate<T>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI16.all` | `boolean(Predicate<Short>)` | `boolean(Predicate<Short>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI32.all` | `boolean(Predicate<Integer>)` | `boolean(Predicate<Integer>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterI64.all` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
@@ -3981,6 +4039,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU64.all` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterU8.all` | `boolean(Predicate<Byte>)` | `boolean(Predicate<Byte>)` | same |
 | `core::iter::Iterator::all` | `dev.rjc.rust.core.slice.IterUSize.all` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::any` | `dev.rjc.rust.core.iter.Iterator.any` | `boolean(Predicate<T>)` | `boolean(Predicate<T>)` | same |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI16.any` | `boolean(Predicate<Short>)` | `boolean(Predicate<Short>)` | same |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI32.any` | `boolean(Predicate<Integer>)` | `boolean(Predicate<Integer>)` | same |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterI64.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
@@ -3991,6 +4050,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU64.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | `boolean(Predicate<Byte>)` | `boolean(Predicate<Byte>)` | same |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::count` | `dev.rjc.rust.core.iter.Iterator.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI16.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI32.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterI64.count` | `long()` | `long()` | same |
@@ -4001,6 +4061,10 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU64.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU8.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterUSize.count` | `long()` | `long()` | same |
+| `core::iter::Iterator::find` | `dev.rjc.rust.core.iter.Iterator.find` | `Option<T>(Predicate<T>)` | `Option<T>(Predicate<T>)` | same |
+| `core::iter::Iterator::fold` | `dev.rjc.rust.core.iter.Iterator.fold` | `B(B, BiFunction<B, T, B>)` | `B(B, BiFunction<B,T,B>)` | same |
+| `core::iter::Iterator::for_each` | `dev.rjc.rust.core.iter.Iterator.forEach` | `void(Consumer<T>)` | `void(Consumer<T>)` | same |
+| `core::iter::Iterator::last` | `dev.rjc.rust.core.iter.Iterator.last` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI16.last` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterI64.last` | `Option<Long>()` | `Option<Long>()` | same |
@@ -4031,6 +4095,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU64.min` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterU8.min` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterUSize.min` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Iterator.next` | `Option<T>()` | `Option<T>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Map.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.StepBy.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Take.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI16.next` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI32.next` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterI64.next` | `Option<Long>()` | `Option<Long>()` | same |
@@ -4041,6 +4113,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU64.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::nth` | `dev.rjc.rust.core.iter.Iterator.nth` | `Option<T>(long)` | `Option<T>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI16.nth` | `Option<Short>(long)` | `Option<Short>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterI64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
@@ -4051,6 +4124,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU8.nth` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterUSize.nth` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `core::iter::Iterator::position` | `dev.rjc.rust.core.iter.Iterator.position` | `Option<Long>(Predicate<T>)` | `Option<Long>(Predicate<T>)` | same |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI16.position` | `Option<Long>(Predicate<Short>)` | `Option<Long>(Predicate<Short>)` | same |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI32.position` | `Option<Long>(Predicate<Integer>)` | `Option<Long>(Predicate<Integer>)` | same |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterI64.position` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Long>)` | same |
@@ -4061,6 +4135,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU64.position` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Long>)` | same |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterU8.position` | `Option<Long>(Predicate<Byte>)` | `Option<Long>(Predicate<Byte>)` | same |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterUSize.position` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Long>)` | same |
+| `core::iter::Iterator::reduce` | `dev.rjc.rust.core.iter.Iterator.reduce` | `Option<T>(BiFunction<T, T, T>)` | `Option<T>(BiFunction<T,T,T>)` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | `short()` | `short()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | `int()` | `int()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI64.get` | `long()` | `long()` | same |
@@ -5875,7 +5950,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1295 exactly and 2815 with notes; 15775 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1295 exactly and 2820 with notes; 15770 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

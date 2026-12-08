@@ -2142,6 +2142,8 @@ def main():
         import generate_slice
         vec = generate_vec.Generated(items)
         slices = generate_slice.Generated(items)
+        import generate_iter
+        iterators = generate_iter.Generated(items)
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
@@ -2159,6 +2161,7 @@ def main():
                 expected[JAVA / f"{struct.class_name(integer)}.java"] = struct_class(struct, integer, groups[struct.instance(integer)])
         expected.update(vec.files)
         expected.update(slices.files)
+        expected.update(iterators.files)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types.update({java_class: identifier for identifier, java_class in ENUMS.items()})
@@ -2167,6 +2170,7 @@ def main():
         types.update({struct.class_name(integer): struct.rust for struct in STRUCTS for integer in INTEGERS})
         types.update(vec.rust_types)
         types.update(slices.rust_types)
+        types.update(iterators.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
         expected[TABLE] = table(rows, classes, vec.types + slices.types + tuple(struct_types().items()), len(probed))
@@ -2179,6 +2183,7 @@ def main():
                 expected[VECTORS] = run_rust(args.rustc, directory, "families", rust_program(groups, items))
                 expected[generate_vec.VECTORS] = run_rust(args.rustc, directory, "vec", vec.rust_program())
                 expected[generate_slice.VECTORS] = run_rust(args.rustc, directory, "slice", slices.rust_program())
+                expected[generate_iter.VECTORS] = run_rust(args.rustc, directory, "iter", iterators.rust_program())
             check_wrappers(args.rustc, rows)
         expected = layout(expected, types)
         stale = [path for path, text in expected.items()
@@ -2202,10 +2207,10 @@ def main():
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
-            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES)
-        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS)) if args.rustc else 0
-        print(f"Rust families: {len(members) + vec.count + slices.count} functions in "
-              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups)} types from "
+            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules
+        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS)) if args.rustc else 0
+        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count} functions in "
+              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes} types from "
               f"{rule_count} rules; {len(rows)} members callable from native code, {len(probed)} run by the native example"
               + (f"; {cases} cases from rustc" if args.rustc else ""))
     except (OSError, ValueError, KeyError) as failure:

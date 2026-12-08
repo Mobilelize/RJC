@@ -353,6 +353,28 @@ rustc. Consequences decided here:
 Open: the native representation of `Option`, tuples, `Ordering` and
 `Vec*`; replacing `RjcIntVector` in the native compiler.
 
+### D-2026-12-08-02 — a Rust trait with provided functions is a Java interface
+
+Proposed design, implemented for `Iterator` and `DoubleEndedIterator` on
+the JVM. A trait is a generated interface; its required functions are
+abstract, its provided functions are default methods written once. The
+interface has the type parameters `T` for `Self::Item` and `S` for
+`Self` (`S extends Iterator<T, S>`), and a generic Rust type that
+implements the trait is a generic Java class with the same parameters
+after `T`. The Java type of a chain then names the same nesting as the
+Rust type (`Skip<Integer, IterI32>` for `Skip<Iter<'_, i32>>`).
+
+Reason: the earlier form, one class per instance (`IterI32`), cannot
+express adapters, because every combination would be a class. The
+alternative of tracking Rust types inside the native compiler, apart
+from Java types, was not taken now: the compiler derives a Rust type
+from the Java type and its type arguments, and this design keeps that.
+
+Not decided: the native form (see DEVELOPMENT-INFRASTRUCTURE.md,
+"Iterators"). Cost accepted: long generic types that callers hide with
+`var`; conditional implementations (`Skip` is double-ended when its
+source is) are not expressible.
+
 ### D-2026-12-08-01 — Java packages follow Rust's module tree
 
 Owner decision. A generated class is in `dev.rjc.rust.` plus the module

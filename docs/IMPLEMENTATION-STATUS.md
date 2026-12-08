@@ -17,7 +17,7 @@ Updated: 2026-12-06
 
 ### Generated Rust library (2026-12-07)
 
-`tools/generate_families.py` generates, from 358 rules, 2,929 functions
+`tools/generate_families.py` generates, from 389 rules, 2,961 functions
 in 76 types: ten integer classes (`I8` … `USize`, 1,035 functions), `F32` and
 `F64` (62), the enums `Ordering` and `FpCategory`, `Option` and `Result`
 (25), `Tuple2`–`Tuple4`, ten vector classes
@@ -26,7 +26,7 @@ in 76 types: ten integer classes (`I8` … `USize`, 1,035 functions), `F32` and
 ten slice iterators (`IterI8` …, 130), `SaturatingI8` … and `NonZeroI8` …
 and `WrappingI8` … (1,033, with operators, comparison and `Clone` as methods) and `Panic`. Java signatures come from
 `tools/rust_signature.py`, panic facts from `tools/rust_effects.py`.
-1,605 Rust items have a Java counterpart. Classes are in packages that follow
+1,629 Rust items have a Java counterpart. `Iterator` and `DoubleEndedIterator` are generated interfaces whose default methods are the trait's provided functions, with nine adapter classes (`Skip`, `Take`, `StepBy`, `Chain`, `Zip`, `Enumerate`, `Map`, `Filter`, `Rev`); these run on the JVM only, and native code that calls them fails the build. Classes are in packages that follow
 Rust's module tree (`dev.rjc.rust.primitive`, `.core.option`,
 `.alloc.vec`, …); see DEVELOPMENT-INFRASTRUCTURE.
 
@@ -46,7 +46,7 @@ build error in native code.
 Verified on x86_64 Windows with rustc 1.94.1:
 
 - `RustFamiliesTest` (195,604 cases), `RustVecTest` (4,030 cases, with
-  capacity and panics) and `RustSliceTest` (10,000 cases): JVM bodies against values a rustc-compiled
+  capacity and panics) `RustSliceTest` (10,000 cases) and `RustIterTest` (5,040 cases of chained iterator functions): JVM bodies against values a rustc-compiled
   program printed.
 - `NativeExecutionTest`: 1,202 functions run natively and compared with
   the same values; `RustValues` and `RustVectors` compare native runs

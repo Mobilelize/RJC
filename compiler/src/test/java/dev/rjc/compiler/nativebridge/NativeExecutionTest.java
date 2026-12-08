@@ -126,6 +126,36 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
     }
 
+    /**
+     * The iterator adapters and the functions written once in Iterator have no native form yet.
+     * Native code that calls one does not run it on the JVM instead: the build fails.
+     */
+    @org.junit.jupiter.api.Test
+    void anIteratorAdapterInNativeCodeFailsTheBuild(@TempDir Path directory) throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
+        Path source = Files.writeString(directory.resolve("Adapted.java"), """
+                import dev.rjc.rust.alloc.vec.VecI32;
+                public final class Adapted {
+                    public static long adapted(int x) {
+                        VecI32 values = new VecI32();
+                        values.push(x);
+                        values.push(x);
+                        return values.asSlice().iter().skip(1L).count();
+                    }
+                }
+                """);
+        Path app = Files.writeString(directory.resolve("AdaptedApp.java"), """
+                public final class AdaptedApp {
+                    public static void main(String[] args) { System.out.println(Adapted.adapted(1)); }
+                }
+                """);
+        var failure = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
+                () -> NativeJarPackager.build(source, directory.resolve("packaged"), System.getProperty("rjc.rustc", ""),
+                        List.of(host), "AdaptedApp", false, List.of(), List.of(app)));
+        assertTrue(failure.getMessage().contains("could not be compiled to native code"), failure::getMessage);
+    }
+
     private static String tool(String name) {
         return Path.of(System.getProperty("java.home"), "bin", name).toString();
     }

@@ -315,6 +315,66 @@ trait arguments its `instance` names, or the one without arguments:
   the rule changed.
 - `char` has no class yet (28 functions ready by signature).
 
+### Iterators: a trait is an interface (`tools/generate_iter.py`)
+
+A provided function of a Rust trait is written once and every
+implementor has it. A Java interface with default methods is the same
+thing. So `core::iter::Iterator` is the interface
+`dev.rjc.rust.core.iter.Iterator`: a class implements `next()`, and each
+rule is one Java body that only calls `next()`. One rule serves every
+iterator class, the ones that exist and the ones generated later.
+
+| Rust | Java |
+|---|---|
+| `Iterator` (trait) | `Iterator<T, S>` (interface): `T` is `Self::Item`, `S` is `Self` |
+| `DoubleEndedIterator` | `DoubleEndedIterator<T, S>`, with `next_back`, `nth_back`, `rev` |
+| `count`, `last`, `nth`, `all`, `any`, `position`, `find`, `fold`, `reduce`, `for_each` | default methods |
+| `skip`, `take`, `step_by`, `chain`, `zip`, `enumerate`, `map`, `filter`, `rev` | default methods that return the adapter |
+| `core::iter::Skip<I>` … | `Skip<T, I>` …: generic classes, each with its own `next()` |
+| `core::slice::Iter<'_, i32>` | `IterI32 implements DoubleEndedIterator<Integer, IterI32>` |
+
+Why two type parameters: Java has no `Self` and no associated type. With
+them, `iter.skip(2)` on an `IterI32` has the Java type
+`Skip<Integer, IterI32>`, as it is `Skip<Iter<'_, i32>>` in Rust. The
+Java type names the whole chain, which native code needs to name the
+Rust type. Callers write `var`.
+
+```java
+var odd = values.asSlice().iter().skip(1L).filter(v -> v % 2 != 0).enumerate();
+long count = odd.count();
+```
+
+Limits:
+
+- JVM only for now. The adapters and the functions written in the
+  interfaces have no native form; native code that calls one fails the
+  build (`NativeExecutionTest#anIteratorAdapterInNativeCodeFailsTheBuild`).
+  A native form needs three things the compiler does not have: a call
+  that moves its receiver (Rust's `skip(self)`), wrappers generic over
+  the iterator type, and one conversion from any Rust item (`&i32`,
+  `(usize, &i32)`) to its Java value. The slice iterators' own functions
+  stay native as before.
+- The Java signatures of the interface functions are written in the
+  rules, not translated from the snapshot: the translator has no form
+  for `Skip<Self>` with the extra item parameter. The structure gate
+  checks the ones without an adapter in the signature, reading `T` as
+  `Self::Item` and `S` as `Self`; the generator checks that each rule
+  names a stable trait function.
+- Only `Rev` is double-ended among the adapters. In Rust `Skip`, `Take`,
+  `Chain`, `Zip`, `Enumerate`, `Map` and `Filter` are too when their
+  source is; Java cannot implement an interface under a condition.
+  `iter.skip(1).rev()` is therefore a Java compile error.
+- `chain` and `zip` take an iterator, where Rust takes any
+  `IntoIterator`.
+- Rust moves the iterator into the adapter. On the JVM the old variable
+  can still be used, and then both read the same iterator.
+- Items are boxed on the JVM (`Integer`). Tested on `i32` items; the
+  adapters do not look at the item, so other item types share the code.
+- No rule yet: `max`, `min` (on the slice iterators only, which know the
+  order of their items), `sum`, `product`, `collect`, `peekable`,
+  `take_while`, `skip_while`, `flat_map`, `cycle`, `fuse`, `inspect`,
+  `copied`, `cloned`, the `try_` functions.
+
 ### How far the rules reach: `ports --reach`
 
 `python tools/rjc_dev.py ports --reach` translates every stable function
@@ -369,7 +429,7 @@ Rules and what they produce (2026-12-07):
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-358 rules give 2,929 functions in 86 types. An integer operation is
+389 rules give 2,961 functions in 97 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -492,6 +552,9 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   cases. Each case compares the result, the elements, the capacity, and
   whether Rust panicked.
 - `RustSliceTest`: 220 slice and 130 iterator functions, 10,000 cases.
+- `RustIterTest`: 84 chains of iterator functions (each adapter alone,
+  each ordered pair of two kinds), ended by every consuming function and
+  by `next()` until `None`, on five slices: 5,040 cases against rustc.
   Each slice is the middle of a longer array; the case compares the
   result and the whole array afterwards, so a read or write outside the
   range is caught. An iterator case starts after 0 or 1 calls of

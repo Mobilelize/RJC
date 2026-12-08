@@ -1,0 +1,505 @@
+#!/usr/bin/env python3
+"""Generates Rust's iterator traits as Java interfaces and its adapters as generic classes.
+
+A provided function of a Rust trait is written once and every implementor has it. A Java
+interface with default methods is the same thing, so a rule here is one Java body that only calls
+`next()`, and it holds for every iterator class: the slice iterators, the adapters below, and any
+iterator generated later.
+
+Rust's `Self` and `Self::Item` have no Java form. Every iterator type therefore has two leading
+type parameters: T, the item, and the iterator's own type. `iter.skip(2)` on an `IterI32` is a
+`Skip<Integer, IterI32>`, as it is a `Skip<Iter<'_, i32>>` in Rust; the Java type names the whole
+chain, which native code needs to name the Rust type. Callers write `var`.
+
+Run through tools/generate_families.py, which writes the files and compiles the Rust program.
+"""
+
+import re
+
+import generate_families as families
+
+JAVA = families.JAVA
+TEST = families.TEST.with_name("RustIterTest.java")
+VECTORS = families.VECTORS.with_name("rust-iter.tsv")
+ITERATOR = "core::iter::Iterator"
+DOUBLE_ENDED = "core::iter::DoubleEndedIterator"
+ITEM = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type"
+MOVED = "Rust moves the iterator into the result; here the result reads from it"
+
+# Rust function of Iterator -> (Java declaration, Java body). The body only calls next().
+CONSUMERS = {
+    "count": ("long count()", """long count = 0;
+        while (next().isSome()) count++;
+        return count;"""),
+    "last": ("Option<T> last()", """Option<T> last = Option.none();
+        for (Option<T> item = next(); item.isSome(); item = next()) last = item;
+        return last;"""),
+    "nth": ("Option<T> nth(long n)", """for (long skipped = 0; skipped != n; skipped++) {
+            if (next().isNone()) return Option.none();
+        }
+        return next();"""),
+    "all": ("boolean all(Predicate<T> f)", """for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (!f.test(item.unwrap())) return false;
+        }
+        return true;"""),
+    "any": ("boolean any(Predicate<T> f)", """for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (f.test(item.unwrap())) return true;
+        }
+        return false;"""),
+    "position": ("Option<Long> position(Predicate<T> predicate)", """long index = 0;
+        for (Option<T> item = next(); item.isSome(); item = next(), index++) {
+            if (predicate.test(item.unwrap())) return Option.some(index);
+        }
+        return Option.none();"""),
+    "find": ("Option<T> find(Predicate<T> predicate)", """for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (predicate.test(item.unwrap())) return item;
+        }
+        return Option.none();"""),
+    "fold": ("<B> B fold(B init, BiFunction<B, T, B> f)", """B accumulated = init;
+        for (Option<T> item = next(); item.isSome(); item = next()) accumulated = f.apply(accumulated, item.unwrap());
+        return accumulated;"""),
+    "reduce": ("Option<T> reduce(BiFunction<T, T, T> f)", """Option<T> first = next();
+        if (first.isNone()) return first;
+        T accumulated = first.unwrap();
+        for (Option<T> item = next(); item.isSome(); item = next()) accumulated = f.apply(accumulated, item.unwrap());
+        return Option.some(accumulated);"""),
+    "for_each": ("void forEach(Consumer<T> f)", "for (Option<T> item = next(); item.isSome(); item = next()) f.accept(item.unwrap());"),
+}
+
+
+class Adapter:
+    """One adapter: the function of Iterator that makes it and the class it returns."""
+
+    def __init__(self, function, name, parameters, declaration, creation, fields, constructor, next_body, panics=""):
+        self.function, self.name = function, name
+        self.parameters = parameters            # the class's type parameters after T
+        self.declaration = declaration          # the Java declaration of the function in Iterator
+        self.creation = creation                # the expression that makes the adapter
+        self.fields, self.constructor, self.next_body, self.panics = fields, constructor, next_body, panics
+
+    @property
+    def rust(self):
+        return f"core::iter::{self.name}"
+
+
+ADAPTERS = [
+    Adapter("skip", "Skip", "I extends Iterator<T, I>", "Skip<T, S> skip(long n)", "new Skip<>(self(), n)",
+            "private final I iter;\n    private long n;", "Skip(I iter, long n) {\n        this.iter = iter;\n        this.n = n;\n    }",
+            """if (n != 0) {
+            long first = n;
+            n = 0;
+            return iter.nth(first);
+        }
+        return iter.next();"""),
+    Adapter("take", "Take", "I extends Iterator<T, I>", "Take<T, S> take(long n)", "new Take<>(self(), n)",
+            "private final I iter;\n    private long n;", "Take(I iter, long n) {\n        this.iter = iter;\n        this.n = n;\n    }",
+            """if (n == 0) return Option.none();
+        n--;
+        return iter.next();"""),
+    Adapter("step_by", "StepBy", "I extends Iterator<T, I>", "StepBy<T, S> stepBy(long step)", "new StepBy<>(self(), step)",
+            "private final I iter;\n    private final long step;\n    private boolean first = true;",
+            'StepBy(I iter, long step) {\n        if (step == 0) throw new Panic("assertion failed: step != 0");\n'
+            "        this.iter = iter;\n        this.step = step;\n    }",
+            """if (first) {
+            first = false;
+            return iter.next();
+        }
+        return iter.nth(step - 1);""", "a step of zero panics"),
+    Adapter("chain", "Chain", "A extends Iterator<T, A>, B extends Iterator<T, B>",
+            "<U extends Iterator<T, U>> Chain<T, S, U> chain(U other)", "new Chain<>(self(), other)",
+            "private A a;\n    private final B b;", "Chain(A a, B b) {\n        this.a = a;\n        this.b = b;\n    }",
+            """if (a != null) {
+            Option<T> item = a.next();
+            if (item.isSome()) return item;
+            a = null;
+        }
+        return b.next();"""),
+    Adapter("enumerate", "Enumerate", "I extends Iterator<T, I>", "Enumerate<T, S> enumerate()", "new Enumerate<>(self())",
+            "private final I iter;\n    private long count;", "Enumerate(I iter) {\n        this.iter = iter;\n    }",
+            """Option<T> item = iter.next();
+        if (item.isNone()) return Option.none();
+        return Option.some(new Tuple2<>(count++, item.unwrap()));"""),
+    Adapter("zip", "Zip", "U, A extends Iterator<T, A>, B extends Iterator<U, B>",
+            "<U, J extends Iterator<U, J>> Zip<T, U, S, J> zip(J other)", "new Zip<>(self(), other)",
+            "private final A a;\n    private final B b;", "Zip(A a, B b) {\n        this.a = a;\n        this.b = b;\n    }",
+            """Option<T> left = a.next();
+        if (left.isNone()) return Option.none();
+        Option<U> right = b.next();
+        if (right.isNone()) return Option.none();
+        return Option.some(new Tuple2<>(left.unwrap(), right.unwrap()));"""),
+    Adapter("map", "Map", "B, I extends Iterator<T, I>", "<B> Map<T, B, S> map(Function<T, B> f)", "new Map<>(self(), f)",
+            "private final I iter;\n    private final Function<T, B> f;",
+            "Map(I iter, Function<T, B> f) {\n        this.iter = iter;\n        this.f = f;\n    }",
+            "return iter.next().map(f);"),
+    Adapter("filter", "Filter", "I extends Iterator<T, I>", "Filter<T, S> filter(Predicate<T> predicate)", "new Filter<>(self(), predicate)",
+            "private final I iter;\n    private final Predicate<T> predicate;",
+            "Filter(I iter, Predicate<T> predicate) {\n        this.iter = iter;\n        this.predicate = predicate;\n    }",
+            "return iter.find(predicate);"),
+]
+# The item of an adapter, where it is not T.
+ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B"}
+IMPORTS = """import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+"""
+
+
+def method(tag, declaration, body, note="", modifier="default "):
+    note = f"\n     * <p>{note}." if note else ""
+    return (f"    /**\n     * {{@code {tag}}}.{note}\n     */\n    @Rust(\"{tag}\")\n"
+            f"    {modifier}{declaration} {{\n        {body}\n    }}\n")
+
+
+def iterator_interface(items):
+    for name in list(CONSUMERS) + [adapter.function for adapter in ADAPTERS] + ["next"]:
+        if not families.usable(items, f"{ITERATOR}::{name}"):
+            raise ValueError(f"{ITERATOR}::{name} has a rule but is not a stable function on every packaged target")
+    methods = [method(f"{ITERATOR}::{name}", declaration, body) for name, (declaration, body) in CONSUMERS.items()]
+    methods += [method(f"{ITERATOR}::{adapter.function}", adapter.declaration, f"return {adapter.creation};",
+                       MOVED + (f"; {adapter.panics}" if adapter.panics else "")) for adapter in ADAPTERS]
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+{IMPORTS}
+/**
+ * Rust's {{@code core::iter::Iterator}}. A class implements {{@link #next}}; every other function is
+ * written here once, as Rust's provided functions are, and only calls {{@code next()}}.
+ *
+ * <p>{{@code T}} is Rust's {{@code Self::Item}} and {{@code S}} is {{@code Self}}, the implementing class.
+ * A slice iterator yields {{@code &T}} in Rust; here it yields the value. The functions that compare
+ * items ({{@code max}}, {{@code min}}) are on the classes that know the order of their items.
+ */
+@Rust(value = "{ITERATOR}", adapted = "{ITEM}")
+public interface Iterator<T, S extends Iterator<T, S>> {{
+    /**
+     * {{@code {ITERATOR}::next}}: {{@code {items[ITERATOR + '::next']['signature']}}}.
+     */
+    @Rust("{ITERATOR}::next")
+    Option<T> next();
+
+    /** This iterator as its own type. Not a Rust function. */
+    @SuppressWarnings("unchecked")
+    default S self() {{
+        return (S) this;
+    }}
+
+{chr(10).join(methods)}}}
+"""
+
+
+def double_ended_interface(items):
+    for name in ("next_back", "nth_back"):
+        if not families.usable(items, f"{DOUBLE_ENDED}::{name}"):
+            raise ValueError(f"{DOUBLE_ENDED}::{name} has a rule but is not a stable function on every packaged target")
+    if not families.usable(items, f"{ITERATOR}::rev"):
+        raise ValueError(f"{ITERATOR}::rev has a rule but is not a stable function on every packaged target")
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+{IMPORTS}
+/**
+ * Rust's {{@code core::iter::DoubleEndedIterator}}: an iterator that also yields from its end.
+ *
+ * <p>{{@code rev}} is a function of {{@code Iterator}} in Rust, with the bound
+ * {{@code Self: DoubleEndedIterator}}; Java has no such bound on one method, so it is here. Of the
+ * adapters only {{@code Rev}} is double-ended here; in Rust most are when their source is.
+ */
+@Rust(value = "{DOUBLE_ENDED}", adapted = "{ITEM}")
+public interface DoubleEndedIterator<T, S extends DoubleEndedIterator<T, S>> extends Iterator<T, S> {{
+    /**
+     * {{@code {DOUBLE_ENDED}::next_back}}: {{@code {items[DOUBLE_ENDED + '::next_back']['signature']}}}.
+     */
+    @Rust("{DOUBLE_ENDED}::next_back")
+    Option<T> nextBack();
+
+{method(f"{DOUBLE_ENDED}::nth_back", "Option<T> nthBack(long n)", '''for (long skipped = 0; skipped != n; skipped++) {
+            if (nextBack().isNone()) return Option.none();
+        }
+        return nextBack();''')}
+{method(f"{ITERATOR}::rev", "Rev<T, S> rev()", "return new Rev<>(self());", MOVED)}}}
+"""
+
+
+def adapter_class(adapter):
+    item = ITEMS.get(adapter.name, "T")
+    arguments = ", ".join(part.split(" ")[0] for part in re.sub(r"<[^<>]*>", "", adapter.parameters).split(", "))
+    own = f"{adapter.name}<T, {arguments}>"
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+{IMPORTS}
+/**
+ * Rust's {{@code {adapter.rust}}}, which {{@code Iterator::{adapter.function}}} returns.
+ */
+@Rust(value = "{adapter.rust}", adapted = "{ITEM}")
+public final class {adapter.name}<T, {adapter.parameters}> implements Iterator<{item}, {own}> {{
+    {adapter.fields}
+
+    /** Made by {{@code {adapter.function}}}. Not a Rust function. */
+    public {adapter.constructor}
+
+    /**
+     * {{@code {ITERATOR}::next}} for {{@code {adapter.rust}}}.
+     */
+    @Rust(value = "{ITERATOR}::next", part = "{adapter.name}")
+    @Override public Option<{item}> next() {{
+        {adapter.next_body}
+    }}
+}}
+"""
+
+
+REV = f"""{families.HEADER}package dev.rjc.rust;
+
+{IMPORTS}
+/**
+ * Rust's {{@code core::iter::Rev}}, which {{@code Iterator::rev}} returns: the same items from the other end.
+ */
+@Rust(value = "core::iter::Rev", adapted = "{ITEM}")
+public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements DoubleEndedIterator<T, Rev<T, I>> {{
+    private final I iter;
+
+    /** Made by {{@code rev}}. Not a Rust function. */
+    public Rev(I iter) {{
+        this.iter = iter;
+    }}
+
+    /**
+     * {{@code {ITERATOR}::next}} for {{@code core::iter::Rev}}.
+     */
+    @Rust(value = "{ITERATOR}::next", part = "Rev")
+    @Override public Option<T> next() {{
+        return iter.nextBack();
+    }}
+
+    /**
+     * {{@code {DOUBLE_ENDED}::next_back}} for {{@code core::iter::Rev}}.
+     */
+    @Rust(value = "{DOUBLE_ENDED}::next_back", part = "Rev")
+    @Override public Option<T> nextBack() {{
+        return iter.next();
+    }}
+}}
+"""
+
+
+# ---- the test: the same pipelines in Rust and in Java ----------------------------------------
+
+SOURCES = [[], [5], [1, 2, 3], [3, 1, 2, 2], [7, 7, 9, 4, 1, -2]]
+OTHER = [9, 8, -3]
+# (name, Rust call, Java call, what it needs of the pipeline before it, what the item is after it)
+# Items: "element" (&i32 in Rust, Integer in Java) or "other". A pipeline is double-ended in Java
+# only as the source or after rev.
+STEPS = [
+    ("skip0", ".skip(0)", ".skip(0L)", None, None), ("skip2", ".skip(2)", ".skip(2L)", None, None),
+    ("take0", ".take(0)", ".take(0L)", None, None), ("take2", ".take(2)", ".take(2L)", None, None),
+    ("take9", ".take(9)", ".take(9L)", None, None),
+    ("step1", ".step_by(1)", ".stepBy(1L)", None, None), ("step2", ".step_by(2)", ".stepBy(2L)", None, None),
+    ("step0", ".step_by(0)", ".stepBy(0L)", None, None),
+    ("chain", ".chain(OTHER.iter())", ".chain(other())", "element", None),
+    ("zip", ".zip(OTHER.iter())", ".zip(other())", None, "other"),
+    ("enumerate", ".enumerate()", ".enumerate()", None, "other"),
+    ("map", ".map(|v| v.val() * 2)", ".map(v -> val(v) * 2)", None, "other"),
+    ("filter", ".filter(|v| v.val() % 2 != 0)", ".filter(v -> val(v) % 2 != 0)", None, None),
+    ("rev", ".rev()", ".rev()", "ends", None),
+]
+KINDS = ["skip2", "take2", "step2", "chain", "zip", "enumerate", "map", "filter", "rev"]
+# (name, Rust expression on PIPE, Java expression on PIPE)
+ENDS = [
+    ("count", "format!(\"{:?}\", PIPE.count())", "show(PIPE.count())"),
+    ("last", "format!(\"{:?}\", PIPE.last())", "show(PIPE.last())"),
+    ("nth0", "format!(\"{:?}\", PIPE.nth(0))", "show(PIPE.nth(0L))"),
+    ("nth2", "format!(\"{:?}\", PIPE.nth(2))", "show(PIPE.nth(2L))"),
+    ("all", "format!(\"{:?}\", PIPE.all(|v| v.val() > 1))", "show(PIPE.all(v -> val(v) > 1))"),
+    ("any", "format!(\"{:?}\", PIPE.any(|v| v.val() > 6))", "show(PIPE.any(v -> val(v) > 6))"),
+    ("position", "format!(\"{:?}\", PIPE.position(|v| v.val() > 2))", "show(PIPE.position(v -> val(v) > 2))"),
+    ("find", "format!(\"{:?}\", PIPE.find(|v| v.val() > 2))", "show(PIPE.find(v -> val(v) > 2))"),
+    ("fold", "format!(\"{:?}\", PIPE.fold(0i64, |sum, v| sum.wrapping_mul(3).wrapping_add(v.val())))",
+     "show(PIPE.fold(0L, (sum, v) -> sum * 3 + val(v)))"),
+    ("reduce", "format!(\"{:?}\", PIPE.reduce(|a, b| if a.val() >= b.val() { a } else { b }))",
+     "show(PIPE.reduce((a, b) -> val(a) >= val(b) ? a : b))"),
+    ("for_each", "{ let mut out: Vec<i64> = Vec::new(); PIPE.for_each(|v| out.push(v.val())); format!(\"{:?}\", out) }",
+     "forEach(PIPE)"),
+    ("drain", "{ let mut it = PIPE; let mut out: Vec<String> = Vec::new(); while let Some(v) = it.next() { out.push(format!(\"{:?}\", v)); } "
+              "out.join(\";\") }", "drain(PIPE)"),
+]
+
+
+def pipelines():
+    """(name, Rust text, Java text): every step alone and every ordered pair of two kinds of step."""
+    by_name = {step[0]: step for step in STEPS}
+    chains = [[step] for step in STEPS] + [[by_name[first], by_name[second]] for first in KINDS for second in KINDS]
+    result = []
+    for chain in chains:
+        item, ends, rust, java = "element", True, "data.iter()", "source(data)"
+        for name, rust_call, java_call, needs, after in chain:
+            if needs == "element" and item != "element" or needs == "ends" and not ends:
+                break
+            rust, java = rust + rust_call, java + java_call
+            item = after or item
+            ends = ends and name == "rev"
+        else:
+            result.append(("_".join(step[0] for step in chain), rust, java))
+    return result
+
+
+def rust_program():
+    code = f"""#![allow(unused_parens, unused_mut, unused_variables, clippy::all)]
+use std::panic::{{catch_unwind, AssertUnwindSafe}};
+
+static OTHER: [i32; {len(OTHER)}] = {OTHER};
+
+/// One number for an item of any pipeline, so that one closure text fits them all.
+trait Val {{ fn val(&self) -> i64; }}
+impl Val for i32 {{ fn val(&self) -> i64 {{ *self as i64 }} }}
+impl Val for i64 {{ fn val(&self) -> i64 {{ *self }} }}
+impl Val for usize {{ fn val(&self) -> i64 {{ *self as i64 }} }}
+impl<T: Val> Val for &T {{ fn val(&self) -> i64 {{ (**self).val() }} }}
+impl<A: Val, B: Val> Val for (A, B) {{ fn val(&self) -> i64 {{ self.0.val().wrapping_mul(31).wrapping_add(self.1.val()) }} }}
+
+fn main() {{
+    std::panic::set_hook(Box::new(|_| {{}}));
+    let sources: [&[i32]; {len(SOURCES)}] = [{', '.join('&' + str(source) for source in SOURCES)}];
+    for (index, data) in sources.iter().enumerate() {{
+{''.join(f'        pipeline_{position}(index, data);{chr(10)}' for position in range(len(pipelines())))}    }}
+}}
+"""
+    for position, (name, rust, _) in enumerate(pipelines()):
+        code += f"\n#[inline(never)]\nfn pipeline_{position}(index: usize, data: &[i32]) {{\n"
+        for end, expression, _ in ENDS:
+            code += (f"    let out = catch_unwind(AssertUnwindSafe(|| {expression.replace('PIPE', rust)}))"
+                     f".unwrap_or_else(|_| String::from(\"panic\"));\n"
+                     f"    println!(\"{name}|{end}\\t{{}}\\t{{}}\", index, out);\n")
+        code += "}\n"
+    return code
+
+
+def test_class():
+    found = pipelines()
+    dispatch = "".join(f'            case "{name}" -> pipeline{position}(end, data);\n' for position, (name, _, _) in enumerate(found))
+    methods = ""
+    for position, (name, _, java) in enumerate(found):
+        arms = "".join(f'            case "{end}" -> {expression.replace("PIPE", java)};\n' for end, _, expression in ENDS)
+        methods += f"""
+    private static String pipeline{position}(String end, int[] data) {{
+        return switch (end) {{
+{arms}            default -> throw new AssertionError("no generated end " + end);
+        }};
+    }}
+"""
+    sources = ", ".join("{" + ", ".join(map(str, source)) + "}" for source in SOURCES)
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import dev.rjc.runtime.Option;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.TreeSet;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Runs chains of iterator functions on the slice iterator and compares every result with the same
+ * chain in Rust: each adapter alone and each ordered pair of two kinds, ended by every consuming
+ * function and by calling next() until None. A chain that panics in Rust must throw Panic here.
+ * The expected values in rust-iter.tsv were printed by a program compiled with rustc.
+ */
+class RustIterTest {{
+    static final int PIPELINES = {len(found)};
+    private static final int[][] SOURCES = {{{sources}}};
+    private static final int[] OTHER = {{{', '.join(map(str, OTHER))}}};
+
+    @Test void everyIteratorChainAgreesWithRust() throws Exception {{
+        var seen = new TreeSet<String>();
+        int cases = 0;
+        try (var reader = new BufferedReader(new InputStreamReader(
+                RustIterTest.class.getResourceAsStream("rust-iter.tsv"), StandardCharsets.UTF_8))) {{
+            for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
+                String[] fields = line.split("\\t", -1);
+                String pipeline = fields[0].substring(0, fields[0].indexOf('|'));
+                String end = fields[0].substring(fields[0].indexOf('|') + 1);
+                int[] data = SOURCES[Integer.parseInt(fields[1])];
+                String actual;
+                try {{
+                    actual = run(pipeline, end, data);
+                }} catch (Panic panic) {{
+                    actual = "panic";
+                }}
+                assertEquals(fields[2], actual, line);
+                seen.add(pipeline);
+                cases++;
+            }}
+        }}
+        assertEquals(PIPELINES, seen.size(), "every generated chain needs cases");
+        assertEquals(PIPELINES * {len(ENDS)} * SOURCES.length, cases);
+    }}
+
+    private static String run(String pipeline, String end, int[] data) {{
+        return switch (pipeline) {{
+{dispatch}            default -> throw new AssertionError("no generated chain " + pipeline);
+        }};
+    }}
+
+    private static IterI32 source(int[] data) {{
+        return new IterI32(data, 0, data.length);
+    }}
+
+    private static IterI32 other() {{
+        return new IterI32(OTHER, 0, OTHER.length);
+    }}
+
+    /** One number for an item of any chain, as the trait Val of the Rust program gives it. */
+    private static long val(Object item) {{
+        return switch (item) {{
+            case Tuple2<?, ?> pair -> val(pair._0()) * 31 + val(pair._1());
+            case Number number -> number.longValue();
+            default -> throw new AssertionError("no value for " + item);
+        }};
+    }}
+
+    /** A value as Rust's Debug prints it. */
+    private static String show(Object value) {{
+        return switch (value) {{
+            case Option.Some<?> some -> "Some(" + show(some.value()) + ")";
+            case Option.None<?> none -> "None";
+            case Tuple2<?, ?> pair -> "(" + show(pair._0()) + ", " + show(pair._1()) + ")";
+            default -> String.valueOf(value);
+        }};
+    }}
+
+    private static <T, S extends Iterator<T, S>> String drain(Iterator<T, S> iterator) {{
+        var out = new ArrayList<String>();
+        for (Option<T> item = iterator.next(); item.isSome(); item = iterator.next()) out.add(show(item.unwrap()));
+        return String.join(";", out);
+    }}
+
+    private static <T, S extends Iterator<T, S>> String forEach(Iterator<T, S> iterator) {{
+        var out = new ArrayList<Long>();
+        iterator.forEach(item -> out.add(val(item)));
+        return out.toString();
+    }}
+{methods}}}
+"""
+
+
+class Generated:
+    """Everything the iterator rules produce, for tools/generate_families.py."""
+
+    def __init__(self, items):
+        self.files = {JAVA / "Iterator.java": iterator_interface(items), JAVA / "DoubleEndedIterator.java": double_ended_interface(items),
+                      JAVA / "Rev.java": REV, TEST: test_class()}
+        self.rust_types = {"Iterator": ITERATOR, "DoubleEndedIterator": DOUBLE_ENDED, "Rev": "core::iter::Rev"}
+        for adapter in ADAPTERS:
+            if items.get(adapter.rust, {}).get("kind") != "struct":
+                raise ValueError(f"{adapter.rust} is not a struct of the snapshot")
+            self.files[JAVA / f"{adapter.name}.java"] = adapter_class(adapter)
+            self.rust_types[adapter.name] = adapter.rust
+        # Rules: the functions of the two traits, and next of each adapter.
+        self.rules = len(CONSUMERS) + len(ADAPTERS) + 3 + len(ADAPTERS) + 2
+        self.count = self.rules + 1         # next of Iterator itself
+        self.classes = len(self.rust_types)
+
+    def rust_program(self):
+        return rust_program()

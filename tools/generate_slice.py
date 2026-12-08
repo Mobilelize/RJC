@@ -578,9 +578,13 @@ import java.util.function.Predicate;
  * express a move, so here it is left empty, like {{@code it.by_ref().count()}} in Rust. On the JVM
  * the iterator reads a Java array and Rust's borrow rules are not enforced; in native code it is
  * the real Rust iterator. Java's {{@code for (x : slice)}} is not provided: call {{@code next()}}.
+ *
+ * <p>The functions written here read the array directly. The other functions of Rust's
+ * {{@code Iterator}}, and the adapters ({{@code skip}}, {{@code map}}, {{@code rev}}, ...), come from
+ * {{@code Iterator}} and {{@code DoubleEndedIterator}}.
  */
 @Rust(value = "{ITER}", instance = "Iter<{integer.rust}>")
-public final class {name} {{
+public final class {name} implements DoubleEndedIterator<{integer.wrapper}, {name}> {{
     private final {carrier}[] data;
     private int start;
     private int end;
