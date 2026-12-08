@@ -290,10 +290,26 @@ public final class NonZeroI32 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "NonZero<i32>")
+    public NonZeroI32 clamp(NonZeroI32 min, NonZeroI32 max) {
+        return new NonZeroI32(I32.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<i32>")
     public NonZeroI32 clone() {
         return new NonZeroI32(_0);
+    }
+
+    /**
+     * {@code core::ops::Neg::neg}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Neg::neg", part = "NonZero<i32>")
+    public NonZeroI32 neg() {
+        return new NonZeroI32(I32.neg(_0));
     }
 }

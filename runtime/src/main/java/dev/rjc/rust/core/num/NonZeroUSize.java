@@ -277,6 +277,14 @@ public final class NonZeroUSize {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "NonZero<usize>")
+    public NonZeroUSize clamp(NonZeroUSize min, NonZeroUSize max) {
+        return new NonZeroUSize(USize.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<usize>")

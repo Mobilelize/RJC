@@ -3,6 +3,7 @@ package dev.rjc.rust.core.ops;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.USize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -117,5 +118,73 @@ public final class RangeUSize implements DoubleEndedIterator<Long, RangeUSize> {
     @Rust(value = "core::iter::Iterator::min", part = "Range<usize>", adapted = "Rust moves the iterator; here it is left empty")
     public Option<Long> min() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code Range<usize>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Range<usize>")
+    @Override public RangeUSize clone() {
+        return new RangeUSize(start, end);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code Range<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Range<usize>")
+    public boolean eq(RangeUSize other) {
+        return start == other.start && end == other.end;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code Range<usize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Range<usize>")
+    public boolean ne(RangeUSize other) {
+        return !(start == other.start && end == other.end);
+    }
+
+    /**
+     * {@code core::ops::RangeBounds::contains} for {@code Range<usize>}.
+     */
+    @Rust(value = "core::ops::RangeBounds::contains", part = "Range<usize>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    public boolean contains(long item) {
+        return Long.compareUnsigned(start, item) <= 0 && Long.compareUnsigned(item, end) < 0;
+    }
+
+    /**
+     * {@code core::iter::ExactSizeIterator::len} for {@code Range<usize>}.
+     */
+    @Rust(value = "core::iter::ExactSizeIterator::len", part = "Range<usize>")
+    public long len() {
+        return Long.compareUnsigned(start, end) >= 0 ? 0 : (end - start);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code Range<usize>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Range<usize>")
+    public static RangeUSize default_() {
+        return new RangeUSize((long) 0, (long) 0);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code Range<usize>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "Range<usize>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public long sum() {
+        long total = 0;
+        for (Option<Long> item = next(); item.isSome(); item = next()) total = USize.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code Range<usize>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "Range<usize>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public long product() {
+        long total = 1;
+        for (Option<Long> item = next(); item.isSome(); item = next()) total = USize.mul(total, item.unwrap());
+        return total;
     }
 }

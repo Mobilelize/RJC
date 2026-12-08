@@ -20,7 +20,12 @@ public final class RustIteratorsApp {
                         .append(guard(() -> RustIterators.sources(count, n))).append(' ')
                         .append(guard(() -> RustIterators.effects(count, n))).append(' ')
                         .append(guard(() -> RustIterators.blocks(count, n))).append(' ')
-                        .append(guard(() -> RustIterators.everyday(count, n))).append('\n');
+                        .append(guard(() -> RustIterators.everyday(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.ranges(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.summed(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.multiplied(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.shifted(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.cloned(count, n))).append('\n');
             }
         }
         System.out.print(text);

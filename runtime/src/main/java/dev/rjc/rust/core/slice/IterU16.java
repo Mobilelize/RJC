@@ -4,6 +4,7 @@ package dev.rjc.rust.core.slice;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.SliceU16;
+import dev.rjc.rust.primitive.U16;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 import java.util.function.Predicate;
@@ -181,5 +182,25 @@ public final class IterU16 implements DoubleEndedIterator<Character, IterU16> {
         }
         end -= (int) n;
         return Option.some(data[--end]);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code core::slice::Iter<u16>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "core::slice::Iter<u16>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public char sum() {
+        char total = 0;
+        for (Option<Character> item = next(); item.isSome(); item = next()) total = U16.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code core::slice::Iter<u16>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "core::slice::Iter<u16>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public char product() {
+        char total = 1;
+        for (Option<Character> item = next(); item.isSome(); item = next()) total = U16.mul(total, item.unwrap());
+        return total;
     }
 }

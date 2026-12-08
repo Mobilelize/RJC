@@ -3,6 +3,7 @@ package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.U32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -65,5 +66,25 @@ public final class IntoIterU32 implements DoubleEndedIterator<Integer, IntoIterU
             if (Long.compare((value & 0xffffffffL), (best & 0xffffffffL)) < 0) best = value;
         }
         return Option.some(best);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code IntoIter<u32>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "IntoIter<u32>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public int sum() {
+        int total = 0;
+        for (Option<Integer> item = next(); item.isSome(); item = next()) total = U32.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code IntoIter<u32>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "IntoIter<u32>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public int product() {
+        int total = 1;
+        for (Option<Integer> item = next(); item.isSome(); item = next()) total = U32.mul(total, item.unwrap());
+        return total;
     }
 }

@@ -381,6 +381,27 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-04 — integer overflow in Rust's operators panics in every build
+
+Owner decision 2026-12-08, implemented. Rust leaves the overflow of
+`a + b`, `a - b`, `a * b`, `-a`, `a << b`, `a >> b` and of an iterator's
+`sum` and `product` to the build: a panic with overflow checks, the
+wrapped or masked value without. RJC fixes it: native code is compiled
+with `-C overflow-checks=on` (`NativeJarPackager`), and `I32.add`,
+`I32.shl`, `iter.sum()` ... panic on overflow on the JVM too. They are
+the same functions as `strict_add` and its family.
+
+Reason: Rust calls this overflow an error, and one program must not have
+two results. Java's own operators are not changed: `a + b` in Java wraps
+on the JVM and in native code (`wrapping_add`). Who wants a wrapped
+result says so, with the Java operator or `wrappingAdd`.
+
+Cost, not measured: a check for each of these operations. The functions
+of Rust's library that are compiled into the program follow the flag
+(verified: `(1..=50i64).product()` panics in the native example); a
+function that Rust's library ships already compiled does not, and none
+of the provided functions is one.
+
 ### D-2026-12-08-02 — a Rust trait with provided functions is a Java interface
 
 Proposed design, implemented for `Iterator` and `DoubleEndedIterator` on

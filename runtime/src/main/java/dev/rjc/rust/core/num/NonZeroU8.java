@@ -277,6 +277,14 @@ public final class NonZeroU8 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "NonZero<u8>")
+    public NonZeroU8 clamp(NonZeroU8 min, NonZeroU8 max) {
+        return new NonZeroU8(U8.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u8>")

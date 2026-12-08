@@ -983,6 +983,110 @@ public final class I8 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "i8")
+    public static byte clamp(byte self, byte min, byte max) {
+        if (Long.compare((long) min, (long) max) > 0) throw new Panic("assertion failed: min <= max"); return Long.compare((long) self, (long) min) < 0 ? min : Long.compare((long) self, (long) max) > 0 ? max : self;
+    }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Add::add", part = "i8")
+    public static byte add(byte self, byte rhs) {
+        long exact = (long) self + (long) rhs; if (exact != (byte) exact) throw new Panic("attempt to add with overflow"); return (byte) (self + rhs);
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "i8")
+    public static byte sub(byte self, byte rhs) {
+        long exact = (long) self - (long) rhs; if (exact != (byte) exact) throw new Panic("attempt to subtract with overflow"); return (byte) (self - rhs);
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "i8")
+    public static byte mul(byte self, byte rhs) {
+        long exact = (long) self * (long) rhs; if (exact != (byte) exact) throw new Panic("attempt to multiply with overflow"); return (byte) (self * rhs);
+    }
+
+    /**
+     * {@code core::ops::Neg::neg}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Neg::neg", part = "i8")
+    public static byte neg(byte self) {
+        if (self == Byte.MIN_VALUE) throw new Panic("attempt to negate with overflow"); return (byte) (-self);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "i8")
+    public static byte shl(byte self, byte rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return (byte) (self << (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "i8")
+    public static byte shr(byte self, byte rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return (byte) (self >> (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Div::div", part = "i8")
+    public static byte div(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); if (self == Byte.MIN_VALUE && rhs == -1) throw new Panic("attempt to divide with overflow"); return (byte) (self / rhs);
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "i8")
+    public static byte rem(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); if (self == Byte.MIN_VALUE && rhs == -1) throw new Panic("attempt to calculate the remainder with overflow"); return (byte) (self % rhs);
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "i8")
+    public static byte bitand(byte self, byte rhs) {
+        return (byte) (self & rhs);
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "i8")
+    public static byte bitor(byte self, byte rhs) {
+        return (byte) (self | rhs);
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "i8")
+    public static byte bitxor(byte self, byte rhs) {
+        return (byte) (self ^ rhs);
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Not::not", part = "i8")
+    public static byte not(byte self) {
+        return (byte) (~self);
+    }
+
+    /**
      * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
      */
     @Rust(value = "core::convert::From::from", part = "i8", instance = "From<bool>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")

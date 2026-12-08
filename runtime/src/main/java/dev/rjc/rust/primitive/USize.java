@@ -1080,6 +1080,114 @@ public final class USize {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "usize")
+    public static long clamp(long self, long min, long max) {
+        if (Long.compareUnsigned(min, max) > 0) throw new Panic("assertion failed: min <= max"); return Long.compareUnsigned(self, min) < 0 ? min : Long.compareUnsigned(self, max) > 0 ? max : self;
+    }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Add::add", part = "usize")
+    public static long add(long self, long rhs) {
+        long result = self + rhs; if (Long.compareUnsigned(result, self) < 0) throw new Panic("attempt to add with overflow"); return (long) (self + rhs);
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "usize")
+    public static long sub(long self, long rhs) {
+        long result = self - rhs; if (Long.compareUnsigned(self, rhs) < 0) throw new Panic("attempt to subtract with overflow"); return (long) (self - rhs);
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "usize")
+    public static long mul(long self, long rhs) {
+        long result = self * rhs; if (Math.unsignedMultiplyHigh(self, rhs) != 0) throw new Panic("attempt to multiply with overflow"); return (long) (self * rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "usize")
+    public static long shl(long self, long rhs) {
+        if (Long.compareUnsigned(rhs, 64) >= 0) throw new Panic("attempt to shift left with overflow"); return (long) (self << (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "usize")
+    public static long shr(long self, long rhs) {
+        if (Long.compareUnsigned(rhs, 64) >= 0) throw new Panic("attempt to shift right with overflow"); return (long) (self >>> (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Div::div", part = "usize")
+    public static long div(long self, long rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return Long.divideUnsigned(self, rhs);
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "usize")
+    public static long rem(long self, long rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return Long.remainderUnsigned(self, rhs);
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "usize")
+    public static long bitand(long self, long rhs) {
+        return (long) (self & rhs);
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "usize")
+    public static long bitor(long self, long rhs) {
+        return (long) (self | rhs);
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "usize")
+    public static long bitxor(long self, long rhs) {
+        return (long) (self ^ rhs);
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Not::not", part = "usize")
+    public static long not(long self) {
+        return (long) (~self);
+    }
+
+    /**
      * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      */

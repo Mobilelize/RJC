@@ -4,6 +4,7 @@ package dev.rjc.rust.core.ops;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.U8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -140,5 +141,67 @@ public final class RangeInclusiveU8 implements DoubleEndedIterator<Byte, RangeIn
     @Rust(value = "core::iter::Iterator::min", part = "RangeInclusive<u8>", adapted = "Rust moves the iterator; here it is left empty")
     public Option<Byte> min() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code RangeInclusive<u8>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "RangeInclusive<u8>")
+    @Override public RangeInclusiveU8 clone() {
+        var copy = new RangeInclusiveU8(start, end);
+        copy.exhausted = exhausted;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code RangeInclusive<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "RangeInclusive<u8>")
+    public boolean eq(RangeInclusiveU8 other) {
+        return start == other.start && end == other.end && exhausted == other.exhausted;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code RangeInclusive<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "RangeInclusive<u8>")
+    public boolean ne(RangeInclusiveU8 other) {
+        return !(start == other.start && end == other.end && exhausted == other.exhausted);
+    }
+
+    /**
+     * {@code core::ops::RangeBounds::contains} for {@code RangeInclusive<u8>}.
+     */
+    @Rust(value = "core::ops::RangeBounds::contains", part = "RangeInclusive<u8>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    public boolean contains(byte item) {
+        return Long.compare((start & 0xffL), (item & 0xffL)) <= 0 && (exhausted ? Long.compare((item & 0xffL), (end & 0xffL)) < 0 : Long.compare((item & 0xffL), (end & 0xffL)) <= 0);
+    }
+
+    /**
+     * {@code core::iter::ExactSizeIterator::len} for {@code RangeInclusive<u8>}.
+     */
+    @Rust(value = "core::iter::ExactSizeIterator::len", part = "RangeInclusive<u8>")
+    public long len() {
+        return exhausted || Long.compare((start & 0xffL), (end & 0xffL)) > 0 ? 0 : ((end & 0xffL) - (start & 0xffL)) + 1;
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code RangeInclusive<u8>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "RangeInclusive<u8>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public byte sum() {
+        byte total = 0;
+        for (Option<Byte> item = next(); item.isSome(); item = next()) total = U8.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code RangeInclusive<u8>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "RangeInclusive<u8>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public byte product() {
+        byte total = 1;
+        for (Option<Byte> item = next(); item.isSome(); item = next()) total = U8.mul(total, item.unwrap());
+        return total;
     }
 }

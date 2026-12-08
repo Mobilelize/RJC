@@ -983,6 +983,110 @@ public final class I32 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "i32")
+    public static int clamp(int self, int min, int max) {
+        if (Long.compare((long) min, (long) max) > 0) throw new Panic("assertion failed: min <= max"); return Long.compare((long) self, (long) min) < 0 ? min : Long.compare((long) self, (long) max) > 0 ? max : self;
+    }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Add::add", part = "i32")
+    public static int add(int self, int rhs) {
+        long exact = (long) self + (long) rhs; if (exact != (int) exact) throw new Panic("attempt to add with overflow"); return (int) (self + rhs);
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "i32")
+    public static int sub(int self, int rhs) {
+        long exact = (long) self - (long) rhs; if (exact != (int) exact) throw new Panic("attempt to subtract with overflow"); return (int) (self - rhs);
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "i32")
+    public static int mul(int self, int rhs) {
+        long exact = (long) self * (long) rhs; if (exact != (int) exact) throw new Panic("attempt to multiply with overflow"); return (int) (self * rhs);
+    }
+
+    /**
+     * {@code core::ops::Neg::neg}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Neg::neg", part = "i32")
+    public static int neg(int self) {
+        if (self == Integer.MIN_VALUE) throw new Panic("attempt to negate with overflow"); return (int) (-self);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "i32")
+    public static int shl(int self, int rhs) {
+        if (Long.compareUnsigned((long) rhs, 32) >= 0) throw new Panic("attempt to shift left with overflow"); return (int) (self << (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "i32")
+    public static int shr(int self, int rhs) {
+        if (Long.compareUnsigned((long) rhs, 32) >= 0) throw new Panic("attempt to shift right with overflow"); return (int) (self >> (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Div::div", part = "i32")
+    public static int div(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); if (self == Integer.MIN_VALUE && rhs == -1) throw new Panic("attempt to divide with overflow"); return (int) (self / rhs);
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "i32")
+    public static int rem(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); if (self == Integer.MIN_VALUE && rhs == -1) throw new Panic("attempt to calculate the remainder with overflow"); return (int) (self % rhs);
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "i32")
+    public static int bitand(int self, int rhs) {
+        return (int) (self & rhs);
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "i32")
+    public static int bitor(int self, int rhs) {
+        return (int) (self | rhs);
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "i32")
+    public static int bitxor(int self, int rhs) {
+        return (int) (self ^ rhs);
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Not::not", part = "i32")
+    public static int not(int self) {
+        return (int) (~self);
+    }
+
+    /**
      * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
      */
     @Rust(value = "core::convert::From::from", part = "i32", instance = "From<bool>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")

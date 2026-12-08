@@ -4,6 +4,7 @@ package dev.rjc.rust.core.ops;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.ISize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -140,5 +141,59 @@ public final class RangeInclusiveISize implements DoubleEndedIterator<Long, Rang
     @Rust(value = "core::iter::Iterator::min", part = "RangeInclusive<isize>", adapted = "Rust moves the iterator; here it is left empty")
     public Option<Long> min() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code RangeInclusive<isize>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "RangeInclusive<isize>")
+    @Override public RangeInclusiveISize clone() {
+        var copy = new RangeInclusiveISize(start, end);
+        copy.exhausted = exhausted;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code RangeInclusive<isize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "RangeInclusive<isize>")
+    public boolean eq(RangeInclusiveISize other) {
+        return start == other.start && end == other.end && exhausted == other.exhausted;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code RangeInclusive<isize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "RangeInclusive<isize>")
+    public boolean ne(RangeInclusiveISize other) {
+        return !(start == other.start && end == other.end && exhausted == other.exhausted);
+    }
+
+    /**
+     * {@code core::ops::RangeBounds::contains} for {@code RangeInclusive<isize>}.
+     */
+    @Rust(value = "core::ops::RangeBounds::contains", part = "RangeInclusive<isize>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    public boolean contains(long item) {
+        return Long.compare(start, item) <= 0 && (exhausted ? Long.compare(item, end) < 0 : Long.compare(item, end) <= 0);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code RangeInclusive<isize>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "RangeInclusive<isize>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public long sum() {
+        long total = 0;
+        for (Option<Long> item = next(); item.isSome(); item = next()) total = ISize.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code RangeInclusive<isize>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "RangeInclusive<isize>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public long product() {
+        long total = 1;
+        for (Option<Long> item = next(); item.isSome(); item = next()) total = ISize.mul(total, item.unwrap());
+        return total;
     }
 }

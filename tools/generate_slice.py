@@ -10,6 +10,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 """
 
 import generate_families as families
+import generate_sources
 import generate_vec
 import rust_signature
 
@@ -618,7 +619,7 @@ public final class {name} implements DoubleEndedIterator<{integer.wrapper}, {nam
         return text.append("])").toString();
     }}
 
-{chr(10).join(member.java() for member in members)}}}
+{chr(10).join(member.java() for member in members)}{generate_sources.iter_members(integer)}}}
 """
 
 

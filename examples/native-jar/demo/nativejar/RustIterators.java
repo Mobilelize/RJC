@@ -4,6 +4,7 @@ import dev.rjc.rust.alloc.vec.IntoIterI32;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.alloc.vec.VecI64;
 import dev.rjc.rust.core.ops.RangeI32;
+import dev.rjc.rust.primitive.I64;
 import dev.rjc.rust.core.ops.RangeInclusiveI32;
 import dev.rjc.rust.core.ops.RangeInclusiveI64;
 import dev.rjc.rust.core.ops.RangeI64;
@@ -284,5 +285,56 @@ public final class RustIterators {
         long last = kept.intoIter().chain(new RangeI32(50, 52)).last().unwrapOr(-4);
         boolean empty = new RangeInclusiveI32(count, 0).isEmpty();
         return sum + reach * 3 + greatest * 5L + capacity * 7 + joined * 11 + last * 13 + (empty ? 17 : 0);
+    }
+
+    /** Clone, ==, contains, len and Default of ranges; a clone is advanced without the original. */
+    public static long ranges(int count, long n) {
+        RangeI32 range = new RangeI32(-3, count);
+        RangeI32 copy = range.clone();
+        boolean same = range.eq(copy);
+        copy.nthBack(1L);
+        long lengths = range.len() * 31 + copy.len();
+        boolean inside = range.contains(count - 1) && !copy.contains(count - 1) && !range.contains(count);
+        RangeInclusiveI64 wide = new RangeInclusiveI64(n, n);
+        RangeInclusiveI64 taken = wide.clone();
+        taken.next();
+        boolean spent = wide.contains(n) && !taken.contains(n) && wide.ne(taken);
+        RangeI32 zero = RangeI32.default_();
+        return lengths + (same ? 1000 : 0) + (range.ne(copy) ? 2000 : 0) + (inside ? 4000 : 0) + (spent ? 8000 : 0)
+                + (zero.isEmpty() && zero.len() == 0 ? 16000 : 0) + I32.clamp(count, 2, 9) * 100000L + I64.rem(n, 7L) + (I32.bitand(count, 6) | I32.not(count));
+    }
+
+    /** Rust's + and an iterator's sum: no overflow for these inputs. */
+    public static long summed(int count, long n) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 - 7);
+        }
+        int slice = values.asSlice().iter().sum();
+        int range = new RangeInclusiveI32(1, count).sum();
+        int owned = values.intoIter().sum();
+        return I32.add(slice, range) * 31L + I32.sub(owned, count) + I64.neg(n) + I32.shr(range, 1);
+    }
+
+    /** Overflow panics in every build: 21! does not fit an i64, 1 << 40 does not fit an i32. */
+    public static long multiplied(int count, long n) {
+        return new RangeInclusiveI64(1L, n).product();
+    }
+
+    public static long shifted(int count, long n) {
+        return I32.shl(1, count) + I32.mul(count * 1000, count * 1000);
+    }
+
+    /** A clone of a vector is another vector: pushing to it leaves the first as it was. */
+    public static long cloned(int count, long n) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 - 7);
+        }
+        VecI32 copy = values.clone();
+        boolean same = values.eq(copy);
+        copy.push(1);
+        VecI32 empty = VecI32.default_();
+        return copy.len() * 10 + values.len() + (same ? 100000 : 0) + (values.ne(copy) ? 200000 : 0) + (empty.eq(values) ? 400000 : 0);
     }
 }

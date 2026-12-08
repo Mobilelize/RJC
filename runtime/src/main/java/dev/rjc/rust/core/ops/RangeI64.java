@@ -3,6 +3,7 @@ package dev.rjc.rust.core.ops;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.I64;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -117,5 +118,65 @@ public final class RangeI64 implements DoubleEndedIterator<Long, RangeI64> {
     @Rust(value = "core::iter::Iterator::min", part = "Range<i64>", adapted = "Rust moves the iterator; here it is left empty")
     public Option<Long> min() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code Range<i64>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Range<i64>")
+    @Override public RangeI64 clone() {
+        return new RangeI64(start, end);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code Range<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Range<i64>")
+    public boolean eq(RangeI64 other) {
+        return start == other.start && end == other.end;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code Range<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Range<i64>")
+    public boolean ne(RangeI64 other) {
+        return !(start == other.start && end == other.end);
+    }
+
+    /**
+     * {@code core::ops::RangeBounds::contains} for {@code Range<i64>}.
+     */
+    @Rust(value = "core::ops::RangeBounds::contains", part = "Range<i64>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    public boolean contains(long item) {
+        return Long.compare(start, item) <= 0 && Long.compare(item, end) < 0;
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code Range<i64>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Range<i64>")
+    public static RangeI64 default_() {
+        return new RangeI64((long) 0, (long) 0);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code Range<i64>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "Range<i64>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public long sum() {
+        long total = 0;
+        for (Option<Long> item = next(); item.isSome(); item = next()) total = I64.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code Range<i64>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "Range<i64>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public long product() {
+        long total = 1;
+        for (Option<Long> item = next(); item.isSome(); item = next()) total = I64.mul(total, item.unwrap());
+        return total;
     }
 }

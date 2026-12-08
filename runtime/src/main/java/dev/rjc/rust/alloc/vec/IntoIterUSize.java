@@ -3,6 +3,7 @@ package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.USize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -65,5 +66,25 @@ public final class IntoIterUSize implements DoubleEndedIterator<Long, IntoIterUS
             if (Long.compareUnsigned(value, best) < 0) best = value;
         }
         return Option.some(best);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code IntoIter<usize>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "IntoIter<usize>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public long sum() {
+        long total = 0;
+        for (Option<Long> item = next(); item.isSome(); item = next()) total = USize.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code IntoIter<usize>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "IntoIter<usize>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public long product() {
+        long total = 1;
+        for (Option<Long> item = next(); item.isSome(); item = next()) total = USize.mul(total, item.unwrap());
+        return total;
     }
 }

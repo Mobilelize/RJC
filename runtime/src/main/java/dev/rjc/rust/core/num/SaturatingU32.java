@@ -303,6 +303,14 @@ public final class SaturatingU32 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "Saturating<u32>")
+    public SaturatingU32 clamp(SaturatingU32 min, SaturatingU32 max) {
+        return new SaturatingU32(U32.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "Saturating<u32>")

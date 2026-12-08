@@ -688,7 +688,18 @@ ORDER = "order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equ
 # The comparison operators are functions of traits: a < b is PartialOrd::lt(&a, &b), a == b is
 # PartialEq::eq(&a, &b). A number is copied by Clone::clone and Default::default is zero.
 COMPARISONS = {"lt": "<", "le": "<=", "gt": ">", "ge": ">="}
-# Trait -> function -> rule, for traits every integer implements.
+def shifted(left):
+    """a << b and a >> b with b of the same type: a count that is negative or not below the width is an overflow."""
+    def rule(t, result):
+        count = t.exact("rhs") if t.width < 64 else "rhs"
+        value = "self" if left or t.signed else t.promoted("self")
+        operator = "<<" if left else ">>" if t.signed else ">>>"
+        return (f'if (Long.compareUnsigned({count}, {t.width}) >= 0) throw new Panic("attempt to shift {"left" if left else "right"} with overflow"); '
+                f"return {t.cast(f'{value} {operator} (int) rhs')};")
+    return rule
+
+
+# Trait -> function -> rule, for traits every integer implements (Neg: every signed integer).
 INTEGER_TRAIT_RULES = {
     PARTIAL_EQ: {"eq": lambda t, result: "self == other", "ne": lambda t, result: "self != other"},
     PARTIAL_ORD: {
@@ -701,7 +712,26 @@ INTEGER_TRAIT_RULES = {
                               "return order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal;"),
     "max": lambda t, result: f"{t.compare('self', 'other')} > 0 ? self : other",
     "min": lambda t, result: f"{t.compare('self', 'other')} > 0 ? other : self",
-}}
+    "clamp": lambda t, result: (f'if ({t.compare("min", "max")} > 0) throw new Panic("assertion failed: min <= max"); '
+                                f"return {t.compare('self', 'min')} < 0 ? min : {t.compare('self', 'max')} > 0 ? max : self;"),
+    },
+    # The operators. a / b and a % b panic for a zero divisor and for MIN / -1 in every build.
+    # Overflow of a + b, a - b, a * b, -a, a << b and a >> b panics: RJC compiles native code with
+    # overflow-checks=on (decision D-2026-12-08-04), so these are the strict functions. Neg is
+    # implemented for the signed types only.
+    "core::ops::Add": {"add": lambda t, result: mode_body("strict", OPERATIONS["add"](t))},
+    "core::ops::Sub": {"sub": lambda t, result: mode_body("strict", OPERATIONS["sub"](t))},
+    "core::ops::Mul": {"mul": lambda t, result: mode_body("strict", OPERATIONS["mul"](t))},
+    "core::ops::Neg": {"neg": lambda t, result: mode_body("strict", OPERATIONS["neg"](t))},
+    "core::ops::Shl": {"shl": shifted(True)},
+    "core::ops::Shr": {"shr": shifted(False)},
+    "core::ops::Div": {"div": lambda t, result: mode_body("strict", OPERATIONS["div"](t))},
+    "core::ops::Rem": {"rem": lambda t, result: mode_body("strict", OPERATIONS["rem"](t))},
+    "core::ops::BitAnd": {"bitand": lambda t, result: t.cast("self & rhs")},
+    "core::ops::BitOr": {"bitor": lambda t, result: t.cast("self | rhs")},
+    "core::ops::BitXor": {"bitxor": lambda t, result: t.cast("self ^ rhs")},
+    "core::ops::Not": {"not": lambda t, result: t.cast("~self")},
+}
 FROM = "core::convert::From"
 FROM_ADAPTED = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name"
 
@@ -736,6 +766,10 @@ FLOAT_TRAIT_RULES = {
         **{name: (lambda t, symbol=symbol: f"self {symbol} other") for name, symbol in COMPARISONS.items()}},
     CLONE: {"clone": lambda t: "self"},
     DEFAULT: {"default": lambda t: "0"},
+    # A float operator has no overflow: the result is IEEE 754 in every build.
+    "core::ops::Add": {"add": lambda t: "self + rhs"}, "core::ops::Sub": {"sub": lambda t: "self - rhs"},
+    "core::ops::Mul": {"mul": lambda t: "self * rhs"}, "core::ops::Div": {"div": lambda t: "self / rhs"},
+    "core::ops::Rem": {"rem": lambda t: "self % rhs"}, "core::ops::Neg": {"neg": lambda t: "-self"},
 }
 
 # ---- enum rules --------------------------------------------------------------------------------
@@ -1167,7 +1201,7 @@ class Member:
         for name, bounds in outer + list(self.signature.generics.items()):
             if any(not re.fullmatch(MARKER_BOUNDS, bound) for bound in bounds):
                 return f"bound on {name}"
-        if any(not re.fullmatch(r"\w+: (?:~const )?(?:Destruct|fmt::Debug)", clause) for clause in self.signature.where):
+        if any(not re.fullmatch(r"\w+: (?:~const )?(?:Destruct|fmt::Debug|Sized)", clause) for clause in self.signature.where):
             return "where clause"
         for _, kind in self.signature.parameters:
             if (kind.arguments[0] if kind.kind == "ref" else kind).text == "str":
@@ -1308,7 +1342,7 @@ def operators(mode, rem):
 STRUCT_COMPARISONS = {
     PARTIAL_EQ: {"eq": "eq", "ne": "ne"},
     PARTIAL_ORD: {name: name for name in ("partial_cmp", *COMPARISONS)},
-    ORD: {"cmp": "cmp", "max": "max", "min": "min"},
+    ORD: {"cmp": "cmp", "max": "max", "min": "min", "clamp": "clamp"},
     CLONE: {"clone": lambda t: "return new {C}(_0);"},
 }
 SAME = ("count_ones", "count_zeros", "leading_zeros", "trailing_zeros", "is_negative", "is_positive", "signum",
@@ -1332,7 +1366,7 @@ STRUCTS = [
             "saturating_add", "wrapping_abs", "wrapping_neg", "unsigned_abs", "cast_unsigned", "cast_signed",
             "count_ones", "leading_zeros", "trailing_zeros", "is_negative", "is_positive", "is_power_of_two",
             "div_ceil", "ilog2", "ilog10", "isqrt", "midpoint")},
-    }, STRUCT_COMPARISONS),
+    }, {**STRUCT_COMPARISONS, "core::ops::Neg": {"neg": "neg"}}),
 ]
 # instance (full path) -> (struct, integer)
 WRAPPED = {struct.instance(integer): (struct, integer) for struct in STRUCTS for integer in INTEGERS}
@@ -1489,6 +1523,8 @@ def build(items, facts):
                                 lambda result, rule=rule, integer=integer: rule(integer, result), items, rules, facts))
         for trait, trait_rules in INTEGER_TRAIT_RULES.items():
             if f"impl {trait} for {integer.rust}" not in items:
+                if trait == "core::ops::Neg" and not integer.signed:
+                    continue
                 raise ValueError(f"{integer.rust} does not implement {trait} in the snapshot")
             for name, rule in trait_rules.items():
                 if not usable(items, f"{trait}::{name}"):

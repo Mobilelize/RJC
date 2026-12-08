@@ -1194,6 +1194,114 @@ public final class U8 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "u8")
+    public static byte clamp(byte self, byte min, byte max) {
+        if (Long.compare((min & 0xffL), (max & 0xffL)) > 0) throw new Panic("assertion failed: min <= max"); return Long.compare((self & 0xffL), (min & 0xffL)) < 0 ? min : Long.compare((self & 0xffL), (max & 0xffL)) > 0 ? max : self;
+    }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Add::add", part = "u8")
+    public static byte add(byte self, byte rhs) {
+        long exact = (self & 0xffL) + (rhs & 0xffL); if (Long.compareUnsigned(exact, 0xffL) > 0) throw new Panic("attempt to add with overflow"); return (byte) (self + rhs);
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "u8")
+    public static byte sub(byte self, byte rhs) {
+        long exact = (self & 0xffL) - (rhs & 0xffL); if (Long.compareUnsigned(exact, 0xffL) > 0) throw new Panic("attempt to subtract with overflow"); return (byte) (self - rhs);
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "u8")
+    public static byte mul(byte self, byte rhs) {
+        long exact = (self & 0xffL) * (rhs & 0xffL); if (Long.compareUnsigned(exact, 0xffL) > 0) throw new Panic("attempt to multiply with overflow"); return (byte) (self * rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8")
+    public static byte shl(byte self, byte rhs) {
+        if (Long.compareUnsigned((rhs & 0xffL), 8) >= 0) throw new Panic("attempt to shift left with overflow"); return (byte) (self << (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8")
+    public static byte shr(byte self, byte rhs) {
+        if (Long.compareUnsigned((rhs & 0xffL), 8) >= 0) throw new Panic("attempt to shift right with overflow"); return (byte) ((self & 0xff) >>> (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Div::div", part = "u8")
+    public static byte div(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return (byte) ((self & 0xffL) / (rhs & 0xffL));
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "u8")
+    public static byte rem(byte self, byte rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (byte) ((self & 0xffL) % (rhs & 0xffL));
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "u8")
+    public static byte bitand(byte self, byte rhs) {
+        return (byte) (self & rhs);
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "u8")
+    public static byte bitor(byte self, byte rhs) {
+        return (byte) (self | rhs);
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "u8")
+    public static byte bitxor(byte self, byte rhs) {
+        return (byte) (self ^ rhs);
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Not::not", part = "u8")
+    public static byte not(byte self) {
+        return (byte) (~self);
+    }
+
+    /**
      * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
      * <p>u8 is carried in byte: same bits, unsigned meaning.
      */

@@ -2224,4 +2224,32 @@ is MIT OR Apache-2.0; no implementation was copied.
   20,760 cases equal on the JVM at the first run; `NativeExecutionTest`
   example `RustIterators.everyday` and
   `chainingReferencesWithValuesFailsTheBuild`.
+- D067 (verified finding, 2026-12-08): `ports --reach` listed 2,323
+  trait pairs as not provided for types that have a Java class. 1,235
+  were not missing work: 510 are operators whose overflow depends on
+  rustc's `overflow-checks` (`Add`, `Sub`, `Mul`, `Neg`, `Shl`, `Shr`,
+  `Sum`, `Product` of the integers), 725 assign to a `Copy` value; the
+  rest of the difference were `Op<&T>` implementations, which are the
+  Java method of `Op<T>`. Both groups are now counted apart with the
+  reason. Checked against rustc 1.94.1, not taken from the source:
+  integer `Div`/`Rem` panic for zero and for `MIN / -1`; `Ord::clamp`
+  panics when `min > max`; float `%` equals Java's; an exhausted
+  `a..=b` contains nothing and differs from the unexhausted range with
+  the same bounds; `Range<i64>` has no `len`. Evidence:
+  `RustFamiliesTest` 250,260 cases and `RustSourcesTest` 24,976, equal
+  on the JVM at the first run; native example `RustIterators.ranges`.
+- D068 (verified finding, 2026-12-08): with `-O -C overflow-checks=on`
+  rustc 1.94.1 makes `Iterator::sum` and `product` of the standard
+  library panic on overflow in the program that calls them
+  (`#[rustc_inherit_overflow_checks]`, `library/core/src/iter/traits/accum.rs`):
+  the native example's `(1..=n).product()` for `n = 50` and
+  `I32.shl(1, 40)` return a panic, as the JVM bodies do. Checked against
+  rustc for ten integer types: `a << b` with `b` of the same type
+  panics when `b` is negative or not below the width; `-a` panics for
+  `MIN`; `Vec::default()` has capacity 0; a clone of a vector is equal
+  to it and independent. The capacity of a clone is not compared: Rust
+  does not specify it. Evidence: `RustFamiliesTest` 255,610 cases,
+  `RustSourcesTest` 27,196, equal on the JVM at the first run;
+  `NativeExecutionTest` examples `summed`, `multiplied`, `shifted`,
+  `cloned`. Not measured: the run-time cost of the checks.
 

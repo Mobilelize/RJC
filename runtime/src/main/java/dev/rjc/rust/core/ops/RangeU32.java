@@ -3,6 +3,7 @@ package dev.rjc.rust.core.ops;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.U32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -117,5 +118,73 @@ public final class RangeU32 implements DoubleEndedIterator<Integer, RangeU32> {
     @Rust(value = "core::iter::Iterator::min", part = "Range<u32>", adapted = "Rust moves the iterator; here it is left empty")
     public Option<Integer> min() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code Range<u32>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Range<u32>")
+    @Override public RangeU32 clone() {
+        return new RangeU32(start, end);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code Range<u32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Range<u32>")
+    public boolean eq(RangeU32 other) {
+        return start == other.start && end == other.end;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code Range<u32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Range<u32>")
+    public boolean ne(RangeU32 other) {
+        return !(start == other.start && end == other.end);
+    }
+
+    /**
+     * {@code core::ops::RangeBounds::contains} for {@code Range<u32>}.
+     */
+    @Rust(value = "core::ops::RangeBounds::contains", part = "Range<u32>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    public boolean contains(int item) {
+        return Long.compare((start & 0xffffffffL), (item & 0xffffffffL)) <= 0 && Long.compare((item & 0xffffffffL), (end & 0xffffffffL)) < 0;
+    }
+
+    /**
+     * {@code core::iter::ExactSizeIterator::len} for {@code Range<u32>}.
+     */
+    @Rust(value = "core::iter::ExactSizeIterator::len", part = "Range<u32>")
+    public long len() {
+        return Long.compare((start & 0xffffffffL), (end & 0xffffffffL)) >= 0 ? 0 : ((end & 0xffffffffL) - (start & 0xffffffffL));
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code Range<u32>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Range<u32>")
+    public static RangeU32 default_() {
+        return new RangeU32((int) 0, (int) 0);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code Range<u32>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "Range<u32>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public int sum() {
+        int total = 0;
+        for (Option<Integer> item = next(); item.isSome(); item = next()) total = U32.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code Range<u32>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "Range<u32>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public int product() {
+        int total = 1;
+        for (Option<Integer> item = next(); item.isSome(); item = next()) total = U32.mul(total, item.unwrap());
+        return total;
     }
 }

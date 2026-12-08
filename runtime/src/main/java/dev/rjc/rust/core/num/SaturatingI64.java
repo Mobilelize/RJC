@@ -343,6 +343,14 @@ public final class SaturatingI64 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "Saturating<i64>")
+    public SaturatingI64 clamp(SaturatingI64 min, SaturatingI64 max) {
+        return new SaturatingI64(I64.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "Saturating<i64>")

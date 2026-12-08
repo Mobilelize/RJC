@@ -215,10 +215,30 @@ function. 250 functions on `WrappingI8` ….
 A rule may name the trait with the arguments that choose one
 implementation: `core::ops::Shl<usize>`, `core::convert::From<u8>`.
 
-Without a rule, on purpose: `Shl`/`Shr` of the integers themselves
-(`1i32 << 40` panics with overflow checks and masks without), the
-assigning operators (`+=`), `Clone::clone_from` (`&mut self`),
-`Ord::clamp`, `Hash`, `Sum`, `Product`.
+The operators of the integers and floats have rules: `Add`, `Sub`,
+`Mul`, `Neg` (signed), `Shl`, `Shr` (count of the same type), `Div`,
+`Rem`, `BitAnd`, `BitOr`, `BitXor`, `Not`, and `Ord::clamp` (panics when
+`min > max`). Overflow panics in every build: native code is compiled
+with `overflow-checks=on` (D-2026-12-08-04). `I32.add(a, b)` is Rust's
+`a + b`; Java's `a + b` wraps, on both sides.
+
+`iter.sum()` and `iter.product()` exist on the classes that know their
+integer item type (the slice iterator, both ranges, `IntoIter`) and add
+or multiply with the same panic.
+
+Without a rule, on purpose; `ports --reach` counts these apart and
+prints the reason: the assigning operators (`+=`) and
+`Clone::clone_from` of a `Copy` value (an integer, `Wrapping`,
+`Saturating`, `NonZero`). In Java `a = a.add(b)`. A method that changes
+the object would change every variable that holds it on the JVM, where
+Rust changes one copy.
+
+Not written yet: `Shl`/`Shr` with a count of another integer type,
+`Hash`, `Sum`/`Product` of `Wrapping`, `Saturating` and the floats,
+`From<NonZero<..>>` between widths, `Div<NonZero<..>>`.
+
+`ports --reach` treats `Add<&i32> for i32` as the Java method of
+`Add<i32> for i32`: Java has no reference to a value.
 
 ### Trait functions: what `Self::Output` is
 
@@ -461,13 +481,22 @@ Decisions and limits:
   `slice.iter().copied().chain(...)`. `copied` (`core::iter::Copied`)
   does nothing on the JVM; in native code it is the Rust function and
   needs an iterator of references.
+- **Traits of ranges.** `range.clone()`, `a.eq(b)`, `a.ne(b)`,
+  `range.contains(item)` (`RangeBounds::contains`),
+  `RangeI32.default_()` (`0..0`) and, for the integer types Rust
+  implements `ExactSizeIterator` for (up to 32 bits and `usize`/`isize`
+  for `Range`, up to 16 bits for `RangeInclusive`), `range.len()`. An
+  exhausted `start..=end` contains nothing and is not equal to the same
+  bounds before the last value was taken, as in Rust.
+- **Traits of vectors.** `vec.clone()` (another vector; its capacity
+  is its length here, Rust does not say), `a.eq(b)`, `a.ne(b)`,
+  `VecI32.default_()`.
 - Not provided: `RangeFrom` (`a..`),
-  `Vec::drain`, `IntoIter::as_slice`, `Range::contains`,
-  `ExactSizeIterator::len` of a range, ranges of `char`, `start()` and
+  `Vec::drain`, `IntoIter::as_slice`, `Hash` of a range, ranges of `char`, `start()` and
   `end()` of `RangeInclusive`, `IntoIterator` for `&mut [T]` and
   `&Vec<T>`.
 
-Tests: `RustSourcesTest`, 20,760 cases printed by rustc, for every
+Tests: `RustSourcesTest`, 27,196 cases printed by rustc, for every
 integer type: ranges between the edges of the type (also empty and
 reversed ones) with each function, short ranges read to the end, forward,
 reversed, through adapters and collected; vectors read by `into_iter`;
@@ -714,7 +743,7 @@ Rules and what they produce (2026-12-07):
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-430 rules give 3,258 functions in 136 types. An integer operation is
+461 rules give 3,652 functions in 136 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -743,7 +772,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (3,213 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (3,711 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -846,14 +875,14 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   result and the whole array afterwards, so a read or write outside the
   range is caught. An iterator case starts after 0 or 1 calls of
   `next` and compares the result and the remaining elements.
-- `NativeExecutionTest`: packages the generated `RustIntegers`, runs 1,202
+- `NativeExecutionTest`: packages the generated `RustIntegers`, runs 1,359
   functions natively on the host and compares the output with the same
   rustc values. Results that are not primitives are reduced inside native
   code (`isSome` and `unwrapOr`, tuple components, `isLt` and `isGt`).
   `RustValues`, `RustVectors` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 3,213 native Rust functions
+- `generate_families.py --rustc` compiles all 3,711 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.

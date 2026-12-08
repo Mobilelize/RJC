@@ -304,6 +304,41 @@ public final class VecU8 implements IntoIterator<Byte, IntoIterU8> {
     }
 
     /**
+     * {@code core::clone::Clone::clone} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Vec<u8>", adapted = "Rust does not say what capacity the copy has; here it is the length")
+    @Override public VecU8 clone() {
+        var copy = new VecU8(length);
+        System.arraycopy(data, 0, copy.data, 0, length);
+        copy.length = length;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<u8>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
+    public boolean eq(VecU8 other) {
+        return Arrays.equals(data, 0, length, other.data, 0, other.length);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Vec<u8>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
+    public boolean ne(VecU8 other) {
+        return !Arrays.equals(data, 0, length, other.data, 0, other.length);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code Vec<u8>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Vec<u8>")
+    public static VecU8 default_() {
+        return new VecU8();
+    }
+
+    /**
      * {@code core::iter::IntoIterator::into_iter} for {@code Vec<u8>}.
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "Vec<u8>", adapted = "Rust moves the vector into the iterator; here the vector is left empty")

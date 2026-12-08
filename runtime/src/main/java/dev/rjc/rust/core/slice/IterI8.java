@@ -3,6 +3,7 @@ package dev.rjc.rust.core.slice;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.I8;
 import dev.rjc.rust.primitive.SliceI8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -181,5 +182,25 @@ public final class IterI8 implements DoubleEndedIterator<Byte, IterI8> {
         }
         end -= (int) n;
         return Option.some(data[--end]);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code core::slice::Iter<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "core::slice::Iter<i8>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public byte sum() {
+        byte total = 0;
+        for (Option<Byte> item = next(); item.isSome(); item = next()) total = I8.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code core::slice::Iter<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "core::slice::Iter<i8>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public byte product() {
+        byte total = 1;
+        for (Option<Byte> item = next(); item.isSome(); item = next()) total = I8.mul(total, item.unwrap());
+        return total;
     }
 }

@@ -956,6 +956,102 @@ public final class U16 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "u16")
+    public static char clamp(char self, char min, char max) {
+        if (Long.compare((long) min, (long) max) > 0) throw new Panic("assertion failed: min <= max"); return Long.compare((long) self, (long) min) < 0 ? min : Long.compare((long) self, (long) max) > 0 ? max : self;
+    }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Add::add", part = "u16")
+    public static char add(char self, char rhs) {
+        long exact = (long) self + (long) rhs; if (Long.compareUnsigned(exact, 0xffffL) > 0) throw new Panic("attempt to add with overflow"); return (char) (self + rhs);
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "u16")
+    public static char sub(char self, char rhs) {
+        long exact = (long) self - (long) rhs; if (Long.compareUnsigned(exact, 0xffffL) > 0) throw new Panic("attempt to subtract with overflow"); return (char) (self - rhs);
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "u16")
+    public static char mul(char self, char rhs) {
+        long exact = (long) self * (long) rhs; if (Long.compareUnsigned(exact, 0xffffL) > 0) throw new Panic("attempt to multiply with overflow"); return (char) (self * rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u16")
+    public static char shl(char self, char rhs) {
+        if (Long.compareUnsigned((long) rhs, 16) >= 0) throw new Panic("attempt to shift left with overflow"); return (char) (self << (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u16")
+    public static char shr(char self, char rhs) {
+        if (Long.compareUnsigned((long) rhs, 16) >= 0) throw new Panic("attempt to shift right with overflow"); return (char) (self >>> (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Div::div", part = "u16")
+    public static char div(char self, char rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return (char) ((long) self / (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "u16")
+    public static char rem(char self, char rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (char) ((long) self % (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "u16")
+    public static char bitand(char self, char rhs) {
+        return (char) (self & rhs);
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "u16")
+    public static char bitor(char self, char rhs) {
+        return (char) (self | rhs);
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "u16")
+    public static char bitxor(char self, char rhs) {
+        return (char) (self ^ rhs);
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Not::not", part = "u16")
+    public static char not(char self) {
+        return (char) (~self);
+    }
+
+    /**
      * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
      */
     @Rust(value = "core::convert::From::from", part = "u16", instance = "From<bool>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")

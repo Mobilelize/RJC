@@ -100,7 +100,7 @@ class RustSourcesTest {
                 cases++;
             }
         }
-        assertEquals(20760, cases);
+        assertEquals(27196, cases);
     }
 
     private static final byte[][] PAIRS_I8 = {{(byte) -128, (byte) -128}, {(byte) -128, (byte) -127}, {(byte) -128, (byte) -3}, {(byte) -128, (byte) -1}, {(byte) -128, (byte) 0}, {(byte) -128, (byte) 1}, {(byte) -128, (byte) 3}, {(byte) -128, (byte) 10}, {(byte) -128, (byte) 126}, {(byte) -128, (byte) 127}, {(byte) -127, (byte) -128}, {(byte) -127, (byte) -127}, {(byte) -127, (byte) -3}, {(byte) -127, (byte) -1}, {(byte) -127, (byte) 0}, {(byte) -127, (byte) 1}, {(byte) -127, (byte) 3}, {(byte) -127, (byte) 10}, {(byte) -127, (byte) 126}, {(byte) -127, (byte) 127}, {(byte) -3, (byte) -128}, {(byte) -3, (byte) -127}, {(byte) -3, (byte) -3}, {(byte) -3, (byte) -1}, {(byte) -3, (byte) 0}, {(byte) -3, (byte) 1}, {(byte) -3, (byte) 3}, {(byte) -3, (byte) 10}, {(byte) -3, (byte) 126}, {(byte) -3, (byte) 127}, {(byte) -1, (byte) -128}, {(byte) -1, (byte) -127}, {(byte) -1, (byte) -3}, {(byte) -1, (byte) -1}, {(byte) -1, (byte) 0}, {(byte) -1, (byte) 1}, {(byte) -1, (byte) 3}, {(byte) -1, (byte) 10}, {(byte) -1, (byte) 126}, {(byte) -1, (byte) 127}, {(byte) 0, (byte) -128}, {(byte) 0, (byte) -127}, {(byte) 0, (byte) -3}, {(byte) 0, (byte) -1}, {(byte) 0, (byte) 0}, {(byte) 0, (byte) 1}, {(byte) 0, (byte) 3}, {(byte) 0, (byte) 10}, {(byte) 0, (byte) 126}, {(byte) 0, (byte) 127}, {(byte) 1, (byte) -128}, {(byte) 1, (byte) -127}, {(byte) 1, (byte) -3}, {(byte) 1, (byte) -1}, {(byte) 1, (byte) 0}, {(byte) 1, (byte) 1}, {(byte) 1, (byte) 3}, {(byte) 1, (byte) 10}, {(byte) 1, (byte) 126}, {(byte) 1, (byte) 127}, {(byte) 3, (byte) -128}, {(byte) 3, (byte) -127}, {(byte) 3, (byte) -3}, {(byte) 3, (byte) -1}, {(byte) 3, (byte) 0}, {(byte) 3, (byte) 1}, {(byte) 3, (byte) 3}, {(byte) 3, (byte) 10}, {(byte) 3, (byte) 126}, {(byte) 3, (byte) 127}, {(byte) 10, (byte) -128}, {(byte) 10, (byte) -127}, {(byte) 10, (byte) -3}, {(byte) 10, (byte) -1}, {(byte) 10, (byte) 0}, {(byte) 10, (byte) 1}, {(byte) 10, (byte) 3}, {(byte) 10, (byte) 10}, {(byte) 10, (byte) 126}, {(byte) 10, (byte) 127}, {(byte) 126, (byte) -128}, {(byte) 126, (byte) -127}, {(byte) 126, (byte) -3}, {(byte) 126, (byte) -1}, {(byte) 126, (byte) 0}, {(byte) 126, (byte) 1}, {(byte) 126, (byte) 3}, {(byte) 126, (byte) 10}, {(byte) 126, (byte) 126}, {(byte) 126, (byte) 127}, {(byte) 127, (byte) -128}, {(byte) 127, (byte) -127}, {(byte) 127, (byte) -3}, {(byte) 127, (byte) -1}, {(byte) 127, (byte) 0}, {(byte) 127, (byte) 1}, {(byte) 127, (byte) 3}, {(byte) 127, (byte) 10}, {(byte) 127, (byte) 126}, {(byte) 127, (byte) 127}};
@@ -109,43 +109,60 @@ class RustSourcesTest {
 
     private static String runI8(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.next()) + " " + showI8(r.nextBack()) + " " + showI8(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.next()) + " " + showI8(r.nextBack()) + " " + showI8(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.last()); }
-            case "max" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.max()); }
-            case "min" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield showI8(r.min()); }
-            case "empty" -> { var r = new RangeI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveI8(PAIRS_I8[index][0], PAIRS_I8[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeI8(SMALL_I8[index][0], SMALL_I8[index][1]); yield drainI8(r); }
-            case "to_drain" -> { var r = new RangeInclusiveI8(SMALL_I8[index][0], SMALL_I8[index][1]); yield drainI8(r); }
-            case "rev" -> { var r = new RangeI8(SMALL_I8[index][0], SMALL_I8[index][1]); yield drainI8(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveI8(SMALL_I8[index][0], SMALL_I8[index][1]); yield drainI8(r.rev()); }
-            case "steps" -> { var r = new RangeI8(SMALL_I8[index][0], SMALL_I8[index][1]); yield drainI8(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveI8(SMALL_I8[index][0], SMALL_I8[index][1]); yield drainI8(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeI8(SMALL_I8[index][0], SMALL_I8[index][1]); yield VecI8.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveI8(SMALL_I8[index][0], SMALL_I8[index][1]); yield VecI8.fromIter(r).toString(); }
+            case "ends" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.next()) + " " + showI8(r.nextBack()) + " " + showI8(r.next()) + " " + r; }
+            case "nth0" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.nth(0L)) + " " + r; }
+            case "nth2" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.nth(2L)) + " " + r; }
+            case "nth300" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.nthBack(300L)) + " " + r; }
+            case "count" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.last()); }
+            case "max" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.max()); }
+            case "min" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield showI8(r.min()); }
+            case "empty" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((byte) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "len" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "default" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeI8(start, end); yield RangeI8.default_().toString(); }
+            case "to_ends" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.next()) + " " + showI8(r.nextBack()) + " " + showI8(r.next()) + " " + r; }
+            case "to_nth0" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.last()); }
+            case "to_max" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.max()); }
+            case "to_min" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield showI8(r.min()); }
+            case "to_empty" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((byte) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_len" -> { byte start = PAIRS_I8[index][0], end = PAIRS_I8[index][1]; var r = new RangeInclusiveI8(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "drain" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield drainI8(r); }
+            case "rev" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield drainI8(r.rev()); }
+            case "steps" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield drainI8(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield VecI8.fromIter(r).toString(); }
+            case "sum" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield textI8(r.sum()); }
+            case "product" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield textI8(r.product()); }
+            case "to_drain" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield drainI8(r); }
+            case "to_rev" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield drainI8(r.rev()); }
+            case "to_steps" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield drainI8(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield VecI8.fromIter(r).toString(); }
+            case "to_sum" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield textI8(r.sum()); }
+            case "to_product" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield textI8(r.product()); }
             case "into" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield drainI8(v.intoIter()); }
             case "intorev" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield drainI8(v.intoIter().rev()); }
             case "intomax" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield showI8(v.intoIter().max()); }
             case "intomin" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield showI8(v.intoIter().min()); }
             case "intomid" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield midI8(v.intoIter()); }
+            case "slicesum" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield textI8(SliceI8.of(d).iter().sum()); }
+            case "sliceproduct" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield textI8(SliceI8.of(d).iter().product()); }
+            case "intosum" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield textI8(v.intoIter().sum()); }
+            case "intoproduct" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield textI8(v.intoIter().product()); }
+            case "vecclone" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); var c = v.clone(); c.push((byte) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield VecI8.default_() + " " + VecI8.default_().capacity(); }
             case "fromslice" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield VecI8.fromIter(SliceI8.of(d).iter()).toString(); }
             case "fromfilter" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield VecI8.fromIter(SliceI8.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield VecI8.fromIter(v).toString(); }
@@ -155,6 +172,10 @@ class RustSourcesTest {
             case "extend" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield extendedI8(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textI8(byte value) {
+        return String.valueOf(value);
     }
 
     private static String showI8(Option<Byte> option) {
@@ -202,43 +223,60 @@ class RustSourcesTest {
 
     private static String runI16(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.next()) + " " + showI16(r.nextBack()) + " " + showI16(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.next()) + " " + showI16(r.nextBack()) + " " + showI16(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.last()); }
-            case "max" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.max()); }
-            case "min" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield showI16(r.min()); }
-            case "empty" -> { var r = new RangeI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveI16(PAIRS_I16[index][0], PAIRS_I16[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeI16(SMALL_I16[index][0], SMALL_I16[index][1]); yield drainI16(r); }
-            case "to_drain" -> { var r = new RangeInclusiveI16(SMALL_I16[index][0], SMALL_I16[index][1]); yield drainI16(r); }
-            case "rev" -> { var r = new RangeI16(SMALL_I16[index][0], SMALL_I16[index][1]); yield drainI16(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveI16(SMALL_I16[index][0], SMALL_I16[index][1]); yield drainI16(r.rev()); }
-            case "steps" -> { var r = new RangeI16(SMALL_I16[index][0], SMALL_I16[index][1]); yield drainI16(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveI16(SMALL_I16[index][0], SMALL_I16[index][1]); yield drainI16(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeI16(SMALL_I16[index][0], SMALL_I16[index][1]); yield VecI16.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveI16(SMALL_I16[index][0], SMALL_I16[index][1]); yield VecI16.fromIter(r).toString(); }
+            case "ends" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.next()) + " " + showI16(r.nextBack()) + " " + showI16(r.next()) + " " + r; }
+            case "nth0" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.nth(0L)) + " " + r; }
+            case "nth2" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.nth(2L)) + " " + r; }
+            case "nth300" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.nthBack(300L)) + " " + r; }
+            case "count" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.last()); }
+            case "max" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.max()); }
+            case "min" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield showI16(r.min()); }
+            case "empty" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((short) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "len" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "default" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeI16(start, end); yield RangeI16.default_().toString(); }
+            case "to_ends" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.next()) + " " + showI16(r.nextBack()) + " " + showI16(r.next()) + " " + r; }
+            case "to_nth0" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.last()); }
+            case "to_max" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.max()); }
+            case "to_min" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield showI16(r.min()); }
+            case "to_empty" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((short) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_len" -> { short start = PAIRS_I16[index][0], end = PAIRS_I16[index][1]; var r = new RangeInclusiveI16(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "drain" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield drainI16(r); }
+            case "rev" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield drainI16(r.rev()); }
+            case "steps" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield drainI16(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield VecI16.fromIter(r).toString(); }
+            case "sum" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield textI16(r.sum()); }
+            case "product" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield textI16(r.product()); }
+            case "to_drain" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield drainI16(r); }
+            case "to_rev" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield drainI16(r.rev()); }
+            case "to_steps" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield drainI16(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield VecI16.fromIter(r).toString(); }
+            case "to_sum" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield textI16(r.sum()); }
+            case "to_product" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield textI16(r.product()); }
             case "into" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield drainI16(v.intoIter()); }
             case "intorev" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield drainI16(v.intoIter().rev()); }
             case "intomax" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield showI16(v.intoIter().max()); }
             case "intomin" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield showI16(v.intoIter().min()); }
             case "intomid" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield midI16(v.intoIter()); }
+            case "slicesum" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield textI16(SliceI16.of(d).iter().sum()); }
+            case "sliceproduct" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield textI16(SliceI16.of(d).iter().product()); }
+            case "intosum" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield textI16(v.intoIter().sum()); }
+            case "intoproduct" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield textI16(v.intoIter().product()); }
+            case "vecclone" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); var c = v.clone(); c.push((short) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield VecI16.default_() + " " + VecI16.default_().capacity(); }
             case "fromslice" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield VecI16.fromIter(SliceI16.of(d).iter()).toString(); }
             case "fromfilter" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield VecI16.fromIter(SliceI16.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield VecI16.fromIter(v).toString(); }
@@ -248,6 +286,10 @@ class RustSourcesTest {
             case "extend" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield extendedI16(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textI16(short value) {
+        return String.valueOf(value);
     }
 
     private static String showI16(Option<Short> option) {
@@ -295,43 +337,59 @@ class RustSourcesTest {
 
     private static String runI32(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.next()) + " " + showI32(r.nextBack()) + " " + showI32(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.next()) + " " + showI32(r.nextBack()) + " " + showI32(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.last()); }
-            case "max" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.max()); }
-            case "min" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield showI32(r.min()); }
-            case "empty" -> { var r = new RangeI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveI32(PAIRS_I32[index][0], PAIRS_I32[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeI32(SMALL_I32[index][0], SMALL_I32[index][1]); yield drainI32(r); }
-            case "to_drain" -> { var r = new RangeInclusiveI32(SMALL_I32[index][0], SMALL_I32[index][1]); yield drainI32(r); }
-            case "rev" -> { var r = new RangeI32(SMALL_I32[index][0], SMALL_I32[index][1]); yield drainI32(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveI32(SMALL_I32[index][0], SMALL_I32[index][1]); yield drainI32(r.rev()); }
-            case "steps" -> { var r = new RangeI32(SMALL_I32[index][0], SMALL_I32[index][1]); yield drainI32(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveI32(SMALL_I32[index][0], SMALL_I32[index][1]); yield drainI32(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeI32(SMALL_I32[index][0], SMALL_I32[index][1]); yield VecI32.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveI32(SMALL_I32[index][0], SMALL_I32[index][1]); yield VecI32.fromIter(r).toString(); }
+            case "ends" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.next()) + " " + showI32(r.nextBack()) + " " + showI32(r.next()) + " " + r; }
+            case "nth0" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.nth(0L)) + " " + r; }
+            case "nth2" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.nth(2L)) + " " + r; }
+            case "nth300" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.nthBack(300L)) + " " + r; }
+            case "count" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.last()); }
+            case "max" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.max()); }
+            case "min" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield showI32(r.min()); }
+            case "empty" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((int) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "len" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "default" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeI32(start, end); yield RangeI32.default_().toString(); }
+            case "to_ends" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.next()) + " " + showI32(r.nextBack()) + " " + showI32(r.next()) + " " + r; }
+            case "to_nth0" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.last()); }
+            case "to_max" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.max()); }
+            case "to_min" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield showI32(r.min()); }
+            case "to_empty" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { int start = PAIRS_I32[index][0], end = PAIRS_I32[index][1]; var r = new RangeInclusiveI32(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((int) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "drain" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r); }
+            case "rev" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r.rev()); }
+            case "steps" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield VecI32.fromIter(r).toString(); }
+            case "sum" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield textI32(r.sum()); }
+            case "product" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield textI32(r.product()); }
+            case "to_drain" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield drainI32(r); }
+            case "to_rev" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield drainI32(r.rev()); }
+            case "to_steps" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield drainI32(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield VecI32.fromIter(r).toString(); }
+            case "to_sum" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield textI32(r.sum()); }
+            case "to_product" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield textI32(r.product()); }
             case "into" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield drainI32(v.intoIter()); }
             case "intorev" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield drainI32(v.intoIter().rev()); }
             case "intomax" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield showI32(v.intoIter().max()); }
             case "intomin" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield showI32(v.intoIter().min()); }
             case "intomid" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield midI32(v.intoIter()); }
+            case "slicesum" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield textI32(SliceI32.of(d).iter().sum()); }
+            case "sliceproduct" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield textI32(SliceI32.of(d).iter().product()); }
+            case "intosum" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield textI32(v.intoIter().sum()); }
+            case "intoproduct" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield textI32(v.intoIter().product()); }
+            case "vecclone" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); var c = v.clone(); c.push((int) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield VecI32.default_() + " " + VecI32.default_().capacity(); }
             case "fromslice" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield VecI32.fromIter(SliceI32.of(d).iter()).toString(); }
             case "fromfilter" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield VecI32.fromIter(SliceI32.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield VecI32.fromIter(v).toString(); }
@@ -341,6 +399,10 @@ class RustSourcesTest {
             case "extend" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield extendedI32(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textI32(int value) {
+        return String.valueOf(value);
     }
 
     private static String showI32(Option<Integer> option) {
@@ -388,43 +450,58 @@ class RustSourcesTest {
 
     private static String runI64(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.next()) + " " + showI64(r.nextBack()) + " " + showI64(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.next()) + " " + showI64(r.nextBack()) + " " + showI64(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.last()); }
-            case "max" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.max()); }
-            case "min" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield showI64(r.min()); }
-            case "empty" -> { var r = new RangeI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveI64(PAIRS_I64[index][0], PAIRS_I64[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeI64(SMALL_I64[index][0], SMALL_I64[index][1]); yield drainI64(r); }
-            case "to_drain" -> { var r = new RangeInclusiveI64(SMALL_I64[index][0], SMALL_I64[index][1]); yield drainI64(r); }
-            case "rev" -> { var r = new RangeI64(SMALL_I64[index][0], SMALL_I64[index][1]); yield drainI64(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveI64(SMALL_I64[index][0], SMALL_I64[index][1]); yield drainI64(r.rev()); }
-            case "steps" -> { var r = new RangeI64(SMALL_I64[index][0], SMALL_I64[index][1]); yield drainI64(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveI64(SMALL_I64[index][0], SMALL_I64[index][1]); yield drainI64(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeI64(SMALL_I64[index][0], SMALL_I64[index][1]); yield VecI64.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveI64(SMALL_I64[index][0], SMALL_I64[index][1]); yield VecI64.fromIter(r).toString(); }
+            case "ends" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.next()) + " " + showI64(r.nextBack()) + " " + showI64(r.next()) + " " + r; }
+            case "nth0" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.nth(0L)) + " " + r; }
+            case "nth2" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.nth(2L)) + " " + r; }
+            case "nth300" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.nthBack(300L)) + " " + r; }
+            case "count" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.last()); }
+            case "max" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.max()); }
+            case "min" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield showI64(r.min()); }
+            case "empty" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "default" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeI64(start, end); yield RangeI64.default_().toString(); }
+            case "to_ends" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.next()) + " " + showI64(r.nextBack()) + " " + showI64(r.next()) + " " + r; }
+            case "to_nth0" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.last()); }
+            case "to_max" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.max()); }
+            case "to_min" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield showI64(r.min()); }
+            case "to_empty" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { long start = PAIRS_I64[index][0], end = PAIRS_I64[index][1]; var r = new RangeInclusiveI64(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "drain" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r); }
+            case "rev" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r.rev()); }
+            case "steps" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield VecI64.fromIter(r).toString(); }
+            case "sum" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield textI64(r.sum()); }
+            case "product" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield textI64(r.product()); }
+            case "to_drain" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield drainI64(r); }
+            case "to_rev" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield drainI64(r.rev()); }
+            case "to_steps" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield drainI64(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield VecI64.fromIter(r).toString(); }
+            case "to_sum" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield textI64(r.sum()); }
+            case "to_product" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield textI64(r.product()); }
             case "into" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield drainI64(v.intoIter()); }
             case "intorev" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield drainI64(v.intoIter().rev()); }
             case "intomax" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield showI64(v.intoIter().max()); }
             case "intomin" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield showI64(v.intoIter().min()); }
             case "intomid" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield midI64(v.intoIter()); }
+            case "slicesum" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield textI64(SliceI64.of(d).iter().sum()); }
+            case "sliceproduct" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield textI64(SliceI64.of(d).iter().product()); }
+            case "intosum" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield textI64(v.intoIter().sum()); }
+            case "intoproduct" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield textI64(v.intoIter().product()); }
+            case "vecclone" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); var c = v.clone(); c.push((long) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield VecI64.default_() + " " + VecI64.default_().capacity(); }
             case "fromslice" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield VecI64.fromIter(SliceI64.of(d).iter()).toString(); }
             case "fromfilter" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield VecI64.fromIter(SliceI64.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield VecI64.fromIter(v).toString(); }
@@ -434,6 +511,10 @@ class RustSourcesTest {
             case "extend" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield extendedI64(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textI64(long value) {
+        return String.valueOf(value);
     }
 
     private static String showI64(Option<Long> option) {
@@ -481,43 +562,59 @@ class RustSourcesTest {
 
     private static String runISize(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.next()) + " " + showISize(r.nextBack()) + " " + showISize(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.next()) + " " + showISize(r.nextBack()) + " " + showISize(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.last()); }
-            case "max" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.max()); }
-            case "min" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield showISize(r.min()); }
-            case "empty" -> { var r = new RangeISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveISize(PAIRS_ISize[index][0], PAIRS_ISize[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeISize(SMALL_ISize[index][0], SMALL_ISize[index][1]); yield drainISize(r); }
-            case "to_drain" -> { var r = new RangeInclusiveISize(SMALL_ISize[index][0], SMALL_ISize[index][1]); yield drainISize(r); }
-            case "rev" -> { var r = new RangeISize(SMALL_ISize[index][0], SMALL_ISize[index][1]); yield drainISize(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveISize(SMALL_ISize[index][0], SMALL_ISize[index][1]); yield drainISize(r.rev()); }
-            case "steps" -> { var r = new RangeISize(SMALL_ISize[index][0], SMALL_ISize[index][1]); yield drainISize(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveISize(SMALL_ISize[index][0], SMALL_ISize[index][1]); yield drainISize(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeISize(SMALL_ISize[index][0], SMALL_ISize[index][1]); yield VecISize.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveISize(SMALL_ISize[index][0], SMALL_ISize[index][1]); yield VecISize.fromIter(r).toString(); }
+            case "ends" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.next()) + " " + showISize(r.nextBack()) + " " + showISize(r.next()) + " " + r; }
+            case "nth0" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.nth(0L)) + " " + r; }
+            case "nth2" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.nth(2L)) + " " + r; }
+            case "nth300" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.nthBack(300L)) + " " + r; }
+            case "count" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.last()); }
+            case "max" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.max()); }
+            case "min" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield showISize(r.min()); }
+            case "empty" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "len" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "default" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeISize(start, end); yield RangeISize.default_().toString(); }
+            case "to_ends" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.next()) + " " + showISize(r.nextBack()) + " " + showISize(r.next()) + " " + r; }
+            case "to_nth0" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.last()); }
+            case "to_max" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.max()); }
+            case "to_min" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield showISize(r.min()); }
+            case "to_empty" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { long start = PAIRS_ISize[index][0], end = PAIRS_ISize[index][1]; var r = new RangeInclusiveISize(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "drain" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r); }
+            case "rev" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r.rev()); }
+            case "steps" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield VecISize.fromIter(r).toString(); }
+            case "sum" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield textISize(r.sum()); }
+            case "product" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield textISize(r.product()); }
+            case "to_drain" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield drainISize(r); }
+            case "to_rev" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield drainISize(r.rev()); }
+            case "to_steps" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield drainISize(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield VecISize.fromIter(r).toString(); }
+            case "to_sum" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield textISize(r.sum()); }
+            case "to_product" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield textISize(r.product()); }
             case "into" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield drainISize(v.intoIter()); }
             case "intorev" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield drainISize(v.intoIter().rev()); }
             case "intomax" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield showISize(v.intoIter().max()); }
             case "intomin" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield showISize(v.intoIter().min()); }
             case "intomid" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield midISize(v.intoIter()); }
+            case "slicesum" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield textISize(SliceISize.of(d).iter().sum()); }
+            case "sliceproduct" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield textISize(SliceISize.of(d).iter().product()); }
+            case "intosum" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield textISize(v.intoIter().sum()); }
+            case "intoproduct" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield textISize(v.intoIter().product()); }
+            case "vecclone" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); var c = v.clone(); c.push((long) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield VecISize.default_() + " " + VecISize.default_().capacity(); }
             case "fromslice" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield VecISize.fromIter(SliceISize.of(d).iter()).toString(); }
             case "fromfilter" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield VecISize.fromIter(SliceISize.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield VecISize.fromIter(v).toString(); }
@@ -527,6 +624,10 @@ class RustSourcesTest {
             case "extend" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield extendedISize(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textISize(long value) {
+        return String.valueOf(value);
     }
 
     private static String showISize(Option<Long> option) {
@@ -574,43 +675,60 @@ class RustSourcesTest {
 
     private static String runU8(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.next()) + " " + showU8(r.nextBack()) + " " + showU8(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.next()) + " " + showU8(r.nextBack()) + " " + showU8(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.last()); }
-            case "max" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.max()); }
-            case "min" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield showU8(r.min()); }
-            case "empty" -> { var r = new RangeU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveU8(PAIRS_U8[index][0], PAIRS_U8[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeU8(SMALL_U8[index][0], SMALL_U8[index][1]); yield drainU8(r); }
-            case "to_drain" -> { var r = new RangeInclusiveU8(SMALL_U8[index][0], SMALL_U8[index][1]); yield drainU8(r); }
-            case "rev" -> { var r = new RangeU8(SMALL_U8[index][0], SMALL_U8[index][1]); yield drainU8(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveU8(SMALL_U8[index][0], SMALL_U8[index][1]); yield drainU8(r.rev()); }
-            case "steps" -> { var r = new RangeU8(SMALL_U8[index][0], SMALL_U8[index][1]); yield drainU8(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveU8(SMALL_U8[index][0], SMALL_U8[index][1]); yield drainU8(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeU8(SMALL_U8[index][0], SMALL_U8[index][1]); yield VecU8.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveU8(SMALL_U8[index][0], SMALL_U8[index][1]); yield VecU8.fromIter(r).toString(); }
+            case "ends" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.next()) + " " + showU8(r.nextBack()) + " " + showU8(r.next()) + " " + r; }
+            case "nth0" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.nth(0L)) + " " + r; }
+            case "nth2" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.nth(2L)) + " " + r; }
+            case "nth300" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.nthBack(300L)) + " " + r; }
+            case "count" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.last()); }
+            case "max" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.max()); }
+            case "min" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield showU8(r.min()); }
+            case "empty" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((byte) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "len" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "default" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeU8(start, end); yield RangeU8.default_().toString(); }
+            case "to_ends" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.next()) + " " + showU8(r.nextBack()) + " " + showU8(r.next()) + " " + r; }
+            case "to_nth0" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.last()); }
+            case "to_max" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.max()); }
+            case "to_min" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield showU8(r.min()); }
+            case "to_empty" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((byte) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_len" -> { byte start = PAIRS_U8[index][0], end = PAIRS_U8[index][1]; var r = new RangeInclusiveU8(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "drain" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield drainU8(r); }
+            case "rev" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield drainU8(r.rev()); }
+            case "steps" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield drainU8(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield VecU8.fromIter(r).toString(); }
+            case "sum" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield textU8(r.sum()); }
+            case "product" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield textU8(r.product()); }
+            case "to_drain" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield drainU8(r); }
+            case "to_rev" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield drainU8(r.rev()); }
+            case "to_steps" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield drainU8(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield VecU8.fromIter(r).toString(); }
+            case "to_sum" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield textU8(r.sum()); }
+            case "to_product" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield textU8(r.product()); }
             case "into" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield drainU8(v.intoIter()); }
             case "intorev" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield drainU8(v.intoIter().rev()); }
             case "intomax" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield showU8(v.intoIter().max()); }
             case "intomin" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield showU8(v.intoIter().min()); }
             case "intomid" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield midU8(v.intoIter()); }
+            case "slicesum" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield textU8(SliceU8.of(d).iter().sum()); }
+            case "sliceproduct" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield textU8(SliceU8.of(d).iter().product()); }
+            case "intosum" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield textU8(v.intoIter().sum()); }
+            case "intoproduct" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield textU8(v.intoIter().product()); }
+            case "vecclone" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); var c = v.clone(); c.push((byte) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield VecU8.default_() + " " + VecU8.default_().capacity(); }
             case "fromslice" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield VecU8.fromIter(SliceU8.of(d).iter()).toString(); }
             case "fromfilter" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield VecU8.fromIter(SliceU8.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield VecU8.fromIter(v).toString(); }
@@ -620,6 +738,10 @@ class RustSourcesTest {
             case "extend" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield extendedU8(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textU8(byte value) {
+        return String.valueOf((value & 0xff));
     }
 
     private static String showU8(Option<Byte> option) {
@@ -667,43 +789,60 @@ class RustSourcesTest {
 
     private static String runU16(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.next()) + " " + showU16(r.nextBack()) + " " + showU16(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.next()) + " " + showU16(r.nextBack()) + " " + showU16(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.last()); }
-            case "max" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.max()); }
-            case "min" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield showU16(r.min()); }
-            case "empty" -> { var r = new RangeU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveU16(PAIRS_U16[index][0], PAIRS_U16[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeU16(SMALL_U16[index][0], SMALL_U16[index][1]); yield drainU16(r); }
-            case "to_drain" -> { var r = new RangeInclusiveU16(SMALL_U16[index][0], SMALL_U16[index][1]); yield drainU16(r); }
-            case "rev" -> { var r = new RangeU16(SMALL_U16[index][0], SMALL_U16[index][1]); yield drainU16(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveU16(SMALL_U16[index][0], SMALL_U16[index][1]); yield drainU16(r.rev()); }
-            case "steps" -> { var r = new RangeU16(SMALL_U16[index][0], SMALL_U16[index][1]); yield drainU16(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveU16(SMALL_U16[index][0], SMALL_U16[index][1]); yield drainU16(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeU16(SMALL_U16[index][0], SMALL_U16[index][1]); yield VecU16.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveU16(SMALL_U16[index][0], SMALL_U16[index][1]); yield VecU16.fromIter(r).toString(); }
+            case "ends" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.next()) + " " + showU16(r.nextBack()) + " " + showU16(r.next()) + " " + r; }
+            case "nth0" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.nth(0L)) + " " + r; }
+            case "nth2" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.nth(2L)) + " " + r; }
+            case "nth300" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.nthBack(300L)) + " " + r; }
+            case "count" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.last()); }
+            case "max" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.max()); }
+            case "min" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield showU16(r.min()); }
+            case "empty" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((char) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "len" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "default" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeU16(start, end); yield RangeU16.default_().toString(); }
+            case "to_ends" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.next()) + " " + showU16(r.nextBack()) + " " + showU16(r.next()) + " " + r; }
+            case "to_nth0" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.last()); }
+            case "to_max" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.max()); }
+            case "to_min" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield showU16(r.min()); }
+            case "to_empty" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((char) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "to_len" -> { char start = PAIRS_U16[index][0], end = PAIRS_U16[index][1]; var r = new RangeInclusiveU16(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "drain" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield drainU16(r); }
+            case "rev" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield drainU16(r.rev()); }
+            case "steps" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield drainU16(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield VecU16.fromIter(r).toString(); }
+            case "sum" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield textU16(r.sum()); }
+            case "product" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield textU16(r.product()); }
+            case "to_drain" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield drainU16(r); }
+            case "to_rev" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield drainU16(r.rev()); }
+            case "to_steps" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield drainU16(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield VecU16.fromIter(r).toString(); }
+            case "to_sum" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield textU16(r.sum()); }
+            case "to_product" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield textU16(r.product()); }
             case "into" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield drainU16(v.intoIter()); }
             case "intorev" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield drainU16(v.intoIter().rev()); }
             case "intomax" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield showU16(v.intoIter().max()); }
             case "intomin" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield showU16(v.intoIter().min()); }
             case "intomid" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield midU16(v.intoIter()); }
+            case "slicesum" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield textU16(SliceU16.of(d).iter().sum()); }
+            case "sliceproduct" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield textU16(SliceU16.of(d).iter().product()); }
+            case "intosum" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield textU16(v.intoIter().sum()); }
+            case "intoproduct" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield textU16(v.intoIter().product()); }
+            case "vecclone" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); var c = v.clone(); c.push((char) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield VecU16.default_() + " " + VecU16.default_().capacity(); }
             case "fromslice" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield VecU16.fromIter(SliceU16.of(d).iter()).toString(); }
             case "fromfilter" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield VecU16.fromIter(SliceU16.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield VecU16.fromIter(v).toString(); }
@@ -713,6 +852,10 @@ class RustSourcesTest {
             case "extend" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield extendedU16(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textU16(char value) {
+        return String.valueOf((int) value);
     }
 
     private static String showU16(Option<Character> option) {
@@ -760,43 +903,59 @@ class RustSourcesTest {
 
     private static String runU32(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.next()) + " " + showU32(r.nextBack()) + " " + showU32(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.next()) + " " + showU32(r.nextBack()) + " " + showU32(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.last()); }
-            case "max" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.max()); }
-            case "min" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield showU32(r.min()); }
-            case "empty" -> { var r = new RangeU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveU32(PAIRS_U32[index][0], PAIRS_U32[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeU32(SMALL_U32[index][0], SMALL_U32[index][1]); yield drainU32(r); }
-            case "to_drain" -> { var r = new RangeInclusiveU32(SMALL_U32[index][0], SMALL_U32[index][1]); yield drainU32(r); }
-            case "rev" -> { var r = new RangeU32(SMALL_U32[index][0], SMALL_U32[index][1]); yield drainU32(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveU32(SMALL_U32[index][0], SMALL_U32[index][1]); yield drainU32(r.rev()); }
-            case "steps" -> { var r = new RangeU32(SMALL_U32[index][0], SMALL_U32[index][1]); yield drainU32(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveU32(SMALL_U32[index][0], SMALL_U32[index][1]); yield drainU32(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeU32(SMALL_U32[index][0], SMALL_U32[index][1]); yield VecU32.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveU32(SMALL_U32[index][0], SMALL_U32[index][1]); yield VecU32.fromIter(r).toString(); }
+            case "ends" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.next()) + " " + showU32(r.nextBack()) + " " + showU32(r.next()) + " " + r; }
+            case "nth0" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.nth(0L)) + " " + r; }
+            case "nth2" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.nth(2L)) + " " + r; }
+            case "nth300" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.nthBack(300L)) + " " + r; }
+            case "count" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.last()); }
+            case "max" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.max()); }
+            case "min" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield showU32(r.min()); }
+            case "empty" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((int) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "len" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "default" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeU32(start, end); yield RangeU32.default_().toString(); }
+            case "to_ends" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.next()) + " " + showU32(r.nextBack()) + " " + showU32(r.next()) + " " + r; }
+            case "to_nth0" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.last()); }
+            case "to_max" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.max()); }
+            case "to_min" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield showU32(r.min()); }
+            case "to_empty" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { int start = PAIRS_U32[index][0], end = PAIRS_U32[index][1]; var r = new RangeInclusiveU32(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((int) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "drain" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r); }
+            case "rev" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r.rev()); }
+            case "steps" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield VecU32.fromIter(r).toString(); }
+            case "sum" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield textU32(r.sum()); }
+            case "product" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield textU32(r.product()); }
+            case "to_drain" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield drainU32(r); }
+            case "to_rev" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield drainU32(r.rev()); }
+            case "to_steps" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield drainU32(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield VecU32.fromIter(r).toString(); }
+            case "to_sum" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield textU32(r.sum()); }
+            case "to_product" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield textU32(r.product()); }
             case "into" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield drainU32(v.intoIter()); }
             case "intorev" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield drainU32(v.intoIter().rev()); }
             case "intomax" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield showU32(v.intoIter().max()); }
             case "intomin" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield showU32(v.intoIter().min()); }
             case "intomid" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield midU32(v.intoIter()); }
+            case "slicesum" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield textU32(SliceU32.of(d).iter().sum()); }
+            case "sliceproduct" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield textU32(SliceU32.of(d).iter().product()); }
+            case "intosum" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield textU32(v.intoIter().sum()); }
+            case "intoproduct" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield textU32(v.intoIter().product()); }
+            case "vecclone" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); var c = v.clone(); c.push((int) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield VecU32.default_() + " " + VecU32.default_().capacity(); }
             case "fromslice" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield VecU32.fromIter(SliceU32.of(d).iter()).toString(); }
             case "fromfilter" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield VecU32.fromIter(SliceU32.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield VecU32.fromIter(v).toString(); }
@@ -806,6 +965,10 @@ class RustSourcesTest {
             case "extend" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield extendedU32(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textU32(int value) {
+        return String.valueOf((value & 0xffffffffL));
     }
 
     private static String showU32(Option<Integer> option) {
@@ -853,43 +1016,58 @@ class RustSourcesTest {
 
     private static String runU64(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.next()) + " " + showU64(r.nextBack()) + " " + showU64(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.next()) + " " + showU64(r.nextBack()) + " " + showU64(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.last()); }
-            case "max" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.max()); }
-            case "min" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield showU64(r.min()); }
-            case "empty" -> { var r = new RangeU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveU64(PAIRS_U64[index][0], PAIRS_U64[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeU64(SMALL_U64[index][0], SMALL_U64[index][1]); yield drainU64(r); }
-            case "to_drain" -> { var r = new RangeInclusiveU64(SMALL_U64[index][0], SMALL_U64[index][1]); yield drainU64(r); }
-            case "rev" -> { var r = new RangeU64(SMALL_U64[index][0], SMALL_U64[index][1]); yield drainU64(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveU64(SMALL_U64[index][0], SMALL_U64[index][1]); yield drainU64(r.rev()); }
-            case "steps" -> { var r = new RangeU64(SMALL_U64[index][0], SMALL_U64[index][1]); yield drainU64(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveU64(SMALL_U64[index][0], SMALL_U64[index][1]); yield drainU64(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeU64(SMALL_U64[index][0], SMALL_U64[index][1]); yield VecU64.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveU64(SMALL_U64[index][0], SMALL_U64[index][1]); yield VecU64.fromIter(r).toString(); }
+            case "ends" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.next()) + " " + showU64(r.nextBack()) + " " + showU64(r.next()) + " " + r; }
+            case "nth0" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.nth(0L)) + " " + r; }
+            case "nth2" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.nth(2L)) + " " + r; }
+            case "nth300" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.nthBack(300L)) + " " + r; }
+            case "count" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.last()); }
+            case "max" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.max()); }
+            case "min" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield showU64(r.min()); }
+            case "empty" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "default" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeU64(start, end); yield RangeU64.default_().toString(); }
+            case "to_ends" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.next()) + " " + showU64(r.nextBack()) + " " + showU64(r.next()) + " " + r; }
+            case "to_nth0" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.last()); }
+            case "to_max" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.max()); }
+            case "to_min" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield showU64(r.min()); }
+            case "to_empty" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { long start = PAIRS_U64[index][0], end = PAIRS_U64[index][1]; var r = new RangeInclusiveU64(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "drain" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r); }
+            case "rev" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r.rev()); }
+            case "steps" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield VecU64.fromIter(r).toString(); }
+            case "sum" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield textU64(r.sum()); }
+            case "product" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield textU64(r.product()); }
+            case "to_drain" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield drainU64(r); }
+            case "to_rev" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield drainU64(r.rev()); }
+            case "to_steps" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield drainU64(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield VecU64.fromIter(r).toString(); }
+            case "to_sum" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield textU64(r.sum()); }
+            case "to_product" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield textU64(r.product()); }
             case "into" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield drainU64(v.intoIter()); }
             case "intorev" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield drainU64(v.intoIter().rev()); }
             case "intomax" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield showU64(v.intoIter().max()); }
             case "intomin" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield showU64(v.intoIter().min()); }
             case "intomid" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield midU64(v.intoIter()); }
+            case "slicesum" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield textU64(SliceU64.of(d).iter().sum()); }
+            case "sliceproduct" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield textU64(SliceU64.of(d).iter().product()); }
+            case "intosum" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield textU64(v.intoIter().sum()); }
+            case "intoproduct" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield textU64(v.intoIter().product()); }
+            case "vecclone" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); var c = v.clone(); c.push((long) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield VecU64.default_() + " " + VecU64.default_().capacity(); }
             case "fromslice" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield VecU64.fromIter(SliceU64.of(d).iter()).toString(); }
             case "fromfilter" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield VecU64.fromIter(SliceU64.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield VecU64.fromIter(v).toString(); }
@@ -899,6 +1077,10 @@ class RustSourcesTest {
             case "extend" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield extendedU64(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textU64(long value) {
+        return String.valueOf(Long.toUnsignedString(value));
     }
 
     private static String showU64(Option<Long> option) {
@@ -946,43 +1128,59 @@ class RustSourcesTest {
 
     private static String runUSize(String operation, int index) {
         return switch (operation) {
-            case "ends" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.next()) + " " + showUSize(r.nextBack()) + " " + showUSize(r.next()) + " " + r; }
-            case "to_ends" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.next()) + " " + showUSize(r.nextBack()) + " " + showUSize(r.next()) + " " + r; }
-            case "nth0" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nth(0L)) + " " + r; }
-            case "to_nth0" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nth(0L)) + " " + r; }
-            case "nth2" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nth(2L)) + " " + r; }
-            case "to_nth2" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nth(2L)) + " " + r; }
-            case "nth300" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nth(300L)) + " " + r; }
-            case "to_nth300" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nth(300L)) + " " + r; }
-            case "nthback0" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nthBack(0L)) + " " + r; }
-            case "to_nthback0" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nthBack(0L)) + " " + r; }
-            case "nthback2" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nthBack(2L)) + " " + r; }
-            case "to_nthback2" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nthBack(2L)) + " " + r; }
-            case "nthback300" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nthBack(300L)) + " " + r; }
-            case "to_nthback300" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.nthBack(300L)) + " " + r; }
-            case "count" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "to_count" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield Long.toUnsignedString(r.count()); }
-            case "last" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.last()); }
-            case "to_last" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.last()); }
-            case "max" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.max()); }
-            case "to_max" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.max()); }
-            case "min" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.min()); }
-            case "to_min" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield showUSize(r.min()); }
-            case "empty" -> { var r = new RangeUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "to_empty" -> { var r = new RangeInclusiveUSize(PAIRS_USize[index][0], PAIRS_USize[index][1]); yield String.valueOf(r.isEmpty()); }
-            case "drain" -> { var r = new RangeUSize(SMALL_USize[index][0], SMALL_USize[index][1]); yield drainUSize(r); }
-            case "to_drain" -> { var r = new RangeInclusiveUSize(SMALL_USize[index][0], SMALL_USize[index][1]); yield drainUSize(r); }
-            case "rev" -> { var r = new RangeUSize(SMALL_USize[index][0], SMALL_USize[index][1]); yield drainUSize(r.rev()); }
-            case "to_rev" -> { var r = new RangeInclusiveUSize(SMALL_USize[index][0], SMALL_USize[index][1]); yield drainUSize(r.rev()); }
-            case "steps" -> { var r = new RangeUSize(SMALL_USize[index][0], SMALL_USize[index][1]); yield drainUSize(r.skip(1L).stepBy(2L)); }
-            case "to_steps" -> { var r = new RangeInclusiveUSize(SMALL_USize[index][0], SMALL_USize[index][1]); yield drainUSize(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { var r = new RangeUSize(SMALL_USize[index][0], SMALL_USize[index][1]); yield VecUSize.fromIter(r).toString(); }
-            case "to_collect" -> { var r = new RangeInclusiveUSize(SMALL_USize[index][0], SMALL_USize[index][1]); yield VecUSize.fromIter(r).toString(); }
+            case "ends" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.next()) + " " + showUSize(r.nextBack()) + " " + showUSize(r.next()) + " " + r; }
+            case "nth0" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.nth(0L)) + " " + r; }
+            case "nth2" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.nth(2L)) + " " + r; }
+            case "nth300" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.nth(300L)) + " " + r; }
+            case "nthback0" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.nthBack(0L)) + " " + r; }
+            case "nthback2" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.nthBack(2L)) + " " + r; }
+            case "nthback300" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.nthBack(300L)) + " " + r; }
+            case "count" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield Long.toUnsignedString(r.count()); }
+            case "last" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.last()); }
+            case "max" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.max()); }
+            case "min" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield showUSize(r.min()); }
+            case "empty" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield String.valueOf(r.isEmpty()); }
+            case "clone" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "contains" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "len" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); long a = r.len(); r.next(); r.nextBack(); yield Long.toUnsignedString(a) + " " + Long.toUnsignedString(r.len()); }
+            case "default" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeUSize(start, end); yield RangeUSize.default_().toString(); }
+            case "to_ends" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.next()) + " " + showUSize(r.nextBack()) + " " + showUSize(r.next()) + " " + r; }
+            case "to_nth0" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.nth(0L)) + " " + r; }
+            case "to_nth2" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.nth(2L)) + " " + r; }
+            case "to_nth300" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.nth(300L)) + " " + r; }
+            case "to_nthback0" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.nthBack(0L)) + " " + r; }
+            case "to_nthback2" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.nthBack(2L)) + " " + r; }
+            case "to_nthback300" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.nthBack(300L)) + " " + r; }
+            case "to_count" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield Long.toUnsignedString(r.count()); }
+            case "to_last" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.last()); }
+            case "to_max" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.max()); }
+            case "to_min" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield showUSize(r.min()); }
+            case "to_empty" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield String.valueOf(r.isEmpty()); }
+            case "to_clone" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); r.next(); var c = r.clone(); boolean same = r.eq(c); c.nextBack(); yield r + " " + c + " " + same + " " + r.eq(c) + " " + r.ne(c); }
+            case "to_contains" -> { long start = PAIRS_USize[index][0], end = PAIRS_USize[index][1]; var r = new RangeInclusiveUSize(start, end); boolean a = r.contains(start), b = r.contains(end), c = r.contains((long) 0); r.nextBack(); boolean d = r.contains(end); r.nth(300L); yield a + " " + b + " " + c + " " + d + " " + r.contains(start) + " " + r.contains(end); }
+            case "drain" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r); }
+            case "rev" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r.rev()); }
+            case "steps" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r.skip(1L).stepBy(2L)); }
+            case "collect" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield VecUSize.fromIter(r).toString(); }
+            case "sum" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield textUSize(r.sum()); }
+            case "product" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield textUSize(r.product()); }
+            case "to_drain" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield drainUSize(r); }
+            case "to_rev" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield drainUSize(r.rev()); }
+            case "to_steps" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield drainUSize(r.skip(1L).stepBy(2L)); }
+            case "to_collect" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield VecUSize.fromIter(r).toString(); }
+            case "to_sum" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield textUSize(r.sum()); }
+            case "to_product" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield textUSize(r.product()); }
             case "into" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield drainUSize(v.intoIter()); }
             case "intorev" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield drainUSize(v.intoIter().rev()); }
             case "intomax" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield showUSize(v.intoIter().max()); }
             case "intomin" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield showUSize(v.intoIter().min()); }
             case "intomid" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield midUSize(v.intoIter()); }
+            case "slicesum" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield textUSize(SliceUSize.of(d).iter().sum()); }
+            case "sliceproduct" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield textUSize(SliceUSize.of(d).iter().product()); }
+            case "intosum" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield textUSize(v.intoIter().sum()); }
+            case "intoproduct" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield textUSize(v.intoIter().product()); }
+            case "vecclone" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); var c = v.clone(); c.push((long) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
+            case "vecdefault" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield VecUSize.default_() + " " + VecUSize.default_().capacity(); }
             case "fromslice" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield VecUSize.fromIter(SliceUSize.of(d).iter()).toString(); }
             case "fromfilter" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield VecUSize.fromIter(SliceUSize.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
             case "fromvec" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield VecUSize.fromIter(v).toString(); }
@@ -992,6 +1190,10 @@ class RustSourcesTest {
             case "extend" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield extendedUSize(d); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
+    }
+
+    private static String textUSize(long value) {
+        return String.valueOf(Long.toUnsignedString(value));
     }
 
     private static String showUSize(Option<Long> option) {

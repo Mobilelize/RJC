@@ -226,6 +226,14 @@ public final class WrappingUSize {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "Wrapping<usize>")
+    public WrappingUSize clamp(WrappingUSize min, WrappingUSize max) {
+        return new WrappingUSize(USize.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "Wrapping<usize>")

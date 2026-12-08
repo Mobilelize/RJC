@@ -277,6 +277,14 @@ public final class NonZeroU32 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "NonZero<u32>")
+    public NonZeroU32 clamp(NonZeroU32 min, NonZeroU32 max) {
+        return new NonZeroU32(U32.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u32>")

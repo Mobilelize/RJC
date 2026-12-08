@@ -108,6 +108,21 @@ dev.rjc.rust.primitive.I8	ge	2	false	true	NONE	__rjc_i8_ge	#[inline]\nfn __rjc_i
 dev.rjc.rust.primitive.I8	clone	1	false	true	NONE	__rjc_i8_clone	#[inline]\nfn __rjc_i8_clone(a0: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.primitive.I8	default_	0	false	true	NONE	__rjc_i8_default	#[inline]\nfn __rjc_i8_default() -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::default::Default>::default())\n}\n
 dev.rjc.rust.primitive.I8	cmp	2	false	true	NONE	__rjc_i8_cmp	#[inline]\nfn __rjc_i8_cmp(a0: i8, a1: i8) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <i8 as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.primitive.I8	max	2	false	true	NONE	__rjc_i8_max	#[inline]\nfn __rjc_i8_max(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	min	2	false	true	NONE	__rjc_i8_min	#[inline]\nfn __rjc_i8_min(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	clamp	3	false	true	NONE	__rjc_i8_clamp	#[inline]\nfn __rjc_i8_clamp(a0: i8, a1: i8, a2: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.primitive.I8	add	2	false	true	NONE	__rjc_i8_add	#[inline]\nfn __rjc_i8_add(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Add>::add(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	sub	2	false	true	NONE	__rjc_i8_sub	#[inline]\nfn __rjc_i8_sub(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Sub>::sub(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	mul	2	false	true	NONE	__rjc_i8_mul	#[inline]\nfn __rjc_i8_mul(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Mul>::mul(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	neg	1	false	true	NONE	__rjc_i8_neg	#[inline]\nfn __rjc_i8_neg(a0: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Neg>::neg(a0))\n}\n
+dev.rjc.rust.primitive.I8	shl	2	false	true	NONE	__rjc_i8_shl	#[inline]\nfn __rjc_i8_shl(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Shl>::shl(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	shr	2	false	true	NONE	__rjc_i8_shr	#[inline]\nfn __rjc_i8_shr(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Shr>::shr(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	div	2	false	true	NONE	__rjc_i8_div	#[inline]\nfn __rjc_i8_div(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Div>::div(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	rem	2	false	true	NONE	__rjc_i8_rem	#[inline]\nfn __rjc_i8_rem(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Rem>::rem(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	bitand	2	false	true	NONE	__rjc_i8_bitand	#[inline]\nfn __rjc_i8_bitand(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::BitAnd>::bitand(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	bitor	2	false	true	NONE	__rjc_i8_bitor	#[inline]\nfn __rjc_i8_bitor(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::BitOr>::bitor(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	bitxor	2	false	true	NONE	__rjc_i8_bitxor	#[inline]\nfn __rjc_i8_bitxor(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::BitXor>::bitxor(a0, a1))\n}\n
+dev.rjc.rust.primitive.I8	not	1	false	true	NONE	__rjc_i8_not	#[inline]\nfn __rjc_i8_not(a0: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::ops::Not>::not(a0))\n}\n
 dev.rjc.rust.primitive.I8	fromBool	1	false	true	NONE	__rjc_i8_from_bool	#[inline]\nfn __rjc_i8_from_bool(a0: bool) -> Result<i8, JavaFault> {\n    __rjc_catch(move || <i8 as core::convert::From<bool>>::from(a0))\n}\n
 dev.rjc.rust.primitive.I16	wrappingAdd	2	false	false	NONE	__rjc_i16_wrapping_add	#[inline]\nfn __rjc_i16_wrapping_add(a0: i16, a1: i16) -> i16 {\n    i16::wrapping_add(a0, a1)\n}\n
 dev.rjc.rust.primitive.I16	overflowingAdd	2	false	false	NONE	__rjc_i16_overflowing_add	#[inline]\nfn __rjc_i16_overflowing_add(a0: i16, a1: i16) -> (i16, bool) {\n    i16::overflowing_add(a0, a1)\n}\n
@@ -219,6 +234,21 @@ dev.rjc.rust.primitive.I16	ge	2	false	true	NONE	__rjc_i16_ge	#[inline]\nfn __rjc
 dev.rjc.rust.primitive.I16	clone	1	false	true	NONE	__rjc_i16_clone	#[inline]\nfn __rjc_i16_clone(a0: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.primitive.I16	default_	0	false	true	NONE	__rjc_i16_default	#[inline]\nfn __rjc_i16_default() -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::default::Default>::default())\n}\n
 dev.rjc.rust.primitive.I16	cmp	2	false	true	NONE	__rjc_i16_cmp	#[inline]\nfn __rjc_i16_cmp(a0: i16, a1: i16) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <i16 as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.primitive.I16	max	2	false	true	NONE	__rjc_i16_max	#[inline]\nfn __rjc_i16_max(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	min	2	false	true	NONE	__rjc_i16_min	#[inline]\nfn __rjc_i16_min(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	clamp	3	false	true	NONE	__rjc_i16_clamp	#[inline]\nfn __rjc_i16_clamp(a0: i16, a1: i16, a2: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.primitive.I16	add	2	false	true	NONE	__rjc_i16_add	#[inline]\nfn __rjc_i16_add(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Add>::add(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	sub	2	false	true	NONE	__rjc_i16_sub	#[inline]\nfn __rjc_i16_sub(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Sub>::sub(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	mul	2	false	true	NONE	__rjc_i16_mul	#[inline]\nfn __rjc_i16_mul(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Mul>::mul(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	neg	1	false	true	NONE	__rjc_i16_neg	#[inline]\nfn __rjc_i16_neg(a0: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Neg>::neg(a0))\n}\n
+dev.rjc.rust.primitive.I16	shl	2	false	true	NONE	__rjc_i16_shl	#[inline]\nfn __rjc_i16_shl(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Shl>::shl(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	shr	2	false	true	NONE	__rjc_i16_shr	#[inline]\nfn __rjc_i16_shr(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Shr>::shr(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	div	2	false	true	NONE	__rjc_i16_div	#[inline]\nfn __rjc_i16_div(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Div>::div(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	rem	2	false	true	NONE	__rjc_i16_rem	#[inline]\nfn __rjc_i16_rem(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Rem>::rem(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	bitand	2	false	true	NONE	__rjc_i16_bitand	#[inline]\nfn __rjc_i16_bitand(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::BitAnd>::bitand(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	bitor	2	false	true	NONE	__rjc_i16_bitor	#[inline]\nfn __rjc_i16_bitor(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::BitOr>::bitor(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	bitxor	2	false	true	NONE	__rjc_i16_bitxor	#[inline]\nfn __rjc_i16_bitxor(a0: i16, a1: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::BitXor>::bitxor(a0, a1))\n}\n
+dev.rjc.rust.primitive.I16	not	1	false	true	NONE	__rjc_i16_not	#[inline]\nfn __rjc_i16_not(a0: i16) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::ops::Not>::not(a0))\n}\n
 dev.rjc.rust.primitive.I16	fromBool	1	false	true	NONE	__rjc_i16_from_bool	#[inline]\nfn __rjc_i16_from_bool(a0: bool) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::convert::From<bool>>::from(a0))\n}\n
 dev.rjc.rust.primitive.I16	fromI8	1	false	true	NONE	__rjc_i16_from_i8	#[inline]\nfn __rjc_i16_from_i8(a0: i8) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::convert::From<i8>>::from(a0))\n}\n
 dev.rjc.rust.primitive.I16	fromU8	1	false	true	NONE	__rjc_i16_from_u8	#[inline]\nfn __rjc_i16_from_u8(a0: i8) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <i16 as core::convert::From<u8>>::from((a0 as u8)))\n}\n
@@ -332,6 +362,21 @@ dev.rjc.rust.primitive.I32	ge	2	false	true	NONE	__rjc_i32_ge	#[inline]\nfn __rjc
 dev.rjc.rust.primitive.I32	clone	1	false	true	NONE	__rjc_i32_clone	#[inline]\nfn __rjc_i32_clone(a0: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.primitive.I32	default_	0	false	true	NONE	__rjc_i32_default	#[inline]\nfn __rjc_i32_default() -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::default::Default>::default())\n}\n
 dev.rjc.rust.primitive.I32	cmp	2	false	true	NONE	__rjc_i32_cmp	#[inline]\nfn __rjc_i32_cmp(a0: i32, a1: i32) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <i32 as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.primitive.I32	max	2	false	true	NONE	__rjc_i32_max	#[inline]\nfn __rjc_i32_max(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	min	2	false	true	NONE	__rjc_i32_min	#[inline]\nfn __rjc_i32_min(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	clamp	3	false	true	NONE	__rjc_i32_clamp	#[inline]\nfn __rjc_i32_clamp(a0: i32, a1: i32, a2: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.primitive.I32	add	2	false	true	NONE	__rjc_i32_add	#[inline]\nfn __rjc_i32_add(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Add>::add(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	sub	2	false	true	NONE	__rjc_i32_sub	#[inline]\nfn __rjc_i32_sub(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Sub>::sub(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	mul	2	false	true	NONE	__rjc_i32_mul	#[inline]\nfn __rjc_i32_mul(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Mul>::mul(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	neg	1	false	true	NONE	__rjc_i32_neg	#[inline]\nfn __rjc_i32_neg(a0: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Neg>::neg(a0))\n}\n
+dev.rjc.rust.primitive.I32	shl	2	false	true	NONE	__rjc_i32_shl	#[inline]\nfn __rjc_i32_shl(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Shl>::shl(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	shr	2	false	true	NONE	__rjc_i32_shr	#[inline]\nfn __rjc_i32_shr(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Shr>::shr(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	div	2	false	true	NONE	__rjc_i32_div	#[inline]\nfn __rjc_i32_div(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Div>::div(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	rem	2	false	true	NONE	__rjc_i32_rem	#[inline]\nfn __rjc_i32_rem(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Rem>::rem(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	bitand	2	false	true	NONE	__rjc_i32_bitand	#[inline]\nfn __rjc_i32_bitand(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::BitAnd>::bitand(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	bitor	2	false	true	NONE	__rjc_i32_bitor	#[inline]\nfn __rjc_i32_bitor(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::BitOr>::bitor(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	bitxor	2	false	true	NONE	__rjc_i32_bitxor	#[inline]\nfn __rjc_i32_bitxor(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::BitXor>::bitxor(a0, a1))\n}\n
+dev.rjc.rust.primitive.I32	not	1	false	true	NONE	__rjc_i32_not	#[inline]\nfn __rjc_i32_not(a0: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::ops::Not>::not(a0))\n}\n
 dev.rjc.rust.primitive.I32	fromBool	1	false	true	NONE	__rjc_i32_from_bool	#[inline]\nfn __rjc_i32_from_bool(a0: bool) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::convert::From<bool>>::from(a0))\n}\n
 dev.rjc.rust.primitive.I32	fromI8	1	false	true	NONE	__rjc_i32_from_i8	#[inline]\nfn __rjc_i32_from_i8(a0: i8) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::convert::From<i8>>::from(a0))\n}\n
 dev.rjc.rust.primitive.I32	fromI16	1	false	true	NONE	__rjc_i32_from_i16	#[inline]\nfn __rjc_i32_from_i16(a0: i16) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <i32 as core::convert::From<i16>>::from(a0))\n}\n
@@ -447,6 +492,21 @@ dev.rjc.rust.primitive.I64	ge	2	false	true	NONE	__rjc_i64_ge	#[inline]\nfn __rjc
 dev.rjc.rust.primitive.I64	clone	1	false	true	NONE	__rjc_i64_clone	#[inline]\nfn __rjc_i64_clone(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.primitive.I64	default_	0	false	true	NONE	__rjc_i64_default	#[inline]\nfn __rjc_i64_default() -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::default::Default>::default())\n}\n
 dev.rjc.rust.primitive.I64	cmp	2	false	true	NONE	__rjc_i64_cmp	#[inline]\nfn __rjc_i64_cmp(a0: i64, a1: i64) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <i64 as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.primitive.I64	max	2	false	true	NONE	__rjc_i64_max	#[inline]\nfn __rjc_i64_max(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	min	2	false	true	NONE	__rjc_i64_min	#[inline]\nfn __rjc_i64_min(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	clamp	3	false	true	NONE	__rjc_i64_clamp	#[inline]\nfn __rjc_i64_clamp(a0: i64, a1: i64, a2: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.primitive.I64	add	2	false	true	NONE	__rjc_i64_add	#[inline]\nfn __rjc_i64_add(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Add>::add(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	sub	2	false	true	NONE	__rjc_i64_sub	#[inline]\nfn __rjc_i64_sub(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Sub>::sub(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	mul	2	false	true	NONE	__rjc_i64_mul	#[inline]\nfn __rjc_i64_mul(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Mul>::mul(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	neg	1	false	true	NONE	__rjc_i64_neg	#[inline]\nfn __rjc_i64_neg(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Neg>::neg(a0))\n}\n
+dev.rjc.rust.primitive.I64	shl	2	false	true	NONE	__rjc_i64_shl	#[inline]\nfn __rjc_i64_shl(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Shl>::shl(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	shr	2	false	true	NONE	__rjc_i64_shr	#[inline]\nfn __rjc_i64_shr(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Shr>::shr(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	div	2	false	true	NONE	__rjc_i64_div	#[inline]\nfn __rjc_i64_div(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Div>::div(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	rem	2	false	true	NONE	__rjc_i64_rem	#[inline]\nfn __rjc_i64_rem(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Rem>::rem(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	bitand	2	false	true	NONE	__rjc_i64_bitand	#[inline]\nfn __rjc_i64_bitand(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::BitAnd>::bitand(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	bitor	2	false	true	NONE	__rjc_i64_bitor	#[inline]\nfn __rjc_i64_bitor(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::BitOr>::bitor(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	bitxor	2	false	true	NONE	__rjc_i64_bitxor	#[inline]\nfn __rjc_i64_bitxor(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::BitXor>::bitxor(a0, a1))\n}\n
+dev.rjc.rust.primitive.I64	not	1	false	true	NONE	__rjc_i64_not	#[inline]\nfn __rjc_i64_not(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::ops::Not>::not(a0))\n}\n
 dev.rjc.rust.primitive.I64	fromBool	1	false	true	NONE	__rjc_i64_from_bool	#[inline]\nfn __rjc_i64_from_bool(a0: bool) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::convert::From<bool>>::from(a0))\n}\n
 dev.rjc.rust.primitive.I64	fromI8	1	false	true	NONE	__rjc_i64_from_i8	#[inline]\nfn __rjc_i64_from_i8(a0: i8) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::convert::From<i8>>::from(a0))\n}\n
 dev.rjc.rust.primitive.I64	fromI16	1	false	true	NONE	__rjc_i64_from_i16	#[inline]\nfn __rjc_i64_from_i16(a0: i16) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <i64 as core::convert::From<i16>>::from(a0))\n}\n
@@ -564,6 +624,21 @@ dev.rjc.rust.primitive.ISize	ge	2	false	true	NONE	__rjc_isize_ge	#[inline]\nfn _
 dev.rjc.rust.primitive.ISize	clone	1	false	true	NONE	__rjc_isize_clone	#[inline]\nfn __rjc_isize_clone(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::clone::Clone>::clone(&(a0 as isize)) as i64))\n}\n
 dev.rjc.rust.primitive.ISize	default_	0	false	true	NONE	__rjc_isize_default	#[inline]\nfn __rjc_isize_default() -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::default::Default>::default() as i64))\n}\n
 dev.rjc.rust.primitive.ISize	cmp	2	false	true	NONE	__rjc_isize_cmp	#[inline]\nfn __rjc_isize_cmp(a0: i64, a1: i64) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <isize as core::cmp::Ord>::cmp(&(a0 as isize), &(a1 as isize)))\n}\n
+dev.rjc.rust.primitive.ISize	max	2	false	true	NONE	__rjc_isize_max	#[inline]\nfn __rjc_isize_max(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::cmp::Ord>::max((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	min	2	false	true	NONE	__rjc_isize_min	#[inline]\nfn __rjc_isize_min(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::cmp::Ord>::min((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	clamp	3	false	true	NONE	__rjc_isize_clamp	#[inline]\nfn __rjc_isize_clamp(a0: i64, a1: i64, a2: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::cmp::Ord>::clamp((a0 as isize), (a1 as isize), (a2 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	add	2	false	true	NONE	__rjc_isize_add	#[inline]\nfn __rjc_isize_add(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Add>::add((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	sub	2	false	true	NONE	__rjc_isize_sub	#[inline]\nfn __rjc_isize_sub(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Sub>::sub((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	mul	2	false	true	NONE	__rjc_isize_mul	#[inline]\nfn __rjc_isize_mul(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Mul>::mul((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	neg	1	false	true	NONE	__rjc_isize_neg	#[inline]\nfn __rjc_isize_neg(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Neg>::neg((a0 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	shl	2	false	true	NONE	__rjc_isize_shl	#[inline]\nfn __rjc_isize_shl(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Shl>::shl((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	shr	2	false	true	NONE	__rjc_isize_shr	#[inline]\nfn __rjc_isize_shr(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Shr>::shr((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	div	2	false	true	NONE	__rjc_isize_div	#[inline]\nfn __rjc_isize_div(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Div>::div((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	rem	2	false	true	NONE	__rjc_isize_rem	#[inline]\nfn __rjc_isize_rem(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Rem>::rem((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	bitand	2	false	true	NONE	__rjc_isize_bitand	#[inline]\nfn __rjc_isize_bitand(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::BitAnd>::bitand((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	bitor	2	false	true	NONE	__rjc_isize_bitor	#[inline]\nfn __rjc_isize_bitor(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::BitOr>::bitor((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	bitxor	2	false	true	NONE	__rjc_isize_bitxor	#[inline]\nfn __rjc_isize_bitxor(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::BitXor>::bitxor((a0 as isize), (a1 as isize)) as i64))\n}\n
+dev.rjc.rust.primitive.ISize	not	1	false	true	NONE	__rjc_isize_not	#[inline]\nfn __rjc_isize_not(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::ops::Not>::not((a0 as isize)) as i64))\n}\n
 dev.rjc.rust.primitive.ISize	fromBool	1	false	true	NONE	__rjc_isize_from_bool	#[inline]\nfn __rjc_isize_from_bool(a0: bool) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::convert::From<bool>>::from(a0) as i64))\n}\n
 dev.rjc.rust.primitive.ISize	fromI8	1	false	true	NONE	__rjc_isize_from_i8	#[inline]\nfn __rjc_isize_from_i8(a0: i8) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::convert::From<i8>>::from(a0) as i64))\n}\n
 dev.rjc.rust.primitive.ISize	fromI16	1	false	true	NONE	__rjc_isize_from_i16	#[inline]\nfn __rjc_isize_from_i16(a0: i16) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<isize as core::convert::From<i16>>::from(a0) as i64))\n}\n
@@ -690,6 +765,20 @@ dev.rjc.rust.primitive.U8	ge	2	false	true	NONE	__rjc_u8_ge	#[inline]\nfn __rjc_u
 dev.rjc.rust.primitive.U8	clone	1	false	true	NONE	__rjc_u8_clone	#[inline]\nfn __rjc_u8_clone(a0: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::clone::Clone>::clone(&(a0 as u8)) as i8))\n}\n
 dev.rjc.rust.primitive.U8	default_	0	false	true	NONE	__rjc_u8_default	#[inline]\nfn __rjc_u8_default() -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::default::Default>::default() as i8))\n}\n
 dev.rjc.rust.primitive.U8	cmp	2	false	true	NONE	__rjc_u8_cmp	#[inline]\nfn __rjc_u8_cmp(a0: i8, a1: i8) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <u8 as core::cmp::Ord>::cmp(&(a0 as u8), &(a1 as u8)))\n}\n
+dev.rjc.rust.primitive.U8	max	2	false	true	NONE	__rjc_u8_max	#[inline]\nfn __rjc_u8_max(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::cmp::Ord>::max((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	min	2	false	true	NONE	__rjc_u8_min	#[inline]\nfn __rjc_u8_min(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::cmp::Ord>::min((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	clamp	3	false	true	NONE	__rjc_u8_clamp	#[inline]\nfn __rjc_u8_clamp(a0: i8, a1: i8, a2: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::cmp::Ord>::clamp((a0 as u8), (a1 as u8), (a2 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	add	2	false	true	NONE	__rjc_u8_add	#[inline]\nfn __rjc_u8_add(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::Add>::add((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	sub	2	false	true	NONE	__rjc_u8_sub	#[inline]\nfn __rjc_u8_sub(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::Sub>::sub((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	mul	2	false	true	NONE	__rjc_u8_mul	#[inline]\nfn __rjc_u8_mul(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::Mul>::mul((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	shl	2	false	true	NONE	__rjc_u8_shl	#[inline]\nfn __rjc_u8_shl(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::Shl>::shl((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	shr	2	false	true	NONE	__rjc_u8_shr	#[inline]\nfn __rjc_u8_shr(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::Shr>::shr((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	div	2	false	true	NONE	__rjc_u8_div	#[inline]\nfn __rjc_u8_div(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::Div>::div((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	rem	2	false	true	NONE	__rjc_u8_rem	#[inline]\nfn __rjc_u8_rem(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::Rem>::rem((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	bitand	2	false	true	NONE	__rjc_u8_bitand	#[inline]\nfn __rjc_u8_bitand(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::BitAnd>::bitand((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	bitor	2	false	true	NONE	__rjc_u8_bitor	#[inline]\nfn __rjc_u8_bitor(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::BitOr>::bitor((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	bitxor	2	false	true	NONE	__rjc_u8_bitxor	#[inline]\nfn __rjc_u8_bitxor(a0: i8, a1: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::BitXor>::bitxor((a0 as u8), (a1 as u8)) as i8))\n}\n
+dev.rjc.rust.primitive.U8	not	1	false	true	NONE	__rjc_u8_not	#[inline]\nfn __rjc_u8_not(a0: i8) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::ops::Not>::not((a0 as u8)) as i8))\n}\n
 dev.rjc.rust.primitive.U8	fromBool	1	false	true	NONE	__rjc_u8_from_bool	#[inline]\nfn __rjc_u8_from_bool(a0: bool) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<u8 as core::convert::From<bool>>::from(a0) as i8))\n}\n
 dev.rjc.rust.primitive.U16	wrappingAdd	2	false	false	NONE	__rjc_u16_wrapping_add	#[inline]\nfn __rjc_u16_wrapping_add(a0: u16, a1: u16) -> u16 {\n    u16::wrapping_add(a0, a1)\n}\n
 dev.rjc.rust.primitive.U16	overflowingAdd	2	false	false	NONE	__rjc_u16_overflowing_add	#[inline]\nfn __rjc_u16_overflowing_add(a0: u16, a1: u16) -> (u16, bool) {\n    u16::overflowing_add(a0, a1)\n}\n
@@ -799,6 +888,20 @@ dev.rjc.rust.primitive.U16	ge	2	false	true	NONE	__rjc_u16_ge	#[inline]\nfn __rjc
 dev.rjc.rust.primitive.U16	clone	1	false	true	NONE	__rjc_u16_clone	#[inline]\nfn __rjc_u16_clone(a0: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.primitive.U16	default_	0	false	true	NONE	__rjc_u16_default	#[inline]\nfn __rjc_u16_default() -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::default::Default>::default())\n}\n
 dev.rjc.rust.primitive.U16	cmp	2	false	true	NONE	__rjc_u16_cmp	#[inline]\nfn __rjc_u16_cmp(a0: u16, a1: u16) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <u16 as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.primitive.U16	max	2	false	true	NONE	__rjc_u16_max	#[inline]\nfn __rjc_u16_max(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	min	2	false	true	NONE	__rjc_u16_min	#[inline]\nfn __rjc_u16_min(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	clamp	3	false	true	NONE	__rjc_u16_clamp	#[inline]\nfn __rjc_u16_clamp(a0: u16, a1: u16, a2: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
+dev.rjc.rust.primitive.U16	add	2	false	true	NONE	__rjc_u16_add	#[inline]\nfn __rjc_u16_add(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::Add>::add(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	sub	2	false	true	NONE	__rjc_u16_sub	#[inline]\nfn __rjc_u16_sub(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::Sub>::sub(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	mul	2	false	true	NONE	__rjc_u16_mul	#[inline]\nfn __rjc_u16_mul(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::Mul>::mul(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	shl	2	false	true	NONE	__rjc_u16_shl	#[inline]\nfn __rjc_u16_shl(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::Shl>::shl(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	shr	2	false	true	NONE	__rjc_u16_shr	#[inline]\nfn __rjc_u16_shr(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::Shr>::shr(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	div	2	false	true	NONE	__rjc_u16_div	#[inline]\nfn __rjc_u16_div(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::Div>::div(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	rem	2	false	true	NONE	__rjc_u16_rem	#[inline]\nfn __rjc_u16_rem(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::Rem>::rem(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	bitand	2	false	true	NONE	__rjc_u16_bitand	#[inline]\nfn __rjc_u16_bitand(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::BitAnd>::bitand(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	bitor	2	false	true	NONE	__rjc_u16_bitor	#[inline]\nfn __rjc_u16_bitor(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::BitOr>::bitor(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	bitxor	2	false	true	NONE	__rjc_u16_bitxor	#[inline]\nfn __rjc_u16_bitxor(a0: u16, a1: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::BitXor>::bitxor(a0, a1))\n}\n
+dev.rjc.rust.primitive.U16	not	1	false	true	NONE	__rjc_u16_not	#[inline]\nfn __rjc_u16_not(a0: u16) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::ops::Not>::not(a0))\n}\n
 dev.rjc.rust.primitive.U16	fromBool	1	false	true	NONE	__rjc_u16_from_bool	#[inline]\nfn __rjc_u16_from_bool(a0: bool) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::convert::From<bool>>::from(a0))\n}\n
 dev.rjc.rust.primitive.U16	fromU8	1	false	true	NONE	__rjc_u16_from_u8	#[inline]\nfn __rjc_u16_from_u8(a0: i8) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <u16 as core::convert::From<u8>>::from((a0 as u8)))\n}\n
 dev.rjc.rust.primitive.U32	wrappingAdd	2	false	false	NONE	__rjc_u32_wrapping_add	#[inline]\nfn __rjc_u32_wrapping_add(a0: i32, a1: i32) -> i32 {\n    (u32::wrapping_add((a0 as u32), (a1 as u32)) as i32)\n}\n
@@ -909,6 +1012,20 @@ dev.rjc.rust.primitive.U32	ge	2	false	true	NONE	__rjc_u32_ge	#[inline]\nfn __rjc
 dev.rjc.rust.primitive.U32	clone	1	false	true	NONE	__rjc_u32_clone	#[inline]\nfn __rjc_u32_clone(a0: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::clone::Clone>::clone(&(a0 as u32)) as i32))\n}\n
 dev.rjc.rust.primitive.U32	default_	0	false	true	NONE	__rjc_u32_default	#[inline]\nfn __rjc_u32_default() -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::default::Default>::default() as i32))\n}\n
 dev.rjc.rust.primitive.U32	cmp	2	false	true	NONE	__rjc_u32_cmp	#[inline]\nfn __rjc_u32_cmp(a0: i32, a1: i32) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <u32 as core::cmp::Ord>::cmp(&(a0 as u32), &(a1 as u32)))\n}\n
+dev.rjc.rust.primitive.U32	max	2	false	true	NONE	__rjc_u32_max	#[inline]\nfn __rjc_u32_max(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::cmp::Ord>::max((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	min	2	false	true	NONE	__rjc_u32_min	#[inline]\nfn __rjc_u32_min(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::cmp::Ord>::min((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	clamp	3	false	true	NONE	__rjc_u32_clamp	#[inline]\nfn __rjc_u32_clamp(a0: i32, a1: i32, a2: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::cmp::Ord>::clamp((a0 as u32), (a1 as u32), (a2 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	add	2	false	true	NONE	__rjc_u32_add	#[inline]\nfn __rjc_u32_add(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::Add>::add((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	sub	2	false	true	NONE	__rjc_u32_sub	#[inline]\nfn __rjc_u32_sub(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::Sub>::sub((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	mul	2	false	true	NONE	__rjc_u32_mul	#[inline]\nfn __rjc_u32_mul(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::Mul>::mul((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	shl	2	false	true	NONE	__rjc_u32_shl	#[inline]\nfn __rjc_u32_shl(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::Shl>::shl((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	shr	2	false	true	NONE	__rjc_u32_shr	#[inline]\nfn __rjc_u32_shr(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::Shr>::shr((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	div	2	false	true	NONE	__rjc_u32_div	#[inline]\nfn __rjc_u32_div(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::Div>::div((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	rem	2	false	true	NONE	__rjc_u32_rem	#[inline]\nfn __rjc_u32_rem(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::Rem>::rem((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	bitand	2	false	true	NONE	__rjc_u32_bitand	#[inline]\nfn __rjc_u32_bitand(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::BitAnd>::bitand((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	bitor	2	false	true	NONE	__rjc_u32_bitor	#[inline]\nfn __rjc_u32_bitor(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::BitOr>::bitor((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	bitxor	2	false	true	NONE	__rjc_u32_bitxor	#[inline]\nfn __rjc_u32_bitxor(a0: i32, a1: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::BitXor>::bitxor((a0 as u32), (a1 as u32)) as i32))\n}\n
+dev.rjc.rust.primitive.U32	not	1	false	true	NONE	__rjc_u32_not	#[inline]\nfn __rjc_u32_not(a0: i32) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::ops::Not>::not((a0 as u32)) as i32))\n}\n
 dev.rjc.rust.primitive.U32	fromBool	1	false	true	NONE	__rjc_u32_from_bool	#[inline]\nfn __rjc_u32_from_bool(a0: bool) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::convert::From<bool>>::from(a0) as i32))\n}\n
 dev.rjc.rust.primitive.U32	fromU8	1	false	true	NONE	__rjc_u32_from_u8	#[inline]\nfn __rjc_u32_from_u8(a0: i8) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::convert::From<u8>>::from((a0 as u8)) as i32))\n}\n
 dev.rjc.rust.primitive.U32	fromU16	1	false	true	NONE	__rjc_u32_from_u16	#[inline]\nfn __rjc_u32_from_u16(a0: u16) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<u32 as core::convert::From<u16>>::from(a0) as i32))\n}\n
@@ -1020,6 +1137,20 @@ dev.rjc.rust.primitive.U64	ge	2	false	true	NONE	__rjc_u64_ge	#[inline]\nfn __rjc
 dev.rjc.rust.primitive.U64	clone	1	false	true	NONE	__rjc_u64_clone	#[inline]\nfn __rjc_u64_clone(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::clone::Clone>::clone(&(a0 as u64)) as i64))\n}\n
 dev.rjc.rust.primitive.U64	default_	0	false	true	NONE	__rjc_u64_default	#[inline]\nfn __rjc_u64_default() -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::default::Default>::default() as i64))\n}\n
 dev.rjc.rust.primitive.U64	cmp	2	false	true	NONE	__rjc_u64_cmp	#[inline]\nfn __rjc_u64_cmp(a0: i64, a1: i64) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <u64 as core::cmp::Ord>::cmp(&(a0 as u64), &(a1 as u64)))\n}\n
+dev.rjc.rust.primitive.U64	max	2	false	true	NONE	__rjc_u64_max	#[inline]\nfn __rjc_u64_max(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::cmp::Ord>::max((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	min	2	false	true	NONE	__rjc_u64_min	#[inline]\nfn __rjc_u64_min(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::cmp::Ord>::min((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	clamp	3	false	true	NONE	__rjc_u64_clamp	#[inline]\nfn __rjc_u64_clamp(a0: i64, a1: i64, a2: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::cmp::Ord>::clamp((a0 as u64), (a1 as u64), (a2 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	add	2	false	true	NONE	__rjc_u64_add	#[inline]\nfn __rjc_u64_add(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::Add>::add((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	sub	2	false	true	NONE	__rjc_u64_sub	#[inline]\nfn __rjc_u64_sub(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::Sub>::sub((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	mul	2	false	true	NONE	__rjc_u64_mul	#[inline]\nfn __rjc_u64_mul(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::Mul>::mul((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	shl	2	false	true	NONE	__rjc_u64_shl	#[inline]\nfn __rjc_u64_shl(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::Shl>::shl((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	shr	2	false	true	NONE	__rjc_u64_shr	#[inline]\nfn __rjc_u64_shr(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::Shr>::shr((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	div	2	false	true	NONE	__rjc_u64_div	#[inline]\nfn __rjc_u64_div(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::Div>::div((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	rem	2	false	true	NONE	__rjc_u64_rem	#[inline]\nfn __rjc_u64_rem(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::Rem>::rem((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	bitand	2	false	true	NONE	__rjc_u64_bitand	#[inline]\nfn __rjc_u64_bitand(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::BitAnd>::bitand((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	bitor	2	false	true	NONE	__rjc_u64_bitor	#[inline]\nfn __rjc_u64_bitor(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::BitOr>::bitor((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	bitxor	2	false	true	NONE	__rjc_u64_bitxor	#[inline]\nfn __rjc_u64_bitxor(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::BitXor>::bitxor((a0 as u64), (a1 as u64)) as i64))\n}\n
+dev.rjc.rust.primitive.U64	not	1	false	true	NONE	__rjc_u64_not	#[inline]\nfn __rjc_u64_not(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::ops::Not>::not((a0 as u64)) as i64))\n}\n
 dev.rjc.rust.primitive.U64	fromBool	1	false	true	NONE	__rjc_u64_from_bool	#[inline]\nfn __rjc_u64_from_bool(a0: bool) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::convert::From<bool>>::from(a0) as i64))\n}\n
 dev.rjc.rust.primitive.U64	fromU8	1	false	true	NONE	__rjc_u64_from_u8	#[inline]\nfn __rjc_u64_from_u8(a0: i8) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::convert::From<u8>>::from((a0 as u8)) as i64))\n}\n
 dev.rjc.rust.primitive.U64	fromU16	1	false	true	NONE	__rjc_u64_from_u16	#[inline]\nfn __rjc_u64_from_u16(a0: u16) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<u64 as core::convert::From<u16>>::from(a0) as i64))\n}\n
@@ -1132,6 +1263,20 @@ dev.rjc.rust.primitive.USize	ge	2	false	true	NONE	__rjc_usize_ge	#[inline]\nfn _
 dev.rjc.rust.primitive.USize	clone	1	false	true	NONE	__rjc_usize_clone	#[inline]\nfn __rjc_usize_clone(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::clone::Clone>::clone(&(a0 as usize)) as i64))\n}\n
 dev.rjc.rust.primitive.USize	default_	0	false	true	NONE	__rjc_usize_default	#[inline]\nfn __rjc_usize_default() -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::default::Default>::default() as i64))\n}\n
 dev.rjc.rust.primitive.USize	cmp	2	false	true	NONE	__rjc_usize_cmp	#[inline]\nfn __rjc_usize_cmp(a0: i64, a1: i64) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <usize as core::cmp::Ord>::cmp(&(a0 as usize), &(a1 as usize)))\n}\n
+dev.rjc.rust.primitive.USize	max	2	false	true	NONE	__rjc_usize_max	#[inline]\nfn __rjc_usize_max(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::cmp::Ord>::max((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	min	2	false	true	NONE	__rjc_usize_min	#[inline]\nfn __rjc_usize_min(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::cmp::Ord>::min((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	clamp	3	false	true	NONE	__rjc_usize_clamp	#[inline]\nfn __rjc_usize_clamp(a0: i64, a1: i64, a2: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::cmp::Ord>::clamp((a0 as usize), (a1 as usize), (a2 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	add	2	false	true	NONE	__rjc_usize_add	#[inline]\nfn __rjc_usize_add(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::Add>::add((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	sub	2	false	true	NONE	__rjc_usize_sub	#[inline]\nfn __rjc_usize_sub(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::Sub>::sub((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	mul	2	false	true	NONE	__rjc_usize_mul	#[inline]\nfn __rjc_usize_mul(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::Mul>::mul((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	shl	2	false	true	NONE	__rjc_usize_shl	#[inline]\nfn __rjc_usize_shl(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::Shl>::shl((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	shr	2	false	true	NONE	__rjc_usize_shr	#[inline]\nfn __rjc_usize_shr(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::Shr>::shr((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	div	2	false	true	NONE	__rjc_usize_div	#[inline]\nfn __rjc_usize_div(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::Div>::div((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	rem	2	false	true	NONE	__rjc_usize_rem	#[inline]\nfn __rjc_usize_rem(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::Rem>::rem((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	bitand	2	false	true	NONE	__rjc_usize_bitand	#[inline]\nfn __rjc_usize_bitand(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::BitAnd>::bitand((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	bitor	2	false	true	NONE	__rjc_usize_bitor	#[inline]\nfn __rjc_usize_bitor(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::BitOr>::bitor((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	bitxor	2	false	true	NONE	__rjc_usize_bitxor	#[inline]\nfn __rjc_usize_bitxor(a0: i64, a1: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::BitXor>::bitxor((a0 as usize), (a1 as usize)) as i64))\n}\n
+dev.rjc.rust.primitive.USize	not	1	false	true	NONE	__rjc_usize_not	#[inline]\nfn __rjc_usize_not(a0: i64) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::ops::Not>::not((a0 as usize)) as i64))\n}\n
 dev.rjc.rust.primitive.USize	fromBool	1	false	true	NONE	__rjc_usize_from_bool	#[inline]\nfn __rjc_usize_from_bool(a0: bool) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::convert::From<bool>>::from(a0) as i64))\n}\n
 dev.rjc.rust.primitive.USize	fromU8	1	false	true	NONE	__rjc_usize_from_u8	#[inline]\nfn __rjc_usize_from_u8(a0: i8) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::convert::From<u8>>::from((a0 as u8)) as i64))\n}\n
 dev.rjc.rust.primitive.USize	fromU16	1	false	true	NONE	__rjc_usize_from_u16	#[inline]\nfn __rjc_usize_from_u16(a0: u16) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<usize as core::convert::From<u16>>::from(a0) as i64))\n}\n
@@ -1175,6 +1320,12 @@ dev.rjc.rust.primitive.F32	gt	2	false	true	NONE	__rjc_f32_gt	#[inline]\nfn __rjc
 dev.rjc.rust.primitive.F32	ge	2	false	true	NONE	__rjc_f32_ge	#[inline]\nfn __rjc_f32_ge(a0: f32, a1: f32) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <f32 as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.primitive.F32	clone	1	false	true	NONE	__rjc_f32_clone	#[inline]\nfn __rjc_f32_clone(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.primitive.F32	default_	0	false	true	NONE	__rjc_f32_default	#[inline]\nfn __rjc_f32_default() -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::default::Default>::default())\n}\n
+dev.rjc.rust.primitive.F32	add	2	false	true	NONE	__rjc_f32_add	#[inline]\nfn __rjc_f32_add(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::ops::Add>::add(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	sub	2	false	true	NONE	__rjc_f32_sub	#[inline]\nfn __rjc_f32_sub(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::ops::Sub>::sub(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	mul	2	false	true	NONE	__rjc_f32_mul	#[inline]\nfn __rjc_f32_mul(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::ops::Mul>::mul(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	div	2	false	true	NONE	__rjc_f32_div	#[inline]\nfn __rjc_f32_div(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::ops::Div>::div(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	rem	2	false	true	NONE	__rjc_f32_rem	#[inline]\nfn __rjc_f32_rem(a0: f32, a1: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::ops::Rem>::rem(a0, a1))\n}\n
+dev.rjc.rust.primitive.F32	neg	1	false	true	NONE	__rjc_f32_neg	#[inline]\nfn __rjc_f32_neg(a0: f32) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::ops::Neg>::neg(a0))\n}\n
 dev.rjc.rust.primitive.F32	fromBool	1	false	true	NONE	__rjc_f32_from_bool	#[inline]\nfn __rjc_f32_from_bool(a0: bool) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::convert::From<bool>>::from(a0))\n}\n
 dev.rjc.rust.primitive.F32	fromI8	1	false	true	NONE	__rjc_f32_from_i8	#[inline]\nfn __rjc_f32_from_i8(a0: i8) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::convert::From<i8>>::from(a0))\n}\n
 dev.rjc.rust.primitive.F32	fromI16	1	false	true	NONE	__rjc_f32_from_i16	#[inline]\nfn __rjc_f32_from_i16(a0: i16) -> Result<f32, JavaFault> {\n    __rjc_catch(move || <f32 as core::convert::From<i16>>::from(a0))\n}\n
@@ -1220,6 +1371,12 @@ dev.rjc.rust.primitive.F64	gt	2	false	true	NONE	__rjc_f64_gt	#[inline]\nfn __rjc
 dev.rjc.rust.primitive.F64	ge	2	false	true	NONE	__rjc_f64_ge	#[inline]\nfn __rjc_f64_ge(a0: f64, a1: f64) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <f64 as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.primitive.F64	clone	1	false	true	NONE	__rjc_f64_clone	#[inline]\nfn __rjc_f64_clone(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.primitive.F64	default_	0	false	true	NONE	__rjc_f64_default	#[inline]\nfn __rjc_f64_default() -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::default::Default>::default())\n}\n
+dev.rjc.rust.primitive.F64	add	2	false	true	NONE	__rjc_f64_add	#[inline]\nfn __rjc_f64_add(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::ops::Add>::add(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	sub	2	false	true	NONE	__rjc_f64_sub	#[inline]\nfn __rjc_f64_sub(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::ops::Sub>::sub(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	mul	2	false	true	NONE	__rjc_f64_mul	#[inline]\nfn __rjc_f64_mul(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::ops::Mul>::mul(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	div	2	false	true	NONE	__rjc_f64_div	#[inline]\nfn __rjc_f64_div(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::ops::Div>::div(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	rem	2	false	true	NONE	__rjc_f64_rem	#[inline]\nfn __rjc_f64_rem(a0: f64, a1: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::ops::Rem>::rem(a0, a1))\n}\n
+dev.rjc.rust.primitive.F64	neg	1	false	true	NONE	__rjc_f64_neg	#[inline]\nfn __rjc_f64_neg(a0: f64) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::ops::Neg>::neg(a0))\n}\n
 dev.rjc.rust.primitive.F64	fromBool	1	false	true	NONE	__rjc_f64_from_bool	#[inline]\nfn __rjc_f64_from_bool(a0: bool) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::convert::From<bool>>::from(a0))\n}\n
 dev.rjc.rust.primitive.F64	fromI8	1	false	true	NONE	__rjc_f64_from_i8	#[inline]\nfn __rjc_f64_from_i8(a0: i8) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::convert::From<i8>>::from(a0))\n}\n
 dev.rjc.rust.primitive.F64	fromI16	1	false	true	NONE	__rjc_f64_from_i16	#[inline]\nfn __rjc_f64_from_i16(a0: i16) -> Result<f64, JavaFault> {\n    __rjc_catch(move || <f64 as core::convert::From<i16>>::from(a0))\n}\n
@@ -1286,6 +1443,9 @@ dev.rjc.rust.core.num.SaturatingI8	le	1	true	true	NONE	__rjc_saturatingi8_le	#[i
 dev.rjc.rust.core.num.SaturatingI8	gt	1	true	true	NONE	__rjc_saturatingi8_gt	#[inline]\nfn __rjc_saturatingi8_gt(a0: core::num::Saturating<i8>, a1: core::num::Saturating<i8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i8> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingI8	ge	1	true	true	NONE	__rjc_saturatingi8_ge	#[inline]\nfn __rjc_saturatingi8_ge(a0: core::num::Saturating<i8>, a1: core::num::Saturating<i8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i8> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingI8	cmp	1	true	true	NONE	__rjc_saturatingi8_cmp	#[inline]\nfn __rjc_saturatingi8_cmp(a0: core::num::Saturating<i8>, a1: core::num::Saturating<i8>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i8> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI8	max	1	true	true	NONE	__rjc_saturatingi8_max	#[inline]\nfn __rjc_saturatingi8_max(a0: core::num::Saturating<i8>, a1: core::num::Saturating<i8>) -> Result<core::num::Saturating<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i8> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI8	min	1	true	true	NONE	__rjc_saturatingi8_min	#[inline]\nfn __rjc_saturatingi8_min(a0: core::num::Saturating<i8>, a1: core::num::Saturating<i8>) -> Result<core::num::Saturating<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i8> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI8	clamp	2	true	true	NONE	__rjc_saturatingi8_clamp	#[inline]\nfn __rjc_saturatingi8_clamp(a0: core::num::Saturating<i8>, a1: core::num::Saturating<i8>, a2: core::num::Saturating<i8>) -> Result<core::num::Saturating<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i8> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingI8	clone	0	true	true	NONE	__rjc_saturatingi8_clone	#[inline]\nfn __rjc_saturatingi8_clone(a0: core::num::Saturating<i8>) -> Result<core::num::Saturating<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i8> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingI8	default_	0	false	true	NONE	__rjc_saturatingi8_default	#[inline]\nfn __rjc_saturatingi8_default() -> Result<core::num::Saturating<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i8> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingI16	countOnes	0	true	true	NONE	__rjc_saturatingi16_count_ones	#[inline]\nfn __rjc_saturatingi16_count_ones(a0: core::num::Saturating<i16>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<i16>>::count_ones(a0) as i32))\n}\n
@@ -1323,6 +1483,9 @@ dev.rjc.rust.core.num.SaturatingI16	le	1	true	true	NONE	__rjc_saturatingi16_le	#
 dev.rjc.rust.core.num.SaturatingI16	gt	1	true	true	NONE	__rjc_saturatingi16_gt	#[inline]\nfn __rjc_saturatingi16_gt(a0: core::num::Saturating<i16>, a1: core::num::Saturating<i16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i16> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingI16	ge	1	true	true	NONE	__rjc_saturatingi16_ge	#[inline]\nfn __rjc_saturatingi16_ge(a0: core::num::Saturating<i16>, a1: core::num::Saturating<i16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i16> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingI16	cmp	1	true	true	NONE	__rjc_saturatingi16_cmp	#[inline]\nfn __rjc_saturatingi16_cmp(a0: core::num::Saturating<i16>, a1: core::num::Saturating<i16>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i16> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI16	max	1	true	true	NONE	__rjc_saturatingi16_max	#[inline]\nfn __rjc_saturatingi16_max(a0: core::num::Saturating<i16>, a1: core::num::Saturating<i16>) -> Result<core::num::Saturating<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i16> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI16	min	1	true	true	NONE	__rjc_saturatingi16_min	#[inline]\nfn __rjc_saturatingi16_min(a0: core::num::Saturating<i16>, a1: core::num::Saturating<i16>) -> Result<core::num::Saturating<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i16> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI16	clamp	2	true	true	NONE	__rjc_saturatingi16_clamp	#[inline]\nfn __rjc_saturatingi16_clamp(a0: core::num::Saturating<i16>, a1: core::num::Saturating<i16>, a2: core::num::Saturating<i16>) -> Result<core::num::Saturating<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i16> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingI16	clone	0	true	true	NONE	__rjc_saturatingi16_clone	#[inline]\nfn __rjc_saturatingi16_clone(a0: core::num::Saturating<i16>) -> Result<core::num::Saturating<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i16> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingI16	default_	0	false	true	NONE	__rjc_saturatingi16_default	#[inline]\nfn __rjc_saturatingi16_default() -> Result<core::num::Saturating<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i16> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingI32	countOnes	0	true	true	NONE	__rjc_saturatingi32_count_ones	#[inline]\nfn __rjc_saturatingi32_count_ones(a0: core::num::Saturating<i32>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<i32>>::count_ones(a0) as i32))\n}\n
@@ -1360,6 +1523,9 @@ dev.rjc.rust.core.num.SaturatingI32	le	1	true	true	NONE	__rjc_saturatingi32_le	#
 dev.rjc.rust.core.num.SaturatingI32	gt	1	true	true	NONE	__rjc_saturatingi32_gt	#[inline]\nfn __rjc_saturatingi32_gt(a0: core::num::Saturating<i32>, a1: core::num::Saturating<i32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i32> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingI32	ge	1	true	true	NONE	__rjc_saturatingi32_ge	#[inline]\nfn __rjc_saturatingi32_ge(a0: core::num::Saturating<i32>, a1: core::num::Saturating<i32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i32> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingI32	cmp	1	true	true	NONE	__rjc_saturatingi32_cmp	#[inline]\nfn __rjc_saturatingi32_cmp(a0: core::num::Saturating<i32>, a1: core::num::Saturating<i32>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i32> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI32	max	1	true	true	NONE	__rjc_saturatingi32_max	#[inline]\nfn __rjc_saturatingi32_max(a0: core::num::Saturating<i32>, a1: core::num::Saturating<i32>) -> Result<core::num::Saturating<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i32> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI32	min	1	true	true	NONE	__rjc_saturatingi32_min	#[inline]\nfn __rjc_saturatingi32_min(a0: core::num::Saturating<i32>, a1: core::num::Saturating<i32>) -> Result<core::num::Saturating<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i32> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI32	clamp	2	true	true	NONE	__rjc_saturatingi32_clamp	#[inline]\nfn __rjc_saturatingi32_clamp(a0: core::num::Saturating<i32>, a1: core::num::Saturating<i32>, a2: core::num::Saturating<i32>) -> Result<core::num::Saturating<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i32> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingI32	clone	0	true	true	NONE	__rjc_saturatingi32_clone	#[inline]\nfn __rjc_saturatingi32_clone(a0: core::num::Saturating<i32>) -> Result<core::num::Saturating<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i32> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingI32	default_	0	false	true	NONE	__rjc_saturatingi32_default	#[inline]\nfn __rjc_saturatingi32_default() -> Result<core::num::Saturating<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i32> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingI64	countOnes	0	true	true	NONE	__rjc_saturatingi64_count_ones	#[inline]\nfn __rjc_saturatingi64_count_ones(a0: core::num::Saturating<i64>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<i64>>::count_ones(a0) as i32))\n}\n
@@ -1397,6 +1563,9 @@ dev.rjc.rust.core.num.SaturatingI64	le	1	true	true	NONE	__rjc_saturatingi64_le	#
 dev.rjc.rust.core.num.SaturatingI64	gt	1	true	true	NONE	__rjc_saturatingi64_gt	#[inline]\nfn __rjc_saturatingi64_gt(a0: core::num::Saturating<i64>, a1: core::num::Saturating<i64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i64> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingI64	ge	1	true	true	NONE	__rjc_saturatingi64_ge	#[inline]\nfn __rjc_saturatingi64_ge(a0: core::num::Saturating<i64>, a1: core::num::Saturating<i64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i64> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingI64	cmp	1	true	true	NONE	__rjc_saturatingi64_cmp	#[inline]\nfn __rjc_saturatingi64_cmp(a0: core::num::Saturating<i64>, a1: core::num::Saturating<i64>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i64> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI64	max	1	true	true	NONE	__rjc_saturatingi64_max	#[inline]\nfn __rjc_saturatingi64_max(a0: core::num::Saturating<i64>, a1: core::num::Saturating<i64>) -> Result<core::num::Saturating<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i64> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI64	min	1	true	true	NONE	__rjc_saturatingi64_min	#[inline]\nfn __rjc_saturatingi64_min(a0: core::num::Saturating<i64>, a1: core::num::Saturating<i64>) -> Result<core::num::Saturating<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i64> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingI64	clamp	2	true	true	NONE	__rjc_saturatingi64_clamp	#[inline]\nfn __rjc_saturatingi64_clamp(a0: core::num::Saturating<i64>, a1: core::num::Saturating<i64>, a2: core::num::Saturating<i64>) -> Result<core::num::Saturating<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i64> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingI64	clone	0	true	true	NONE	__rjc_saturatingi64_clone	#[inline]\nfn __rjc_saturatingi64_clone(a0: core::num::Saturating<i64>) -> Result<core::num::Saturating<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i64> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingI64	default_	0	false	true	NONE	__rjc_saturatingi64_default	#[inline]\nfn __rjc_saturatingi64_default() -> Result<core::num::Saturating<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<i64> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingISize	countOnes	0	true	true	NONE	__rjc_saturatingisize_count_ones	#[inline]\nfn __rjc_saturatingisize_count_ones(a0: core::num::Saturating<isize>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<isize>>::count_ones(a0) as i32))\n}\n
@@ -1434,6 +1603,9 @@ dev.rjc.rust.core.num.SaturatingISize	le	1	true	true	NONE	__rjc_saturatingisize_
 dev.rjc.rust.core.num.SaturatingISize	gt	1	true	true	NONE	__rjc_saturatingisize_gt	#[inline]\nfn __rjc_saturatingisize_gt(a0: core::num::Saturating<isize>, a1: core::num::Saturating<isize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<isize> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingISize	ge	1	true	true	NONE	__rjc_saturatingisize_ge	#[inline]\nfn __rjc_saturatingisize_ge(a0: core::num::Saturating<isize>, a1: core::num::Saturating<isize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<isize> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingISize	cmp	1	true	true	NONE	__rjc_saturatingisize_cmp	#[inline]\nfn __rjc_saturatingisize_cmp(a0: core::num::Saturating<isize>, a1: core::num::Saturating<isize>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<isize> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingISize	max	1	true	true	NONE	__rjc_saturatingisize_max	#[inline]\nfn __rjc_saturatingisize_max(a0: core::num::Saturating<isize>, a1: core::num::Saturating<isize>) -> Result<core::num::Saturating<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<isize> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingISize	min	1	true	true	NONE	__rjc_saturatingisize_min	#[inline]\nfn __rjc_saturatingisize_min(a0: core::num::Saturating<isize>, a1: core::num::Saturating<isize>) -> Result<core::num::Saturating<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<isize> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingISize	clamp	2	true	true	NONE	__rjc_saturatingisize_clamp	#[inline]\nfn __rjc_saturatingisize_clamp(a0: core::num::Saturating<isize>, a1: core::num::Saturating<isize>, a2: core::num::Saturating<isize>) -> Result<core::num::Saturating<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<isize> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingISize	clone	0	true	true	NONE	__rjc_saturatingisize_clone	#[inline]\nfn __rjc_saturatingisize_clone(a0: core::num::Saturating<isize>) -> Result<core::num::Saturating<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<isize> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingISize	default_	0	false	true	NONE	__rjc_saturatingisize_default	#[inline]\nfn __rjc_saturatingisize_default() -> Result<core::num::Saturating<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<isize> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingU8	countOnes	0	true	true	NONE	__rjc_saturatingu8_count_ones	#[inline]\nfn __rjc_saturatingu8_count_ones(a0: core::num::Saturating<u8>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<u8>>::count_ones(a0) as i32))\n}\n
@@ -1466,6 +1638,9 @@ dev.rjc.rust.core.num.SaturatingU8	le	1	true	true	NONE	__rjc_saturatingu8_le	#[i
 dev.rjc.rust.core.num.SaturatingU8	gt	1	true	true	NONE	__rjc_saturatingu8_gt	#[inline]\nfn __rjc_saturatingu8_gt(a0: core::num::Saturating<u8>, a1: core::num::Saturating<u8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u8> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingU8	ge	1	true	true	NONE	__rjc_saturatingu8_ge	#[inline]\nfn __rjc_saturatingu8_ge(a0: core::num::Saturating<u8>, a1: core::num::Saturating<u8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u8> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingU8	cmp	1	true	true	NONE	__rjc_saturatingu8_cmp	#[inline]\nfn __rjc_saturatingu8_cmp(a0: core::num::Saturating<u8>, a1: core::num::Saturating<u8>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u8> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU8	max	1	true	true	NONE	__rjc_saturatingu8_max	#[inline]\nfn __rjc_saturatingu8_max(a0: core::num::Saturating<u8>, a1: core::num::Saturating<u8>) -> Result<core::num::Saturating<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u8> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU8	min	1	true	true	NONE	__rjc_saturatingu8_min	#[inline]\nfn __rjc_saturatingu8_min(a0: core::num::Saturating<u8>, a1: core::num::Saturating<u8>) -> Result<core::num::Saturating<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u8> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU8	clamp	2	true	true	NONE	__rjc_saturatingu8_clamp	#[inline]\nfn __rjc_saturatingu8_clamp(a0: core::num::Saturating<u8>, a1: core::num::Saturating<u8>, a2: core::num::Saturating<u8>) -> Result<core::num::Saturating<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u8> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingU8	clone	0	true	true	NONE	__rjc_saturatingu8_clone	#[inline]\nfn __rjc_saturatingu8_clone(a0: core::num::Saturating<u8>) -> Result<core::num::Saturating<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u8> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingU8	default_	0	false	true	NONE	__rjc_saturatingu8_default	#[inline]\nfn __rjc_saturatingu8_default() -> Result<core::num::Saturating<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u8> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingU16	countOnes	0	true	true	NONE	__rjc_saturatingu16_count_ones	#[inline]\nfn __rjc_saturatingu16_count_ones(a0: core::num::Saturating<u16>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<u16>>::count_ones(a0) as i32))\n}\n
@@ -1498,6 +1673,9 @@ dev.rjc.rust.core.num.SaturatingU16	le	1	true	true	NONE	__rjc_saturatingu16_le	#
 dev.rjc.rust.core.num.SaturatingU16	gt	1	true	true	NONE	__rjc_saturatingu16_gt	#[inline]\nfn __rjc_saturatingu16_gt(a0: core::num::Saturating<u16>, a1: core::num::Saturating<u16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u16> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingU16	ge	1	true	true	NONE	__rjc_saturatingu16_ge	#[inline]\nfn __rjc_saturatingu16_ge(a0: core::num::Saturating<u16>, a1: core::num::Saturating<u16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u16> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingU16	cmp	1	true	true	NONE	__rjc_saturatingu16_cmp	#[inline]\nfn __rjc_saturatingu16_cmp(a0: core::num::Saturating<u16>, a1: core::num::Saturating<u16>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u16> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU16	max	1	true	true	NONE	__rjc_saturatingu16_max	#[inline]\nfn __rjc_saturatingu16_max(a0: core::num::Saturating<u16>, a1: core::num::Saturating<u16>) -> Result<core::num::Saturating<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u16> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU16	min	1	true	true	NONE	__rjc_saturatingu16_min	#[inline]\nfn __rjc_saturatingu16_min(a0: core::num::Saturating<u16>, a1: core::num::Saturating<u16>) -> Result<core::num::Saturating<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u16> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU16	clamp	2	true	true	NONE	__rjc_saturatingu16_clamp	#[inline]\nfn __rjc_saturatingu16_clamp(a0: core::num::Saturating<u16>, a1: core::num::Saturating<u16>, a2: core::num::Saturating<u16>) -> Result<core::num::Saturating<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u16> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingU16	clone	0	true	true	NONE	__rjc_saturatingu16_clone	#[inline]\nfn __rjc_saturatingu16_clone(a0: core::num::Saturating<u16>) -> Result<core::num::Saturating<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u16> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingU16	default_	0	false	true	NONE	__rjc_saturatingu16_default	#[inline]\nfn __rjc_saturatingu16_default() -> Result<core::num::Saturating<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u16> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingU32	countOnes	0	true	true	NONE	__rjc_saturatingu32_count_ones	#[inline]\nfn __rjc_saturatingu32_count_ones(a0: core::num::Saturating<u32>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<u32>>::count_ones(a0) as i32))\n}\n
@@ -1530,6 +1708,9 @@ dev.rjc.rust.core.num.SaturatingU32	le	1	true	true	NONE	__rjc_saturatingu32_le	#
 dev.rjc.rust.core.num.SaturatingU32	gt	1	true	true	NONE	__rjc_saturatingu32_gt	#[inline]\nfn __rjc_saturatingu32_gt(a0: core::num::Saturating<u32>, a1: core::num::Saturating<u32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u32> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingU32	ge	1	true	true	NONE	__rjc_saturatingu32_ge	#[inline]\nfn __rjc_saturatingu32_ge(a0: core::num::Saturating<u32>, a1: core::num::Saturating<u32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u32> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingU32	cmp	1	true	true	NONE	__rjc_saturatingu32_cmp	#[inline]\nfn __rjc_saturatingu32_cmp(a0: core::num::Saturating<u32>, a1: core::num::Saturating<u32>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u32> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU32	max	1	true	true	NONE	__rjc_saturatingu32_max	#[inline]\nfn __rjc_saturatingu32_max(a0: core::num::Saturating<u32>, a1: core::num::Saturating<u32>) -> Result<core::num::Saturating<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u32> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU32	min	1	true	true	NONE	__rjc_saturatingu32_min	#[inline]\nfn __rjc_saturatingu32_min(a0: core::num::Saturating<u32>, a1: core::num::Saturating<u32>) -> Result<core::num::Saturating<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u32> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU32	clamp	2	true	true	NONE	__rjc_saturatingu32_clamp	#[inline]\nfn __rjc_saturatingu32_clamp(a0: core::num::Saturating<u32>, a1: core::num::Saturating<u32>, a2: core::num::Saturating<u32>) -> Result<core::num::Saturating<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u32> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingU32	clone	0	true	true	NONE	__rjc_saturatingu32_clone	#[inline]\nfn __rjc_saturatingu32_clone(a0: core::num::Saturating<u32>) -> Result<core::num::Saturating<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u32> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingU32	default_	0	false	true	NONE	__rjc_saturatingu32_default	#[inline]\nfn __rjc_saturatingu32_default() -> Result<core::num::Saturating<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u32> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingU64	countOnes	0	true	true	NONE	__rjc_saturatingu64_count_ones	#[inline]\nfn __rjc_saturatingu64_count_ones(a0: core::num::Saturating<u64>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<u64>>::count_ones(a0) as i32))\n}\n
@@ -1562,6 +1743,9 @@ dev.rjc.rust.core.num.SaturatingU64	le	1	true	true	NONE	__rjc_saturatingu64_le	#
 dev.rjc.rust.core.num.SaturatingU64	gt	1	true	true	NONE	__rjc_saturatingu64_gt	#[inline]\nfn __rjc_saturatingu64_gt(a0: core::num::Saturating<u64>, a1: core::num::Saturating<u64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u64> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingU64	ge	1	true	true	NONE	__rjc_saturatingu64_ge	#[inline]\nfn __rjc_saturatingu64_ge(a0: core::num::Saturating<u64>, a1: core::num::Saturating<u64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u64> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingU64	cmp	1	true	true	NONE	__rjc_saturatingu64_cmp	#[inline]\nfn __rjc_saturatingu64_cmp(a0: core::num::Saturating<u64>, a1: core::num::Saturating<u64>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u64> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU64	max	1	true	true	NONE	__rjc_saturatingu64_max	#[inline]\nfn __rjc_saturatingu64_max(a0: core::num::Saturating<u64>, a1: core::num::Saturating<u64>) -> Result<core::num::Saturating<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u64> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU64	min	1	true	true	NONE	__rjc_saturatingu64_min	#[inline]\nfn __rjc_saturatingu64_min(a0: core::num::Saturating<u64>, a1: core::num::Saturating<u64>) -> Result<core::num::Saturating<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u64> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingU64	clamp	2	true	true	NONE	__rjc_saturatingu64_clamp	#[inline]\nfn __rjc_saturatingu64_clamp(a0: core::num::Saturating<u64>, a1: core::num::Saturating<u64>, a2: core::num::Saturating<u64>) -> Result<core::num::Saturating<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u64> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingU64	clone	0	true	true	NONE	__rjc_saturatingu64_clone	#[inline]\nfn __rjc_saturatingu64_clone(a0: core::num::Saturating<u64>) -> Result<core::num::Saturating<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u64> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingU64	default_	0	false	true	NONE	__rjc_saturatingu64_default	#[inline]\nfn __rjc_saturatingu64_default() -> Result<core::num::Saturating<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<u64> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.SaturatingUSize	countOnes	0	true	true	NONE	__rjc_saturatingusize_count_ones	#[inline]\nfn __rjc_saturatingusize_count_ones(a0: core::num::Saturating<usize>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::Saturating<usize>>::count_ones(a0) as i32))\n}\n
@@ -1594,6 +1778,9 @@ dev.rjc.rust.core.num.SaturatingUSize	le	1	true	true	NONE	__rjc_saturatingusize_
 dev.rjc.rust.core.num.SaturatingUSize	gt	1	true	true	NONE	__rjc_saturatingusize_gt	#[inline]\nfn __rjc_saturatingusize_gt(a0: core::num::Saturating<usize>, a1: core::num::Saturating<usize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<usize> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingUSize	ge	1	true	true	NONE	__rjc_saturatingusize_ge	#[inline]\nfn __rjc_saturatingusize_ge(a0: core::num::Saturating<usize>, a1: core::num::Saturating<usize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<usize> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.SaturatingUSize	cmp	1	true	true	NONE	__rjc_saturatingusize_cmp	#[inline]\nfn __rjc_saturatingusize_cmp(a0: core::num::Saturating<usize>, a1: core::num::Saturating<usize>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<usize> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.SaturatingUSize	max	1	true	true	NONE	__rjc_saturatingusize_max	#[inline]\nfn __rjc_saturatingusize_max(a0: core::num::Saturating<usize>, a1: core::num::Saturating<usize>) -> Result<core::num::Saturating<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<usize> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingUSize	min	1	true	true	NONE	__rjc_saturatingusize_min	#[inline]\nfn __rjc_saturatingusize_min(a0: core::num::Saturating<usize>, a1: core::num::Saturating<usize>) -> Result<core::num::Saturating<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<usize> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.SaturatingUSize	clamp	2	true	true	NONE	__rjc_saturatingusize_clamp	#[inline]\nfn __rjc_saturatingusize_clamp(a0: core::num::Saturating<usize>, a1: core::num::Saturating<usize>, a2: core::num::Saturating<usize>) -> Result<core::num::Saturating<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<usize> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.SaturatingUSize	clone	0	true	true	NONE	__rjc_saturatingusize_clone	#[inline]\nfn __rjc_saturatingusize_clone(a0: core::num::Saturating<usize>) -> Result<core::num::Saturating<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<usize> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.SaturatingUSize	default_	0	false	true	NONE	__rjc_saturatingusize_default	#[inline]\nfn __rjc_saturatingusize_default() -> Result<core::num::Saturating<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Saturating<usize> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingI8	reverseBits	0	true	true	NONE	__rjc_wrappingi8_reverse_bits	#[inline]\nfn __rjc_wrappingi8_reverse_bits(a0: core::num::Wrapping<i8>) -> Result<core::num::Wrapping<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8>>::reverse_bits(a0))\n}\n
@@ -1617,6 +1804,9 @@ dev.rjc.rust.core.num.WrappingI8	le	1	true	true	NONE	__rjc_wrappingi8_le	#[inlin
 dev.rjc.rust.core.num.WrappingI8	gt	1	true	true	NONE	__rjc_wrappingi8_gt	#[inline]\nfn __rjc_wrappingi8_gt(a0: core::num::Wrapping<i8>, a1: core::num::Wrapping<i8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingI8	ge	1	true	true	NONE	__rjc_wrappingi8_ge	#[inline]\nfn __rjc_wrappingi8_ge(a0: core::num::Wrapping<i8>, a1: core::num::Wrapping<i8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingI8	cmp	1	true	true	NONE	__rjc_wrappingi8_cmp	#[inline]\nfn __rjc_wrappingi8_cmp(a0: core::num::Wrapping<i8>, a1: core::num::Wrapping<i8>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingI8	max	1	true	true	NONE	__rjc_wrappingi8_max	#[inline]\nfn __rjc_wrappingi8_max(a0: core::num::Wrapping<i8>, a1: core::num::Wrapping<i8>) -> Result<core::num::Wrapping<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingI8	min	1	true	true	NONE	__rjc_wrappingi8_min	#[inline]\nfn __rjc_wrappingi8_min(a0: core::num::Wrapping<i8>, a1: core::num::Wrapping<i8>) -> Result<core::num::Wrapping<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingI8	clamp	2	true	true	NONE	__rjc_wrappingi8_clamp	#[inline]\nfn __rjc_wrappingi8_clamp(a0: core::num::Wrapping<i8>, a1: core::num::Wrapping<i8>, a2: core::num::Wrapping<i8>) -> Result<core::num::Wrapping<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingI8	clone	0	true	true	NONE	__rjc_wrappingi8_clone	#[inline]\nfn __rjc_wrappingi8_clone(a0: core::num::Wrapping<i8>) -> Result<core::num::Wrapping<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingI8	default_	0	false	true	NONE	__rjc_wrappingi8_default	#[inline]\nfn __rjc_wrappingi8_default() -> Result<core::num::Wrapping<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i8> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingI16	reverseBits	0	true	true	NONE	__rjc_wrappingi16_reverse_bits	#[inline]\nfn __rjc_wrappingi16_reverse_bits(a0: core::num::Wrapping<i16>) -> Result<core::num::Wrapping<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16>>::reverse_bits(a0))\n}\n
@@ -1640,6 +1830,9 @@ dev.rjc.rust.core.num.WrappingI16	le	1	true	true	NONE	__rjc_wrappingi16_le	#[inl
 dev.rjc.rust.core.num.WrappingI16	gt	1	true	true	NONE	__rjc_wrappingi16_gt	#[inline]\nfn __rjc_wrappingi16_gt(a0: core::num::Wrapping<i16>, a1: core::num::Wrapping<i16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingI16	ge	1	true	true	NONE	__rjc_wrappingi16_ge	#[inline]\nfn __rjc_wrappingi16_ge(a0: core::num::Wrapping<i16>, a1: core::num::Wrapping<i16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingI16	cmp	1	true	true	NONE	__rjc_wrappingi16_cmp	#[inline]\nfn __rjc_wrappingi16_cmp(a0: core::num::Wrapping<i16>, a1: core::num::Wrapping<i16>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingI16	max	1	true	true	NONE	__rjc_wrappingi16_max	#[inline]\nfn __rjc_wrappingi16_max(a0: core::num::Wrapping<i16>, a1: core::num::Wrapping<i16>) -> Result<core::num::Wrapping<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingI16	min	1	true	true	NONE	__rjc_wrappingi16_min	#[inline]\nfn __rjc_wrappingi16_min(a0: core::num::Wrapping<i16>, a1: core::num::Wrapping<i16>) -> Result<core::num::Wrapping<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingI16	clamp	2	true	true	NONE	__rjc_wrappingi16_clamp	#[inline]\nfn __rjc_wrappingi16_clamp(a0: core::num::Wrapping<i16>, a1: core::num::Wrapping<i16>, a2: core::num::Wrapping<i16>) -> Result<core::num::Wrapping<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingI16	clone	0	true	true	NONE	__rjc_wrappingi16_clone	#[inline]\nfn __rjc_wrappingi16_clone(a0: core::num::Wrapping<i16>) -> Result<core::num::Wrapping<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingI16	default_	0	false	true	NONE	__rjc_wrappingi16_default	#[inline]\nfn __rjc_wrappingi16_default() -> Result<core::num::Wrapping<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i16> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingI32	reverseBits	0	true	true	NONE	__rjc_wrappingi32_reverse_bits	#[inline]\nfn __rjc_wrappingi32_reverse_bits(a0: core::num::Wrapping<i32>) -> Result<core::num::Wrapping<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32>>::reverse_bits(a0))\n}\n
@@ -1663,6 +1856,9 @@ dev.rjc.rust.core.num.WrappingI32	le	1	true	true	NONE	__rjc_wrappingi32_le	#[inl
 dev.rjc.rust.core.num.WrappingI32	gt	1	true	true	NONE	__rjc_wrappingi32_gt	#[inline]\nfn __rjc_wrappingi32_gt(a0: core::num::Wrapping<i32>, a1: core::num::Wrapping<i32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingI32	ge	1	true	true	NONE	__rjc_wrappingi32_ge	#[inline]\nfn __rjc_wrappingi32_ge(a0: core::num::Wrapping<i32>, a1: core::num::Wrapping<i32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingI32	cmp	1	true	true	NONE	__rjc_wrappingi32_cmp	#[inline]\nfn __rjc_wrappingi32_cmp(a0: core::num::Wrapping<i32>, a1: core::num::Wrapping<i32>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingI32	max	1	true	true	NONE	__rjc_wrappingi32_max	#[inline]\nfn __rjc_wrappingi32_max(a0: core::num::Wrapping<i32>, a1: core::num::Wrapping<i32>) -> Result<core::num::Wrapping<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingI32	min	1	true	true	NONE	__rjc_wrappingi32_min	#[inline]\nfn __rjc_wrappingi32_min(a0: core::num::Wrapping<i32>, a1: core::num::Wrapping<i32>) -> Result<core::num::Wrapping<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingI32	clamp	2	true	true	NONE	__rjc_wrappingi32_clamp	#[inline]\nfn __rjc_wrappingi32_clamp(a0: core::num::Wrapping<i32>, a1: core::num::Wrapping<i32>, a2: core::num::Wrapping<i32>) -> Result<core::num::Wrapping<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingI32	clone	0	true	true	NONE	__rjc_wrappingi32_clone	#[inline]\nfn __rjc_wrappingi32_clone(a0: core::num::Wrapping<i32>) -> Result<core::num::Wrapping<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingI32	default_	0	false	true	NONE	__rjc_wrappingi32_default	#[inline]\nfn __rjc_wrappingi32_default() -> Result<core::num::Wrapping<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i32> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingI64	reverseBits	0	true	true	NONE	__rjc_wrappingi64_reverse_bits	#[inline]\nfn __rjc_wrappingi64_reverse_bits(a0: core::num::Wrapping<i64>) -> Result<core::num::Wrapping<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64>>::reverse_bits(a0))\n}\n
@@ -1686,6 +1882,9 @@ dev.rjc.rust.core.num.WrappingI64	le	1	true	true	NONE	__rjc_wrappingi64_le	#[inl
 dev.rjc.rust.core.num.WrappingI64	gt	1	true	true	NONE	__rjc_wrappingi64_gt	#[inline]\nfn __rjc_wrappingi64_gt(a0: core::num::Wrapping<i64>, a1: core::num::Wrapping<i64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingI64	ge	1	true	true	NONE	__rjc_wrappingi64_ge	#[inline]\nfn __rjc_wrappingi64_ge(a0: core::num::Wrapping<i64>, a1: core::num::Wrapping<i64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingI64	cmp	1	true	true	NONE	__rjc_wrappingi64_cmp	#[inline]\nfn __rjc_wrappingi64_cmp(a0: core::num::Wrapping<i64>, a1: core::num::Wrapping<i64>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingI64	max	1	true	true	NONE	__rjc_wrappingi64_max	#[inline]\nfn __rjc_wrappingi64_max(a0: core::num::Wrapping<i64>, a1: core::num::Wrapping<i64>) -> Result<core::num::Wrapping<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingI64	min	1	true	true	NONE	__rjc_wrappingi64_min	#[inline]\nfn __rjc_wrappingi64_min(a0: core::num::Wrapping<i64>, a1: core::num::Wrapping<i64>) -> Result<core::num::Wrapping<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingI64	clamp	2	true	true	NONE	__rjc_wrappingi64_clamp	#[inline]\nfn __rjc_wrappingi64_clamp(a0: core::num::Wrapping<i64>, a1: core::num::Wrapping<i64>, a2: core::num::Wrapping<i64>) -> Result<core::num::Wrapping<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingI64	clone	0	true	true	NONE	__rjc_wrappingi64_clone	#[inline]\nfn __rjc_wrappingi64_clone(a0: core::num::Wrapping<i64>) -> Result<core::num::Wrapping<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingI64	default_	0	false	true	NONE	__rjc_wrappingi64_default	#[inline]\nfn __rjc_wrappingi64_default() -> Result<core::num::Wrapping<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<i64> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingISize	reverseBits	0	true	true	NONE	__rjc_wrappingisize_reverse_bits	#[inline]\nfn __rjc_wrappingisize_reverse_bits(a0: core::num::Wrapping<isize>) -> Result<core::num::Wrapping<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize>>::reverse_bits(a0))\n}\n
@@ -1709,6 +1908,9 @@ dev.rjc.rust.core.num.WrappingISize	le	1	true	true	NONE	__rjc_wrappingisize_le	#
 dev.rjc.rust.core.num.WrappingISize	gt	1	true	true	NONE	__rjc_wrappingisize_gt	#[inline]\nfn __rjc_wrappingisize_gt(a0: core::num::Wrapping<isize>, a1: core::num::Wrapping<isize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingISize	ge	1	true	true	NONE	__rjc_wrappingisize_ge	#[inline]\nfn __rjc_wrappingisize_ge(a0: core::num::Wrapping<isize>, a1: core::num::Wrapping<isize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingISize	cmp	1	true	true	NONE	__rjc_wrappingisize_cmp	#[inline]\nfn __rjc_wrappingisize_cmp(a0: core::num::Wrapping<isize>, a1: core::num::Wrapping<isize>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingISize	max	1	true	true	NONE	__rjc_wrappingisize_max	#[inline]\nfn __rjc_wrappingisize_max(a0: core::num::Wrapping<isize>, a1: core::num::Wrapping<isize>) -> Result<core::num::Wrapping<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingISize	min	1	true	true	NONE	__rjc_wrappingisize_min	#[inline]\nfn __rjc_wrappingisize_min(a0: core::num::Wrapping<isize>, a1: core::num::Wrapping<isize>) -> Result<core::num::Wrapping<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingISize	clamp	2	true	true	NONE	__rjc_wrappingisize_clamp	#[inline]\nfn __rjc_wrappingisize_clamp(a0: core::num::Wrapping<isize>, a1: core::num::Wrapping<isize>, a2: core::num::Wrapping<isize>) -> Result<core::num::Wrapping<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingISize	clone	0	true	true	NONE	__rjc_wrappingisize_clone	#[inline]\nfn __rjc_wrappingisize_clone(a0: core::num::Wrapping<isize>) -> Result<core::num::Wrapping<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingISize	default_	0	false	true	NONE	__rjc_wrappingisize_default	#[inline]\nfn __rjc_wrappingisize_default() -> Result<core::num::Wrapping<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<isize> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingU8	reverseBits	0	true	true	NONE	__rjc_wrappingu8_reverse_bits	#[inline]\nfn __rjc_wrappingu8_reverse_bits(a0: core::num::Wrapping<u8>) -> Result<core::num::Wrapping<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8>>::reverse_bits(a0))\n}\n
@@ -1732,6 +1934,9 @@ dev.rjc.rust.core.num.WrappingU8	le	1	true	true	NONE	__rjc_wrappingu8_le	#[inlin
 dev.rjc.rust.core.num.WrappingU8	gt	1	true	true	NONE	__rjc_wrappingu8_gt	#[inline]\nfn __rjc_wrappingu8_gt(a0: core::num::Wrapping<u8>, a1: core::num::Wrapping<u8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingU8	ge	1	true	true	NONE	__rjc_wrappingu8_ge	#[inline]\nfn __rjc_wrappingu8_ge(a0: core::num::Wrapping<u8>, a1: core::num::Wrapping<u8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingU8	cmp	1	true	true	NONE	__rjc_wrappingu8_cmp	#[inline]\nfn __rjc_wrappingu8_cmp(a0: core::num::Wrapping<u8>, a1: core::num::Wrapping<u8>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingU8	max	1	true	true	NONE	__rjc_wrappingu8_max	#[inline]\nfn __rjc_wrappingu8_max(a0: core::num::Wrapping<u8>, a1: core::num::Wrapping<u8>) -> Result<core::num::Wrapping<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingU8	min	1	true	true	NONE	__rjc_wrappingu8_min	#[inline]\nfn __rjc_wrappingu8_min(a0: core::num::Wrapping<u8>, a1: core::num::Wrapping<u8>) -> Result<core::num::Wrapping<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingU8	clamp	2	true	true	NONE	__rjc_wrappingu8_clamp	#[inline]\nfn __rjc_wrappingu8_clamp(a0: core::num::Wrapping<u8>, a1: core::num::Wrapping<u8>, a2: core::num::Wrapping<u8>) -> Result<core::num::Wrapping<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingU8	clone	0	true	true	NONE	__rjc_wrappingu8_clone	#[inline]\nfn __rjc_wrappingu8_clone(a0: core::num::Wrapping<u8>) -> Result<core::num::Wrapping<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingU8	default_	0	false	true	NONE	__rjc_wrappingu8_default	#[inline]\nfn __rjc_wrappingu8_default() -> Result<core::num::Wrapping<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u8> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingU16	reverseBits	0	true	true	NONE	__rjc_wrappingu16_reverse_bits	#[inline]\nfn __rjc_wrappingu16_reverse_bits(a0: core::num::Wrapping<u16>) -> Result<core::num::Wrapping<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16>>::reverse_bits(a0))\n}\n
@@ -1755,6 +1960,9 @@ dev.rjc.rust.core.num.WrappingU16	le	1	true	true	NONE	__rjc_wrappingu16_le	#[inl
 dev.rjc.rust.core.num.WrappingU16	gt	1	true	true	NONE	__rjc_wrappingu16_gt	#[inline]\nfn __rjc_wrappingu16_gt(a0: core::num::Wrapping<u16>, a1: core::num::Wrapping<u16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingU16	ge	1	true	true	NONE	__rjc_wrappingu16_ge	#[inline]\nfn __rjc_wrappingu16_ge(a0: core::num::Wrapping<u16>, a1: core::num::Wrapping<u16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingU16	cmp	1	true	true	NONE	__rjc_wrappingu16_cmp	#[inline]\nfn __rjc_wrappingu16_cmp(a0: core::num::Wrapping<u16>, a1: core::num::Wrapping<u16>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingU16	max	1	true	true	NONE	__rjc_wrappingu16_max	#[inline]\nfn __rjc_wrappingu16_max(a0: core::num::Wrapping<u16>, a1: core::num::Wrapping<u16>) -> Result<core::num::Wrapping<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingU16	min	1	true	true	NONE	__rjc_wrappingu16_min	#[inline]\nfn __rjc_wrappingu16_min(a0: core::num::Wrapping<u16>, a1: core::num::Wrapping<u16>) -> Result<core::num::Wrapping<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingU16	clamp	2	true	true	NONE	__rjc_wrappingu16_clamp	#[inline]\nfn __rjc_wrappingu16_clamp(a0: core::num::Wrapping<u16>, a1: core::num::Wrapping<u16>, a2: core::num::Wrapping<u16>) -> Result<core::num::Wrapping<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingU16	clone	0	true	true	NONE	__rjc_wrappingu16_clone	#[inline]\nfn __rjc_wrappingu16_clone(a0: core::num::Wrapping<u16>) -> Result<core::num::Wrapping<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingU16	default_	0	false	true	NONE	__rjc_wrappingu16_default	#[inline]\nfn __rjc_wrappingu16_default() -> Result<core::num::Wrapping<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u16> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingU32	reverseBits	0	true	true	NONE	__rjc_wrappingu32_reverse_bits	#[inline]\nfn __rjc_wrappingu32_reverse_bits(a0: core::num::Wrapping<u32>) -> Result<core::num::Wrapping<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32>>::reverse_bits(a0))\n}\n
@@ -1778,6 +1986,9 @@ dev.rjc.rust.core.num.WrappingU32	le	1	true	true	NONE	__rjc_wrappingu32_le	#[inl
 dev.rjc.rust.core.num.WrappingU32	gt	1	true	true	NONE	__rjc_wrappingu32_gt	#[inline]\nfn __rjc_wrappingu32_gt(a0: core::num::Wrapping<u32>, a1: core::num::Wrapping<u32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingU32	ge	1	true	true	NONE	__rjc_wrappingu32_ge	#[inline]\nfn __rjc_wrappingu32_ge(a0: core::num::Wrapping<u32>, a1: core::num::Wrapping<u32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingU32	cmp	1	true	true	NONE	__rjc_wrappingu32_cmp	#[inline]\nfn __rjc_wrappingu32_cmp(a0: core::num::Wrapping<u32>, a1: core::num::Wrapping<u32>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingU32	max	1	true	true	NONE	__rjc_wrappingu32_max	#[inline]\nfn __rjc_wrappingu32_max(a0: core::num::Wrapping<u32>, a1: core::num::Wrapping<u32>) -> Result<core::num::Wrapping<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingU32	min	1	true	true	NONE	__rjc_wrappingu32_min	#[inline]\nfn __rjc_wrappingu32_min(a0: core::num::Wrapping<u32>, a1: core::num::Wrapping<u32>) -> Result<core::num::Wrapping<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingU32	clamp	2	true	true	NONE	__rjc_wrappingu32_clamp	#[inline]\nfn __rjc_wrappingu32_clamp(a0: core::num::Wrapping<u32>, a1: core::num::Wrapping<u32>, a2: core::num::Wrapping<u32>) -> Result<core::num::Wrapping<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingU32	clone	0	true	true	NONE	__rjc_wrappingu32_clone	#[inline]\nfn __rjc_wrappingu32_clone(a0: core::num::Wrapping<u32>) -> Result<core::num::Wrapping<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingU32	default_	0	false	true	NONE	__rjc_wrappingu32_default	#[inline]\nfn __rjc_wrappingu32_default() -> Result<core::num::Wrapping<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u32> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingU64	reverseBits	0	true	true	NONE	__rjc_wrappingu64_reverse_bits	#[inline]\nfn __rjc_wrappingu64_reverse_bits(a0: core::num::Wrapping<u64>) -> Result<core::num::Wrapping<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64>>::reverse_bits(a0))\n}\n
@@ -1801,6 +2012,9 @@ dev.rjc.rust.core.num.WrappingU64	le	1	true	true	NONE	__rjc_wrappingu64_le	#[inl
 dev.rjc.rust.core.num.WrappingU64	gt	1	true	true	NONE	__rjc_wrappingu64_gt	#[inline]\nfn __rjc_wrappingu64_gt(a0: core::num::Wrapping<u64>, a1: core::num::Wrapping<u64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingU64	ge	1	true	true	NONE	__rjc_wrappingu64_ge	#[inline]\nfn __rjc_wrappingu64_ge(a0: core::num::Wrapping<u64>, a1: core::num::Wrapping<u64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingU64	cmp	1	true	true	NONE	__rjc_wrappingu64_cmp	#[inline]\nfn __rjc_wrappingu64_cmp(a0: core::num::Wrapping<u64>, a1: core::num::Wrapping<u64>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingU64	max	1	true	true	NONE	__rjc_wrappingu64_max	#[inline]\nfn __rjc_wrappingu64_max(a0: core::num::Wrapping<u64>, a1: core::num::Wrapping<u64>) -> Result<core::num::Wrapping<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingU64	min	1	true	true	NONE	__rjc_wrappingu64_min	#[inline]\nfn __rjc_wrappingu64_min(a0: core::num::Wrapping<u64>, a1: core::num::Wrapping<u64>) -> Result<core::num::Wrapping<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingU64	clamp	2	true	true	NONE	__rjc_wrappingu64_clamp	#[inline]\nfn __rjc_wrappingu64_clamp(a0: core::num::Wrapping<u64>, a1: core::num::Wrapping<u64>, a2: core::num::Wrapping<u64>) -> Result<core::num::Wrapping<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingU64	clone	0	true	true	NONE	__rjc_wrappingu64_clone	#[inline]\nfn __rjc_wrappingu64_clone(a0: core::num::Wrapping<u64>) -> Result<core::num::Wrapping<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingU64	default_	0	false	true	NONE	__rjc_wrappingu64_default	#[inline]\nfn __rjc_wrappingu64_default() -> Result<core::num::Wrapping<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<u64> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.WrappingUSize	reverseBits	0	true	true	NONE	__rjc_wrappingusize_reverse_bits	#[inline]\nfn __rjc_wrappingusize_reverse_bits(a0: core::num::Wrapping<usize>) -> Result<core::num::Wrapping<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize>>::reverse_bits(a0))\n}\n
@@ -1824,6 +2038,9 @@ dev.rjc.rust.core.num.WrappingUSize	le	1	true	true	NONE	__rjc_wrappingusize_le	#
 dev.rjc.rust.core.num.WrappingUSize	gt	1	true	true	NONE	__rjc_wrappingusize_gt	#[inline]\nfn __rjc_wrappingusize_gt(a0: core::num::Wrapping<usize>, a1: core::num::Wrapping<usize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingUSize	ge	1	true	true	NONE	__rjc_wrappingusize_ge	#[inline]\nfn __rjc_wrappingusize_ge(a0: core::num::Wrapping<usize>, a1: core::num::Wrapping<usize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.WrappingUSize	cmp	1	true	true	NONE	__rjc_wrappingusize_cmp	#[inline]\nfn __rjc_wrappingusize_cmp(a0: core::num::Wrapping<usize>, a1: core::num::Wrapping<usize>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.WrappingUSize	max	1	true	true	NONE	__rjc_wrappingusize_max	#[inline]\nfn __rjc_wrappingusize_max(a0: core::num::Wrapping<usize>, a1: core::num::Wrapping<usize>) -> Result<core::num::Wrapping<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingUSize	min	1	true	true	NONE	__rjc_wrappingusize_min	#[inline]\nfn __rjc_wrappingusize_min(a0: core::num::Wrapping<usize>, a1: core::num::Wrapping<usize>) -> Result<core::num::Wrapping<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.WrappingUSize	clamp	2	true	true	NONE	__rjc_wrappingusize_clamp	#[inline]\nfn __rjc_wrappingusize_clamp(a0: core::num::Wrapping<usize>, a1: core::num::Wrapping<usize>, a2: core::num::Wrapping<usize>) -> Result<core::num::Wrapping<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.WrappingUSize	clone	0	true	true	NONE	__rjc_wrappingusize_clone	#[inline]\nfn __rjc_wrappingusize_clone(a0: core::num::Wrapping<usize>) -> Result<core::num::Wrapping<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.WrappingUSize	default_	0	false	true	NONE	__rjc_wrappingusize_default	#[inline]\nfn __rjc_wrappingusize_default() -> Result<core::num::Wrapping<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::Wrapping<usize> as core::default::Default>::default())\n}\n
 dev.rjc.rust.core.num.NonZeroI8	new_	1	false	true	NONE	__rjc_nonzeroi8_new	#[inline]\nfn __rjc_nonzeroi8_new(a0: i8) -> Result<Option<core::num::NonZero<i8>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8>>::new(a0))\n}\n
@@ -1855,7 +2072,11 @@ dev.rjc.rust.core.num.NonZeroI8	le	1	true	true	NONE	__rjc_nonzeroi8_le	#[inline]
 dev.rjc.rust.core.num.NonZeroI8	gt	1	true	true	NONE	__rjc_nonzeroi8_gt	#[inline]\nfn __rjc_nonzeroi8_gt(a0: core::num::NonZero<i8>, a1: core::num::NonZero<i8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroI8	ge	1	true	true	NONE	__rjc_nonzeroi8_ge	#[inline]\nfn __rjc_nonzeroi8_ge(a0: core::num::NonZero<i8>, a1: core::num::NonZero<i8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroI8	cmp	1	true	true	NONE	__rjc_nonzeroi8_cmp	#[inline]\nfn __rjc_nonzeroi8_cmp(a0: core::num::NonZero<i8>, a1: core::num::NonZero<i8>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI8	max	1	true	true	NONE	__rjc_nonzeroi8_max	#[inline]\nfn __rjc_nonzeroi8_max(a0: core::num::NonZero<i8>, a1: core::num::NonZero<i8>) -> Result<core::num::NonZero<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI8	min	1	true	true	NONE	__rjc_nonzeroi8_min	#[inline]\nfn __rjc_nonzeroi8_min(a0: core::num::NonZero<i8>, a1: core::num::NonZero<i8>) -> Result<core::num::NonZero<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI8	clamp	2	true	true	NONE	__rjc_nonzeroi8_clamp	#[inline]\nfn __rjc_nonzeroi8_clamp(a0: core::num::NonZero<i8>, a1: core::num::NonZero<i8>, a2: core::num::NonZero<i8>) -> Result<core::num::NonZero<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroI8	clone	0	true	true	NONE	__rjc_nonzeroi8_clone	#[inline]\nfn __rjc_nonzeroi8_clone(a0: core::num::NonZero<i8>) -> Result<core::num::NonZero<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8> as core::clone::Clone>::clone(&a0))\n}\n
+dev.rjc.rust.core.num.NonZeroI8	neg	0	true	true	NONE	__rjc_nonzeroi8_neg	#[inline]\nfn __rjc_nonzeroi8_neg(a0: core::num::NonZero<i8>) -> Result<core::num::NonZero<i8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i8> as core::ops::Neg>::neg(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI16	new_	1	false	true	NONE	__rjc_nonzeroi16_new	#[inline]\nfn __rjc_nonzeroi16_new(a0: i16) -> Result<Option<core::num::NonZero<i16>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16>>::new(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI16	get	0	true	true	NONE	__rjc_nonzeroi16_get	#[inline]\nfn __rjc_nonzeroi16_get(a0: core::num::NonZero<i16>) -> Result<i16, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16>>::get(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI16	checkedAbs	0	true	true	NONE	__rjc_nonzeroi16_checked_abs	#[inline]\nfn __rjc_nonzeroi16_checked_abs(a0: core::num::NonZero<i16>) -> Result<Option<core::num::NonZero<i16>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16>>::checked_abs(a0))\n}\n
@@ -1885,7 +2106,11 @@ dev.rjc.rust.core.num.NonZeroI16	le	1	true	true	NONE	__rjc_nonzeroi16_le	#[inlin
 dev.rjc.rust.core.num.NonZeroI16	gt	1	true	true	NONE	__rjc_nonzeroi16_gt	#[inline]\nfn __rjc_nonzeroi16_gt(a0: core::num::NonZero<i16>, a1: core::num::NonZero<i16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroI16	ge	1	true	true	NONE	__rjc_nonzeroi16_ge	#[inline]\nfn __rjc_nonzeroi16_ge(a0: core::num::NonZero<i16>, a1: core::num::NonZero<i16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroI16	cmp	1	true	true	NONE	__rjc_nonzeroi16_cmp	#[inline]\nfn __rjc_nonzeroi16_cmp(a0: core::num::NonZero<i16>, a1: core::num::NonZero<i16>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI16	max	1	true	true	NONE	__rjc_nonzeroi16_max	#[inline]\nfn __rjc_nonzeroi16_max(a0: core::num::NonZero<i16>, a1: core::num::NonZero<i16>) -> Result<core::num::NonZero<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI16	min	1	true	true	NONE	__rjc_nonzeroi16_min	#[inline]\nfn __rjc_nonzeroi16_min(a0: core::num::NonZero<i16>, a1: core::num::NonZero<i16>) -> Result<core::num::NonZero<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI16	clamp	2	true	true	NONE	__rjc_nonzeroi16_clamp	#[inline]\nfn __rjc_nonzeroi16_clamp(a0: core::num::NonZero<i16>, a1: core::num::NonZero<i16>, a2: core::num::NonZero<i16>) -> Result<core::num::NonZero<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroI16	clone	0	true	true	NONE	__rjc_nonzeroi16_clone	#[inline]\nfn __rjc_nonzeroi16_clone(a0: core::num::NonZero<i16>) -> Result<core::num::NonZero<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16> as core::clone::Clone>::clone(&a0))\n}\n
+dev.rjc.rust.core.num.NonZeroI16	neg	0	true	true	NONE	__rjc_nonzeroi16_neg	#[inline]\nfn __rjc_nonzeroi16_neg(a0: core::num::NonZero<i16>) -> Result<core::num::NonZero<i16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i16> as core::ops::Neg>::neg(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI32	new_	1	false	true	NONE	__rjc_nonzeroi32_new	#[inline]\nfn __rjc_nonzeroi32_new(a0: i32) -> Result<Option<core::num::NonZero<i32>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32>>::new(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI32	get	0	true	true	NONE	__rjc_nonzeroi32_get	#[inline]\nfn __rjc_nonzeroi32_get(a0: core::num::NonZero<i32>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32>>::get(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI32	checkedAbs	0	true	true	NONE	__rjc_nonzeroi32_checked_abs	#[inline]\nfn __rjc_nonzeroi32_checked_abs(a0: core::num::NonZero<i32>) -> Result<Option<core::num::NonZero<i32>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32>>::checked_abs(a0))\n}\n
@@ -1915,7 +2140,11 @@ dev.rjc.rust.core.num.NonZeroI32	le	1	true	true	NONE	__rjc_nonzeroi32_le	#[inlin
 dev.rjc.rust.core.num.NonZeroI32	gt	1	true	true	NONE	__rjc_nonzeroi32_gt	#[inline]\nfn __rjc_nonzeroi32_gt(a0: core::num::NonZero<i32>, a1: core::num::NonZero<i32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroI32	ge	1	true	true	NONE	__rjc_nonzeroi32_ge	#[inline]\nfn __rjc_nonzeroi32_ge(a0: core::num::NonZero<i32>, a1: core::num::NonZero<i32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroI32	cmp	1	true	true	NONE	__rjc_nonzeroi32_cmp	#[inline]\nfn __rjc_nonzeroi32_cmp(a0: core::num::NonZero<i32>, a1: core::num::NonZero<i32>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI32	max	1	true	true	NONE	__rjc_nonzeroi32_max	#[inline]\nfn __rjc_nonzeroi32_max(a0: core::num::NonZero<i32>, a1: core::num::NonZero<i32>) -> Result<core::num::NonZero<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI32	min	1	true	true	NONE	__rjc_nonzeroi32_min	#[inline]\nfn __rjc_nonzeroi32_min(a0: core::num::NonZero<i32>, a1: core::num::NonZero<i32>) -> Result<core::num::NonZero<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI32	clamp	2	true	true	NONE	__rjc_nonzeroi32_clamp	#[inline]\nfn __rjc_nonzeroi32_clamp(a0: core::num::NonZero<i32>, a1: core::num::NonZero<i32>, a2: core::num::NonZero<i32>) -> Result<core::num::NonZero<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroI32	clone	0	true	true	NONE	__rjc_nonzeroi32_clone	#[inline]\nfn __rjc_nonzeroi32_clone(a0: core::num::NonZero<i32>) -> Result<core::num::NonZero<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32> as core::clone::Clone>::clone(&a0))\n}\n
+dev.rjc.rust.core.num.NonZeroI32	neg	0	true	true	NONE	__rjc_nonzeroi32_neg	#[inline]\nfn __rjc_nonzeroi32_neg(a0: core::num::NonZero<i32>) -> Result<core::num::NonZero<i32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i32> as core::ops::Neg>::neg(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI64	new_	1	false	true	NONE	__rjc_nonzeroi64_new	#[inline]\nfn __rjc_nonzeroi64_new(a0: i64) -> Result<Option<core::num::NonZero<i64>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64>>::new(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI64	get	0	true	true	NONE	__rjc_nonzeroi64_get	#[inline]\nfn __rjc_nonzeroi64_get(a0: core::num::NonZero<i64>) -> Result<i64, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64>>::get(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroI64	checkedAbs	0	true	true	NONE	__rjc_nonzeroi64_checked_abs	#[inline]\nfn __rjc_nonzeroi64_checked_abs(a0: core::num::NonZero<i64>) -> Result<Option<core::num::NonZero<i64>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64>>::checked_abs(a0))\n}\n
@@ -1945,7 +2174,11 @@ dev.rjc.rust.core.num.NonZeroI64	le	1	true	true	NONE	__rjc_nonzeroi64_le	#[inlin
 dev.rjc.rust.core.num.NonZeroI64	gt	1	true	true	NONE	__rjc_nonzeroi64_gt	#[inline]\nfn __rjc_nonzeroi64_gt(a0: core::num::NonZero<i64>, a1: core::num::NonZero<i64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroI64	ge	1	true	true	NONE	__rjc_nonzeroi64_ge	#[inline]\nfn __rjc_nonzeroi64_ge(a0: core::num::NonZero<i64>, a1: core::num::NonZero<i64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroI64	cmp	1	true	true	NONE	__rjc_nonzeroi64_cmp	#[inline]\nfn __rjc_nonzeroi64_cmp(a0: core::num::NonZero<i64>, a1: core::num::NonZero<i64>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI64	max	1	true	true	NONE	__rjc_nonzeroi64_max	#[inline]\nfn __rjc_nonzeroi64_max(a0: core::num::NonZero<i64>, a1: core::num::NonZero<i64>) -> Result<core::num::NonZero<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI64	min	1	true	true	NONE	__rjc_nonzeroi64_min	#[inline]\nfn __rjc_nonzeroi64_min(a0: core::num::NonZero<i64>, a1: core::num::NonZero<i64>) -> Result<core::num::NonZero<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroI64	clamp	2	true	true	NONE	__rjc_nonzeroi64_clamp	#[inline]\nfn __rjc_nonzeroi64_clamp(a0: core::num::NonZero<i64>, a1: core::num::NonZero<i64>, a2: core::num::NonZero<i64>) -> Result<core::num::NonZero<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroI64	clone	0	true	true	NONE	__rjc_nonzeroi64_clone	#[inline]\nfn __rjc_nonzeroi64_clone(a0: core::num::NonZero<i64>) -> Result<core::num::NonZero<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64> as core::clone::Clone>::clone(&a0))\n}\n
+dev.rjc.rust.core.num.NonZeroI64	neg	0	true	true	NONE	__rjc_nonzeroi64_neg	#[inline]\nfn __rjc_nonzeroi64_neg(a0: core::num::NonZero<i64>) -> Result<core::num::NonZero<i64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<i64> as core::ops::Neg>::neg(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroISize	new_	1	false	true	NONE	__rjc_nonzeroisize_new	#[inline]\nfn __rjc_nonzeroisize_new(a0: i64) -> Result<Option<core::num::NonZero<isize>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize>>::new((a0 as isize)))\n}\n
 dev.rjc.rust.core.num.NonZeroISize	get	0	true	true	NONE	__rjc_nonzeroisize_get	#[inline]\nfn __rjc_nonzeroisize_get(a0: core::num::NonZero<isize>) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<core::num::NonZero<isize>>::get(a0) as i64))\n}\n
 dev.rjc.rust.core.num.NonZeroISize	checkedAbs	0	true	true	NONE	__rjc_nonzeroisize_checked_abs	#[inline]\nfn __rjc_nonzeroisize_checked_abs(a0: core::num::NonZero<isize>) -> Result<Option<core::num::NonZero<isize>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize>>::checked_abs(a0))\n}\n
@@ -1975,7 +2208,11 @@ dev.rjc.rust.core.num.NonZeroISize	le	1	true	true	NONE	__rjc_nonzeroisize_le	#[i
 dev.rjc.rust.core.num.NonZeroISize	gt	1	true	true	NONE	__rjc_nonzeroisize_gt	#[inline]\nfn __rjc_nonzeroisize_gt(a0: core::num::NonZero<isize>, a1: core::num::NonZero<isize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroISize	ge	1	true	true	NONE	__rjc_nonzeroisize_ge	#[inline]\nfn __rjc_nonzeroisize_ge(a0: core::num::NonZero<isize>, a1: core::num::NonZero<isize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroISize	cmp	1	true	true	NONE	__rjc_nonzeroisize_cmp	#[inline]\nfn __rjc_nonzeroisize_cmp(a0: core::num::NonZero<isize>, a1: core::num::NonZero<isize>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroISize	max	1	true	true	NONE	__rjc_nonzeroisize_max	#[inline]\nfn __rjc_nonzeroisize_max(a0: core::num::NonZero<isize>, a1: core::num::NonZero<isize>) -> Result<core::num::NonZero<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroISize	min	1	true	true	NONE	__rjc_nonzeroisize_min	#[inline]\nfn __rjc_nonzeroisize_min(a0: core::num::NonZero<isize>, a1: core::num::NonZero<isize>) -> Result<core::num::NonZero<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroISize	clamp	2	true	true	NONE	__rjc_nonzeroisize_clamp	#[inline]\nfn __rjc_nonzeroisize_clamp(a0: core::num::NonZero<isize>, a1: core::num::NonZero<isize>, a2: core::num::NonZero<isize>) -> Result<core::num::NonZero<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroISize	clone	0	true	true	NONE	__rjc_nonzeroisize_clone	#[inline]\nfn __rjc_nonzeroisize_clone(a0: core::num::NonZero<isize>) -> Result<core::num::NonZero<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize> as core::clone::Clone>::clone(&a0))\n}\n
+dev.rjc.rust.core.num.NonZeroISize	neg	0	true	true	NONE	__rjc_nonzeroisize_neg	#[inline]\nfn __rjc_nonzeroisize_neg(a0: core::num::NonZero<isize>) -> Result<core::num::NonZero<isize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<isize> as core::ops::Neg>::neg(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroU8	new_	1	false	true	NONE	__rjc_nonzerou8_new	#[inline]\nfn __rjc_nonzerou8_new(a0: i8) -> Result<Option<core::num::NonZero<u8>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8>>::new((a0 as u8)))\n}\n
 dev.rjc.rust.core.num.NonZeroU8	get	0	true	true	NONE	__rjc_nonzerou8_get	#[inline]\nfn __rjc_nonzerou8_get(a0: core::num::NonZero<u8>) -> Result<i8, JavaFault> {\n    __rjc_catch(move || (<core::num::NonZero<u8>>::get(a0) as i8))\n}\n
 dev.rjc.rust.core.num.NonZeroU8	checkedMul	1	true	true	NONE	__rjc_nonzerou8_checked_mul	#[inline]\nfn __rjc_nonzerou8_checked_mul(a0: core::num::NonZero<u8>, a1: core::num::NonZero<u8>) -> Result<Option<core::num::NonZero<u8>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8>>::checked_mul(a0, a1))\n}\n
@@ -2003,6 +2240,9 @@ dev.rjc.rust.core.num.NonZeroU8	le	1	true	true	NONE	__rjc_nonzerou8_le	#[inline]
 dev.rjc.rust.core.num.NonZeroU8	gt	1	true	true	NONE	__rjc_nonzerou8_gt	#[inline]\nfn __rjc_nonzerou8_gt(a0: core::num::NonZero<u8>, a1: core::num::NonZero<u8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroU8	ge	1	true	true	NONE	__rjc_nonzerou8_ge	#[inline]\nfn __rjc_nonzerou8_ge(a0: core::num::NonZero<u8>, a1: core::num::NonZero<u8>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroU8	cmp	1	true	true	NONE	__rjc_nonzerou8_cmp	#[inline]\nfn __rjc_nonzerou8_cmp(a0: core::num::NonZero<u8>, a1: core::num::NonZero<u8>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU8	max	1	true	true	NONE	__rjc_nonzerou8_max	#[inline]\nfn __rjc_nonzerou8_max(a0: core::num::NonZero<u8>, a1: core::num::NonZero<u8>) -> Result<core::num::NonZero<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU8	min	1	true	true	NONE	__rjc_nonzerou8_min	#[inline]\nfn __rjc_nonzerou8_min(a0: core::num::NonZero<u8>, a1: core::num::NonZero<u8>) -> Result<core::num::NonZero<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU8	clamp	2	true	true	NONE	__rjc_nonzerou8_clamp	#[inline]\nfn __rjc_nonzerou8_clamp(a0: core::num::NonZero<u8>, a1: core::num::NonZero<u8>, a2: core::num::NonZero<u8>) -> Result<core::num::NonZero<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroU8	clone	0	true	true	NONE	__rjc_nonzerou8_clone	#[inline]\nfn __rjc_nonzerou8_clone(a0: core::num::NonZero<u8>) -> Result<core::num::NonZero<u8>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u8> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.NonZeroU16	new_	1	false	true	NONE	__rjc_nonzerou16_new	#[inline]\nfn __rjc_nonzerou16_new(a0: u16) -> Result<Option<core::num::NonZero<u16>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16>>::new(a0))\n}\n
 dev.rjc.rust.core.num.NonZeroU16	get	0	true	true	NONE	__rjc_nonzerou16_get	#[inline]\nfn __rjc_nonzerou16_get(a0: core::num::NonZero<u16>) -> Result<u16, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16>>::get(a0))\n}\n
@@ -2031,6 +2271,9 @@ dev.rjc.rust.core.num.NonZeroU16	le	1	true	true	NONE	__rjc_nonzerou16_le	#[inlin
 dev.rjc.rust.core.num.NonZeroU16	gt	1	true	true	NONE	__rjc_nonzerou16_gt	#[inline]\nfn __rjc_nonzerou16_gt(a0: core::num::NonZero<u16>, a1: core::num::NonZero<u16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroU16	ge	1	true	true	NONE	__rjc_nonzerou16_ge	#[inline]\nfn __rjc_nonzerou16_ge(a0: core::num::NonZero<u16>, a1: core::num::NonZero<u16>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroU16	cmp	1	true	true	NONE	__rjc_nonzerou16_cmp	#[inline]\nfn __rjc_nonzerou16_cmp(a0: core::num::NonZero<u16>, a1: core::num::NonZero<u16>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU16	max	1	true	true	NONE	__rjc_nonzerou16_max	#[inline]\nfn __rjc_nonzerou16_max(a0: core::num::NonZero<u16>, a1: core::num::NonZero<u16>) -> Result<core::num::NonZero<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU16	min	1	true	true	NONE	__rjc_nonzerou16_min	#[inline]\nfn __rjc_nonzerou16_min(a0: core::num::NonZero<u16>, a1: core::num::NonZero<u16>) -> Result<core::num::NonZero<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU16	clamp	2	true	true	NONE	__rjc_nonzerou16_clamp	#[inline]\nfn __rjc_nonzerou16_clamp(a0: core::num::NonZero<u16>, a1: core::num::NonZero<u16>, a2: core::num::NonZero<u16>) -> Result<core::num::NonZero<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroU16	clone	0	true	true	NONE	__rjc_nonzerou16_clone	#[inline]\nfn __rjc_nonzerou16_clone(a0: core::num::NonZero<u16>) -> Result<core::num::NonZero<u16>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u16> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.NonZeroU32	new_	1	false	true	NONE	__rjc_nonzerou32_new	#[inline]\nfn __rjc_nonzerou32_new(a0: i32) -> Result<Option<core::num::NonZero<u32>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u32>>::new((a0 as u32)))\n}\n
 dev.rjc.rust.core.num.NonZeroU32	get	0	true	true	NONE	__rjc_nonzerou32_get	#[inline]\nfn __rjc_nonzerou32_get(a0: core::num::NonZero<u32>) -> Result<i32, JavaFault> {\n    __rjc_catch(move || (<core::num::NonZero<u32>>::get(a0) as i32))\n}\n
@@ -2059,6 +2302,9 @@ dev.rjc.rust.core.num.NonZeroU32	le	1	true	true	NONE	__rjc_nonzerou32_le	#[inlin
 dev.rjc.rust.core.num.NonZeroU32	gt	1	true	true	NONE	__rjc_nonzerou32_gt	#[inline]\nfn __rjc_nonzerou32_gt(a0: core::num::NonZero<u32>, a1: core::num::NonZero<u32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u32> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroU32	ge	1	true	true	NONE	__rjc_nonzerou32_ge	#[inline]\nfn __rjc_nonzerou32_ge(a0: core::num::NonZero<u32>, a1: core::num::NonZero<u32>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u32> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroU32	cmp	1	true	true	NONE	__rjc_nonzerou32_cmp	#[inline]\nfn __rjc_nonzerou32_cmp(a0: core::num::NonZero<u32>, a1: core::num::NonZero<u32>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u32> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU32	max	1	true	true	NONE	__rjc_nonzerou32_max	#[inline]\nfn __rjc_nonzerou32_max(a0: core::num::NonZero<u32>, a1: core::num::NonZero<u32>) -> Result<core::num::NonZero<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u32> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU32	min	1	true	true	NONE	__rjc_nonzerou32_min	#[inline]\nfn __rjc_nonzerou32_min(a0: core::num::NonZero<u32>, a1: core::num::NonZero<u32>) -> Result<core::num::NonZero<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u32> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU32	clamp	2	true	true	NONE	__rjc_nonzerou32_clamp	#[inline]\nfn __rjc_nonzerou32_clamp(a0: core::num::NonZero<u32>, a1: core::num::NonZero<u32>, a2: core::num::NonZero<u32>) -> Result<core::num::NonZero<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u32> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroU32	clone	0	true	true	NONE	__rjc_nonzerou32_clone	#[inline]\nfn __rjc_nonzerou32_clone(a0: core::num::NonZero<u32>) -> Result<core::num::NonZero<u32>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u32> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.NonZeroU64	new_	1	false	true	NONE	__rjc_nonzerou64_new	#[inline]\nfn __rjc_nonzerou64_new(a0: i64) -> Result<Option<core::num::NonZero<u64>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u64>>::new((a0 as u64)))\n}\n
 dev.rjc.rust.core.num.NonZeroU64	get	0	true	true	NONE	__rjc_nonzerou64_get	#[inline]\nfn __rjc_nonzerou64_get(a0: core::num::NonZero<u64>) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<core::num::NonZero<u64>>::get(a0) as i64))\n}\n
@@ -2087,6 +2333,9 @@ dev.rjc.rust.core.num.NonZeroU64	le	1	true	true	NONE	__rjc_nonzerou64_le	#[inlin
 dev.rjc.rust.core.num.NonZeroU64	gt	1	true	true	NONE	__rjc_nonzerou64_gt	#[inline]\nfn __rjc_nonzerou64_gt(a0: core::num::NonZero<u64>, a1: core::num::NonZero<u64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u64> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroU64	ge	1	true	true	NONE	__rjc_nonzerou64_ge	#[inline]\nfn __rjc_nonzerou64_ge(a0: core::num::NonZero<u64>, a1: core::num::NonZero<u64>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u64> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroU64	cmp	1	true	true	NONE	__rjc_nonzerou64_cmp	#[inline]\nfn __rjc_nonzerou64_cmp(a0: core::num::NonZero<u64>, a1: core::num::NonZero<u64>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u64> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU64	max	1	true	true	NONE	__rjc_nonzerou64_max	#[inline]\nfn __rjc_nonzerou64_max(a0: core::num::NonZero<u64>, a1: core::num::NonZero<u64>) -> Result<core::num::NonZero<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u64> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU64	min	1	true	true	NONE	__rjc_nonzerou64_min	#[inline]\nfn __rjc_nonzerou64_min(a0: core::num::NonZero<u64>, a1: core::num::NonZero<u64>) -> Result<core::num::NonZero<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u64> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroU64	clamp	2	true	true	NONE	__rjc_nonzerou64_clamp	#[inline]\nfn __rjc_nonzerou64_clamp(a0: core::num::NonZero<u64>, a1: core::num::NonZero<u64>, a2: core::num::NonZero<u64>) -> Result<core::num::NonZero<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u64> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroU64	clone	0	true	true	NONE	__rjc_nonzerou64_clone	#[inline]\nfn __rjc_nonzerou64_clone(a0: core::num::NonZero<u64>) -> Result<core::num::NonZero<u64>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<u64> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.num.NonZeroUSize	new_	1	false	true	NONE	__rjc_nonzerousize_new	#[inline]\nfn __rjc_nonzerousize_new(a0: i64) -> Result<Option<core::num::NonZero<usize>>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<usize>>::new((a0 as usize)))\n}\n
 dev.rjc.rust.core.num.NonZeroUSize	get	0	true	true	NONE	__rjc_nonzerousize_get	#[inline]\nfn __rjc_nonzerousize_get(a0: core::num::NonZero<usize>) -> Result<i64, JavaFault> {\n    __rjc_catch(move || (<core::num::NonZero<usize>>::get(a0) as i64))\n}\n
@@ -2115,6 +2364,9 @@ dev.rjc.rust.core.num.NonZeroUSize	le	1	true	true	NONE	__rjc_nonzerousize_le	#[i
 dev.rjc.rust.core.num.NonZeroUSize	gt	1	true	true	NONE	__rjc_nonzerousize_gt	#[inline]\nfn __rjc_nonzerousize_gt(a0: core::num::NonZero<usize>, a1: core::num::NonZero<usize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<usize> as core::cmp::PartialOrd>::gt(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroUSize	ge	1	true	true	NONE	__rjc_nonzerousize_ge	#[inline]\nfn __rjc_nonzerousize_ge(a0: core::num::NonZero<usize>, a1: core::num::NonZero<usize>) -> Result<bool, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<usize> as core::cmp::PartialOrd>::ge(&a0, &a1))\n}\n
 dev.rjc.rust.core.num.NonZeroUSize	cmp	1	true	true	NONE	__rjc_nonzerousize_cmp	#[inline]\nfn __rjc_nonzerousize_cmp(a0: core::num::NonZero<usize>, a1: core::num::NonZero<usize>) -> Result<core::cmp::Ordering, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<usize> as core::cmp::Ord>::cmp(&a0, &a1))\n}\n
+dev.rjc.rust.core.num.NonZeroUSize	max	1	true	true	NONE	__rjc_nonzerousize_max	#[inline]\nfn __rjc_nonzerousize_max(a0: core::num::NonZero<usize>, a1: core::num::NonZero<usize>) -> Result<core::num::NonZero<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<usize> as core::cmp::Ord>::max(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroUSize	min	1	true	true	NONE	__rjc_nonzerousize_min	#[inline]\nfn __rjc_nonzerousize_min(a0: core::num::NonZero<usize>, a1: core::num::NonZero<usize>) -> Result<core::num::NonZero<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<usize> as core::cmp::Ord>::min(a0, a1))\n}\n
+dev.rjc.rust.core.num.NonZeroUSize	clamp	2	true	true	NONE	__rjc_nonzerousize_clamp	#[inline]\nfn __rjc_nonzerousize_clamp(a0: core::num::NonZero<usize>, a1: core::num::NonZero<usize>, a2: core::num::NonZero<usize>) -> Result<core::num::NonZero<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<usize> as core::cmp::Ord>::clamp(a0, a1, a2))\n}\n
 dev.rjc.rust.core.num.NonZeroUSize	clone	0	true	true	NONE	__rjc_nonzerousize_clone	#[inline]\nfn __rjc_nonzerousize_clone(a0: core::num::NonZero<usize>) -> Result<core::num::NonZero<usize>, JavaFault> {\n    __rjc_catch(move || <core::num::NonZero<usize> as core::clone::Clone>::clone(&a0))\n}\n
 dev.rjc.rust.core.cmp.Ordering	Less	-1	false	false	NONE	__rjc_ordering_less	#[inline]\nfn __rjc_ordering_less() -> core::cmp::Ordering {\n    core::cmp::Ordering::Less\n}\n
 dev.rjc.rust.core.cmp.Ordering	Equal	-1	false	false	NONE	__rjc_ordering_equal	#[inline]\nfn __rjc_ordering_equal() -> core::cmp::Ordering {\n    core::cmp::Ordering::Equal\n}\n
@@ -2839,6 +3091,12 @@ dev.rjc.rust.core.slice.IterUSize	nthBack	1	true	true	NONE	__rjc_iterusize_nth_b
 dev.rjc.rust.primitive.SliceMutUSize	shared	0	true	false	NONE	__rjc_slicemutusize_shared	#[inline]\nfn __rjc_slicemutusize_shared(a0: &mut [usize]) -> &[usize] {\n    a0\n}\n
 dev.rjc.rust.core.ops.RangeI8	<init>	2	false	false	NONE	__rjc_rangei8_new	#[inline]\nfn __rjc_rangei8_new(a0: i8, a1: i8) -> core::ops::Range<i8> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeI8	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeI8	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeI8	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeI8	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeI8	contains	1	true	false	NONE	__rjc_rangei8_contains	#[inline]\nfn __rjc_rangei8_contains(a0: &mut core::ops::Range<i8>, a1: i8) -> bool {\n    a0.contains(&(a1))\n}\n
+dev.rjc.rust.core.ops.RangeI8	len	0	true	false	NONE	__rjc_exact_len	
+dev.rjc.rust.core.ops.RangeI8	default_	0	false	false	NONE	__rjc_rangei8_default	#[inline]\nfn __rjc_rangei8_default() -> core::ops::Range<i8> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeI8	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeI8	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeI8	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2849,6 +3107,11 @@ dev.rjc.rust.core.ops.RangeI8	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeI8	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveI8	<init>	2	false	false	NONE	__rjc_rangeinclusivei8_new	#[inline]\nfn __rjc_rangeinclusivei8_new(a0: i8, a1: i8) -> core::ops::RangeInclusive<i8> {\n    (a0)..=(a1)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveI8	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveI8	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveI8	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveI8	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveI8	contains	1	true	false	NONE	__rjc_rangeinclusivei8_contains	#[inline]\nfn __rjc_rangeinclusivei8_contains(a0: &mut core::ops::RangeInclusive<i8>, a1: i8) -> bool {\n    a0.contains(&(a1))\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveI8	len	0	true	false	NONE	__rjc_exact_len	
 dev.rjc.rust.core.ops.RangeInclusiveI8	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveI8	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveI8	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2862,11 +3125,21 @@ dev.rjc.rust.alloc.vec.IntoIterI8	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterI8	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterI8	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterI8	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecI8	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecI8	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecI8	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecI8	default_	0	false	false	NONE	__rjc_veci8_default	#[inline]\nfn __rjc_veci8_default() -> Vec<i8> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecI8	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecI8	fromIter	1	false	true	ALL	__rjc_veci8_from_iter	#[inline]\nfn __rjc_veci8_from_iter<I: IntoIterator<Item: RjcItem<Java = i8>>>(a0: I) -> Result<Vec<i8>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci8_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecI8	extend	1	true	true	REST	__rjc_veci8_extend	#[inline]\nfn __rjc_veci8_extend<I: IntoIterator<Item: RjcItem<Java = i8>>>(a0: &mut Vec<i8>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeI16	<init>	2	false	false	NONE	__rjc_rangei16_new	#[inline]\nfn __rjc_rangei16_new(a0: i16, a1: i16) -> core::ops::Range<i16> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeI16	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeI16	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeI16	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeI16	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeI16	contains	1	true	false	NONE	__rjc_rangei16_contains	#[inline]\nfn __rjc_rangei16_contains(a0: &mut core::ops::Range<i16>, a1: i16) -> bool {\n    a0.contains(&(a1))\n}\n
+dev.rjc.rust.core.ops.RangeI16	len	0	true	false	NONE	__rjc_exact_len	
+dev.rjc.rust.core.ops.RangeI16	default_	0	false	false	NONE	__rjc_rangei16_default	#[inline]\nfn __rjc_rangei16_default() -> core::ops::Range<i16> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeI16	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeI16	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeI16	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2877,6 +3150,11 @@ dev.rjc.rust.core.ops.RangeI16	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeI16	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveI16	<init>	2	false	false	NONE	__rjc_rangeinclusivei16_new	#[inline]\nfn __rjc_rangeinclusivei16_new(a0: i16, a1: i16) -> core::ops::RangeInclusive<i16> {\n    (a0)..=(a1)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveI16	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveI16	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveI16	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveI16	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveI16	contains	1	true	false	NONE	__rjc_rangeinclusivei16_contains	#[inline]\nfn __rjc_rangeinclusivei16_contains(a0: &mut core::ops::RangeInclusive<i16>, a1: i16) -> bool {\n    a0.contains(&(a1))\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveI16	len	0	true	false	NONE	__rjc_exact_len	
 dev.rjc.rust.core.ops.RangeInclusiveI16	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveI16	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveI16	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2890,11 +3168,21 @@ dev.rjc.rust.alloc.vec.IntoIterI16	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterI16	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterI16	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterI16	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecI16	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecI16	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecI16	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecI16	default_	0	false	false	NONE	__rjc_veci16_default	#[inline]\nfn __rjc_veci16_default() -> Vec<i16> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecI16	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecI16	fromIter	1	false	true	ALL	__rjc_veci16_from_iter	#[inline]\nfn __rjc_veci16_from_iter<I: IntoIterator<Item: RjcItem<Java = i16>>>(a0: I) -> Result<Vec<i16>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci16_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecI16	extend	1	true	true	REST	__rjc_veci16_extend	#[inline]\nfn __rjc_veci16_extend<I: IntoIterator<Item: RjcItem<Java = i16>>>(a0: &mut Vec<i16>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeI32	<init>	2	false	false	NONE	__rjc_rangei32_new	#[inline]\nfn __rjc_rangei32_new(a0: i32, a1: i32) -> core::ops::Range<i32> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeI32	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeI32	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeI32	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeI32	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeI32	contains	1	true	false	NONE	__rjc_rangei32_contains	#[inline]\nfn __rjc_rangei32_contains(a0: &mut core::ops::Range<i32>, a1: i32) -> bool {\n    a0.contains(&(a1))\n}\n
+dev.rjc.rust.core.ops.RangeI32	len	0	true	false	NONE	__rjc_exact_len	
+dev.rjc.rust.core.ops.RangeI32	default_	0	false	false	NONE	__rjc_rangei32_default	#[inline]\nfn __rjc_rangei32_default() -> core::ops::Range<i32> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeI32	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeI32	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeI32	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2905,6 +3193,10 @@ dev.rjc.rust.core.ops.RangeI32	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeI32	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveI32	<init>	2	false	false	NONE	__rjc_rangeinclusivei32_new	#[inline]\nfn __rjc_rangeinclusivei32_new(a0: i32, a1: i32) -> core::ops::RangeInclusive<i32> {\n    (a0)..=(a1)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveI32	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveI32	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveI32	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveI32	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveI32	contains	1	true	false	NONE	__rjc_rangeinclusivei32_contains	#[inline]\nfn __rjc_rangeinclusivei32_contains(a0: &mut core::ops::RangeInclusive<i32>, a1: i32) -> bool {\n    a0.contains(&(a1))\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveI32	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveI32	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveI32	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2918,11 +3210,20 @@ dev.rjc.rust.alloc.vec.IntoIterI32	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterI32	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterI32	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterI32	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecI32	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecI32	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecI32	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecI32	default_	0	false	false	NONE	__rjc_veci32_default	#[inline]\nfn __rjc_veci32_default() -> Vec<i32> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecI32	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecI32	fromIter	1	false	true	ALL	__rjc_veci32_from_iter	#[inline]\nfn __rjc_veci32_from_iter<I: IntoIterator<Item: RjcItem<Java = i32>>>(a0: I) -> Result<Vec<i32>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci32_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecI32	extend	1	true	true	REST	__rjc_veci32_extend	#[inline]\nfn __rjc_veci32_extend<I: IntoIterator<Item: RjcItem<Java = i32>>>(a0: &mut Vec<i32>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeI64	<init>	2	false	false	NONE	__rjc_rangei64_new	#[inline]\nfn __rjc_rangei64_new(a0: i64, a1: i64) -> core::ops::Range<i64> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeI64	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeI64	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeI64	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeI64	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeI64	contains	1	true	false	NONE	__rjc_rangei64_contains	#[inline]\nfn __rjc_rangei64_contains(a0: &mut core::ops::Range<i64>, a1: i64) -> bool {\n    a0.contains(&(a1))\n}\n
+dev.rjc.rust.core.ops.RangeI64	default_	0	false	false	NONE	__rjc_rangei64_default	#[inline]\nfn __rjc_rangei64_default() -> core::ops::Range<i64> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeI64	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeI64	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeI64	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2933,6 +3234,10 @@ dev.rjc.rust.core.ops.RangeI64	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeI64	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveI64	<init>	2	false	false	NONE	__rjc_rangeinclusivei64_new	#[inline]\nfn __rjc_rangeinclusivei64_new(a0: i64, a1: i64) -> core::ops::RangeInclusive<i64> {\n    (a0)..=(a1)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveI64	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveI64	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveI64	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveI64	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveI64	contains	1	true	false	NONE	__rjc_rangeinclusivei64_contains	#[inline]\nfn __rjc_rangeinclusivei64_contains(a0: &mut core::ops::RangeInclusive<i64>, a1: i64) -> bool {\n    a0.contains(&(a1))\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveI64	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveI64	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveI64	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2946,11 +3251,21 @@ dev.rjc.rust.alloc.vec.IntoIterI64	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterI64	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterI64	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterI64	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecI64	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecI64	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecI64	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecI64	default_	0	false	false	NONE	__rjc_veci64_default	#[inline]\nfn __rjc_veci64_default() -> Vec<i64> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecI64	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecI64	fromIter	1	false	true	ALL	__rjc_veci64_from_iter	#[inline]\nfn __rjc_veci64_from_iter<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<i64>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_veci64_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecI64	extend	1	true	true	REST	__rjc_veci64_extend	#[inline]\nfn __rjc_veci64_extend<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<i64>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeISize	<init>	2	false	false	NONE	__rjc_rangeisize_new	#[inline]\nfn __rjc_rangeisize_new(a0: i64, a1: i64) -> core::ops::Range<isize> {\n    (a0 as isize)..(a1 as isize)\n}\n
 dev.rjc.rust.core.ops.RangeISize	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeISize	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeISize	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeISize	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeISize	contains	1	true	false	NONE	__rjc_rangeisize_contains	#[inline]\nfn __rjc_rangeisize_contains(a0: &mut core::ops::Range<isize>, a1: i64) -> bool {\n    a0.contains(&(a1 as isize))\n}\n
+dev.rjc.rust.core.ops.RangeISize	len	0	true	false	NONE	__rjc_exact_len	
+dev.rjc.rust.core.ops.RangeISize	default_	0	false	false	NONE	__rjc_rangeisize_default	#[inline]\nfn __rjc_rangeisize_default() -> core::ops::Range<isize> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeISize	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeISize	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeISize	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2961,6 +3276,10 @@ dev.rjc.rust.core.ops.RangeISize	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeISize	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveISize	<init>	2	false	false	NONE	__rjc_rangeinclusiveisize_new	#[inline]\nfn __rjc_rangeinclusiveisize_new(a0: i64, a1: i64) -> core::ops::RangeInclusive<isize> {\n    (a0 as isize)..=(a1 as isize)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveISize	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveISize	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveISize	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveISize	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveISize	contains	1	true	false	NONE	__rjc_rangeinclusiveisize_contains	#[inline]\nfn __rjc_rangeinclusiveisize_contains(a0: &mut core::ops::RangeInclusive<isize>, a1: i64) -> bool {\n    a0.contains(&(a1 as isize))\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveISize	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveISize	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveISize	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2974,11 +3293,21 @@ dev.rjc.rust.alloc.vec.IntoIterISize	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterISize	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterISize	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterISize	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecISize	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecISize	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecISize	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecISize	default_	0	false	false	NONE	__rjc_vecisize_default	#[inline]\nfn __rjc_vecisize_default() -> Vec<isize> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecISize	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecISize	fromIter	1	false	true	ALL	__rjc_vecisize_from_iter	#[inline]\nfn __rjc_vecisize_from_iter<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<isize>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecisize_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecISize	extend	1	true	true	REST	__rjc_vecisize_extend	#[inline]\nfn __rjc_vecisize_extend<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<isize>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as isize);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeU8	<init>	2	false	false	NONE	__rjc_rangeu8_new	#[inline]\nfn __rjc_rangeu8_new(a0: i8, a1: i8) -> core::ops::Range<u8> {\n    (a0 as u8)..(a1 as u8)\n}\n
 dev.rjc.rust.core.ops.RangeU8	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeU8	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeU8	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeU8	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeU8	contains	1	true	false	NONE	__rjc_rangeu8_contains	#[inline]\nfn __rjc_rangeu8_contains(a0: &mut core::ops::Range<u8>, a1: i8) -> bool {\n    a0.contains(&(a1 as u8))\n}\n
+dev.rjc.rust.core.ops.RangeU8	len	0	true	false	NONE	__rjc_exact_len	
+dev.rjc.rust.core.ops.RangeU8	default_	0	false	false	NONE	__rjc_rangeu8_default	#[inline]\nfn __rjc_rangeu8_default() -> core::ops::Range<u8> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeU8	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeU8	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeU8	count	0	true	true	ALL	__rjc_iterator_count	
@@ -2989,6 +3318,11 @@ dev.rjc.rust.core.ops.RangeU8	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeU8	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveU8	<init>	2	false	false	NONE	__rjc_rangeinclusiveu8_new	#[inline]\nfn __rjc_rangeinclusiveu8_new(a0: i8, a1: i8) -> core::ops::RangeInclusive<u8> {\n    (a0 as u8)..=(a1 as u8)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveU8	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveU8	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveU8	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveU8	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveU8	contains	1	true	false	NONE	__rjc_rangeinclusiveu8_contains	#[inline]\nfn __rjc_rangeinclusiveu8_contains(a0: &mut core::ops::RangeInclusive<u8>, a1: i8) -> bool {\n    a0.contains(&(a1 as u8))\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveU8	len	0	true	false	NONE	__rjc_exact_len	
 dev.rjc.rust.core.ops.RangeInclusiveU8	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveU8	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveU8	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3002,11 +3336,21 @@ dev.rjc.rust.alloc.vec.IntoIterU8	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterU8	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterU8	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterU8	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecU8	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecU8	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecU8	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecU8	default_	0	false	false	NONE	__rjc_vecu8_default	#[inline]\nfn __rjc_vecu8_default() -> Vec<u8> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecU8	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecU8	fromIter	1	false	true	ALL	__rjc_vecu8_from_iter	#[inline]\nfn __rjc_vecu8_from_iter<I: IntoIterator<Item: RjcItem<Java = i8>>>(a0: I) -> Result<Vec<u8>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu8_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecU8	extend	1	true	true	REST	__rjc_vecu8_extend	#[inline]\nfn __rjc_vecu8_extend<I: IntoIterator<Item: RjcItem<Java = i8>>>(a0: &mut Vec<u8>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u8);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeU16	<init>	2	false	false	NONE	__rjc_rangeu16_new	#[inline]\nfn __rjc_rangeu16_new(a0: u16, a1: u16) -> core::ops::Range<u16> {\n    (a0)..(a1)\n}\n
 dev.rjc.rust.core.ops.RangeU16	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeU16	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeU16	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeU16	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeU16	contains	1	true	false	NONE	__rjc_rangeu16_contains	#[inline]\nfn __rjc_rangeu16_contains(a0: &mut core::ops::Range<u16>, a1: u16) -> bool {\n    a0.contains(&(a1))\n}\n
+dev.rjc.rust.core.ops.RangeU16	len	0	true	false	NONE	__rjc_exact_len	
+dev.rjc.rust.core.ops.RangeU16	default_	0	false	false	NONE	__rjc_rangeu16_default	#[inline]\nfn __rjc_rangeu16_default() -> core::ops::Range<u16> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeU16	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeU16	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeU16	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3017,6 +3361,11 @@ dev.rjc.rust.core.ops.RangeU16	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeU16	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveU16	<init>	2	false	false	NONE	__rjc_rangeinclusiveu16_new	#[inline]\nfn __rjc_rangeinclusiveu16_new(a0: u16, a1: u16) -> core::ops::RangeInclusive<u16> {\n    (a0)..=(a1)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveU16	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveU16	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveU16	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveU16	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveU16	contains	1	true	false	NONE	__rjc_rangeinclusiveu16_contains	#[inline]\nfn __rjc_rangeinclusiveu16_contains(a0: &mut core::ops::RangeInclusive<u16>, a1: u16) -> bool {\n    a0.contains(&(a1))\n}\n
+dev.rjc.rust.core.ops.RangeInclusiveU16	len	0	true	false	NONE	__rjc_exact_len	
 dev.rjc.rust.core.ops.RangeInclusiveU16	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveU16	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveU16	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3030,11 +3379,21 @@ dev.rjc.rust.alloc.vec.IntoIterU16	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterU16	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterU16	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterU16	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecU16	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecU16	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecU16	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecU16	default_	0	false	false	NONE	__rjc_vecu16_default	#[inline]\nfn __rjc_vecu16_default() -> Vec<u16> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecU16	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecU16	fromIter	1	false	true	ALL	__rjc_vecu16_from_iter	#[inline]\nfn __rjc_vecu16_from_iter<I: IntoIterator<Item: RjcItem<Java = u16>>>(a0: I) -> Result<Vec<u16>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu16_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecU16	extend	1	true	true	REST	__rjc_vecu16_extend	#[inline]\nfn __rjc_vecu16_extend<I: IntoIterator<Item: RjcItem<Java = u16>>>(a0: &mut Vec<u16>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item));\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeU32	<init>	2	false	false	NONE	__rjc_rangeu32_new	#[inline]\nfn __rjc_rangeu32_new(a0: i32, a1: i32) -> core::ops::Range<u32> {\n    (a0 as u32)..(a1 as u32)\n}\n
 dev.rjc.rust.core.ops.RangeU32	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeU32	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeU32	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeU32	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeU32	contains	1	true	false	NONE	__rjc_rangeu32_contains	#[inline]\nfn __rjc_rangeu32_contains(a0: &mut core::ops::Range<u32>, a1: i32) -> bool {\n    a0.contains(&(a1 as u32))\n}\n
+dev.rjc.rust.core.ops.RangeU32	len	0	true	false	NONE	__rjc_exact_len	
+dev.rjc.rust.core.ops.RangeU32	default_	0	false	false	NONE	__rjc_rangeu32_default	#[inline]\nfn __rjc_rangeu32_default() -> core::ops::Range<u32> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeU32	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeU32	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeU32	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3045,6 +3404,10 @@ dev.rjc.rust.core.ops.RangeU32	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeU32	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveU32	<init>	2	false	false	NONE	__rjc_rangeinclusiveu32_new	#[inline]\nfn __rjc_rangeinclusiveu32_new(a0: i32, a1: i32) -> core::ops::RangeInclusive<u32> {\n    (a0 as u32)..=(a1 as u32)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveU32	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveU32	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveU32	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveU32	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveU32	contains	1	true	false	NONE	__rjc_rangeinclusiveu32_contains	#[inline]\nfn __rjc_rangeinclusiveu32_contains(a0: &mut core::ops::RangeInclusive<u32>, a1: i32) -> bool {\n    a0.contains(&(a1 as u32))\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveU32	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveU32	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveU32	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3058,11 +3421,20 @@ dev.rjc.rust.alloc.vec.IntoIterU32	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterU32	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterU32	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterU32	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecU32	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecU32	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecU32	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecU32	default_	0	false	false	NONE	__rjc_vecu32_default	#[inline]\nfn __rjc_vecu32_default() -> Vec<u32> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecU32	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecU32	fromIter	1	false	true	ALL	__rjc_vecu32_from_iter	#[inline]\nfn __rjc_vecu32_from_iter<I: IntoIterator<Item: RjcItem<Java = i32>>>(a0: I) -> Result<Vec<u32>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu32_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecU32	extend	1	true	true	REST	__rjc_vecu32_extend	#[inline]\nfn __rjc_vecu32_extend<I: IntoIterator<Item: RjcItem<Java = i32>>>(a0: &mut Vec<u32>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u32);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeU64	<init>	2	false	false	NONE	__rjc_rangeu64_new	#[inline]\nfn __rjc_rangeu64_new(a0: i64, a1: i64) -> core::ops::Range<u64> {\n    (a0 as u64)..(a1 as u64)\n}\n
 dev.rjc.rust.core.ops.RangeU64	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeU64	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeU64	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeU64	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeU64	contains	1	true	false	NONE	__rjc_rangeu64_contains	#[inline]\nfn __rjc_rangeu64_contains(a0: &mut core::ops::Range<u64>, a1: i64) -> bool {\n    a0.contains(&(a1 as u64))\n}\n
+dev.rjc.rust.core.ops.RangeU64	default_	0	false	false	NONE	__rjc_rangeu64_default	#[inline]\nfn __rjc_rangeu64_default() -> core::ops::Range<u64> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeU64	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeU64	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeU64	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3073,6 +3445,10 @@ dev.rjc.rust.core.ops.RangeU64	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeU64	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveU64	<init>	2	false	false	NONE	__rjc_rangeinclusiveu64_new	#[inline]\nfn __rjc_rangeinclusiveu64_new(a0: i64, a1: i64) -> core::ops::RangeInclusive<u64> {\n    (a0 as u64)..=(a1 as u64)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveU64	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveU64	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveU64	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveU64	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveU64	contains	1	true	false	NONE	__rjc_rangeinclusiveu64_contains	#[inline]\nfn __rjc_rangeinclusiveu64_contains(a0: &mut core::ops::RangeInclusive<u64>, a1: i64) -> bool {\n    a0.contains(&(a1 as u64))\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveU64	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveU64	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveU64	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3086,11 +3462,21 @@ dev.rjc.rust.alloc.vec.IntoIterU64	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterU64	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterU64	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterU64	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecU64	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecU64	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecU64	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecU64	default_	0	false	false	NONE	__rjc_vecu64_default	#[inline]\nfn __rjc_vecu64_default() -> Vec<u64> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecU64	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecU64	fromIter	1	false	true	ALL	__rjc_vecu64_from_iter	#[inline]\nfn __rjc_vecu64_from_iter<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<u64>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecu64_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecU64	extend	1	true	true	REST	__rjc_vecu64_extend	#[inline]\nfn __rjc_vecu64_extend<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<u64>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as u64);\n            }\n        }\n    }\n}\n
 dev.rjc.rust.core.ops.RangeUSize	<init>	2	false	false	NONE	__rjc_rangeusize_new	#[inline]\nfn __rjc_rangeusize_new(a0: i64, a1: i64) -> core::ops::Range<usize> {\n    (a0 as usize)..(a1 as usize)\n}\n
 dev.rjc.rust.core.ops.RangeUSize	isEmpty	0	true	false	NONE	__rjc_range_is_empty	
+dev.rjc.rust.core.ops.RangeUSize	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeUSize	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeUSize	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeUSize	contains	1	true	false	NONE	__rjc_rangeusize_contains	#[inline]\nfn __rjc_rangeusize_contains(a0: &mut core::ops::Range<usize>, a1: i64) -> bool {\n    a0.contains(&(a1 as usize))\n}\n
+dev.rjc.rust.core.ops.RangeUSize	len	0	true	false	NONE	__rjc_exact_len	
+dev.rjc.rust.core.ops.RangeUSize	default_	0	false	false	NONE	__rjc_rangeusize_default	#[inline]\nfn __rjc_rangeusize_default() -> core::ops::Range<usize> {\n    Default::default()\n}\n
 dev.rjc.rust.core.ops.RangeUSize	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeUSize	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeUSize	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3101,6 +3487,10 @@ dev.rjc.rust.core.ops.RangeUSize	max	0	true	true	ALL	__rjc_iterator_max
 dev.rjc.rust.core.ops.RangeUSize	min	0	true	true	ALL	__rjc_iterator_min	
 dev.rjc.rust.core.ops.RangeInclusiveUSize	<init>	2	false	false	NONE	__rjc_rangeinclusiveusize_new	#[inline]\nfn __rjc_rangeinclusiveusize_new(a0: i64, a1: i64) -> core::ops::RangeInclusive<usize> {\n    (a0 as usize)..=(a1 as usize)\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveUSize	isEmpty	0	true	false	NONE	__rjc_rangeinclusive_is_empty	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	contains	1	true	false	NONE	__rjc_rangeinclusiveusize_contains	#[inline]\nfn __rjc_rangeinclusiveusize_contains(a0: &mut core::ops::RangeInclusive<usize>, a1: i64) -> bool {\n    a0.contains(&(a1 as usize))\n}\n
 dev.rjc.rust.core.ops.RangeInclusiveUSize	next	0	true	true	NONE	__rjc_iterator_next	
 dev.rjc.rust.core.ops.RangeInclusiveUSize	nth	1	true	true	NONE	__rjc_iterator_nth	
 dev.rjc.rust.core.ops.RangeInclusiveUSize	count	0	true	true	ALL	__rjc_iterator_count	
@@ -3114,13 +3504,121 @@ dev.rjc.rust.alloc.vec.IntoIterUSize	next	0	true	true	NONE	__rjc_iterator_next
 dev.rjc.rust.alloc.vec.IntoIterUSize	nextBack	0	true	true	NONE	__rjc_doubleendediterator_nextback	
 dev.rjc.rust.alloc.vec.IntoIterUSize	max	0	true	true	ALL	__rjc_iterator_max	
 dev.rjc.rust.alloc.vec.IntoIterUSize	min	0	true	true	ALL	__rjc_iterator_min	
+dev.rjc.rust.alloc.vec.VecUSize	clone	0	true	false	NONE	__rjc_clone	
+dev.rjc.rust.alloc.vec.VecUSize	eq	1	true	false	NONE	__rjc_eq	
+dev.rjc.rust.alloc.vec.VecUSize	ne	1	true	false	NONE	__rjc_ne	
+dev.rjc.rust.alloc.vec.VecUSize	default_	0	false	false	NONE	__rjc_vecusize_default	#[inline]\nfn __rjc_vecusize_default() -> Vec<usize> {\n    Vec::new()\n}\n
 dev.rjc.rust.alloc.vec.VecUSize	intoIter	0	true	false	ALL	__rjc_vec_into_iter	
 dev.rjc.rust.alloc.vec.VecUSize	fromIter	1	false	true	ALL	__rjc_vecusize_from_iter	#[inline]\nfn __rjc_vecusize_from_iter<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: I) -> Result<Vec<usize>, JavaFault> {\n    let mut vector = Vec::new();\n    __rjc_vecusize_extend(&mut vector, a0)?;\n    Ok(vector)\n}\n
 dev.rjc.rust.alloc.vec.VecUSize	extend	1	true	true	REST	__rjc_vecusize_extend	#[inline]\nfn __rjc_vecusize_extend<I: IntoIterator<Item: RjcItem<Java = i64>>>(a0: &mut Vec<usize>, a1: I) -> Result<(), JavaFault> {\n    let mut a1 = a1.into_iter();\n    loop {\n        match __rjc_catch(|| a1.next())? {\n            None => return Ok(()),\n            Some(item) => {\n                if a0.len() == a0.capacity() {\n                    __rjc_reserve(a0, 1, false)?;\n                }\n                a0.push(RjcItem::java(item) as usize);\n            }\n        }\n    }\n}\n
+dev.rjc.rust.core.ops.RangeI8	sum	0	true	true	ALL	__rjc_sum_i8	
+dev.rjc.rust.core.ops.RangeInclusiveI8	sum	0	true	true	ALL	__rjc_sum_i8	
+dev.rjc.rust.alloc.vec.IntoIterI8	sum	0	true	true	ALL	__rjc_sum_i8	
+dev.rjc.rust.core.slice.IterI8	sum	0	true	true	ALL	__rjc_sum_i8	
+dev.rjc.rust.core.iter.Iterator	<sum_i8>	-2	false	false	NONE	__rjc_sum_i8	#[inline]\nfn __rjc_sum_i8<I: Iterator>(a0: I) -> Result<i8, JavaFault> where i8: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<i8>())\n}\n
+dev.rjc.rust.core.ops.RangeI8	product	0	true	true	ALL	__rjc_product_i8	
+dev.rjc.rust.core.ops.RangeInclusiveI8	product	0	true	true	ALL	__rjc_product_i8	
+dev.rjc.rust.alloc.vec.IntoIterI8	product	0	true	true	ALL	__rjc_product_i8	
+dev.rjc.rust.core.slice.IterI8	product	0	true	true	ALL	__rjc_product_i8	
+dev.rjc.rust.core.iter.Iterator	<product_i8>	-2	false	false	NONE	__rjc_product_i8	#[inline]\nfn __rjc_product_i8<I: Iterator>(a0: I) -> Result<i8, JavaFault> where i8: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<i8>())\n}\n
+dev.rjc.rust.core.ops.RangeI16	sum	0	true	true	ALL	__rjc_sum_i16	
+dev.rjc.rust.core.ops.RangeInclusiveI16	sum	0	true	true	ALL	__rjc_sum_i16	
+dev.rjc.rust.alloc.vec.IntoIterI16	sum	0	true	true	ALL	__rjc_sum_i16	
+dev.rjc.rust.core.slice.IterI16	sum	0	true	true	ALL	__rjc_sum_i16	
+dev.rjc.rust.core.iter.Iterator	<sum_i16>	-2	false	false	NONE	__rjc_sum_i16	#[inline]\nfn __rjc_sum_i16<I: Iterator>(a0: I) -> Result<i16, JavaFault> where i16: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<i16>())\n}\n
+dev.rjc.rust.core.ops.RangeI16	product	0	true	true	ALL	__rjc_product_i16	
+dev.rjc.rust.core.ops.RangeInclusiveI16	product	0	true	true	ALL	__rjc_product_i16	
+dev.rjc.rust.alloc.vec.IntoIterI16	product	0	true	true	ALL	__rjc_product_i16	
+dev.rjc.rust.core.slice.IterI16	product	0	true	true	ALL	__rjc_product_i16	
+dev.rjc.rust.core.iter.Iterator	<product_i16>	-2	false	false	NONE	__rjc_product_i16	#[inline]\nfn __rjc_product_i16<I: Iterator>(a0: I) -> Result<i16, JavaFault> where i16: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<i16>())\n}\n
+dev.rjc.rust.core.ops.RangeI32	sum	0	true	true	ALL	__rjc_sum_i32	
+dev.rjc.rust.core.ops.RangeInclusiveI32	sum	0	true	true	ALL	__rjc_sum_i32	
+dev.rjc.rust.alloc.vec.IntoIterI32	sum	0	true	true	ALL	__rjc_sum_i32	
+dev.rjc.rust.core.slice.IterI32	sum	0	true	true	ALL	__rjc_sum_i32	
+dev.rjc.rust.core.iter.Iterator	<sum_i32>	-2	false	false	NONE	__rjc_sum_i32	#[inline]\nfn __rjc_sum_i32<I: Iterator>(a0: I) -> Result<i32, JavaFault> where i32: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<i32>())\n}\n
+dev.rjc.rust.core.ops.RangeI32	product	0	true	true	ALL	__rjc_product_i32	
+dev.rjc.rust.core.ops.RangeInclusiveI32	product	0	true	true	ALL	__rjc_product_i32	
+dev.rjc.rust.alloc.vec.IntoIterI32	product	0	true	true	ALL	__rjc_product_i32	
+dev.rjc.rust.core.slice.IterI32	product	0	true	true	ALL	__rjc_product_i32	
+dev.rjc.rust.core.iter.Iterator	<product_i32>	-2	false	false	NONE	__rjc_product_i32	#[inline]\nfn __rjc_product_i32<I: Iterator>(a0: I) -> Result<i32, JavaFault> where i32: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<i32>())\n}\n
+dev.rjc.rust.core.ops.RangeI64	sum	0	true	true	ALL	__rjc_sum_i64	
+dev.rjc.rust.core.ops.RangeInclusiveI64	sum	0	true	true	ALL	__rjc_sum_i64	
+dev.rjc.rust.alloc.vec.IntoIterI64	sum	0	true	true	ALL	__rjc_sum_i64	
+dev.rjc.rust.core.slice.IterI64	sum	0	true	true	ALL	__rjc_sum_i64	
+dev.rjc.rust.core.iter.Iterator	<sum_i64>	-2	false	false	NONE	__rjc_sum_i64	#[inline]\nfn __rjc_sum_i64<I: Iterator>(a0: I) -> Result<i64, JavaFault> where i64: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<i64>())\n}\n
+dev.rjc.rust.core.ops.RangeI64	product	0	true	true	ALL	__rjc_product_i64	
+dev.rjc.rust.core.ops.RangeInclusiveI64	product	0	true	true	ALL	__rjc_product_i64	
+dev.rjc.rust.alloc.vec.IntoIterI64	product	0	true	true	ALL	__rjc_product_i64	
+dev.rjc.rust.core.slice.IterI64	product	0	true	true	ALL	__rjc_product_i64	
+dev.rjc.rust.core.iter.Iterator	<product_i64>	-2	false	false	NONE	__rjc_product_i64	#[inline]\nfn __rjc_product_i64<I: Iterator>(a0: I) -> Result<i64, JavaFault> where i64: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<i64>())\n}\n
+dev.rjc.rust.core.ops.RangeISize	sum	0	true	true	ALL	__rjc_sum_isize	
+dev.rjc.rust.core.ops.RangeInclusiveISize	sum	0	true	true	ALL	__rjc_sum_isize	
+dev.rjc.rust.alloc.vec.IntoIterISize	sum	0	true	true	ALL	__rjc_sum_isize	
+dev.rjc.rust.core.slice.IterISize	sum	0	true	true	ALL	__rjc_sum_isize	
+dev.rjc.rust.core.iter.Iterator	<sum_isize>	-2	false	false	NONE	__rjc_sum_isize	#[inline]\nfn __rjc_sum_isize<I: Iterator>(a0: I) -> Result<i64, JavaFault> where isize: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<isize>() as i64)\n}\n
+dev.rjc.rust.core.ops.RangeISize	product	0	true	true	ALL	__rjc_product_isize	
+dev.rjc.rust.core.ops.RangeInclusiveISize	product	0	true	true	ALL	__rjc_product_isize	
+dev.rjc.rust.alloc.vec.IntoIterISize	product	0	true	true	ALL	__rjc_product_isize	
+dev.rjc.rust.core.slice.IterISize	product	0	true	true	ALL	__rjc_product_isize	
+dev.rjc.rust.core.iter.Iterator	<product_isize>	-2	false	false	NONE	__rjc_product_isize	#[inline]\nfn __rjc_product_isize<I: Iterator>(a0: I) -> Result<i64, JavaFault> where isize: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<isize>() as i64)\n}\n
+dev.rjc.rust.core.ops.RangeU8	sum	0	true	true	ALL	__rjc_sum_u8	
+dev.rjc.rust.core.ops.RangeInclusiveU8	sum	0	true	true	ALL	__rjc_sum_u8	
+dev.rjc.rust.alloc.vec.IntoIterU8	sum	0	true	true	ALL	__rjc_sum_u8	
+dev.rjc.rust.core.slice.IterU8	sum	0	true	true	ALL	__rjc_sum_u8	
+dev.rjc.rust.core.iter.Iterator	<sum_u8>	-2	false	false	NONE	__rjc_sum_u8	#[inline]\nfn __rjc_sum_u8<I: Iterator>(a0: I) -> Result<i8, JavaFault> where u8: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<u8>() as i8)\n}\n
+dev.rjc.rust.core.ops.RangeU8	product	0	true	true	ALL	__rjc_product_u8	
+dev.rjc.rust.core.ops.RangeInclusiveU8	product	0	true	true	ALL	__rjc_product_u8	
+dev.rjc.rust.alloc.vec.IntoIterU8	product	0	true	true	ALL	__rjc_product_u8	
+dev.rjc.rust.core.slice.IterU8	product	0	true	true	ALL	__rjc_product_u8	
+dev.rjc.rust.core.iter.Iterator	<product_u8>	-2	false	false	NONE	__rjc_product_u8	#[inline]\nfn __rjc_product_u8<I: Iterator>(a0: I) -> Result<i8, JavaFault> where u8: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<u8>() as i8)\n}\n
+dev.rjc.rust.core.ops.RangeU16	sum	0	true	true	ALL	__rjc_sum_u16	
+dev.rjc.rust.core.ops.RangeInclusiveU16	sum	0	true	true	ALL	__rjc_sum_u16	
+dev.rjc.rust.alloc.vec.IntoIterU16	sum	0	true	true	ALL	__rjc_sum_u16	
+dev.rjc.rust.core.slice.IterU16	sum	0	true	true	ALL	__rjc_sum_u16	
+dev.rjc.rust.core.iter.Iterator	<sum_u16>	-2	false	false	NONE	__rjc_sum_u16	#[inline]\nfn __rjc_sum_u16<I: Iterator>(a0: I) -> Result<u16, JavaFault> where u16: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<u16>())\n}\n
+dev.rjc.rust.core.ops.RangeU16	product	0	true	true	ALL	__rjc_product_u16	
+dev.rjc.rust.core.ops.RangeInclusiveU16	product	0	true	true	ALL	__rjc_product_u16	
+dev.rjc.rust.alloc.vec.IntoIterU16	product	0	true	true	ALL	__rjc_product_u16	
+dev.rjc.rust.core.slice.IterU16	product	0	true	true	ALL	__rjc_product_u16	
+dev.rjc.rust.core.iter.Iterator	<product_u16>	-2	false	false	NONE	__rjc_product_u16	#[inline]\nfn __rjc_product_u16<I: Iterator>(a0: I) -> Result<u16, JavaFault> where u16: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<u16>())\n}\n
+dev.rjc.rust.core.ops.RangeU32	sum	0	true	true	ALL	__rjc_sum_u32	
+dev.rjc.rust.core.ops.RangeInclusiveU32	sum	0	true	true	ALL	__rjc_sum_u32	
+dev.rjc.rust.alloc.vec.IntoIterU32	sum	0	true	true	ALL	__rjc_sum_u32	
+dev.rjc.rust.core.slice.IterU32	sum	0	true	true	ALL	__rjc_sum_u32	
+dev.rjc.rust.core.iter.Iterator	<sum_u32>	-2	false	false	NONE	__rjc_sum_u32	#[inline]\nfn __rjc_sum_u32<I: Iterator>(a0: I) -> Result<i32, JavaFault> where u32: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<u32>() as i32)\n}\n
+dev.rjc.rust.core.ops.RangeU32	product	0	true	true	ALL	__rjc_product_u32	
+dev.rjc.rust.core.ops.RangeInclusiveU32	product	0	true	true	ALL	__rjc_product_u32	
+dev.rjc.rust.alloc.vec.IntoIterU32	product	0	true	true	ALL	__rjc_product_u32	
+dev.rjc.rust.core.slice.IterU32	product	0	true	true	ALL	__rjc_product_u32	
+dev.rjc.rust.core.iter.Iterator	<product_u32>	-2	false	false	NONE	__rjc_product_u32	#[inline]\nfn __rjc_product_u32<I: Iterator>(a0: I) -> Result<i32, JavaFault> where u32: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<u32>() as i32)\n}\n
+dev.rjc.rust.core.ops.RangeU64	sum	0	true	true	ALL	__rjc_sum_u64	
+dev.rjc.rust.core.ops.RangeInclusiveU64	sum	0	true	true	ALL	__rjc_sum_u64	
+dev.rjc.rust.alloc.vec.IntoIterU64	sum	0	true	true	ALL	__rjc_sum_u64	
+dev.rjc.rust.core.slice.IterU64	sum	0	true	true	ALL	__rjc_sum_u64	
+dev.rjc.rust.core.iter.Iterator	<sum_u64>	-2	false	false	NONE	__rjc_sum_u64	#[inline]\nfn __rjc_sum_u64<I: Iterator>(a0: I) -> Result<i64, JavaFault> where u64: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<u64>() as i64)\n}\n
+dev.rjc.rust.core.ops.RangeU64	product	0	true	true	ALL	__rjc_product_u64	
+dev.rjc.rust.core.ops.RangeInclusiveU64	product	0	true	true	ALL	__rjc_product_u64	
+dev.rjc.rust.alloc.vec.IntoIterU64	product	0	true	true	ALL	__rjc_product_u64	
+dev.rjc.rust.core.slice.IterU64	product	0	true	true	ALL	__rjc_product_u64	
+dev.rjc.rust.core.iter.Iterator	<product_u64>	-2	false	false	NONE	__rjc_product_u64	#[inline]\nfn __rjc_product_u64<I: Iterator>(a0: I) -> Result<i64, JavaFault> where u64: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<u64>() as i64)\n}\n
+dev.rjc.rust.core.ops.RangeUSize	sum	0	true	true	ALL	__rjc_sum_usize	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	sum	0	true	true	ALL	__rjc_sum_usize	
+dev.rjc.rust.alloc.vec.IntoIterUSize	sum	0	true	true	ALL	__rjc_sum_usize	
+dev.rjc.rust.core.slice.IterUSize	sum	0	true	true	ALL	__rjc_sum_usize	
+dev.rjc.rust.core.iter.Iterator	<sum_usize>	-2	false	false	NONE	__rjc_sum_usize	#[inline]\nfn __rjc_sum_usize<I: Iterator>(a0: I) -> Result<i64, JavaFault> where usize: core::iter::Sum<I::Item> {\n    __rjc_catch(move || a0.sum::<usize>() as i64)\n}\n
+dev.rjc.rust.core.ops.RangeUSize	product	0	true	true	ALL	__rjc_product_usize	
+dev.rjc.rust.core.ops.RangeInclusiveUSize	product	0	true	true	ALL	__rjc_product_usize	
+dev.rjc.rust.alloc.vec.IntoIterUSize	product	0	true	true	ALL	__rjc_product_usize	
+dev.rjc.rust.core.slice.IterUSize	product	0	true	true	ALL	__rjc_product_usize	
+dev.rjc.rust.core.iter.Iterator	<product_usize>	-2	false	false	NONE	__rjc_product_usize	#[inline]\nfn __rjc_product_usize<I: Iterator>(a0: I) -> Result<i64, JavaFault> where usize: core::iter::Product<I::Item> {\n    __rjc_catch(move || a0.product::<usize>() as i64)\n}\n
 dev.rjc.rust.core.iter.Iterator	<max>	-2	false	false	NONE	__rjc_iterator_max	#[inline]\nfn __rjc_iterator_max<I: Iterator<Item: RjcItem + Ord>>(a0: I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.max().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Iterator	<min>	-2	false	false	NONE	__rjc_iterator_min	#[inline]\nfn __rjc_iterator_min<I: Iterator<Item: RjcItem + Ord>>(a0: I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.min().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Iterator	<range_is_empty>	-2	false	false	NONE	__rjc_range_is_empty	#[inline]\nfn __rjc_range_is_empty<T: PartialOrd>(a0: &mut core::ops::Range<T>) -> bool {\n    a0.is_empty()\n}\n
 dev.rjc.rust.core.iter.Iterator	<range_inclusive_is_empty>	-2	false	false	NONE	__rjc_rangeinclusive_is_empty	#[inline]\nfn __rjc_rangeinclusive_is_empty<T: PartialOrd>(a0: &mut core::ops::RangeInclusive<T>) -> bool {\n    a0.is_empty()\n}\n
+dev.rjc.rust.core.iter.Iterator	<clone>	-2	false	false	NONE	__rjc_clone	#[inline]\nfn __rjc_clone<T: Clone>(a0: &mut T) -> T {\n    a0.clone()\n}\n
+dev.rjc.rust.core.iter.Iterator	<eq>	-2	false	false	NONE	__rjc_eq	#[inline]\nfn __rjc_eq<T: PartialEq>(a0: &mut T, a1: &mut T) -> bool {\n    *a0 == *a1\n}\n
+dev.rjc.rust.core.iter.Iterator	<ne>	-2	false	false	NONE	__rjc_ne	#[inline]\nfn __rjc_ne<T: PartialEq>(a0: &mut T, a1: &mut T) -> bool {\n    *a0 != *a1\n}\n
+dev.rjc.rust.core.iter.Iterator	<len>	-2	false	false	NONE	__rjc_exact_len	#[inline]\nfn __rjc_exact_len<I: ExactSizeIterator>(a0: &mut I) -> i64 {\n    a0.len() as i64\n}\n
 dev.rjc.rust.core.iter.Iterator	<vec_into_iter>	-2	false	false	NONE	__rjc_vec_into_iter	#[inline]\nfn __rjc_vec_into_iter<T>(a0: Vec<T>) -> std::vec::IntoIter<T> {\n    a0.into_iter()\n}\n
 dev.rjc.rust.core.iter.Iterator	next	0	true	true	NONE	__rjc_iterator_next	#[inline]\nfn __rjc_iterator_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Iterator	nth	1	true	true	NONE	__rjc_iterator_nth	#[inline]\nfn __rjc_iterator_nth<I: Iterator<Item: RjcItem>>(a0: &mut I, a1: i64) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.nth(a1 as usize).map(|item| RjcItem::java(item)))\n}\n

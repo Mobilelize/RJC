@@ -292,10 +292,26 @@ public final class NonZeroISize {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "NonZero<isize>")
+    public NonZeroISize clamp(NonZeroISize min, NonZeroISize max) {
+        return new NonZeroISize(ISize.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<isize>")
     public NonZeroISize clone() {
         return new NonZeroISize(_0);
+    }
+
+    /**
+     * {@code core::ops::Neg::neg}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Neg::neg", part = "NonZero<isize>")
+    public NonZeroISize neg() {
+        return new NonZeroISize(ISize.neg(_0));
     }
 }

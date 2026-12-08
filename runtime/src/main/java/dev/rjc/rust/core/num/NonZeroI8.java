@@ -290,10 +290,26 @@ public final class NonZeroI8 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "NonZero<i8>")
+    public NonZeroI8 clamp(NonZeroI8 min, NonZeroI8 max) {
+        return new NonZeroI8(I8.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<i8>")
     public NonZeroI8 clone() {
         return new NonZeroI8(_0);
+    }
+
+    /**
+     * {@code core::ops::Neg::neg}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Neg::neg", part = "NonZero<i8>")
+    public NonZeroI8 neg() {
+        return new NonZeroI8(I8.neg(_0));
     }
 }

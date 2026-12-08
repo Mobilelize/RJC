@@ -304,6 +304,41 @@ public final class VecISize implements IntoIterator<Long, IntoIterISize> {
     }
 
     /**
+     * {@code core::clone::Clone::clone} for {@code Vec<isize>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Vec<isize>", adapted = "Rust does not say what capacity the copy has; here it is the length")
+    @Override public VecISize clone() {
+        var copy = new VecISize(length);
+        System.arraycopy(data, 0, copy.data, 0, length);
+        copy.length = length;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code Vec<isize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<isize>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
+    public boolean eq(VecISize other) {
+        return Arrays.equals(data, 0, length, other.data, 0, other.length);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code Vec<isize>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Vec<isize>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
+    public boolean ne(VecISize other) {
+        return !Arrays.equals(data, 0, length, other.data, 0, other.length);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code Vec<isize>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Vec<isize>")
+    public static VecISize default_() {
+        return new VecISize();
+    }
+
+    /**
      * {@code core::iter::IntoIterator::into_iter} for {@code Vec<isize>}.
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "Vec<isize>", adapted = "Rust moves the vector into the iterator; here the vector is left empty")

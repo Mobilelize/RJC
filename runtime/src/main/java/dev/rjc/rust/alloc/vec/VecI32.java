@@ -297,6 +297,41 @@ public final class VecI32 implements IntoIterator<Integer, IntoIterI32> {
     }
 
     /**
+     * {@code core::clone::Clone::clone} for {@code Vec<i32>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Vec<i32>", adapted = "Rust does not say what capacity the copy has; here it is the length")
+    @Override public VecI32 clone() {
+        var copy = new VecI32(length);
+        System.arraycopy(data, 0, copy.data, 0, length);
+        copy.length = length;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code Vec<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<i32>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
+    public boolean eq(VecI32 other) {
+        return Arrays.equals(data, 0, length, other.data, 0, other.length);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code Vec<i32>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Vec<i32>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
+    public boolean ne(VecI32 other) {
+        return !Arrays.equals(data, 0, length, other.data, 0, other.length);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code Vec<i32>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Vec<i32>")
+    public static VecI32 default_() {
+        return new VecI32();
+    }
+
+    /**
      * {@code core::iter::IntoIterator::into_iter} for {@code Vec<i32>}.
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "Vec<i32>", adapted = "Rust moves the vector into the iterator; here the vector is left empty")

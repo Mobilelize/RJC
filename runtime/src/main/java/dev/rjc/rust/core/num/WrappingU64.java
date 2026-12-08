@@ -226,6 +226,14 @@ public final class WrappingU64 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "Wrapping<u64>")
+    public WrappingU64 clamp(WrappingU64 min, WrappingU64 max) {
+        return new WrappingU64(U64.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "Wrapping<u64>")

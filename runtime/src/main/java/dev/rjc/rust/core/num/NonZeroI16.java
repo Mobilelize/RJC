@@ -290,10 +290,26 @@ public final class NonZeroI16 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "NonZero<i16>")
+    public NonZeroI16 clamp(NonZeroI16 min, NonZeroI16 max) {
+        return new NonZeroI16(I16.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<i16>")
     public NonZeroI16 clone() {
         return new NonZeroI16(_0);
+    }
+
+    /**
+     * {@code core::ops::Neg::neg}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Neg::neg", part = "NonZero<i16>")
+    public NonZeroI16 neg() {
+        return new NonZeroI16(I16.neg(_0));
     }
 }

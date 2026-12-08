@@ -3,6 +3,7 @@ package dev.rjc.rust.core.ops;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.I8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -117,5 +118,73 @@ public final class RangeI8 implements DoubleEndedIterator<Byte, RangeI8> {
     @Rust(value = "core::iter::Iterator::min", part = "Range<i8>", adapted = "Rust moves the iterator; here it is left empty")
     public Option<Byte> min() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code Range<i8>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Range<i8>")
+    @Override public RangeI8 clone() {
+        return new RangeI8(start, end);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code Range<i8>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Range<i8>")
+    public boolean eq(RangeI8 other) {
+        return start == other.start && end == other.end;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code Range<i8>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Range<i8>")
+    public boolean ne(RangeI8 other) {
+        return !(start == other.start && end == other.end);
+    }
+
+    /**
+     * {@code core::ops::RangeBounds::contains} for {@code Range<i8>}.
+     */
+    @Rust(value = "core::ops::RangeBounds::contains", part = "Range<i8>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    public boolean contains(byte item) {
+        return Long.compare((long) start, (long) item) <= 0 && Long.compare((long) item, (long) end) < 0;
+    }
+
+    /**
+     * {@code core::iter::ExactSizeIterator::len} for {@code Range<i8>}.
+     */
+    @Rust(value = "core::iter::ExactSizeIterator::len", part = "Range<i8>")
+    public long len() {
+        return Long.compare((long) start, (long) end) >= 0 ? 0 : ((long) end - (long) start);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code Range<i8>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Range<i8>")
+    public static RangeI8 default_() {
+        return new RangeI8((byte) 0, (byte) 0);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code Range<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "Range<i8>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public byte sum() {
+        byte total = 0;
+        for (Option<Byte> item = next(); item.isSome(); item = next()) total = I8.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code Range<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "Range<i8>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public byte product() {
+        byte total = 1;
+        for (Option<Byte> item = next(); item.isSome(); item = next()) total = I8.mul(total, item.unwrap());
+        return total;
     }
 }

@@ -482,6 +482,19 @@ def reach(ports, items):
     return len(rows), len(stable), status, native, sorted(waiting.items(), key=lambda entry: -entry[1]), order,         sorted(types.items(), key=lambda entry: (-entry[1], entry[0])), done,         sorted(owners.items(), key=lambda entry: (-entry[1], entry[0]))
 
 
+INTEGER_NAMES = {"i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32", "u64", "u128", "usize"}
+COPY_VALUES = INTEGER_NAMES | {"f32", "f64", "bool", "char", "core::num::Wrapping", "core::num::Saturating", "core::num::NonZero"}
+ASSIGNED = "assigns to a Copy value: in Java a = a.add(b); a mutating method would change every alias on the JVM"
+
+
+def omitted_reason(function, implementor):
+    """Why a trait function has no Java method on purpose, or "" when it is only not written yet."""
+    trait, name = function.rsplit("::", 1)
+    if implementor in COPY_VALUES and (trait.endswith("Assign") or name == "clone_from"):
+        return ASSIGNED
+    return ""
+
+
 def trait_reach(ports, items):
     """The same measurement for trait functions, one row per implementation and function.
 
@@ -491,8 +504,12 @@ def trait_reach(ports, items):
 
     Returns a dictionary: implementations (rows counted), skipped (implementations for a
     reference, which Java has no separate type for), pairs, status counts, native, waiting,
-    provided, traits (not provided, by trait), implementors (not provided, by type), blocked
-    (missing rules by pairs they block).
+    provided, omitted (not provided on purpose, by reason), traits (not provided, by trait),
+    implementors (not provided, by type), blocked (missing rules by pairs they block),
+    unprovided (function, implementation row, Java signature).
+
+    Java has no reference to a value: Add<&i32> for i32 is the Java method of Add<i32> for i32,
+    and is provided when that one is.
     """
     rules = translator(ports, items)
     usable = lambda item: item["targets"] == "all" and item["stability"].startswith("stable")
@@ -508,6 +525,7 @@ def trait_reach(ports, items):
             provided[(port.item, owner.item)].add(tuple(rust_signature.type_arguments(port.instance)[1]) if port.instance else ())
     result = {"implementations": 0, "skipped": 0, "pairs": 0, "status": defaultdict(int), "native": 0, "provided": 0}
     waiting, traits, implementors, blocked = defaultdict(int), defaultdict(int), defaultdict(int), defaultdict(int)
+    unprovided, omitted = [], defaultdict(int)
     for identifier, item in items.items():
         if item["kind"] != "impl" or not usable(item):
             continue
@@ -553,14 +571,21 @@ def trait_reach(ports, items):
             # Add<&Saturating<i32>> is another implementation than Add: a method provides the
             # one whose trait arguments it names, or the one without arguments.
             chosen = provided.get((function, implementor), ())
-            if any(len(arguments) == len(wanted or ()) and all(a == b or b in parameters for a, b in zip(arguments, wanted or ()))
+            asked = [re.sub(r"^&(?:'\w+ )?", "", argument) for argument in wanted or ()]
+            if asked != list(wanted or ()) and len(asked) == 1 and (target == asked[0] or target.endswith("::" + asked[0])):
+                asked = []          # Add<&Self>: the default argument, by reference
+            if any(len(arguments) == len(asked) and all(a == b or b in parameters for a, b in zip(arguments, asked))
                    for arguments in chosen):
                 result["provided"] += 1
+            elif omitted_reason(function, implementor):
+                omitted[omitted_reason(function, implementor)] += 1
             else:
                 traits[trait] += 1
                 implementors[implementor] += 1
+                unprovided.append((function, identifier, text))
+    result["unprovided"] = unprovided       # (function, implementation row, Java signature)
     order = lambda counts: sorted(counts.items(), key=lambda entry: (-entry[1], entry[0]))
-    result.update(waiting=order(waiting), traits=order(traits), implementors=order(implementors), blocked=order(blocked))
+    result.update(omitted=order(omitted), waiting=order(waiting), traits=order(traits), implementors=order(implementors), blocked=order(blocked))
     return result
 
 
@@ -749,7 +774,11 @@ def run(arguments):
               f"none: {found['status']['none']}.")
         print(f"Of the {translated}, {found['native']} use only types native code has a value for; the others wait for: "
               f"{listed(found['waiting'])}.")
-        print(f"Of those {found['native']}, {found['provided']} are provided in Java; {found['native'] - found['provided']} are not.")
+        left_out = sum(count for _, count in found["omitted"])
+        print(f"Of those {found['native']}, {found['provided']} are provided in Java, {left_out} have no Java method on purpose "
+              f"and {found['native'] - found['provided'] - left_out} are not written yet.")
+        for reason, count in found["omitted"]:
+            print(f"  On purpose, {count}: {reason}.")
         print(f"  Their traits: {listed(found['traits'])}.")
         print(f"  Their implementors: {listed(found['implementors'])}.")
         print(f"Missing rules, by the pairs each blocks: {listed(found['blocked'])}.")

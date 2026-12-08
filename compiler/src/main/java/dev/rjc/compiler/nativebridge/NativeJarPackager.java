@@ -113,6 +113,9 @@ public final class NativeJarPackager {
                     "-O", "--target", target.triple(), "-o", library.toString(), rust.toString()));
             // A Rust panic is caught at the library call and reported as a fault; that needs unwinding.
             command.addAll(List.of("-C", "panic=unwind"));
+            // Integer overflow in Rust's own operators (I32.add, an iterator's sum) panics in every
+            // build, and is not left to the optimization level. Java's operators are wrapping calls.
+            command.addAll(List.of("-C", "overflow-checks=on"));
             String linker = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
             if (linker != null && !linker.isBlank()) command.addAll(List.of("-C", "linker=" + linker));
             rustCommand(targetDir, "link", rustc, command.toArray(String[]::new));

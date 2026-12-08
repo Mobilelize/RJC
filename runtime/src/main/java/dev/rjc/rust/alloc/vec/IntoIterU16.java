@@ -3,6 +3,7 @@ package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.U16;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -65,5 +66,25 @@ public final class IntoIterU16 implements DoubleEndedIterator<Character, IntoIte
             if (Long.compare((long) value, (long) best) < 0) best = value;
         }
         return Option.some(best);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code IntoIter<u16>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "IntoIter<u16>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public char sum() {
+        char total = 0;
+        for (Option<Character> item = next(); item.isSome(); item = next()) total = U16.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code IntoIter<u16>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "IntoIter<u16>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public char product() {
+        char total = 1;
+        for (Option<Character> item = next(); item.isSome(); item = next()) total = U16.mul(total, item.unwrap());
+        return total;
     }
 }

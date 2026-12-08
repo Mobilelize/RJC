@@ -143,9 +143,11 @@ class TraitReachTest(unittest.TestCase):
         found = rust_ports.trait_reach(ports, one)
         self.assertEqual(found["implementations"], found["pairs"])       # an operator trait has one function
         self.assertEqual(found["pairs"], found["native"])
-        # The ten operators Java provides; Add<&Saturating<i32>> and AddAssign are other implementations.
-        self.assertEqual(10, found["provided"])
-        self.assertIn("core::ops::AddAssign", dict(found["traits"]))
+        # The ten operators Java provides. Add<&Saturating<i32>> is the Java method of Add: eight
+        # of the ten take a second operand. AddAssign changes a Copy value and has no method on purpose.
+        self.assertEqual(18, found["provided"])
+        self.assertNotIn("core::ops::AddAssign", dict(found["traits"]))
+        self.assertEqual([rust_ports.ASSIGNED], [reason for reason, _ in found["omitted"]])
 
 
 if __name__ == "__main__":

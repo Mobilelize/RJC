@@ -297,6 +297,41 @@ public final class VecI64 implements IntoIterator<Long, IntoIterI64> {
     }
 
     /**
+     * {@code core::clone::Clone::clone} for {@code Vec<i64>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "Vec<i64>", adapted = "Rust does not say what capacity the copy has; here it is the length")
+    @Override public VecI64 clone() {
+        var copy = new VecI64(length);
+        System.arraycopy(data, 0, copy.data, 0, length);
+        copy.length = length;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code Vec<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "Vec<i64>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
+    public boolean eq(VecI64 other) {
+        return Arrays.equals(data, 0, length, other.data, 0, other.length);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code Vec<i64>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "Vec<i64>", adapted = "Rust compares with any type whose elements compare; here with the same vector type")
+    public boolean ne(VecI64 other) {
+        return !Arrays.equals(data, 0, length, other.data, 0, other.length);
+    }
+
+    /**
+     * {@code core::default::Default::default} for {@code Vec<i64>}.
+     */
+    @Rust(value = "core::default::Default::default", part = "Vec<i64>")
+    public static VecI64 default_() {
+        return new VecI64();
+    }
+
+    /**
      * {@code core::iter::IntoIterator::into_iter} for {@code Vec<i64>}.
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "Vec<i64>", adapted = "Rust moves the vector into the iterator; here the vector is left empty")

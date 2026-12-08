@@ -290,10 +290,26 @@ public final class NonZeroI64 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "NonZero<i64>")
+    public NonZeroI64 clamp(NonZeroI64 min, NonZeroI64 max) {
+        return new NonZeroI64(I64.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<i64>")
     public NonZeroI64 clone() {
         return new NonZeroI64(_0);
+    }
+
+    /**
+     * {@code core::ops::Neg::neg}: {@code fn(self) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Neg::neg", part = "NonZero<i64>")
+    public NonZeroI64 neg() {
+        return new NonZeroI64(I64.neg(_0));
     }
 }

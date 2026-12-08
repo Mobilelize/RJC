@@ -3,6 +3,7 @@ package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.U8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -65,5 +66,25 @@ public final class IntoIterU8 implements DoubleEndedIterator<Byte, IntoIterU8> {
             if (Long.compare((value & 0xffL), (best & 0xffL)) < 0) best = value;
         }
         return Option.some(best);
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code IntoIter<u8>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "IntoIter<u8>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public byte sum() {
+        byte total = 0;
+        for (Option<Byte> item = next(); item.isSome(); item = next()) total = U8.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code IntoIter<u8>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "IntoIter<u8>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public byte product() {
+        byte total = 1;
+        for (Option<Byte> item = next(); item.isSome(); item = next()) total = U8.mul(total, item.unwrap());
+        return total;
     }
 }

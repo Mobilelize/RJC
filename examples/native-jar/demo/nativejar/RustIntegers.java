@@ -591,6 +591,66 @@ public final class RustIntegers {
         return I8.cmp(a0, a1).isGt();
     }
 
+    public static byte i8Max(byte a0, byte a1) {
+        return I8.max(a0, a1);
+    }
+
+    public static byte i8Min(byte a0, byte a1) {
+        return I8.min(a0, a1);
+    }
+
+    public static byte i8Clamp(byte a0, byte a1, byte a2) {
+        return I8.clamp(a0, a1, a2);
+    }
+
+    public static byte i8Add(byte a0, byte a1) {
+        return I8.add(a0, a1);
+    }
+
+    public static byte i8Sub(byte a0, byte a1) {
+        return I8.sub(a0, a1);
+    }
+
+    public static byte i8Mul(byte a0, byte a1) {
+        return I8.mul(a0, a1);
+    }
+
+    public static byte i8Neg(byte a0) {
+        return I8.neg(a0);
+    }
+
+    public static byte i8Shl(byte a0, byte a1) {
+        return I8.shl(a0, a1);
+    }
+
+    public static byte i8Shr(byte a0, byte a1) {
+        return I8.shr(a0, a1);
+    }
+
+    public static byte i8Div(byte a0, byte a1) {
+        return I8.div(a0, a1);
+    }
+
+    public static byte i8Rem(byte a0, byte a1) {
+        return I8.rem(a0, a1);
+    }
+
+    public static byte i8Bitand(byte a0, byte a1) {
+        return I8.bitand(a0, a1);
+    }
+
+    public static byte i8Bitor(byte a0, byte a1) {
+        return I8.bitor(a0, a1);
+    }
+
+    public static byte i8Bitxor(byte a0, byte a1) {
+        return I8.bitxor(a0, a1);
+    }
+
+    public static byte i8Not(byte a0) {
+        return I8.not(a0);
+    }
+
     public static short i16WrappingAdd(short a0, short a1) {
         return I16.wrappingAdd(a0, a1);
     }
@@ -1157,6 +1217,66 @@ public final class RustIntegers {
 
     public static boolean i16CmpIsGt(short a0, short a1) {
         return I16.cmp(a0, a1).isGt();
+    }
+
+    public static short i16Max(short a0, short a1) {
+        return I16.max(a0, a1);
+    }
+
+    public static short i16Min(short a0, short a1) {
+        return I16.min(a0, a1);
+    }
+
+    public static short i16Clamp(short a0, short a1, short a2) {
+        return I16.clamp(a0, a1, a2);
+    }
+
+    public static short i16Add(short a0, short a1) {
+        return I16.add(a0, a1);
+    }
+
+    public static short i16Sub(short a0, short a1) {
+        return I16.sub(a0, a1);
+    }
+
+    public static short i16Mul(short a0, short a1) {
+        return I16.mul(a0, a1);
+    }
+
+    public static short i16Neg(short a0) {
+        return I16.neg(a0);
+    }
+
+    public static short i16Shl(short a0, short a1) {
+        return I16.shl(a0, a1);
+    }
+
+    public static short i16Shr(short a0, short a1) {
+        return I16.shr(a0, a1);
+    }
+
+    public static short i16Div(short a0, short a1) {
+        return I16.div(a0, a1);
+    }
+
+    public static short i16Rem(short a0, short a1) {
+        return I16.rem(a0, a1);
+    }
+
+    public static short i16Bitand(short a0, short a1) {
+        return I16.bitand(a0, a1);
+    }
+
+    public static short i16Bitor(short a0, short a1) {
+        return I16.bitor(a0, a1);
+    }
+
+    public static short i16Bitxor(short a0, short a1) {
+        return I16.bitxor(a0, a1);
+    }
+
+    public static short i16Not(short a0) {
+        return I16.not(a0);
     }
 
     public static short i16FromI8(byte a0) {
@@ -1733,6 +1853,66 @@ public final class RustIntegers {
 
     public static boolean i32CmpIsGt(int a0, int a1) {
         return I32.cmp(a0, a1).isGt();
+    }
+
+    public static int i32Max(int a0, int a1) {
+        return I32.max(a0, a1);
+    }
+
+    public static int i32Min(int a0, int a1) {
+        return I32.min(a0, a1);
+    }
+
+    public static int i32Clamp(int a0, int a1, int a2) {
+        return I32.clamp(a0, a1, a2);
+    }
+
+    public static int i32Add(int a0, int a1) {
+        return I32.add(a0, a1);
+    }
+
+    public static int i32Sub(int a0, int a1) {
+        return I32.sub(a0, a1);
+    }
+
+    public static int i32Mul(int a0, int a1) {
+        return I32.mul(a0, a1);
+    }
+
+    public static int i32Neg(int a0) {
+        return I32.neg(a0);
+    }
+
+    public static int i32Shl(int a0, int a1) {
+        return I32.shl(a0, a1);
+    }
+
+    public static int i32Shr(int a0, int a1) {
+        return I32.shr(a0, a1);
+    }
+
+    public static int i32Div(int a0, int a1) {
+        return I32.div(a0, a1);
+    }
+
+    public static int i32Rem(int a0, int a1) {
+        return I32.rem(a0, a1);
+    }
+
+    public static int i32Bitand(int a0, int a1) {
+        return I32.bitand(a0, a1);
+    }
+
+    public static int i32Bitor(int a0, int a1) {
+        return I32.bitor(a0, a1);
+    }
+
+    public static int i32Bitxor(int a0, int a1) {
+        return I32.bitxor(a0, a1);
+    }
+
+    public static int i32Not(int a0) {
+        return I32.not(a0);
     }
 
     public static int i32FromI8(byte a0) {
@@ -2317,6 +2497,66 @@ public final class RustIntegers {
 
     public static boolean i64CmpIsGt(long a0, long a1) {
         return I64.cmp(a0, a1).isGt();
+    }
+
+    public static long i64Max(long a0, long a1) {
+        return I64.max(a0, a1);
+    }
+
+    public static long i64Min(long a0, long a1) {
+        return I64.min(a0, a1);
+    }
+
+    public static long i64Clamp(long a0, long a1, long a2) {
+        return I64.clamp(a0, a1, a2);
+    }
+
+    public static long i64Add(long a0, long a1) {
+        return I64.add(a0, a1);
+    }
+
+    public static long i64Sub(long a0, long a1) {
+        return I64.sub(a0, a1);
+    }
+
+    public static long i64Mul(long a0, long a1) {
+        return I64.mul(a0, a1);
+    }
+
+    public static long i64Neg(long a0) {
+        return I64.neg(a0);
+    }
+
+    public static long i64Shl(long a0, long a1) {
+        return I64.shl(a0, a1);
+    }
+
+    public static long i64Shr(long a0, long a1) {
+        return I64.shr(a0, a1);
+    }
+
+    public static long i64Div(long a0, long a1) {
+        return I64.div(a0, a1);
+    }
+
+    public static long i64Rem(long a0, long a1) {
+        return I64.rem(a0, a1);
+    }
+
+    public static long i64Bitand(long a0, long a1) {
+        return I64.bitand(a0, a1);
+    }
+
+    public static long i64Bitor(long a0, long a1) {
+        return I64.bitor(a0, a1);
+    }
+
+    public static long i64Bitxor(long a0, long a1) {
+        return I64.bitxor(a0, a1);
+    }
+
+    public static long i64Not(long a0) {
+        return I64.not(a0);
     }
 
     public static long i64FromI8(byte a0) {
@@ -2909,6 +3149,66 @@ public final class RustIntegers {
 
     public static boolean isizeCmpIsGt(long a0, long a1) {
         return ISize.cmp(a0, a1).isGt();
+    }
+
+    public static long isizeMax(long a0, long a1) {
+        return ISize.max(a0, a1);
+    }
+
+    public static long isizeMin(long a0, long a1) {
+        return ISize.min(a0, a1);
+    }
+
+    public static long isizeClamp(long a0, long a1, long a2) {
+        return ISize.clamp(a0, a1, a2);
+    }
+
+    public static long isizeAdd(long a0, long a1) {
+        return ISize.add(a0, a1);
+    }
+
+    public static long isizeSub(long a0, long a1) {
+        return ISize.sub(a0, a1);
+    }
+
+    public static long isizeMul(long a0, long a1) {
+        return ISize.mul(a0, a1);
+    }
+
+    public static long isizeNeg(long a0) {
+        return ISize.neg(a0);
+    }
+
+    public static long isizeShl(long a0, long a1) {
+        return ISize.shl(a0, a1);
+    }
+
+    public static long isizeShr(long a0, long a1) {
+        return ISize.shr(a0, a1);
+    }
+
+    public static long isizeDiv(long a0, long a1) {
+        return ISize.div(a0, a1);
+    }
+
+    public static long isizeRem(long a0, long a1) {
+        return ISize.rem(a0, a1);
+    }
+
+    public static long isizeBitand(long a0, long a1) {
+        return ISize.bitand(a0, a1);
+    }
+
+    public static long isizeBitor(long a0, long a1) {
+        return ISize.bitor(a0, a1);
+    }
+
+    public static long isizeBitxor(long a0, long a1) {
+        return ISize.bitxor(a0, a1);
+    }
+
+    public static long isizeNot(long a0) {
+        return ISize.not(a0);
     }
 
     public static long isizeFromI8(byte a0) {
@@ -3535,6 +3835,62 @@ public final class RustIntegers {
         return U8.cmp(a0, a1).isGt();
     }
 
+    public static byte u8Max(byte a0, byte a1) {
+        return U8.max(a0, a1);
+    }
+
+    public static byte u8Min(byte a0, byte a1) {
+        return U8.min(a0, a1);
+    }
+
+    public static byte u8Clamp(byte a0, byte a1, byte a2) {
+        return U8.clamp(a0, a1, a2);
+    }
+
+    public static byte u8Add(byte a0, byte a1) {
+        return U8.add(a0, a1);
+    }
+
+    public static byte u8Sub(byte a0, byte a1) {
+        return U8.sub(a0, a1);
+    }
+
+    public static byte u8Mul(byte a0, byte a1) {
+        return U8.mul(a0, a1);
+    }
+
+    public static byte u8Shl(byte a0, byte a1) {
+        return U8.shl(a0, a1);
+    }
+
+    public static byte u8Shr(byte a0, byte a1) {
+        return U8.shr(a0, a1);
+    }
+
+    public static byte u8Div(byte a0, byte a1) {
+        return U8.div(a0, a1);
+    }
+
+    public static byte u8Rem(byte a0, byte a1) {
+        return U8.rem(a0, a1);
+    }
+
+    public static byte u8Bitand(byte a0, byte a1) {
+        return U8.bitand(a0, a1);
+    }
+
+    public static byte u8Bitor(byte a0, byte a1) {
+        return U8.bitor(a0, a1);
+    }
+
+    public static byte u8Bitxor(byte a0, byte a1) {
+        return U8.bitxor(a0, a1);
+    }
+
+    public static byte u8Not(byte a0) {
+        return U8.not(a0);
+    }
+
     public static char u16WrappingAdd(char a0, char a1) {
         return U16.wrappingAdd(a0, a1);
     }
@@ -4089,6 +4445,62 @@ public final class RustIntegers {
 
     public static boolean u16CmpIsGt(char a0, char a1) {
         return U16.cmp(a0, a1).isGt();
+    }
+
+    public static char u16Max(char a0, char a1) {
+        return U16.max(a0, a1);
+    }
+
+    public static char u16Min(char a0, char a1) {
+        return U16.min(a0, a1);
+    }
+
+    public static char u16Clamp(char a0, char a1, char a2) {
+        return U16.clamp(a0, a1, a2);
+    }
+
+    public static char u16Add(char a0, char a1) {
+        return U16.add(a0, a1);
+    }
+
+    public static char u16Sub(char a0, char a1) {
+        return U16.sub(a0, a1);
+    }
+
+    public static char u16Mul(char a0, char a1) {
+        return U16.mul(a0, a1);
+    }
+
+    public static char u16Shl(char a0, char a1) {
+        return U16.shl(a0, a1);
+    }
+
+    public static char u16Shr(char a0, char a1) {
+        return U16.shr(a0, a1);
+    }
+
+    public static char u16Div(char a0, char a1) {
+        return U16.div(a0, a1);
+    }
+
+    public static char u16Rem(char a0, char a1) {
+        return U16.rem(a0, a1);
+    }
+
+    public static char u16Bitand(char a0, char a1) {
+        return U16.bitand(a0, a1);
+    }
+
+    public static char u16Bitor(char a0, char a1) {
+        return U16.bitor(a0, a1);
+    }
+
+    public static char u16Bitxor(char a0, char a1) {
+        return U16.bitxor(a0, a1);
+    }
+
+    public static char u16Not(char a0) {
+        return U16.not(a0);
     }
 
     public static char u16FromU8(byte a0) {
@@ -4649,6 +5061,62 @@ public final class RustIntegers {
 
     public static boolean u32CmpIsGt(int a0, int a1) {
         return U32.cmp(a0, a1).isGt();
+    }
+
+    public static int u32Max(int a0, int a1) {
+        return U32.max(a0, a1);
+    }
+
+    public static int u32Min(int a0, int a1) {
+        return U32.min(a0, a1);
+    }
+
+    public static int u32Clamp(int a0, int a1, int a2) {
+        return U32.clamp(a0, a1, a2);
+    }
+
+    public static int u32Add(int a0, int a1) {
+        return U32.add(a0, a1);
+    }
+
+    public static int u32Sub(int a0, int a1) {
+        return U32.sub(a0, a1);
+    }
+
+    public static int u32Mul(int a0, int a1) {
+        return U32.mul(a0, a1);
+    }
+
+    public static int u32Shl(int a0, int a1) {
+        return U32.shl(a0, a1);
+    }
+
+    public static int u32Shr(int a0, int a1) {
+        return U32.shr(a0, a1);
+    }
+
+    public static int u32Div(int a0, int a1) {
+        return U32.div(a0, a1);
+    }
+
+    public static int u32Rem(int a0, int a1) {
+        return U32.rem(a0, a1);
+    }
+
+    public static int u32Bitand(int a0, int a1) {
+        return U32.bitand(a0, a1);
+    }
+
+    public static int u32Bitor(int a0, int a1) {
+        return U32.bitor(a0, a1);
+    }
+
+    public static int u32Bitxor(int a0, int a1) {
+        return U32.bitxor(a0, a1);
+    }
+
+    public static int u32Not(int a0) {
+        return U32.not(a0);
     }
 
     public static int u32FromU8(byte a0) {
@@ -5213,6 +5681,62 @@ public final class RustIntegers {
 
     public static boolean u64CmpIsGt(long a0, long a1) {
         return U64.cmp(a0, a1).isGt();
+    }
+
+    public static long u64Max(long a0, long a1) {
+        return U64.max(a0, a1);
+    }
+
+    public static long u64Min(long a0, long a1) {
+        return U64.min(a0, a1);
+    }
+
+    public static long u64Clamp(long a0, long a1, long a2) {
+        return U64.clamp(a0, a1, a2);
+    }
+
+    public static long u64Add(long a0, long a1) {
+        return U64.add(a0, a1);
+    }
+
+    public static long u64Sub(long a0, long a1) {
+        return U64.sub(a0, a1);
+    }
+
+    public static long u64Mul(long a0, long a1) {
+        return U64.mul(a0, a1);
+    }
+
+    public static long u64Shl(long a0, long a1) {
+        return U64.shl(a0, a1);
+    }
+
+    public static long u64Shr(long a0, long a1) {
+        return U64.shr(a0, a1);
+    }
+
+    public static long u64Div(long a0, long a1) {
+        return U64.div(a0, a1);
+    }
+
+    public static long u64Rem(long a0, long a1) {
+        return U64.rem(a0, a1);
+    }
+
+    public static long u64Bitand(long a0, long a1) {
+        return U64.bitand(a0, a1);
+    }
+
+    public static long u64Bitor(long a0, long a1) {
+        return U64.bitor(a0, a1);
+    }
+
+    public static long u64Bitxor(long a0, long a1) {
+        return U64.bitxor(a0, a1);
+    }
+
+    public static long u64Not(long a0) {
+        return U64.not(a0);
     }
 
     public static long u64FromU8(byte a0) {
@@ -5783,6 +6307,62 @@ public final class RustIntegers {
         return USize.cmp(a0, a1).isGt();
     }
 
+    public static long usizeMax(long a0, long a1) {
+        return USize.max(a0, a1);
+    }
+
+    public static long usizeMin(long a0, long a1) {
+        return USize.min(a0, a1);
+    }
+
+    public static long usizeClamp(long a0, long a1, long a2) {
+        return USize.clamp(a0, a1, a2);
+    }
+
+    public static long usizeAdd(long a0, long a1) {
+        return USize.add(a0, a1);
+    }
+
+    public static long usizeSub(long a0, long a1) {
+        return USize.sub(a0, a1);
+    }
+
+    public static long usizeMul(long a0, long a1) {
+        return USize.mul(a0, a1);
+    }
+
+    public static long usizeShl(long a0, long a1) {
+        return USize.shl(a0, a1);
+    }
+
+    public static long usizeShr(long a0, long a1) {
+        return USize.shr(a0, a1);
+    }
+
+    public static long usizeDiv(long a0, long a1) {
+        return USize.div(a0, a1);
+    }
+
+    public static long usizeRem(long a0, long a1) {
+        return USize.rem(a0, a1);
+    }
+
+    public static long usizeBitand(long a0, long a1) {
+        return USize.bitand(a0, a1);
+    }
+
+    public static long usizeBitor(long a0, long a1) {
+        return USize.bitor(a0, a1);
+    }
+
+    public static long usizeBitxor(long a0, long a1) {
+        return USize.bitxor(a0, a1);
+    }
+
+    public static long usizeNot(long a0) {
+        return USize.not(a0);
+    }
+
     public static long usizeFromU8(byte a0) {
         return USize.fromU8(a0);
     }
@@ -5945,6 +6525,30 @@ public final class RustIntegers {
 
     public static float f32Default() {
         return F32.default_();
+    }
+
+    public static float f32Add(float a0, float a1) {
+        return F32.add(a0, a1);
+    }
+
+    public static float f32Sub(float a0, float a1) {
+        return F32.sub(a0, a1);
+    }
+
+    public static float f32Mul(float a0, float a1) {
+        return F32.mul(a0, a1);
+    }
+
+    public static float f32Div(float a0, float a1) {
+        return F32.div(a0, a1);
+    }
+
+    public static float f32Rem(float a0, float a1) {
+        return F32.rem(a0, a1);
+    }
+
+    public static float f32Neg(float a0) {
+        return F32.neg(a0);
     }
 
     public static float f32FromI8(byte a0) {
@@ -6117,6 +6721,30 @@ public final class RustIntegers {
 
     public static double f64Default() {
         return F64.default_();
+    }
+
+    public static double f64Add(double a0, double a1) {
+        return F64.add(a0, a1);
+    }
+
+    public static double f64Sub(double a0, double a1) {
+        return F64.sub(a0, a1);
+    }
+
+    public static double f64Mul(double a0, double a1) {
+        return F64.mul(a0, a1);
+    }
+
+    public static double f64Div(double a0, double a1) {
+        return F64.div(a0, a1);
+    }
+
+    public static double f64Rem(double a0, double a1) {
+        return F64.rem(a0, a1);
+    }
+
+    public static double f64Neg(double a0) {
+        return F64.neg(a0);
     }
 
     public static double f64FromI8(byte a0) {

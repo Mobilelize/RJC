@@ -1039,6 +1039,114 @@ public final class U32 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "u32")
+    public static int clamp(int self, int min, int max) {
+        if (Long.compare((min & 0xffffffffL), (max & 0xffffffffL)) > 0) throw new Panic("assertion failed: min <= max"); return Long.compare((self & 0xffffffffL), (min & 0xffffffffL)) < 0 ? min : Long.compare((self & 0xffffffffL), (max & 0xffffffffL)) > 0 ? max : self;
+    }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Add::add", part = "u32")
+    public static int add(int self, int rhs) {
+        long exact = (self & 0xffffffffL) + (rhs & 0xffffffffL); if (Long.compareUnsigned(exact, 0xffffffffL) > 0) throw new Panic("attempt to add with overflow"); return (int) (self + rhs);
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "u32")
+    public static int sub(int self, int rhs) {
+        long exact = (self & 0xffffffffL) - (rhs & 0xffffffffL); if (Long.compareUnsigned(exact, 0xffffffffL) > 0) throw new Panic("attempt to subtract with overflow"); return (int) (self - rhs);
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "u32")
+    public static int mul(int self, int rhs) {
+        long exact = (self & 0xffffffffL) * (rhs & 0xffffffffL); if (Long.compareUnsigned(exact, 0xffffffffL) > 0) throw new Panic("attempt to multiply with overflow"); return (int) (self * rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u32")
+    public static int shl(int self, int rhs) {
+        if (Long.compareUnsigned((rhs & 0xffffffffL), 32) >= 0) throw new Panic("attempt to shift left with overflow"); return (int) (self << (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u32")
+    public static int shr(int self, int rhs) {
+        if (Long.compareUnsigned((rhs & 0xffffffffL), 32) >= 0) throw new Panic("attempt to shift right with overflow"); return (int) (self >>> (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Div::div", part = "u32")
+    public static int div(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to divide by zero"); return (int) ((self & 0xffffffffL) / (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "u32")
+    public static int rem(int self, int rhs) {
+        if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (int) ((self & 0xffffffffL) % (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code core::ops::BitAnd::bitand}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitAnd::bitand", part = "u32")
+    public static int bitand(int self, int rhs) {
+        return (int) (self & rhs);
+    }
+
+    /**
+     * {@code core::ops::BitOr::bitor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitOr::bitor", part = "u32")
+    public static int bitor(int self, int rhs) {
+        return (int) (self | rhs);
+    }
+
+    /**
+     * {@code core::ops::BitXor::bitxor}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::BitXor::bitxor", part = "u32")
+    public static int bitxor(int self, int rhs) {
+        return (int) (self ^ rhs);
+    }
+
+    /**
+     * {@code core::ops::Not::not}: {@code fn(self) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Not::not", part = "u32")
+    public static int not(int self) {
+        return (int) (~self);
+    }
+
+    /**
      * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
      * <p>u32 is carried in int: same bits, unsigned meaning.
      */

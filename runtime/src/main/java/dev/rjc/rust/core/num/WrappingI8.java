@@ -226,6 +226,14 @@ public final class WrappingI8 {
     }
 
     /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "Wrapping<i8>")
+    public WrappingI8 clamp(WrappingI8 min, WrappingI8 max) {
+        return new WrappingI8(I8.clamp(_0, min._0, max._0));
+    }
+
+    /**
      * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
      */
     @Rust(value = "core::clone::Clone::clone", part = "Wrapping<i8>")

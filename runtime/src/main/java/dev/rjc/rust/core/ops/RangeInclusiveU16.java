@@ -4,6 +4,7 @@ package dev.rjc.rust.core.ops;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.U16;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -140,5 +141,67 @@ public final class RangeInclusiveU16 implements DoubleEndedIterator<Character, R
     @Rust(value = "core::iter::Iterator::min", part = "RangeInclusive<u16>", adapted = "Rust moves the iterator; here it is left empty")
     public Option<Character> min() {
         return next();
+    }
+
+    /**
+     * {@code core::clone::Clone::clone} for {@code RangeInclusive<u16>}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "RangeInclusive<u16>")
+    @Override public RangeInclusiveU16 clone() {
+        var copy = new RangeInclusiveU16(start, end);
+        copy.exhausted = exhausted;
+        return copy;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq} for {@code RangeInclusive<u16>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "RangeInclusive<u16>")
+    public boolean eq(RangeInclusiveU16 other) {
+        return start == other.start && end == other.end && exhausted == other.exhausted;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne} for {@code RangeInclusive<u16>}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "RangeInclusive<u16>")
+    public boolean ne(RangeInclusiveU16 other) {
+        return !(start == other.start && end == other.end && exhausted == other.exhausted);
+    }
+
+    /**
+     * {@code core::ops::RangeBounds::contains} for {@code RangeInclusive<u16>}.
+     */
+    @Rust(value = "core::ops::RangeBounds::contains", part = "RangeInclusive<u16>", adapted = "Rust takes a reference to any type the bounds compare with; here the item is the range's integer type")
+    public boolean contains(char item) {
+        return Long.compare((long) start, (long) item) <= 0 && (exhausted ? Long.compare((long) item, (long) end) < 0 : Long.compare((long) item, (long) end) <= 0);
+    }
+
+    /**
+     * {@code core::iter::ExactSizeIterator::len} for {@code RangeInclusive<u16>}.
+     */
+    @Rust(value = "core::iter::ExactSizeIterator::len", part = "RangeInclusive<u16>")
+    public long len() {
+        return exhausted || Long.compare((long) start, (long) end) > 0 ? 0 : ((long) end - (long) start) + 1;
+    }
+
+    /**
+     * {@code core::iter::Iterator::sum} for {@code RangeInclusive<u16>}.
+     */
+    @Rust(value = "core::iter::Iterator::sum", part = "RangeInclusive<u16>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public char sum() {
+        char total = 0;
+        for (Option<Character> item = next(); item.isSome(); item = next()) total = U16.add(total, item.unwrap());
+        return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::product} for {@code RangeInclusive<u16>}.
+     */
+    @Rust(value = "core::iter::Iterator::product", part = "RangeInclusive<u16>", adapted = "Rust names the result type at the call; here it is the item type. Rust moves the iterator; here it is left empty")
+    public char product() {
+        char total = 1;
+        for (Option<Character> item = next(); item.isSome(); item = next()) total = U16.mul(total, item.unwrap());
+        return total;
     }
 }
