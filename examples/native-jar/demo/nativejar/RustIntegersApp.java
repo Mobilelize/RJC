@@ -3698,5 +3698,36 @@ public final class RustIntegersApp {
         for (int a0 : new int[] {-1, 0, 1})
         for (int a1 : new int[] {-1, 0, 1})
             System.out.println("core::cmp::Ordering::then\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> ordering(RustIntegers.orderingThenIsLt(a0, a1), RustIntegers.orderingThenIsGt(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::eq\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> text(RustIntegers.orderingEq(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::ne\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> text(RustIntegers.orderingNe(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::lt\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> text(RustIntegers.orderingLt(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::le\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> text(RustIntegers.orderingLe(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::gt\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> text(RustIntegers.orderingGt(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::ge\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> text(RustIntegers.orderingGe(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::cmp\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> ordering(RustIntegers.orderingCmpIsLt(a0, a1), RustIntegers.orderingCmpIsGt(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::max\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> ordering(RustIntegers.orderingMaxIsLt(a0, a1), RustIntegers.orderingMaxIsGt(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::min\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "\t" + guard(() -> ordering(RustIntegers.orderingMinIsLt(a0, a1), RustIntegers.orderingMinIsGt(a0, a1))));
+        for (int a0 : new int[] {-1, 0, 1})
+        for (int a1 : new int[] {-1, 0, 1})
+        for (int a2 : new int[] {-1, 0, 1})
+            System.out.println("core::cmp::Ordering::clamp\t" + ordering(a0 < 0, a0 > 0) + "," + ordering(a1 < 0, a1 > 0) + "," + ordering(a2 < 0, a2 > 0) + "\t" + guard(() -> ordering(RustIntegers.orderingClampIsLt(a0, a1, a2), RustIntegers.orderingClampIsGt(a0, a1, a2))));
     }
 }

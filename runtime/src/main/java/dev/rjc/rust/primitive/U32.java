@@ -3,6 +3,7 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.num.NonZeroU32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -1108,6 +1109,24 @@ public final class U32 {
     @Rust(value = "core::ops::Rem::rem", part = "u32")
     public static int rem(int self, int rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (int) ((self & 0xffffffffL) % (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Div::div", part = "u32", instance = "Div<NonZero<u32>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static int divNonZero(int self, NonZeroU32 rhs) {
+        return U32.div(self, rhs.get());
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "u32", instance = "Rem<NonZero<u32>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static int remNonZero(int self, NonZeroU32 rhs) {
+        return U32.rem(self, rhs.get());
     }
 
     /**

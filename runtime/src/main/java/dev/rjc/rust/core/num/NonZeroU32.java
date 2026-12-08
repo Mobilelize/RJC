@@ -291,4 +291,20 @@ public final class NonZeroU32 {
     public NonZeroU32 clone() {
         return new NonZeroU32(_0);
     }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<u32>", instance = "From<NonZero<u8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroU32 fromU8(NonZeroU8 value) {
+        return new NonZeroU32((int) ((value.get() & 0xffL)));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<u32>", instance = "From<NonZero<u16>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroU32 fromU16(NonZeroU16 value) {
+        return new NonZeroU32((int) ((long) value.get()));
+    }
 }

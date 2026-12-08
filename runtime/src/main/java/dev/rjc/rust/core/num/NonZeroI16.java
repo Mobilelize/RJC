@@ -312,4 +312,20 @@ public final class NonZeroI16 {
     public NonZeroI16 neg() {
         return new NonZeroI16(I16.neg(_0));
     }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<i16>", instance = "From<NonZero<i8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroI16 fromI8(NonZeroI8 value) {
+        return new NonZeroI16((short) ((long) value.get()));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<i16>", instance = "From<NonZero<u8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroI16 fromU8(NonZeroU8 value) {
+        return new NonZeroI16((short) ((value.get() & 0xffL)));
+    }
 }

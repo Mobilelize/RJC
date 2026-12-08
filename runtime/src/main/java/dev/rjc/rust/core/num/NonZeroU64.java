@@ -291,4 +291,28 @@ public final class NonZeroU64 {
     public NonZeroU64 clone() {
         return new NonZeroU64(_0);
     }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<u64>", instance = "From<NonZero<u8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroU64 fromU8(NonZeroU8 value) {
+        return new NonZeroU64((long) ((value.get() & 0xffL)));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<u64>", instance = "From<NonZero<u16>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroU64 fromU16(NonZeroU16 value) {
+        return new NonZeroU64((long) ((long) value.get()));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<u64>", instance = "From<NonZero<u32>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroU64 fromU32(NonZeroU32 value) {
+        return new NonZeroU64((long) ((value.get() & 0xffffffffL)));
+    }
 }

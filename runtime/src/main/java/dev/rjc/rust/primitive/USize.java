@@ -3,6 +3,7 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.num.NonZeroUSize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -1149,6 +1150,24 @@ public final class USize {
     @Rust(value = "core::ops::Rem::rem", part = "usize")
     public static long rem(long self, long rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return Long.remainderUnsigned(self, rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Div::div", part = "usize", instance = "Div<NonZero<usize>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static long divNonZero(long self, NonZeroUSize rhs) {
+        return USize.div(self, rhs.get());
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "usize", instance = "Rem<NonZero<usize>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static long remNonZero(long self, NonZeroUSize rhs) {
+        return USize.rem(self, rhs.get());
     }
 
     /**

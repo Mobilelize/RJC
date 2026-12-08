@@ -442,6 +442,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU64.clamp` | part: Wrapping<u64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU8.clamp` | part: Wrapping<u8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingUSize.clamp` | part: Wrapping<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.cmp.Ordering.clamp` | part: core::cmp::Ordering |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I16.clamp` | part: i16 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I32.clamp` | part: i32 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I64.clamp` | part: i64 |
@@ -482,6 +483,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU64.cmp` | part: Wrapping<u64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU8.cmp` | part: Wrapping<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingUSize.cmp` | part: Wrapping<usize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | part: core::cmp::Ordering |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I16.cmp` | part: i16 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I32.cmp` | part: i32 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I64.cmp` | part: i64 |
@@ -522,6 +524,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU64.max` | part: Wrapping<u64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU8.max` | part: Wrapping<u8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingUSize.max` | part: Wrapping<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | part: core::cmp::Ordering |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I16.max` | part: i16 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I32.max` | part: i32 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I64.max` | part: i64 |
@@ -562,6 +565,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU64.min` | part: Wrapping<u64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU8.min` | part: Wrapping<u8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingUSize.min` | part: Wrapping<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.cmp.Ordering.min` | part: core::cmp::Ordering |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I16.min` | part: i16 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I32.min` | part: i32 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I64.min` | part: i64 |
@@ -645,6 +649,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU64.eq` | part: Wrapping<u64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU8.eq` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingUSize.eq` | part: Wrapping<usize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | part: core::cmp::Ordering |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F32.eq` | part: f32 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F64.eq` | part: f64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I16.eq` | part: i16 |
@@ -717,6 +722,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU64.ne` | part: Wrapping<u64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU8.ne` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingUSize.ne` | part: Wrapping<usize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | part: core::cmp::Ordering |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F32.ne` | part: f32 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F64.ne` | part: f64 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I16.ne` | part: i16 |
@@ -759,6 +765,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU64.ge` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU8.ge` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingUSize.ge` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.cmp.Ordering.ge` | part: core::cmp::Ordering |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F32.ge` | part: f32 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F64.ge` | part: f64 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.I16.ge` | part: i16 |
@@ -801,6 +808,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU64.gt` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU8.gt` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingUSize.gt` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.cmp.Ordering.gt` | part: core::cmp::Ordering |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F32.gt` | part: f32 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F64.gt` | part: f64 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.I16.gt` | part: i16 |
@@ -843,6 +851,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU64.le` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU8.le` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingUSize.le` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.cmp.Ordering.le` | part: core::cmp::Ordering |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F32.le` | part: f32 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F64.le` | part: f64 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.I16.le` | part: i16 |
@@ -885,6 +894,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU64.lt` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU8.lt` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingUSize.lt` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.cmp.Ordering.lt` | part: core::cmp::Ordering |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F32.lt` | part: f32 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F64.lt` | part: f64 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.I16.lt` | part: i16 |
@@ -927,6 +937,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU64.partialCmp` | part: Wrapping<u64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU8.partialCmp` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingUSize.partialCmp` | part: Wrapping<usize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.cmp.Ordering.partialCmp` | part: core::cmp::Ordering |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F32.partialCmp` | part: f32 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F64.partialCmp` | part: f64 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.I16.partialCmp` | part: i16 |
@@ -939,6 +950,29 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U64.partialCmp` | part: u64 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U8.partialCmp` | part: u8 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.USize.partialCmp` | part: usize |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI16.fromI8` | part: NonZero<i16>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI16.fromU8` | part: NonZero<i16>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromI16` | part: NonZero<i32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromI8` | part: NonZero<i32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromU16` | part: NonZero<i32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromU8` | part: NonZero<i32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromI16` | part: NonZero<i64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromI32` | part: NonZero<i64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromI8` | part: NonZero<i64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromU16` | part: NonZero<i64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromU32` | part: NonZero<i64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromU8` | part: NonZero<i64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromI16` | part: NonZero<isize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromI8` | part: NonZero<isize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromU8` | part: NonZero<isize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU16.fromU8` | part: NonZero<u16>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU32.fromU16` | part: NonZero<u32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU32.fromU8` | part: NonZero<u32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU64.fromU16` | part: NonZero<u64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU64.fromU32` | part: NonZero<u64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU64.fromU8` | part: NonZero<u64>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroUSize.fromU16` | part: NonZero<usize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroUSize.fromU8` | part: NonZero<usize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromBool` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI16` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI8` | part: f32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
@@ -2113,11 +2147,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.I64.div` | part: i64 |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.I8.div` | part: i8 |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.ISize.div` | part: isize |
-| `core::ops::Div::div` | `dev.rjc.rust.primitive.U16.div` | part: u16 |
-| `core::ops::Div::div` | `dev.rjc.rust.primitive.U32.div` | part: u32 |
-| `core::ops::Div::div` | `dev.rjc.rust.primitive.U64.div` | part: u64 |
-| `core::ops::Div::div` | `dev.rjc.rust.primitive.U8.div` | part: u8 |
-| `core::ops::Div::div` | `dev.rjc.rust.primitive.USize.div` | part: usize |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U16.div` | part: u16; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U16.divNonZero` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U32.div` | part: u32; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U32.divNonZero` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U64.div` | part: u64; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U64.divNonZero` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U8.div` | part: u8; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U8.divNonZero` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.USize.div` | part: usize; tagged more than once |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.USize.divNonZero` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI16.index` | part: &[i16]; adapted: the element is a reference in Rust, returned by value |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI32.index` | part: &[i32]; adapted: the element is a reference in Rust, returned by value |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI64.index` | part: &[i64]; adapted: the element is a reference in Rust, returned by value |
@@ -2334,11 +2373,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.I64.rem` | part: i64 |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.I8.rem` | part: i8 |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.ISize.rem` | part: isize |
-| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U16.rem` | part: u16 |
-| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U32.rem` | part: u32 |
-| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U64.rem` | part: u64 |
-| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U8.rem` | part: u8 |
-| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.rem` | part: usize |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U16.rem` | part: u16; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U16.remNonZero` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U32.rem` | part: u32; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U32.remNonZero` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U64.rem` | part: u64; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U64.remNonZero` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U8.rem` | part: u8; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U8.remNonZero` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.rem` | part: usize; tagged more than once |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.remNonZero` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI16.shl` | part: Wrapping<i16> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI32.shl` | part: Wrapping<i32> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI64.shl` | part: Wrapping<i64> |
@@ -4266,6 +4310,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U64.clone` | `long(long)` | `long(long)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | `byte(byte)` | `byte(byte)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | `long(long)` | `long(long)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.cmp.Ordering.clamp` | `Ordering(Ordering, Ordering)` | `Ordering(Ordering, Ordering)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI16.clamp` | `NonZeroI16(NonZeroI16, NonZeroI16)` | `NonZeroI16(NonZeroI16, NonZeroI16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI32.clamp` | `NonZeroI32(NonZeroI32, NonZeroI32)` | `NonZeroI32(NonZeroI32, NonZeroI32)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI64.clamp` | `NonZeroI64(NonZeroI64, NonZeroI64)` | `NonZeroI64(NonZeroI64, NonZeroI64)` | same |
@@ -4306,6 +4351,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U64.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U8.clamp` | `byte(byte, byte, byte)` | `byte(byte, byte, byte)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.USize.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI16.cmp` | `Ordering(NonZeroI16)` | `Ordering(NonZeroI16)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI32.cmp` | `Ordering(NonZeroI32)` | `Ordering(NonZeroI32)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI64.cmp` | `Ordering(NonZeroI64)` | `Ordering(NonZeroI64)` | same |
@@ -4346,6 +4392,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U64.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U8.cmp` | `Ordering(byte, byte)` | `Ordering(byte, byte)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.USize.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI16.max` | `NonZeroI16(NonZeroI16)` | `NonZeroI16(NonZeroI16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI32.max` | `NonZeroI32(NonZeroI32)` | `NonZeroI32(NonZeroI32)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI64.max` | `NonZeroI64(NonZeroI64)` | `NonZeroI64(NonZeroI64)` | same |
@@ -4386,6 +4433,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U64.max` | `long(long, long)` | `long(long, long)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U8.max` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.USize.max` | `long(long, long)` | `long(long, long)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.cmp.Ordering.min` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI16.min` | `NonZeroI16(NonZeroI16)` | `NonZeroI16(NonZeroI16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI32.min` | `NonZeroI32(NonZeroI32)` | `NonZeroI32(NonZeroI32)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI64.min` | `NonZeroI64(NonZeroI64)` | `NonZeroI64(NonZeroI64)` | same |
@@ -4445,6 +4493,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU64.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU8.eq` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecUSize.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | `boolean(Ordering)` | `boolean(Ordering)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI16.eq` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI32.eq` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI64.eq` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
@@ -4517,6 +4566,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU64.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecU64)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU8.ne` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecUSize.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | `boolean(Ordering)` | `boolean(Ordering)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI16.ne` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI32.ne` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI64.ne` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
@@ -4579,6 +4629,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U64.ne` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U8.ne` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.USize.ne` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.cmp.Ordering.ge` | `boolean(Ordering)` | `boolean(Ordering)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI16.ge` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI32.ge` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI64.ge` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
@@ -4621,6 +4672,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U64.ge` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U8.ge` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.USize.ge` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.cmp.Ordering.gt` | `boolean(Ordering)` | `boolean(Ordering)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI16.gt` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI32.gt` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI64.gt` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
@@ -4663,6 +4715,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U64.gt` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U8.gt` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.USize.gt` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.cmp.Ordering.le` | `boolean(Ordering)` | `boolean(Ordering)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI16.le` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI32.le` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI64.le` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
@@ -4705,6 +4758,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U64.le` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U8.le` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.USize.le` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.cmp.Ordering.lt` | `boolean(Ordering)` | `boolean(Ordering)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI16.lt` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI32.lt` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI64.lt` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
@@ -4747,6 +4801,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U64.lt` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U8.lt` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.USize.lt` | `boolean(long, long)` | `boolean(long, long)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.cmp.Ordering.partialCmp` | `Option<Ordering>(Ordering)` | `Option<Ordering>(Ordering)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI16.partialCmp` | `Option<Ordering>(NonZeroI16)` | `Option<Ordering>(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI32.partialCmp` | `Option<Ordering>(NonZeroI32)` | `Option<Ordering>(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI64.partialCmp` | `Option<Ordering>(NonZeroI64)` | `Option<Ordering>(NonZeroI64)` | same |
@@ -4789,6 +4844,29 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U64.partialCmp` | `Option<Ordering>(long, long)` | `Option<Ordering>(long, long)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U8.partialCmp` | `Option<Ordering>(byte, byte)` | `Option<Ordering>(byte, byte)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.USize.partialCmp` | `Option<Ordering>(long, long)` | `Option<Ordering>(long, long)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI16.fromI8` | `NonZeroI16(NonZeroI8)` | `NonZeroI16(NonZeroI8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI16.fromU8` | `NonZeroI16(NonZeroU8)` | `NonZeroI16(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromI16` | `NonZeroI32(NonZeroI16)` | `NonZeroI32(NonZeroI16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromI8` | `NonZeroI32(NonZeroI8)` | `NonZeroI32(NonZeroI8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromU16` | `NonZeroI32(NonZeroU16)` | `NonZeroI32(NonZeroU16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromU8` | `NonZeroI32(NonZeroU8)` | `NonZeroI32(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromI16` | `NonZeroI64(NonZeroI16)` | `NonZeroI64(NonZeroI16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromI32` | `NonZeroI64(NonZeroI32)` | `NonZeroI64(NonZeroI32)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromI8` | `NonZeroI64(NonZeroI8)` | `NonZeroI64(NonZeroI8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromU16` | `NonZeroI64(NonZeroU16)` | `NonZeroI64(NonZeroU16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromU32` | `NonZeroI64(NonZeroU32)` | `NonZeroI64(NonZeroU32)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI64.fromU8` | `NonZeroI64(NonZeroU8)` | `NonZeroI64(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromI16` | `NonZeroISize(NonZeroI16)` | `NonZeroISize(NonZeroI16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromI8` | `NonZeroISize(NonZeroI8)` | `NonZeroISize(NonZeroI8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromU8` | `NonZeroISize(NonZeroU8)` | `NonZeroISize(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU16.fromU8` | `NonZeroU16(NonZeroU8)` | `NonZeroU16(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU32.fromU16` | `NonZeroU32(NonZeroU16)` | `NonZeroU32(NonZeroU16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU32.fromU8` | `NonZeroU32(NonZeroU8)` | `NonZeroU32(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU64.fromU16` | `NonZeroU64(NonZeroU16)` | `NonZeroU64(NonZeroU16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU64.fromU32` | `NonZeroU64(NonZeroU32)` | `NonZeroU64(NonZeroU32)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU64.fromU8` | `NonZeroU64(NonZeroU8)` | `NonZeroU64(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroUSize.fromU16` | `NonZeroUSize(NonZeroU16)` | `NonZeroUSize(NonZeroU16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroUSize.fromU8` | `NonZeroUSize(NonZeroU8)` | `NonZeroUSize(NonZeroU8)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromBool` | `float(boolean)` | `float(boolean)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI16` | `float(short)` | `float(short)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F32.fromI8` | `float(byte)` | `float(byte)` | same |
@@ -5859,10 +5937,15 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.I8.div` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.ISize.div` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.U16.div` | `char(char, char)` | `char(char, char)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U16.divNonZero` | `char(char, NonZeroU16)` | `char(char, NonZeroU16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.U32.div` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U32.divNonZero` | `int(int, NonZeroU32)` | `int(int, NonZeroU32)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.U64.div` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U64.divNonZero` | `long(long, NonZeroU64)` | `long(long, NonZeroU64)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.U8.div` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.U8.divNonZero` | `byte(byte, NonZeroU8)` | `byte(byte, NonZeroU8)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.USize.div` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.primitive.USize.divNonZero` | `long(long, NonZeroUSize)` | `long(long, NonZeroUSize)` | same |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI16.index` | `short(long)` | `short(long)` | same |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI32.index` | `int(long)` | `int(long)` | same |
 | `core::ops::Index::index` | `dev.rjc.rust.primitive.SliceI64.index` | `long(long)` | `long(long)` | same |
@@ -6060,10 +6143,15 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.I8.rem` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.ISize.rem` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U16.rem` | `char(char, char)` | `char(char, char)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U16.remNonZero` | `char(char, NonZeroU16)` | `char(char, NonZeroU16)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U32.rem` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U32.remNonZero` | `int(int, NonZeroU32)` | `int(int, NonZeroU32)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U64.rem` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U64.remNonZero` | `long(long, NonZeroU64)` | `long(long, NonZeroU64)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U8.rem` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U8.remNonZero` | `byte(byte, NonZeroU8)` | `byte(byte, NonZeroU8)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.rem` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.remNonZero` | `long(long, NonZeroUSize)` | `long(long, NonZeroUSize)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI16.shl` | `WrappingI16(long)` | `WrappingI16(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI32.shl` | `WrappingI32(long)` | `WrappingI32(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI64.shl` | `WrappingI64(long)` | `WrappingI64(long)` | same |

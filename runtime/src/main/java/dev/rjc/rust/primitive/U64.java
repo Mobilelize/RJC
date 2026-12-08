@@ -3,6 +3,7 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.num.NonZeroU64;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -1137,6 +1138,24 @@ public final class U64 {
     @Rust(value = "core::ops::Rem::rem", part = "u64")
     public static long rem(long self, long rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return Long.remainderUnsigned(self, rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Div::div", part = "u64", instance = "Div<NonZero<u64>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static long divNonZero(long self, NonZeroU64 rhs) {
+        return U64.div(self, rhs.get());
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "u64", instance = "Rem<NonZero<u64>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static long remNonZero(long self, NonZeroU64 rhs) {
+        return U64.rem(self, rhs.get());
     }
 
     /**

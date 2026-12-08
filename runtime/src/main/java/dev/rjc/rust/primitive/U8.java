@@ -3,6 +3,7 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.num.NonZeroU8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -1263,6 +1264,24 @@ public final class U8 {
     @Rust(value = "core::ops::Rem::rem", part = "u8")
     public static byte rem(byte self, byte rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (byte) ((self & 0xffL) % (rhs & 0xffL));
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Div::div", part = "u8", instance = "Div<NonZero<u8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte divNonZero(byte self, NonZeroU8 rhs) {
+        return U8.div(self, rhs.get());
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "u8", instance = "Rem<NonZero<u8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte remNonZero(byte self, NonZeroU8 rhs) {
+        return U8.rem(self, rhs.get());
     }
 
     /**

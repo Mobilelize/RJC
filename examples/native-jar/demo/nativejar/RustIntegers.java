@@ -6814,4 +6814,60 @@ public final class RustIntegers {
     public static boolean orderingThenIsGt(int a0, int a1) {
         return I32.cmp(a0, 0).then(I32.cmp(a1, 0)).isGt();
     }
+
+    public static boolean orderingEq(int a0, int a1) {
+        return I32.cmp(a0, 0).eq(I32.cmp(a1, 0));
+    }
+
+    public static boolean orderingNe(int a0, int a1) {
+        return I32.cmp(a0, 0).ne(I32.cmp(a1, 0));
+    }
+
+    public static boolean orderingLt(int a0, int a1) {
+        return I32.cmp(a0, 0).lt(I32.cmp(a1, 0));
+    }
+
+    public static boolean orderingLe(int a0, int a1) {
+        return I32.cmp(a0, 0).le(I32.cmp(a1, 0));
+    }
+
+    public static boolean orderingGt(int a0, int a1) {
+        return I32.cmp(a0, 0).gt(I32.cmp(a1, 0));
+    }
+
+    public static boolean orderingGe(int a0, int a1) {
+        return I32.cmp(a0, 0).ge(I32.cmp(a1, 0));
+    }
+
+    public static boolean orderingCmpIsLt(int a0, int a1) {
+        return I32.cmp(a0, 0).cmp(I32.cmp(a1, 0)).isLt();
+    }
+
+    public static boolean orderingCmpIsGt(int a0, int a1) {
+        return I32.cmp(a0, 0).cmp(I32.cmp(a1, 0)).isGt();
+    }
+
+    public static boolean orderingMaxIsLt(int a0, int a1) {
+        return I32.cmp(a0, 0).max(I32.cmp(a1, 0)).isLt();
+    }
+
+    public static boolean orderingMaxIsGt(int a0, int a1) {
+        return I32.cmp(a0, 0).max(I32.cmp(a1, 0)).isGt();
+    }
+
+    public static boolean orderingMinIsLt(int a0, int a1) {
+        return I32.cmp(a0, 0).min(I32.cmp(a1, 0)).isLt();
+    }
+
+    public static boolean orderingMinIsGt(int a0, int a1) {
+        return I32.cmp(a0, 0).min(I32.cmp(a1, 0)).isGt();
+    }
+
+    public static boolean orderingClampIsLt(int a0, int a1, int a2) {
+        return I32.cmp(a0, 0).clamp(I32.cmp(a1, 0), I32.cmp(a2, 0)).isLt();
+    }
+
+    public static boolean orderingClampIsGt(int a0, int a1, int a2) {
+        return I32.cmp(a0, 0).clamp(I32.cmp(a1, 0), I32.cmp(a2, 0)).isGt();
+    }
 }

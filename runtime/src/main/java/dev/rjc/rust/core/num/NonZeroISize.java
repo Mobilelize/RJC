@@ -314,4 +314,28 @@ public final class NonZeroISize {
     public NonZeroISize neg() {
         return new NonZeroISize(ISize.neg(_0));
     }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<isize>", instance = "From<NonZero<i8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroISize fromI8(NonZeroI8 value) {
+        return new NonZeroISize((long) ((long) value.get()));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<isize>", instance = "From<NonZero<i16>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroISize fromI16(NonZeroI16 value) {
+        return new NonZeroISize((long) ((long) value.get()));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<isize>", instance = "From<NonZero<u8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroISize fromU8(NonZeroU8 value) {
+        return new NonZeroISize((long) ((value.get() & 0xffL)));
+    }
 }

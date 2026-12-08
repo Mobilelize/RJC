@@ -727,6 +727,9 @@ INTEGER_TRAIT_RULES = {
     "core::ops::Shr": {"shr": shifted(False)},
     "core::ops::Div": {"div": lambda t, result: mode_body("strict", OPERATIONS["div"](t))},
     "core::ops::Rem": {"rem": lambda t, result: mode_body("strict", OPERATIONS["rem"](t))},
+    # An unsigned integer divided by a NonZero of its type: no divisor is zero, so no panic.
+    **{f"core::ops::{trait}<NonZero<{t.rust}>>": {name: lambda t, result, name=name: f"{t.java_class}.{name}(self, rhs.get())"}
+       for trait, name in (("Div", "div"), ("Rem", "rem")) for t in INTEGERS if not t.signed},
     "core::ops::BitAnd": {"bitand": lambda t, result: t.cast("self & rhs")},
     "core::ops::BitOr": {"bitor": lambda t, result: t.cast("self | rhs")},
     "core::ops::BitXor": {"bitxor": lambda t, result: t.cast("self ^ rhs")},
@@ -734,6 +737,9 @@ INTEGER_TRAIT_RULES = {
 }
 FROM = "core::convert::From"
 FROM_ADAPTED = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name"
+# Native code finds a function by class, name and number of parameters, so two implementations of
+# one trait function for one type have two names.
+NAMED = "one Java name for each implementation of the trait: the other operand's type is in the name"
 
 
 def from_body(source, target):
@@ -780,6 +786,17 @@ ORDERING_RULES = {
     "reverse": "this == Less ? Greater : this == Greater ? Less : Equal",
     "then": "this == Equal ? other : this",
     "then_with": "this == Equal ? f.get() : this",
+}
+# An Ordering compares as its discriminant: Less < Equal < Greater, the order of the Java enum.
+# Clone has no rule: a Java enum cannot declare clone(), and a constant is its own copy.
+ORDERING_TRAIT_RULES = {
+    PARTIAL_EQ: {"eq": "this == other", "ne": "this != other"},
+    PARTIAL_ORD: {"partial_cmp": f"int order = compareTo(other); return Option.some({ORDER});",
+                  **{name: f"compareTo(other) {symbol} 0" for name, symbol in COMPARISONS.items()}},
+    ORD: {"cmp": f"int order = compareTo(other); return {ORDER};",
+          "max": "compareTo(other) > 0 ? this : other", "min": "compareTo(other) > 0 ? other : this",
+          "clamp": ('if (min.compareTo(max) > 0) throw new Panic("assertion failed: min <= max"); '
+                    "return compareTo(min) < 0 ? min : compareTo(max) > 0 ? max : this;")},
 }
 OPTION_RULES = {
     "is_some": "this instanceof Some",
@@ -1056,7 +1073,9 @@ class Member:
         if trait and "<" in trait:
             trait, self.wanted = rust_signature.type_arguments(trait)
         self.owner, self.java_class, self.name, self.trait, self.package = owner, java_class, name, trait, package
-        self.identifier = f"{owner}::{name}" + (f"<{suffix}>" if suffix else "")      # the name of the test cases
+        # The name of the test cases: one per implementation (Div and Div<NonZero<u8>> of u8).
+        chosen = suffix or (",".join(self.wanted) if self.wanted and trait != "core::ops::Shl" and trait != "core::ops::Shr" else "")
+        self.identifier = f"{owner}::{name}" + (f"<{chosen}>" if chosen else "")
         self.item_id = f"{trait or owner}::{name}"               # the snapshot row
         self.wrapped = WRAPPED.get(owner)
         # A function of the generic struct is one row for every instance: core::num::NonZero::new.
@@ -1113,6 +1132,7 @@ class Member:
             tag += f', adapted = "{self.adapted}"'
         if self.wrapped:
             chosen = f', instance = "{self.trait_text.rsplit("::", 1)[-1]}"' if self.wanted else ""
+            chosen += f', adapted = "{self.adapted}"' if self.adapted else ""
             tag = f'value = "{self.item_id}", part = "{self.wrapped[0].java}<{self.wrapped[1].rust}>"{chosen}' if self.generic_row or self.trait \
                 else f'"{self.item_id}"'
         return (f"    /**\n     * {{@code {self.item_id}}}: {{@code {self.item['signature']}}}.{notes}\n     */\n"
@@ -1157,7 +1177,7 @@ class Member:
 
     def rust_path(self):
         if self.trait:
-            return f"<{self.owner} as {self.trait_text}>::{self.name}"
+            return f"<{self.owner} as {self.trait_text.replace('<NonZero<', '<core::num::NonZero<')}>::{self.name}"
         if self.wrapped:
             return f"<{self.owner}>::{self.name}"
         return f"{self.sum.java_class if self.sum else self.owner}::{self.name}"
@@ -1210,8 +1230,8 @@ class Member:
 
     def rust_name(self):
         if self.wrapped:
-            return f"__rjc_{self.java_class.lower()}_{self.name}"
-        return f"__rjc_{(self.sum.java_class if self.sum else self.owner.rsplit('::', 1)[-1]).lower()}_{self.name}"             + (f"_{self.suffix}" if self.suffix else "")
+            return f"__rjc_{self.java_class.lower()}_{self.name}" + (f"_{self.suffix.lower()}" if self.suffix else "")
+        return f"__rjc_{(self.sum.java_class if self.sum else self.owner.rsplit('::', 1)[-1]).lower()}_{self.name}"             + (f"_{self.suffix.lower()}" if self.suffix else "")
 
     def wrapper(self):
         names = set(self.generics)
@@ -1366,7 +1386,11 @@ STRUCTS = [
             "saturating_add", "wrapping_abs", "wrapping_neg", "unsigned_abs", "cast_unsigned", "cast_signed",
             "count_ones", "leading_zeros", "trailing_zeros", "is_negative", "is_positive", "is_power_of_two",
             "div_ceil", "ilog2", "ilog10", "isqrt", "midpoint")},
-    }, {**STRUCT_COMPARISONS, "core::ops::Neg": {"neg": "neg"}}),
+    }, {**STRUCT_COMPARISONS, "core::ops::Neg": {"neg": "neg"},
+        # From<NonZero<u8>> for NonZero<u16>: every value of the source is one of the target. Rust
+        # implements it for the pairs where that holds on every platform.
+        **{f"{FROM}<NonZero<{source.rust}>>": {"from": lambda t, source=source: f"return new {{C}}({t.cast(source.exact('value.get()'))});"}
+           for source in INTEGERS if source.width < 64}}),
 ]
 # instance (full path) -> (struct, integer)
 WRAPPED = {struct.instance(integer): (struct, integer) for struct in STRUCTS for integer in INTEGERS}
@@ -1523,14 +1547,15 @@ def build(items, facts):
                                 lambda result, rule=rule, integer=integer: rule(integer, result), items, rules, facts))
         for trait, trait_rules in INTEGER_TRAIT_RULES.items():
             if f"impl {trait} for {integer.rust}" not in items:
-                if trait == "core::ops::Neg" and not integer.signed:
+                if trait == "core::ops::Neg" and not integer.signed or "<NonZero<" in trait:
                     continue
                 raise ValueError(f"{integer.rust} does not implement {trait} in the snapshot")
             for name, rule in trait_rules.items():
-                if not usable(items, f"{trait}::{name}"):
+                if not usable(items, f"{trait.split('<')[0]}::{name}"):
                     raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
                 group.append(Member(integer.rust, integer.java_class, name,
-                                    lambda result, rule=rule, integer=integer: rule(integer, result), items, rules, facts, trait))
+                                    lambda result, rule=rule, integer=integer: rule(integer, result), items, rules, facts, trait,
+                                    **({"suffix": "nonZero", "adapted": NAMED} if "<NonZero<" in trait else {})))
         group += from_members(integer, items, rules, facts)
         groups[integer.rust] = group
     # A mode Rust does not define for an operation (saturating_shl) is not an error; a rule that matches nothing is.
@@ -1553,6 +1578,10 @@ def build(items, facts):
                 groups[float_type.rust].append(Member(float_type.rust, float_type.java_class, name, rule(float_type), items, rules, facts, trait))
         groups[float_type.rust] += from_members(float_type, items, rules, facts)
     groups[ORDERING] = [Member(ORDERING, "Ordering", name, body, items, rules, facts) for name, body in ORDERING_RULES.items()]
+    for trait, trait_rules in ORDERING_TRAIT_RULES.items():
+        if f"impl {trait} for {ORDERING}" not in items:
+            raise ValueError(f"{ORDERING} does not implement {trait} in the snapshot")
+        groups[ORDERING] += [Member(ORDERING, "Ordering", name, body, items, rules, facts, trait) for name, body in trait_rules.items()]
     groups[FP_CATEGORY] = []
     for sum_type in SUMS:
         for name in sum_type.rules:
@@ -1577,7 +1606,9 @@ def build(items, facts):
                     if not usable(items, f"{path}::{name}"):
                         raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
                     matched.add(trait)
-                    groups[owner].append(Member(owner, struct.class_name(integer), name, None, items, rules, facts, trait))
+                    source = re.fullmatch(re.escape(FROM) + r"<NonZero<(\w+)>>", trait)
+                    groups[owner].append(Member(owner, struct.class_name(integer), name, None, items, rules, facts, trait,
+                                                **({"suffix": source.group(1), "adapted": NAMED} if source else {})))
         if set(struct.rules) - matched:
             raise ValueError(f"{struct.rust} rules that match no stable function: {', '.join(sorted(set(struct.rules) - matched))}")
     return groups

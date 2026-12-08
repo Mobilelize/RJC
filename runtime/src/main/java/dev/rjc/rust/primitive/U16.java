@@ -3,6 +3,7 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.num.NonZeroU16;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -1017,6 +1018,22 @@ public final class U16 {
     @Rust(value = "core::ops::Rem::rem", part = "u16")
     public static char rem(char self, char rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (char) ((long) self % (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Div::div", part = "u16", instance = "Div<NonZero<u16>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static char divNonZero(char self, NonZeroU16 rhs) {
+        return U16.div(self, rhs.get());
+    }
+
+    /**
+     * {@code core::ops::Rem::rem}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Rem::rem", part = "u16", instance = "Rem<NonZero<u16>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static char remNonZero(char self, NonZeroU16 rhs) {
+        return U16.rem(self, rhs.get());
     }
 
     /**

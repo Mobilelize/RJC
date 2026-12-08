@@ -312,4 +312,36 @@ public final class NonZeroI32 {
     public NonZeroI32 neg() {
         return new NonZeroI32(I32.neg(_0));
     }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<i32>", instance = "From<NonZero<i8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroI32 fromI8(NonZeroI8 value) {
+        return new NonZeroI32((int) ((long) value.get()));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<i32>", instance = "From<NonZero<i16>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroI32 fromI16(NonZeroI16 value) {
+        return new NonZeroI32((int) ((long) value.get()));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<i32>", instance = "From<NonZero<u8>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroI32 fromU8(NonZeroU8 value) {
+        return new NonZeroI32((int) ((value.get() & 0xffL)));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     */
+    @Rust(value = "core::convert::From::from", part = "NonZero<i32>", instance = "From<NonZero<u16>>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static NonZeroI32 fromU16(NonZeroU16 value) {
+        return new NonZeroI32((int) ((long) value.get()));
+    }
 }
