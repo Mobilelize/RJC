@@ -1,6 +1,43 @@
 # Exploratory benchmark results
 
 
+## Native object and single panic guard (2026-12-08)
+
+Compiler output, D-2026-12-08-07 and -08:
+[`Bodies`](../benchmarks/current/demo/bench/Bodies.java), a native
+object with two `VecF64` fields, against the same class written with
+`double[]` ([`BodiesApp`](../benchmarks/current/demo/bench/BodiesApp.java)).
+Method as below; best ns per element of two rounds, x86-64-v3 library.
+
+| Kernel | Elements | Java arrays (JIT) | Native object, catch per call | Native object, one guard |
+|---|---:|---:|---:|---:|
+| `step`: indexed read, multiply, add, write | 16 | 0.23–0.25 | 5.5–6.0 | 0.83–0.85 |
+| `step` | 1,000 | 0.062–0.079 | 4.5 | 0.077–0.078 |
+| `step` | 100,000 | 0.13–0.15 | 4.5–4.6 | 0.120 |
+| `energy`: fold with a closure | 1,000 | 0.55 | 0.57 | 0.57 |
+| `energy` | 100,000 | 0.58–0.62 | 0.58–0.59 | 0.58 |
+| one call that reads one element | | 0.57–0.64 ns | 8.2–8.4 ns | 8.2–8.4 ns |
+
+- Catching a panic at every library call made the Java-style loop 30
+  to 60 times slower than the JIT. With one guard at the exported
+  function it is level with the JIT at 1,000 elements and slightly
+  ahead at 100,000, with data that never crosses the boundary.
+- **Negative results:** a float fold is not faster than the JIT (it
+  may not be reordered). A call on a native object costs about 8 ns
+  against 0.6 ns for a Java call: at 16 elements the object is 3.5
+  times slower.
+
+Note on the machine: later on this day every row, Java included, ran
+about 1.6 times slower than in the sections below (`mix java` 1.31 ->
+1.44 ns, `slice sort java 4,096` 10.7 -> 19.4 ns; raw output
+`kernels-guard-native-jar-*.txt`). Ratios within one run stayed the
+same (slice sort 2.2x and 4.3x). Numbers of different sections are not
+comparable; ratios within a table are.
+
+Raw output: `bodies-native-jar-*.txt` (catch per call),
+`bodies-guard-native-jar-*.txt` in
+[results](../benchmarks/results/2026-12-08/).
+
 ## Processor level: baseline and x86-64-v3 libraries (2026-12-08)
 
 Compiler output, D-2026-12-08-06: the same JAR run with the library the

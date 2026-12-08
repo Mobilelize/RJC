@@ -88,6 +88,12 @@ final class JavaScalarControlFlow {
         this.resultType = resultType;
     }
 
+    /** {@code this.name}: a field of the native object that the method belongs to. */
+    static boolean thisField(Tree expression) {
+        return expression instanceof com.sun.source.tree.MemberSelectTree select
+                && select.getExpression() instanceof IdentifierTree self && self.getName().contentEquals("this");
+    }
+
     Graph lower(BlockTree body) {
         return lower(body.getStatements());
     }
@@ -287,7 +293,7 @@ final class JavaScalarControlFlow {
             return new Place(array).project(new Index(PrimitiveSemantics.convert(expression(access.getIndex()), Primitive.I32)));
         }
         var local = names.get(element.apply(expression));
-        if (!(expression instanceof IdentifierTree) || local == null
+        if (!(expression instanceof IdentifierTree || thisField(expression)) || local == null
                 || !(local.type() instanceof Primitive || local.type() instanceof RustValue)) {
             throw diagnostic.apply(expression, "assignment target must be a primitive or Rust value local or an owned array element");
         }

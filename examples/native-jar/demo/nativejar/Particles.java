@@ -1,0 +1,83 @@
+package demo.nativejar;
+
+import dev.rjc.runtime.NativeObject;
+import dev.rjc.rust.alloc.vec.VecF64;
+import dev.rjc.rust.primitive.SliceF64;
+import dev.rjc.rust.primitive.SliceMutF64;
+
+/**
+ * A native object. Packaged natively its fields are a Rust struct that lives until close(), and
+ * JVM code holds a handle; on a plain JVM it is this class as written.
+ */
+public final class Particles implements NativeObject {
+    private final VecF64 positions;
+    private final VecF64 velocities;
+    private long steps;
+
+    public Particles(int count, double spread) {
+        this.positions = new VecF64();
+        this.velocities = new VecF64();
+        for (int index = 0; index < count; index++) {
+            positions.push(index * spread);
+            velocities.push((count - index) * 0.25);
+        }
+        steps = 0;
+    }
+
+    /** Moves every particle; the data stays where it is between calls. */
+    public void step(double dt) {
+        for (int index = 0; index < positions.len(); index++) {
+            double moved = positions.asSlice().index(index) + velocities.asSlice().index(index) * dt;
+            positions.asMutSlice().set(index, moved);
+        }
+        this.steps = this.steps + 1;
+    }
+
+    /** A method calls other methods of the object, public and private. */
+    public long stepTwice(double dt) {
+        step(dt);
+        this.step(dt);
+        return steps + parity(steps);
+    }
+
+    private long parity(long value) {
+        return value % 2 + count();
+    }
+
+    /** Appends the caller's array to the object's data; returns the new count. */
+    public long load(SliceF64 source) {
+        for (int index = 0; index < source.len(); index++) {
+            add(source.index(index), 0.5);
+        }
+        return count();
+    }
+
+    /** Writes positions into the caller's array; Rust panics when the array is longer than the data. */
+    public void store(SliceMutF64 target) {
+        for (int index = 0; index < target.len(); index++) {
+            target.set(index, positions.asSlice().index(index));
+        }
+    }
+
+    public void add(double position, double velocity) {
+        positions.push(position);
+        velocities.push(velocity);
+    }
+
+    public double energy() {
+        return velocities.asSlice().iter().fold(0.0, (sum, velocity) -> sum + velocity * velocity) * 0.5;
+    }
+
+    /** Rust panics when the index is outside the vector. */
+    public double at(long index) {
+        return positions.asSlice().index(index);
+    }
+
+    public long count() {
+        return positions.len();
+    }
+
+    public long steps() {
+        return steps;
+    }
+}

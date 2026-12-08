@@ -29,8 +29,7 @@ public final class RustSlices {
     /** Writes every element of the caller's array; a primitive follows the slice. */
     public static long scale(SliceMutF64 values, double factor) {
         for (int index = 0; index < values.len(); index++) {
-            double value = values.index(index);
-            values.set(index, value * factor);
+            values.set(index, values.index(index) * factor);
         }
         return values.len();
     }

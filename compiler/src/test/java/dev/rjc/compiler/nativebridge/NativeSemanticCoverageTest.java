@@ -228,7 +228,8 @@ class NativeSemanticCoverageTest {
         assertTrue(result.rust().contains("fn rjc_pick(arg0: i32, arg1: &[i32]) -> Result<i32, JavaFault>"));
         assertTrue(result.rust().contains("rjc_pick(1_i32, values)?"));
         assertTrue(result.rust().contains("rjc_relay(&values)?"));
-        assertTrue(result.rust().contains("evaluate().map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))"));
+        // A panic of a library function is caught once, at the exported function.
+        assertTrue(result.rust().contains("__rjc_guard(evaluate).map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))"));
         assertFalse(result.rust().contains("from_raw_parts"));
         assertEquals(List.of("run"), result.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
 

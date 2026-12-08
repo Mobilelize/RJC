@@ -248,6 +248,73 @@ class NativeJarPackagingTest {
         assertTrue(failure.getMessage().contains("traverse its input array only once"));
     }
 
+    @Test void nativeObjectRulesFailTheBuild() throws Exception {
+        String head = "import dev.rjc.runtime.NativeObject; import dev.rjc.rust.alloc.vec.VecI32; "
+                + "public final class Box implements NativeObject { ";
+        var cases = new java.util.LinkedHashMap<String, String>();
+        // State is changed through methods only.
+        cases.put("public long total; public Box(int x) { total = x; } public long get() { return total; }",
+                "a field of a native object is private");
+        cases.put("private static long shared; public Box(int x) { } public long get() { return 1; }",
+                "a field of a native object is private");
+        cases.put("private long total = 4; public Box(int x) { } public long get() { return total; }",
+                "a field of a native object is private");
+        // A field holds data the object owns: not a Java object, not a borrowed slice.
+        cases.put("private final String name; public Box(int x) { name = null; } public long get() { return 1; }",
+                "a field of a native object is private");
+        cases.put("private final dev.rjc.rust.primitive.SliceI32 view; public Box(int x) { view = null; } public long get() { return 1; }",
+                "a field of a native object is private");
+        cases.put("private long total; public long get() { return total; }", "a native object needs a constructor");
+        cases.put("private long total; public Box(int x) { total = x; } public Box() { total = 0; } public long get() { return total; }",
+                "a native object has one constructor");
+        cases.put("private long total; public Box(int x) { total = x; } public void close() { total = 0; }",
+                "close() of a native object is generated");
+        cases.put("private long total; public Box(int x) { total = x; } public long get(VecI32 other) { return total; }",
+                "a method of a native object takes primitives and slices of primitives");
+        cases.put("private long total; public Box(int x) { total = x; } public VecI32 get() { return new VecI32(); }",
+                "a method of a native object takes primitives and slices of primitives");
+        // The constructor takes primitives only; a static method has no object to call a method on.
+        cases.put("private long total; public Box(dev.rjc.rust.primitive.SliceI32 x) { total = x.len(); } public long get() { return total; }",
+                "a method of a native object takes primitives and slices of primitives");
+        cases.put("private long total; public Box(int x) { total = x; } public long get() { return total; } "
+                + "public static long apart(int x) { return get() + x; }", "");
+        for (var test : cases.entrySet()) {
+            Path source = Files.writeString(dir.resolve("Box.java"), head + test.getKey() + " }");
+            var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true), test.getKey());
+            assertTrue(failure.getMessage().contains(test.getValue()), failure::getMessage);
+        }
+        // A native object class in a helper source: its own struct, exports named after the class, and the same rules.
+        Path main = Files.writeString(dir.resolve("Main.java"), "public final class Main { public static int run(int x) { return x; } }");
+        Path helper = Files.writeString(dir.resolve("Box.java"), head
+                + "private long total; public Box(int x) { total = x; } public long get() { return total; } }");
+        var two = RustKernelEmitter.translate(main, true, List.of(helper));
+        assertTrue(two.rust().contains("pub struct RjcObject1 {"), two::rust);
+        assertEquals(List.of("run", "Box_new", "Box_get"), two.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
+        assertTrue(two.rust().contains(dev.rjc.runtime.NativeSignature.SCALAR.symbol("Box_close")), two::rust);
+        Path bare = Files.writeString(dir.resolve("Box.java"), head + "private long total; public long get() { return total; } }");
+        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(main, true, List.of(bare)));
+        assertTrue(failure.getMessage().contains("a native object needs a constructor"), failure::getMessage);
+        Path closing = Files.writeString(dir.resolve("Box.java"), head
+                + "private long total; public Box(int x) { total = x; } public void close() { total = 0; } }");
+        failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(main, true, List.of(closing)));
+        assertTrue(failure.getMessage().contains("close() of a native object is generated"), failure::getMessage);
+        // The rules hold: fields become a Rust struct and the class the JVM sees holds a handle.
+        Path valid = Files.writeString(dir.resolve("Box.java"), head
+                + "private final VecI32 values; private long total; public Box(int x) { values = new VecI32(); total = x; } "
+                + "public void add(int x) { values.push(x); total = total + x; } public long total() { return this.total; } "
+                + "public long both(int x) { add(x); return total() + mine(); } private long mine() { return values.len(); } }");
+        var translation = RustKernelEmitter.translate(valid, true);
+        assertTrue(translation.rust().contains("pub struct RjcObject {\n    f0: Vec<i32>,\n    f1: i64,\n}"), translation::rust);
+        assertTrue(translation.rust().contains("fn rjc_add(this: &mut RjcObject, arg0: i32)"));
+        assertEquals(List.of("new", "add", "total", "both"), translation.bindings().stream().map(RustKernelEmitter.Binding::name).toList());
+        // A method calls another method with the object passed on.
+        assertTrue(translation.rust().contains("rjc_total(&mut *this)"), translation::rust);
+        String facade = NativeJarPackager.facade(translation, "__RjcNative_Box");
+        assertTrue(facade.contains("private final dev.rjc.runtime.NativeHandle __rjc;"));
+        assertFalse(facade.contains("VecI32 values;"));
+        assertTrue(facade.contains("{ __RjcNative_Box.call_add(__rjc.use(), x); }"), facade);
+    }
+
     @Test void rejectsUnsupportedExportsBeforeGeneratingBindings() throws Exception {
         Path source = Files.writeString(dir.resolve("Batch.java"),
                 "class Batch { public static int process(long[] a) { return 0; } }");

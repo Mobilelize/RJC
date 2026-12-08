@@ -30,6 +30,7 @@ class NativeExecutionTest {
 
     private static final String RUST_INTEGERS = "RustIntegers.java";
     private static final String RUST_SLICES = "RustSlices.java";
+    private static final String PARTICLES = "Particles.java";
 
     record Example(String source, String main, List<String> helpers, List<String> application, boolean allocates) {
         @Override public String toString() { return source; }
@@ -52,7 +53,9 @@ class NativeExecutionTest {
                 new Example("RustIterators.java", "demo.nativejar.RustIteratorsApp", List.of(),
                         List.of("RustIteratorsApp.java"), false),
                 new Example(RUST_SLICES, "demo.nativejar.RustSlicesApp", List.of(),
-                        List.of("RustSlicesApp.java"), false));
+                        List.of("RustSlicesApp.java"), false),
+                new Example(PARTICLES, "demo.nativejar.ParticlesApp", List.of("Tally.java"),
+                        List.of("ParticlesApp.java"), false));
     }
 
     @ParameterizedTest
@@ -99,6 +102,19 @@ class NativeExecutionTest {
             }
             assertEquals(expected, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED",
                     "-Drjc.native.cpuLevel=baseline", "-jar", jar.toString())));
+        }
+        if (example.source().equals(PARTICLES)) {
+            // A native object is gone after close() and belongs to the thread that made it. On the JVM
+            // the same class is an ordinary object, so both calls answer.
+            for (String rule : List.of("closed", "thread")) {
+                assertEquals("3", run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                        example.main(), rule)).strip());
+            }
+            assertTrue(run(directory, 1, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "closed")).contains("IllegalStateException: the native object is closed"));
+            assertEquals("java.lang.WrongThreadException: a native object is used only by the thread that created it",
+                    run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                            "thread")).strip());
         }
         if (example.source().equals(RUST_SLICES)) {
             // The run above lent the short arrays in place. With the limit at 0 every array is copied.

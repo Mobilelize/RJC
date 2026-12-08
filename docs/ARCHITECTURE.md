@@ -381,6 +381,99 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-08 — a panic is caught once, at the exported function
+
+Implemented 2026-12-08 after a measurement. Every wrapper of a Rust
+library function that may panic ran its call inside `catch_unwind`
+(`__rjc_catch`), also `len` and `as_slice`. rustc could not inline an
+element access into its loop: a loop over `index`/`set` cost 4.5 ns per
+element against 0.07 to 0.15 ns for the Java loop.
+
+Now `__rjc_catch` calls the function and returns `Ok`; a panic unwinds,
+as in Rust, to `__rjc_guard`, which every exported function that may
+fail puts around its body (`scalarExport`, `sliceExport`,
+`objectExport`, the owned-array exports). The result seen by the JVM is
+the same fault as before: native code has no `try`, so nothing between
+the call and the export could observe it. A fault raised in a closure
+(`__rjc_raise`) arrives at the same guard.
+
+Measured: the same loop 0.077 ns per element (58 times faster), level
+with the JIT. Verified: all nine `NativeExecutionTest` examples,
+including the 1,369 functions of `RustIntegers` whose panics are
+compared with rustc's. The generators' own test prelude
+(`tools/generate_families.py`) still catches per call; it checks the
+wrappers, not the exports.
+
+Limit: an exported function that the effect analysis calls infallible
+has no guard. It calls only library functions classified as not
+panicking; a wrong classification would abort the process there.
+
+### D-2026-12-08-07 — native objects: a class is a Rust struct, the JVM holds a handle
+
+Owner decision 2026-12-08 (option 1 of three; "values private so they
+can only be modified by methods"), first slice implemented.
+
+```java
+public final class Particles implements NativeObject {
+    private final VecF64 positions;
+    private long steps;
+    public Particles(int count) { ... }
+    public void step(double dt) { ... }
+    public double energy() { ... }
+}
+```
+
+In a native JAR the fields are a Rust struct (`RjcObject`), the
+constructor builds it on the Rust heap, and each method is a Rust
+function over `&mut RjcObject`. The class the JVM sees keeps its name
+and methods, loses its fields and holds a `NativeHandle`. Data stays in
+native memory between calls: no copy, no critical call, no garbage
+collector involved. On a plain JVM the class runs as written.
+
+Rules, each a build failure when broken (`NativeJarPackagingTest`):
+
+- The class implements `dev.rjc.runtime.NativeObject` and nothing
+  else. It is the primary native source or a helper source in the same
+  package; a JAR may hold several (structs `RjcObject`, `RjcObject1`,
+  ...; exports of a helper class carry its name: `Tally_new`,
+  `Tally_close`).
+- Fields are private, not static, without initializer, and hold a
+  primitive or a Rust library value that owns its data (`VecF64`,
+  `Option<Integer>`); not a Java object, not a slice.
+- One constructor, which takes primitives. Methods take primitives and
+  slices of primitives (D-2026-12-08-05 applies: lent when short,
+  copied when long) and return a primitive or nothing.
+- A method may call other methods of the object, public or private
+  (`step(dt)`, `this.step(dt)`); the object is passed on as
+  `&mut *this`.
+- `close()` is generated and cannot be written.
+
+Lifetime and threads (`NativeHandle`), owner defaults accepted:
+
+- `close()` frees the Rust value; try-with-resources works. A call
+  after it throws `IllegalStateException`; a second `close()` does
+  nothing.
+- An object that is never closed is freed by a `Cleaner` after the
+  garbage collector finds it unreachable.
+- Only the creating thread may call or close it
+  (`WrongThreadException`): Rust's `&mut` needs one user at a time.
+
+Difference from the JVM run, by design: on a plain JVM `close()` does
+nothing and any thread may call. A program that relies on either is
+wrong natively and is told so.
+
+`unsafe` code: the cast of the handle in each exported method and in
+`close`. Its conditions are the two checks above plus the fact that
+native code never calls back into Java.
+
+Not yet (build fails): slices in the constructor; other objects as
+parameters; object fields of object type; a native object created or
+called from native code (it is used from JVM code only); a static method calling a method of the object; sharing
+between threads.
+Not verified: the cleaner path under memory pressure; a field read
+before the constructor assigns it sees Rust's first value (empty
+vector, zero), where Java has `null`.
+
 ### D-2026-12-08-06 — two libraries for x86-64: baseline and x86-64-v3, chosen at load
 
 Implemented 2026-12-08, following the owner's goal (speed first) and the

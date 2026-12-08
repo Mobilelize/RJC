@@ -150,7 +150,10 @@ public final class NativeJarPackager {
             var unit = translation.helpers().get(index);
             Path directory = Files.createDirectory(helperSources.resolve(Integer.toString(index)));
             application.add(Files.writeString(directory.resolve(unit.path().getFileName().toString()),
-                    replaceBodies(unit.java(), List.of(), unit.nativeBodies(), "")));
+                    // A native object in a helper source keeps its public methods, bound like the primary's.
+                    replaceBodies(unit.java(), translation.bindings().stream()
+                            .filter(method -> method.owner().equals(unit.className())).toList(),
+                            unit.nativeBodies(), binding, unit.edits())));
         }
         application.addAll(additional);
         compileJava(primary, helper, application, classes, support);
@@ -176,16 +179,35 @@ public final class NativeJarPackager {
      * exists only in the native library. No authored native body remains as JVM code.
      */
     static String facade(RustKernelEmitter.Translation translation, String binding) {
-        return replaceBodies(translation.java(), translation.bindings(), translation.nativeBodies(), binding);
+        return replaceBodies(translation.java(), translation.bindings().stream()
+                .filter(method -> method.owner().equals(translation.className())).toList(),
+                translation.nativeBodies(), binding, translation.edits());
     }
 
     static String replaceBodies(String java, List<RustKernelEmitter.Binding> bindings,
                                 List<RustKernelEmitter.NativeBody> nativeBodies, String binding) {
-        record Edit(int start, int end, String text) {}
+        return replaceBodies(java, bindings, nativeBodies, binding, List.of());
+    }
+
+    static String replaceBodies(String java, List<RustKernelEmitter.Binding> bindings,
+                                List<RustKernelEmitter.NativeBody> nativeBodies, String binding,
+                                List<RustKernelEmitter.SourceEdit> objectEdits) {
+        record Edit(int start, int end, String text, boolean body) {
+            Edit(int start, int end, String text) { this(start, end, text, true); }
+        }
         var edits = new ArrayList<Edit>();
+        for (var edit : objectEdits) edits.add(new Edit(edit.start(), edit.end(), edit.text(), false));
         for (var method : bindings) {
-            edits.add(new Edit(method.insertionOffset() - 1, method.bodyEnd(), "{ return " + binding + ".call_"
-                    + method.name() + "(" + String.join(", ", method.arguments()) + "); }"));
+            String call = binding + ".call_" + method.name() + "(";
+            String passed = String.join(", ", method.arguments());
+            edits.add(new Edit(method.insertionOffset() - 1, method.bodyEnd(), switch (method.role()) {
+                // The object is the holder: when it is unreachable and not closed, the Rust value is freed.
+                case "new" -> "{ this.__rjc = dev.rjc.runtime.NativeHandle.open(this, " + call + passed + "), "
+                        + binding + "::call_" + method.name().substring(0, method.name().length() - 3) + "close); }";
+                case "method" -> "{ " + (method.scalar().result() instanceof Primitive ? "return " : "") + call + "__rjc.use()"
+                        + (passed.isEmpty() ? "" : ", " + passed) + "); }";
+                default -> "{ return " + call + passed + "); }";
+            }));
         }
         for (var body : nativeBodies) {
             edits.add(new Edit(body.start(), body.end(), "{ throw new java.lang.IllegalStateException(\"RJC: "
@@ -194,8 +216,8 @@ public final class NativeJarPackager {
         edits.sort((left, right) -> Integer.compare(right.start(), left.start()));
         var source = new StringBuilder(java);
         for (var edit : edits) {
-            if (edit.start() < 0 || edit.end() > source.length() || source.charAt(edit.start()) != '{'
-                    || source.charAt(edit.end() - 1) != '}') {
+            if (edit.start() < 0 || edit.end() > source.length() || edit.body() && (source.charAt(edit.start()) != '{'
+                    || source.charAt(edit.end() - 1) != '}')) {
                 throw new IllegalArgumentException("native JAR requires a literal method-body brace in the Java source");
             }
             // Keep the line count so that positions in the remaining JVM code are unchanged.
@@ -214,6 +236,11 @@ public final class NativeJarPackager {
                 .append(".open(").append(name).append(".class);\n");
         for (var method : translation.bindings()) {
             boolean scalar = method.signature() == NativeSignature.SCALAR || method.signature() == NativeSignature.CHECKED_SCALAR;
+            if (!method.role().isEmpty()) {
+                if (RustRegionSource.hasSlices(method.scalar())) sliceBinding(code, method, runtime);
+                else objectBinding(code, method, runtime);
+                continue;
+            }
             if (scalar && RustRegionSource.hasSlices(method.scalar())) {
                 sliceBinding(code, method, runtime);
                 continue;
@@ -243,6 +270,50 @@ public final class NativeJarPackager {
         return code.append("}\n").toString();
     }
 
+    /** The binding of a constructor or a method of a native object; a method receives the address first. */
+    private static void objectBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime) {
+        boolean constructor = method.role().equals("new");
+        boolean checked = method.signature() == NativeSignature.CHECKED_SCALAR;
+        var parameters = method.scalar().parameters();
+        String name = method.name();
+        code.append("  private static final java.lang.invoke.MethodHandle handle_").append(name).append(" = ").append(runtime)
+                .append(".bindScalar(LIB, ").append(NativeSignature.class.getCanonicalName()).append('.').append(method.signature().name())
+                .append(", \"").append(name).append("\", ").append(parameters.size() + (constructor ? 0 : 1)).append(");\n");
+        var declared = new ArrayList<String>();
+        var passed = new ArrayList<String>();
+        if (checked) passed.add("(java.lang.foreign.SegmentAllocator) scratch");
+        if (!constructor) {
+            declared.add("long handle");
+            passed.add("handle");
+        }
+        for (int index = 0; index < parameters.size(); index++) {
+            declared.add(method.javaTypes().get(index) + " arg" + index);
+            passed.add(toBits((Primitive) parameters.get(index), "arg" + index));
+        }
+        String type = constructor ? "long" : method.scalar().result() instanceof Primitive primitive ? primitive.javaType : "void";
+        String result = constructor ? "return bits;" : method.scalar().result() instanceof Primitive primitive
+                ? "return " + fromBits(primitive) + ";" : "";
+        String invoke = "handle_" + name + ".invokeExact(" + String.join(", ", passed) + ")";
+        code.append("  static ").append(type).append(" call_").append(name).append("(").append(String.join(", ", declared)).append(") {\n")
+                .append(checked ? "    try (var scratch = " + dev.rjc.runtime.NativeSlices.class.getCanonicalName() + ".scratch(16L)) {\n"
+                        + "      long bits = " + runtime + ".result((java.lang.foreign.MemorySegment) " + invoke + ");\n"
+                        : "    try {\n      long bits = (long) " + invoke + ";\n")
+                .append("      ").append(result).append("\n")
+                .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
+                .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC object downcall failed\", failure); }\n")
+                .append("  }\n");
+        if (!constructor) return;
+        String close = name.substring(0, name.length() - 3) + "close";
+        code.append("  private static final java.lang.invoke.MethodHandle handle_").append(close).append(" = ").append(runtime)
+                .append(".bindScalar(LIB, ").append(NativeSignature.class.getCanonicalName()).append(".SCALAR, \"").append(close)
+                .append("\", 1);\n")
+                .append("  static void call_").append(close).append("(long handle) {\n")
+                .append("    try { long freed = (long) handle_").append(close).append(".invokeExact(handle); }\n")
+                .append("    catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
+                .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC object downcall failed\", failure); }\n")
+                .append("  }\n");
+    }
+
     /**
      * The binding of a method with slice parameters. Arrays up to the borrow limit are lent to
      * native code in place, by a critical call that may read and write the Java heap; longer ones
@@ -267,13 +338,15 @@ public final class NativeJarPackager {
                     .append("\", \"").append(shape).append("\", ").append(kind.equals("borrow")).append(");\n");
         }
         boolean checked = method.signature() == NativeSignature.CHECKED_SCALAR;
-        var result = (Primitive) method.scalar().result();
-        code.append("  static ").append(result.javaType).append(" call_").append(name).append("(")
+        var result = method.scalar().result() instanceof Primitive primitive ? primitive : null;
+        // A method of a native object has the address of the object before its own parameters.
+        int leading = parameters.size() - method.arguments().size();
+        code.append("  static ").append(result == null ? "void" : result.javaType).append(" call_").append(name).append("(")
                 .append(IntStream.range(0, parameters.size()).mapToObj(i -> method.javaTypes().get(i) + " arg" + i)
                         .collect(Collectors.joining(", "))).append(") {\n");
         for (int index : slices.keySet()) {
             code.append("    java.util.Objects.requireNonNull(arg").append(index).append(", \"")
-                    .append(method.arguments().get(index)).append("\");\n");
+                    .append(method.arguments().get(index - leading)).append("\");\n");
         }
         // Rust's rule for a slice that may be written: nothing else refers to its elements.
         for (int first : slices.keySet()) {
@@ -292,26 +365,29 @@ public final class NativeJarPackager {
         }
         code.append("    boolean borrow = ").append(slices.keySet().stream()
                 .map(index -> support + ".borrows(arg" + index + ".length)").collect(Collectors.joining(" && "))).append(";\n");
-        code.append("    try (var scratch = ").append(support).append(".scratch(borrow ? 16L : 16L").append(slices.keySet().stream()
-                .map(index -> " + heap" + index + ".byteSize() + 8").collect(Collectors.joining())).append(")) {\n")
-                .append("      long bits;\n      if (borrow) {\n        bits = ")
-                .append(sliceInvoke("borrow_" + name, "heap", parameters, slices, checked, runtime)).append(";\n      } else {\n");
+        // A lent call needs native memory only for a checked result; a copied call for the copies too.
+        String lent = "bits = " + sliceInvoke("borrow_" + name, "heap", parameters, slices, checked, runtime) + ";";
+        code.append("    try {\n      long bits;\n      if (borrow) {\n        ")
+                .append(checked ? "try (var scratch = " + support + ".scratch(16L)) { " + lent + " }" : lent)
+                .append("\n      } else {\n        try (var scratch = ").append(support).append(".scratch(16L")
+                .append(slices.keySet().stream().map(index -> " + heap" + index + ".byteSize() + 8").collect(Collectors.joining()))
+                .append(")) {\n");
         for (int index : slices.keySet()) {
-            code.append("        var copy").append(index).append(" = scratch.copy(heap").append(index).append(");\n");
+            code.append("          var copy").append(index).append(" = scratch.copy(heap").append(index).append(");\n");
         }
         String copied = "bits = " + sliceInvoke("handle_" + name, "copy", parameters, slices, checked, runtime) + ";";
         var written = slices.entrySet().stream().filter(slice -> slice.getValue().mutable()).map(java.util.Map.Entry::getKey).toList();
         if (written.isEmpty()) {
-            code.append("        ").append(copied).append("\n");
+            code.append("          ").append(copied).append("\n");
         } else {
             // Also after a fault: lent memory would hold what native code wrote before it.
-            code.append("        try {\n          ").append(copied).append("\n        } finally {\n");
+            code.append("          try {\n            ").append(copied).append("\n          } finally {\n");
             for (int index : written) {
-                code.append("          heap").append(index).append(".copyFrom(copy").append(index).append(");\n");
+                code.append("            heap").append(index).append(".copyFrom(copy").append(index).append(");\n");
             }
-            code.append("        }\n");
+            code.append("          }\n");
         }
-        code.append("      }\n      return ").append(fromBits(result)).append(";\n")
+        code.append("        }\n      }\n      ").append(result == null ? "" : "return " + fromBits(result) + ";").append("\n")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
                 .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC slice downcall failed\", failure); }\n")
                 .append("  }\n");
@@ -377,7 +453,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses() {
         var classes = new ArrayList<Class<?>>();
         for (Class<?> helper : List.of(PackagedNative.class, NativeTarget.class, NativeSignature.class, NativeIntKernel.class,
-                dev.rjc.runtime.NativeSlices.class,
+                dev.rjc.runtime.NativeSlices.class, dev.rjc.runtime.NativeHandle.class, dev.rjc.runtime.NativeObject.class,
                 NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class)) {
             classes.add(helper);
             classes.addAll(List.of(helper.getDeclaredClasses()));

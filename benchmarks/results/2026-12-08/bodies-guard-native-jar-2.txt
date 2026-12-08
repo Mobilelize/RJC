@@ -1,0 +1,14 @@
+step java 16         best    0.240  median    0.253 ns/unit  checksum 4633637768075973788
+step rjc 16          best    0.853  median    0.905 ns/unit  checksum 4633637768075973788
+energy java 16       best    0.209  median    0.231 ns/unit  checksum 4703042550867427328
+energy rjc 16        best    0.632  median    0.686 ns/unit  checksum 4703042550867427328
+step java 1000       best    0.071  median    0.072 ns/unit  checksum 4687821357487622347
+step rjc 1000        best    0.078  median    0.085 ns/unit  checksum 4687821357487622347
+energy java 1000     best    0.550  median    0.609 ns/unit  checksum 4702616409581027328
+energy rjc 1000      best    0.568  median    0.611 ns/unit  checksum 4702616409581027328
+step java 100000     best    0.133  median    0.136 ns/unit  checksum 4747533235192332280
+step rjc 100000      best    0.120  median    0.122 ns/unit  checksum 4747533235192332280
+energy java 100000   best    0.584  median    0.644 ns/unit  checksum 4702623053358563328
+energy rjc 100000    best    0.582  median    0.619 ns/unit  checksum 4702623053358563328
+call java            best    0.578  median    0.641 ns/unit  checksum 0
+call rjc             best    8.219  median    8.811 ns/unit  checksum 0

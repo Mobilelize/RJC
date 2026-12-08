@@ -15,6 +15,31 @@ Updated: 2026-12-06
   tests, the ten Stage 2 borrow fixtures and the Vec mapping signature
   check.
 
+### Native objects (2026-12-08)
+
+- A class that implements `NativeObject` is a Rust struct in a native
+  JAR; JVM code holds a checked handle and frees it with `close()`
+  ([decision D-2026-12-08-07](ARCHITECTURE.md#d-2026-12-08-07--native-objects-a-class-is-a-rust-struct-the-jvm-holds-a-handle)).
+- Verified: `NativeExecutionTest` example `Particles` (constructor,
+  five methods, two `VecF64` fields and a counter, two objects alive at
+  once, panics) prints the same on a plain JVM and natively with both
+  libraries; a call after `close()` and a call from another thread
+  throw natively. `NativeJarPackagingTest.nativeObjectRulesFailTheBuild`:
+  twelve rule violations fail the build.
+- A panic is caught once per exported function
+  ([decision D-2026-12-08-08](ARCHITECTURE.md#d-2026-12-08-08--a-panic-is-caught-once-at-the-exported-function)).
+- Measured: [indexed loop level with the JIT; 8 ns per call](BENCHMARK-RESULTS.md#native-object-and-single-panic-guard-2026-12-08).
+- Methods call methods of the same object and take Java arrays as
+  slices (`Particles.stepTwice`, `load`, `store`; equal on the JVM,
+  lent and copied).
+- An argument that reads the value its call changes now compiles for
+  mutable slices too: `values.set(i, values.index(i) * f)` (the other
+  arguments are evaluated before the reborrow, as for owned values).
+- Several native object classes in one JAR (`Particles` with helper
+  `Tally`, both kinds alive at once, equal on the JVM).
+- Limits: listed in the decision; a native object is created and
+  called from JVM code only.
+
 ### Processor levels (2026-12-08)
 
 - A native JAR carries two libraries per x86-64 target: baseline and
@@ -45,9 +70,7 @@ Updated: 2026-12-06
   fail the build.
 - Measured: [sort 2–4.3x faster, plain sum slower than the JIT](BENCHMARK-RESULTS.md#slice-parameters-the-callers-array-in-native-code-2026-12-08).
 - Limits: Java 22+; a writer on another thread and a long-running
-  method on a short array are not checked; `values.set(i,
-  values.index(i) * f)` is rejected by rustc (two borrows of one
-  `&mut` slice) and needs a local for the read; results are primitives
+  method on a short array are not checked; results are primitives
   only.
 
 ### Generated Rust library (2026-12-07)

@@ -2319,4 +2319,38 @@ is MIT OR Apache-2.0; no implementation was copied.
   results kept: v3 is slower at 16 elements, and changes nothing for
   sort, the in-region `i64` sum, the arithmetic loop and the float
   fold. Not verified: a machine without AVX2.
+- D074 (negative result, 2026-12-08): a lent, unchecked slice call no
+  longer takes the per-thread scratch memory. Measured before and
+  after, slice sum of 16 elements: 0.72-0.74 ns per element with the
+  baseline library, 1.0-1.2 with x86-64-v3; no change. The 12 to 18 ns
+  of a slice call are not explained by the scratch memory; cause open.
+- D075 (implementation and measurement, 2026-12-08): native objects
+  and the single panic guard, D-2026-12-08-07 and -08. Verified:
+  `Particles` equal on a plain JVM and natively (both libraries);
+  use after close and use from another thread refused natively; twelve
+  rule violations fail the build; all nine native examples pass with
+  the guard, `RustIntegers` panics equal to rustc's. Measured
+  (`Bodies`, one machine, best ns per element, Java / native with
+  catch per call / native with one guard): indexed step, 1,000
+  elements: 0.07 / 4.5 / 0.077; 100,000: 0.13 / 4.5 / 0.12; fold:
+  0.55 / 0.57 / 0.57; one call: 0.6 / 8.4 / 8.4 ns. Negative results
+  kept: the first native-object build was 30 to 60 times slower than
+  Java in the indexed loop; the float fold gains nothing; a call costs
+  8 ns. Machine note: absolute times rose about 1.6 times for Java and
+  native rows alike later that day; only in-run ratios are compared.
+- D076 (implementation, 2026-12-08): native-object methods call each
+  other and take slices. Verified: `Particles` with `stepTwice`
+  (public and private callee, `this.` form), `load(SliceF64)` and
+  `store(SliceMutF64)` at 0, 3 and 5,000 elements prints the same on a
+  plain JVM, natively lent and natively copied; a `store` into a longer
+  array panics in all three. `RustSlices.scale` again uses
+  `values.set(i, values.index(i) * f)`: the limit recorded in D072 is
+  gone. Not verified: a closure that captures the object.
+- D077 (implementation, 2026-12-08): several native object classes in
+  one JAR. Verified: `ParticlesApp` with `Particles` (primary) and
+  `Tally` (helper source), objects of both classes alive at once, a
+  panic in each, equal on a plain JVM and natively with both
+  libraries; a helper object without constructor or with a written
+  `close()` fails the build. Not verified: two helper object classes;
+  an object class in another package is refused, untested.
 

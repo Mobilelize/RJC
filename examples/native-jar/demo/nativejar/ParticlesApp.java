@@ -1,0 +1,97 @@
+package demo.nativejar;
+
+import dev.rjc.rust.Panic;
+import dev.rjc.rust.primitive.SliceF64;
+import dev.rjc.rust.primitive.SliceMutF64;
+
+/** Prints what a Particles object does over several calls; the test compares a plain Java run with the native run. */
+public final class ParticlesApp {
+    private ParticlesApp() {}
+
+    public static void main(String[] args) throws Exception {
+        if (args.length == 1 && args[0].equals("closed")) {
+            // On the JVM close() does nothing; natively the object is gone and the call must fail.
+            var particles = new Particles(3, 1.0);
+            particles.close();
+            particles.close();
+            System.out.println(particles.count());
+            return;
+        }
+        if (args.length == 1 && args[0].equals("thread")) {
+            var particles = new Particles(3, 1.0);
+            var failure = new Throwable[1];
+            var other = new Thread(() -> {
+                try {
+                    System.out.println(particles.count());
+                } catch (Throwable thrown) {
+                    failure[0] = thrown;
+                }
+            });
+            other.start();
+            other.join();
+            if (failure[0] != null) System.out.println(failure[0]);
+            particles.close();
+            return;
+        }
+        var text = new StringBuilder();
+        for (int count : new int[] {0, 1, 5, 1000}) {
+            try (var particles = new Particles(count, 0.5)) {
+                text.append(count).append(": ").append(particles.count()).append(' ').append(particles.energy());
+                for (int step = 0; step < 4; step++) particles.step(0.125);
+                particles.add(-2.0, 8.0);
+                particles.step(1.0);
+                text.append(' ').append(particles.steps()).append(' ').append(particles.count()).append(' ')
+                        .append(particles.energy()).append(' ').append(guard(particles, 0)).append(' ')
+                        .append(guard(particles, count)).append(' ').append(guard(particles, count + 1)).append(' ')
+                        .append(guard(particles, -1)).append('\n');
+            }
+        }
+        // Java arrays in and out of the object, short (lent) and long (copied), and methods calling methods.
+        for (int size : new int[] {0, 3, 5000}) {
+            double[] source = new double[size];
+            for (int index = 0; index < size; index++) source[index] = index * 1.5 - 2;
+            double[] target = new double[size + 1];
+            try (var particles = new Particles(1, 2.0)) {
+                text.append(size).append(": ").append(particles.load(new SliceF64(source, 0, size))).append(' ')
+                        .append(particles.stepTwice(0.5)).append(' ');
+                particles.store(new SliceMutF64(target, 0, size + 1));
+                text.append(java.util.Arrays.hashCode(target)).append(' ');
+                try {
+                    particles.store(new SliceMutF64(new double[size + 2], 0, size + 2));
+                    text.append("stored");
+                } catch (Panic panic) {
+                    text.append("panic");
+                }
+                text.append(' ').append(particles.steps()).append('\n');
+            }
+        }
+        // A second native object class in the same JAR; both kinds alive at once.
+        try (var tally = new Tally(4); var other = new Tally(-1); var particles = new Particles(2, 1.0)) {
+            tally.add(6);
+            other.add(1);
+            particles.step(1.0);
+            text.append(tally.total()).append(' ').append(other.total()).append(' ').append(tally.at(1)).append(' ')
+                    .append(particles.steps()).append(' ');
+            try {
+                text.append(other.at(2));
+            } catch (Panic panic) {
+                text.append("panic");
+            }
+            text.append('\n');
+        }
+        // Two objects at once keep their own data.
+        try (var first = new Particles(2, 1.0); var second = new Particles(4, 3.0)) {
+            first.step(2.0);
+            text.append(first.at(1)).append(' ').append(second.at(1)).append(' ').append(second.steps()).append('\n');
+        }
+        System.out.print(text);
+    }
+
+    private static String guard(Particles particles, long index) {
+        try {
+            return String.valueOf(particles.at(index));
+        } catch (Panic panic) {
+            return "panic";
+        }
+    }
+}

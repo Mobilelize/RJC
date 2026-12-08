@@ -30,16 +30,30 @@ final class RustRegionSource {
             }
 
             /**
-             * Runs a Rust library function that may panic. A panic stops at this boundary and
-             * becomes a fault, so it never unwinds into the JVM. The panic message is not carried.
-             * A fault raised by a closure (__rjc_raise) arrives here too and is returned as it is.
+             * Calls a Rust library function that may panic. The panic is not caught here: it
+             * unwinds, as in Rust, to __rjc_guard at the exported function. Catching at every
+             * call kept rustc from inlining an element access into its loop (measured,
+             * docs/BENCHMARK-RESULTS.md).
              */
             #[allow(dead_code)]
+            #[inline(always)]
             fn __rjc_catch<T>(body: impl FnOnce() -> T) -> Result<T, JavaFault> {
+                Ok(body())
+            }
+
+            /**
+             * The body of an exported function that may fail. A panic stops here and becomes a
+             * fault, so it never unwinds into the JVM; the panic message is not carried. A fault
+             * raised by a closure (__rjc_raise) arrives here too and is returned as it is.
+             */
+            #[allow(dead_code)]
+            fn __rjc_guard<T>(body: impl FnOnce() -> Result<T, JavaFault>) -> Result<T, JavaFault> {
                 static QUIET: std::sync::Once = std::sync::Once::new();
                 QUIET.call_once(|| std::panic::set_hook(Box::new(|_| {})));
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(body))
-                    .map_err(|payload| payload.downcast::<JavaFault>().map_or(JavaFault::Panic, |fault| *fault))
+                match std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)) {
+                    Ok(result) => result,
+                    Err(payload) => Err(payload.downcast::<JavaFault>().map_or(JavaFault::Panic, |fault| *fault)),
+                }
             }
 
             /**
@@ -114,7 +128,7 @@ final class RustRegionSource {
         boolean checked = abi == NativeSignature.CHECKED_SCALAR;
         String result = checked ? "RjcResult" : "i64";
         String body = checked ? """
-                    match %s {
+                    match __rjc_guard(|| %s) {
                         Ok(value) => RjcResult::ok(%s),
                         Err(fault) => RjcResult::fault(fault),
                     }
@@ -179,6 +193,11 @@ final class RustRegionSource {
      * slice arrives as an address and an element count.
      */
     static String sliceExport(NativeSignature abi, String method, String target, Signature signature) {
+        return sliceExport(abi, method, target, signature, null);
+    }
+
+    /** With object, the struct of a native object, the first parameter is the address of the object the method belongs to. */
+    static String sliceExport(NativeSignature abi, String method, String target, Signature signature, String object) {
         var arguments = new java.util.ArrayList<String>();
         var passed = new java.util.ArrayList<String>();
         var slices = new StringBuilder();
@@ -186,6 +205,13 @@ final class RustRegionSource {
         for (int index = 0; index < signature.parameters().size(); index++) {
             var type = signature.parameters().get(index);
             var slice = SliceParameter.of(type);
+            if (object != null && index == 0) {
+                // Safety: as for every method of a native object; see objectExport.
+                arguments.add("handle: i64");
+                slices.append("    let this = unsafe { &mut *(handle as *mut ").append(object).append(") };\n");
+                passed.add("this");
+                continue;
+            }
             if (slice == null) {
                 arguments.add("bits" + index + ": i64");
                 passed.add(fromBits((Primitive) type, "bits" + index));
@@ -202,14 +228,15 @@ final class RustRegionSource {
             passed.add("slice" + index);
         }
         String call = target + "(" + String.join(", ", passed) + ")";
-        var result = (Primitive) signature.result();
+        var result = signature.result() instanceof Primitive primitive ? primitive : null;
         boolean checked = abi == NativeSignature.CHECKED_SCALAR;
         String body = checked ? """
-                    match %s {
+                    match __rjc_guard(|| %s) {
                         Ok(value) => RjcResult::ok(%s),
                         Err(fault) => RjcResult::fault(fault),
                     }
-                """.formatted(call, toBits(result, "value")) : "    " + toBits(result, call) + "\n";
+                """.formatted(call, result == null ? "{ let () = value; 0 }" : toBits(result, "value"))
+                : result == null ? "    " + call + ";\n    0\n" : "    " + toBits(result, call) + "\n";
         return "\n" + (pointerSized ? "const _: () = assert!(core::mem::size_of::<usize>() == 8);\n" : "")
                 + """
                 // Safety: for every slice the generated binding passes memory that holds len initialized
@@ -218,6 +245,55 @@ final class RustRegionSource {
                 #[no_mangle]
                 """ + "pub unsafe extern \"C\" fn " + abi.symbol(method) + "(" + String.join(", ", arguments) + ") -> "
                 + (checked ? "RjcResult" : "i64") + " {\n    __rjc_clear_upper();\n" + slices + body + "}\n";
+    }
+
+    /**
+     * The exported function of a constructor or a method of a native object. A constructor
+     * (initial is the struct with its fields at their first values) returns the address of the new
+     * object; a method receives that address first.
+     */
+    static String objectExport(NativeSignature abi, String method, String target, Signature signature, boolean fallible,
+                               String initial, String struct) {
+        boolean constructor = initial != null;
+        var arguments = new java.util.ArrayList<String>();
+        var passed = new java.util.ArrayList<String>();
+        if (!constructor) arguments.add("handle: i64");
+        passed.add(constructor ? "&mut object" : "this");
+        for (int index = 0; index < signature.parameters().size(); index++) {
+            arguments.add("bits" + index + ": i64");
+            passed.add(fromBits((Primitive) signature.parameters().get(index), "bits" + index));
+        }
+        String call = target + "(" + String.join(", ", passed) + ")";
+        String value = signature.result() instanceof Primitive primitive ? toBits(primitive, "value") : "{ let () = value; 0 }";
+        boolean checked = abi == NativeSignature.CHECKED_SCALAR;
+        var code = new StringBuilder("\n");
+        if (constructor) {
+            code.append("#[no_mangle]\npub extern \"C\" fn ");
+        } else {
+            code.append("""
+                    // Safety: the handle is the address a constructor returned and close has not received.
+                    // The binding lets one thread use it, and native code does not call back, so nothing
+                    // else refers to the object during the call.
+                    #[no_mangle]
+                    """).append("pub unsafe extern \"C\" fn ");
+        }
+        code.append(abi.symbol(method)).append("(").append(String.join(", ", arguments)).append(") -> ")
+                .append(checked ? "RjcResult" : "i64").append(" {\n");
+        if (constructor) {
+            code.append("    let mut object = ").append(initial).append(";\n")
+                    .append(fallible ? "    if let Err(fault) = __rjc_guard(|| " + call + ") {\n        return RjcResult::fault(fault);\n    }\n"
+                            : "    " + call + ";\n")
+                    .append("    RjcResult::ok(Box::into_raw(Box::new(object)) as i64)\n");
+        } else {
+            code.append("    let this = unsafe { &mut *(handle as *mut ").append(struct).append(") };\n");
+            if (fallible) {
+                code.append("    match __rjc_guard(|| ").append(call).append(") {\n        Ok(value) => RjcResult::ok(").append(value)
+                        .append("),\n        Err(fault) => RjcResult::fault(fault),\n    }\n");
+            } else {
+                code.append("    let value = ").append(call).append(";\n    ").append(value).append("\n");
+            }
+        }
+        return code.append("}\n").toString();
     }
 
     private static String fromBits(Primitive type, String bits) {
@@ -295,8 +371,15 @@ final class RustRegionSource {
         return head + body + " }";
     }
 
+    /** An argument that borrows a value for the call: an owned value, or a mutable reference that is reborrowed. */
     private static boolean borrowsOwned(Expr expression) {
-        return expression instanceof Read read && read.place().base().type() instanceof RustValue value && value.owned();
+        return expression instanceof Read read && read.place().base().type() instanceof RustValue value
+                && value.access() != RustValue.Access.COPY;
+    }
+
+    /** The native object of a method (`this`) or one of its fields (`this.f0`): not a parameter of its own. */
+    static boolean member(Local local) {
+        return local.name().equals("this") || local.name().startsWith("this.");
     }
 
     /**
@@ -435,7 +518,8 @@ final class RustRegionSource {
         var assigned = graph.assigned();
         var code = new StringBuilder(declaration).append(" {\n");
         for (var parameter : graph.parameters()) {
-            if (assigned.contains(parameter)) {
+            // A field of a native object is a place behind `this`, not a value the function owns.
+            if (assigned.contains(parameter) && !member(parameter)) {
                 code.append("    let mut ").append(parameter.name()).append(" = ").append(parameter.name()).append(";\n");
             }
         }
@@ -548,7 +632,7 @@ final class RustRegionSource {
                     + "        " + initialization + "\n"
                     + "        Ok(" + expression(region.result(), checkedCalls) + ")\n    };";
             return ownedExport(declaration, length, array, component, evaluate,
-                    "evaluate().map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))");
+                    "__rjc_guard(evaluate).map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))");
         }
         String initialization = switch (region.initialization()) {
             case Zeroed ignored -> array + ".resize(count, "
@@ -566,7 +650,7 @@ final class RustRegionSource {
         var helper = "fn " + function + "(" + length.name() + ": i32, " + array.name() + ": " + type(array.type())
                 + ") -> " + (checked ? "Result<i32, JavaFault>" : "i32");
         String invoke = function + "(" + length.name() + ", " + array.name() + ")";
-        String result = checked ? invoke + ".map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))"
+        String result = checked ? "__rjc_guard(|| " + invoke + ").map_or_else(RjcResult::fault, |value| RjcResult::ok(i64::from(value)))"
                 : "RjcResult::ok(i64::from(" + invoke + "))";
         return flow(helper, graph, checkedCalls, checked)
                 + ownedExport(declaration, length.name(), array.name(), component,
