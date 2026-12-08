@@ -353,6 +353,27 @@ rustc. Consequences decided here:
 Open: the native representation of `Option`, tuples, `Ordering` and
 `Vec*`; replacing `RjcIntVector` in the native compiler.
 
+### D-2026-12-08-03 — a Java lambda at a Rust library call is a Rust closure
+
+Proposed design, implemented. Native code has no function values. A
+lambda written as the argument of a Rust library function is lowered to
+a Rust closure expression at that place (`NativeIr.Closure`); rustc
+monomorphizes it into the callee. Nothing else that has a function type
+is accepted: no method reference, no function in a local, a field or a
+parameter. Reason: each of those needs a representation of a function
+value (a type name, a lifetime, an owner), and the closure at the call
+needs none.
+
+The body is one expression that cannot fail. A fault inside a closure
+would need an early exit from the enclosing function. The alternative,
+closures that yield `Result` with every wrapper short-circuiting, was
+not taken now: it changes every wrapper and the iteration order of
+effects must then be proved equal to Java's.
+
+A type that contains a closure type (`Map<I, F>`) has no name. Such a
+local is declared without a first value and rustc infers the type. The
+compiler relies on rustc for definite assignment of these locals.
+
 ### D-2026-12-08-02 — a Rust trait with provided functions is a Java interface
 
 Proposed design, implemented for `Iterator` and `DoubleEndedIterator` on

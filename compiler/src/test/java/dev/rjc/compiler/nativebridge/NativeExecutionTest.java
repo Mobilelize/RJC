@@ -129,13 +129,20 @@ class NativeExecutionTest {
     }
 
     /**
-     * An iterator function that takes a closure has no native form yet. Native code that calls one
-     * does not run it on the JVM instead: the build fails.
+     * A lambda whose body may fail has no native form: a Rust closure cannot leave the enclosing
+     * function with a fault. The build fails; the lambda does not run on the JVM instead.
      */
     @org.junit.jupiter.api.Test
-    void anIteratorClosureInNativeCodeFailsTheBuild(@TempDir Path directory) {
-        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().filter(v -> v > 0).count();");
-        assertTrue(failure.getMessage().contains("could not be compiled to native code"), failure::getMessage);
+    void aClosureThatMayFailInNativeCodeFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().filter(v -> 10 / v > 0).count();");
+        assertTrue(failure.getMessage().contains("a lambda whose body may fail"), failure::getMessage);
+    }
+
+    /** A function that is not written as a lambda at the call has no native form. */
+    @org.junit.jupiter.api.Test
+    void aFunctionValueInNativeCodeFailsTheBuild(@TempDir Path directory) {
+        var failure = iteratorBuildFailure(directory, "return values.asSlice().iter().filter(Adapted::positive).count();");
+        assertTrue(failure.getMessage().contains("only as a lambda with one expression"), failure::getMessage);
     }
 
     /** Rust's skip takes the iterator. In native code the Java local is moved too: a later use is rustc's error. */
@@ -161,6 +168,7 @@ class NativeExecutionTest {
                             values.push(x);
                             %s
                         }
+                        static boolean positive(int value) { return value > 0; }
                     }
                     """.formatted(body));
             Path app = Files.writeString(directory.resolve("AdaptedApp.java"), """

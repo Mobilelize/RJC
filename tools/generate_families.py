@@ -2147,7 +2147,7 @@ def main():
         vec = generate_vec.Generated(items)
         slices = generate_slice.Generated(items)
         import generate_iter
-        iterators = generate_iter.Generated(items)
+        iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]

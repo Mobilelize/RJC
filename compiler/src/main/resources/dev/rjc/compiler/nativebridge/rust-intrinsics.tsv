@@ -2847,6 +2847,14 @@ dev.rjc.rust.core.iter.Iterator	stepBy	1	true	true	true	__rjc_iterator_stepby	#[
 dev.rjc.rust.core.iter.Iterator	enumerate	0	true	true	true	__rjc_iterator_enumerate	#[inline]\nfn __rjc_iterator_enumerate<I: Iterator>(a0: I) -> Result<core::iter::Enumerate<I>, JavaFault> {\n    __rjc_catch(move || a0.enumerate())\n}\n
 dev.rjc.rust.core.iter.Iterator	chain	1	true	true	true	__rjc_iterator_chain	#[inline]\nfn __rjc_iterator_chain<I: Iterator, U: Iterator<Item = I::Item>>(a0: I, a1: U) -> Result<core::iter::Chain<I, U>, JavaFault> {\n    __rjc_catch(move || a0.chain(a1))\n}\n
 dev.rjc.rust.core.iter.Iterator	zip	1	true	true	true	__rjc_iterator_zip	#[inline]\nfn __rjc_iterator_zip<I: Iterator, U: Iterator>(a0: I, a1: U) -> Result<core::iter::Zip<I, U>, JavaFault> {\n    __rjc_catch(move || a0.zip(a1))\n}\n
+dev.rjc.rust.core.iter.Iterator	all	1	true	true	false	__rjc_iterator_all	#[inline]\nfn __rjc_iterator_all<I: Iterator<Item: RjcItem>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: &mut I, mut a1: F) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.all(|item| a1(RjcItem::java(item))))\n}\n
+dev.rjc.rust.core.iter.Iterator	any	1	true	true	false	__rjc_iterator_any	#[inline]\nfn __rjc_iterator_any<I: Iterator<Item: RjcItem>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: &mut I, mut a1: F) -> Result<bool, JavaFault> {\n    __rjc_catch(move || a0.any(|item| a1(RjcItem::java(item))))\n}\n
+dev.rjc.rust.core.iter.Iterator	position	1	true	true	false	__rjc_iterator_position	#[inline]\nfn __rjc_iterator_position<I: Iterator<Item: RjcItem>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: &mut I, mut a1: F) -> Result<Option<i64>, JavaFault> {\n    __rjc_catch(move || a0.position(|item| a1(RjcItem::java(item))).map(|index| index as i64))\n}\n
+dev.rjc.rust.core.iter.Iterator	find	1	true	true	false	__rjc_iterator_find	#[inline]\nfn __rjc_iterator_find<I: Iterator<Item: RjcItem + Copy>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: &mut I, mut a1: F) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.find(|item| a1(RjcItem::java(*item))).map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Iterator	fold	2	true	true	true	__rjc_iterator_fold	#[inline]\nfn __rjc_iterator_fold<I: Iterator<Item: RjcItem>, B, F: FnMut(B, <I::Item as RjcItem>::Java) -> B>(a0: I, a1: B, mut a2: F) -> Result<B, JavaFault> {\n    __rjc_catch(move || a0.fold(a1, |accumulated, item| a2(accumulated, RjcItem::java(item))))\n}\n
+dev.rjc.rust.core.iter.Iterator	reduce	1	true	true	true	__rjc_iterator_reduce	#[inline]\nfn __rjc_iterator_reduce<I: Iterator<Item: RjcItem>, F: FnMut(<I::Item as RjcItem>::Java, <I::Item as RjcItem>::Java) -> <I::Item as RjcItem>::Java>(a0: I, a1: F) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.map(|item| RjcItem::java(item)).reduce(a1))\n}\n
+dev.rjc.rust.core.iter.Iterator	map	1	true	true	true	__rjc_iterator_map	#[inline]\nfn __rjc_iterator_map<I: Iterator<Item: RjcItem>, B, F: FnMut(<I::Item as RjcItem>::Java) -> B>(a0: I, mut a1: F) -> Result<core::iter::Map<I, impl FnMut(I::Item) -> B>, JavaFault> {\n    __rjc_catch(move || a0.map(move |item| a1(RjcItem::java(item))))\n}\n
+dev.rjc.rust.core.iter.Iterator	filter	1	true	true	true	__rjc_iterator_filter	#[inline]\nfn __rjc_iterator_filter<I: Iterator<Item: RjcItem + Copy>, F: FnMut(<I::Item as RjcItem>::Java) -> bool>(a0: I, mut a1: F) -> Result<core::iter::Filter<I, impl FnMut(&I::Item) -> bool>, JavaFault> {\n    __rjc_catch(move || a0.filter(move |item| a1(RjcItem::java(*item))))\n}\n
 dev.rjc.rust.core.iter.DoubleEndedIterator	nextBack	0	true	true	false	__rjc_doubleendediterator_nextback	#[inline]\nfn __rjc_doubleendediterator_nextback<I: DoubleEndedIterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next_back().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.DoubleEndedIterator	nthBack	1	true	true	false	__rjc_doubleendediterator_nthback	#[inline]\nfn __rjc_doubleendediterator_nthback<I: DoubleEndedIterator<Item: RjcItem>>(a0: &mut I, a1: i64) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.nth_back(a1 as usize).map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.DoubleEndedIterator	rev	0	true	true	true	__rjc_doubleendediterator_rev	#[inline]\nfn __rjc_doubleendediterator_rev<I: DoubleEndedIterator>(a0: I) -> Result<core::iter::Rev<I>, JavaFault> {\n    __rjc_catch(move || a0.rev())\n}\n
@@ -2857,5 +2865,37 @@ dev.rjc.rust.core.iter.Chain	next	0	true	true	false	__rjc_chain_next	#[inline]\n
 dev.rjc.rust.core.iter.Enumerate	next	0	true	true	false	__rjc_enumerate_next	#[inline]\nfn __rjc_enumerate_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Zip	next	0	true	true	false	__rjc_zip_next	#[inline]\nfn __rjc_zip_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Rev	next	0	true	true	false	__rjc_rev_next	#[inline]\nfn __rjc_rev_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Map	next	0	true	true	false	__rjc_map_next	#[inline]\nfn __rjc_map_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.iter.Filter	next	0	true	true	false	__rjc_filter_next	#[inline]\nfn __rjc_filter_next<I: Iterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next().map(|item| RjcItem::java(item)))\n}\n
 dev.rjc.rust.core.iter.Rev	nextBack	0	true	true	false	__rjc_rev_nextback	#[inline]\nfn __rjc_rev_nextback<I: DoubleEndedIterator<Item: RjcItem>>(a0: &mut I) -> Result<Option<<I::Item as RjcItem>::Java>, JavaFault> {\n    __rjc_catch(move || a0.next_back().map(|item| RjcItem::java(item)))\n}\n
+dev.rjc.rust.core.slice.IterI16	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterI16	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterI16	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterI32	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterI32	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterI32	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterI64	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterI64	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterI64	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterI8	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterI8	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterI8	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterISize	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterISize	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterISize	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterU16	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterU16	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterU16	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterU32	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterU32	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterU32	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterU64	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterU64	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterU64	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterU8	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterU8	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterU8	position	1	true	true	false	__rjc_iterator_position	
+dev.rjc.rust.core.slice.IterUSize	all	1	true	true	false	__rjc_iterator_all	
+dev.rjc.rust.core.slice.IterUSize	any	1	true	true	false	__rjc_iterator_any	
+dev.rjc.rust.core.slice.IterUSize	position	1	true	true	false	__rjc_iterator_position	
 dev.rjc.rust.core.iter.Iterator	<item>	-2	false	false	false	RjcItem::java	/// The Java value of an item a Rust iterator yields.\n#[allow(dead_code)]\ntrait RjcItem { type Java; fn java(self) -> Self::Java; }\nimpl RjcItem for i8 { type Java = i8; #[inline] fn java(self) -> i8 { self } }\nimpl RjcItem for u8 { type Java = i8; #[inline] fn java(self) -> i8 { self as i8 } }\nimpl RjcItem for i16 { type Java = i16; #[inline] fn java(self) -> i16 { self } }\nimpl RjcItem for u16 { type Java = u16; #[inline] fn java(self) -> u16 { self } }\nimpl RjcItem for i32 { type Java = i32; #[inline] fn java(self) -> i32 { self } }\nimpl RjcItem for u32 { type Java = i32; #[inline] fn java(self) -> i32 { self as i32 } }\nimpl RjcItem for i64 { type Java = i64; #[inline] fn java(self) -> i64 { self } }\nimpl RjcItem for u64 { type Java = i64; #[inline] fn java(self) -> i64 { self as i64 } }\nimpl RjcItem for isize { type Java = i64; #[inline] fn java(self) -> i64 { self as i64 } }\nimpl RjcItem for usize { type Java = i64; #[inline] fn java(self) -> i64 { self as i64 } }\nimpl RjcItem for f32 { type Java = f32; #[inline] fn java(self) -> f32 { self } }\nimpl RjcItem for f64 { type Java = f64; #[inline] fn java(self) -> f64 { self } }\nimpl RjcItem for bool { type Java = bool; #[inline] fn java(self) -> bool { self } }\nimpl<T: RjcItem + Copy> RjcItem for &T { type Java = T::Java; #[inline] fn java(self) -> T::Java { RjcItem::java(*self) } }\nimpl<A: RjcItem, B: RjcItem> RjcItem for (A, B) { type Java = (A::Java, B::Java); #[inline] fn java(self) -> Self::Java { (RjcItem::java(self.0), RjcItem::java(self.1)) } }\n

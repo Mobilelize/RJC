@@ -1137,6 +1137,12 @@ public final class RustKernelEmitter {
                 parameters.add(receiver.type());
             }
             for (int index = 0; index < call.getArguments().size(); index++) {
+                var function = closure(call.getArguments().get(index), method.getParameterTypes().get(index), names);
+                if (function != null) {
+                    arguments.add(function);
+                    parameters.add(function.type());
+                    continue;
+                }
                 var expected = valueType(method.getParameterTypes().get(index));
                 if (expected == null) throw unsupported(call.getArguments().get(index), "this parameter type has no native form");
                 var passed = ownedLocal(call.getArguments().get(index), names);
@@ -1155,6 +1161,53 @@ public final class RustKernelEmitter {
                 parameters.add(expected);
             }
             return new StaticCall(intrinsic.rustName, new Signature(result, parameters), arguments, intrinsic.fallible, intrinsic.moves);
+        }
+
+        /** Java's function types a Rust library function takes: the type arguments that are parameters, then the result. */
+        private static final Map<String, int[]> FUNCTIONS = Map.of("java.util.function.Predicate", new int[] {0, -1},
+                "java.util.function.Function", new int[] {0, 1}, "java.util.function.BiFunction", new int[] {0, 1, 2},
+                "java.util.function.Consumer", new int[] {0, -2});
+
+        /**
+         * A lambda passed to a Rust library function, as a Rust closure. Null when the parameter
+         * is not a function. The lambda has one expression as its body; that expression cannot
+         * fail and calls no method of the program. It may read locals of the method: Java requires
+         * them to be effectively final, and rustc checks the borrow.
+         */
+        private Closure closure(ExpressionTree argument, TypeMirror parameter, Map<Element, Local> names) {
+            if (!(parameter instanceof DeclaredType declared) || !(declared.asElement() instanceof TypeElement type)
+                    || !FUNCTIONS.containsKey(type.getQualifiedName().toString())) return null;
+            while (argument instanceof ParenthesizedTree grouped) argument = grouped.getExpression();
+            if (!(argument instanceof com.sun.source.tree.LambdaExpressionTree lambda)
+                    || lambda.getBodyKind() != com.sun.source.tree.LambdaExpressionTree.BodyKind.EXPRESSION) {
+                throw unsupported(argument, "native code takes a function only as a lambda with one expression: x -> expression");
+            }
+            int[] shape = FUNCTIONS.get(type.getQualifiedName().toString());
+            if (declared.getTypeArguments().size() != type.getTypeParameters().size() || lambda.getParameters().size() != shape.length - 1) {
+                throw unsupported(argument, "javac gave no complete type for this function");
+            }
+            var scope = new java.util.HashMap<>(names);
+            var locals = new ArrayList<Local>();
+            for (int index = 0; index < shape.length - 1; index++) {
+                var item = valueType(declared.getTypeArguments().get(shape[index]));
+                if (item == null) throw unsupported(lambda.getParameters().get(index), "this lambda parameter type has no native form");
+                var local = new Local("lambda" + names.size() + "_" + index, item);
+                locals.add(local);
+                scope.put(element(lambda.getParameters().get(index)), local);
+            }
+            int last = shape[shape.length - 1];
+            Type result = last == -1 ? Primitive.BOOL : last == -2 ? UNIT : valueType(declared.getTypeArguments().get(last));
+            if (result == null) throw unsupported(lambda, "the result type of this lambda has no native form");
+            var called = new ArrayList<ExecutableElement>();
+            var body = scalar((ExpressionTree) lambda.getBody(), scope, called);
+            if (!called.isEmpty()) throw unsupported(lambda, "a lambda in native code cannot call a method of the program yet");
+            if (result instanceof Primitive primitive && body.type() instanceof Primitive) body = PrimitiveSemantics.convert(body, primitive);
+            if (!result.equals(body.type())) throw unsupported(lambda, "the lambda's value disagrees with the result type the Rust function expects");
+            if (ScalarRegion.mayFail(body)) {
+                throw unsupported(lambda, "a lambda whose body may fail (a division, an array read, a Rust function that may panic) "
+                        + "has no native form yet");
+            }
+            return new Closure(locals, body);
         }
 
         private Place indexedPlace(ArrayAccessTree access, Map<Element, Local> names,

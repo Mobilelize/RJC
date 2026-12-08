@@ -144,6 +144,10 @@ final class RustRegionSource {
             case Read read -> place(read.place(), checkedCalls);
             case ArrayLength length -> "(" + length.array().name() + ".len() as i32)";
             case Borrow borrow -> "&" + expression(borrow.array(), checkedCalls);
+            // No checked calls inside: the body cannot fail, so it has no `?`.
+            case Closure closure -> "|" + closure.parameters().stream().map(local -> local.name() + ": " + type(local.type()))
+                    .collect(Collectors.joining(", ")) + "| -> " + type(closure.body().type()) + " { "
+                    + expression(closure.body(), Set.of()) + " }";
             case Binary binary -> binary(binary, checkedCalls);
             case Unary unary -> unary(unary, checkedCalls);
             case Convert cast -> cast(cast, checkedCalls);
@@ -303,8 +307,10 @@ final class RustRegionSource {
         for (var local : graph.locals()) {
             code.append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned()
                             ? "    let mut " : "    let ").append(local.name())
-                    .append(": ").append(type(local.type())).append(" = ")
-                    .append(initial(local.type())).append(";\n");
+                    .append(": ").append(type(local.type()));
+            // A type with a part rustc infers has no value to start with: rustc checks it is assigned before use.
+            if (!(local.type() instanceof RustValue value && value.inferred())) code.append(" = ").append(initial(local.type()));
+            code.append(";\n");
         }
         statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked);
         return code.append("}\n").toString();

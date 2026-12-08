@@ -3,6 +3,8 @@ package demo.nativejar;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.core.iter.Chain;
 import dev.rjc.rust.core.iter.Enumerate;
+import dev.rjc.rust.core.iter.Filter;
+import dev.rjc.rust.core.iter.Map;
 import dev.rjc.rust.core.iter.Rev;
 import dev.rjc.rust.core.iter.Skip;
 import dev.rjc.rust.core.iter.StepBy;
@@ -81,5 +83,34 @@ public final class RustIterators {
         Option<Tuple2<Integer, Integer>> ends = mirrored.nth(n);
         long remaining = mirrored.count();
         return total + remaining * 13 + (ends.isSome() ? 1 : 0);
+    }
+
+    /**
+     * Functions that take a closure. A lambda is a Rust closure in native code; it may read a
+     * local of the method ({@code limit}).
+     */
+    public static long closures(int count, long n) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 - 7);
+        }
+        SliceI32 view = values.asSlice();
+        int limit = (int) n * 5 - 7;
+        long even = view.iter().filter(v -> (v & 1) == 0).count();
+        long folded = view.iter().map(v -> v * 2L + limit).fold(0L, (sum, v) -> sum * 3 + v);
+        boolean all = view.iter().all(v -> v > limit - 10);
+        boolean any = view.iter().skip(n).any(v -> v == limit);
+        long at = view.iter().position(v -> v > limit).unwrapOr(-1L);
+        int found = view.iter().rev().find(v -> v < limit).unwrapOr(-2);
+        int largest = view.iter().reduce((a, b) -> a * 31 + b).unwrapOr(-3);
+        long numbered = view.iter().enumerate().filter(entry -> entry._0() >= n).map(entry -> entry._1() + entry._0()).fold(0L, (sum, v) -> sum + v);
+        Map<Integer, Long, Filter<Integer, IterI32>> kept = view.iter().filter(v -> v != limit).map(v -> (long) v * v);
+        long total = 0;
+        Option<Long> item = kept.next();
+        while (item.isSome()) {
+            total = total * 7 + item.unwrapOr(0L);
+            item = kept.next();
+        }
+        return even + folded * 3 + (all ? 5 : 0) + (any ? 7 : 0) + at * 11 + found * 13L + largest * 17L + numbered * 19 + total * 23;
     }
 }

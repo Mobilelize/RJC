@@ -346,13 +346,9 @@ long count = odd.count();
 
 Limits:
 
-- Native form: `count`, `last`, `nth`, `next`, `skip`, `take`,
-  `step_by`, `chain`, `zip`, `enumerate`, `rev`, `next_back`, `nth_back`,
-  and `next` of the seven adapter classes without a closure. See "Native
-  form of iterators" below. The functions that take a closure (`map`,
-  `filter`, `all`, `any`, `position`, `find`, `fold`, `reduce`,
-  `for_each`) have none: native code that calls one fails the build
-  (`NativeExecutionTest#anIteratorClosureInNativeCodeFailsTheBuild`).
+- Native form: every function above except `for_each`, and `next` of
+  the nine adapter classes. See "Native form of iterators" and "Closures
+  in native code" below.
 - The Java signatures of the interface functions are written in the
   rules, not translated from the snapshot: the translator has no form
   for `Skip<Self>` with the extra item parameter. The structure gate
@@ -418,13 +414,73 @@ and in the native run.
 
 Limits of the native form:
 
-- No closure functions, as above. The compiler has no native form for a
-  Java lambda.
 - A method that returns an iterator, or takes one as a parameter, is not
   supported: an owned Rust value still has one local in a method.
 - Items of slice iterators over the integer types and of adapters over
   them. `RjcItem` has no form for `&mut T`, `char` or 128-bit integers.
 - The native wrappers were checked on `i32` slices only.
+
+### Closures in native code
+
+A lambda passed to a Rust library function is a Rust closure. The
+compiler writes it where the argument stands; rustc compiles it into the
+iterator, with no call through the JVM and no function object.
+
+```java
+int limit = 10;
+long sum = view.iter().filter(v -> v > limit).map(v -> v * 2L).fold(0L, (acc, v) -> acc + v);
+```
+
+```rust
+__rjc_iterator_fold(__rjc_iterator_map(__rjc_iterator_filter(..., |lambda3_0: i32| -> bool { (lambda3_0 > local2) })?,
+    |lambda3_0: i32| -> i64 { ... })?, 0_i64, |lambda3_0: i64, lambda3_1: i64| -> i64 { ... })?
+```
+
+How it works:
+
+- **IR.** `Closure(parameters, body)` is an expression (`NativeIr`).
+  Its type is the text `impl FnMut(i32) -> bool`; the Rust wrapper is
+  generic over `F: FnMut(...)`, so rustc checks the real type.
+- **Which Java types.** `Predicate<T>`, `Function<T, R>`,
+  `BiFunction<A, B, R>`, `Consumer<T>` (`RustKernelEmitter.FUNCTIONS`).
+  The parameter and result types come from the type arguments javac
+  inferred at the call.
+- **Items.** The lambda gets the Java value of an item, so the wrapper
+  calls `a1(RjcItem::java(item))`. Where Rust's closure gets `&Item`
+  (`filter`, `find`), the item is copied first. `reduce` carries the
+  items first (`a0.map(RjcItem::java).reduce(a1)`), because a Java value
+  cannot become the `&i32` Rust's closure would have to yield.
+- **Captured locals.** The closure reads locals of the method by
+  reference. Java requires them to be effectively final; rustc checks
+  the borrow.
+- **A closure type has no name.** `core::iter::Map<I, F>` contains the
+  closure's type. The type table writes `core::iter::Map<{2}, _>`, and a
+  local of such a type is declared without a first value
+  (`let mut local4: core::iter::Map<..., _>;`). rustc infers the type
+  and requires that the local is assigned before it is read.
+
+Fails the build (tests in `NativeExecutionTest`):
+
+- A body that may fail: a division, an array read, a Rust function that
+  may panic or allocate (`vec.push`). A Rust closure cannot leave the
+  enclosing function with a fault
+  (`aClosureThatMayFailInNativeCodeFailsTheBuild`).
+- Anything but a lambda with one expression: a method reference, a
+  lambda with a block, a function held in a variable
+  (`aFunctionValueInNativeCodeFailsTheBuild`).
+- A call of a method of the program inside the lambda.
+- A conditional `a > b ? a : b` on boxed lambda parameters: the native
+  compiler has no boxed conditional. Unrelated to closures, found here.
+
+Not provided: `for_each` in native code. Its only use is an effect, and
+every effect available (`vec.push`) may fail. Java's functional
+interfaces for primitives (`IntPredicate`, ...) are not in the table:
+the generated Rust library does not use them.
+
+Evidence: `RustIterators.closures` runs `filter`, `map`, `fold`, `all`,
+`any`, `position`, `find`, `reduce`, a captured local, tuple items and a
+`Map<.., Filter<..>>` kept in a local, for 42 inputs: the native run
+prints what the plain Java run prints.
 
 ### How far the rules reach: `ports --reach`
 
@@ -509,7 +565,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (2,861 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (2,901 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -617,7 +673,7 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   `RustValues`, `RustVectors` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 2,861 native Rust functions
+- `generate_families.py --rustc` compiles all 2,901 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.

@@ -56,6 +56,7 @@ renderer has exhaustive switches over sealed operations and types.
 | IR expression | StaticCall | Selected target and ordered arguments checked against parameter types |
 | IR expression | Construct | Every field receives a value of the required type |
 | IR expression | Borrow | A Rust-owned array provides a scoped shared slice; the call graph checks the stable origin |
+| IR expression | Closure | A Rust closure from a Java lambda: typed parameters, one expression that cannot fail; rustc checks what it borrows from the enclosing function |
 | IR projection | Field | Projection follows a validated value-record field |
 | IR projection | Index | An int index identifies an array element and uses a bounds check or a proven full-fill range |
 | IR statement | Store | Stores a matching primitive or Copy Rust value in an attributed local |

@@ -84,6 +84,11 @@ final class JavaScalarControlFlow {
     Graph lower(List<? extends StatementTree> body) {
         var parameters = List.copyOf(names.values());
         new TreeScanner<Void, Void>() {
+            // A lambda's parameters are parameters of a Rust closure, not locals of this function.
+            @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree lambda, Void ignored) {
+                return null;
+            }
+
             @Override public Void visitVariable(VariableTree declaration, Void ignored) {
                 var symbol = element.apply(declaration);
                 var type = localType.apply(symbol.asType());

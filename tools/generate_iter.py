@@ -527,6 +527,33 @@ NATIVE_ITERATOR = {
     "chain": (1, True, ["I: Iterator", "U: Iterator<Item = I::Item>"], ["a0: I", "a1: U"], "core::iter::Chain<I, U>", "a0.chain(a1)"),
     "zip": (1, True, ["I: Iterator", "U: Iterator"], ["a0: I", "a1: U"], "core::iter::Zip<I, U>", "a0.zip(a1)"),
 }
+# Functions that take a closure. The Java lambda is a Rust closure over the Java value of an item,
+# so the wrapper gives it RjcItem::java(item). Where Rust's closure gets `&Item`, the item is copied.
+JAVA_ITEM = "<I::Item as RjcItem>::Java"
+COPIED = "Iterator<Item: RjcItem + Copy>"
+PREDICATE = f"F: FnMut({JAVA_ITEM}) -> bool"
+NATIVE_ITERATOR.update({
+    "all": (1, False, [f"I: {ITEMS_OF}", PREDICATE], ["a0: &mut I", "mut a1: F"], "bool", "a0.all(|item| a1(RjcItem::java(item)))"),
+    "any": (1, False, [f"I: {ITEMS_OF}", PREDICATE], ["a0: &mut I", "mut a1: F"], "bool", "a0.any(|item| a1(RjcItem::java(item)))"),
+    "position": (1, False, [f"I: {ITEMS_OF}", PREDICATE], ["a0: &mut I", "mut a1: F"], "Option<i64>",
+                 "a0.position(|item| a1(RjcItem::java(item))).map(|index| index as i64)"),
+    "find": (1, False, [f"I: {COPIED}", PREDICATE], ["a0: &mut I", "mut a1: F"], SOME,
+             f"a0.find(|item| a1(RjcItem::java(*item))){CARRY}"),
+    "fold": (2, True, [f"I: {ITEMS_OF}", "B", f"F: FnMut(B, {JAVA_ITEM}) -> B"], ["a0: I", "a1: B", "mut a2: F"], "B",
+             "a0.fold(a1, |accumulated, item| a2(accumulated, RjcItem::java(item)))"),
+    # Rust's closure yields an Item (&i32), which a Java value cannot become: the items are carried first.
+    "reduce": (1, True, [f"I: {ITEMS_OF}", f"F: FnMut({JAVA_ITEM}, {JAVA_ITEM}) -> {JAVA_ITEM}"], ["a0: I", "a1: F"], SOME,
+               "a0.map(|item| RjcItem::java(item)).reduce(a1)"),
+    "map": (1, True, [f"I: {ITEMS_OF}", "B", f"F: FnMut({JAVA_ITEM}) -> B"], ["a0: I", "mut a1: F"],
+            "core::iter::Map<I, impl FnMut(I::Item) -> B>", "a0.map(move |item| a1(RjcItem::java(item)))"),
+    "filter": (1, True, [f"I: {COPIED}", PREDICATE], ["a0: I", "mut a1: F"],
+               "core::iter::Filter<I, impl FnMut(&I::Item) -> bool>", "a0.filter(move |item| a1(RjcItem::java(*item)))"),
+})
+# The closure's type has no name: rustc infers that part of the type of a local.
+NATIVE_TYPES.update({
+    "Map": ("core::iter::Map<{2}, _>", "unreachable!()"),
+    "Filter": ("core::iter::Filter<{1}, _>", "unreachable!()"),
+})
 BACK = "DoubleEndedIterator<Item: RjcItem>"
 NATIVE_DOUBLE_ENDED = {
     "nextBack": (0, False, [f"I: {BACK}"], ["a0: &mut I"], SOME, f"a0.next_back(){CARRY}"),
@@ -535,8 +562,11 @@ NATIVE_DOUBLE_ENDED = {
 }
 
 
-def native_rows():
-    """Table rows: the functions of the interfaces, next of every adapter class, and the item trait."""
+def native_rows(slice_iterators):
+    """Table rows: the functions of the interfaces, next of every adapter class, and the item trait.
+
+    `slice_iterators` are the classes that write all, any and position themselves (they read the
+    array directly on the JVM); in native code these are the same Rust functions."""
     rows = []
 
     def add(owner, java_name, rule):
@@ -554,6 +584,11 @@ def native_rows():
     for name in NATIVE_TYPES:
         add(name, "next", NATIVE_ITERATOR["next"])
     add("Rev", "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
+    for name in slice_iterators:
+        for java_name in ("all", "any", "position"):
+            parameters, moves, generics, inputs, result, body = NATIVE_ITERATOR[java_name]
+            rows.append(families.Row(f"dev.rjc.rust.{name}", java_name, parameters, True, True,
+                                     f"__rjc_iterator_{java_name}", "", moves))
     # After the wrappers: the compiler adds a table entry when the code before it names it.
     rows.append(families.Row("dev.rjc.rust.Iterator", "<item>", -2, False, False, "RjcItem::java", ITEM_TRAIT))
     return rows
@@ -566,7 +601,7 @@ def native_types():
 class Generated:
     """Everything the iterator rules produce, for tools/generate_families.py."""
 
-    def __init__(self, items):
+    def __init__(self, items, slice_iterators=()):
         self.files = {JAVA / "Iterator.java": iterator_interface(items), JAVA / "DoubleEndedIterator.java": double_ended_interface(items),
                       JAVA / "Rev.java": REV, TEST: test_class()}
         self.rust_types = {"Iterator": ITERATOR, "DoubleEndedIterator": DOUBLE_ENDED, "Rev": "core::iter::Rev"}
@@ -579,7 +614,7 @@ class Generated:
         self.rules = len(CONSUMERS) + len(ADAPTERS) + 3 + len(ADAPTERS) + 2
         self.count = self.rules + 1         # next of Iterator itself
         self.classes = len(self.rust_types)
-        self.rows, self.types = native_rows(), native_types()
+        self.rows, self.types = native_rows(slice_iterators), native_types()
 
     def rust_program(self):
         return rust_program()

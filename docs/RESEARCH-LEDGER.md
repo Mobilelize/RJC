@@ -2161,3 +2161,15 @@ is MIT OR Apache-2.0; no implementation was copied.
   `step_by(0)` as a panic. Negative evidence: an iterator used after
   `skip` took it fails the build with rustc's E0382; a closure function
   fails the build before rustc. Not measured: speed against a Java loop.
+- D061 (verified finding, 2026-12-08): closures in native code. Rust
+  1.94.1 accepts a local declared as
+  `let mut x: core::iter::Map<core::slice::Iter<'_, i32>, _>;` and
+  assigned later: the closure type is inferred. The generic wrappers
+  (`F: FnMut(<I::Item as RjcItem>::Java) -> B`, result
+  `core::iter::Map<I, impl FnMut(I::Item) -> B>`) compile with
+  `-D warnings`. Execution evidence: `NativeExecutionTest`, example
+  `RustIterators.closures`, same output in plain Java and native runs for
+  42 inputs. Negative evidence: a lambda with a division and a method
+  reference each fail the build before rustc runs. Not verified: order
+  of closure calls against Java where an adapter is specialized; speed.
+

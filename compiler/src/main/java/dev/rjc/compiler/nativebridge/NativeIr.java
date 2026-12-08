@@ -33,6 +33,22 @@ final class NativeIr {
 
         boolean owned() { return access == Access.OWNED; }
 
+        /**
+         * Whether part of the Rust type has no name and is left to rustc ({@code _}): the type of
+         * a closure inside {@code core::iter::Map<I, _>}. A local of such a type is declared
+         * without a first value, and rustc requires that it is assigned before it is read.
+         */
+        boolean inferred() { return rust.contains(", _>"); }
+
+        /** The type of a closure argument: what it takes and what it yields. */
+        static RustValue function(List<Type> parameters, Type result) {
+            var text = new StringBuilder("impl FnMut(");
+            for (int index = 0; index < parameters.size(); index++) {
+                text.append(index == 0 ? "" : ", ").append(RustRegionSource.type(parameters.get(index)));
+            }
+            return new RustValue(text.append(") -> ").append(RustRegionSource.type(result)).toString(), "<closure>");
+        }
+
         RustValue {
             if (rust.isBlank() || initial.isBlank()) throw new InvalidIr("a Rust value needs a type and an initial value");
         }
@@ -86,7 +102,7 @@ final class NativeIr {
         Local { Objects.requireNonNull(type); }
     }
 
-    sealed interface Expr permits Constant, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, Borrow {
+    sealed interface Expr permits Constant, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, Borrow, Closure {
         Type type();
     }
 
@@ -299,6 +315,24 @@ final class NativeIr {
         }
         @Override public Type type() { return new Slice(((OwnedArray) array.type()).element(), true); }
     }
+    @IrOperation(kind = "expression",
+            invariant = "A Rust closure from a Java lambda: typed parameters, one expression that cannot fail; "
+                    + "rustc checks what it borrows from the enclosing function",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeExecutionTest#packagedNativeRunMatchesPlainJava",
+            "NativeExecutionTest#aClosureThatMayFailInNativeCodeFailsTheBuild"})
+    record Closure(List<Local> parameters, Expr body) implements Expr {
+        Closure {
+            parameters = List.copyOf(parameters);
+            // A fault inside the body would need an early exit from the enclosing function,
+            // which a Rust closure cannot make.
+            if (ScalarRegion.mayFail(body)) throw new InvalidIr("a closure body that may fail has no native form");
+        }
+        @Override public Type type() {
+            return RustValue.function(parameters.stream().map(Local::type).toList(), body.type());
+        }
+    }
     record Let(Local local, Expr value) {
         Let { requireType(value, local.type()); }
     }
@@ -331,6 +365,7 @@ final class NativeIr {
                 case StaticCall call -> call.fallible() || call.arguments().stream().anyMatch(ScalarRegion::mayFail);
                 case Construct record -> record.arguments().stream().anyMatch(ScalarRegion::mayFail);
                 case Borrow ignored -> false;
+                case Closure ignored -> false;
                 case Constant ignored -> false;
                 case ArrayLength ignored -> false;
                 case Read read -> read.place().indexedPrimitiveRead();
