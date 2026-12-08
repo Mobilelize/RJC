@@ -328,8 +328,10 @@ iterator class, the ones that exist and the ones generated later.
 |---|---|
 | `Iterator` (trait) | `Iterator<T, S>` (interface): `T` is `Self::Item`, `S` is `Self` |
 | `DoubleEndedIterator` | `DoubleEndedIterator<T, S>`, with `next_back`, `nth_back`, `rev` |
-| `count`, `last`, `nth`, `all`, `any`, `position`, `find`, `fold`, `reduce`, `for_each` | default methods |
-| `skip`, `take`, `step_by`, `chain`, `zip`, `enumerate`, `map`, `filter`, `rev` | default methods that return the adapter |
+| `count`, `last`, `nth`, `all`, `any`, `position`, `find`, `find_map`, `fold`, `reduce`, `for_each`, `max_by_key`, `min_by_key`, `max_by`, `min_by` | default methods |
+| `rfind`, `rfold` (of `DoubleEndedIterator`) | default methods |
+| `skip`, `take`, `step_by`, `chain`, `zip`, `enumerate`, `map`, `filter`, `rev`, `take_while`, `skip_while`, `map_while`, `filter_map`, `fuse`, `inspect`, `peekable` | default methods that return the adapter |
+| `Peekable::peek`, `Peekable::next_if` | methods of the class `Peekable` |
 | `core::iter::Skip<I>` … | `Skip<T, I>` …: generic classes, each with its own `next()` |
 | `core::slice::Iter<'_, i32>` | `IterI32 implements DoubleEndedIterator<Integer, IterI32>` |
 
@@ -346,8 +348,9 @@ long count = odd.count();
 
 Limits:
 
-- Native form: every function above except `for_each`, and `next` of
-  the nine adapter classes. See "Native form of iterators" and "Closures
+- Native form: every function above except `for_each` and `inspect`
+  (their closure is only an effect, see "Closures in native code"), and
+  `next` of every adapter class except `Inspect`. See "Native form of iterators" and "Closures
   in native code" below.
 - The Java signatures of the interface functions are written in the
   rules, not translated from the snapshot: the translator has no form
@@ -365,10 +368,30 @@ Limits:
   can still be used, and then both read the same iterator.
 - Items are boxed on the JVM (`Integer`). Tested on `i32` items; the
   adapters do not look at the item, so other item types share the code.
-- No rule yet: `max`, `min` (on the slice iterators only, which know the
-  order of their items), `sum`, `product`, `collect`, `peekable`,
-  `take_while`, `skip_while`, `flat_map`, `cycle`, `fuse`, `inspect`,
-  `copied`, `cloned`, the `try_` functions.
+- `max_by_key` and `min_by_key` take a key that is `Comparable` in Java
+  and `Ord` in Rust. These differ for `float` and `double`: Java orders
+  them, Rust does not. Such a key runs on the JVM and fails the native
+  build (rustc: `f64: Ord` is not satisfied).
+- `Integer.cmp` and the other generated `cmp` functions are not proved
+  free of panics, so a native lambda cannot call them. A comparing
+  lambda for `max_by` in native code is written with `<` and `>` and the
+  constants of `Ordering`.
+- No rule, with the reason:
+  - `max`, `min`, `sum`, `product`, `eq`, `cmp`, `lt` …, `is_sorted`:
+    they need `Ord`, `Sum` or `PartialEq` of the item, which a Java type
+    parameter does not have. `max` and `min` are on the slice iterators.
+  - `collect`, `partition`, `unzip`: the result class depends on the
+    item type (`VecI32` for `i32`); a generic method cannot name it.
+  - `flat_map`, `flatten`: a closure that returns an iterator. The
+    native compiler has no owned value as the result of a lambda.
+  - `cycle`: needs `Clone` of the iterator; no Java iterator class has
+    it.
+  - `scan`: its closure changes a state through `&mut`.
+  - `by_ref`, `copied`, `cloned`: about references, which the Java
+    values do not have.
+  - `rposition` (needs `ExactSizeIterator`), the `try_` functions
+    (`Try` is not ported), `next_chunk`, `intersperse` and the other
+    unstable ones.
 
 ### Native form of iterators
 
@@ -477,6 +500,11 @@ every effect available (`vec.push`) may fail. Java's functional
 interfaces for primitives (`IntPredicate`, ...) are not in the table:
 the generated Rust library does not use them.
 
+`RustIterators.searched` adds `take_while`, `skip_while`, `map_while`,
+`filter_map`, `fuse`, `find_map`, `max_by_key`, `min_by_key`, `max_by`,
+`min_by`, `rfind`, `rfold`, `peekable` with `peek` and `next_if`, and a
+lambda that yields an `Option`, with the same result in both runs.
+
 Evidence: `RustIterators.closures` runs `filter`, `map`, `fold`, `all`,
 `any`, `position`, `find`, `reduce`, a captured local, tuple items and a
 `Map<.., Filter<..>>` kept in a local, for 42 inputs: the native run
@@ -536,7 +564,7 @@ Rules and what they produce (2026-12-07):
 | Slices `[T]` for the same element types | 13 bodies for `&self` functions, 9 for `&mut self` (`tools/generate_slice.py`) | `SliceI8` … (`&[T]`, 130 functions) and `SliceMutI8` … (`&mut [T]`, 220 functions) |
 | The slice iterator `core::slice::Iter<'_, T>` | 13 bodies: 1 of its own, 12 of the traits `Iterator`, `ExactSizeIterator`, `DoubleEndedIterator` | `IterI8` … (130 functions) |
 
-389 rules give 2,961 functions in 97 types. An integer operation is
+412 rules give 2,984 functions in 104 types. An integer operation is
 written once as "wrapped value, overflow test, saturated value, panic
 test"; each overflow mode is one template over those parts, so
 `strict_mul` for `u16` is never written by anyone. A mode Rust does not
@@ -565,7 +593,7 @@ of every `u8` function, including the ones without a rule yet.
 - JVM code (`@Jvm`, or outside the RJC scope): the generated Java body.
   A Rust panic is a `dev.rjc.rust.Panic`.
 - Native code: the compiler replaces the use with a call to a generated
-  Rust function from the table `RustIntrinsic` (2,901 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
+  Rust function from the table `RustIntrinsic` (2,922 rows, in the generated resource `rust-intrinsics.tsv`: one Java class cannot hold that many entries). The Java body
   is not used. The Rust function calls the real library function over
   the Java carrier types: `u8::rotate_left(a0 as u8, a1 as u32) as i8`,
   `u32::checked_add(..).map(|value| value as i32)`.
@@ -659,9 +687,11 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   cases. Each case compares the result, the elements, the capacity, and
   whether Rust panicked.
 - `RustSliceTest`: 220 slice and 130 iterator functions, 10,000 cases.
-- `RustIterTest`: 84 chains of iterator functions (each adapter alone,
+- `RustIterTest`: 174 chains of iterator functions (each adapter alone,
   each ordered pair of two kinds), ended by every consuming function and
-  by `next()` until `None`, on five slices: 5,040 cases against rustc.
+  by `next()` until `None`, on five slices: 15,750 cases against rustc.
+  `rfind`/`rfold` end the chains that are double-ended, `peek`/`next_if`
+  the ones that end in `peekable`; what `inspect` saw is compared too.
   Each slice is the middle of a longer array; the case compares the
   result and the whole array afterwards, so a read or write outside the
   range is caught. An iterator case starts after 0 or 1 calls of
@@ -673,7 +703,7 @@ and debug assertions on. A case that panics in Rust prints `panic`.
   `RustValues`, `RustVectors` and `RustIterators` are written by hand and compare the
   native run with a plain Java run: locals, branches, variant factories,
   `zip`, `Result`, panics, and `Vec` with capacities.
-- `generate_families.py --rustc` compiles all 2,901 native Rust functions
+- `generate_families.py --rustc` compiles all 2,922 native Rust functions
   with rustc and `-D warnings` before it writes the table.
 - `checkRustFamilies` (in `rjcVerifyLocal`) fails on a stale generated
   file; `verifyRustFamilies` and `verifyRustEffects` recompute with rustc.

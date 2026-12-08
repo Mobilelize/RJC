@@ -2172,4 +2172,13 @@ is MIT OR Apache-2.0; no implementation was copied.
   42 inputs. Negative evidence: a lambda with a division and a method
   reference each fail the build before rustc runs. Not verified: order
   of closure calls against Java where an adapter is specialized; speed.
+- D062 (verified finding, 2026-12-08): further iterator functions of
+  Rust 1.94.1. Behavior checked against rustc, not taken from the
+  library's source: `max_by_key`/`max_by` keep the last of several
+  greatest items and `min_by_key`/`min_by` the first of several least;
+  `map_while` has no stop flag; `take_while` and `fuse` have one;
+  `Peekable::next_if` puts a refused item back. Evidence: `RustIterTest`,
+  174 chains, 15,750 cases, equal on the JVM at the first run; native
+  example `RustIterators.searched` equal in plain Java and native runs.
+  Tool time with these: generation with rustc 33 s.
 

@@ -2,7 +2,11 @@ package demo.nativejar;
 
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.core.iter.Chain;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.Enumerate;
+import dev.rjc.rust.core.iter.FilterMap;
+import dev.rjc.rust.core.iter.Peekable;
+import dev.rjc.rust.core.iter.TakeWhile;
 import dev.rjc.rust.core.iter.Filter;
 import dev.rjc.rust.core.iter.Map;
 import dev.rjc.rust.core.iter.Rev;
@@ -112,5 +116,39 @@ public final class RustIterators {
             item = kept.next();
         }
         return even + folded * 3 + (all ? 5 : 0) + (any ? 7 : 0) + at * 11 + found * 13L + largest * 17L + numbered * 19 + total * 23;
+    }
+
+    /** The adapters and searches that take a closure, and peekable. */
+    public static long searched(int count, long n) {
+        VecI32 values = new VecI32();
+        for (int index = 0; index < count; index++) {
+            values.push((index * 7 + 3) % 11 - 4);
+        }
+        SliceI32 view = values.asSlice();
+        int limit = (int) n - 2;
+        long head = view.iter().takeWhile(v -> v != limit).count();
+        long tail = view.iter().skipWhile(v -> v != limit).fuse().count();
+        long mapped = view.iter().mapWhile(v -> v > limit ? Option.some(v * 3L) : Option.none()).fold(0L, (sum, v) -> sum * 5 + v);
+        long first = view.iter().findMap(v -> v < limit ? Option.some(v - 100L) : Option.none()).unwrapOr(-1L);
+        int greatest = view.iter().maxByKey(v -> v & 3).unwrapOr(-50);
+        int least = view.iter().minByKey(v -> v & 3).unwrapOr(-51);
+        int highest = view.iter().maxBy((a, b) -> (a >> 1) < (b >> 1) ? Ordering.Less : (a >> 1) > (b >> 1) ? Ordering.Greater : Ordering.Equal).unwrapOr(-52);
+        int lowest = view.iter().minBy((a, b) -> (a >> 1) < (b >> 1) ? Ordering.Less : (a >> 1) > (b >> 1) ? Ordering.Greater : Ordering.Equal).unwrapOr(-53);
+        int back = view.iter().rfind(v -> v < limit).unwrapOr(-54);
+        long folded = view.iter().rfold(0L, (sum, v) -> sum * 3 + v);
+        FilterMap<Integer, Long, TakeWhile<Integer, IterI32>> kept = view.iter().takeWhile(v -> v != limit + 4)
+                .filterMap(v -> (v & 1) == 0 ? Option.some(v * 2L) : Option.none());
+        long total = 0;
+        Option<Long> item = kept.next();
+        while (item.isSome()) {
+            total = total * 7 + item.unwrapOr(0L);
+            item = kept.next();
+        }
+        Peekable<Integer, IterI32> ahead = view.iter().peekable();
+        int peeked = ahead.peek().unwrapOr(-55);
+        int accepted = ahead.nextIf(v -> v > limit).unwrapOr(-56);
+        int after = ahead.next().unwrapOr(-57);
+        return head + tail * 3 + mapped * 5 + first * 7 + greatest * 11L + least * 13L + highest * 17L + lowest * 19L + back * 23L
+                + folded * 29 + total * 31 + peeked * 37L + accepted * 41L + after * 43L + ahead.count() * 47;
     }
 }

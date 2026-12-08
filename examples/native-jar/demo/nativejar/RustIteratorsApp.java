@@ -15,7 +15,8 @@ public final class RustIteratorsApp {
                         .append(guard(() -> RustIterators.consumed(count, n))).append(' ')
                         .append(guard(() -> RustIterators.drained(count, n))).append(' ')
                         .append(guard(() -> RustIterators.paired(count, n))).append(' ')
-                        .append(guard(() -> RustIterators.closures(count, n))).append('\n');
+                        .append(guard(() -> RustIterators.closures(count, n))).append(' ')
+                        .append(guard(() -> RustIterators.searched(count, n))).append('\n');
             }
         }
         System.out.print(text);

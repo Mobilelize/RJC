@@ -35,6 +35,27 @@ public interface DoubleEndedIterator<T, S extends DoubleEndedIterator<T, S>> ext
     }
 
     /**
+     * {@code core::iter::DoubleEndedIterator::rfind}.
+     */
+    @Rust("core::iter::DoubleEndedIterator::rfind")
+    default Option<T> rfind(Predicate<T> predicate) {
+        for (Option<T> item = nextBack(); item.isSome(); item = nextBack()) {
+            if (predicate.test(item.unwrap())) return item;
+        }
+        return Option.none();
+    }
+
+    /**
+     * {@code core::iter::DoubleEndedIterator::rfold}.
+     */
+    @Rust("core::iter::DoubleEndedIterator::rfold")
+    default <B> B rfold(B init, BiFunction<B, T, B> f) {
+        B accumulated = init;
+        for (Option<T> item = nextBack(); item.isSome(); item = nextBack()) accumulated = f.apply(accumulated, item.unwrap());
+        return accumulated;
+    }
+
+    /**
      * {@code core::iter::Iterator::rev}.
      * <p>Rust moves the iterator into the result; here the result reads from it.
      */

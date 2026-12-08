@@ -63,6 +63,46 @@ CONSUMERS = {
         T accumulated = first.unwrap();
         for (Option<T> item = next(); item.isSome(); item = next()) accumulated = f.apply(accumulated, item.unwrap());
         return Option.some(accumulated);"""),
+    "find_map": ("<B> Option<B> findMap(Function<T, Option<B>> f)", """for (Option<T> item = next(); item.isSome(); item = next()) {
+            Option<B> found = f.apply(item.unwrap());
+            if (found.isSome()) return found;
+        }
+        return Option.none();"""),
+    # Rust keeps the last of several greatest items and the first of several least ones.
+    "max_by_key": ("<B extends Comparable<B>> Option<T> maxByKey(Function<T, B> f)", """Option<T> best = next();
+        if (best.isNone()) return best;
+        B greatest = f.apply(best.unwrap());
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            B key = f.apply(item.unwrap());
+            if (key.compareTo(greatest) >= 0) {
+                best = item;
+                greatest = key;
+            }
+        }
+        return best;"""),
+    "min_by_key": ("<B extends Comparable<B>> Option<T> minByKey(Function<T, B> f)", """Option<T> best = next();
+        if (best.isNone()) return best;
+        B least = f.apply(best.unwrap());
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            B key = f.apply(item.unwrap());
+            if (key.compareTo(least) < 0) {
+                best = item;
+                least = key;
+            }
+        }
+        return best;"""),
+    "max_by": ("Option<T> maxBy(BiFunction<T, T, Ordering> compare)", """Option<T> best = next();
+        if (best.isNone()) return best;
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (compare.apply(best.unwrap(), item.unwrap()) != Ordering.Greater) best = item;
+        }
+        return best;"""),
+    "min_by": ("Option<T> minBy(BiFunction<T, T, Ordering> compare)", """Option<T> best = next();
+        if (best.isNone()) return best;
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (compare.apply(best.unwrap(), item.unwrap()) == Ordering.Greater) best = item;
+        }
+        return best;"""),
     "for_each": ("void forEach(Consumer<T> f)", "for (Option<T> item = next(); item.isSome(); item = next()) f.accept(item.unwrap());"),
 }
 
@@ -70,8 +110,8 @@ CONSUMERS = {
 class Adapter:
     """One adapter: the function of Iterator that makes it and the class it returns."""
 
-    def __init__(self, function, name, parameters, declaration, creation, fields, constructor, next_body, panics=""):
-        self.function, self.name = function, name
+    def __init__(self, function, name, parameters, declaration, creation, fields, constructor, next_body, panics="", extra=""):
+        self.function, self.name, self.extra = function, name, extra    # extra: the class's own Rust functions
         self.parameters = parameters            # the class's type parameters after T
         self.declaration = declaration          # the Java declaration of the function in Iterator
         self.creation = creation                # the expression that makes the adapter
@@ -135,9 +175,80 @@ ADAPTERS = [
             "private final I iter;\n    private final Predicate<T> predicate;",
             "Filter(I iter, Predicate<T> predicate) {\n        this.iter = iter;\n        this.predicate = predicate;\n    }",
             "return iter.find(predicate);"),
+    Adapter("take_while", "TakeWhile", "I extends Iterator<T, I>", "TakeWhile<T, S> takeWhile(Predicate<T> predicate)",
+            "new TakeWhile<>(self(), predicate)",
+            "private final I iter;\n    private final Predicate<T> predicate;\n    private boolean done;",
+            "TakeWhile(I iter, Predicate<T> predicate) {\n        this.iter = iter;\n        this.predicate = predicate;\n    }",
+            """if (done) return Option.none();
+        Option<T> item = iter.next();
+        if (item.isSome() && predicate.test(item.unwrap())) return item;
+        if (item.isSome()) done = true;
+        return Option.none();"""),
+    Adapter("skip_while", "SkipWhile", "I extends Iterator<T, I>", "SkipWhile<T, S> skipWhile(Predicate<T> predicate)",
+            "new SkipWhile<>(self(), predicate)",
+            "private final I iter;\n    private final Predicate<T> predicate;\n    private boolean started;",
+            "SkipWhile(I iter, Predicate<T> predicate) {\n        this.iter = iter;\n        this.predicate = predicate;\n    }",
+            """for (Option<T> item = iter.next(); item.isSome(); item = iter.next()) {
+            if (started || !predicate.test(item.unwrap())) {
+                started = true;
+                return item;
+            }
+        }
+        return Option.none();"""),
+    Adapter("map_while", "MapWhile", "B, I extends Iterator<T, I>", "<B> MapWhile<T, B, S> mapWhile(Function<T, Option<B>> predicate)",
+            "new MapWhile<>(self(), predicate)",
+            "private final I iter;\n    private final Function<T, Option<B>> predicate;",
+            "MapWhile(I iter, Function<T, Option<B>> predicate) {\n        this.iter = iter;\n        this.predicate = predicate;\n    }",
+            "return iter.next().andThen(predicate);"),
+    Adapter("filter_map", "FilterMap", "B, I extends Iterator<T, I>", "<B> FilterMap<T, B, S> filterMap(Function<T, Option<B>> f)",
+            "new FilterMap<>(self(), f)",
+            "private final I iter;\n    private final Function<T, Option<B>> f;",
+            "FilterMap(I iter, Function<T, Option<B>> f) {\n        this.iter = iter;\n        this.f = f;\n    }",
+            "return iter.findMap(f);"),
+    Adapter("fuse", "Fuse", "I extends Iterator<T, I>", "Fuse<T, S> fuse()", "new Fuse<>(self())",
+            "private final I iter;\n    private boolean done;", "Fuse(I iter) {\n        this.iter = iter;\n    }",
+            """if (done) return Option.none();
+        Option<T> item = iter.next();
+        done = item.isNone();
+        return item;"""),
+    Adapter("inspect", "Inspect", "I extends Iterator<T, I>", "Inspect<T, S> inspect(Consumer<T> f)", "new Inspect<>(self(), f)",
+            "private final I iter;\n    private final Consumer<T> f;",
+            "Inspect(I iter, Consumer<T> f) {\n        this.iter = iter;\n        this.f = f;\n    }",
+            """Option<T> item = iter.next();
+        if (item.isSome()) f.accept(item.unwrap());
+        return item;"""),
+    Adapter("peekable", "Peekable", "I extends Iterator<T, I>", "Peekable<T, S> peekable()", "new Peekable<>(self())",
+            "private final I iter;\n    private Option<T> peeked;      // null: nothing was read ahead",
+            "Peekable(I iter) {\n        this.iter = iter;\n    }",
+            """if (peeked == null) return iter.next();
+        Option<T> item = peeked;
+        peeked = null;
+        return item;""", extra="""
+    /**
+     * {@code core::iter::Peekable::peek}: the next item, without taking it.
+     *
+     * <p>Rust yields a reference to the item; here the value.
+     */
+    @Rust("#peek")
+    public Option<T> peek() {
+        if (peeked == null) peeked = iter.next();
+        return peeked;
+    }
+
+    /**
+     * {@code core::iter::Peekable::next_if}: the next item if the function accepts it; else it stays.
+     */
+    @Rust("#next_if")
+    public Option<T> nextIf(Predicate<T> func) {
+        Option<T> item = next();
+        if (item.isSome() && func.test(item.unwrap())) return item;
+        peeked = item;
+        return Option.none();
+    }
+"""),
 ]
 # The item of an adapter, where it is not T.
-ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B"}
+ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B"}
 IMPORTS = """import dev.rjc.runtime.Option;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
@@ -190,7 +301,7 @@ public interface Iterator<T, S extends Iterator<T, S>> {{
 
 
 def double_ended_interface(items):
-    for name in ("next_back", "nth_back"):
+    for name in ("next_back", "nth_back", "rfind", "rfold"):
         if not families.usable(items, f"{DOUBLE_ENDED}::{name}"):
             raise ValueError(f"{DOUBLE_ENDED}::{name} has a rule but is not a stable function on every packaged target")
     if not families.usable(items, f"{ITERATOR}::rev"):
@@ -217,6 +328,13 @@ public interface DoubleEndedIterator<T, S extends DoubleEndedIterator<T, S>> ext
             if (nextBack().isNone()) return Option.none();
         }
         return nextBack();''')}
+{method(f"{DOUBLE_ENDED}::rfind", "Option<T> rfind(Predicate<T> predicate)", '''for (Option<T> item = nextBack(); item.isSome(); item = nextBack()) {
+            if (predicate.test(item.unwrap())) return item;
+        }
+        return Option.none();''')}
+{method(f"{DOUBLE_ENDED}::rfold", "<B> B rfold(B init, BiFunction<B, T, B> f)", '''B accumulated = init;
+        for (Option<T> item = nextBack(); item.isSome(); item = nextBack()) accumulated = f.apply(accumulated, item.unwrap());
+        return accumulated;''')}
 {method(f"{ITERATOR}::rev", "Rev<T, S> rev()", "return new Rev<>(self());", MOVED)}}}
 """
 
@@ -245,7 +363,7 @@ public final class {adapter.name}<T, {adapter.parameters}> implements Iterator<{
     @Override public Option<{item}> next() {{
         {adapter.next_body}
     }}
-}}
+{adapter.extra}}}
 """
 
 
@@ -302,8 +420,17 @@ STEPS = [
     ("map", ".map(|v| v.val() * 2)", ".map(v -> val(v) * 2)", None, "other"),
     ("filter", ".filter(|v| v.val() % 2 != 0)", ".filter(v -> val(v) % 2 != 0)", None, None),
     ("rev", ".rev()", ".rev()", "ends", None),
+    ("takewhile", ".take_while(|v| v.val() < 7)", ".takeWhile(v -> val(v) < 7)", None, None),
+    ("skipwhile", ".skip_while(|v| v.val() < 3)", ".skipWhile(v -> val(v) < 3)", None, None),
+    ("mapwhile", ".map_while(|v| if v.val() < 7 { Some(v.val() + 1) } else { None })", ".mapWhile(v -> when(val(v) < 7, val(v) + 1))", None, "other"),
+    ("filtermap", ".filter_map(|v| if v.val() % 2 != 0 { Some(v.val() * 3) } else { None })",
+     ".filterMap(v -> when(val(v) % 2 != 0, val(v) * 3))", None, "other"),
+    ("fuse", ".fuse()", ".fuse()", None, None),
+    ("inspect", ".inspect(|v| SEEN.with(|seen| seen.set(seen.get().wrapping_mul(7).wrapping_add(v.val()))))",
+     ".inspect(v -> seen = seen * 7 + val(v))", None, None),
+    ("peekable", ".peekable()", ".peekable()", None, None),
 ]
-KINDS = ["skip2", "take2", "step2", "chain", "zip", "enumerate", "map", "filter", "rev"]
+KINDS = ["skip2", "take2", "step2", "chain", "zip", "enumerate", "map", "filter", "rev", "takewhile", "skipwhile", "filtermap", "peekable"]
 # (name, Rust expression on PIPE, Java expression on PIPE)
 ENDS = [
     ("count", "format!(\"{:?}\", PIPE.count())", "show(PIPE.count())"),
@@ -318,11 +445,33 @@ ENDS = [
      "show(PIPE.fold(0L, (sum, v) -> sum * 3 + val(v)))"),
     ("reduce", "format!(\"{:?}\", PIPE.reduce(|a, b| if a.val() >= b.val() { a } else { b }))",
      "show(PIPE.reduce((a, b) -> val(a) >= val(b) ? a : b))"),
+    ("find_map", "format!(\"{:?}\", PIPE.find_map(|v| if v.val() > 2 { Some(v.val() * 2) } else { None }))",
+     "show(PIPE.findMap(v -> when(val(v) > 2, val(v) * 2)))"),
+    ("max_by_key", "format!(\"{:?}\", PIPE.max_by_key(|v| v.val() % 3))", "show(PIPE.maxByKey(v -> val(v) % 3))"),
+    ("min_by_key", "format!(\"{:?}\", PIPE.min_by_key(|v| v.val() % 3))", "show(PIPE.minByKey(v -> val(v) % 3))"),
+    ("max_by", "format!(\"{:?}\", PIPE.max_by(|a, b| (a.val() / 2).cmp(&(b.val() / 2))))", "show(PIPE.maxBy((a, b) -> order(val(a) / 2, val(b) / 2)))"),
+    ("min_by", "format!(\"{:?}\", PIPE.min_by(|a, b| (a.val() / 2).cmp(&(b.val() / 2))))", "show(PIPE.minBy((a, b) -> order(val(a) / 2, val(b) / 2)))"),
     ("for_each", "{ let mut out: Vec<i64> = Vec::new(); PIPE.for_each(|v| out.push(v.val())); format!(\"{:?}\", out) }",
      "forEach(PIPE)"),
     ("drain", "{ let mut it = PIPE; let mut out: Vec<String> = Vec::new(); while let Some(v) = it.next() { out.push(format!(\"{:?}\", v)); } "
               "out.join(\";\") }", "drain(PIPE)"),
+    # What inspect saw while the chain was read to its end; 0 for a chain without inspect.
+    ("seen", "{ SEEN.with(|seen| seen.set(0)); let _ = PIPE.count(); format!(\"{:?}\", SEEN.with(|seen| seen.get())) }", "seen(PIPE)"),
 ]
+# Ends that need something of the chain: (name, Rust, Java, "ends" or the last step's name).
+SPECIAL_ENDS = [
+    ("rfind", "format!(\"{:?}\", PIPE.rfind(|v| v.val() < 3))", "show(PIPE.rfind(v -> val(v) < 3))", "ends"),
+    ("rfold", "format!(\"{:?}\", PIPE.rfold(0i64, |sum, v| sum.wrapping_mul(3).wrapping_add(v.val())))",
+     "show(PIPE.rfold(0L, (sum, v) -> sum * 3 + val(v)))", "ends"),
+    ("peek", "{ let mut it = PIPE; let first = format!(\"{:?}\", it.peek()); let again = format!(\"{:?}\", it.peek()); "
+             "format!(\"{} {} {:?} {:?} {:?} {:?}\", first, again, it.next_if(|v| v.val() > 2), it.next_if(|v| v.val() > 2), it.next(), it.count()) }",
+     "peeked(PIPE)", "peekable"),
+]
+
+
+def ends_of(pipeline):
+    """The endings a chain is tested with."""
+    return [end[:3] for end in ENDS] + [end[:3] for end in SPECIAL_ENDS if end[3] in pipeline[3]]
 
 
 def pipelines():
@@ -339,7 +488,7 @@ def pipelines():
             item = after or item
             ends = ends and name == "rev"
         else:
-            result.append(("_".join(step[0] for step in chain), rust, java))
+            result.append(("_".join(step[0] for step in chain), rust, java, (["ends"] if ends else []) + [chain[-1][0]]))
     return result
 
 
@@ -348,6 +497,7 @@ def rust_program():
 use std::panic::{{catch_unwind, AssertUnwindSafe}};
 
 static OTHER: [i32; {len(OTHER)}] = {OTHER};
+thread_local! {{ static SEEN: std::cell::Cell<i64> = const {{ std::cell::Cell::new(0) }}; }}
 
 /// One number for an item of any pipeline, so that one closure text fits them all.
 trait Val {{ fn val(&self) -> i64; }}
@@ -364,9 +514,10 @@ fn main() {{
 {''.join(f'        pipeline_{position}(index, data);{chr(10)}' for position in range(len(pipelines())))}    }}
 }}
 """
-    for position, (name, rust, _) in enumerate(pipelines()):
+    for position, pipeline in enumerate(pipelines()):
+        name, rust = pipeline[0], pipeline[1]
         code += f"\n#[inline(never)]\nfn pipeline_{position}(index: usize, data: &[i32]) {{\n"
-        for end, expression, _ in ENDS:
+        for end, expression, _ in ends_of(pipeline):
             code += (f"    let out = catch_unwind(AssertUnwindSafe(|| {expression.replace('PIPE', rust)}))"
                      f".unwrap_or_else(|_| String::from(\"panic\"));\n"
                      f"    println!(\"{name}|{end}\\t{{}}\\t{{}}\", index, out);\n")
@@ -376,10 +527,12 @@ fn main() {{
 
 def test_class():
     found = pipelines()
-    dispatch = "".join(f'            case "{name}" -> pipeline{position}(end, data);\n' for position, (name, _, _) in enumerate(found))
+    dispatch = "".join(f'            case "{pipeline[0]}" -> pipeline{position}(end, data);\n' for position, pipeline in enumerate(found))
     methods = ""
-    for position, (name, _, java) in enumerate(found):
-        arms = "".join(f'            case "{end}" -> {expression.replace("PIPE", java)};\n' for end, _, expression in ENDS)
+    cases = sum(len(ends_of(pipeline)) for pipeline in found) * len(SOURCES)
+    for position, pipeline in enumerate(found):
+        java = pipeline[2]
+        arms = "".join(f'            case "{end}" -> {expression.replace("PIPE", java)};\n' for end, _, expression in ends_of(pipeline))
         methods += f"""
     private static String pipeline{position}(String end, int[] data) {{
         return switch (end) {{
@@ -433,13 +586,37 @@ class RustIterTest {{
             }}
         }}
         assertEquals(PIPELINES, seen.size(), "every generated chain needs cases");
-        assertEquals(PIPELINES * {len(ENDS)} * SOURCES.length, cases);
+        assertEquals({cases}, cases);
     }}
 
     private static String run(String pipeline, String end, int[] data) {{
         return switch (pipeline) {{
 {dispatch}            default -> throw new AssertionError("no generated chain " + pipeline);
         }};
+    }}
+
+    /** What the function given to inspect saw, as the Rust program's SEEN. */
+    private static long seen;
+
+    private static <T, S extends Iterator<T, S>> String seen(Iterator<T, S> iterator) {{
+        seen = 0;
+        iterator.count();
+        return String.valueOf(seen);
+    }}
+
+    private static Option<Long> when(boolean condition, long value) {{
+        return condition ? Option.some(value) : Option.none();
+    }}
+
+    private static Ordering order(long left, long right) {{
+        return left < right ? Ordering.Less : left > right ? Ordering.Greater : Ordering.Equal;
+    }}
+
+    private static <T, I extends Iterator<T, I>> String peeked(Peekable<T, I> iterator) {{
+        String first = show(iterator.peek());
+        String again = show(iterator.peek());
+        return first + " " + again + " " + show(iterator.nextIf(v -> val(v) > 2)) + " " + show(iterator.nextIf(v -> val(v) > 2))
+                + " " + show(iterator.next()) + " " + show(iterator.count());
     }}
 
     private static IterI32 source(int[] data) {{
@@ -549,8 +726,48 @@ NATIVE_ITERATOR.update({
     "filter": (1, True, [f"I: {COPIED}", PREDICATE], ["a0: I", "mut a1: F"],
                "core::iter::Filter<I, impl FnMut(&I::Item) -> bool>", "a0.filter(move |item| a1(RjcItem::java(*item)))"),
 })
+OPTIONAL = f"F: FnMut({JAVA_ITEM}) -> Option<B>"
+COMPARE = f"F: FnMut({JAVA_ITEM}, {JAVA_ITEM}) -> core::cmp::Ordering"
+NATIVE_ITERATOR.update({
+    "findMap": (1, False, [f"I: {ITEMS_OF}", "B", OPTIONAL], ["a0: &mut I", "mut a1: F"], "Option<B>",
+                "a0.find_map(|item| a1(RjcItem::java(item)))"),
+    "maxByKey": (1, True, [f"I: {COPIED}", "B: Ord", f"F: FnMut({JAVA_ITEM}) -> B"], ["a0: I", "mut a1: F"], SOME,
+                 f"a0.max_by_key(|item| a1(RjcItem::java(*item))){CARRY}"),
+    "minByKey": (1, True, [f"I: {COPIED}", "B: Ord", f"F: FnMut({JAVA_ITEM}) -> B"], ["a0: I", "mut a1: F"], SOME,
+                 f"a0.min_by_key(|item| a1(RjcItem::java(*item))){CARRY}"),
+    "maxBy": (1, True, [f"I: {COPIED}", COMPARE], ["a0: I", "mut a1: F"], SOME,
+              f"a0.max_by(|left, right| a1(RjcItem::java(*left), RjcItem::java(*right))){CARRY}"),
+    "minBy": (1, True, [f"I: {COPIED}", COMPARE], ["a0: I", "mut a1: F"], SOME,
+              f"a0.min_by(|left, right| a1(RjcItem::java(*left), RjcItem::java(*right))){CARRY}"),
+    "takeWhile": (1, True, [f"I: {COPIED}", PREDICATE], ["a0: I", "mut a1: F"],
+                  "core::iter::TakeWhile<I, impl FnMut(&I::Item) -> bool>", "a0.take_while(move |item| a1(RjcItem::java(*item)))"),
+    "skipWhile": (1, True, [f"I: {COPIED}", PREDICATE], ["a0: I", "mut a1: F"],
+                  "core::iter::SkipWhile<I, impl FnMut(&I::Item) -> bool>", "a0.skip_while(move |item| a1(RjcItem::java(*item)))"),
+    "mapWhile": (1, True, [f"I: {ITEMS_OF}", "B", OPTIONAL], ["a0: I", "mut a1: F"],
+                 "core::iter::MapWhile<I, impl FnMut(I::Item) -> Option<B>>", "a0.map_while(move |item| a1(RjcItem::java(item)))"),
+    "filterMap": (1, True, [f"I: {ITEMS_OF}", "B", OPTIONAL], ["a0: I", "mut a1: F"],
+                  "core::iter::FilterMap<I, impl FnMut(I::Item) -> Option<B>>", "a0.filter_map(move |item| a1(RjcItem::java(item)))"),
+    "fuse": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Fuse<I>", "a0.fuse()"),
+    "peekable": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Peekable<I>", "a0.peekable()"),
+})
+# The functions an adapter class has of its own.
+NATIVE_OWN = {
+    "Peekable": {
+        "peek": (0, False, [f"I: {COPIED}"], ["a0: &mut core::iter::Peekable<I>"], SOME, f"a0.peek().map(|item| RjcItem::java(*item))"),
+        "nextIf": (1, False, [f"I: {COPIED}", PREDICATE], ["a0: &mut core::iter::Peekable<I>", "mut a1: F"], SOME,
+                   f"a0.next_if(|item| a1(RjcItem::java(*item))){CARRY}"),
+    },
+}
+NATIVE_TYPES.update({
+    "Fuse": ("core::iter::Fuse<{1}>", "Iterator::fuse({1})"),
+    "Peekable": ("core::iter::Peekable<{1}>", "Iterator::peekable({1})"),
+})
 # The closure's type has no name: rustc infers that part of the type of a local.
 NATIVE_TYPES.update({
+    "TakeWhile": ("core::iter::TakeWhile<{1}, _>", "unreachable!()"),
+    "SkipWhile": ("core::iter::SkipWhile<{1}, _>", "unreachable!()"),
+    "MapWhile": ("core::iter::MapWhile<{2}, _>", "unreachable!()"),
+    "FilterMap": ("core::iter::FilterMap<{2}, _>", "unreachable!()"),
     "Map": ("core::iter::Map<{2}, _>", "unreachable!()"),
     "Filter": ("core::iter::Filter<{1}, _>", "unreachable!()"),
 })
@@ -559,6 +776,10 @@ NATIVE_DOUBLE_ENDED = {
     "nextBack": (0, False, [f"I: {BACK}"], ["a0: &mut I"], SOME, f"a0.next_back(){CARRY}"),
     "nthBack": (1, False, [f"I: {BACK}"], ["a0: &mut I", "a1: i64"], SOME, f"a0.nth_back(a1 as usize){CARRY}"),
     "rev": (0, True, ["I: DoubleEndedIterator"], ["a0: I"], "core::iter::Rev<I>", "a0.rev()"),
+    "rfind": (1, False, ["I: DoubleEndedIterator<Item: RjcItem + Copy>", "F: FnMut(<I::Item as RjcItem>::Java) -> bool"],
+              ["a0: &mut I", "mut a1: F"], SOME, f"a0.rfind(|item| a1(RjcItem::java(*item))){CARRY}"),
+    "rfold": (2, True, [f"I: {BACK}", "B", "F: FnMut(B, <I::Item as RjcItem>::Java) -> B"], ["a0: I", "a1: B", "mut a2: F"], "B",
+              "a0.rfold(a1, |accumulated, item| a2(accumulated, RjcItem::java(item)))"),
 }
 
 
@@ -584,6 +805,9 @@ def native_rows(slice_iterators):
     for name in NATIVE_TYPES:
         add(name, "next", NATIVE_ITERATOR["next"])
     add("Rev", "nextBack", NATIVE_DOUBLE_ENDED["nextBack"])
+    for owner, rules in NATIVE_OWN.items():
+        for java_name, rule in rules.items():
+            add(owner, java_name, rule)
     for name in slice_iterators:
         for java_name in ("all", "any", "position"):
             parameters, moves, generics, inputs, result, body = NATIVE_ITERATOR[java_name]
@@ -611,7 +835,12 @@ class Generated:
             self.files[JAVA / f"{adapter.name}.java"] = adapter_class(adapter)
             self.rust_types[adapter.name] = adapter.rust
         # Rules: the functions of the two traits, and next of each adapter.
-        self.rules = len(CONSUMERS) + len(ADAPTERS) + 3 + len(ADAPTERS) + 2
+        for adapter in ADAPTERS:
+            for name in re.findall(r'@Rust\("#(\w+)"\)', adapter.extra):
+                if not families.usable(items, f"{adapter.rust}::{name}"):
+                    raise ValueError(f"{adapter.rust}::{name} has a rule but is not a stable function on every packaged target")
+        own = sum(adapter.extra.count("@Rust(") for adapter in ADAPTERS)
+        self.rules = len(CONSUMERS) + len(ADAPTERS) + 5 + len(ADAPTERS) + 2 + own
         self.count = self.rules + 1         # next of Iterator itself
         self.classes = len(self.rust_types)
         self.rows, self.types = native_rows(slice_iterators), native_types()
