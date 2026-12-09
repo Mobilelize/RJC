@@ -1,0 +1,436 @@
+"""Generate Rust's HashSet<T> and HashMap<K, V> for every primitive key type, with tests against real Rust.
+
+One Java class per element (key) type; the map is generic in its value: HashSetI32, HashMapI32<V>.
+The elements live in a java.util.HashSet or HashMap. What Rust shows beyond the elements is the
+capacity, which follows hashbrown 0.16.1 (the version std 1.94.1 pins, Cargo.toml line 23):
+src/raw/mod.rs capacity_to_buckets 105, bucket_mask_to_capacity 184, shrink_to 889, reserve 955,
+find_or_find_insert_index 1161 (insert reserves one place before it looks for the key),
+reserve_rehash_inner 2781, clear_no_drop 3207, erase 3249. The class keeps hashbrown's bucket count
+and growth_left; capacity() is items + growth_left.
+
+Two limits, stated where they apply:
+- The smallest table depends on hashbrown's group width, 16 with SSE2 on x86_64 and 8 elsewhere,
+  and on the size of an entry. The Java class follows x86_64. A map's entry holds a Java reference
+  for the value, so its smallest table is the one for entries of 4 bytes or more.
+- After a removal Rust marks the slot empty or deleted depending on where the hashes put the
+  neighbouring elements, and a deleted slot is not given back to growth_left. Rust's capacity after
+  a removal is therefore not determined by the calls; the Java class gives the slot back, which is
+  one of Rust's outcomes, and the tests compare the contents only after a removal.
+
+Iteration order is unspecified in Rust; the tests compare sorted contents.
+
+Called by tools/generate_families.py; it has no command line of its own.
+"""
+
+import generate_deque as deque
+import generate_families as families
+import generate_slice
+import generate_vec
+
+JAVA = families.JAVA
+SET = "std::collections::HashSet"
+MAP = "std::collections::HashMap"
+SET_TEST = families.TEST.with_name("RustHashSetTest.java")
+SET_VECTORS = families.VECTORS.with_name("rust-hashset.tsv")
+MAP_TEST = families.TEST.with_name("RustHashMapTest.java")
+MAP_VECTORS = families.VECTORS.with_name("rust-hashmap.tsv")
+ELEMENTS = [t for t in families.ELEMENTS if not families.is_float(t)]
+
+
+def set_class_name(t):
+    return "HashSet" + t.java_class
+
+
+def map_class_name(t):
+    return "HashMap" + t.java_class
+
+
+def min_capacity(entry_bytes):
+    """capacity_to_buckets with 16-wide groups: the smallest capacity a table is given."""
+    return 14 if entry_bytes <= 1 else 7 if entry_bytes <= 3 else 3
+
+
+def table(store, smallest):
+    """hashbrown's bucket count and growth_left, for a class whose elements are in `store`."""
+    return f"""    /** hashbrown's smallest capacity for an entry of this size, with 16-wide groups (x86_64). */
+    private static final int MIN_CAPACITY = {smallest};
+
+    /** hashbrown's bucket count, 0 for its empty singleton, and the places left before it grows. */
+    private int buckets;
+    private int growthLeft;
+
+    /** hashbrown's bucket_mask_to_capacity. */
+    private static int capacityOf(int buckets) {{
+        if (buckets == 0) return 0;
+        int mask = buckets - 1;
+        return mask < 8 ? mask : buckets / 8 * 7;
+    }}
+
+    /** hashbrown's capacity_to_buckets. A table past what a Java array can index panics as an overflow. */
+    private static int bucketsFor(long capacity) {{
+        if (capacity < 0 || capacity > 1L << 28) throw new Panic("Hash table capacity overflow");
+        if (capacity < 15) {{
+            long smallest = Math.max(MIN_CAPACITY, capacity);
+            return smallest < 4 ? 4 : smallest < 8 ? 8 : 16;
+        }}
+        long adjusted = capacity * 8 / 7;
+        return (int) Long.highestOneBit(adjusted - 1) << 1;
+    }}
+
+    /** A table for the given capacity, holding the present elements: with_capacity and resize. */
+    private void table(long capacity) {{
+        if (capacity == 0) {{
+            buckets = 0;
+            growthLeft = 0;
+            return;
+        }}
+        buckets = bucketsFor(capacity);
+        growthLeft = capacityOf(buckets) - {store}.size();
+    }}
+
+    /** hashbrown's reserve: rehash in place when half the table is enough, otherwise grow. */
+    private void reserveFor(long additional) {{
+        if (Long.compareUnsigned(additional, growthLeft) <= 0) return;
+        long items = {store}.size() + additional;
+        if (items < 0) throw new Panic("Hash table capacity overflow");
+        int full = capacityOf(buckets);
+        if (items <= full / 2) growthLeft = full - {store}.size();
+        else table(Math.max(items, full + 1L));
+    }}
+
+    /** hashbrown's shrink_to. */
+    private void shrinkFor(long minCapacity) {{
+        long least = Long.compareUnsigned(minCapacity, {store}.size()) > 0 ? minCapacity : {store}.size();
+        if (least == 0) {{
+            buckets = 0;
+            growthLeft = 0;
+            return;
+        }}
+        if (least < 0 || least > 1L << 28) return;
+        if (bucketsFor(least) < buckets) table(least);
+    }}
+"""
+
+
+COMMON = {
+    "with_capacity": """var made = new {X}();
+        made.table(capacity);
+        return made;""",
+    "capacity": "return {store}.size() + growthLeft;",
+    "len": "return {store}.size();",
+    "is_empty": "return {store}.isEmpty();",
+    "clear": """{store}.clear();
+        growthLeft = capacityOf(buckets);""",
+    "reserve": "reserveFor(additional);",
+    "shrink_to": "shrinkFor(minCapacity);",
+    "shrink_to_fit": "shrinkFor(0);",
+}
+SET_RULES = {
+    "new": "return new {X}();",
+    **COMMON,
+    "insert": """reserveFor(1);
+        if (!set.add(value)) return false;
+        growthLeft--;
+        return true;""",
+    # Equal elements of a primitive type are the same value: the one replaced is the one given.
+    "replace": """reserveFor(1);
+        if (set.contains(value)) return Option.some(value);
+        set.add(value);
+        growthLeft--;
+        return Option.none();""",
+    "contains": "return set.contains(value);",
+    "get": "return set.contains(value) ? Option.some(value) : Option.none();",
+    "remove": """if (!set.remove(value)) return false;
+        growthLeft++;
+        return true;""",
+    "take": "return remove(value) ? Option.some(value) : Option.none();",
+    "retain": """int before = set.size();
+        set.removeIf(value -> !f.test(value));
+        growthLeft += before - set.size();""",
+    "is_disjoint": """for ({W} value : other.set) {
+            if (set.contains(value)) return false;
+        }
+        return true;""",
+    "is_subset": "return other.set.containsAll(set);",
+    "is_superset": "return set.containsAll(other.set);",
+}
+MAP_RULES = {
+    "new": "return new {X}<>();",
+    **{name: body.replace("new {X}()", "new {X}<V>()") for name, body in COMMON.items()},
+    "insert": """reserveFor(1);
+        if (map.containsKey(k)) return Option.some(map.put(k, v));
+        map.put(k, v);
+        growthLeft--;
+        return Option.none();""",
+    "get": "return map.containsKey(k) ? Option.some(map.get(k)) : Option.none();",
+    "get_key_value": "return map.containsKey(k) ? Option.some(new Tuple2<>(k, map.get(k))) : Option.none();",
+    "contains_key": "return map.containsKey(k);",
+    "remove": """if (!map.containsKey(k)) return Option.none();
+        growthLeft++;
+        return Option.some(map.remove(k));""",
+    "remove_entry": "return remove(k).map(value -> new Tuple2<>(k, value));",
+    "retain": """int before = map.size();
+        map.entrySet().removeIf(entry -> !f.test(entry.getKey(), entry.getValue()));
+        growthLeft += before - map.size();""",
+}
+REMOVING = ("remove", "take", "retain", "remove_entry")
+BORROWED = "Rust takes any borrowed form Q of the key; here the key type itself"
+SET_ADAPTED = {**{name: BORROWED for name in ("contains", "get", "remove", "take")},
+               **{name: "the other set is a HashSet of the same element type with the default hasher: this class"
+                  for name in ("is_disjoint", "is_subset", "is_superset")},
+               "new": "RandomState is the only hasher", "with_capacity": "RandomState is the only hasher"}
+MAP_ADAPTED = {**{name: BORROWED for name in ("get", "get_key_value", "contains_key", "remove", "remove_entry")},
+               "retain": "the predicate reads the value; Rust's may change it through &mut V",
+               "new": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
+               "with_capacity": "RandomState is the only hasher; a static method of a class generic in V declares V itself"}
+NOT_PROVIDED = {
+    **{name: "needs an iterator class" for name in ("iter", "iter_mut", "drain", "extract_if", "keys", "values", "values_mut",
+                                                    "into_keys", "into_values", "union", "intersection", "difference",
+                                                    "symmetric_difference")},
+    **{name: "a hasher other than RandomState" for name in ("hasher", "with_hasher", "with_capacity_and_hasher")},
+    **{name: "gives &mut V or an entry" for name in ("get_mut", "entry", "get_disjoint_mut", "get_disjoint_unchecked_mut")},
+    "try_reserve": "TryReserveError",
+}
+STATES = [(0, 0, []), (0, 0, [5]), (2, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (16, 0, [3, 1, 2, 8, 6])]
+
+
+class SetMember(deque.Member):
+    PATH, SHORT = SET, "HashSet"
+    CONTENTS_ONLY = REMOVING
+
+    @staticmethod
+    def class_of(t):
+        return set_class_name(t)
+
+    @staticmethod
+    def body_of(t, name):
+        return SET_RULES[name].replace("{X}", set_class_name(t)).replace("{W}", t.wrapper).replace("{store}", "set")
+
+    @staticmethod
+    def adapted(name):
+        return SET_ADAPTED.get(name)
+
+    @staticmethod
+    def states_of(t, other):
+        return STATES[:4] if other else STATES
+
+    @staticmethod
+    def fixed_of(t):
+        return {"Q": t.rust}
+
+
+class MapMember(deque.Member):
+    PATH, SHORT = MAP, "HashMap"
+    RUST_ARGUMENTS = "{t}, i32"
+    CONTENTS_ONLY = REMOVING
+
+    def __init__(self, t, name, items, rules):
+        super().__init__(t, name, items, rules)
+        if self.translation.static:
+            self.translation.type_parameters = ["V"] + self.translation.type_parameters
+
+    @staticmethod
+    def class_of(t):
+        return map_class_name(t)
+
+    @classmethod
+    def self_class_of(cls, t):
+        return map_class_name(t) + "<V>"
+
+    @classmethod
+    def java_type_of(cls, t):
+        return map_class_name(t) + "<Integer>"
+
+    @staticmethod
+    def body_of(t, name):
+        return MAP_RULES[name].replace("{X}", map_class_name(t)).replace("{store}", "map")
+
+    @staticmethod
+    def adapted(name):
+        return MAP_ADAPTED.get(name)
+
+    @staticmethod
+    def states_of(t, other):
+        return STATES[:4] if other else STATES
+
+    @staticmethod
+    def fixed_of(t):
+        return {"Q": t.rust}
+
+
+# A state is capacity:0:elements: with_capacity, then the elements inserted in order.
+SET_RUST = """fn make_hashset<T: std::hash::Hash + Eq + Copy>(capacity: usize, _pops: usize, items: &[T], _filler: T) -> HashSet<T> {
+    let mut set = HashSet::with_capacity(capacity);
+    for &item in items { set.insert(item); }
+    set
+}
+
+fn contents_hashset<T: Debug + Ord>(set: &HashSet<T>) -> String {
+    let mut items: Vec<&T> = set.iter().collect();
+    items.sort();
+    format!("{:?}", items)
+}
+
+fn state_hashset<T: Debug + Ord>(set: &HashSet<T>) -> String {
+    format!("{}:{}", set.capacity(), contents_hashset(set))
+}
+
+"""
+MAP_RUST = """fn make_hashmap<K: std::hash::Hash + Eq + Copy>(capacity: usize, _pops: usize, items: &[K], _filler: K) -> HashMap<K, i32> {
+    let mut map = HashMap::with_capacity(capacity);
+    for (index, &key) in items.iter().enumerate() { map.insert(key, index as i32 * 10); }
+    map
+}
+
+fn contents_hashmap<K: Debug + Ord>(map: &HashMap<K, i32>) -> String {
+    let mut items: Vec<(&K, &i32)> = map.iter().collect();
+    items.sort();
+    let shown: Vec<String> = items.iter().map(|(key, value)| format!("{:?}: {}", key, value)).collect();
+    format!("{{{}}}", shown.join(", "))
+}
+
+fn state_hashmap<K: Debug + Ord>(map: &HashMap<K, i32>) -> String {
+    format!("{}:{}", map.capacity(), contents_hashmap(map))
+}
+
+"""
+
+
+def set_make(t):
+    return f"""        var made = {set_class_name(t)}.withCapacity(Long.parseLong(parts[0]));
+        if (!parts[2].isEmpty()) {{
+            for (String element : parts[2].split(";")) made.insert({families.java_parse(t.carrier, "element")});
+        }}
+        return made;"""
+
+
+def map_make(t):
+    return f"""        var made = {map_class_name(t)}.<Integer>withCapacity(Long.parseLong(parts[0]));
+        if (!parts[2].isEmpty()) {{
+            String[] keys = parts[2].split(";");
+            for (int index = 0; index < keys.length; index++) made.insert({families.java_parse(t.carrier, "keys[index]")}, index * 10);
+        }}
+        return made;"""
+
+
+SET_SPEC = deque.Spec("HashSet", SetMember, "RustHashSetTest", "rust-hashset.tsv", SET_RUST, set_make,
+                      lambda t: 'return made.capacity() + ":" + made.sorted();', lambda t: "return made.sorted();")
+MAP_SPEC = deque.Spec("HashMap", MapMember, "RustHashMapTest", "rust-hashmap.tsv", MAP_RUST, map_make,
+                      lambda t: 'return made.capacity() + ":" + made.sorted();', lambda t: "return made.sorted();")
+
+
+def set_class(t, group):
+    name, w = set_class_name(t), t.wrapper
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.util.function.Predicate;
+
+/**
+ * Rust's {{@code HashSet<{t.rust}>}} with the default hasher: an unordered set of {{@code {t.carrier}}}. Java
+ * generics cannot hold a primitive, so each element type has its own class.
+ *
+ * <p>The capacity follows hashbrown's tables (x86_64 group width); after a removal Rust may keep a
+ * slot that this class gives back, which Rust allows. The order of the elements is unspecified, as
+ * in Rust. Where Rust panics, these methods throw {{@link Panic}}.
+ */
+@Rust(value = "{SET}", instance = "HashSet<{t.rust}>", part = "HashSet<{t.rust}>")
+public final class {name} {{
+    private final java.util.HashSet<{w}> set = new java.util.HashSet<>();
+{table("set", min_capacity(t.width // 8))}
+    private {name}() {{
+    }}
+
+    /** The elements in {{@code {t.rust}}}'s order, as a sorted Debug list. Not a Rust function. */
+    public String sorted() {{
+        var ordered = new java.util.ArrayList<>(set);
+        ordered.sort((a, b) -> {t.compare('a', 'b')});
+        var text = new StringBuilder("[");
+        for ({w} value : ordered) {{
+            if (text.length() > 1) text.append(", ");
+            text.append({generate_vec.shown(t, "value")});
+        }}
+        return text.append(']').toString();
+    }}
+
+{chr(10).join(member.java() for member in group)}}}
+"""
+
+
+def map_class(t, group):
+    name, w = map_class_name(t), t.wrapper
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.util.function.BiPredicate;
+
+/**
+ * Rust's {{@code HashMap<{t.rust}, V>}} with the default hasher: an unordered map from {{@code {t.carrier}}}
+ * keys to values of any class. Java generics cannot hold a primitive key, so each key type has its
+ * own class; the value is the type parameter.
+ *
+ * <p>The capacity follows hashbrown's tables (x86_64 group width, entries of 4 bytes or more);
+ * after a removal Rust may keep a slot that this class gives back, which Rust allows. The order of
+ * the entries is unspecified, as in Rust.
+ */
+@Rust(value = "{MAP}", instance = "HashMap<{t.rust}>", part = "HashMap<{t.rust}>")
+public final class {name}<V> {{
+    private final java.util.HashMap<{w}, V> map = new java.util.HashMap<>();
+{table("map", min_capacity(4))}
+    private {name}() {{
+    }}
+
+    /** The entries in the key type's order, as {{@code {{k: v, ...}}}}. Not a Rust function. */
+    public String sorted() {{
+        var keys = new java.util.ArrayList<>(map.keySet());
+        keys.sort((a, b) -> {t.compare('a', 'b')});
+        var text = new StringBuilder("{{");
+        for ({w} key : keys) {{
+            if (text.length() > 1) text.append(", ");
+            text.append({generate_vec.shown(t, "key")}).append(": ").append(map.get(key));
+        }}
+        return text.append('}}').toString();
+    }}
+
+{chr(10).join(member.java() for member in group)}}}
+"""
+
+
+def translator(items):
+    rules = generate_slice.translator(items)
+    for t in families.ELEMENTS:
+        for form in ("HashSet<{t}>", "HashSet<{t}, RandomState>", "HashSet<{t}, S, A>"):
+            for prefix in ("", "std::collections::"):
+                rules.instances[prefix + form.format(t=t.rust)] = set_class_name(t)
+        for form in ("HashMap<{t}, V>", "HashMap<{t}, V, RandomState>", "HashMap<{t}, V, S, A>"):
+            for prefix in ("", "std::collections::"):
+                rules.instances[prefix + form.format(t=t.rust)] = map_class_name(t) + "<V>"
+    return rules
+
+
+class Generated:
+    """Everything the HashSet or HashMap rules produce, for tools/generate_families.py."""
+
+    def __init__(self, items, kind):
+        rules = translator(items)
+        path, table_rules, member, spec, naming, test, make = (
+            (SET, SET_RULES, SetMember, SET_SPEC, set_class_name, SET_TEST, set_class) if kind == "set" else
+            (MAP, MAP_RULES, MapMember, MAP_SPEC, map_class_name, MAP_TEST, map_class))
+        for name in table_rules:
+            if not families.usable(items, f"{path}::{name}"):
+                raise ValueError(f"{path}::{name} has a rule but is not a stable function on every packaged target")
+        self.spec = spec
+        self.groups = {t.rust: [member(t, name, items, rules) for name in table_rules] for t in ELEMENTS}
+        self.files = {JAVA / f"{naming(families.ELEMENT[rust])}.java": make(families.ELEMENT[rust], group)
+                      for rust, group in self.groups.items()}
+        self.files[test] = deque.test_class(self.groups, spec)
+        self.rust_types = {naming(families.ELEMENT[rust]): path for rust in self.groups}
+        self.count = sum(len(group) for group in self.groups.values())
+        self.rules = len(table_rules)
+        self.classes = len(self.groups)
+        self.rows, self.types = [], ()
+
+    def rust_program(self):
+        return deque.rust_program(self.groups, self.spec)

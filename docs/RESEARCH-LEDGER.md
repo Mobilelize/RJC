@@ -2555,3 +2555,40 @@ is MIT OR Apache-2.0; no implementation was copied.
   minutes; split into one function per member, the whole program
   compiles in about 1 minute.
 
+### Collections part 1 (2026-12-09)
+
+- Verified from source (rust-src 1.94.1 `vec_deque/mod.rs`):
+  - Every operation keeps the elements at `head..head+len` modulo the
+    capacity, so the state Rust exposes is (capacity, head, elements).
+  - `clear` resets the head to 0 (1920).
+  - `insert` and `remove` move whichever side is shorter (2405, 2485).
+  - Agreement on 16,032 cases, including wrapped states.
+- Verified from source (`binary_heap/mod.rs`):
+  - `pop` uses `sift_down_to_bottom`, then `sift_up` (836).
+  - `retain` rebuilds from the first removed index (1000, 494).
+  - `append` swaps the heaps when the receiver is shorter (938).
+  - Agreement on 1,870 cases.
+
+### Collections part 2 (2026-12-09)
+
+- Verified: what a `BTreeSet`/`BTreeMap` shows a caller (Debug,
+  first/last, pop, split_off, append, retain) depends only on the
+  elements and the key order, never on the node layout. Agreement on
+  3,970 cases, including unsigned keys whose Java carriers are
+  negative.
+
+### Collections part 3 (2026-12-09)
+
+- Pinned: hashbrown 0.16.1 (cargo registry copy), the version in
+  `library/std/Cargo.toml` line 23 of rust-src 1.94.1.
+- Verified from source:
+  - `find_or_find_insert_index` (raw/mod.rs 1161) reserves before the
+    lookup.
+  - `erase` (3249) chooses EMPTY or DELETED from the neighbouring
+    groups, so capacity after a removal depends on hash placement.
+- Verified by differential tests: capacity after with_capacity,
+  inserts, reserve, shrink_to and clear agrees on 4,590 cases on
+  x86_64.
+- Hypothesis, not tested: on 8-wide-group targets (aarch64 NEON) the
+  smallest tables differ.
+

@@ -455,6 +455,131 @@ in `tools/generate_vec.py`.
 Totals: 5,013 functions, 5,015 members callable natively, 447,440
 rustc cases.
 
+### D-2026-12-09-18 — Collections batch, part 3: HashSet and HashMap
+
+Implemented 2026-12-09, in `tools/generate_hash.py`.
+
+- **Classes:**
+  - `HashSet<T>` is one class per key type (19 functions).
+  - `HashMap<K, V>` is one class per key type, generic in `V`
+    (16 functions).
+  - Only the default hasher (`RandomState`) is provided.
+- **Capacity follows hashbrown 0.16.1,** the version std 1.94.1 pins
+  (`library/std/Cargo.toml` 23). Rules from `src/raw/mod.rs`:
+  `capacity_to_buckets` 105, `bucket_mask_to_capacity` 184,
+  `shrink_to` 889, `reserve` 955, `reserve_rehash_inner` 2781,
+  `clear_no_drop` 3207.
+  - `insert` and `replace` reserve one place before they look up the
+    key (`find_or_find_insert_index` 1161), so re-inserting a present
+    key can grow a full table. The Java class does the same.
+  - The class keeps the bucket count and `growth_left`;
+    `capacity() = items + growth_left`.
+- **Stated limits:**
+  1. The smallest table depends on the group width (16 with SSE2 on
+     x86_64, 8 elsewhere) and on entry size. Java follows x86_64:
+     capacity 14 for 1-byte keys, 7 for 2-byte keys, 3 otherwise.
+     Map entries hold a reference, so 3.
+  2. After a removal, Rust marks the slot EMPTY or DELETED depending on
+     where the hashes (random per process) put the neighbours (`erase`
+     3249), and a DELETED slot is not returned to `growth_left`. So
+     Rust's capacity after a removal is not determined by the calls.
+     Java returns the slot, which is one of Rust's outcomes. The tests
+     compare contents only after `remove`/`take`/`retain`/`remove_entry`
+     (the shared `CONTENTS_ONLY` hook).
+  3. Iteration order is unspecified, so the tests compare sorted
+     contents.
+- **Tests:** 4,590 cases, all equal. Verified examples: `u8`
+  `with_capacity(1)` → 14; `i64` → 3; `shrink_to_fit` of 5 elements →
+  7.
+- **Not done (recorded):**
+  - Iterators and set operations.
+  - `entry` and `get_mut`.
+  - Custom hashers.
+  - `try_reserve`.
+  - Native forms.
+
+### D-2026-12-09-17 — Collections batch, part 2: BTreeSet and BTreeMap
+
+Implemented 2026-12-09, in `tools/generate_btree.py`.
+
+- **Classes:**
+  - `BTreeSet<T>` is one class per `Ord` element type (20 functions).
+  - `BTreeMap<K, V>` is one class per key type, generic in the value:
+    `BTreeMapI32<V>` (17 functions).
+- **Representation:** a `java.util.TreeSet`/`TreeMap` ordered by the
+  key type's `Ord`, unsigned for the unsigned types.
+  - A B-tree shows a caller nothing of its nodes, only the elements in
+    order, so the nodes are not copied.
+  - The boxed form is a first form: it stays unless measurement shows
+    a cost.
+  - `retain` visits in ascending order.
+  - `append` lets the other map's values win.
+  - `split_off` keeps keys below the given key.
+- **Translator use:**
+  - The instance `BTreeMap<i32>` binds only the key, so `V` stays a
+    Java type parameter.
+  - `fixed={"Q": key}` turns Rust's borrowed key `Q` into the key type.
+    This is stated as `adapted` on each function, as are the generic
+    static `new` and the same-class `other` parameters.
+- **Tests:**
+  - States are built by inserts. Map values are 10 × the key's
+    position.
+  - Debug text is compared after every call.
+  - 3,970 cases, all equal.
+- **Shared machinery** (`generate_deque.Member`/`Spec`) gained hooks:
+  `fixed_of`, `self_class_of`, `java_type_of`, `RUST_ARGUMENTS`, `K`/`V`
+  inputs, key-value predicates, and borrowed second collections.
+- **Not done (recorded):**
+  - Iterators and set operations (`iter`, `range`, `keys`, `values`,
+    `union`, `intersection`, `difference`, `symmetric_difference`).
+  - `entry` and the `&mut V` functions.
+  - `extract_if`.
+
+### D-2026-12-09-16 — Collections batch, part 1: VecDeque and BinaryHeap
+
+Implemented 2026-12-09.
+
+- **Generators:**
+  - `tools/generate_deque.py` gives `VecDeque<T>` (41 functions); its
+    `Member` and `Spec` form the shared test machinery for collections.
+  - `tools/generate_heap.py` gives `BinaryHeap<T>` (18 functions, `Ord`
+    element types only).
+  - One class per primitive element type, as for `Vec` (primitive
+    arrays, no boxing).
+- **The layout is observable,** so it follows Rust:
+  - `VecDeque` always keeps its elements at physical `head..head+len`
+    modulo the capacity. Its state is therefore (capacity, head,
+    elements).
+  - The Java class keeps those three and changes head and capacity by
+    Rust's rules. These are `handle_capacity_increase`, insert and
+    remove moving the shorter side, `shrink_to`, `make_contiguous`,
+    `rotate_*`, and `clear` resetting the head (rust-src 1.94.1
+    `vec_deque/mod.rs`; line ranges in the generator).
+  - Rust's `wrap_copy` steps are not copied: where elements end up
+    follows from the head.
+  - `binary_search_by` and `partition_point` search the back half
+    first, as Rust does, so the index found among equal elements
+    depends on the layout and matches.
+  - `BinaryHeap` moves elements by Rust's `sift_up`,
+    `sift_down_range`, `sift_down_to_bottom` and `rebuild_tail`
+    (including its 2048 heuristic). `append` swaps the heaps first, as
+    Rust does, so `as_slice` and `into_vec` give Rust's order.
+- **Tests:**
+  - Each state is built the same way in both languages: `with_capacity`,
+    pushes and pops that move the head (some states wrap), then pushes.
+  - Capacity plus `as_slices` (or `as_slice`) is compared after every
+    call.
+  - Closures are Rust `fn` pointers in arrays, so the cases are not
+    unrolled.
+  - 17,902 cases, all equal.
+- **Not done (recorded):**
+  - `&mut T` access (`get_mut`, `front_mut`, `iter_mut`, `peek_mut`).
+  - The iterators (`iter`, `range`, `drain`).
+  - `try_reserve*`.
+  - Native forms.
+- **Coverage:** 2,604 Rust items provided. `VecDeque` has 10 members
+  left, `BinaryHeap` 5.
+
 ### D-2026-12-09-15 — Slice batch, part 2: closures and part iterators
 
 Implemented 2026-12-09, as rules in `tools/generate_slice.py`. Slices

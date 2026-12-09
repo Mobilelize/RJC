@@ -1,0 +1,281 @@
+"""Generate Rust's BinaryHeap<T> for every primitive element type that is Ord, with tests against real Rust.
+
+One Java class per element type, as for Vec: BinaryHeap<i32> is BinaryHeapI32, a max-heap in a
+growable array. as_slice and into_vec show the order of the array, so the Java class moves elements
+by Rust's steps: rust-src 1.94.1 alloc/src/collections/binary_heap/mod.rs, pop 652, push 686,
+into_sorted_vec 713, sift_up 747, sift_down_range 778, sift_down 820, sift_down_to_bottom 836,
+rebuild_tail 873, rebuild 909, append 938, retain 1000 (with RebuildOnDrop 494). Comparisons are
+the element type's Ord, unsigned for the unsigned types; float elements are not Ord and have no heap.
+The capacity is the inner Vec's, which grows by the Vec rule.
+
+The tests share the collection machinery of tools/generate_deque.py: each state is built by pushes
+in order in both languages, and the result, the capacity and as_slice are compared after every call.
+
+Called by tools/generate_families.py; it has no command line of its own.
+"""
+
+import generate_deque as deque
+import generate_families as families
+import generate_slice
+import generate_vec
+
+JAVA = families.JAVA
+TEST = families.TEST.with_name("RustHeapTest.java")
+VECTORS = families.VECTORS.with_name("rust-heap.tsv")
+HEAP = "alloc::collections::BinaryHeap"
+
+
+def class_name(t):
+    return "BinaryHeap" + t.java_class
+
+
+RULES = {
+    "new": "return new {H}(0);",
+    "with_capacity": "return new {H}(checked(capacity));",
+    **{name: generate_vec.RULES[name] for name in ("len", "capacity", "is_empty", "clear", "reserve", "reserve_exact",
+                                                   "shrink_to_fit", "shrink_to")},
+    "peek": "return length == 0 ? Option.none() : Option.some(data[0]);",
+    "push": """if (length == data.length) grow(length + 1L);
+        data[length++] = item;
+        siftUp(0, length - 1);""",
+    "pop": """if (length == 0) return Option.none();
+        {C} item = data[--length];
+        if (length > 0) {
+            {C} top = data[0];
+            data[0] = item;
+            item = top;
+            siftDownToBottom(0);
+        }
+        return Option.some(item);""",
+    "as_slice": "return new {S}(data, 0, length);",
+    "into_vec": """var vec = {VEC}.withCapacity(data.length);
+        for (int index = 0; index < length; index++) vec.push(data[index]);
+        length = 0;
+        return vec;""",
+    "into_sorted_vec": """for (int end = length - 1; end > 0; end--) {
+            {C} value = data[0];
+            data[0] = data[end];
+            data[end] = value;
+            siftDownRange(0, end);
+        }
+        return intoVec();""",
+    # The larger heap keeps its array; Rust swaps the two heaps first.
+    "append": """if (other == this) throw new IllegalArgumentException("a heap cannot be appended to itself");
+        if (length < other.length) {
+            {C}[] array = data;
+            data = other.data;
+            other.data = array;
+            int count = length;
+            length = other.length;
+            other.length = count;
+        }
+        int start = length;
+        reserve(other.length);
+        System.arraycopy(other.data, 0, data, length, other.length);
+        length += other.length;
+        other.length = 0;
+        rebuildTail(start);""",
+    "retain": """int kept = 0, rebuildFrom = length;
+        for (int index = 0; index < length; index++) {
+            if (f.test(data[index])) data[kept++] = data[index];
+            else if (index < rebuildFrom) rebuildFrom = index;
+        }
+        length = kept;
+        rebuildTail(rebuildFrom);""",
+}
+ADAPTED = {
+    "into_vec": "Rust moves the heap into the Vec; here the heap is left empty",
+    "into_sorted_vec": "Rust moves the heap into the Vec; here the heap is left empty",
+}
+NOT_PROVIDED = {"iter": "needs an iterator class", "drain": "needs an iterator class", "peek_mut": "PeekMut gives &mut T",
+                "try_reserve": "TryReserveError", "try_reserve_exact": "TryReserveError"}
+
+
+def body(t, name):
+    return (RULES[name].replace("{C}", t.carrier).replace("{H}", class_name(t)).replace("{S}", generate_slice.shared_class(t))
+            .replace("{VEC}", generate_vec.class_name(t)))
+
+
+STATES = [(0, 0, []), (1, 0, [5]), (4, 0, [1, 2, 3]), (8, 0, [7, 7, 9, 4, 1]), (3, 0, [3, 1, 2, 2, 8, 6, 9, 9])]
+
+
+class HeapMember(deque.Member):
+    PATH, SHORT = HEAP, "BinaryHeap"
+
+    @staticmethod
+    def class_of(t):
+        return class_name(t)
+
+    @staticmethod
+    def body_of(t, name):
+        return body(t, name)
+
+    @staticmethod
+    def adapted(name):
+        return ADAPTED.get(name)
+
+    @staticmethod
+    def states_of(t, other):
+        return STATES[:3] if other else STATES
+
+
+RUST = """fn make_binaryheap<T: Ord>(capacity: usize, _pops: usize, items: &[T], _filler: T) -> BinaryHeap<T> where T: Copy {
+    let mut heap = BinaryHeap::with_capacity(capacity);
+    for &item in items { heap.push(item); }
+    heap
+}
+
+fn state_binaryheap<T: Debug>(heap: &BinaryHeap<T>) -> String {
+    format!("{}:{:?}", heap.capacity(), heap.as_slice())
+}
+
+"""
+
+
+def java_make(t):
+    return f"""        var made = {class_name(t)}.withCapacity(Long.parseLong(parts[0]));
+        if (!parts[2].isEmpty()) {{
+            for (String element : parts[2].split(";")) made.push({families.java_parse(t.carrier, "element")});
+        }}
+        return made;"""
+
+
+def java_state(t):
+    return 'return made.capacity() + ":" + made.asSlice();'
+
+
+SPEC = deque.Spec("BinaryHeap", HeapMember, "RustHeapTest", "rust-heap.tsv", RUST, java_make, java_state)
+
+
+def heap_class(t, group):
+    name, c = class_name(t), t.carrier
+    less_equal = lambda a, b: f"{t.compare(a, b)} <= 0"
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.util.Arrays;
+import java.util.function.Predicate;
+
+/**
+ * Rust's {{@code BinaryHeap<{t.rust}>}}: a max-heap of {{@code {c}}} in a growable array. Java generics
+ * cannot hold a primitive, so each element type has its own class.
+ *
+ * <p>The array is in the order Rust's heap keeps, because the elements move by Rust's steps;
+ * {{@code as_slice}} and {{@code into_vec}} show it. Elements compare by {{@code {t.rust}}}'s order. Where
+ * Rust panics, these methods throw {{@link Panic}}.
+ */
+@Rust(value = "{HEAP}", instance = "BinaryHeap<{t.rust}>", part = "BinaryHeap<{t.rust}>")
+public final class {name} {{
+{generate_vec.owned_buffer(name, c, 8 if t.width == 8 else 4)}
+    /** Rust's sift_up: moves the element at pos up while it is greater than its parent. */
+    private int siftUp(int start, int pos) {{
+        {c} element = data[pos];
+        while (pos > start) {{
+            int parent = (pos - 1) / 2;
+            if ({less_equal('element', 'data[parent]')}) break;
+            data[pos] = data[parent];
+            pos = parent;
+        }}
+        data[pos] = element;
+        return pos;
+    }}
+
+    /** Rust's sift_down_range: moves the element at pos down, within [0, end). */
+    private int siftDownRange(int pos, int end) {{
+        {c} element = data[pos];
+        int child = 2 * pos + 1;
+        int last = end >= 2 ? end - 2 : 0;
+        while (child <= last) {{
+            if ({less_equal('data[child]', 'data[child + 1]')}) child++;
+            if ({t.compare('element', 'data[child]')} >= 0) {{
+                data[pos] = element;
+                return pos;
+            }}
+            data[pos] = data[child];
+            pos = child;
+            child = 2 * pos + 1;
+        }}
+        if (child == end - 1 && {t.compare('element', 'data[child]')} < 0) {{
+            data[pos] = data[child];
+            pos = child;
+        }}
+        data[pos] = element;
+        return pos;
+    }}
+
+    /** Rust's sift_down_to_bottom: down to a leaf without comparing, then up. */
+    private void siftDownToBottom(int pos) {{
+        int end = length, start = pos;
+        {c} element = data[pos];
+        int child = 2 * pos + 1;
+        int last = end >= 2 ? end - 2 : 0;
+        while (child <= last) {{
+            if ({less_equal('data[child]', 'data[child + 1]')}) child++;
+            data[pos] = data[child];
+            pos = child;
+            child = 2 * pos + 1;
+        }}
+        if (child == end - 1) {{
+            data[pos] = data[child];
+            pos = child;
+        }}
+        data[pos] = element;
+        siftUp(start, pos);
+    }}
+
+    /** Rust's rebuild_tail: restores the heap after the elements from start on changed. */
+    private void rebuildTail(int start) {{
+        if (start == length) return;
+        int tail = length - start;
+        boolean rebuild = start < tail || (length <= 2048
+                ? 2L * length < (long) tail * (31 - Integer.numberOfLeadingZeros(start))
+                : 2L * length < tail * 11L);
+        if (rebuild) {{
+            for (int n = length / 2; n > 0; ) siftDownRange(--n, length);
+        }} else {{
+            for (int index = start; index < length; index++) siftUp(0, index);
+        }}
+    }}
+
+    /** The array in heap order, as Rust's {{@code Debug}} prints the heap. */
+    @Override public String toString() {{
+        return new {generate_slice.shared_class(t)}(data, 0, length).toString();
+    }}
+
+{chr(10).join(member.java() for member in group)}}}
+"""
+
+
+def translator(items):
+    rules = generate_slice.translator(items)
+    for t in families.ELEMENTS:
+        rules.instances[f"BinaryHeap<{t.rust}>"] = class_name(t)
+        rules.instances[f"Vec<{t.rust}, A>"] = generate_vec.class_name(t)
+        rules.instances[f"Vec<{t.rust}>"] = generate_vec.class_name(t)
+    return rules
+
+
+ELEMENTS = [t for t in families.ELEMENTS if not families.is_float(t)]
+
+
+class Generated:
+    """Everything these rules produce, for tools/generate_families.py."""
+
+    def __init__(self, items):
+        rules = translator(items)
+        for name in RULES:
+            if not families.usable(items, f"{HEAP}::{name}"):
+                raise ValueError(f"{HEAP}::{name} has a rule but is not a stable function on every packaged target")
+        self.groups = {t.rust: [HeapMember(t, name, items, rules) for name in RULES] for t in ELEMENTS}
+        self.files = {JAVA / f"{class_name(families.ELEMENT[rust])}.java": heap_class(families.ELEMENT[rust], group)
+                      for rust, group in self.groups.items()}
+        self.files[TEST] = deque.test_class(self.groups, SPEC)
+        self.rust_types = {class_name(families.ELEMENT[rust]): HEAP for rust in self.groups}
+        self.count = sum(len(group) for group in self.groups.values())
+        self.rules = len(RULES)
+        self.classes = len(self.groups)
+        self.rows, self.types = [], ()
+
+    def rust_program(self):
+        return deque.rust_program(self.groups, SPEC)

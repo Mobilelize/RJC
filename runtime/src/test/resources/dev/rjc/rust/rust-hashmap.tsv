@@ -1,0 +1,2070 @@
+HashMap<i8>::new		0:{}
+HashMap<i8>::with_capacity	0	0:{}
+HashMap<i8>::with_capacity	1	3:{}
+HashMap<i8>::with_capacity	2	3:{}
+HashMap<i8>::with_capacity	3	3:{}
+HashMap<i8>::with_capacity	5	7:{}
+HashMap<i8>::with_capacity	9	14:{}
+HashMap<i8>::capacity	0:0:	0~0:{}
+HashMap<i8>::capacity	0:0:5	3~3:{5: 0}
+HashMap<i8>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::len	0:0:	0~0:{}
+HashMap<i8>::len	0:0:5	1~3:{5: 0}
+HashMap<i8>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::is_empty	0:0:	true~0:{}
+HashMap<i8>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<i8>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::clear	0:0:	0:{}
+HashMap<i8>::clear	0:0:5	3:{}
+HashMap<i8>::clear	2:0:1;2;3	3:{}
+HashMap<i8>::clear	0:0:7;9;4;1	7:{}
+HashMap<i8>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<i8>::reserve	0:0:,0	0:{}
+HashMap<i8>::reserve	0:0:,1	3:{}
+HashMap<i8>::reserve	0:0:,2	3:{}
+HashMap<i8>::reserve	0:0:,3	3:{}
+HashMap<i8>::reserve	0:0:,5	7:{}
+HashMap<i8>::reserve	0:0:,9	14:{}
+HashMap<i8>::reserve	0:0:5,0	3:{5: 0}
+HashMap<i8>::reserve	0:0:5,1	3:{5: 0}
+HashMap<i8>::reserve	0:0:5,2	3:{5: 0}
+HashMap<i8>::reserve	0:0:5,3	7:{5: 0}
+HashMap<i8>::reserve	0:0:5,5	7:{5: 0}
+HashMap<i8>::reserve	0:0:5,9	14:{5: 0}
+HashMap<i8>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::shrink_to	0:0:,0	0:{}
+HashMap<i8>::shrink_to	0:0:,1	0:{}
+HashMap<i8>::shrink_to	0:0:,2	0:{}
+HashMap<i8>::shrink_to	0:0:,3	0:{}
+HashMap<i8>::shrink_to	0:0:,5	0:{}
+HashMap<i8>::shrink_to	0:0:,9	0:{}
+HashMap<i8>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<i8>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<i8>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<i8>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<i8>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<i8>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<i8>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::shrink_to_fit	0:0:	0:{}
+HashMap<i8>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<i8>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<i8>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<i8>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<i8>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<i8>::insert	0:0:,127,10	none~3:{127: 10}
+HashMap<i8>::insert	0:0:,127,20	none~3:{127: 20}
+HashMap<i8>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<i8>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<i8>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<i8>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<i8>::insert	0:0:5,127,10	none~3:{5: 0, 127: 10}
+HashMap<i8>::insert	0:0:5,127,20	none~3:{5: 0, 127: 20}
+HashMap<i8>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<i8>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<i8>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<i8>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<i8>::insert	2:0:1;2;3,127,10	none~7:{1: 0, 2: 10, 3: 20, 127: 10}
+HashMap<i8>::insert	2:0:1;2;3,127,20	none~7:{1: 0, 2: 10, 3: 20, 127: 20}
+HashMap<i8>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<i8>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<i8>::insert	0:0:7;9;4;1,127,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 127: 10}
+HashMap<i8>::insert	0:0:7;9;4;1,127,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 127: 20}
+HashMap<i8>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<i8>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<i8>::insert	16:0:3;1;2;8;6,127,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 127: 10}
+HashMap<i8>::insert	16:0:3;1;2;8;6,127,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 127: 20}
+HashMap<i8>::get	0:0:,1	none~0:{}
+HashMap<i8>::get	0:0:,7	none~0:{}
+HashMap<i8>::get	0:0:,127	none~0:{}
+HashMap<i8>::get	0:0:5,1	none~3:{5: 0}
+HashMap<i8>::get	0:0:5,7	none~3:{5: 0}
+HashMap<i8>::get	0:0:5,127	none~3:{5: 0}
+HashMap<i8>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::get	2:0:1;2;3,127	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::get	0:0:7;9;4;1,127	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::get	16:0:3;1;2;8;6,127	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::get_key_value	0:0:,1	none~0:{}
+HashMap<i8>::get_key_value	0:0:,7	none~0:{}
+HashMap<i8>::get_key_value	0:0:,127	none~0:{}
+HashMap<i8>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<i8>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<i8>::get_key_value	0:0:5,127	none~3:{5: 0}
+HashMap<i8>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::get_key_value	2:0:1;2;3,127	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::get_key_value	0:0:7;9;4;1,127	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::get_key_value	16:0:3;1;2;8;6,127	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::contains_key	0:0:,1	false~0:{}
+HashMap<i8>::contains_key	0:0:,7	false~0:{}
+HashMap<i8>::contains_key	0:0:,127	false~0:{}
+HashMap<i8>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<i8>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<i8>::contains_key	0:0:5,127	false~3:{5: 0}
+HashMap<i8>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::contains_key	2:0:1;2;3,127	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::contains_key	0:0:7;9;4;1,127	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::contains_key	16:0:3;1;2;8;6,127	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::remove	0:0:,1	none~{}
+HashMap<i8>::remove	0:0:,7	none~{}
+HashMap<i8>::remove	0:0:,127	none~{}
+HashMap<i8>::remove	0:0:5,1	none~{5: 0}
+HashMap<i8>::remove	0:0:5,7	none~{5: 0}
+HashMap<i8>::remove	0:0:5,127	none~{5: 0}
+HashMap<i8>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<i8>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<i8>::remove	2:0:1;2;3,127	none~{1: 0, 2: 10, 3: 20}
+HashMap<i8>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<i8>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<i8>::remove	0:0:7;9;4;1,127	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::remove	16:0:3;1;2;8;6,127	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::remove_entry	0:0:,1	none~{}
+HashMap<i8>::remove_entry	0:0:,7	none~{}
+HashMap<i8>::remove_entry	0:0:,127	none~{}
+HashMap<i8>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<i8>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<i8>::remove_entry	0:0:5,127	none~{5: 0}
+HashMap<i8>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<i8>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<i8>::remove_entry	2:0:1;2;3,127	none~{1: 0, 2: 10, 3: 20}
+HashMap<i8>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<i8>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<i8>::remove_entry	0:0:7;9;4;1,127	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::remove_entry	16:0:3;1;2;8;6,127	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::retain	0:0:,keygt2	{}
+HashMap<i8>::retain	0:0:,val20	{}
+HashMap<i8>::retain	0:0:5,keygt2	{5: 0}
+HashMap<i8>::retain	0:0:5,val20	{5: 0}
+HashMap<i8>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<i8>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<i8>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<i8>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<i8>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<i8>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<i16>::new		0:{}
+HashMap<i16>::with_capacity	0	0:{}
+HashMap<i16>::with_capacity	1	3:{}
+HashMap<i16>::with_capacity	2	3:{}
+HashMap<i16>::with_capacity	3	3:{}
+HashMap<i16>::with_capacity	5	7:{}
+HashMap<i16>::with_capacity	9	14:{}
+HashMap<i16>::capacity	0:0:	0~0:{}
+HashMap<i16>::capacity	0:0:5	3~3:{5: 0}
+HashMap<i16>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::len	0:0:	0~0:{}
+HashMap<i16>::len	0:0:5	1~3:{5: 0}
+HashMap<i16>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::is_empty	0:0:	true~0:{}
+HashMap<i16>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<i16>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::clear	0:0:	0:{}
+HashMap<i16>::clear	0:0:5	3:{}
+HashMap<i16>::clear	2:0:1;2;3	3:{}
+HashMap<i16>::clear	0:0:7;9;4;1	7:{}
+HashMap<i16>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<i16>::reserve	0:0:,0	0:{}
+HashMap<i16>::reserve	0:0:,1	3:{}
+HashMap<i16>::reserve	0:0:,2	3:{}
+HashMap<i16>::reserve	0:0:,3	3:{}
+HashMap<i16>::reserve	0:0:,5	7:{}
+HashMap<i16>::reserve	0:0:,9	14:{}
+HashMap<i16>::reserve	0:0:5,0	3:{5: 0}
+HashMap<i16>::reserve	0:0:5,1	3:{5: 0}
+HashMap<i16>::reserve	0:0:5,2	3:{5: 0}
+HashMap<i16>::reserve	0:0:5,3	7:{5: 0}
+HashMap<i16>::reserve	0:0:5,5	7:{5: 0}
+HashMap<i16>::reserve	0:0:5,9	14:{5: 0}
+HashMap<i16>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::shrink_to	0:0:,0	0:{}
+HashMap<i16>::shrink_to	0:0:,1	0:{}
+HashMap<i16>::shrink_to	0:0:,2	0:{}
+HashMap<i16>::shrink_to	0:0:,3	0:{}
+HashMap<i16>::shrink_to	0:0:,5	0:{}
+HashMap<i16>::shrink_to	0:0:,9	0:{}
+HashMap<i16>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<i16>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<i16>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<i16>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<i16>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<i16>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<i16>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::shrink_to_fit	0:0:	0:{}
+HashMap<i16>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<i16>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<i16>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<i16>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<i16>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<i16>::insert	0:0:,32767,10	none~3:{32767: 10}
+HashMap<i16>::insert	0:0:,32767,20	none~3:{32767: 20}
+HashMap<i16>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<i16>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<i16>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<i16>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<i16>::insert	0:0:5,32767,10	none~3:{5: 0, 32767: 10}
+HashMap<i16>::insert	0:0:5,32767,20	none~3:{5: 0, 32767: 20}
+HashMap<i16>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<i16>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<i16>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<i16>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<i16>::insert	2:0:1;2;3,32767,10	none~7:{1: 0, 2: 10, 3: 20, 32767: 10}
+HashMap<i16>::insert	2:0:1;2;3,32767,20	none~7:{1: 0, 2: 10, 3: 20, 32767: 20}
+HashMap<i16>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<i16>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<i16>::insert	0:0:7;9;4;1,32767,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 32767: 10}
+HashMap<i16>::insert	0:0:7;9;4;1,32767,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 32767: 20}
+HashMap<i16>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<i16>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<i16>::insert	16:0:3;1;2;8;6,32767,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 32767: 10}
+HashMap<i16>::insert	16:0:3;1;2;8;6,32767,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 32767: 20}
+HashMap<i16>::get	0:0:,1	none~0:{}
+HashMap<i16>::get	0:0:,7	none~0:{}
+HashMap<i16>::get	0:0:,32767	none~0:{}
+HashMap<i16>::get	0:0:5,1	none~3:{5: 0}
+HashMap<i16>::get	0:0:5,7	none~3:{5: 0}
+HashMap<i16>::get	0:0:5,32767	none~3:{5: 0}
+HashMap<i16>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::get	2:0:1;2;3,32767	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::get	0:0:7;9;4;1,32767	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::get	16:0:3;1;2;8;6,32767	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::get_key_value	0:0:,1	none~0:{}
+HashMap<i16>::get_key_value	0:0:,7	none~0:{}
+HashMap<i16>::get_key_value	0:0:,32767	none~0:{}
+HashMap<i16>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<i16>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<i16>::get_key_value	0:0:5,32767	none~3:{5: 0}
+HashMap<i16>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::get_key_value	2:0:1;2;3,32767	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::get_key_value	0:0:7;9;4;1,32767	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::get_key_value	16:0:3;1;2;8;6,32767	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::contains_key	0:0:,1	false~0:{}
+HashMap<i16>::contains_key	0:0:,7	false~0:{}
+HashMap<i16>::contains_key	0:0:,32767	false~0:{}
+HashMap<i16>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<i16>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<i16>::contains_key	0:0:5,32767	false~3:{5: 0}
+HashMap<i16>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::contains_key	2:0:1;2;3,32767	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::contains_key	0:0:7;9;4;1,32767	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::contains_key	16:0:3;1;2;8;6,32767	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::remove	0:0:,1	none~{}
+HashMap<i16>::remove	0:0:,7	none~{}
+HashMap<i16>::remove	0:0:,32767	none~{}
+HashMap<i16>::remove	0:0:5,1	none~{5: 0}
+HashMap<i16>::remove	0:0:5,7	none~{5: 0}
+HashMap<i16>::remove	0:0:5,32767	none~{5: 0}
+HashMap<i16>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<i16>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<i16>::remove	2:0:1;2;3,32767	none~{1: 0, 2: 10, 3: 20}
+HashMap<i16>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<i16>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<i16>::remove	0:0:7;9;4;1,32767	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::remove	16:0:3;1;2;8;6,32767	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::remove_entry	0:0:,1	none~{}
+HashMap<i16>::remove_entry	0:0:,7	none~{}
+HashMap<i16>::remove_entry	0:0:,32767	none~{}
+HashMap<i16>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<i16>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<i16>::remove_entry	0:0:5,32767	none~{5: 0}
+HashMap<i16>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<i16>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<i16>::remove_entry	2:0:1;2;3,32767	none~{1: 0, 2: 10, 3: 20}
+HashMap<i16>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<i16>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<i16>::remove_entry	0:0:7;9;4;1,32767	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::remove_entry	16:0:3;1;2;8;6,32767	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::retain	0:0:,keygt2	{}
+HashMap<i16>::retain	0:0:,val20	{}
+HashMap<i16>::retain	0:0:5,keygt2	{5: 0}
+HashMap<i16>::retain	0:0:5,val20	{5: 0}
+HashMap<i16>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<i16>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<i16>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<i16>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<i16>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<i16>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<i32>::new		0:{}
+HashMap<i32>::with_capacity	0	0:{}
+HashMap<i32>::with_capacity	1	3:{}
+HashMap<i32>::with_capacity	2	3:{}
+HashMap<i32>::with_capacity	3	3:{}
+HashMap<i32>::with_capacity	5	7:{}
+HashMap<i32>::with_capacity	9	14:{}
+HashMap<i32>::capacity	0:0:	0~0:{}
+HashMap<i32>::capacity	0:0:5	3~3:{5: 0}
+HashMap<i32>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::len	0:0:	0~0:{}
+HashMap<i32>::len	0:0:5	1~3:{5: 0}
+HashMap<i32>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::is_empty	0:0:	true~0:{}
+HashMap<i32>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<i32>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::clear	0:0:	0:{}
+HashMap<i32>::clear	0:0:5	3:{}
+HashMap<i32>::clear	2:0:1;2;3	3:{}
+HashMap<i32>::clear	0:0:7;9;4;1	7:{}
+HashMap<i32>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<i32>::reserve	0:0:,0	0:{}
+HashMap<i32>::reserve	0:0:,1	3:{}
+HashMap<i32>::reserve	0:0:,2	3:{}
+HashMap<i32>::reserve	0:0:,3	3:{}
+HashMap<i32>::reserve	0:0:,5	7:{}
+HashMap<i32>::reserve	0:0:,9	14:{}
+HashMap<i32>::reserve	0:0:5,0	3:{5: 0}
+HashMap<i32>::reserve	0:0:5,1	3:{5: 0}
+HashMap<i32>::reserve	0:0:5,2	3:{5: 0}
+HashMap<i32>::reserve	0:0:5,3	7:{5: 0}
+HashMap<i32>::reserve	0:0:5,5	7:{5: 0}
+HashMap<i32>::reserve	0:0:5,9	14:{5: 0}
+HashMap<i32>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::shrink_to	0:0:,0	0:{}
+HashMap<i32>::shrink_to	0:0:,1	0:{}
+HashMap<i32>::shrink_to	0:0:,2	0:{}
+HashMap<i32>::shrink_to	0:0:,3	0:{}
+HashMap<i32>::shrink_to	0:0:,5	0:{}
+HashMap<i32>::shrink_to	0:0:,9	0:{}
+HashMap<i32>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<i32>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<i32>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<i32>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<i32>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<i32>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<i32>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::shrink_to_fit	0:0:	0:{}
+HashMap<i32>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<i32>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<i32>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<i32>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<i32>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<i32>::insert	0:0:,2147483647,10	none~3:{2147483647: 10}
+HashMap<i32>::insert	0:0:,2147483647,20	none~3:{2147483647: 20}
+HashMap<i32>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<i32>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<i32>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<i32>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<i32>::insert	0:0:5,2147483647,10	none~3:{5: 0, 2147483647: 10}
+HashMap<i32>::insert	0:0:5,2147483647,20	none~3:{5: 0, 2147483647: 20}
+HashMap<i32>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<i32>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<i32>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<i32>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<i32>::insert	2:0:1;2;3,2147483647,10	none~7:{1: 0, 2: 10, 3: 20, 2147483647: 10}
+HashMap<i32>::insert	2:0:1;2;3,2147483647,20	none~7:{1: 0, 2: 10, 3: 20, 2147483647: 20}
+HashMap<i32>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<i32>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<i32>::insert	0:0:7;9;4;1,2147483647,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 2147483647: 10}
+HashMap<i32>::insert	0:0:7;9;4;1,2147483647,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 2147483647: 20}
+HashMap<i32>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<i32>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<i32>::insert	16:0:3;1;2;8;6,2147483647,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 2147483647: 10}
+HashMap<i32>::insert	16:0:3;1;2;8;6,2147483647,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 2147483647: 20}
+HashMap<i32>::get	0:0:,1	none~0:{}
+HashMap<i32>::get	0:0:,7	none~0:{}
+HashMap<i32>::get	0:0:,2147483647	none~0:{}
+HashMap<i32>::get	0:0:5,1	none~3:{5: 0}
+HashMap<i32>::get	0:0:5,7	none~3:{5: 0}
+HashMap<i32>::get	0:0:5,2147483647	none~3:{5: 0}
+HashMap<i32>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::get	2:0:1;2;3,2147483647	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::get	0:0:7;9;4;1,2147483647	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::get	16:0:3;1;2;8;6,2147483647	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::get_key_value	0:0:,1	none~0:{}
+HashMap<i32>::get_key_value	0:0:,7	none~0:{}
+HashMap<i32>::get_key_value	0:0:,2147483647	none~0:{}
+HashMap<i32>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<i32>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<i32>::get_key_value	0:0:5,2147483647	none~3:{5: 0}
+HashMap<i32>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::get_key_value	2:0:1;2;3,2147483647	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::get_key_value	0:0:7;9;4;1,2147483647	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::get_key_value	16:0:3;1;2;8;6,2147483647	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::contains_key	0:0:,1	false~0:{}
+HashMap<i32>::contains_key	0:0:,7	false~0:{}
+HashMap<i32>::contains_key	0:0:,2147483647	false~0:{}
+HashMap<i32>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<i32>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<i32>::contains_key	0:0:5,2147483647	false~3:{5: 0}
+HashMap<i32>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::contains_key	2:0:1;2;3,2147483647	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::contains_key	0:0:7;9;4;1,2147483647	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::contains_key	16:0:3;1;2;8;6,2147483647	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::remove	0:0:,1	none~{}
+HashMap<i32>::remove	0:0:,7	none~{}
+HashMap<i32>::remove	0:0:,2147483647	none~{}
+HashMap<i32>::remove	0:0:5,1	none~{5: 0}
+HashMap<i32>::remove	0:0:5,7	none~{5: 0}
+HashMap<i32>::remove	0:0:5,2147483647	none~{5: 0}
+HashMap<i32>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<i32>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<i32>::remove	2:0:1;2;3,2147483647	none~{1: 0, 2: 10, 3: 20}
+HashMap<i32>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<i32>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<i32>::remove	0:0:7;9;4;1,2147483647	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::remove	16:0:3;1;2;8;6,2147483647	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::remove_entry	0:0:,1	none~{}
+HashMap<i32>::remove_entry	0:0:,7	none~{}
+HashMap<i32>::remove_entry	0:0:,2147483647	none~{}
+HashMap<i32>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<i32>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<i32>::remove_entry	0:0:5,2147483647	none~{5: 0}
+HashMap<i32>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<i32>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<i32>::remove_entry	2:0:1;2;3,2147483647	none~{1: 0, 2: 10, 3: 20}
+HashMap<i32>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<i32>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<i32>::remove_entry	0:0:7;9;4;1,2147483647	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::remove_entry	16:0:3;1;2;8;6,2147483647	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::retain	0:0:,keygt2	{}
+HashMap<i32>::retain	0:0:,val20	{}
+HashMap<i32>::retain	0:0:5,keygt2	{5: 0}
+HashMap<i32>::retain	0:0:5,val20	{5: 0}
+HashMap<i32>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<i32>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<i32>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<i32>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<i32>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<i32>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<i64>::new		0:{}
+HashMap<i64>::with_capacity	0	0:{}
+HashMap<i64>::with_capacity	1	3:{}
+HashMap<i64>::with_capacity	2	3:{}
+HashMap<i64>::with_capacity	3	3:{}
+HashMap<i64>::with_capacity	5	7:{}
+HashMap<i64>::with_capacity	9	14:{}
+HashMap<i64>::capacity	0:0:	0~0:{}
+HashMap<i64>::capacity	0:0:5	3~3:{5: 0}
+HashMap<i64>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::len	0:0:	0~0:{}
+HashMap<i64>::len	0:0:5	1~3:{5: 0}
+HashMap<i64>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::is_empty	0:0:	true~0:{}
+HashMap<i64>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<i64>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::clear	0:0:	0:{}
+HashMap<i64>::clear	0:0:5	3:{}
+HashMap<i64>::clear	2:0:1;2;3	3:{}
+HashMap<i64>::clear	0:0:7;9;4;1	7:{}
+HashMap<i64>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<i64>::reserve	0:0:,0	0:{}
+HashMap<i64>::reserve	0:0:,1	3:{}
+HashMap<i64>::reserve	0:0:,2	3:{}
+HashMap<i64>::reserve	0:0:,3	3:{}
+HashMap<i64>::reserve	0:0:,5	7:{}
+HashMap<i64>::reserve	0:0:,9	14:{}
+HashMap<i64>::reserve	0:0:5,0	3:{5: 0}
+HashMap<i64>::reserve	0:0:5,1	3:{5: 0}
+HashMap<i64>::reserve	0:0:5,2	3:{5: 0}
+HashMap<i64>::reserve	0:0:5,3	7:{5: 0}
+HashMap<i64>::reserve	0:0:5,5	7:{5: 0}
+HashMap<i64>::reserve	0:0:5,9	14:{5: 0}
+HashMap<i64>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::shrink_to	0:0:,0	0:{}
+HashMap<i64>::shrink_to	0:0:,1	0:{}
+HashMap<i64>::shrink_to	0:0:,2	0:{}
+HashMap<i64>::shrink_to	0:0:,3	0:{}
+HashMap<i64>::shrink_to	0:0:,5	0:{}
+HashMap<i64>::shrink_to	0:0:,9	0:{}
+HashMap<i64>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<i64>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<i64>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<i64>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<i64>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<i64>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<i64>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::shrink_to_fit	0:0:	0:{}
+HashMap<i64>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<i64>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<i64>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<i64>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<i64>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<i64>::insert	0:0:,9223372036854775807,10	none~3:{9223372036854775807: 10}
+HashMap<i64>::insert	0:0:,9223372036854775807,20	none~3:{9223372036854775807: 20}
+HashMap<i64>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<i64>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<i64>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<i64>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<i64>::insert	0:0:5,9223372036854775807,10	none~3:{5: 0, 9223372036854775807: 10}
+HashMap<i64>::insert	0:0:5,9223372036854775807,20	none~3:{5: 0, 9223372036854775807: 20}
+HashMap<i64>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<i64>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<i64>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<i64>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<i64>::insert	2:0:1;2;3,9223372036854775807,10	none~7:{1: 0, 2: 10, 3: 20, 9223372036854775807: 10}
+HashMap<i64>::insert	2:0:1;2;3,9223372036854775807,20	none~7:{1: 0, 2: 10, 3: 20, 9223372036854775807: 20}
+HashMap<i64>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<i64>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<i64>::insert	0:0:7;9;4;1,9223372036854775807,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 9223372036854775807: 10}
+HashMap<i64>::insert	0:0:7;9;4;1,9223372036854775807,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 9223372036854775807: 20}
+HashMap<i64>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<i64>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<i64>::insert	16:0:3;1;2;8;6,9223372036854775807,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 9223372036854775807: 10}
+HashMap<i64>::insert	16:0:3;1;2;8;6,9223372036854775807,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 9223372036854775807: 20}
+HashMap<i64>::get	0:0:,1	none~0:{}
+HashMap<i64>::get	0:0:,7	none~0:{}
+HashMap<i64>::get	0:0:,9223372036854775807	none~0:{}
+HashMap<i64>::get	0:0:5,1	none~3:{5: 0}
+HashMap<i64>::get	0:0:5,7	none~3:{5: 0}
+HashMap<i64>::get	0:0:5,9223372036854775807	none~3:{5: 0}
+HashMap<i64>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::get	2:0:1;2;3,9223372036854775807	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::get	0:0:7;9;4;1,9223372036854775807	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::get	16:0:3;1;2;8;6,9223372036854775807	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::get_key_value	0:0:,1	none~0:{}
+HashMap<i64>::get_key_value	0:0:,7	none~0:{}
+HashMap<i64>::get_key_value	0:0:,9223372036854775807	none~0:{}
+HashMap<i64>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<i64>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<i64>::get_key_value	0:0:5,9223372036854775807	none~3:{5: 0}
+HashMap<i64>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::get_key_value	2:0:1;2;3,9223372036854775807	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::get_key_value	0:0:7;9;4;1,9223372036854775807	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::get_key_value	16:0:3;1;2;8;6,9223372036854775807	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::contains_key	0:0:,1	false~0:{}
+HashMap<i64>::contains_key	0:0:,7	false~0:{}
+HashMap<i64>::contains_key	0:0:,9223372036854775807	false~0:{}
+HashMap<i64>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<i64>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<i64>::contains_key	0:0:5,9223372036854775807	false~3:{5: 0}
+HashMap<i64>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::contains_key	2:0:1;2;3,9223372036854775807	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::contains_key	0:0:7;9;4;1,9223372036854775807	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::contains_key	16:0:3;1;2;8;6,9223372036854775807	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::remove	0:0:,1	none~{}
+HashMap<i64>::remove	0:0:,7	none~{}
+HashMap<i64>::remove	0:0:,9223372036854775807	none~{}
+HashMap<i64>::remove	0:0:5,1	none~{5: 0}
+HashMap<i64>::remove	0:0:5,7	none~{5: 0}
+HashMap<i64>::remove	0:0:5,9223372036854775807	none~{5: 0}
+HashMap<i64>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<i64>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<i64>::remove	2:0:1;2;3,9223372036854775807	none~{1: 0, 2: 10, 3: 20}
+HashMap<i64>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<i64>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<i64>::remove	0:0:7;9;4;1,9223372036854775807	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::remove	16:0:3;1;2;8;6,9223372036854775807	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::remove_entry	0:0:,1	none~{}
+HashMap<i64>::remove_entry	0:0:,7	none~{}
+HashMap<i64>::remove_entry	0:0:,9223372036854775807	none~{}
+HashMap<i64>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<i64>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<i64>::remove_entry	0:0:5,9223372036854775807	none~{5: 0}
+HashMap<i64>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<i64>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<i64>::remove_entry	2:0:1;2;3,9223372036854775807	none~{1: 0, 2: 10, 3: 20}
+HashMap<i64>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<i64>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<i64>::remove_entry	0:0:7;9;4;1,9223372036854775807	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::remove_entry	16:0:3;1;2;8;6,9223372036854775807	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::retain	0:0:,keygt2	{}
+HashMap<i64>::retain	0:0:,val20	{}
+HashMap<i64>::retain	0:0:5,keygt2	{5: 0}
+HashMap<i64>::retain	0:0:5,val20	{5: 0}
+HashMap<i64>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<i64>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<i64>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<i64>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<i64>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<i64>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<isize>::new		0:{}
+HashMap<isize>::with_capacity	0	0:{}
+HashMap<isize>::with_capacity	1	3:{}
+HashMap<isize>::with_capacity	2	3:{}
+HashMap<isize>::with_capacity	3	3:{}
+HashMap<isize>::with_capacity	5	7:{}
+HashMap<isize>::with_capacity	9	14:{}
+HashMap<isize>::capacity	0:0:	0~0:{}
+HashMap<isize>::capacity	0:0:5	3~3:{5: 0}
+HashMap<isize>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::len	0:0:	0~0:{}
+HashMap<isize>::len	0:0:5	1~3:{5: 0}
+HashMap<isize>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::is_empty	0:0:	true~0:{}
+HashMap<isize>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<isize>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::clear	0:0:	0:{}
+HashMap<isize>::clear	0:0:5	3:{}
+HashMap<isize>::clear	2:0:1;2;3	3:{}
+HashMap<isize>::clear	0:0:7;9;4;1	7:{}
+HashMap<isize>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<isize>::reserve	0:0:,0	0:{}
+HashMap<isize>::reserve	0:0:,1	3:{}
+HashMap<isize>::reserve	0:0:,2	3:{}
+HashMap<isize>::reserve	0:0:,3	3:{}
+HashMap<isize>::reserve	0:0:,5	7:{}
+HashMap<isize>::reserve	0:0:,9	14:{}
+HashMap<isize>::reserve	0:0:5,0	3:{5: 0}
+HashMap<isize>::reserve	0:0:5,1	3:{5: 0}
+HashMap<isize>::reserve	0:0:5,2	3:{5: 0}
+HashMap<isize>::reserve	0:0:5,3	7:{5: 0}
+HashMap<isize>::reserve	0:0:5,5	7:{5: 0}
+HashMap<isize>::reserve	0:0:5,9	14:{5: 0}
+HashMap<isize>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::shrink_to	0:0:,0	0:{}
+HashMap<isize>::shrink_to	0:0:,1	0:{}
+HashMap<isize>::shrink_to	0:0:,2	0:{}
+HashMap<isize>::shrink_to	0:0:,3	0:{}
+HashMap<isize>::shrink_to	0:0:,5	0:{}
+HashMap<isize>::shrink_to	0:0:,9	0:{}
+HashMap<isize>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<isize>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<isize>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<isize>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<isize>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<isize>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<isize>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::shrink_to_fit	0:0:	0:{}
+HashMap<isize>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<isize>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<isize>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<isize>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<isize>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<isize>::insert	0:0:,9223372036854775807,10	none~3:{9223372036854775807: 10}
+HashMap<isize>::insert	0:0:,9223372036854775807,20	none~3:{9223372036854775807: 20}
+HashMap<isize>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<isize>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<isize>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<isize>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<isize>::insert	0:0:5,9223372036854775807,10	none~3:{5: 0, 9223372036854775807: 10}
+HashMap<isize>::insert	0:0:5,9223372036854775807,20	none~3:{5: 0, 9223372036854775807: 20}
+HashMap<isize>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<isize>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<isize>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<isize>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<isize>::insert	2:0:1;2;3,9223372036854775807,10	none~7:{1: 0, 2: 10, 3: 20, 9223372036854775807: 10}
+HashMap<isize>::insert	2:0:1;2;3,9223372036854775807,20	none~7:{1: 0, 2: 10, 3: 20, 9223372036854775807: 20}
+HashMap<isize>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<isize>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<isize>::insert	0:0:7;9;4;1,9223372036854775807,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 9223372036854775807: 10}
+HashMap<isize>::insert	0:0:7;9;4;1,9223372036854775807,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 9223372036854775807: 20}
+HashMap<isize>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<isize>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<isize>::insert	16:0:3;1;2;8;6,9223372036854775807,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 9223372036854775807: 10}
+HashMap<isize>::insert	16:0:3;1;2;8;6,9223372036854775807,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 9223372036854775807: 20}
+HashMap<isize>::get	0:0:,1	none~0:{}
+HashMap<isize>::get	0:0:,7	none~0:{}
+HashMap<isize>::get	0:0:,9223372036854775807	none~0:{}
+HashMap<isize>::get	0:0:5,1	none~3:{5: 0}
+HashMap<isize>::get	0:0:5,7	none~3:{5: 0}
+HashMap<isize>::get	0:0:5,9223372036854775807	none~3:{5: 0}
+HashMap<isize>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::get	2:0:1;2;3,9223372036854775807	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::get	0:0:7;9;4;1,9223372036854775807	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::get	16:0:3;1;2;8;6,9223372036854775807	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::get_key_value	0:0:,1	none~0:{}
+HashMap<isize>::get_key_value	0:0:,7	none~0:{}
+HashMap<isize>::get_key_value	0:0:,9223372036854775807	none~0:{}
+HashMap<isize>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<isize>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<isize>::get_key_value	0:0:5,9223372036854775807	none~3:{5: 0}
+HashMap<isize>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::get_key_value	2:0:1;2;3,9223372036854775807	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::get_key_value	0:0:7;9;4;1,9223372036854775807	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::get_key_value	16:0:3;1;2;8;6,9223372036854775807	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::contains_key	0:0:,1	false~0:{}
+HashMap<isize>::contains_key	0:0:,7	false~0:{}
+HashMap<isize>::contains_key	0:0:,9223372036854775807	false~0:{}
+HashMap<isize>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<isize>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<isize>::contains_key	0:0:5,9223372036854775807	false~3:{5: 0}
+HashMap<isize>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::contains_key	2:0:1;2;3,9223372036854775807	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::contains_key	0:0:7;9;4;1,9223372036854775807	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::contains_key	16:0:3;1;2;8;6,9223372036854775807	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::remove	0:0:,1	none~{}
+HashMap<isize>::remove	0:0:,7	none~{}
+HashMap<isize>::remove	0:0:,9223372036854775807	none~{}
+HashMap<isize>::remove	0:0:5,1	none~{5: 0}
+HashMap<isize>::remove	0:0:5,7	none~{5: 0}
+HashMap<isize>::remove	0:0:5,9223372036854775807	none~{5: 0}
+HashMap<isize>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<isize>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<isize>::remove	2:0:1;2;3,9223372036854775807	none~{1: 0, 2: 10, 3: 20}
+HashMap<isize>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<isize>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<isize>::remove	0:0:7;9;4;1,9223372036854775807	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::remove	16:0:3;1;2;8;6,9223372036854775807	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::remove_entry	0:0:,1	none~{}
+HashMap<isize>::remove_entry	0:0:,7	none~{}
+HashMap<isize>::remove_entry	0:0:,9223372036854775807	none~{}
+HashMap<isize>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<isize>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<isize>::remove_entry	0:0:5,9223372036854775807	none~{5: 0}
+HashMap<isize>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<isize>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<isize>::remove_entry	2:0:1;2;3,9223372036854775807	none~{1: 0, 2: 10, 3: 20}
+HashMap<isize>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<isize>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<isize>::remove_entry	0:0:7;9;4;1,9223372036854775807	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::remove_entry	16:0:3;1;2;8;6,9223372036854775807	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::retain	0:0:,keygt2	{}
+HashMap<isize>::retain	0:0:,val20	{}
+HashMap<isize>::retain	0:0:5,keygt2	{5: 0}
+HashMap<isize>::retain	0:0:5,val20	{5: 0}
+HashMap<isize>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<isize>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<isize>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<isize>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<isize>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<isize>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<u8>::new		0:{}
+HashMap<u8>::with_capacity	0	0:{}
+HashMap<u8>::with_capacity	1	3:{}
+HashMap<u8>::with_capacity	2	3:{}
+HashMap<u8>::with_capacity	3	3:{}
+HashMap<u8>::with_capacity	5	7:{}
+HashMap<u8>::with_capacity	9	14:{}
+HashMap<u8>::capacity	0:0:	0~0:{}
+HashMap<u8>::capacity	0:0:5	3~3:{5: 0}
+HashMap<u8>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::len	0:0:	0~0:{}
+HashMap<u8>::len	0:0:5	1~3:{5: 0}
+HashMap<u8>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::is_empty	0:0:	true~0:{}
+HashMap<u8>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<u8>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::clear	0:0:	0:{}
+HashMap<u8>::clear	0:0:5	3:{}
+HashMap<u8>::clear	2:0:1;2;3	3:{}
+HashMap<u8>::clear	0:0:7;9;4;1	7:{}
+HashMap<u8>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<u8>::reserve	0:0:,0	0:{}
+HashMap<u8>::reserve	0:0:,1	3:{}
+HashMap<u8>::reserve	0:0:,2	3:{}
+HashMap<u8>::reserve	0:0:,3	3:{}
+HashMap<u8>::reserve	0:0:,5	7:{}
+HashMap<u8>::reserve	0:0:,9	14:{}
+HashMap<u8>::reserve	0:0:5,0	3:{5: 0}
+HashMap<u8>::reserve	0:0:5,1	3:{5: 0}
+HashMap<u8>::reserve	0:0:5,2	3:{5: 0}
+HashMap<u8>::reserve	0:0:5,3	7:{5: 0}
+HashMap<u8>::reserve	0:0:5,5	7:{5: 0}
+HashMap<u8>::reserve	0:0:5,9	14:{5: 0}
+HashMap<u8>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::shrink_to	0:0:,0	0:{}
+HashMap<u8>::shrink_to	0:0:,1	0:{}
+HashMap<u8>::shrink_to	0:0:,2	0:{}
+HashMap<u8>::shrink_to	0:0:,3	0:{}
+HashMap<u8>::shrink_to	0:0:,5	0:{}
+HashMap<u8>::shrink_to	0:0:,9	0:{}
+HashMap<u8>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<u8>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<u8>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<u8>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<u8>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<u8>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<u8>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::shrink_to_fit	0:0:	0:{}
+HashMap<u8>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<u8>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<u8>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<u8>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<u8>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<u8>::insert	0:0:,-1,10	none~3:{255: 10}
+HashMap<u8>::insert	0:0:,-1,20	none~3:{255: 20}
+HashMap<u8>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<u8>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<u8>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<u8>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<u8>::insert	0:0:5,-1,10	none~3:{5: 0, 255: 10}
+HashMap<u8>::insert	0:0:5,-1,20	none~3:{5: 0, 255: 20}
+HashMap<u8>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<u8>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<u8>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<u8>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<u8>::insert	2:0:1;2;3,-1,10	none~7:{1: 0, 2: 10, 3: 20, 255: 10}
+HashMap<u8>::insert	2:0:1;2;3,-1,20	none~7:{1: 0, 2: 10, 3: 20, 255: 20}
+HashMap<u8>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<u8>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<u8>::insert	0:0:7;9;4;1,-1,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 255: 10}
+HashMap<u8>::insert	0:0:7;9;4;1,-1,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 255: 20}
+HashMap<u8>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<u8>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<u8>::insert	16:0:3;1;2;8;6,-1,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 255: 10}
+HashMap<u8>::insert	16:0:3;1;2;8;6,-1,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 255: 20}
+HashMap<u8>::get	0:0:,1	none~0:{}
+HashMap<u8>::get	0:0:,7	none~0:{}
+HashMap<u8>::get	0:0:,-1	none~0:{}
+HashMap<u8>::get	0:0:5,1	none~3:{5: 0}
+HashMap<u8>::get	0:0:5,7	none~3:{5: 0}
+HashMap<u8>::get	0:0:5,-1	none~3:{5: 0}
+HashMap<u8>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::get	2:0:1;2;3,-1	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::get	0:0:7;9;4;1,-1	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::get	16:0:3;1;2;8;6,-1	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::get_key_value	0:0:,1	none~0:{}
+HashMap<u8>::get_key_value	0:0:,7	none~0:{}
+HashMap<u8>::get_key_value	0:0:,-1	none~0:{}
+HashMap<u8>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<u8>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<u8>::get_key_value	0:0:5,-1	none~3:{5: 0}
+HashMap<u8>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::get_key_value	2:0:1;2;3,-1	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::get_key_value	0:0:7;9;4;1,-1	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::get_key_value	16:0:3;1;2;8;6,-1	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::contains_key	0:0:,1	false~0:{}
+HashMap<u8>::contains_key	0:0:,7	false~0:{}
+HashMap<u8>::contains_key	0:0:,-1	false~0:{}
+HashMap<u8>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<u8>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<u8>::contains_key	0:0:5,-1	false~3:{5: 0}
+HashMap<u8>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::contains_key	2:0:1;2;3,-1	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::contains_key	0:0:7;9;4;1,-1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::contains_key	16:0:3;1;2;8;6,-1	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::remove	0:0:,1	none~{}
+HashMap<u8>::remove	0:0:,7	none~{}
+HashMap<u8>::remove	0:0:,-1	none~{}
+HashMap<u8>::remove	0:0:5,1	none~{5: 0}
+HashMap<u8>::remove	0:0:5,7	none~{5: 0}
+HashMap<u8>::remove	0:0:5,-1	none~{5: 0}
+HashMap<u8>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<u8>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<u8>::remove	2:0:1;2;3,-1	none~{1: 0, 2: 10, 3: 20}
+HashMap<u8>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<u8>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<u8>::remove	0:0:7;9;4;1,-1	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::remove	16:0:3;1;2;8;6,-1	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::remove_entry	0:0:,1	none~{}
+HashMap<u8>::remove_entry	0:0:,7	none~{}
+HashMap<u8>::remove_entry	0:0:,-1	none~{}
+HashMap<u8>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<u8>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<u8>::remove_entry	0:0:5,-1	none~{5: 0}
+HashMap<u8>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<u8>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<u8>::remove_entry	2:0:1;2;3,-1	none~{1: 0, 2: 10, 3: 20}
+HashMap<u8>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<u8>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<u8>::remove_entry	0:0:7;9;4;1,-1	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::remove_entry	16:0:3;1;2;8;6,-1	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::retain	0:0:,keygt2	{}
+HashMap<u8>::retain	0:0:,val20	{}
+HashMap<u8>::retain	0:0:5,keygt2	{5: 0}
+HashMap<u8>::retain	0:0:5,val20	{5: 0}
+HashMap<u8>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<u8>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<u8>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<u8>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<u8>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<u8>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<u16>::new		0:{}
+HashMap<u16>::with_capacity	0	0:{}
+HashMap<u16>::with_capacity	1	3:{}
+HashMap<u16>::with_capacity	2	3:{}
+HashMap<u16>::with_capacity	3	3:{}
+HashMap<u16>::with_capacity	5	7:{}
+HashMap<u16>::with_capacity	9	14:{}
+HashMap<u16>::capacity	0:0:	0~0:{}
+HashMap<u16>::capacity	0:0:5	3~3:{5: 0}
+HashMap<u16>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::len	0:0:	0~0:{}
+HashMap<u16>::len	0:0:5	1~3:{5: 0}
+HashMap<u16>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::is_empty	0:0:	true~0:{}
+HashMap<u16>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<u16>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::clear	0:0:	0:{}
+HashMap<u16>::clear	0:0:5	3:{}
+HashMap<u16>::clear	2:0:1;2;3	3:{}
+HashMap<u16>::clear	0:0:7;9;4;1	7:{}
+HashMap<u16>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<u16>::reserve	0:0:,0	0:{}
+HashMap<u16>::reserve	0:0:,1	3:{}
+HashMap<u16>::reserve	0:0:,2	3:{}
+HashMap<u16>::reserve	0:0:,3	3:{}
+HashMap<u16>::reserve	0:0:,5	7:{}
+HashMap<u16>::reserve	0:0:,9	14:{}
+HashMap<u16>::reserve	0:0:5,0	3:{5: 0}
+HashMap<u16>::reserve	0:0:5,1	3:{5: 0}
+HashMap<u16>::reserve	0:0:5,2	3:{5: 0}
+HashMap<u16>::reserve	0:0:5,3	7:{5: 0}
+HashMap<u16>::reserve	0:0:5,5	7:{5: 0}
+HashMap<u16>::reserve	0:0:5,9	14:{5: 0}
+HashMap<u16>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::shrink_to	0:0:,0	0:{}
+HashMap<u16>::shrink_to	0:0:,1	0:{}
+HashMap<u16>::shrink_to	0:0:,2	0:{}
+HashMap<u16>::shrink_to	0:0:,3	0:{}
+HashMap<u16>::shrink_to	0:0:,5	0:{}
+HashMap<u16>::shrink_to	0:0:,9	0:{}
+HashMap<u16>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<u16>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<u16>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<u16>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<u16>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<u16>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<u16>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::shrink_to_fit	0:0:	0:{}
+HashMap<u16>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<u16>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<u16>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<u16>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<u16>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<u16>::insert	0:0:,65535,10	none~3:{65535: 10}
+HashMap<u16>::insert	0:0:,65535,20	none~3:{65535: 20}
+HashMap<u16>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<u16>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<u16>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<u16>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<u16>::insert	0:0:5,65535,10	none~3:{5: 0, 65535: 10}
+HashMap<u16>::insert	0:0:5,65535,20	none~3:{5: 0, 65535: 20}
+HashMap<u16>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<u16>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<u16>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<u16>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<u16>::insert	2:0:1;2;3,65535,10	none~7:{1: 0, 2: 10, 3: 20, 65535: 10}
+HashMap<u16>::insert	2:0:1;2;3,65535,20	none~7:{1: 0, 2: 10, 3: 20, 65535: 20}
+HashMap<u16>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<u16>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<u16>::insert	0:0:7;9;4;1,65535,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 65535: 10}
+HashMap<u16>::insert	0:0:7;9;4;1,65535,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 65535: 20}
+HashMap<u16>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<u16>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<u16>::insert	16:0:3;1;2;8;6,65535,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 65535: 10}
+HashMap<u16>::insert	16:0:3;1;2;8;6,65535,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 65535: 20}
+HashMap<u16>::get	0:0:,1	none~0:{}
+HashMap<u16>::get	0:0:,7	none~0:{}
+HashMap<u16>::get	0:0:,65535	none~0:{}
+HashMap<u16>::get	0:0:5,1	none~3:{5: 0}
+HashMap<u16>::get	0:0:5,7	none~3:{5: 0}
+HashMap<u16>::get	0:0:5,65535	none~3:{5: 0}
+HashMap<u16>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::get	2:0:1;2;3,65535	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::get	0:0:7;9;4;1,65535	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::get	16:0:3;1;2;8;6,65535	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::get_key_value	0:0:,1	none~0:{}
+HashMap<u16>::get_key_value	0:0:,7	none~0:{}
+HashMap<u16>::get_key_value	0:0:,65535	none~0:{}
+HashMap<u16>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<u16>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<u16>::get_key_value	0:0:5,65535	none~3:{5: 0}
+HashMap<u16>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::get_key_value	2:0:1;2;3,65535	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::get_key_value	0:0:7;9;4;1,65535	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::get_key_value	16:0:3;1;2;8;6,65535	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::contains_key	0:0:,1	false~0:{}
+HashMap<u16>::contains_key	0:0:,7	false~0:{}
+HashMap<u16>::contains_key	0:0:,65535	false~0:{}
+HashMap<u16>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<u16>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<u16>::contains_key	0:0:5,65535	false~3:{5: 0}
+HashMap<u16>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::contains_key	2:0:1;2;3,65535	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::contains_key	0:0:7;9;4;1,65535	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::contains_key	16:0:3;1;2;8;6,65535	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::remove	0:0:,1	none~{}
+HashMap<u16>::remove	0:0:,7	none~{}
+HashMap<u16>::remove	0:0:,65535	none~{}
+HashMap<u16>::remove	0:0:5,1	none~{5: 0}
+HashMap<u16>::remove	0:0:5,7	none~{5: 0}
+HashMap<u16>::remove	0:0:5,65535	none~{5: 0}
+HashMap<u16>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<u16>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<u16>::remove	2:0:1;2;3,65535	none~{1: 0, 2: 10, 3: 20}
+HashMap<u16>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<u16>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<u16>::remove	0:0:7;9;4;1,65535	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::remove	16:0:3;1;2;8;6,65535	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::remove_entry	0:0:,1	none~{}
+HashMap<u16>::remove_entry	0:0:,7	none~{}
+HashMap<u16>::remove_entry	0:0:,65535	none~{}
+HashMap<u16>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<u16>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<u16>::remove_entry	0:0:5,65535	none~{5: 0}
+HashMap<u16>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<u16>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<u16>::remove_entry	2:0:1;2;3,65535	none~{1: 0, 2: 10, 3: 20}
+HashMap<u16>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<u16>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<u16>::remove_entry	0:0:7;9;4;1,65535	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::remove_entry	16:0:3;1;2;8;6,65535	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::retain	0:0:,keygt2	{}
+HashMap<u16>::retain	0:0:,val20	{}
+HashMap<u16>::retain	0:0:5,keygt2	{5: 0}
+HashMap<u16>::retain	0:0:5,val20	{5: 0}
+HashMap<u16>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<u16>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<u16>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<u16>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<u16>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<u16>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<u32>::new		0:{}
+HashMap<u32>::with_capacity	0	0:{}
+HashMap<u32>::with_capacity	1	3:{}
+HashMap<u32>::with_capacity	2	3:{}
+HashMap<u32>::with_capacity	3	3:{}
+HashMap<u32>::with_capacity	5	7:{}
+HashMap<u32>::with_capacity	9	14:{}
+HashMap<u32>::capacity	0:0:	0~0:{}
+HashMap<u32>::capacity	0:0:5	3~3:{5: 0}
+HashMap<u32>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::len	0:0:	0~0:{}
+HashMap<u32>::len	0:0:5	1~3:{5: 0}
+HashMap<u32>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::is_empty	0:0:	true~0:{}
+HashMap<u32>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<u32>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::clear	0:0:	0:{}
+HashMap<u32>::clear	0:0:5	3:{}
+HashMap<u32>::clear	2:0:1;2;3	3:{}
+HashMap<u32>::clear	0:0:7;9;4;1	7:{}
+HashMap<u32>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<u32>::reserve	0:0:,0	0:{}
+HashMap<u32>::reserve	0:0:,1	3:{}
+HashMap<u32>::reserve	0:0:,2	3:{}
+HashMap<u32>::reserve	0:0:,3	3:{}
+HashMap<u32>::reserve	0:0:,5	7:{}
+HashMap<u32>::reserve	0:0:,9	14:{}
+HashMap<u32>::reserve	0:0:5,0	3:{5: 0}
+HashMap<u32>::reserve	0:0:5,1	3:{5: 0}
+HashMap<u32>::reserve	0:0:5,2	3:{5: 0}
+HashMap<u32>::reserve	0:0:5,3	7:{5: 0}
+HashMap<u32>::reserve	0:0:5,5	7:{5: 0}
+HashMap<u32>::reserve	0:0:5,9	14:{5: 0}
+HashMap<u32>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::shrink_to	0:0:,0	0:{}
+HashMap<u32>::shrink_to	0:0:,1	0:{}
+HashMap<u32>::shrink_to	0:0:,2	0:{}
+HashMap<u32>::shrink_to	0:0:,3	0:{}
+HashMap<u32>::shrink_to	0:0:,5	0:{}
+HashMap<u32>::shrink_to	0:0:,9	0:{}
+HashMap<u32>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<u32>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<u32>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<u32>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<u32>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<u32>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<u32>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::shrink_to_fit	0:0:	0:{}
+HashMap<u32>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<u32>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<u32>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<u32>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<u32>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<u32>::insert	0:0:,64,10	none~3:{64: 10}
+HashMap<u32>::insert	0:0:,64,20	none~3:{64: 20}
+HashMap<u32>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<u32>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<u32>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<u32>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<u32>::insert	0:0:5,64,10	none~3:{5: 0, 64: 10}
+HashMap<u32>::insert	0:0:5,64,20	none~3:{5: 0, 64: 20}
+HashMap<u32>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<u32>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<u32>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<u32>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<u32>::insert	2:0:1;2;3,64,10	none~7:{1: 0, 2: 10, 3: 20, 64: 10}
+HashMap<u32>::insert	2:0:1;2;3,64,20	none~7:{1: 0, 2: 10, 3: 20, 64: 20}
+HashMap<u32>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<u32>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<u32>::insert	0:0:7;9;4;1,64,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 64: 10}
+HashMap<u32>::insert	0:0:7;9;4;1,64,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 64: 20}
+HashMap<u32>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<u32>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<u32>::insert	16:0:3;1;2;8;6,64,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 64: 10}
+HashMap<u32>::insert	16:0:3;1;2;8;6,64,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 64: 20}
+HashMap<u32>::get	0:0:,1	none~0:{}
+HashMap<u32>::get	0:0:,7	none~0:{}
+HashMap<u32>::get	0:0:,64	none~0:{}
+HashMap<u32>::get	0:0:5,1	none~3:{5: 0}
+HashMap<u32>::get	0:0:5,7	none~3:{5: 0}
+HashMap<u32>::get	0:0:5,64	none~3:{5: 0}
+HashMap<u32>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::get	2:0:1;2;3,64	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::get	0:0:7;9;4;1,64	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::get	16:0:3;1;2;8;6,64	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::get_key_value	0:0:,1	none~0:{}
+HashMap<u32>::get_key_value	0:0:,7	none~0:{}
+HashMap<u32>::get_key_value	0:0:,64	none~0:{}
+HashMap<u32>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<u32>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<u32>::get_key_value	0:0:5,64	none~3:{5: 0}
+HashMap<u32>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::get_key_value	2:0:1;2;3,64	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::get_key_value	0:0:7;9;4;1,64	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::get_key_value	16:0:3;1;2;8;6,64	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::contains_key	0:0:,1	false~0:{}
+HashMap<u32>::contains_key	0:0:,7	false~0:{}
+HashMap<u32>::contains_key	0:0:,64	false~0:{}
+HashMap<u32>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<u32>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<u32>::contains_key	0:0:5,64	false~3:{5: 0}
+HashMap<u32>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::contains_key	2:0:1;2;3,64	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::contains_key	0:0:7;9;4;1,64	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::contains_key	16:0:3;1;2;8;6,64	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::remove	0:0:,1	none~{}
+HashMap<u32>::remove	0:0:,7	none~{}
+HashMap<u32>::remove	0:0:,64	none~{}
+HashMap<u32>::remove	0:0:5,1	none~{5: 0}
+HashMap<u32>::remove	0:0:5,7	none~{5: 0}
+HashMap<u32>::remove	0:0:5,64	none~{5: 0}
+HashMap<u32>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<u32>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<u32>::remove	2:0:1;2;3,64	none~{1: 0, 2: 10, 3: 20}
+HashMap<u32>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<u32>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<u32>::remove	0:0:7;9;4;1,64	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::remove	16:0:3;1;2;8;6,64	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::remove_entry	0:0:,1	none~{}
+HashMap<u32>::remove_entry	0:0:,7	none~{}
+HashMap<u32>::remove_entry	0:0:,64	none~{}
+HashMap<u32>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<u32>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<u32>::remove_entry	0:0:5,64	none~{5: 0}
+HashMap<u32>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<u32>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<u32>::remove_entry	2:0:1;2;3,64	none~{1: 0, 2: 10, 3: 20}
+HashMap<u32>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<u32>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<u32>::remove_entry	0:0:7;9;4;1,64	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::remove_entry	16:0:3;1;2;8;6,64	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::retain	0:0:,keygt2	{}
+HashMap<u32>::retain	0:0:,val20	{}
+HashMap<u32>::retain	0:0:5,keygt2	{5: 0}
+HashMap<u32>::retain	0:0:5,val20	{5: 0}
+HashMap<u32>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<u32>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<u32>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<u32>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<u32>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<u32>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<u64>::new		0:{}
+HashMap<u64>::with_capacity	0	0:{}
+HashMap<u64>::with_capacity	1	3:{}
+HashMap<u64>::with_capacity	2	3:{}
+HashMap<u64>::with_capacity	3	3:{}
+HashMap<u64>::with_capacity	5	7:{}
+HashMap<u64>::with_capacity	9	14:{}
+HashMap<u64>::capacity	0:0:	0~0:{}
+HashMap<u64>::capacity	0:0:5	3~3:{5: 0}
+HashMap<u64>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::len	0:0:	0~0:{}
+HashMap<u64>::len	0:0:5	1~3:{5: 0}
+HashMap<u64>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::is_empty	0:0:	true~0:{}
+HashMap<u64>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<u64>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::clear	0:0:	0:{}
+HashMap<u64>::clear	0:0:5	3:{}
+HashMap<u64>::clear	2:0:1;2;3	3:{}
+HashMap<u64>::clear	0:0:7;9;4;1	7:{}
+HashMap<u64>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<u64>::reserve	0:0:,0	0:{}
+HashMap<u64>::reserve	0:0:,1	3:{}
+HashMap<u64>::reserve	0:0:,2	3:{}
+HashMap<u64>::reserve	0:0:,3	3:{}
+HashMap<u64>::reserve	0:0:,5	7:{}
+HashMap<u64>::reserve	0:0:,9	14:{}
+HashMap<u64>::reserve	0:0:5,0	3:{5: 0}
+HashMap<u64>::reserve	0:0:5,1	3:{5: 0}
+HashMap<u64>::reserve	0:0:5,2	3:{5: 0}
+HashMap<u64>::reserve	0:0:5,3	7:{5: 0}
+HashMap<u64>::reserve	0:0:5,5	7:{5: 0}
+HashMap<u64>::reserve	0:0:5,9	14:{5: 0}
+HashMap<u64>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::shrink_to	0:0:,0	0:{}
+HashMap<u64>::shrink_to	0:0:,1	0:{}
+HashMap<u64>::shrink_to	0:0:,2	0:{}
+HashMap<u64>::shrink_to	0:0:,3	0:{}
+HashMap<u64>::shrink_to	0:0:,5	0:{}
+HashMap<u64>::shrink_to	0:0:,9	0:{}
+HashMap<u64>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<u64>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<u64>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<u64>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<u64>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<u64>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<u64>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::shrink_to_fit	0:0:	0:{}
+HashMap<u64>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<u64>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<u64>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<u64>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<u64>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<u64>::insert	0:0:,-1,10	none~3:{18446744073709551615: 10}
+HashMap<u64>::insert	0:0:,-1,20	none~3:{18446744073709551615: 20}
+HashMap<u64>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<u64>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<u64>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<u64>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<u64>::insert	0:0:5,-1,10	none~3:{5: 0, 18446744073709551615: 10}
+HashMap<u64>::insert	0:0:5,-1,20	none~3:{5: 0, 18446744073709551615: 20}
+HashMap<u64>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<u64>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<u64>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<u64>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<u64>::insert	2:0:1;2;3,-1,10	none~7:{1: 0, 2: 10, 3: 20, 18446744073709551615: 10}
+HashMap<u64>::insert	2:0:1;2;3,-1,20	none~7:{1: 0, 2: 10, 3: 20, 18446744073709551615: 20}
+HashMap<u64>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<u64>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<u64>::insert	0:0:7;9;4;1,-1,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 18446744073709551615: 10}
+HashMap<u64>::insert	0:0:7;9;4;1,-1,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 18446744073709551615: 20}
+HashMap<u64>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<u64>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<u64>::insert	16:0:3;1;2;8;6,-1,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 18446744073709551615: 10}
+HashMap<u64>::insert	16:0:3;1;2;8;6,-1,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 18446744073709551615: 20}
+HashMap<u64>::get	0:0:,1	none~0:{}
+HashMap<u64>::get	0:0:,7	none~0:{}
+HashMap<u64>::get	0:0:,-1	none~0:{}
+HashMap<u64>::get	0:0:5,1	none~3:{5: 0}
+HashMap<u64>::get	0:0:5,7	none~3:{5: 0}
+HashMap<u64>::get	0:0:5,-1	none~3:{5: 0}
+HashMap<u64>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::get	2:0:1;2;3,-1	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::get	0:0:7;9;4;1,-1	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::get	16:0:3;1;2;8;6,-1	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::get_key_value	0:0:,1	none~0:{}
+HashMap<u64>::get_key_value	0:0:,7	none~0:{}
+HashMap<u64>::get_key_value	0:0:,-1	none~0:{}
+HashMap<u64>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<u64>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<u64>::get_key_value	0:0:5,-1	none~3:{5: 0}
+HashMap<u64>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::get_key_value	2:0:1;2;3,-1	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::get_key_value	0:0:7;9;4;1,-1	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::get_key_value	16:0:3;1;2;8;6,-1	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::contains_key	0:0:,1	false~0:{}
+HashMap<u64>::contains_key	0:0:,7	false~0:{}
+HashMap<u64>::contains_key	0:0:,-1	false~0:{}
+HashMap<u64>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<u64>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<u64>::contains_key	0:0:5,-1	false~3:{5: 0}
+HashMap<u64>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::contains_key	2:0:1;2;3,-1	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::contains_key	0:0:7;9;4;1,-1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::contains_key	16:0:3;1;2;8;6,-1	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::remove	0:0:,1	none~{}
+HashMap<u64>::remove	0:0:,7	none~{}
+HashMap<u64>::remove	0:0:,-1	none~{}
+HashMap<u64>::remove	0:0:5,1	none~{5: 0}
+HashMap<u64>::remove	0:0:5,7	none~{5: 0}
+HashMap<u64>::remove	0:0:5,-1	none~{5: 0}
+HashMap<u64>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<u64>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<u64>::remove	2:0:1;2;3,-1	none~{1: 0, 2: 10, 3: 20}
+HashMap<u64>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<u64>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<u64>::remove	0:0:7;9;4;1,-1	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::remove	16:0:3;1;2;8;6,-1	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::remove_entry	0:0:,1	none~{}
+HashMap<u64>::remove_entry	0:0:,7	none~{}
+HashMap<u64>::remove_entry	0:0:,-1	none~{}
+HashMap<u64>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<u64>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<u64>::remove_entry	0:0:5,-1	none~{5: 0}
+HashMap<u64>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<u64>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<u64>::remove_entry	2:0:1;2;3,-1	none~{1: 0, 2: 10, 3: 20}
+HashMap<u64>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<u64>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<u64>::remove_entry	0:0:7;9;4;1,-1	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::remove_entry	16:0:3;1;2;8;6,-1	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::retain	0:0:,keygt2	{}
+HashMap<u64>::retain	0:0:,val20	{}
+HashMap<u64>::retain	0:0:5,keygt2	{5: 0}
+HashMap<u64>::retain	0:0:5,val20	{5: 0}
+HashMap<u64>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<u64>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<u64>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<u64>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<u64>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<u64>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
+HashMap<usize>::new		0:{}
+HashMap<usize>::with_capacity	0	0:{}
+HashMap<usize>::with_capacity	1	3:{}
+HashMap<usize>::with_capacity	2	3:{}
+HashMap<usize>::with_capacity	3	3:{}
+HashMap<usize>::with_capacity	5	7:{}
+HashMap<usize>::with_capacity	9	14:{}
+HashMap<usize>::capacity	0:0:	0~0:{}
+HashMap<usize>::capacity	0:0:5	3~3:{5: 0}
+HashMap<usize>::capacity	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::capacity	0:0:7;9;4;1	7~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::capacity	16:0:3;1;2;8;6	28~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::len	0:0:	0~0:{}
+HashMap<usize>::len	0:0:5	1~3:{5: 0}
+HashMap<usize>::len	2:0:1;2;3	3~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::len	0:0:7;9;4;1	4~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::len	16:0:3;1;2;8;6	5~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::is_empty	0:0:	true~0:{}
+HashMap<usize>::is_empty	0:0:5	false~3:{5: 0}
+HashMap<usize>::is_empty	2:0:1;2;3	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::is_empty	0:0:7;9;4;1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::is_empty	16:0:3;1;2;8;6	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::clear	0:0:	0:{}
+HashMap<usize>::clear	0:0:5	3:{}
+HashMap<usize>::clear	2:0:1;2;3	3:{}
+HashMap<usize>::clear	0:0:7;9;4;1	7:{}
+HashMap<usize>::clear	16:0:3;1;2;8;6	28:{}
+HashMap<usize>::reserve	0:0:,0	0:{}
+HashMap<usize>::reserve	0:0:,1	3:{}
+HashMap<usize>::reserve	0:0:,2	3:{}
+HashMap<usize>::reserve	0:0:,3	3:{}
+HashMap<usize>::reserve	0:0:,5	7:{}
+HashMap<usize>::reserve	0:0:,9	14:{}
+HashMap<usize>::reserve	0:0:5,0	3:{5: 0}
+HashMap<usize>::reserve	0:0:5,1	3:{5: 0}
+HashMap<usize>::reserve	0:0:5,2	3:{5: 0}
+HashMap<usize>::reserve	0:0:5,3	7:{5: 0}
+HashMap<usize>::reserve	0:0:5,5	7:{5: 0}
+HashMap<usize>::reserve	0:0:5,9	14:{5: 0}
+HashMap<usize>::reserve	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::reserve	2:0:1;2;3,1	7:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::reserve	2:0:1;2;3,2	7:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::reserve	2:0:1;2;3,3	7:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::reserve	2:0:1;2;3,5	14:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::reserve	2:0:1;2;3,9	14:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::reserve	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::reserve	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::reserve	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::reserve	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::reserve	0:0:7;9;4;1,5	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::reserve	0:0:7;9;4;1,9	14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::reserve	16:0:3;1;2;8;6,0	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::reserve	16:0:3;1;2;8;6,1	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::reserve	16:0:3;1;2;8;6,2	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::reserve	16:0:3;1;2;8;6,3	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::reserve	16:0:3;1;2;8;6,5	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::reserve	16:0:3;1;2;8;6,9	28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::shrink_to	0:0:,0	0:{}
+HashMap<usize>::shrink_to	0:0:,1	0:{}
+HashMap<usize>::shrink_to	0:0:,2	0:{}
+HashMap<usize>::shrink_to	0:0:,3	0:{}
+HashMap<usize>::shrink_to	0:0:,5	0:{}
+HashMap<usize>::shrink_to	0:0:,9	0:{}
+HashMap<usize>::shrink_to	0:0:5,0	3:{5: 0}
+HashMap<usize>::shrink_to	0:0:5,1	3:{5: 0}
+HashMap<usize>::shrink_to	0:0:5,2	3:{5: 0}
+HashMap<usize>::shrink_to	0:0:5,3	3:{5: 0}
+HashMap<usize>::shrink_to	0:0:5,5	3:{5: 0}
+HashMap<usize>::shrink_to	0:0:5,9	3:{5: 0}
+HashMap<usize>::shrink_to	2:0:1;2;3,0	3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::shrink_to	2:0:1;2;3,1	3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::shrink_to	2:0:1;2;3,2	3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::shrink_to	2:0:1;2;3,3	3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::shrink_to	2:0:1;2;3,5	3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::shrink_to	2:0:1;2;3,9	3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::shrink_to	0:0:7;9;4;1,0	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::shrink_to	0:0:7;9;4;1,1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::shrink_to	0:0:7;9;4;1,2	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::shrink_to	0:0:7;9;4;1,3	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::shrink_to	0:0:7;9;4;1,5	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::shrink_to	0:0:7;9;4;1,9	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::shrink_to	16:0:3;1;2;8;6,0	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::shrink_to	16:0:3;1;2;8;6,1	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::shrink_to	16:0:3;1;2;8;6,2	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::shrink_to	16:0:3;1;2;8;6,3	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::shrink_to	16:0:3;1;2;8;6,5	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::shrink_to	16:0:3;1;2;8;6,9	14:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::shrink_to_fit	0:0:	0:{}
+HashMap<usize>::shrink_to_fit	0:0:5	3:{5: 0}
+HashMap<usize>::shrink_to_fit	2:0:1;2;3	3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::shrink_to_fit	0:0:7;9;4;1	7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::shrink_to_fit	16:0:3;1;2;8;6	7:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::insert	0:0:,1,10	none~3:{1: 10}
+HashMap<usize>::insert	0:0:,1,20	none~3:{1: 20}
+HashMap<usize>::insert	0:0:,7,10	none~3:{7: 10}
+HashMap<usize>::insert	0:0:,7,20	none~3:{7: 20}
+HashMap<usize>::insert	0:0:,-1,10	none~3:{18446744073709551615: 10}
+HashMap<usize>::insert	0:0:,-1,20	none~3:{18446744073709551615: 20}
+HashMap<usize>::insert	0:0:5,1,10	none~3:{1: 10, 5: 0}
+HashMap<usize>::insert	0:0:5,1,20	none~3:{1: 20, 5: 0}
+HashMap<usize>::insert	0:0:5,7,10	none~3:{5: 0, 7: 10}
+HashMap<usize>::insert	0:0:5,7,20	none~3:{5: 0, 7: 20}
+HashMap<usize>::insert	0:0:5,-1,10	none~3:{5: 0, 18446744073709551615: 10}
+HashMap<usize>::insert	0:0:5,-1,20	none~3:{5: 0, 18446744073709551615: 20}
+HashMap<usize>::insert	2:0:1;2;3,1,10	0~7:{1: 10, 2: 10, 3: 20}
+HashMap<usize>::insert	2:0:1;2;3,1,20	0~7:{1: 20, 2: 10, 3: 20}
+HashMap<usize>::insert	2:0:1;2;3,7,10	none~7:{1: 0, 2: 10, 3: 20, 7: 10}
+HashMap<usize>::insert	2:0:1;2;3,7,20	none~7:{1: 0, 2: 10, 3: 20, 7: 20}
+HashMap<usize>::insert	2:0:1;2;3,-1,10	none~7:{1: 0, 2: 10, 3: 20, 18446744073709551615: 10}
+HashMap<usize>::insert	2:0:1;2;3,-1,20	none~7:{1: 0, 2: 10, 3: 20, 18446744073709551615: 20}
+HashMap<usize>::insert	0:0:7;9;4;1,1,10	30~7:{1: 10, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::insert	0:0:7;9;4;1,1,20	30~7:{1: 20, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::insert	0:0:7;9;4;1,7,10	0~7:{1: 30, 4: 20, 7: 10, 9: 10}
+HashMap<usize>::insert	0:0:7;9;4;1,7,20	0~7:{1: 30, 4: 20, 7: 20, 9: 10}
+HashMap<usize>::insert	0:0:7;9;4;1,-1,10	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 18446744073709551615: 10}
+HashMap<usize>::insert	0:0:7;9;4;1,-1,20	none~7:{1: 30, 4: 20, 7: 0, 9: 10, 18446744073709551615: 20}
+HashMap<usize>::insert	16:0:3;1;2;8;6,1,10	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::insert	16:0:3;1;2;8;6,1,20	10~28:{1: 20, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::insert	16:0:3;1;2;8;6,7,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 10, 8: 30}
+HashMap<usize>::insert	16:0:3;1;2;8;6,7,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 20, 8: 30}
+HashMap<usize>::insert	16:0:3;1;2;8;6,-1,10	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 18446744073709551615: 10}
+HashMap<usize>::insert	16:0:3;1;2;8;6,-1,20	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 18446744073709551615: 20}
+HashMap<usize>::get	0:0:,1	none~0:{}
+HashMap<usize>::get	0:0:,7	none~0:{}
+HashMap<usize>::get	0:0:,-1	none~0:{}
+HashMap<usize>::get	0:0:5,1	none~3:{5: 0}
+HashMap<usize>::get	0:0:5,7	none~3:{5: 0}
+HashMap<usize>::get	0:0:5,-1	none~3:{5: 0}
+HashMap<usize>::get	2:0:1;2;3,1	0~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::get	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::get	2:0:1;2;3,-1	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::get	0:0:7;9;4;1,1	30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::get	0:0:7;9;4;1,7	0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::get	0:0:7;9;4;1,-1	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::get	16:0:3;1;2;8;6,1	10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::get	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::get	16:0:3;1;2;8;6,-1	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::get_key_value	0:0:,1	none~0:{}
+HashMap<usize>::get_key_value	0:0:,7	none~0:{}
+HashMap<usize>::get_key_value	0:0:,-1	none~0:{}
+HashMap<usize>::get_key_value	0:0:5,1	none~3:{5: 0}
+HashMap<usize>::get_key_value	0:0:5,7	none~3:{5: 0}
+HashMap<usize>::get_key_value	0:0:5,-1	none~3:{5: 0}
+HashMap<usize>::get_key_value	2:0:1;2;3,1	1|0~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::get_key_value	2:0:1;2;3,7	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::get_key_value	2:0:1;2;3,-1	none~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::get_key_value	0:0:7;9;4;1,1	1|30~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::get_key_value	0:0:7;9;4;1,7	7|0~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::get_key_value	0:0:7;9;4;1,-1	none~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::get_key_value	16:0:3;1;2;8;6,1	1|10~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::get_key_value	16:0:3;1;2;8;6,7	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::get_key_value	16:0:3;1;2;8;6,-1	none~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::contains_key	0:0:,1	false~0:{}
+HashMap<usize>::contains_key	0:0:,7	false~0:{}
+HashMap<usize>::contains_key	0:0:,-1	false~0:{}
+HashMap<usize>::contains_key	0:0:5,1	false~3:{5: 0}
+HashMap<usize>::contains_key	0:0:5,7	false~3:{5: 0}
+HashMap<usize>::contains_key	0:0:5,-1	false~3:{5: 0}
+HashMap<usize>::contains_key	2:0:1;2;3,1	true~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::contains_key	2:0:1;2;3,7	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::contains_key	2:0:1;2;3,-1	false~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::contains_key	0:0:7;9;4;1,1	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::contains_key	0:0:7;9;4;1,7	true~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::contains_key	0:0:7;9;4;1,-1	false~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::contains_key	16:0:3;1;2;8;6,1	true~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::contains_key	16:0:3;1;2;8;6,7	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::contains_key	16:0:3;1;2;8;6,-1	false~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::remove	0:0:,1	none~{}
+HashMap<usize>::remove	0:0:,7	none~{}
+HashMap<usize>::remove	0:0:,-1	none~{}
+HashMap<usize>::remove	0:0:5,1	none~{5: 0}
+HashMap<usize>::remove	0:0:5,7	none~{5: 0}
+HashMap<usize>::remove	0:0:5,-1	none~{5: 0}
+HashMap<usize>::remove	2:0:1;2;3,1	0~{2: 10, 3: 20}
+HashMap<usize>::remove	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<usize>::remove	2:0:1;2;3,-1	none~{1: 0, 2: 10, 3: 20}
+HashMap<usize>::remove	0:0:7;9;4;1,1	30~{4: 20, 7: 0, 9: 10}
+HashMap<usize>::remove	0:0:7;9;4;1,7	0~{1: 30, 4: 20, 9: 10}
+HashMap<usize>::remove	0:0:7;9;4;1,-1	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::remove	16:0:3;1;2;8;6,1	10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::remove	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::remove	16:0:3;1;2;8;6,-1	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::remove_entry	0:0:,1	none~{}
+HashMap<usize>::remove_entry	0:0:,7	none~{}
+HashMap<usize>::remove_entry	0:0:,-1	none~{}
+HashMap<usize>::remove_entry	0:0:5,1	none~{5: 0}
+HashMap<usize>::remove_entry	0:0:5,7	none~{5: 0}
+HashMap<usize>::remove_entry	0:0:5,-1	none~{5: 0}
+HashMap<usize>::remove_entry	2:0:1;2;3,1	1|0~{2: 10, 3: 20}
+HashMap<usize>::remove_entry	2:0:1;2;3,7	none~{1: 0, 2: 10, 3: 20}
+HashMap<usize>::remove_entry	2:0:1;2;3,-1	none~{1: 0, 2: 10, 3: 20}
+HashMap<usize>::remove_entry	0:0:7;9;4;1,1	1|30~{4: 20, 7: 0, 9: 10}
+HashMap<usize>::remove_entry	0:0:7;9;4;1,7	7|0~{1: 30, 4: 20, 9: 10}
+HashMap<usize>::remove_entry	0:0:7;9;4;1,-1	none~{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::remove_entry	16:0:3;1;2;8;6,1	1|10~{2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::remove_entry	16:0:3;1;2;8;6,7	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::remove_entry	16:0:3;1;2;8;6,-1	none~{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::retain	0:0:,keygt2	{}
+HashMap<usize>::retain	0:0:,val20	{}
+HashMap<usize>::retain	0:0:5,keygt2	{5: 0}
+HashMap<usize>::retain	0:0:5,val20	{5: 0}
+HashMap<usize>::retain	2:0:1;2;3,keygt2	{3: 20}
+HashMap<usize>::retain	2:0:1;2;3,val20	{1: 0, 3: 20}
+HashMap<usize>::retain	0:0:7;9;4;1,keygt2	{4: 20, 7: 0, 9: 10}
+HashMap<usize>::retain	0:0:7;9;4;1,val20	{4: 20, 7: 0}
+HashMap<usize>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
+HashMap<usize>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
