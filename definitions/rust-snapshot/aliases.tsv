@@ -269,6 +269,7 @@ std::num::NonZeroU32	core::num::NonZeroU32
 std::num::NonZeroU64	core::num::NonZeroU64
 std::num::NonZeroU8	core::num::NonZeroU8
 std::num::NonZeroUsize	core::num::NonZeroUsize
+std::num::ParseFloatError	core::num::ParseFloatError
 std::num::ParseIntError	core::num::ParseIntError
 std::num::Saturating	core::num::Saturating
 std::num::TryFromIntError	core::num::TryFromIntError

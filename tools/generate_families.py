@@ -1282,18 +1282,24 @@ public final class TryFromIntError {
 class ErrorType:
     rust: str
     java_class: str
-    kinds: dict             # constant -> Display text
+    kinds: dict             # constant -> (Display text, Rust expression that gives the error)
 
 
 ERROR_TYPES = [
-    ErrorType("core::str::ParseBoolError", "ParseBoolError", {"ERROR": "provided string was not `true` or `false`"}),
-    ErrorType("core::char::ParseCharError", "ParseCharError", {"EMPTY_STRING": "cannot parse char from empty string",
-                                                               "TOO_MANY_CHARS": "too many characters in string"}),
-    # Not in the snapshot: core::num re-exports it from the private module dec2flt, which the
-    # extraction does not follow. Its path is Rust's public one.
-    ErrorType("core::num::ParseFloatError", "ParseFloatError", {"EMPTY": "cannot parse float from empty string",
-                                                                "INVALID": "invalid float literal"}),
+    ErrorType("core::str::ParseBoolError", "ParseBoolError",
+              {"ERROR": ("provided string was not `true` or `false`", '"".parse::<bool>().unwrap_err()')}),
+    ErrorType("core::char::ParseCharError", "ParseCharError",
+              {"EMPTY_STRING": ("cannot parse char from empty string", '"".parse::<char>().unwrap_err()'),
+               "TOO_MANY_CHARS": ("too many characters in string", '"ab".parse::<char>().unwrap_err()')}),
+    ErrorType("core::num::ParseFloatError", "ParseFloatError",
+              {"EMPTY": ("cannot parse float from empty string", '"".parse::<f64>().unwrap_err()'),
+               "INVALID": ("invalid float literal", '"x".parse::<f64>().unwrap_err()')}),
 ]
+# Each error compares and clones as a value; Display is toString.
+ERROR_TRAIT_RULES = {
+    PARTIAL_EQ: {"eq": "equals(other)", "ne": "!equals(other)"},
+    CLONE: {"clone": "this"},
+}
 BY_ERROR = {error.rust: error for error in ERROR_TYPES}
 
 
@@ -1330,6 +1336,8 @@ CONSTANTS
     @Override public String toString() {
         return message;
     }
+
+MEMBERS
 EXTRA}
 """
 
@@ -1369,13 +1377,13 @@ FLOAT_SYNTAX = """
 """
 
 
-def error_class(error):
-    constants = "".join(f'    /** {{@code {error.rust}}}: "{text}". Not a Rust function. */\n'
+def error_class(error, group):
+    constants = "".join(f'    /** {{@code {rust}}}: "{text}". Not a Rust function; native code gets the same error. */\n'
                         f'    public static final {error.java_class} {name} = new {error.java_class}("{text}");\n\n'
-                        for name, text in error.kinds.items())
+                        for name, (text, rust) in error.kinds.items())
     extra = FLOAT_SYNTAX if error.java_class == "ParseFloatError" else ""
     return HEADER + ERROR_CLASS.replace("RUST", error.rust).replace("CLASS", error.java_class) \
-        .replace("CONSTANTS", constants).replace("EXTRA", extra)
+        .replace("CONSTANTS", constants).replace("MEMBERS", chr(10).join(member.java() for member in group)).replace("EXTRA", extra)
 
 
 BOOL = "bool"
@@ -2079,6 +2087,8 @@ def rust_values(kind):
         return [f"Duration::new({secs}u64, {nanos}u32)" for secs, nanos in DURATION_VALUES]
     if is_parse_error(kind):
         return PARSE_ERROR_VALUES
+    if error_type(kind):
+        return [rust for _, rust in error_type(kind).kinds.values()]
     if is_wide(kind):
         return [f"({value}{kind})" for value in BY_WIDE[kind].values()]
     array = re.fullmatch(r"\[u8; (\d+)\]", kind)
@@ -2178,6 +2188,11 @@ def java_value(kind, text):
         return f"duration({text})"
     if is_parse_error(kind):
         return f"ParseIntError.ofKind(IntErrorKind.valueOf({text}))"
+    if error_type(kind):
+        error = error_type(kind)
+        constants = ", ".join(f"{error.java_class}.{name}" for name in error.kinds)
+        return (f"java.util.Arrays.asList({constants}).stream()"
+                f".filter(candidate -> candidate.toString().equals({text})).findFirst().get()")
     if is_wide(kind):
         return f"{BY_WIDE[kind].java_class}.fromBigInteger(new java.math.BigInteger({text}))"
     if re.fullmatch(r"\[u8; \d+\]", kind):
@@ -2233,7 +2248,8 @@ def carrier_type(kind):
     if kind.kind == "path" and kind.arguments:
         return f"{kind.name}<{', '.join(carrier_type(part) for part in kind.arguments)}>"
     # The snapshot writes an unambiguous name without its path; Rust's prelude does not have every such name.
-    paths = {identifier.rsplit("::", 1)[1]: identifier for identifier in list(ENUMS) + [DURATION, TRY_FROM_INT_ERROR, PARSE_INT_ERROR]}
+    paths = {identifier.rsplit("::", 1)[1]: identifier for identifier in list(ENUMS) + [DURATION, TRY_FROM_INT_ERROR, PARSE_INT_ERROR]
+             + [error.rust for error in ERROR_TYPES]}
     return paths.get(kind.text, kind.text)
 
 
@@ -2426,7 +2442,10 @@ class Member:
                 continue
             name = f"a{index}"
             values = case_values(self.name, index, kind)
-            code += f"    for &{name} in &[{', '.join(values)}] {{\n"
+            if error_type(kind):       # Clone but not Copy: each case gets its own clone
+                code += f"    for {name} in [{', '.join(values)}].iter().cloned() {{\n"
+            else:
+                code += f"    for &{name} in &[{', '.join(values)}] {{\n"
             depth += 1
             arguments.append(("&" if by_reference else "") + name)
             texts.append(rust_text(name, rust_signature.parse_type(kind)))
@@ -2449,8 +2468,6 @@ class Member:
         """Why native code cannot call this function, or None."""
         if self.closures():
             return "takes a closure"
-        if any(error_type(part) for part in re.findall(r"\w+", self.translation.result or "")):
-            return "its error has no native value yet"
         outer = [] if self.wrapped else list(self.signature.outer.items())        # an instance meets the struct's bound
         outer = [(name, bounds) for name, bounds in outer if name not in self.fixed]
         for name, bounds in outer + list(self.signature.generics.items()):
@@ -2544,6 +2561,15 @@ class Member:
         if parsed and parsed.group(1) in BOXED:
             carrier = next(name for name, (_, boxed) in CARRIER.items() if boxed == parsed.group(1))
             return [("IsOk", "boolean", ".isOk()"), ("UnwrapOr", carrier, f".unwrapOr(({carrier}) 0)"), ("Kind", "int", kind)]
+        for error in ERROR_TYPES:
+            parsed = re.fullmatch(rf"Result<(\w+), {error.java_class}>", result)
+            if parsed and parsed.group(1) in BOXED:
+                carrier = next(name for name, (_, boxed) in CARRIER.items() if boxed == parsed.group(1))
+                zero = "false" if carrier == "boolean" else f"({carrier}) 0"
+                names = [f"{error.java_class}.{name}" for name in error.kinds]
+                # Which constant the error equals, by PartialEq::eq in native code.
+                kind = f".err().unwrapOr({names[0]}).eq({names[-1]}) ? {len(names) - 1} : 0"
+                return [("IsOk", "boolean", ".isOk()"), ("UnwrapOr", carrier, f".unwrapOr({zero})"), ("Kind", "int", kind)]
         # A Result whose error holds nothing: whether it is Ok, and the value.
         outcome = re.fullmatch(r"Result<(\w+), TryFromIntError>", result)
         if outcome and outcome.group(1) in BOXED:
@@ -2629,6 +2655,10 @@ class Member:
         if result.startswith("Result"):
             shown_ok = f"{wide}.ofParts({calls[1]}, {calls[2]})" if wide else f"text({calls[1]})"
             error = f'"err:" + IntErrorKind.values()[{calls[-1]}].name()' if "ParseIntError" in result else '"err:TryFromIntError"'
+            for error_kind in ERROR_TYPES:
+                if result.endswith(f", {error_kind.java_class}>"):
+                    texts = ", ".join(f"{error_kind.java_class}.{name}" for name in error_kind.kinds)
+                    error = f'"err:" + new Object[] {{{texts}}}[{calls[-1]}]'
             value = f'{calls[0]} ? "ok:" + {shown_ok} : {error}'
         elif wide and result == wide:
             value = f"String.valueOf({wide}.ofParts({calls[0]}, {calls[1]}))"
@@ -2900,7 +2930,7 @@ def translator(items):
     tagged.update({float_type.rust: float_type.java_class for float_type in FLOATS})
     tagged.update(ENUMS)
     tagged.update({OPTION: "Option", RESULT: "Result", DURATION: "Duration", PARSE_INT_ERROR: "ParseIntError",
-                   TRY_FROM_INT_ERROR: "TryFromIntError", "ParseFloatError": "ParseFloatError"})
+                   TRY_FROM_INT_ERROR: "TryFromIntError"})
     tagged.update({error.rust: error.java_class for error in ERROR_TYPES})
     instances = {}
     for struct in STRUCTS:
@@ -2960,6 +2990,13 @@ def build(items, facts):
     groups[CHAR] = [Member(CHAR, "Char", name, body, items, rules, facts) for name, body in CHAR_RULES.items()]
     groups[CHAR].append(Member(CHAR, "Char", "from_str", CHAR_FROM_STR, items, rules, facts, FROM_STR))
     groups[BOOL] = [Member(BOOL, "Bool", name, body, items, rules, facts) for name, body in BOOL_RULES.items()]
+    for error in ERROR_TYPES:
+        groups[error.rust] = []
+        for trait, trait_rules in ERROR_TRAIT_RULES.items():
+            if f"impl {trait} for {error.rust}" not in items:
+                raise ValueError(f"{error.rust} does not implement {trait} in the snapshot")
+            groups[error.rust] += [Member(error.rust, error.java_class, name, body, items, rules, facts, trait)
+                                   for name, body in trait_rules.items()]
     for trait, trait_rules in BOOL_TRAIT_RULES.items():
         if f"impl {trait} for {BOOL}" not in items:
             raise ValueError(f"bool does not implement {trait} in the snapshot")
@@ -3301,6 +3338,11 @@ def extra_rows(items):
                         wrapper(f"__rjc_{low}_of_parts", [], ["a0: i64", "a1: i64"], low, parts if not wide.signed else f"({parts} as i128)", False)))
         rows.append(Row(java, "high", 0, True, False, f"__rjc_{low}_high", wrapper(f"__rjc_{low}_high", [], [f"a0: {low}"], "i64", "((a0 >> 64) as i64)", False)))
         rows.append(Row(java, "low", 0, True, False, f"__rjc_{low}_low", wrapper(f"__rjc_{low}_low", [], [f"a0: {low}"], "i64", "(a0 as i64)", False)))
+    for error in ERROR_TYPES:
+        for name, (_, expression) in error.kinds.items():
+            rust = f"__rjc_{error.java_class.lower()}_{name.lower()}"
+            rows.append(Row(f"dev.rjc.rust.{error.java_class}", name, -1, False, False, rust,
+                            wrapper(rust, [], [], error.rust, expression, False)))
     for name in DURATION_CONSTANTS:
         rust = f"__rjc_duration_const_{name.lower()}"      # not the name of Ord::max
         rows.append(Row("dev.rjc.rust.Duration", name, -1, False, False, rust, wrapper(rust, [], [], DURATION, f"{DURATION}::{name}", False)))
@@ -3333,6 +3375,7 @@ NATIVE_TYPES = {
     # Clone but not Copy: rustc refuses a second use of a moved error, so "copy" fails closed.
     "dev.rjc.rust.ParseIntError": (PARSE_INT_ERROR, '"".parse::<u8>().unwrap_err()', "copy"),
     "dev.rjc.rust.TryFromIntError": (TRY_FROM_INT_ERROR, "u8::try_from(-1i32).unwrap_err()", "copy"),
+    **{f"dev.rjc.rust.{error.java_class}": (error.rust, next(iter(error.kinds.values()))[1], "copy") for error in ERROR_TYPES},
     "dev.rjc.runtime.Option": ("Option<{0}>", "None", "copy"),
     "dev.rjc.runtime.Result": (f"{RESULT}<{{0}}, {{1}}>", f"{RESULT}::Ok({{0}})", "copy"),
 }
@@ -3701,7 +3744,9 @@ class RustFamiliesTest {{
 
 
 def example(probed):
-    owners = sorted({member.java_class for member in probed} | {"I32"})
+    owners = sorted({member.java_class for member in probed} | {"I32"}
+                    | {error.java_class for error in ERROR_TYPES for member in probed
+                       if error.java_class in re.findall(r"\w+", member.translation.result or "")})
     return f"""{HEADER}package demo.nativejar;
 
 {"".join(f"import dev.rjc.rust.{owner};" + chr(10) for owner in owners)}
@@ -3757,7 +3802,7 @@ def example_app(probed):
 import dev.rjc.rust.I128;
 import dev.rjc.rust.IntErrorKind;
 import dev.rjc.rust.Panic;
-import dev.rjc.rust.U128;
+{"".join(f"import dev.rjc.rust.{error.java_class};" + chr(10) for error in ERROR_TYPES)}import dev.rjc.rust.U128;
 import java.util.function.Supplier;
 
 /** Prints every case of every probed native Rust function, in the format of rust-families.tsv. */
@@ -3995,7 +4040,7 @@ def main():
         expected[JAVA / "ParseIntError.java"] = parse_error_class(groups[PARSE_INT_ERROR])
         expected[JAVA / "Bool.java"] = HEADER + BOOL_CLASS.replace("MEMBERS", chr(10).join(member.java() for member in groups[BOOL]))
         for error in ERROR_TYPES:
-            expected[JAVA / f"{error.java_class}.java"] = error_class(error)
+            expected[JAVA / f"{error.java_class}.java"] = error_class(error, groups[error.rust])
         expected[JAVA / "TryFromIntError.java"] = HEADER + TRY_ERROR_CLASS
         for wide in WIDES:
             expected[JAVA / f"{wide.java_class}.java"] = wide_class(wide, groups[wide.rust])

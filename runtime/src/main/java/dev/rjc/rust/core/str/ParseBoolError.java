@@ -9,7 +9,7 @@ import dev.rjc.upstream.Rust;
  */
 @Rust("core::str::ParseBoolError")
 public final class ParseBoolError {
-    /** {@code core::str::ParseBoolError}: "provided string was not `true` or `false`". Not a Rust function. */
+    /** {@code "".parse::<bool>().unwrap_err()}: "provided string was not `true` or `false`". Not a Rust function; native code gets the same error. */
     public static final ParseBoolError ERROR = new ParseBoolError("provided string was not `true` or `false`");
 
 
@@ -31,4 +31,29 @@ public final class ParseBoolError {
     @Override public String toString() {
         return message;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "core::str::ParseBoolError")
+    public boolean eq(ParseBoolError other) {
+        return equals(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::str::ParseBoolError")
+    public boolean ne(ParseBoolError other) {
+        return !equals(other);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "core::str::ParseBoolError")
+    public ParseBoolError clone() {
+        return this;
+    }
+
 }

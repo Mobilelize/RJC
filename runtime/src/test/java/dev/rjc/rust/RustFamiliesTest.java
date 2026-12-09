@@ -81,7 +81,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 3357;
+    static final int FUNCTIONS = 3366;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -108,6 +108,9 @@ class RustFamiliesTest {
                     case "f64" -> callF64(fields[0], arguments);
                     case "char" -> callChar(fields[0], arguments);
                     case "bool" -> callBool(fields[0], arguments);
+                    case "core::str::ParseBoolError" -> callParseboolerror(fields[0], arguments);
+                    case "core::char::ParseCharError" -> callParsecharerror(fields[0], arguments);
+                    case "core::num::ParseFloatError" -> callParsefloaterror(fields[0], arguments);
                     case "u128" -> callU128(fields[0], arguments);
                     case "i128" -> callI128(fields[0], arguments);
                     case "core::time::Duration" -> callDuration(fields[0], arguments);
@@ -2191,6 +2194,33 @@ class RustFamiliesTest {
         return switch (function) {
             case "bool::then_some" -> guard(() -> show(Bool.thenSome(Boolean.parseBoolean(a[0]), (int) Long.parseLong(a[1]))));
             case "bool::from_str" -> guard(() -> show(Bool.fromStr(a[0])));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callParseboolerror(String function, String[] a) {
+        return switch (function) {
+            case "core::str::ParseBoolError::eq" -> guard(() -> show(java.util.Arrays.asList(ParseBoolError.ERROR).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().eq(java.util.Arrays.asList(ParseBoolError.ERROR).stream().filter(candidate -> candidate.toString().equals(a[1])).findFirst().get())));
+            case "core::str::ParseBoolError::ne" -> guard(() -> show(java.util.Arrays.asList(ParseBoolError.ERROR).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().ne(java.util.Arrays.asList(ParseBoolError.ERROR).stream().filter(candidate -> candidate.toString().equals(a[1])).findFirst().get())));
+            case "core::str::ParseBoolError::clone" -> guard(() -> show(java.util.Arrays.asList(ParseBoolError.ERROR).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().clone()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callParsecharerror(String function, String[] a) {
+        return switch (function) {
+            case "core::char::ParseCharError::eq" -> guard(() -> show(java.util.Arrays.asList(ParseCharError.EMPTY_STRING, ParseCharError.TOO_MANY_CHARS).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().eq(java.util.Arrays.asList(ParseCharError.EMPTY_STRING, ParseCharError.TOO_MANY_CHARS).stream().filter(candidate -> candidate.toString().equals(a[1])).findFirst().get())));
+            case "core::char::ParseCharError::ne" -> guard(() -> show(java.util.Arrays.asList(ParseCharError.EMPTY_STRING, ParseCharError.TOO_MANY_CHARS).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().ne(java.util.Arrays.asList(ParseCharError.EMPTY_STRING, ParseCharError.TOO_MANY_CHARS).stream().filter(candidate -> candidate.toString().equals(a[1])).findFirst().get())));
+            case "core::char::ParseCharError::clone" -> guard(() -> show(java.util.Arrays.asList(ParseCharError.EMPTY_STRING, ParseCharError.TOO_MANY_CHARS).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().clone()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callParsefloaterror(String function, String[] a) {
+        return switch (function) {
+            case "core::num::ParseFloatError::eq" -> guard(() -> show(java.util.Arrays.asList(ParseFloatError.EMPTY, ParseFloatError.INVALID).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().eq(java.util.Arrays.asList(ParseFloatError.EMPTY, ParseFloatError.INVALID).stream().filter(candidate -> candidate.toString().equals(a[1])).findFirst().get())));
+            case "core::num::ParseFloatError::ne" -> guard(() -> show(java.util.Arrays.asList(ParseFloatError.EMPTY, ParseFloatError.INVALID).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().ne(java.util.Arrays.asList(ParseFloatError.EMPTY, ParseFloatError.INVALID).stream().filter(candidate -> candidate.toString().equals(a[1])).findFirst().get())));
+            case "core::num::ParseFloatError::clone" -> guard(() -> show(java.util.Arrays.asList(ParseFloatError.EMPTY, ParseFloatError.INVALID).stream().filter(candidate -> candidate.toString().equals(a[0])).findFirst().get().clone()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

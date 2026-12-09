@@ -15760,6 +15760,7 @@ core::num::NonZeroU32	type	stable 1.28.0	all	NonZero<u32>	core/src/num/nonzero.r
 core::num::NonZeroU64	type	stable 1.28.0	all	NonZero<u64>	core/src/num/nonzero.rs:2288
 core::num::NonZeroU8	type	stable 1.28.0	all	NonZero<u8>	core/src/num/nonzero.rs:2252
 core::num::NonZeroUsize	type	stable 1.28.0	all	NonZero<usize>	core/src/num/nonzero.rs:2339
+core::num::ParseFloatError	struct	stable 1.0.0	all	-	core/src/num/dec2flt/mod.rs:211
 core::num::ParseIntError	struct	stable 1.0.0	all	-	core/src/num/error.rs:65
 core::num::ParseIntError::kind	method	stable 1.55.0	all	const fn(&self) -> &IntErrorKind	core/src/num/error.rs:117
 core::num::Saturating	struct	stable 1.74.0	all	-	core/src/num/saturating.rs:38
@@ -18984,6 +18985,7 @@ impl core::clone::Clone for core::net::SocketAddrV6	impl	stable 1.0.0	all	-	core
 impl core::clone::Clone for core::num::FpCategory	impl	stable 1.0.0	all	-	core/src/num/mod.rs:1338
 impl core::clone::Clone for core::num::IntErrorKind	impl	stable 1.55.0	all	-	core/src/num/error.rs:81
 impl core::clone::Clone for core::num::NonZero<T>	impl	stable 1.28.0	all	impl<T: ZeroablePrimitive>	core/src/num/nonzero.rs:186
+impl core::clone::Clone for core::num::ParseFloatError	impl	stable 1.0.0	all	-	core/src/num/dec2flt/mod.rs:209
 impl core::clone::Clone for core::num::ParseIntError	impl	stable 1.0.0	all	-	core/src/num/error.rs:63
 impl core::clone::Clone for core::num::Saturating<T>	impl	stable 1.74.0	all	impl<T: $crate::clone::Clone>	core/src/num/saturating.rs:35
 impl core::clone::Clone for core::num::TryFromIntError	impl	stable 1.34.0	all	-	core/src/num/error.rs:9
@@ -19171,6 +19173,7 @@ impl core::cmp::Eq for core::net::SocketAddrV6	impl	stable 1.0.0	all	-	core/src/
 impl core::cmp::Eq for core::num::FpCategory	impl	stable 1.0.0	all	-	core/src/num/mod.rs:1338
 impl core::cmp::Eq for core::num::IntErrorKind	impl	stable 1.55.0	all	-	core/src/num/error.rs:81
 impl core::cmp::Eq for core::num::NonZero<T>	impl	stable 1.28.0	all	impl<T: ZeroablePrimitive + ~const Eq>	core/src/num/nonzero.rs:228
+impl core::cmp::Eq for core::num::ParseFloatError	impl	stable 1.0.0	all	-	core/src/num/dec2flt/mod.rs:209
 impl core::cmp::Eq for core::num::ParseIntError	impl	stable 1.0.0	all	-	core/src/num/error.rs:63
 impl core::cmp::Eq for core::num::Saturating<T>	impl	stable 1.74.0	all	impl<T: $crate::cmp::Eq>	core/src/num/saturating.rs:35
 impl core::cmp::Eq for core::num::TryFromIntError	impl	stable 1.34.0	all	-	core/src/num/error.rs:9
@@ -19342,6 +19345,7 @@ impl core::cmp::PartialEq for core::net::SocketAddrV6	impl	stable 1.0.0	all	-	co
 impl core::cmp::PartialEq for core::num::FpCategory	impl	stable 1.0.0	all	-	core/src/num/mod.rs:1338
 impl core::cmp::PartialEq for core::num::IntErrorKind	impl	stable 1.55.0	all	-	core/src/num/error.rs:81
 impl core::cmp::PartialEq for core::num::NonZero<T>	impl	stable 1.28.0	all	impl<T: ZeroablePrimitive + ~const PartialEq>	core/src/num/nonzero.rs:208
+impl core::cmp::PartialEq for core::num::ParseFloatError	impl	stable 1.0.0	all	-	core/src/num/dec2flt/mod.rs:209
 impl core::cmp::PartialEq for core::num::ParseIntError	impl	stable 1.0.0	all	-	core/src/num/error.rs:63
 impl core::cmp::PartialEq for core::num::Saturating<T>	impl	stable 1.74.0	all	impl<T: $crate::cmp::PartialEq>	core/src/num/saturating.rs:35
 impl core::cmp::PartialEq for core::num::TryFromIntError	impl	stable 1.34.0	all	-	core/src/num/error.rs:9
@@ -20221,6 +20225,7 @@ impl core::error::Error for core::ffi::FromBytesUntilNulError	impl	stable 1.69.0
 impl core::error::Error for core::ffi::FromBytesWithNulError	impl	stable 1.17.0	all	-	core/src/ffi/c_str.rs:150
 impl core::error::Error for core::fmt::Error	impl	stable 1.11.0	all	-	core/src/error.rs:1116
 impl core::error::Error for core::net::AddrParseError	impl	stable 1.4.0	all	-	core/src/net/parser.rs:514
+impl core::error::Error for core::num::ParseFloatError	impl	stable 1.0.0	all	-	core/src/num/dec2flt/mod.rs:222
 impl core::error::Error for core::num::ParseIntError	impl	stable 1.0.0	all	-	core/src/num/error.rs:137
 impl core::error::Error for core::num::TryFromIntError	impl	stable 1.34.0	all	-	core/src/num/error.rs:20
 impl core::error::Error for core::slice::GetDisjointMutError	impl	stable 1.86.0	all	-	core/src/error.rs:1134
@@ -20553,6 +20558,7 @@ impl core::fmt::Debug for core::net::SocketAddrV6	impl	stable 1.0.0	all	-	core/s
 impl core::fmt::Debug for core::num::FpCategory	impl	stable 1.0.0	all	-	core/src/num/mod.rs:1338
 impl core::fmt::Debug for core::num::IntErrorKind	impl	stable 1.55.0	all	-	core/src/num/error.rs:81
 impl core::fmt::Debug for core::num::NonZero<T>	impl	stable 1.28.0	all	impl<T: ZeroablePrimitive + fmt::Debug>	core/src/num/nonzero.rs:146
+impl core::fmt::Debug for core::num::ParseFloatError	impl	stable 1.0.0	all	-	core/src/num/dec2flt/mod.rs:209
 impl core::fmt::Debug for core::num::ParseIntError	impl	stable 1.0.0	all	-	core/src/num/error.rs:63
 impl core::fmt::Debug for core::num::Saturating<T>	impl	stable 1.74.0	all	impl<T: fmt::Debug>	core/src/num/saturating.rs:41
 impl core::fmt::Debug for core::num::TryFromIntError	impl	stable 1.34.0	all	-	core/src/num/error.rs:9
@@ -20739,6 +20745,7 @@ impl core::fmt::Display for core::net::SocketAddr	impl	stable 1.0.0	all	-	core/s
 impl core::fmt::Display for core::net::SocketAddrV4	impl	stable 1.0.0	all	-	core/src/net/socket_addr.rs:646
 impl core::fmt::Display for core::net::SocketAddrV6	impl	stable 1.0.0	all	-	core/src/net/socket_addr.rs:672
 impl core::fmt::Display for core::num::NonZero<T>	impl	stable 1.28.0	all	impl<T: ZeroablePrimitive + fmt::Display>	core/src/num/nonzero.rs:146
+impl core::fmt::Display for core::num::ParseFloatError	impl	stable 1.0.0	all	-	core/src/num/dec2flt/mod.rs:225
 impl core::fmt::Display for core::num::ParseIntError	impl	stable 1.0.0	all	-	core/src/num/error.rs:123
 impl core::fmt::Display for core::num::Saturating<T>	impl	stable 1.74.0	all	impl<T: fmt::Display>	core/src/num/saturating.rs:48
 impl core::fmt::Display for core::num::TryFromIntError	impl	stable 1.34.0	all	-	core/src/num/error.rs:13
@@ -21977,6 +21984,7 @@ impl core::marker::StructuralPartialEq for core::net::SocketAddrV6	impl	stable 1
 impl core::marker::StructuralPartialEq for core::num::FpCategory	impl	stable 1.0.0	all	-	core/src/num/mod.rs:1338
 impl core::marker::StructuralPartialEq for core::num::IntErrorKind	impl	stable 1.55.0	all	-	core/src/num/error.rs:81
 impl core::marker::StructuralPartialEq for core::num::NonZero<T>	impl	unstable structural_match	all	impl<T: ZeroablePrimitive + StructuralPartialEq>	core/src/num/nonzero.rs:224
+impl core::marker::StructuralPartialEq for core::num::ParseFloatError	impl	stable 1.0.0	all	-	core/src/num/dec2flt/mod.rs:209
 impl core::marker::StructuralPartialEq for core::num::ParseIntError	impl	stable 1.0.0	all	-	core/src/num/error.rs:63
 impl core::marker::StructuralPartialEq for core::num::Saturating<T>	impl	stable 1.74.0	all	impl<T>	core/src/num/saturating.rs:35
 impl core::marker::StructuralPartialEq for core::num::TryFromIntError	impl	stable 1.34.0	all	-	core/src/num/error.rs:9

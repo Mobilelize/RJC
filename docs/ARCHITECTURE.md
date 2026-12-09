@@ -381,6 +381,63 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-08 — Hidden-module re-exports in the snapshot; native parse errors
+
+Implemented 2026-12-09.
+
+- **Snapshot gap, cause.** `core::num::ParseFloatError` is defined
+  in `core::num::dec2flt`, which is `#![doc(hidden)]`
+  (`core/src/num/dec2flt/mod.rs:83`). `core/src/num/mod.rs:62`
+  re-exports it publicly. rustdoc's HTML shows the struct at
+  `core::num::ParseFloatError`, but rustdoc JSON leaves it out of
+  the index entirely, impls included.
+- **Rejected: one run with `--document-hidden-items`.** I tried it
+  with my own copy of rustdoc's strip rules. The snapshot gained
+  about 50 rows that rustdoc hides:
+  - impls of hidden traits defined in private modules (`SourceIter`,
+    `InPlaceIterable`, `TrustedFused`, `LegacyReceiver`)
+  - `From<Unique<T>>`
+  - the legacy `core::i32::MAX`-style constants
+
+  Private modules are not in the JSON, so their hidden attribute
+  cannot be seen.
+- **Adopted: a second run, used only for dropped targets.**
+  `rust_snapshot.py` runs rustdoc a second time with
+  `--document-hidden-items` into `build/rjc/rustdoc-hidden`. It uses
+  that output only for a visible, non-glob `pub use` whose target
+  the first run left out:
+  - The target is found by its definition path. A derive macro
+    shares its trait's path, so macros are skipped.
+  - It is emitted under the public path, with only the impls of
+    traits that are publicly named.
+  - A target that is itself hidden, a module, or absent stays out
+    and is counted as incomplete.
+- **Result.** The whole diff is `core::num::ParseFloatError`, its 8
+  impls, and the alias `std::num::ParseFloatError`. The incomplete
+  count fell from 30 to 28 on each target. Still absent and counted:
+  - the deprecated `std::i32`-style legacy modules (defined in a
+    hidden private module)
+  - the `std_detect` macros (crate not extracted)
+- **Cost.** The snapshot build takes about 4 minutes instead of
+  about 2.5.
+- **Native parse errors.** `ParseBoolError`, `ParseCharError` and
+  `ParseFloatError` are now native values, copied like
+  `ParseIntError`. rustc still refuses a second use of a moved
+  value, so this fails closed.
+  - Each constant is a native row computed by Rust:
+    `"".parse::<char>().unwrap_err()` for `EMPTY_STRING`, and so on.
+  - Each class gets `PartialEq::eq`, `ne` and `Clone::clone` from
+    the snapshot's impls: 9 functions, checked against rustc on
+    every pair of constants.
+  - The rustc test program clones values of these types for each
+    case, because they are not Copy.
+- **Example.** It now runs `from_str` of `bool`, `char`, `f32` and
+  `f64` as native code. It tells the error kinds apart with `eq` in
+  native code, over 69 texts, through FFM and JNI on Java 8 to 22.
+
+Totals: 4,723 functions, 4,730 members callable natively, 2,757 run
+as native code, 419,415 rustc cases.
+
 ### D-2026-12-09-07 — `FromStr` of `bool`, `char` and the floats
 
 Implemented 2026-12-09. Five functions (`Bool.fromStr`,
@@ -408,14 +465,8 @@ constructor for these errors.
   other hard texts were checked by hand on Corretto 8, Temurin 17
   and JDK 22, with the same bits as Rust. Other Java 8 builds were
   not checked.
-- **Not native yet.** The three error types have no native value.
-  The functions are refused for native code with "its error has no
-  native value yet", so they run on the JVM only. The integer
-  `from_str` functions run all 66 texts natively.
-- **Snapshot gap.** `ParseFloatError` is missing from the snapshot.
-  `core::num` re-exports it from the private module `dec2flt`, which
-  the extraction does not follow, so the generator names it by its
-  public path.
+- **Native values and the snapshot gap.** Both were open here;
+  D-2026-12-09-08 closed them.
 
 ### D-2026-12-09-06 — `FromStr` of the integers and of `NonZero`
 

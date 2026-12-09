@@ -282,6 +282,11 @@ def signature(function, own=((), ()), outer=((), ())):
     return f"{enclosing}{prefix}fn{parameters}({', '.join(inputs)}){output}{where}"
 
 
+def hidden(item):
+    """Whether the item carries #[doc(hidden)], or #![doc(hidden)] for a module."""
+    return any(isinstance(attribute, dict) and attribute.get("other") == "#[doc(hidden)]" for attribute in item.get("attrs", []))
+
+
 def stability(item):
     words = []
     for attribute in item.get("attrs", []):
@@ -302,7 +307,7 @@ def stability(item):
 # ---- extraction ----------------------------------------------------------------------------
 
 class Crate:
-    def __init__(self, name, document, known):
+    def __init__(self, name, document, known, hidden_document=None):
         if document["format_version"] not in FORMATS:
             raise ValueError(f"rustdoc JSON format {document['format_version']} is not supported; known: {sorted(FORMATS)}")
         self.name = name
@@ -314,6 +319,8 @@ class Crate:
         self.aliases = {}
         self.definitions = {}
         self.incomplete = Counter()
+        self.dropped = []           # (public path, definition path, use) of re-exports whose target rustdoc left out
+        self.strict = False         # emitting from the hidden-items document: only publicly named traits
         global CURRENT
         CURRENT = self
         self.walk(document["root"])
@@ -321,6 +328,7 @@ class Crate:
             entry = self.paths.get(identifier)
             if entry and entry["crate_id"] == 0:
                 self.definitions["::".join(entry["path"])] = path
+        self.rescue(hidden_document)
         for identifier, path in sorted(self.public.items(), key=lambda pair: pair[1]):
             self.emit(self.index[identifier], path)
         for item in self.index.values():
@@ -354,7 +362,11 @@ class Crate:
                         continue
                     target = self.index.get(str(use["id"]))
                     if target is None:
-                        self.external(use, f"{path}::{name}" if not use["is_glob"] else path)
+                        definition = None if use["is_glob"] else self.definition(module, use)
+                        if definition is not None:
+                            self.dropped.append((f"{path}::{name}", definition, use))
+                        else:
+                            self.external(use, f"{path}::{name}" if not use["is_glob"] else path)
                         continue
                     if use["is_glob"]:
                         if "module" in target["inner"]:
@@ -370,6 +382,67 @@ class Crate:
                     self.public.setdefault(str(target["id"]), target["name"])
                 else:
                     self.public.setdefault(str(target["id"]), full)
+
+    def definition(self, module, use):
+        """The definition path of the target of a re-export when the target is this crate's, else None."""
+        entry = self.paths.get(str(use["id"]))
+        if entry is not None:
+            return "::".join(entry["path"]) if entry["crate_id"] == 0 else None
+        source, base = use["source"], self.paths.get(module)
+        if base is None or source.startswith(("super::", "::")) or "::" not in source:
+            return None
+        if source.startswith("crate::"):
+            return f"{self.name}::{source[len('crate::'):]}"
+        return "::".join(base["path"]) + "::" + source.removeprefix("self::")
+
+    def rescue(self, hidden_document):
+        """Emits the targets of visible re-exports that rustdoc left out because they are defined in a
+        hidden module (core::num::ParseFloatError, defined in the hidden core::num::dec2flt). They are
+        read from a second rustdoc run with --document-hidden-items. A target that is itself hidden, a
+        module, or absent there stays out and is counted."""
+        if not self.dropped:
+            return
+        if hidden_document is None:
+            for alias, _, use in self.dropped:
+                self.external(use, alias)
+            return
+        hidden_paths = hidden_document["paths"]
+        # A derive macro shares its trait's path (core::clone::Clone): ids are kept per definition path,
+        # and a re-exported target is looked up among those that are no macro.
+        local = {identifier: "::".join(entry["path"]) for identifier, entry in hidden_paths.items() if entry["crate_id"] == 0}
+        by_definition = {definition: identifier for identifier, definition in local.items()
+                         if hidden_paths[identifier]["kind"] not in ("macro", "proc_macro", "proc_attribute", "proc_derive")}
+        saved = self.index, self.paths, self.public
+        self.index, self.paths, self.strict = hidden_document["index"], hidden_paths, True
+        self.public = {identifier: self.definitions[definition] for identifier, definition in local.items()
+                       if definition in self.definitions}
+        try:
+            for alias, definition, _ in self.dropped:
+                identifier = by_definition.get(definition)
+                item = self.index.get(identifier) if identifier else None
+                if item is None:
+                    self.incomplete["re-export of an item rustdoc does not document"] += 1
+                elif hidden(item):
+                    self.incomplete["re-export of a hidden item"] += 1
+                elif "module" in item["inner"]:
+                    self.incomplete["re-export of a module defined in a hidden module"] += 1
+                else:
+                    self.public[identifier] = alias
+                    self.emit(item, alias)
+                    self.definitions[definition] = alias
+        finally:
+            self.index, self.paths, self.public = saved
+            self.strict = False
+
+    def named(self, trait):
+        """In strict mode, whether a trait is publicly named: this crate's by a public path, another's by an extracted crate."""
+        text = str(trait["id"])
+        entry = self.paths.get(text)
+        if entry is None:
+            return False
+        if entry["crate_id"] == 0:
+            return text in self.public
+        return "::".join(entry["path"]) in self.known
 
     def external(self, use, alias):
         entry = self.paths.get(str(use["id"]))
@@ -443,7 +516,7 @@ class Crate:
             elif kind == "enum":
                 for variant in inner["variants"]:
                     entry = self.index.get(str(variant))
-                    if entry:
+                    if entry and not hidden(entry):
                         self.row(f"{path}::{entry['name']}", "variant", entry,
                                  self.variant(inner["variants"].index(variant), entry["inner"]["variant"]))
             self.impls(inner["impls"], path, item["id"])
@@ -465,7 +538,7 @@ class Crate:
     def fields(self, identifiers, path):
         for identifier in identifiers:
             field = self.index.get(str(identifier))
-            if field and field["visibility"] == "public":
+            if field and field["visibility"] == "public" and not hidden(field):
                 self.row(f"{path}::{field['name']}", "field", field, render(field["inner"]["struct_field"]))
 
     def members(self, identifiers, path, prefix, public_only=False, outer=((), ())):
@@ -474,7 +547,7 @@ class Crate:
             if member is None:
                 self.incomplete["member outside the index"] += 1
                 continue
-            if public_only and member["visibility"] != "public":
+            if public_only and member["visibility"] != "public" or hidden(member):
                 continue
             kind, inner = next(iter(member["inner"].items()))
             name = f"{path}::{member['name']}"
@@ -499,7 +572,8 @@ class Crate:
                 self.incomplete["impl outside the index"] += 1
                 continue
             inner = block["inner"]["impl"]
-            if inner.get("blanket_impl") or inner.get("is_synthetic"):
+            if inner.get("blanket_impl") or inner.get("is_synthetic") or hidden(block) \
+                    or self.strict and inner["trait"] is not None and not self.named(inner["trait"]):
                 continue
             blocks.append((block.get("span") and (block["span"]["filename"], block["span"]["begin"]) or ("", [0, 0]), block, inner))
         blocks.sort(key=lambda entry: entry[0])
@@ -552,7 +626,7 @@ class Crate:
 
 # ---- building ------------------------------------------------------------------------------
 
-def document(rustc, work, triples):
+def document(rustc, work, triples, hidden_items=False):
     """Runs rustdoc on core, alloc and std for each target. Returns the JSON paths by target and crate."""
     sysroot = Path(subprocess.run([rustc, "--print", "sysroot"], check=True, capture_output=True, text=True).stdout.strip())
     manifest = sysroot / "lib" / "rustlib" / "src" / "rust" / "library" / "Cargo.toml"
@@ -564,12 +638,13 @@ def document(rustc, work, triples):
         for crate in CRATES:
             # Documenting needs no linker and no installed standard library for the target.
             subprocess.run([str(cargo), "rustdoc", "-p", crate, "--lib", "--target", triple, "--manifest-path", str(manifest),
-                            "--target-dir", str(work), "--", "-Zunstable-options", "--output-format", "json"],
+                            "--target-dir", str(work), "--", "-Zunstable-options", "--output-format", "json"]
+                           + (["--document-hidden-items"] if hidden_items else []),
                            check=True, env=environment)
     return {triple: {crate: work / triple / "doc" / f"{crate}.json" for crate in CRATES} for triple in triples}
 
 
-def extract(documents, toolchain):
+def extract(documents, toolchain, hidden_documents=None):
     """Merges the items of every target. An item records the targets it exists on."""
     triples = list(documents)
     merged = {crate: {} for crate in CRATES}     # crate -> id -> row
@@ -585,7 +660,9 @@ def extract(documents, toolchain):
     for triple in triples:
         known, reasons = {}, Counter()
         for crate in CRATES:
-            extracted = Crate(crate, json.loads(Path(documents[triple][crate]).read_text(encoding="utf-8")), known)
+            hidden_path = Path(hidden_documents[triple][crate]) if hidden_documents else None
+            extracted = Crate(crate, json.loads(Path(documents[triple][crate]).read_text(encoding="utf-8")), known,
+                              json.loads(hidden_path.read_text(encoding="utf-8")) if hidden_path and hidden_path.is_file() else None)
             known.update(extracted.definitions)
             reasons.update(extracted.incomplete)
             for identifier, row in extracted.rows.items():
@@ -622,7 +699,8 @@ def extract(documents, toolchain):
                    "Blanket and auto-trait implementations are not listed.",
                    "Trait implementations are one row each; their methods are the trait's rows. The row gives "
                    "the implementation's type parameters and associated types.",
-                   "Items hidden from documentation are absent.",
+                   "Items hidden from documentation are absent, except the target of a visible re-export defined in a "
+                   "hidden module, read from a second rustdoc run with --document-hidden-items.",
                    "The source location is the first listed target's.",
                    "Items of std::os::<platform> and core::arch::<architecture> get their targets from the module name, "
                    "because rustdoc documents those modules on every target. \"none\" means no packaged target has the item."],
@@ -666,7 +744,11 @@ def main():
     triples = targets()
     documents = ({triple: {crate: Path(arguments.json) / triple / "doc" / f"{crate}.json" for crate in CRATES}
                   for triple in triples} if arguments.json else document(rustc, Path(arguments.work), triples))
-    header, files = extract(documents, toolchain)
+    # rustdoc JSON leaves out an item of a hidden module even when a visible module re-exports it.
+    hidden_work = Path(arguments.json or arguments.work).with_name(Path(arguments.json or arguments.work).name + "-hidden")
+    hidden_documents = ({triple: {crate: hidden_work / triple / "doc" / f"{crate}.json" for crate in CRATES}
+                         for triple in triples} if arguments.json else document(rustc, hidden_work, triples, hidden_items=True))
+    header, files = extract(documents, toolchain, hidden_documents)
     stale = write(SNAPSHOT, header, files, arguments.command == "check")
     total = sum(header["crates"].values())
     if arguments.command == "check" and stale:

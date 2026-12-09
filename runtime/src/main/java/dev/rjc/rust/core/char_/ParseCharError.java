@@ -9,10 +9,10 @@ import dev.rjc.upstream.Rust;
  */
 @Rust("core::char::ParseCharError")
 public final class ParseCharError {
-    /** {@code core::char::ParseCharError}: "cannot parse char from empty string". Not a Rust function. */
+    /** {@code "".parse::<char>().unwrap_err()}: "cannot parse char from empty string". Not a Rust function; native code gets the same error. */
     public static final ParseCharError EMPTY_STRING = new ParseCharError("cannot parse char from empty string");
 
-    /** {@code core::char::ParseCharError}: "too many characters in string". Not a Rust function. */
+    /** {@code "ab".parse::<char>().unwrap_err()}: "too many characters in string". Not a Rust function; native code gets the same error. */
     public static final ParseCharError TOO_MANY_CHARS = new ParseCharError("too many characters in string");
 
 
@@ -34,4 +34,29 @@ public final class ParseCharError {
     @Override public String toString() {
         return message;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "core::char::ParseCharError")
+    public boolean eq(ParseCharError other) {
+        return equals(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::char::ParseCharError")
+    public boolean ne(ParseCharError other) {
+        return !equals(other);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "core::char::ParseCharError")
+    public ParseCharError clone() {
+        return this;
+    }
+
 }

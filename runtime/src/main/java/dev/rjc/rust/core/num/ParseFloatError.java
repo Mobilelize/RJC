@@ -10,10 +10,10 @@ import dev.rjc.upstream.Rust;
  */
 @Rust("core::num::ParseFloatError")
 public final class ParseFloatError {
-    /** {@code core::num::ParseFloatError}: "cannot parse float from empty string". Not a Rust function. */
+    /** {@code "".parse::<f64>().unwrap_err()}: "cannot parse float from empty string". Not a Rust function; native code gets the same error. */
     public static final ParseFloatError EMPTY = new ParseFloatError("cannot parse float from empty string");
 
-    /** {@code core::num::ParseFloatError}: "invalid float literal". Not a Rust function. */
+    /** {@code "x".parse::<f64>().unwrap_err()}: "invalid float literal". Not a Rust function; native code gets the same error. */
     public static final ParseFloatError INVALID = new ParseFloatError("invalid float literal");
 
 
@@ -35,6 +35,31 @@ public final class ParseFloatError {
     @Override public String toString() {
         return message;
     }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "core::num::ParseFloatError")
+    public boolean eq(ParseFloatError other) {
+        return equals(other);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::num::ParseFloatError")
+    public boolean ne(ParseFloatError other) {
+        return !equals(other);
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "core::num::ParseFloatError")
+    public ParseFloatError clone() {
+        return this;
+    }
+
 
     private static final java.util.regex.Pattern DECIMAL =
             java.util.regex.Pattern.compile("(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");

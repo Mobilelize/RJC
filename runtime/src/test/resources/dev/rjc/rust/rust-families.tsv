@@ -181253,6 +181253,29 @@ bool::from_str	😀a	err:provided string was not `true` or `false`
 bool::from_str	1.00000017881393432617187499	err:provided string was not `true` or `false`
 bool::from_str	1.00000017881393432617187501	err:provided string was not `true` or `false`
 bool::from_str	1.000000178813934326171875	err:provided string was not `true` or `false`
+core::str::ParseBoolError::eq	provided string was not `true` or `false`,provided string was not `true` or `false`	true
+core::str::ParseBoolError::ne	provided string was not `true` or `false`,provided string was not `true` or `false`	false
+core::str::ParseBoolError::clone	provided string was not `true` or `false`	provided string was not `true` or `false`
+core::char::ParseCharError::eq	cannot parse char from empty string,cannot parse char from empty string	true
+core::char::ParseCharError::eq	cannot parse char from empty string,too many characters in string	false
+core::char::ParseCharError::eq	too many characters in string,cannot parse char from empty string	false
+core::char::ParseCharError::eq	too many characters in string,too many characters in string	true
+core::char::ParseCharError::ne	cannot parse char from empty string,cannot parse char from empty string	false
+core::char::ParseCharError::ne	cannot parse char from empty string,too many characters in string	true
+core::char::ParseCharError::ne	too many characters in string,cannot parse char from empty string	true
+core::char::ParseCharError::ne	too many characters in string,too many characters in string	false
+core::char::ParseCharError::clone	cannot parse char from empty string	cannot parse char from empty string
+core::char::ParseCharError::clone	too many characters in string	too many characters in string
+core::num::ParseFloatError::eq	cannot parse float from empty string,cannot parse float from empty string	true
+core::num::ParseFloatError::eq	cannot parse float from empty string,invalid float literal	false
+core::num::ParseFloatError::eq	invalid float literal,cannot parse float from empty string	false
+core::num::ParseFloatError::eq	invalid float literal,invalid float literal	true
+core::num::ParseFloatError::ne	cannot parse float from empty string,cannot parse float from empty string	false
+core::num::ParseFloatError::ne	cannot parse float from empty string,invalid float literal	true
+core::num::ParseFloatError::ne	invalid float literal,cannot parse float from empty string	true
+core::num::ParseFloatError::ne	invalid float literal,invalid float literal	false
+core::num::ParseFloatError::clone	cannot parse float from empty string	cannot parse float from empty string
+core::num::ParseFloatError::clone	invalid float literal	invalid float literal
 u128::wrapping_add	0,0	0
 u128::wrapping_add	0,1	1
 u128::wrapping_add	0,2	2

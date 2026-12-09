@@ -4,6 +4,9 @@ package demo.nativejar;
 import dev.rjc.rust.primitive.I128;
 import dev.rjc.rust.core.num.IntErrorKind;
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.str.ParseBoolError;
+import dev.rjc.rust.core.char_.ParseCharError;
+import dev.rjc.rust.core.num.ParseFloatError;
 import dev.rjc.rust.primitive.U128;
 import java.util.function.Supplier;
 
@@ -47,6 +50,7 @@ public final class RustIntegersApp {
         f32();
         f64();
         char_();
+        bool();
         u128();
         i128();
         duration();
@@ -3905,6 +3909,8 @@ public final class RustIntegersApp {
         for (float a0 : new float[] {Float.intBitsToFloat(0x0), Float.intBitsToFloat(0x3f800000), Float.intBitsToFloat(0xbf800000), Float.intBitsToFloat(0x3f000000), Float.intBitsToFloat(0x3fc00000), Float.intBitsToFloat(0x40200000), Float.intBitsToFloat(0xc0200000), Float.intBitsToFloat(0x406ccccd), Float.intBitsToFloat(0xc06ccccd), Float.intBitsToFloat(0x501502f9), Float.intBitsToFloat(0x80000000), Float.intBitsToFloat(0x1), Float.intBitsToFloat(0x7f7fffff), Float.intBitsToFloat(0x7f800000), Float.intBitsToFloat(0xff800000), Float.intBitsToFloat(0x7fc00000)})
         for (float a1 : new float[] {Float.intBitsToFloat(0x0), Float.intBitsToFloat(0x3f800000), Float.intBitsToFloat(0xbf800000), Float.intBitsToFloat(0x3f000000), Float.intBitsToFloat(0x3fc00000), Float.intBitsToFloat(0x40200000), Float.intBitsToFloat(0xc0200000), Float.intBitsToFloat(0x406ccccd), Float.intBitsToFloat(0xc06ccccd), Float.intBitsToFloat(0x501502f9), Float.intBitsToFloat(0x80000000), Float.intBitsToFloat(0x1), Float.intBitsToFloat(0x7f7fffff), Float.intBitsToFloat(0x7f800000), Float.intBitsToFloat(0xff800000), Float.intBitsToFloat(0x7fc00000)})
             System.out.println("f32::abs_sub\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.f32AbsSub(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("f32::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.f32FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.f32FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + new Object[] {ParseFloatError.EMPTY, ParseFloatError.INVALID}[RustIntegers.f32FromStrKind(FROM_STR_0[a0])]));
         for (float a0 : new float[] {Float.intBitsToFloat(0x0), Float.intBitsToFloat(0x3f800000), Float.intBitsToFloat(0xbf800000), Float.intBitsToFloat(0x3f000000), Float.intBitsToFloat(0x3fc00000), Float.intBitsToFloat(0x40200000), Float.intBitsToFloat(0xc0200000), Float.intBitsToFloat(0x406ccccd), Float.intBitsToFloat(0xc06ccccd), Float.intBitsToFloat(0x501502f9), Float.intBitsToFloat(0x80000000), Float.intBitsToFloat(0x1), Float.intBitsToFloat(0x7f7fffff), Float.intBitsToFloat(0x7f800000), Float.intBitsToFloat(0xff800000), Float.intBitsToFloat(0x7fc00000)})
         for (float a1 : new float[] {Float.intBitsToFloat(0x0), Float.intBitsToFloat(0x3f800000), Float.intBitsToFloat(0xbf800000), Float.intBitsToFloat(0x3f000000), Float.intBitsToFloat(0x3fc00000), Float.intBitsToFloat(0x40200000), Float.intBitsToFloat(0xc0200000), Float.intBitsToFloat(0x406ccccd), Float.intBitsToFloat(0xc06ccccd), Float.intBitsToFloat(0x501502f9), Float.intBitsToFloat(0x80000000), Float.intBitsToFloat(0x1), Float.intBitsToFloat(0x7f7fffff), Float.intBitsToFloat(0x7f800000), Float.intBitsToFloat(0xff800000), Float.intBitsToFloat(0x7fc00000)})
             System.out.println("f32::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.f32Eq(a0, a1))));
@@ -4026,6 +4032,8 @@ public final class RustIntegersApp {
         for (double a0 : new double[] {Double.longBitsToDouble(0x0L), Double.longBitsToDouble(0x3ff0000000000000L), Double.longBitsToDouble(0xbff0000000000000L), Double.longBitsToDouble(0x3fe0000000000000L), Double.longBitsToDouble(0x3ff8000000000000L), Double.longBitsToDouble(0x4004000000000000L), Double.longBitsToDouble(0xc004000000000000L), Double.longBitsToDouble(0x400d99999999999aL), Double.longBitsToDouble(0xc00d99999999999aL), Double.longBitsToDouble(0x4202a05f20000000L), Double.longBitsToDouble(0x8000000000000000L), Double.longBitsToDouble(0x1L), Double.longBitsToDouble(0x7fefffffffffffffL), Double.longBitsToDouble(0x7ff0000000000000L), Double.longBitsToDouble(0xfff0000000000000L), Double.longBitsToDouble(0x7ff8000000000000L)})
         for (double a1 : new double[] {Double.longBitsToDouble(0x0L), Double.longBitsToDouble(0x3ff0000000000000L), Double.longBitsToDouble(0xbff0000000000000L), Double.longBitsToDouble(0x3fe0000000000000L), Double.longBitsToDouble(0x3ff8000000000000L), Double.longBitsToDouble(0x4004000000000000L), Double.longBitsToDouble(0xc004000000000000L), Double.longBitsToDouble(0x400d99999999999aL), Double.longBitsToDouble(0xc00d99999999999aL), Double.longBitsToDouble(0x4202a05f20000000L), Double.longBitsToDouble(0x8000000000000000L), Double.longBitsToDouble(0x1L), Double.longBitsToDouble(0x7fefffffffffffffL), Double.longBitsToDouble(0x7ff0000000000000L), Double.longBitsToDouble(0xfff0000000000000L), Double.longBitsToDouble(0x7ff8000000000000L)})
             System.out.println("f64::abs_sub\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.f64AbsSub(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("f64::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.f64FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.f64FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + new Object[] {ParseFloatError.EMPTY, ParseFloatError.INVALID}[RustIntegers.f64FromStrKind(FROM_STR_0[a0])]));
         for (double a0 : new double[] {Double.longBitsToDouble(0x0L), Double.longBitsToDouble(0x3ff0000000000000L), Double.longBitsToDouble(0xbff0000000000000L), Double.longBitsToDouble(0x3fe0000000000000L), Double.longBitsToDouble(0x3ff8000000000000L), Double.longBitsToDouble(0x4004000000000000L), Double.longBitsToDouble(0xc004000000000000L), Double.longBitsToDouble(0x400d99999999999aL), Double.longBitsToDouble(0xc00d99999999999aL), Double.longBitsToDouble(0x4202a05f20000000L), Double.longBitsToDouble(0x8000000000000000L), Double.longBitsToDouble(0x1L), Double.longBitsToDouble(0x7fefffffffffffffL), Double.longBitsToDouble(0x7ff0000000000000L), Double.longBitsToDouble(0xfff0000000000000L), Double.longBitsToDouble(0x7ff8000000000000L)})
         for (double a1 : new double[] {Double.longBitsToDouble(0x0L), Double.longBitsToDouble(0x3ff0000000000000L), Double.longBitsToDouble(0xbff0000000000000L), Double.longBitsToDouble(0x3fe0000000000000L), Double.longBitsToDouble(0x3ff8000000000000L), Double.longBitsToDouble(0x4004000000000000L), Double.longBitsToDouble(0xc004000000000000L), Double.longBitsToDouble(0x400d99999999999aL), Double.longBitsToDouble(0xc00d99999999999aL), Double.longBitsToDouble(0x4202a05f20000000L), Double.longBitsToDouble(0x8000000000000000L), Double.longBitsToDouble(0x1L), Double.longBitsToDouble(0x7fefffffffffffffL), Double.longBitsToDouble(0x7ff0000000000000L), Double.longBitsToDouble(0xfff0000000000000L), Double.longBitsToDouble(0x7ff8000000000000L)})
             System.out.println("f64::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.f64Eq(a0, a1))));
@@ -4139,6 +4147,13 @@ public final class RustIntegersApp {
             System.out.println("char::is_whitespace\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.charIsWhitespace(a0))));
         for (int a0 : new int[] {0x0, 0x9, 0xb, 0xc, 0x20, 0x21, 0x2f, 0x30, 0x39, 0x3a, 0x40, 0x41, 0x46, 0x47, 0x5a, 0x5b, 0x60, 0x61, 0x66, 0x67, 0x7a, 0x7b, 0x7e, 0x7f, 0x80, 0xe9, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xfffd, 0xffff, 0x10000, 0x1f600, 0x10ffff, 0x85, 0x9f, 0xa0, 0xaa, 0xb2, 0xbc, 0x1c5, 0x3a9, 0x3c9, 0x430, 0x661, 0x2028, 0x2160, 0x3000, 0x4e2d, 0x1d7ce})
             System.out.println("char::is_control\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.charIsControl(a0))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("char::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.charFromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.charFromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + new Object[] {ParseCharError.EMPTY_STRING, ParseCharError.TOO_MANY_CHARS}[RustIntegers.charFromStrKind(FROM_STR_0[a0])]));
+    }
+
+    private static void bool() {
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("bool::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.boolFromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.boolFromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + new Object[] {ParseBoolError.ERROR}[RustIntegers.boolFromStrKind(FROM_STR_0[a0])]));
     }
 
     private static void u128() {
