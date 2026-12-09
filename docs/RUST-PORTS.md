@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2284 | provided | has a Java counterpart (@Rust) |
+| 2489 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3444 | open | stable, safe, on every target, no Java counterpart yet |
+| 3239 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -78,6 +78,18 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::result::Result` | 12 of 39 | 12 of 42 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
 | `core::str::ParseBoolError` | 0 of 0 | 0 of 0 |
+| `core::sync::atomic::AtomicBool` | 13 of 17 | 13 of 22 |
+| `core::sync::atomic::AtomicI16` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicI32` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicI64` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicI8` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicIsize` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicU16` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicU32` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicU64` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicU8` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::AtomicUsize` | 16 of 20 | 16 of 25 |
+| `core::sync::atomic::Ordering` | 5 of 5 | 5 of 5 |
 | `core::time::Duration` | 36 of 38 | 36 of 48 |
 | `f32` | 80 of 81 | 80 of 93 |
 | `f64` | 80 of 81 | 80 of 93 |
@@ -87,7 +99,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `i64` | 112 of 118 | 112 of 142 |
 | `i8` | 112 of 118 | 112 of 142 |
 | `isize` | 112 of 118 | 112 of 142 |
-| `slice` | 20 of 119 | 20 of 148 |
+| `slice` | 35 of 119 | 35 of 148 |
 | `tuple` | 0 of 0 | 0 of 0 |
 | `u128` | 112 of 117 | 112 of 140 |
 | `u16` | 111 of 117 | 111 of 141 |
@@ -3743,6 +3755,196 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U8.Byte` | part: u8 |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.USize.Long` | part: usize |
 | `core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
+| `core::sync::atomic::AtomicBool` | `dev.rjc.rust.core.sync.atomic.AtomicBool` |  |
+| `core::sync::atomic::AtomicBool::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicBool.Boolean` |  |
+| `core::sync::atomic::AtomicBool::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicBool.Boolean` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicBool::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchAnd` |  |
+| `core::sync::atomic::AtomicBool::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchNand` |  |
+| `core::sync::atomic::AtomicBool::fetch_not` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchNot` |  |
+| `core::sync::atomic::AtomicBool::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchOr` |  |
+| `core::sync::atomic::AtomicBool::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicBool.Boolean` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicBool::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchXor` |  |
+| `core::sync::atomic::AtomicBool::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicBool.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicBool::load` | `dev.rjc.rust.core.sync.atomic.AtomicBool.load` |  |
+| `core::sync::atomic::AtomicBool::new` | `dev.rjc.rust.core.sync.atomic.AtomicBool.new_` |  |
+| `core::sync::atomic::AtomicBool::store` | `dev.rjc.rust.core.sync.atomic.AtomicBool.store` |  |
+| `core::sync::atomic::AtomicBool::swap` | `dev.rjc.rust.core.sync.atomic.AtomicBool.swap` |  |
+| `core::sync::atomic::AtomicI16` | `dev.rjc.rust.core.sync.atomic.AtomicI16` |  |
+| `core::sync::atomic::AtomicI16::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicI16.Short` |  |
+| `core::sync::atomic::AtomicI16::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicI16.Short` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicI16::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchAdd` |  |
+| `core::sync::atomic::AtomicI16::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchAnd` |  |
+| `core::sync::atomic::AtomicI16::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchMax` |  |
+| `core::sync::atomic::AtomicI16::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchMin` |  |
+| `core::sync::atomic::AtomicI16::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchNand` |  |
+| `core::sync::atomic::AtomicI16::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchOr` |  |
+| `core::sync::atomic::AtomicI16::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchSub` |  |
+| `core::sync::atomic::AtomicI16::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI16.Short` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicI16::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchXor` |  |
+| `core::sync::atomic::AtomicI16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI16.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicI16::load` | `dev.rjc.rust.core.sync.atomic.AtomicI16.load` |  |
+| `core::sync::atomic::AtomicI16::new` | `dev.rjc.rust.core.sync.atomic.AtomicI16.new_` |  |
+| `core::sync::atomic::AtomicI16::store` | `dev.rjc.rust.core.sync.atomic.AtomicI16.store` |  |
+| `core::sync::atomic::AtomicI16::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI16.swap` |  |
+| `core::sync::atomic::AtomicI32` | `dev.rjc.rust.core.sync.atomic.AtomicI32` |  |
+| `core::sync::atomic::AtomicI32::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicI32.Integer` |  |
+| `core::sync::atomic::AtomicI32::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicI32.Integer` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicI32::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchAdd` |  |
+| `core::sync::atomic::AtomicI32::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchAnd` |  |
+| `core::sync::atomic::AtomicI32::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchMax` |  |
+| `core::sync::atomic::AtomicI32::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchMin` |  |
+| `core::sync::atomic::AtomicI32::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchNand` |  |
+| `core::sync::atomic::AtomicI32::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchOr` |  |
+| `core::sync::atomic::AtomicI32::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchSub` |  |
+| `core::sync::atomic::AtomicI32::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI32.Integer` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicI32::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchXor` |  |
+| `core::sync::atomic::AtomicI32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI32.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicI32::load` | `dev.rjc.rust.core.sync.atomic.AtomicI32.load` |  |
+| `core::sync::atomic::AtomicI32::new` | `dev.rjc.rust.core.sync.atomic.AtomicI32.new_` |  |
+| `core::sync::atomic::AtomicI32::store` | `dev.rjc.rust.core.sync.atomic.AtomicI32.store` |  |
+| `core::sync::atomic::AtomicI32::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI32.swap` |  |
+| `core::sync::atomic::AtomicI64` | `dev.rjc.rust.core.sync.atomic.AtomicI64` |  |
+| `core::sync::atomic::AtomicI64::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicI64.Long` |  |
+| `core::sync::atomic::AtomicI64::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicI64.Long` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicI64::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchAdd` |  |
+| `core::sync::atomic::AtomicI64::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchAnd` |  |
+| `core::sync::atomic::AtomicI64::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchMax` |  |
+| `core::sync::atomic::AtomicI64::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchMin` |  |
+| `core::sync::atomic::AtomicI64::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchNand` |  |
+| `core::sync::atomic::AtomicI64::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchOr` |  |
+| `core::sync::atomic::AtomicI64::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchSub` |  |
+| `core::sync::atomic::AtomicI64::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI64.Long` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicI64::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchXor` |  |
+| `core::sync::atomic::AtomicI64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI64.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicI64::load` | `dev.rjc.rust.core.sync.atomic.AtomicI64.load` |  |
+| `core::sync::atomic::AtomicI64::new` | `dev.rjc.rust.core.sync.atomic.AtomicI64.new_` |  |
+| `core::sync::atomic::AtomicI64::store` | `dev.rjc.rust.core.sync.atomic.AtomicI64.store` |  |
+| `core::sync::atomic::AtomicI64::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI64.swap` |  |
+| `core::sync::atomic::AtomicI8` | `dev.rjc.rust.core.sync.atomic.AtomicI8` |  |
+| `core::sync::atomic::AtomicI8::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicI8.Byte` |  |
+| `core::sync::atomic::AtomicI8::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicI8.Byte` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicI8::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchAdd` |  |
+| `core::sync::atomic::AtomicI8::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchAnd` |  |
+| `core::sync::atomic::AtomicI8::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchMax` |  |
+| `core::sync::atomic::AtomicI8::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchMin` |  |
+| `core::sync::atomic::AtomicI8::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchNand` |  |
+| `core::sync::atomic::AtomicI8::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchOr` |  |
+| `core::sync::atomic::AtomicI8::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchSub` |  |
+| `core::sync::atomic::AtomicI8::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicI8.Byte` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicI8::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchXor` |  |
+| `core::sync::atomic::AtomicI8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI8.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicI8::load` | `dev.rjc.rust.core.sync.atomic.AtomicI8.load` |  |
+| `core::sync::atomic::AtomicI8::new` | `dev.rjc.rust.core.sync.atomic.AtomicI8.new_` |  |
+| `core::sync::atomic::AtomicI8::store` | `dev.rjc.rust.core.sync.atomic.AtomicI8.store` |  |
+| `core::sync::atomic::AtomicI8::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI8.swap` |  |
+| `core::sync::atomic::AtomicIsize` | `dev.rjc.rust.core.sync.atomic.AtomicIsize` |  |
+| `core::sync::atomic::AtomicIsize::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.Long` |  |
+| `core::sync::atomic::AtomicIsize::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.Long` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicIsize::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchAdd` |  |
+| `core::sync::atomic::AtomicIsize::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchAnd` |  |
+| `core::sync::atomic::AtomicIsize::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchMax` |  |
+| `core::sync::atomic::AtomicIsize::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchMin` |  |
+| `core::sync::atomic::AtomicIsize::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchNand` |  |
+| `core::sync::atomic::AtomicIsize::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchOr` |  |
+| `core::sync::atomic::AtomicIsize::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchSub` |  |
+| `core::sync::atomic::AtomicIsize::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.Long` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicIsize::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchXor` |  |
+| `core::sync::atomic::AtomicIsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicIsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.load` |  |
+| `core::sync::atomic::AtomicIsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.new_` |  |
+| `core::sync::atomic::AtomicIsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.store` |  |
+| `core::sync::atomic::AtomicIsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.swap` |  |
+| `core::sync::atomic::AtomicU16` | `dev.rjc.rust.core.sync.atomic.AtomicU16` |  |
+| `core::sync::atomic::AtomicU16::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicU16.Character` |  |
+| `core::sync::atomic::AtomicU16::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicU16.Character` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicU16::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchAdd` |  |
+| `core::sync::atomic::AtomicU16::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchAnd` |  |
+| `core::sync::atomic::AtomicU16::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchMax` |  |
+| `core::sync::atomic::AtomicU16::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchMin` |  |
+| `core::sync::atomic::AtomicU16::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchNand` |  |
+| `core::sync::atomic::AtomicU16::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchOr` |  |
+| `core::sync::atomic::AtomicU16::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchSub` |  |
+| `core::sync::atomic::AtomicU16::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU16.Character` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicU16::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchXor` |  |
+| `core::sync::atomic::AtomicU16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU16.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicU16::load` | `dev.rjc.rust.core.sync.atomic.AtomicU16.load` |  |
+| `core::sync::atomic::AtomicU16::new` | `dev.rjc.rust.core.sync.atomic.AtomicU16.new_` |  |
+| `core::sync::atomic::AtomicU16::store` | `dev.rjc.rust.core.sync.atomic.AtomicU16.store` |  |
+| `core::sync::atomic::AtomicU16::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU16.swap` |  |
+| `core::sync::atomic::AtomicU32` | `dev.rjc.rust.core.sync.atomic.AtomicU32` |  |
+| `core::sync::atomic::AtomicU32::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicU32.Integer` |  |
+| `core::sync::atomic::AtomicU32::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicU32.Integer` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicU32::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchAdd` |  |
+| `core::sync::atomic::AtomicU32::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchAnd` |  |
+| `core::sync::atomic::AtomicU32::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchMax` |  |
+| `core::sync::atomic::AtomicU32::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchMin` |  |
+| `core::sync::atomic::AtomicU32::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchNand` |  |
+| `core::sync::atomic::AtomicU32::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchOr` |  |
+| `core::sync::atomic::AtomicU32::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchSub` |  |
+| `core::sync::atomic::AtomicU32::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU32.Integer` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicU32::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchXor` |  |
+| `core::sync::atomic::AtomicU32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU32.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicU32::load` | `dev.rjc.rust.core.sync.atomic.AtomicU32.load` |  |
+| `core::sync::atomic::AtomicU32::new` | `dev.rjc.rust.core.sync.atomic.AtomicU32.new_` |  |
+| `core::sync::atomic::AtomicU32::store` | `dev.rjc.rust.core.sync.atomic.AtomicU32.store` |  |
+| `core::sync::atomic::AtomicU32::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU32.swap` |  |
+| `core::sync::atomic::AtomicU64` | `dev.rjc.rust.core.sync.atomic.AtomicU64` |  |
+| `core::sync::atomic::AtomicU64::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicU64.Long` |  |
+| `core::sync::atomic::AtomicU64::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicU64.Long` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicU64::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchAdd` |  |
+| `core::sync::atomic::AtomicU64::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchAnd` |  |
+| `core::sync::atomic::AtomicU64::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchMax` |  |
+| `core::sync::atomic::AtomicU64::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchMin` |  |
+| `core::sync::atomic::AtomicU64::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchNand` |  |
+| `core::sync::atomic::AtomicU64::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchOr` |  |
+| `core::sync::atomic::AtomicU64::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchSub` |  |
+| `core::sync::atomic::AtomicU64::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU64.Long` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicU64::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchXor` |  |
+| `core::sync::atomic::AtomicU64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU64.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicU64::load` | `dev.rjc.rust.core.sync.atomic.AtomicU64.load` |  |
+| `core::sync::atomic::AtomicU64::new` | `dev.rjc.rust.core.sync.atomic.AtomicU64.new_` |  |
+| `core::sync::atomic::AtomicU64::store` | `dev.rjc.rust.core.sync.atomic.AtomicU64.store` |  |
+| `core::sync::atomic::AtomicU64::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU64.swap` |  |
+| `core::sync::atomic::AtomicU8` | `dev.rjc.rust.core.sync.atomic.AtomicU8` |  |
+| `core::sync::atomic::AtomicU8::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicU8.Byte` |  |
+| `core::sync::atomic::AtomicU8::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicU8.Byte` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicU8::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchAdd` |  |
+| `core::sync::atomic::AtomicU8::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchAnd` |  |
+| `core::sync::atomic::AtomicU8::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchMax` |  |
+| `core::sync::atomic::AtomicU8::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchMin` |  |
+| `core::sync::atomic::AtomicU8::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchNand` |  |
+| `core::sync::atomic::AtomicU8::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchOr` |  |
+| `core::sync::atomic::AtomicU8::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchSub` |  |
+| `core::sync::atomic::AtomicU8::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicU8.Byte` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicU8::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchXor` |  |
+| `core::sync::atomic::AtomicU8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU8.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicU8::load` | `dev.rjc.rust.core.sync.atomic.AtomicU8.load` |  |
+| `core::sync::atomic::AtomicU8::new` | `dev.rjc.rust.core.sync.atomic.AtomicU8.new_` |  |
+| `core::sync::atomic::AtomicU8::store` | `dev.rjc.rust.core.sync.atomic.AtomicU8.store` |  |
+| `core::sync::atomic::AtomicU8::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU8.swap` |  |
+| `core::sync::atomic::AtomicUsize` | `dev.rjc.rust.core.sync.atomic.AtomicUsize` |  |
+| `core::sync::atomic::AtomicUsize::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.Long` |  |
+| `core::sync::atomic::AtomicUsize::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.Long` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
+| `core::sync::atomic::AtomicUsize::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchAdd` |  |
+| `core::sync::atomic::AtomicUsize::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchAnd` |  |
+| `core::sync::atomic::AtomicUsize::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchMax` |  |
+| `core::sync::atomic::AtomicUsize::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchMin` |  |
+| `core::sync::atomic::AtomicUsize::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchNand` |  |
+| `core::sync::atomic::AtomicUsize::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchOr` |  |
+| `core::sync::atomic::AtomicUsize::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchSub` |  |
+| `core::sync::atomic::AtomicUsize::fetch_update` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.Long` | adapted: the closure is a java.util.function.Function |
+| `core::sync::atomic::AtomicUsize::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchXor` |  |
+| `core::sync::atomic::AtomicUsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.intoInner` | adapted: Rust consumes the atomic; here it stays usable |
+| `core::sync::atomic::AtomicUsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.load` |  |
+| `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.new_` |  |
+| `core::sync::atomic::AtomicUsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.store` |  |
+| `core::sync::atomic::AtomicUsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.swap` |  |
+| `core::sync::atomic::Ordering` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering` |  |
+| `core::sync::atomic::Ordering::AcqRel` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering.AcqRel` |  |
+| `core::sync::atomic::Ordering::Acquire` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering.Acquire` |  |
+| `core::sync::atomic::Ordering::Relaxed` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering.Relaxed` |  |
+| `core::sync::atomic::Ordering::Release` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering.Release` |  |
+| `core::sync::atomic::Ordering::SeqCst` | `dev.rjc.rust.core.sync.atomic.AtomicOrdering.SeqCst` |  |
 | `core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
 | `core::time::Duration::MAX` | `dev.rjc.rust.core.time.Duration.MAX` |  |
 | `core::time::Duration::ZERO` | `dev.rjc.rust.core.time.Duration.ZERO` |  |
@@ -4660,6 +4862,38 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice` | `dev.rjc.rust.primitive.SliceMutU64` | part: &mut [u64] |
 | `slice` | `dev.rjc.rust.primitive.SliceMutU8` | part: &mut [u8] |
 | `slice` | `dev.rjc.rust.primitive.SliceMutUSize` | part: &mut [usize] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceI16.Long` | part: &[i16] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceI32.Long` | part: &[i32] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceI64.Long` | part: &[i64] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceI8.Long` | part: &[i8] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceISize.Long` | part: &[isize] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceU16.Long` | part: &[u16] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceU32.Long` | part: &[u32] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceU64.Long` | part: &[u64] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceU8.Long` | part: &[u8] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceUSize.Long` | part: &[usize] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutI16.Long` | part: &mut [i16] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutI32.Long` | part: &mut [i32] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutI64.Long` | part: &mut [i64] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutI8.Long` | part: &mut [i8] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutISize.Long` | part: &mut [isize] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutU16.Long` | part: &mut [u16] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutU32.Long` | part: &mut [u32] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutU64.Long` | part: &mut [u64] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutU8.Long` | part: &mut [u8] |
+| `slice::binary_search` | `dev.rjc.rust.primitive.SliceMutUSize.Long` | part: &mut [usize] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutF32.cloneFromSlice` | part: &mut [f32] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutF64.cloneFromSlice` | part: &mut [f64] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutI16.cloneFromSlice` | part: &mut [i16] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutI32.cloneFromSlice` | part: &mut [i32] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutI64.cloneFromSlice` | part: &mut [i64] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutI8.cloneFromSlice` | part: &mut [i8] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutISize.cloneFromSlice` | part: &mut [isize] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutU16.cloneFromSlice` | part: &mut [u16] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutU32.cloneFromSlice` | part: &mut [u32] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutU64.cloneFromSlice` | part: &mut [u64] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutU8.cloneFromSlice` | part: &mut [u8] |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutUSize.cloneFromSlice` | part: &mut [usize] |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceF32.contains` | part: &[f32] |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceF64.contains` | part: &[f64] |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceI16.contains` | part: &[i16] |
@@ -4720,6 +4954,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceMutU64.endsWith` | part: &mut [u64] |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceMutU8.endsWith` | part: &mut [u8] |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceMutUSize.endsWith` | part: &mut [usize] |
+| `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceU8.eqIgnoreAsciiCase` | part: &[u8] |
+| `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceMutU8.eqIgnoreAsciiCase` | part: &mut [u8] |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF32.fill` | part: &mut [f32] |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF64.fill` | part: &mut [f64] |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutI16.fill` | part: &mut [i16] |
@@ -4780,6 +5016,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::get` | `dev.rjc.rust.primitive.SliceMutU64.get` | part: &mut [u64]; adapted: the element is a reference in Rust, returned by value |
 | `slice::get` | `dev.rjc.rust.primitive.SliceMutU8.get` | part: &mut [u8]; adapted: the element is a reference in Rust, returned by value |
 | `slice::get` | `dev.rjc.rust.primitive.SliceMutUSize.get` | part: &mut [usize]; adapted: the element is a reference in Rust, returned by value |
+| `slice::is_ascii` | `dev.rjc.rust.primitive.SliceU8.isAscii` | part: &[u8] |
+| `slice::is_ascii` | `dev.rjc.rust.primitive.SliceMutU8.isAscii` | part: &mut [u8] |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceF32.isEmpty` | part: &[f32] |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceF64.isEmpty` | part: &[f64] |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceI16.isEmpty` | part: &[i16] |
@@ -4900,6 +5138,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::len` | `dev.rjc.rust.primitive.SliceMutU64.len` | part: &mut [u64] |
 | `slice::len` | `dev.rjc.rust.primitive.SliceMutU8.len` | part: &mut [u8] |
 | `slice::len` | `dev.rjc.rust.primitive.SliceMutUSize.len` | part: &mut [usize] |
+| `slice::make_ascii_lowercase` | `dev.rjc.rust.primitive.SliceMutU8.makeAsciiLowercase` | part: &mut [u8] |
+| `slice::make_ascii_uppercase` | `dev.rjc.rust.primitive.SliceMutU8.makeAsciiUppercase` | part: &mut [u8] |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutF32.reverse` | part: &mut [f32] |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutF64.reverse` | part: &mut [f64] |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutI16.reverse` | part: &mut [i16] |
@@ -5006,6 +5246,66 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::split_at_mut` | `dev.rjc.rust.primitive.SliceMutU64.SliceMutU64` | part: &mut [u64] |
 | `slice::split_at_mut` | `dev.rjc.rust.primitive.SliceMutU8.SliceMutU8` | part: &mut [u8] |
 | `slice::split_at_mut` | `dev.rjc.rust.primitive.SliceMutUSize.SliceMutUSize` | part: &mut [usize] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutF32.SliceMutF32` | part: &mut [f32] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutF64.SliceMutF64` | part: &mut [f64] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutI16.SliceMutI16` | part: &mut [i16] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutI32.SliceMutI32` | part: &mut [i32] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutI64.SliceMutI64` | part: &mut [i64] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutI8.SliceMutI8` | part: &mut [i8] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutISize.SliceMutISize` | part: &mut [isize] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutU16.SliceMutU16` | part: &mut [u16] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutU32.SliceMutU32` | part: &mut [u32] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutU64.SliceMutU64` | part: &mut [u64] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutU8.SliceMutU8` | part: &mut [u8] |
+| `slice::split_at_mut_checked` | `dev.rjc.rust.primitive.SliceMutUSize.SliceMutUSize` | part: &mut [usize] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceF32.Float` | part: &[f32] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceF64.Double` | part: &[f64] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceI16.Short` | part: &[i16] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceI32.Integer` | part: &[i32] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceI64.Long` | part: &[i64] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceI8.Byte` | part: &[i8] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceISize.Long` | part: &[isize] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceU16.Character` | part: &[u16] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceU32.Integer` | part: &[u32] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceU64.Long` | part: &[u64] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceU8.Byte` | part: &[u8] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceUSize.Long` | part: &[usize] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutF32.Float` | part: &mut [f32] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutF64.Double` | part: &mut [f64] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutI16.Short` | part: &mut [i16] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutI32.Integer` | part: &mut [i32] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutI64.Long` | part: &mut [i64] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutI8.Byte` | part: &mut [i8] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutISize.Long` | part: &mut [isize] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutU16.Character` | part: &mut [u16] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutU32.Integer` | part: &mut [u32] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutU64.Long` | part: &mut [u64] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutU8.Byte` | part: &mut [u8] |
+| `slice::split_first` | `dev.rjc.rust.primitive.SliceMutUSize.Long` | part: &mut [usize] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceF32.Float` | part: &[f32] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceF64.Double` | part: &[f64] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceI16.Short` | part: &[i16] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceI32.Integer` | part: &[i32] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceI64.Long` | part: &[i64] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceI8.Byte` | part: &[i8] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceISize.Long` | part: &[isize] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceU16.Character` | part: &[u16] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceU32.Integer` | part: &[u32] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceU64.Long` | part: &[u64] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceU8.Byte` | part: &[u8] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceUSize.Long` | part: &[usize] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutF32.Float` | part: &mut [f32] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutF64.Double` | part: &mut [f64] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutI16.Short` | part: &mut [i16] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutI32.Integer` | part: &mut [i32] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutI64.Long` | part: &mut [i64] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutI8.Byte` | part: &mut [i8] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutISize.Long` | part: &mut [isize] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutU16.Character` | part: &mut [u16] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutU32.Integer` | part: &mut [u32] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutU64.Long` | part: &mut [u64] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutU8.Byte` | part: &mut [u8] |
+| `slice::split_last` | `dev.rjc.rust.primitive.SliceMutUSize.Long` | part: &mut [usize] |
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceF32.startsWith` | part: &[f32] |
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceF64.startsWith` | part: &[f64] |
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceI16.startsWith` | part: &[i16] |
@@ -5030,6 +5330,54 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceMutU64.startsWith` | part: &mut [u64] |
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceMutU8.startsWith` | part: &mut [u8] |
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceMutUSize.startsWith` | part: &mut [usize] |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceF32.stripPrefix` | part: &[f32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceF64.stripPrefix` | part: &[f64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceI16.stripPrefix` | part: &[i16]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceI32.stripPrefix` | part: &[i32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceI64.stripPrefix` | part: &[i64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceI8.stripPrefix` | part: &[i8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceISize.stripPrefix` | part: &[isize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceU16.stripPrefix` | part: &[u16]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceU32.stripPrefix` | part: &[u32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceU64.stripPrefix` | part: &[u64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceU8.stripPrefix` | part: &[u8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceUSize.stripPrefix` | part: &[usize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutF32.stripPrefix` | part: &mut [f32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutF64.stripPrefix` | part: &mut [f64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutI16.stripPrefix` | part: &mut [i16]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutI32.stripPrefix` | part: &mut [i32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutI64.stripPrefix` | part: &mut [i64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutI8.stripPrefix` | part: &mut [i8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutISize.stripPrefix` | part: &mut [isize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutU16.stripPrefix` | part: &mut [u16]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutU32.stripPrefix` | part: &mut [u32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutU64.stripPrefix` | part: &mut [u64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutU8.stripPrefix` | part: &mut [u8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutUSize.stripPrefix` | part: &mut [usize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceF32.stripSuffix` | part: &[f32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceF64.stripSuffix` | part: &[f64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceI16.stripSuffix` | part: &[i16]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceI32.stripSuffix` | part: &[i32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceI64.stripSuffix` | part: &[i64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceI8.stripSuffix` | part: &[i8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceISize.stripSuffix` | part: &[isize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU16.stripSuffix` | part: &[u16]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU32.stripSuffix` | part: &[u32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU64.stripSuffix` | part: &[u64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU8.stripSuffix` | part: &[u8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceUSize.stripSuffix` | part: &[usize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutF32.stripSuffix` | part: &mut [f32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutF64.stripSuffix` | part: &mut [f64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutI16.stripSuffix` | part: &mut [i16]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutI32.stripSuffix` | part: &mut [i32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutI64.stripSuffix` | part: &mut [i64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutI8.stripSuffix` | part: &mut [i8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutISize.stripSuffix` | part: &mut [isize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU16.stripSuffix` | part: &mut [u16]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU32.stripSuffix` | part: &mut [u32]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU64.stripSuffix` | part: &mut [u64]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU8.stripSuffix` | part: &mut [u8]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutUSize.stripSuffix` | part: &mut [usize]; adapted: Rust takes any SlicePattern; here a slice of the same elements |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutF32.swap` | part: &mut [f32] |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutF64.swap` | part: &mut [f64] |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutI16.swap` | part: &mut [i16] |
@@ -5042,6 +5390,24 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutU64.swap` | part: &mut [u64] |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutU8.swap` | part: &mut [u8] |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutUSize.swap` | part: &mut [usize] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutF32.swapWithSlice` | part: &mut [f32] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutF64.swapWithSlice` | part: &mut [f64] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutI16.swapWithSlice` | part: &mut [i16] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutI32.swapWithSlice` | part: &mut [i32] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutI64.swapWithSlice` | part: &mut [i64] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutI8.swapWithSlice` | part: &mut [i8] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutISize.swapWithSlice` | part: &mut [isize] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutU16.swapWithSlice` | part: &mut [u16] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutU32.swapWithSlice` | part: &mut [u32] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutU64.swapWithSlice` | part: &mut [u64] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutU8.swapWithSlice` | part: &mut [u8] |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutUSize.swapWithSlice` | part: &mut [usize] |
+| `slice::trim_ascii` | `dev.rjc.rust.primitive.SliceU8.trimAscii` | part: &[u8] |
+| `slice::trim_ascii` | `dev.rjc.rust.primitive.SliceMutU8.trimAscii` | part: &mut [u8] |
+| `slice::trim_ascii_end` | `dev.rjc.rust.primitive.SliceU8.trimAsciiEnd` | part: &[u8] |
+| `slice::trim_ascii_end` | `dev.rjc.rust.primitive.SliceMutU8.trimAsciiEnd` | part: &mut [u8] |
+| `slice::trim_ascii_start` | `dev.rjc.rust.primitive.SliceU8.trimAsciiStart` | part: &[u8] |
+| `slice::trim_ascii_start` | `dev.rjc.rust.primitive.SliceMutU8.trimAsciiStart` | part: &mut [u8] |
 | `tuple` | `dev.rjc.rust.primitive.Tuple2` | part: length 2 |
 | `tuple` | `dev.rjc.rust.primitive.Tuple3` | part: length 3 |
 | `tuple` | `dev.rjc.rust.primitive.Tuple4` | part: length 4 |
@@ -8776,6 +9142,146 @@ the method or its class; an unstated difference fails the gate.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU64.asSlice` | `SliceU64()` | `SliceU64()` | same |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | `SliceU8()` | `SliceU8()` | same |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | `SliceUSize()` | `SliceUSize()` | same |
+| `core::sync::atomic::AtomicBool::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchAnd` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicBool::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchNand` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicBool::fetch_not` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchNot` | `boolean(AtomicOrdering)` | `boolean(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicBool::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchOr` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicBool::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchXor` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicBool::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicBool.intoInner` | `boolean()` | `boolean()` | same |
+| `core::sync::atomic::AtomicBool::load` | `dev.rjc.rust.core.sync.atomic.AtomicBool.load` | `boolean(AtomicOrdering)` | `boolean(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicBool::new` | `dev.rjc.rust.core.sync.atomic.AtomicBool.new_` | `AtomicBool(boolean)` | `AtomicBool(boolean)` | same |
+| `core::sync::atomic::AtomicBool::store` | `dev.rjc.rust.core.sync.atomic.AtomicBool.store` | `void(boolean, AtomicOrdering)` | `void(boolean, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicBool::swap` | `dev.rjc.rust.core.sync.atomic.AtomicBool.swap` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchAdd` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchAnd` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchMax` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchMin` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchNand` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchOr` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchSub` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI16.fetchXor` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI16.intoInner` | `short()` | `short()` | same |
+| `core::sync::atomic::AtomicI16::load` | `dev.rjc.rust.core.sync.atomic.AtomicI16.load` | `short(AtomicOrdering)` | `short(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::new` | `dev.rjc.rust.core.sync.atomic.AtomicI16.new_` | `AtomicI16(short)` | `AtomicI16(short)` | same |
+| `core::sync::atomic::AtomicI16::store` | `dev.rjc.rust.core.sync.atomic.AtomicI16.store` | `void(short, AtomicOrdering)` | `void(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI16::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI16.swap` | `short(short, AtomicOrdering)` | `short(short, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchAdd` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchAnd` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchMax` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchMin` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchNand` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchOr` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchSub` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI32.fetchXor` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI32.intoInner` | `int()` | `int()` | same |
+| `core::sync::atomic::AtomicI32::load` | `dev.rjc.rust.core.sync.atomic.AtomicI32.load` | `int(AtomicOrdering)` | `int(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::new` | `dev.rjc.rust.core.sync.atomic.AtomicI32.new_` | `AtomicI32(int)` | `AtomicI32(int)` | same |
+| `core::sync::atomic::AtomicI32::store` | `dev.rjc.rust.core.sync.atomic.AtomicI32.store` | `void(int, AtomicOrdering)` | `void(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI32::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI32.swap` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchAdd` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchAnd` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchMax` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchMin` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchNand` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchOr` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchSub` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI64.fetchXor` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI64.intoInner` | `long()` | `long()` | same |
+| `core::sync::atomic::AtomicI64::load` | `dev.rjc.rust.core.sync.atomic.AtomicI64.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::new` | `dev.rjc.rust.core.sync.atomic.AtomicI64.new_` | `AtomicI64(long)` | `AtomicI64(long)` | same |
+| `core::sync::atomic::AtomicI64::store` | `dev.rjc.rust.core.sync.atomic.AtomicI64.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI64::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI64.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchAdd` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchAnd` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchMax` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchMin` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchNand` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchOr` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchSub` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicI8.fetchXor` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicI8.intoInner` | `byte()` | `byte()` | same |
+| `core::sync::atomic::AtomicI8::load` | `dev.rjc.rust.core.sync.atomic.AtomicI8.load` | `byte(AtomicOrdering)` | `byte(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::new` | `dev.rjc.rust.core.sync.atomic.AtomicI8.new_` | `AtomicI8(byte)` | `AtomicI8(byte)` | same |
+| `core::sync::atomic::AtomicI8::store` | `dev.rjc.rust.core.sync.atomic.AtomicI8.store` | `void(byte, AtomicOrdering)` | `void(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicI8::swap` | `dev.rjc.rust.core.sync.atomic.AtomicI8.swap` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchAdd` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchAnd` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchMax` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchMin` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchNand` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchOr` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchSub` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.fetchXor` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.intoInner` | `long()` | `long()` | same |
+| `core::sync::atomic::AtomicIsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.new_` | `AtomicIsize(long)` | `AtomicIsize(long)` | same |
+| `core::sync::atomic::AtomicIsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicIsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicIsize.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchAdd` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchAnd` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchMax` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchMin` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchNand` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchOr` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchSub` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU16.fetchXor` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU16.intoInner` | `char()` | `char()` | same |
+| `core::sync::atomic::AtomicU16::load` | `dev.rjc.rust.core.sync.atomic.AtomicU16.load` | `char(AtomicOrdering)` | `char(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::new` | `dev.rjc.rust.core.sync.atomic.AtomicU16.new_` | `AtomicU16(char)` | `AtomicU16(char)` | same |
+| `core::sync::atomic::AtomicU16::store` | `dev.rjc.rust.core.sync.atomic.AtomicU16.store` | `void(char, AtomicOrdering)` | `void(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU16::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU16.swap` | `char(char, AtomicOrdering)` | `char(char, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchAdd` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchAnd` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchMax` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchMin` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchNand` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchOr` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchSub` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU32.fetchXor` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU32.intoInner` | `int()` | `int()` | same |
+| `core::sync::atomic::AtomicU32::load` | `dev.rjc.rust.core.sync.atomic.AtomicU32.load` | `int(AtomicOrdering)` | `int(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::new` | `dev.rjc.rust.core.sync.atomic.AtomicU32.new_` | `AtomicU32(int)` | `AtomicU32(int)` | same |
+| `core::sync::atomic::AtomicU32::store` | `dev.rjc.rust.core.sync.atomic.AtomicU32.store` | `void(int, AtomicOrdering)` | `void(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU32::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU32.swap` | `int(int, AtomicOrdering)` | `int(int, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchAdd` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchAnd` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchMax` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchMin` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchNand` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchOr` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchSub` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU64.fetchXor` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU64.intoInner` | `long()` | `long()` | same |
+| `core::sync::atomic::AtomicU64::load` | `dev.rjc.rust.core.sync.atomic.AtomicU64.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::new` | `dev.rjc.rust.core.sync.atomic.AtomicU64.new_` | `AtomicU64(long)` | `AtomicU64(long)` | same |
+| `core::sync::atomic::AtomicU64::store` | `dev.rjc.rust.core.sync.atomic.AtomicU64.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU64::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU64.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchAdd` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchAnd` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchMax` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchMin` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchNand` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchOr` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchSub` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicU8.fetchXor` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicU8.intoInner` | `byte()` | `byte()` | same |
+| `core::sync::atomic::AtomicU8::load` | `dev.rjc.rust.core.sync.atomic.AtomicU8.load` | `byte(AtomicOrdering)` | `byte(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::new` | `dev.rjc.rust.core.sync.atomic.AtomicU8.new_` | `AtomicU8(byte)` | `AtomicU8(byte)` | same |
+| `core::sync::atomic::AtomicU8::store` | `dev.rjc.rust.core.sync.atomic.AtomicU8.store` | `void(byte, AtomicOrdering)` | `void(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicU8::swap` | `dev.rjc.rust.core.sync.atomic.AtomicU8.swap` | `byte(byte, AtomicOrdering)` | `byte(byte, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::fetch_add` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchAdd` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchAnd` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::fetch_max` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchMax` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::fetch_min` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchMin` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::fetch_nand` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchNand` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::fetch_or` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchOr` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::fetch_sub` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchSub` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::fetch_xor` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.fetchXor` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::into_inner` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.intoInner` | `long()` | `long()` | same |
+| `core::sync::atomic::AtomicUsize::load` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.load` | `long(AtomicOrdering)` | `long(AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::new` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.new_` | `AtomicUsize(long)` | `AtomicUsize(long)` | same |
+| `core::sync::atomic::AtomicUsize::store` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.store` | `void(long, AtomicOrdering)` | `void(long, AtomicOrdering)` | same |
+| `core::sync::atomic::AtomicUsize::swap` | `dev.rjc.rust.core.sync.atomic.AtomicUsize.swap` | `long(long, AtomicOrdering)` | `long(long, AtomicOrdering)` | same |
 | `core::time::Duration::abs_diff` | `dev.rjc.rust.core.time.Duration.absDiff` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::time::Duration::as_micros` | `dev.rjc.rust.core.time.Duration.asMicros` | `U128()` | `U128()` | same |
 | `core::time::Duration::as_millis` | `dev.rjc.rust.core.time.Duration.asMillis` | `U128()` | `U128()` | same |
@@ -9504,6 +10010,18 @@ the method or its class; an unstated difference fails the gate.
 | `isize::wrapping_shr` | `dev.rjc.rust.primitive.ISize.wrappingShr` | `long(long, int)` | `long(long, int)` | same |
 | `isize::wrapping_sub` | `dev.rjc.rust.primitive.ISize.wrappingSub` | `long(long, long)` | `long(long, long)` | same |
 | `isize::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.ISize.wrappingSubUnsigned` | `long(long, long)` | `long(long, long)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutF32.cloneFromSlice` | `void(SliceF32)` | `void(SliceF32)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutF64.cloneFromSlice` | `void(SliceF64)` | `void(SliceF64)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutI16.cloneFromSlice` | `void(SliceI16)` | `void(SliceI16)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutI32.cloneFromSlice` | `void(SliceI32)` | `void(SliceI32)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutI64.cloneFromSlice` | `void(SliceI64)` | `void(SliceI64)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutI8.cloneFromSlice` | `void(SliceI8)` | `void(SliceI8)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutISize.cloneFromSlice` | `void(SliceISize)` | `void(SliceISize)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutU16.cloneFromSlice` | `void(SliceU16)` | `void(SliceU16)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutU32.cloneFromSlice` | `void(SliceU32)` | `void(SliceU32)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutU64.cloneFromSlice` | `void(SliceU64)` | `void(SliceU64)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutU8.cloneFromSlice` | `void(SliceU8)` | `void(SliceU8)` | same |
+| `slice::clone_from_slice` | `dev.rjc.rust.primitive.SliceMutUSize.cloneFromSlice` | `void(SliceUSize)` | `void(SliceUSize)` | same |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceF32.contains` | `boolean(float)` | `boolean(float)` | same |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceF64.contains` | `boolean(double)` | `boolean(double)` | same |
 | `slice::contains` | `dev.rjc.rust.primitive.SliceI16.contains` | `boolean(short)` | `boolean(short)` | same |
@@ -9564,6 +10082,8 @@ the method or its class; an unstated difference fails the gate.
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceU64.endsWith` | `boolean(SliceU64)` | `boolean(SliceU64)` | same |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceU8.endsWith` | `boolean(SliceU8)` | `boolean(SliceU8)` | same |
 | `slice::ends_with` | `dev.rjc.rust.primitive.SliceUSize.endsWith` | `boolean(SliceUSize)` | `boolean(SliceUSize)` | same |
+| `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceMutU8.eqIgnoreAsciiCase` | `boolean(SliceU8)` | `boolean(SliceU8)` | same |
+| `slice::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.SliceU8.eqIgnoreAsciiCase` | `boolean(SliceU8)` | `boolean(SliceU8)` | same |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF32.fill` | `void(float)` | `void(float)` | same |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutF64.fill` | `void(double)` | `void(double)` | same |
 | `slice::fill` | `dev.rjc.rust.primitive.SliceMutI16.fill` | `void(short)` | `void(short)` | same |
@@ -9624,6 +10144,8 @@ the method or its class; an unstated difference fails the gate.
 | `slice::get` | `dev.rjc.rust.primitive.SliceU64.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `slice::get` | `dev.rjc.rust.primitive.SliceU8.get` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
 | `slice::get` | `dev.rjc.rust.primitive.SliceUSize.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::is_ascii` | `dev.rjc.rust.primitive.SliceMutU8.isAscii` | `boolean()` | `boolean()` | same |
+| `slice::is_ascii` | `dev.rjc.rust.primitive.SliceU8.isAscii` | `boolean()` | `boolean()` | same |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceF32.isEmpty` | `boolean()` | `boolean()` | same |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceF64.isEmpty` | `boolean()` | `boolean()` | same |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceI16.isEmpty` | `boolean()` | `boolean()` | same |
@@ -9744,6 +10266,8 @@ the method or its class; an unstated difference fails the gate.
 | `slice::len` | `dev.rjc.rust.primitive.SliceU64.len` | `long()` | `long()` | same |
 | `slice::len` | `dev.rjc.rust.primitive.SliceU8.len` | `long()` | `long()` | same |
 | `slice::len` | `dev.rjc.rust.primitive.SliceUSize.len` | `long()` | `long()` | same |
+| `slice::make_ascii_lowercase` | `dev.rjc.rust.primitive.SliceMutU8.makeAsciiLowercase` | `void()` | `void()` | same |
+| `slice::make_ascii_uppercase` | `dev.rjc.rust.primitive.SliceMutU8.makeAsciiUppercase` | `void()` | `void()` | same |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutF32.reverse` | `void()` | `void()` | same |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutF64.reverse` | `void()` | `void()` | same |
 | `slice::reverse` | `dev.rjc.rust.primitive.SliceMutI16.reverse` | `void()` | `void()` | same |
@@ -9814,6 +10338,54 @@ the method or its class; an unstated difference fails the gate.
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceU64.startsWith` | `boolean(SliceU64)` | `boolean(SliceU64)` | same |
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceU8.startsWith` | `boolean(SliceU8)` | `boolean(SliceU8)` | same |
 | `slice::starts_with` | `dev.rjc.rust.primitive.SliceUSize.startsWith` | `boolean(SliceUSize)` | `boolean(SliceUSize)` | same |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceF32.stripPrefix` | `Option<SliceF32>(P)` | `Option<SliceF32>(SliceF32)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceF64.stripPrefix` | `Option<SliceF64>(P)` | `Option<SliceF64>(SliceF64)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceI16.stripPrefix` | `Option<SliceI16>(P)` | `Option<SliceI16>(SliceI16)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceI32.stripPrefix` | `Option<SliceI32>(P)` | `Option<SliceI32>(SliceI32)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceI64.stripPrefix` | `Option<SliceI64>(P)` | `Option<SliceI64>(SliceI64)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceI8.stripPrefix` | `Option<SliceI8>(P)` | `Option<SliceI8>(SliceI8)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceISize.stripPrefix` | `Option<SliceISize>(P)` | `Option<SliceISize>(SliceISize)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutF32.stripPrefix` | `Option<SliceF32>(P)` | `Option<SliceF32>(SliceF32)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutF64.stripPrefix` | `Option<SliceF64>(P)` | `Option<SliceF64>(SliceF64)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutI16.stripPrefix` | `Option<SliceI16>(P)` | `Option<SliceI16>(SliceI16)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutI32.stripPrefix` | `Option<SliceI32>(P)` | `Option<SliceI32>(SliceI32)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutI64.stripPrefix` | `Option<SliceI64>(P)` | `Option<SliceI64>(SliceI64)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutI8.stripPrefix` | `Option<SliceI8>(P)` | `Option<SliceI8>(SliceI8)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutISize.stripPrefix` | `Option<SliceISize>(P)` | `Option<SliceISize>(SliceISize)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutU16.stripPrefix` | `Option<SliceU16>(P)` | `Option<SliceU16>(SliceU16)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutU32.stripPrefix` | `Option<SliceU32>(P)` | `Option<SliceU32>(SliceU32)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutU64.stripPrefix` | `Option<SliceU64>(P)` | `Option<SliceU64>(SliceU64)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutU8.stripPrefix` | `Option<SliceU8>(P)` | `Option<SliceU8>(SliceU8)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceMutUSize.stripPrefix` | `Option<SliceUSize>(P)` | `Option<SliceUSize>(SliceUSize)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceU16.stripPrefix` | `Option<SliceU16>(P)` | `Option<SliceU16>(SliceU16)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceU32.stripPrefix` | `Option<SliceU32>(P)` | `Option<SliceU32>(SliceU32)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceU64.stripPrefix` | `Option<SliceU64>(P)` | `Option<SliceU64>(SliceU64)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceU8.stripPrefix` | `Option<SliceU8>(P)` | `Option<SliceU8>(SliceU8)` | differs, stated |
+| `slice::strip_prefix` | `dev.rjc.rust.primitive.SliceUSize.stripPrefix` | `Option<SliceUSize>(P)` | `Option<SliceUSize>(SliceUSize)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceF32.stripSuffix` | `Option<SliceF32>(P)` | `Option<SliceF32>(SliceF32)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceF64.stripSuffix` | `Option<SliceF64>(P)` | `Option<SliceF64>(SliceF64)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceI16.stripSuffix` | `Option<SliceI16>(P)` | `Option<SliceI16>(SliceI16)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceI32.stripSuffix` | `Option<SliceI32>(P)` | `Option<SliceI32>(SliceI32)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceI64.stripSuffix` | `Option<SliceI64>(P)` | `Option<SliceI64>(SliceI64)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceI8.stripSuffix` | `Option<SliceI8>(P)` | `Option<SliceI8>(SliceI8)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceISize.stripSuffix` | `Option<SliceISize>(P)` | `Option<SliceISize>(SliceISize)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutF32.stripSuffix` | `Option<SliceF32>(P)` | `Option<SliceF32>(SliceF32)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutF64.stripSuffix` | `Option<SliceF64>(P)` | `Option<SliceF64>(SliceF64)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutI16.stripSuffix` | `Option<SliceI16>(P)` | `Option<SliceI16>(SliceI16)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutI32.stripSuffix` | `Option<SliceI32>(P)` | `Option<SliceI32>(SliceI32)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutI64.stripSuffix` | `Option<SliceI64>(P)` | `Option<SliceI64>(SliceI64)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutI8.stripSuffix` | `Option<SliceI8>(P)` | `Option<SliceI8>(SliceI8)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutISize.stripSuffix` | `Option<SliceISize>(P)` | `Option<SliceISize>(SliceISize)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU16.stripSuffix` | `Option<SliceU16>(P)` | `Option<SliceU16>(SliceU16)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU32.stripSuffix` | `Option<SliceU32>(P)` | `Option<SliceU32>(SliceU32)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU64.stripSuffix` | `Option<SliceU64>(P)` | `Option<SliceU64>(SliceU64)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutU8.stripSuffix` | `Option<SliceU8>(P)` | `Option<SliceU8>(SliceU8)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceMutUSize.stripSuffix` | `Option<SliceUSize>(P)` | `Option<SliceUSize>(SliceUSize)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU16.stripSuffix` | `Option<SliceU16>(P)` | `Option<SliceU16>(SliceU16)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU32.stripSuffix` | `Option<SliceU32>(P)` | `Option<SliceU32>(SliceU32)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU64.stripSuffix` | `Option<SliceU64>(P)` | `Option<SliceU64>(SliceU64)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceU8.stripSuffix` | `Option<SliceU8>(P)` | `Option<SliceU8>(SliceU8)` | differs, stated |
+| `slice::strip_suffix` | `dev.rjc.rust.primitive.SliceUSize.stripSuffix` | `Option<SliceUSize>(P)` | `Option<SliceUSize>(SliceUSize)` | differs, stated |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutF32.swap` | `void(long, long)` | `void(long, long)` | same |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutF64.swap` | `void(long, long)` | `void(long, long)` | same |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutI16.swap` | `void(long, long)` | `void(long, long)` | same |
@@ -9826,6 +10398,24 @@ the method or its class; an unstated difference fails the gate.
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutU64.swap` | `void(long, long)` | `void(long, long)` | same |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutU8.swap` | `void(long, long)` | `void(long, long)` | same |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutUSize.swap` | `void(long, long)` | `void(long, long)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutF32.swapWithSlice` | `void(SliceMutF32)` | `void(SliceMutF32)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutF64.swapWithSlice` | `void(SliceMutF64)` | `void(SliceMutF64)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutI16.swapWithSlice` | `void(SliceMutI16)` | `void(SliceMutI16)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutI32.swapWithSlice` | `void(SliceMutI32)` | `void(SliceMutI32)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutI64.swapWithSlice` | `void(SliceMutI64)` | `void(SliceMutI64)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutI8.swapWithSlice` | `void(SliceMutI8)` | `void(SliceMutI8)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutISize.swapWithSlice` | `void(SliceMutISize)` | `void(SliceMutISize)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutU16.swapWithSlice` | `void(SliceMutU16)` | `void(SliceMutU16)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutU32.swapWithSlice` | `void(SliceMutU32)` | `void(SliceMutU32)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutU64.swapWithSlice` | `void(SliceMutU64)` | `void(SliceMutU64)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutU8.swapWithSlice` | `void(SliceMutU8)` | `void(SliceMutU8)` | same |
+| `slice::swap_with_slice` | `dev.rjc.rust.primitive.SliceMutUSize.swapWithSlice` | `void(SliceMutUSize)` | `void(SliceMutUSize)` | same |
+| `slice::trim_ascii` | `dev.rjc.rust.primitive.SliceMutU8.trimAscii` | `SliceU8()` | `SliceU8()` | same |
+| `slice::trim_ascii` | `dev.rjc.rust.primitive.SliceU8.trimAscii` | `SliceU8()` | `SliceU8()` | same |
+| `slice::trim_ascii_end` | `dev.rjc.rust.primitive.SliceMutU8.trimAsciiEnd` | `SliceU8()` | `SliceU8()` | same |
+| `slice::trim_ascii_end` | `dev.rjc.rust.primitive.SliceU8.trimAsciiEnd` | `SliceU8()` | `SliceU8()` | same |
+| `slice::trim_ascii_start` | `dev.rjc.rust.primitive.SliceMutU8.trimAsciiStart` | `SliceU8()` | `SliceU8()` | same |
+| `slice::trim_ascii_start` | `dev.rjc.rust.primitive.SliceU8.trimAsciiStart` | `SliceU8()` | `SliceU8()` | same |
 | `u128::abs_diff` | `dev.rjc.rust.primitive.U128.absDiff` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::cast_signed` | `dev.rjc.rust.primitive.U128.castSigned` | `I128(U128)` | `I128(U128)` | same |
 | `u128::checked_add` | `dev.rjc.rust.primitive.U128.checkedAdd` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
@@ -10389,7 +10979,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1315 exactly and 3153 with notes; 15417 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1417 exactly and 3272 with notes; 15196 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -10397,7 +10987,6 @@ Rust types without a Java class, by the functions that only that type keeps from
 | Rust type | Functions |
 |---|---|
 | `std::io::Result` | 221 |
-| `core::sync::atomic::Ordering` | 155 |
 | `__m128i` | 43 |
 | `__m128` | 37 |
 | `__m256i` | 36 |
@@ -10416,6 +11005,7 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `process::Command` | 17 |
 | `Arc` | 16 |
 | `Rc` | 16 |
+| `int16x4_t` | 16 |
 
 ## Tags the snapshot does not contain
 

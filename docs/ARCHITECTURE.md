@@ -455,6 +455,82 @@ in `tools/generate_vec.py`.
 Totals: 5,013 functions, 5,015 members callable natively, 447,440
 rustc cases.
 
+### D-2026-12-09-14 — Slice batch, part 1: functions without closures
+
+Implemented 2026-12-09, as rules in `tools/generate_slice.py`. That is
+164 Java functions over every element type, 36 of them callable
+natively.
+
+- **Functions:** `binary_search` (not floats, which are not `Ord`),
+  `split_first`, `split_last`, `strip_prefix`, `strip_suffix`,
+  `split_at_mut_checked`, `swap_with_slice`, `clone_from_slice`, and on
+  `[u8]` only: `is_ascii`, `eq_ignore_ascii_case`,
+  `make_ascii_lowercase`, `make_ascii_uppercase`, `trim_ascii`,
+  `trim_ascii_start` and `trim_ascii_end`.
+- **`binary_search` copies Rust's algorithm** (rust-src 1.94.1
+  `core/src/slice/mod.rs` 2970–3000: halve with no early exit, then
+  decide at the base), because which of several equal elements it
+  finds is observable. Verified on duplicates: 7 in `[7, 7, 9, 4, 1]`
+  gives `Ok(1)`, as in Rust.
+- **Length panics** use Rust's message ("destination and source slices
+  have different lengths", 4210 and 5386).
+- **Generator changes:**
+  - `ONLY` limits a rule to the element types Rust implements it for.
+  - `PATTERNS` fixes `SlicePattern` `&P` to a slice of the same
+    elements (adapted).
+  - Writable slice arguments (`&mut [T]`) are tested on fresh copies.
+  - `[u8]` gets ASCII test inputs: letters, Rust's five whitespace
+    bytes, ``, and bytes past ASCII.
+  - `Result` results translate to the `Result` class.
+- **Native:** only result types native code already has a value for
+  (`NATIVE_RESULTS`). Each of the others has a recorded reason.
+- **Verified:** 3,580 more rustc cases (519,669 in all), all equal.
+- **Part 2 (next):** functions with closures (`binary_search_by*`,
+  `partition_point`, `is_sorted_by*`, `sort_unstable_by*`,
+  `select_nth_unstable*`, `fill_with`) and the iterators that yield
+  slices (`chunks*`, `rchunks*`, `windows`, `split*`, `iter_mut`).
+
+### D-2026-12-09-13 — Atomics (`core::sync::atomic`)
+
+Implemented 2026-12-09, from one rule set in `tools/generate_atomic.py`:
+`AtomicOrdering` (Rust's `core::sync::atomic::Ordering`; renamed
+because `core::cmp::Ordering` is `Ordering`) and `AtomicBool`,
+`AtomicI8` … `AtomicUsize`. That is 173 Java functions and 190 Rust
+items.
+
+- **Functions:** `new`, `load`, `store`, `swap`, `compare_exchange`,
+  `compare_exchange_weak`, `fetch_add`/`sub`/`and`/`nand`/`or`/`xor`/
+  `max`/`min` (integers), `fetch_and`/`nand`/`or`/`xor`/`not` (bool),
+  `fetch_update` and `into_inner`.
+- **JVM form.** Each class holds an `AtomicInteger` (bool and up to 32
+  bits) or an `AtomicLong`; both exist on Java 8. Every operation is a
+  volatile read, a volatile write or a compare-and-set loop. That is
+  sequentially consistent, at least as strong as any ordering Rust
+  allows. A narrow type wraps through its carrier cast, and unsigned
+  max/min compare unsigned.
+  - `compare_exchange` is linearizable: a failed exchange returns the
+    value it saw, not a later read.
+  - `compare_exchange_weak` never fails spuriously, which Rust permits.
+- **Orderings Rust rejects panic with Rust's message**, taken from
+  rust-src 1.94.1 `core/src/sync/atomic.rs` (`atomic_load` 4030–4031,
+  `atomic_store` 4015–4016, `atomic_compare_exchange` 4147–4148): a
+  release or acquire-release load, an acquire or acquire-release store,
+  and a release or acquire-release failure ordering. `fetch_update`
+  loads with its fetch ordering first, as Rust does.
+- **Verified.** 45,914 rustc cases: every operation × every start value
+  (the edges of the type) × every argument × every ordering (every
+  pair where there are two). Plus two JVM tests with 8 threads: no lost
+  update (`fetch_add`, a wrapping `u8`, `fetch_update`, `fetch_not`),
+  and exactly one winner per `compare_exchange`.
+- **Not measured:** the cost of the CAS loop compared with
+  `getAndAdd`-style intrinsics for narrow types. A Relaxed or Release
+  store could use `lazySet` (a release store on Java 8); this is
+  pending measurement.
+- **Not provided:** `fence`/`compiler_fence` (Java 8 has no public full
+  fence), `get_mut` (`&mut` to a primitive), `as_ptr`/`from_ptr`
+  (pointers), `AtomicPtr`, the trait impls (`Default`, `From`), and a
+  native form. Native code uses Rust's atomics when that form exists.
+
 ### D-2026-12-09-12 — Iterator batch: shared consumers and source iterators
 
 Implemented 2026-12-09. Work is now ranked by how many Rust items one rule

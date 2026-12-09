@@ -3,6 +3,7 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.slice.IterISize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -163,6 +164,58 @@ public final class SliceISize implements IntoIterator<Long, IterISize> {
     public Option<Tuple2<SliceISize, SliceISize>> splitAtChecked(long mid) {
         if (Long.compareUnsigned(mid, length) > 0) return Option.none();
         return Option.some(new Tuple2<>(new SliceISize(data, offset, (int) mid), new SliceISize(data, offset + (int) mid, length - (int) mid)));
+    }
+
+    /**
+     * {@code slice::binary_search}: {@code impl<T> fn(&self, x: &T) -> core::result::Result<usize, usize> where T: Ord}.
+     */
+    @Rust(value = "#binary_search", part = "&[isize]")
+    public Result<Long, Long> binarySearch(long x) {
+        if (length == 0) return Result.err(0L);
+        int size = length, base = 0;
+        while (size > 1) {
+            int half = size / 2;
+            int mid = base + half;
+            if (Long.compare(data[offset + mid], x) <= 0) base = mid;
+            size -= half;
+        }
+        int order = Long.compare(data[offset + base], x);
+        if (order == 0) return Result.ok((long) base);
+        return Result.err((long) (base + (order < 0 ? 1 : 0)));
+    }
+
+    /**
+     * {@code slice::split_first}: {@code impl<T> const fn(&self) -> Option<(&T, &[T])>}.
+     */
+    @Rust(value = "#split_first", part = "&[isize]")
+    public Option<Tuple2<Long, SliceISize>> splitFirst() {
+        return length == 0 ? Option.none() : Option.some(new Tuple2<>(data[offset], new SliceISize(data, offset + 1, length - 1)));
+    }
+
+    /**
+     * {@code slice::split_last}: {@code impl<T> const fn(&self) -> Option<(&T, &[T])>}.
+     */
+    @Rust(value = "#split_last", part = "&[isize]")
+    public Option<Tuple2<Long, SliceISize>> splitLast() {
+        return length == 0 ? Option.none() : Option.some(new Tuple2<>(data[offset + length - 1], new SliceISize(data, offset, length - 1)));
+    }
+
+    /**
+     * {@code slice::strip_prefix}: {@code impl<T> fn<P: SlicePattern<Item = T> + ?Sized>(&self, prefix: &P) -> Option<&[T]> where T: PartialEq}.
+     */
+    @Rust(value = "#strip_prefix", part = "&[isize]", adapted = "Rust takes any SlicePattern; here a slice of the same elements")
+    public Option<SliceISize> stripPrefix(SliceISize prefix) {
+        if (!startsWith(prefix)) return Option.none();
+        return Option.some(new SliceISize(data, offset + prefix.length, length - prefix.length));
+    }
+
+    /**
+     * {@code slice::strip_suffix}: {@code impl<T> fn<P: SlicePattern<Item = T> + ?Sized>(&self, suffix: &P) -> Option<&[T]> where T: PartialEq}.
+     */
+    @Rust(value = "#strip_suffix", part = "&[isize]", adapted = "Rust takes any SlicePattern; here a slice of the same elements")
+    public Option<SliceISize> stripSuffix(SliceISize suffix) {
+        if (!endsWith(suffix)) return Option.none();
+        return Option.some(new SliceISize(data, offset, length - suffix.length));
     }
 
     /**

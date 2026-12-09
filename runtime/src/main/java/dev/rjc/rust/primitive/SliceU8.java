@@ -3,6 +3,7 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.slice.IterU8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -166,11 +167,122 @@ public final class SliceU8 implements IntoIterator<Byte, IterU8> {
     }
 
     /**
+     * {@code slice::binary_search}: {@code impl<T> fn(&self, x: &T) -> core::result::Result<usize, usize> where T: Ord}.
+     */
+    @Rust(value = "#binary_search", part = "&[u8]")
+    public Result<Long, Long> binarySearch(byte x) {
+        if (length == 0) return Result.err(0L);
+        int size = length, base = 0;
+        while (size > 1) {
+            int half = size / 2;
+            int mid = base + half;
+            if (Long.compare((data[offset + mid] & 0xffL), (x & 0xffL)) <= 0) base = mid;
+            size -= half;
+        }
+        int order = Long.compare((data[offset + base] & 0xffL), (x & 0xffL));
+        if (order == 0) return Result.ok((long) base);
+        return Result.err((long) (base + (order < 0 ? 1 : 0)));
+    }
+
+    /**
+     * {@code slice::split_first}: {@code impl<T> const fn(&self) -> Option<(&T, &[T])>}.
+     */
+    @Rust(value = "#split_first", part = "&[u8]")
+    public Option<Tuple2<Byte, SliceU8>> splitFirst() {
+        return length == 0 ? Option.none() : Option.some(new Tuple2<>(data[offset], new SliceU8(data, offset + 1, length - 1)));
+    }
+
+    /**
+     * {@code slice::split_last}: {@code impl<T> const fn(&self) -> Option<(&T, &[T])>}.
+     */
+    @Rust(value = "#split_last", part = "&[u8]")
+    public Option<Tuple2<Byte, SliceU8>> splitLast() {
+        return length == 0 ? Option.none() : Option.some(new Tuple2<>(data[offset + length - 1], new SliceU8(data, offset, length - 1)));
+    }
+
+    /**
+     * {@code slice::strip_prefix}: {@code impl<T> fn<P: SlicePattern<Item = T> + ?Sized>(&self, prefix: &P) -> Option<&[T]> where T: PartialEq}.
+     */
+    @Rust(value = "#strip_prefix", part = "&[u8]", adapted = "Rust takes any SlicePattern; here a slice of the same elements")
+    public Option<SliceU8> stripPrefix(SliceU8 prefix) {
+        if (!startsWith(prefix)) return Option.none();
+        return Option.some(new SliceU8(data, offset + prefix.length, length - prefix.length));
+    }
+
+    /**
+     * {@code slice::strip_suffix}: {@code impl<T> fn<P: SlicePattern<Item = T> + ?Sized>(&self, suffix: &P) -> Option<&[T]> where T: PartialEq}.
+     */
+    @Rust(value = "#strip_suffix", part = "&[u8]", adapted = "Rust takes any SlicePattern; here a slice of the same elements")
+    public Option<SliceU8> stripSuffix(SliceU8 suffix) {
+        if (!endsWith(suffix)) return Option.none();
+        return Option.some(new SliceU8(data, offset, length - suffix.length));
+    }
+
+    /**
+     * {@code slice::is_ascii}: {@code const fn(&self) -> bool}.
+     */
+    @Rust(value = "#is_ascii", part = "&[u8]")
+    public boolean isAscii() {
+        for (int index = 0; index < length; index++) {
+            if (data[offset + index] < 0) return false;
+        }
+        return true;
+    }
+
+    /**
+     * {@code slice::eq_ignore_ascii_case}: {@code const fn(&self, other: &[u8]) -> bool}.
+     */
+    @Rust(value = "#eq_ignore_ascii_case", part = "&[u8]")
+    public boolean eqIgnoreAsciiCase(SliceU8 other) {
+        if (other.length != length) return false;
+        for (int index = 0; index < length; index++) {
+            if (asciiLower(data[offset + index]) != asciiLower(other.data[other.offset + index])) return false;
+        }
+        return true;
+    }
+
+    /**
+     * {@code slice::trim_ascii_start}: {@code const fn(&self) -> &[u8]}.
+     */
+    @Rust(value = "#trim_ascii_start", part = "&[u8]")
+    public SliceU8 trimAsciiStart() {
+        int start = 0;
+        while (start < length && asciiSpace(data[offset + start])) start++;
+        return new SliceU8(data, offset + start, length - start);
+    }
+
+    /**
+     * {@code slice::trim_ascii_end}: {@code const fn(&self) -> &[u8]}.
+     */
+    @Rust(value = "#trim_ascii_end", part = "&[u8]")
+    public SliceU8 trimAsciiEnd() {
+        int end = length;
+        while (end > 0 && asciiSpace(data[offset + end - 1])) end--;
+        return new SliceU8(data, offset, end);
+    }
+
+    /**
+     * {@code slice::trim_ascii}: {@code const fn(&self) -> &[u8]}.
+     */
+    @Rust(value = "#trim_ascii", part = "&[u8]")
+    public SliceU8 trimAscii() {
+        return trimAsciiStart().trimAsciiEnd();
+    }
+
+    /**
      * {@code core::iter::IntoIterator::into_iter} for {@code &[u8]}: the same iterator as {@code iter()}.
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "&[u8]",
             adapted = "Java has no associated type: the iterator is the class of core::slice::Iter")
     @Override public IterU8 intoIter() {
         return iter();
+    }
+
+    private static byte asciiLower(byte value) {
+        return value >= 'A' && value <= 'Z' ? (byte) (value + 32) : value;
+    }
+
+    private static boolean asciiSpace(byte value) {
+        return value == '\t' || value == '\n' || value == 0x0C || value == '\r' || value == ' ';
     }
 }

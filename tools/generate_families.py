@@ -4062,6 +4062,8 @@ def main():
         import generate_iter
         import generate_sources
         sources = generate_sources.Generated(items)
+        import generate_atomic
+        atomics = generate_atomic.Generated(items)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
@@ -4092,6 +4094,7 @@ def main():
         expected.update(slices.files)
         expected.update(iterators.files)
         expected.update(sources.files)
+        expected.update(atomics.files)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types["Char"] = CHAR
@@ -4109,6 +4112,7 @@ def main():
         types.update(slices.rust_types)
         types.update(iterators.rust_types)
         types.update(sources.rust_types)
+        types.update(atomics.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
         expected[TABLE] = table(rows, classes, vec.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))
@@ -4123,6 +4127,7 @@ def main():
                 expected[generate_slice.VECTORS] = run_rust(args.rustc, directory, "slice", slices.rust_program())
                 expected[generate_iter.VECTORS] = run_rust(args.rustc, directory, "iter", iterators.rust_program())
                 expected[generate_sources.VECTORS] = run_rust(args.rustc, directory, "sources", sources.rust_program())
+                expected[generate_atomic.VECTORS] = run_rust(args.rustc, directory, "atomic", atomics.rust_program())
             check_wrappers(args.rustc, rows)
         expected = layout(expected, types)
         stale = [path for path, text in expected.items()
@@ -4147,10 +4152,10 @@ def main():
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) + sum(len(rules) for rules in DURATION_TRAIT_RULES.values()) \
             + sum(len(wide_rules(wide)) + sum(len(rules) for rules in wide_trait_rules(wide).values()) for wide in WIDES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
-            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules
-        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS)) if args.rustc else 0
-        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count} functions in "
-              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes + sources.classes} types from "
+            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules + atomics.rules
+        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS, generate_atomic.VECTORS)) if args.rustc else 0
+        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count + atomics.count} functions in "
+              f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes + sources.classes + atomics.classes} types from "
               f"{rule_count} rules; {len(rows)} members callable from native code, {len(probed)} run by the native example"
               + (f"; {cases} cases from rustc" if args.rustc else ""))
     except (OSError, ValueError, KeyError) as failure:

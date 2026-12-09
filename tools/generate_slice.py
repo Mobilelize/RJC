@@ -86,7 +86,56 @@ SHARED_RULES = {
         return new Tuple2<>(new {{S}}(data, offset, (int) mid), new {{S}}(data, offset + (int) mid, length - (int) mid));""",
     "split_at_checked": lambda t: """if (Long.compareUnsigned(mid, length) > 0) return Option.none();
         return Option.some(new Tuple2<>(new {S}(data, offset, (int) mid), new {S}(data, offset + (int) mid, length - (int) mid)));""",
+    # Rust's binary_search_by (core/src/slice/mod.rs 2970-3000 at 1.94.1): halve without an early
+    # exit, keep base unless the middle is greater, then decide at base. Which of several equal
+    # elements it finds follows from this, so the steps are Rust's.
+    "binary_search": lambda t: f"""if (length == 0) return Result.err(0L);
+        int size = length, base = 0;
+        while (size > 1) {{
+            int half = size / 2;
+            int mid = base + half;
+            if ({t.compare('data[offset + mid]', 'x')} <= 0) base = mid;
+            size -= half;
+        }}
+        int order = {t.compare('data[offset + base]', 'x')};
+        if (order == 0) return Result.ok((long) base);
+        return Result.err((long) (base + (order < 0 ? 1 : 0)));""",
+    "split_first": lambda t: "return length == 0 ? Option.none() : Option.some(new Tuple2<>(data[offset], new {S}(data, offset + 1, length - 1)));",
+    "split_last": lambda t: "return length == 0 ? Option.none() : Option.some(new Tuple2<>(data[offset + length - 1], new {S}(data, offset, length - 1)));",
+    "strip_prefix": lambda t: """if (!startsWith(prefix)) return Option.none();
+        return Option.some(new {S}(data, offset + prefix.length, length - prefix.length));""",
+    "strip_suffix": lambda t: """if (!endsWith(suffix)) return Option.none();
+        return Option.some(new {S}(data, offset, length - suffix.length));""",
+    # Functions of [u8] only. Rust's ASCII whitespace is \t \n \x0C \r and space, not \x0B.
+    "is_ascii": lambda t: """for (int index = 0; index < length; index++) {
+            if (data[offset + index] < 0) return false;
+        }
+        return true;""",
+    "eq_ignore_ascii_case": lambda t: """if (other.length != length) return false;
+        for (int index = 0; index < length; index++) {
+            if (asciiLower(data[offset + index]) != asciiLower(other.data[other.offset + index])) return false;
+        }
+        return true;""",
+    "trim_ascii_start": lambda t: """int start = 0;
+        while (start < length && asciiSpace(data[offset + start])) start++;
+        return new {S}(data, offset + start, length - start);""",
+    "trim_ascii_end": lambda t: """int end = length;
+        while (end > 0 && asciiSpace(data[offset + end - 1])) end--;
+        return new {S}(data, offset, end);""",
+    "trim_ascii": lambda t: "return trimAsciiStart().trimAsciiEnd();",
 }
+# Functions that only some element types have: Rust implements them on [u8] alone.
+ONLY = {name: ("u8",) for name in ("is_ascii", "eq_ignore_ascii_case", "trim_ascii_start", "trim_ascii_end", "trim_ascii",
+                                   "make_ascii_lowercase", "make_ascii_uppercase")}
+ASCII_HELPERS = """
+    private static byte asciiLower(byte value) {
+        return value >= 'A' && value <= 'Z' ? (byte) (value + 32) : value;
+    }
+
+    private static boolean asciiSpace(byte value) {
+        return value == '\\t' || value == '\\n' || value == 0x0C || value == '\\r' || value == ' ';
+    }
+"""
 MUT_RULES = {
     "index_mut": lambda t: f"""if (Long.compareUnsigned(index, length) >= 0) {panic('index out of bounds')};
         data[offset + (int) index] = value;""",
@@ -115,12 +164,32 @@ MUT_RULES = {
     "sort_unstable": unsigned_sort,
     "split_at_mut": lambda t: f"""if (Long.compareUnsigned(mid, length) > 0) {panic('mid > len')};
         return new Tuple2<>(new {{M}}(data, offset, (int) mid), new {{M}}(data, offset + (int) mid, length - (int) mid));""",
+    "split_at_mut_checked": lambda t: """if (Long.compareUnsigned(mid, length) > 0) return Option.none();
+        return Option.some(new Tuple2<>(new {M}(data, offset, (int) mid), new {M}(data, offset + (int) mid, length - (int) mid)));""",
+    # core/src/slice/mod.rs 4210 and 5386 at 1.94.1.
+    "swap_with_slice": lambda t: f"""if (other.length != length) {panic('destination and source slices have different lengths')};
+        for (int index = 0; index < length; index++) {{
+            {{C}} value = data[offset + index];
+            data[offset + index] = other.data[other.offset + index];
+            other.data[other.offset + index] = value;
+        }}""",
+    "clone_from_slice": lambda t: f"""if (src.length != length) {panic('destination and source slices have different lengths')};
+        System.arraycopy(src.data, src.offset, data, offset, length);""",
+    "make_ascii_lowercase": lambda t: """for (int index = offset; index < offset + length; index++) {
+            if (data[index] >= 'A' && data[index] <= 'Z') data[index] += 32;
+        }""",
+    "make_ascii_uppercase": lambda t: """for (int index = offset; index < offset + length; index++) {
+            if (data[index] >= 'a' && data[index] <= 'z') data[index] -= 32;
+        }""",
 }
 # A Java method stands for one instance of a generic Rust function: `<[i32]>::get::<usize>`,
 # `<[i32] as Index<usize>>::index`. The types that follow (I::Output, Self::Output) come from the
 # snapshot's implementation rows, through rust_signature.fixed_types.
 CHOSEN = {"get": "::<usize>", "index": "Index<usize>", "index_mut": "IndexMut<usize>"}
+PATTERNS = ("strip_prefix", "strip_suffix")
 ADAPTED = {
+    "strip_prefix": "Rust takes any SlicePattern; here a slice of the same elements",
+    "strip_suffix": "Rust takes any SlicePattern; here a slice of the same elements",
     "get": "the element is a reference in Rust, returned by value",
     "index": "the element is a reference in Rust, returned by value",
     "index_mut": "set(index, value) is slice[index] = value: Java has no assignment through a returned reference",
@@ -131,15 +200,24 @@ ADAPTED = {
 STATES = [[], [5], [1, 2, 3], [3, 1, 2, 2], [7, 7, 9, 4, 1]]
 FLOAT_STATES = [["NaN", 1, -0.0, 0.0], [1, 2, "NaN"], [-0.0, 0.0, 1.5]]
 # Functions of T: Ord. A float has no total order, so its slice and iterator classes do not have them.
-ORD_ONLY = {"sort_unstable", "core::iter::Iterator::max", "core::iter::Iterator::min"}
+ORD_ONLY = {"sort_unstable", "binary_search", "core::iter::Iterator::max", "core::iter::Iterator::min"}
+
+
+# For [u8]: ASCII letters, Rust's whitespace (9 10 12 13 32), 11 (not whitespace) and bytes past ASCII.
+ASCII_STATES = [[32, 72, 105, 33, 10], [9, 104, 73, 11], [200, 65, 122, 32], [12, 13, 32]]
+ASCII_OTHERS = [[32, 104, 73, 33, 10], [72, 105], [200, 97, 90, 32]]
 
 
 def states(element):
-    return STATES + (FLOAT_STATES if families.is_float(element) else [])
+    return STATES + (FLOAT_STATES if families.is_float(element) else []) + (ASCII_STATES if element.rust == "u8" else [])
+
+
+def others(element):
+    return OTHERS + (ASCII_OTHERS if element.rust == "u8" else [])
 
 
 def provided(element, name):
-    return not (families.is_float(element) and name in ORD_ONLY)
+    return not (families.is_float(element) and name in ORD_ONLY) and element.rust in ONLY.get(name, (element.rust,))
 
 SIZES = [0, 1, 2, 3, 5, 9]
 OTHERS = [[], [3], [1, 2], [2, 2], [1, 2, 3], [4, 5, 6, 7]]
@@ -164,6 +242,9 @@ class Member:
         self.item = items[self.path]
         self.chosen = CHOSEN.get(name, "")
         self.fixed = rust_signature.fixed_types(items, self.path, self.item, SLICE if name in TRAIT else "", self.instance, self.chosen) or {}
+        if name in PATTERNS:
+            # Rust takes any SlicePattern; the pattern here is a slice of the same elements.
+            self.fixed = dict(self.fixed, **{"&P": f"&[{integer.rust}]"})
         if name == "index_mut":
             # Rust returns a &mut to the element, which the caller assigns through.
             self.translation = rust_signature.Translation(name="set", parameters=[("index", "long"), ("value", integer.carrier)])
@@ -172,6 +253,8 @@ class Member:
                                                SLICE if name in TRAIT else "", self.fixed)
         if self.translation.reasons:
             raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
+        if name in PATTERNS:
+            self.translation.type_parameters = [kind for kind in self.translation.type_parameters if kind.split()[0] != "P"]
         self.signature = rust_signature.parse(self.item["signature"])
 
     def fill(self, body):
@@ -199,12 +282,14 @@ class Member:
         inputs = []
         for index, (_, kind) in enumerate(self.signature.parameters):
             name = f"a{index + 1}"
-            if kind.text == "usize" or kind.text in self.fixed:
+            if kind.text == "usize" or kind.text in self.fixed and kind.text != "&P":
                 inputs.append(("size", name))
             elif kind.text in ("T", "&T"):
                 inputs.append(("element", name, kind.text == "&T"))
-            elif kind.text == "&[T]":
+            elif kind.text in ("&[T]", "&[u8]", "&P"):
                 inputs.append(("slice", name))
+            elif kind.text == "&mut [T]":
+                inputs.append(("mutslice", name))
             else:
                 raise ValueError(f"{self.identifier}: no test values for a parameter of type {kind.text}")
         return inputs
@@ -244,9 +329,10 @@ class Member:
                 code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
                 arguments.append(("&" if entry[2] else "") + name)
             else:
-                rows = ", ".join(f'("{text(values)}", {array(values)})' for values in OTHERS)
+                rows = ", ".join(f'("{text(values)}", {array(values)})' for values in others(self.integer))
                 code += f"    for &(t_{name}, {name}) in &[{rows}] {{\n"
-                arguments.append(name)
+                # A slice that the function may write is a fresh copy, so that each case starts alike.
+                arguments.append(name if kind == "slice" else f"&mut {name}.to_vec()")
         code += (f"        let out = catch_unwind(AssertUnwindSafe(|| {{\n"
                  f"            let mut backing: Vec<{t}> = middle(i_v, {literal(GUARD)});\n"
                  f"            let end = backing.len() - 1;\n"
@@ -268,6 +354,11 @@ class Member:
             "Option<&T>": f'match r {{ Some(value) => {families.rust_shown(self.integer, "*value")}, None => String::from("none") }}',
             "(&[T], &[T])": f"{{ let pair = r; {pair} }}", "(&mut [T], &mut [T])": f"{{ let pair = r; {pair} }}",
             "Option<(&[T], &[T])>": f'match r {{ Some(pair) => {pair}, None => String::from("none") }}',
+            "Option<(&mut [T], &mut [T])>": f'match r {{ Some(pair) => {pair}, None => String::from("none") }}',
+            "core::result::Result<usize, usize>": 'match r { Ok(i) => format!("ok {}", i), Err(i) => format!("err {}", i) }',
+            "Option<(&T, &[T])>": f'match r {{ Some(pair) => format!("{{}}|{{:?}}", {families.rust_shown(self.integer, "*pair.0")}, pair.1), None => String::from("none") }}',
+            "Option<&[T]>": 'match r { Some(rest) => format!("{:?}", rest), None => String::from("none") }',
+            "&[u8]": 'format!("{:?}", r)',
         }
         if kind not in formats:
             raise ValueError(f"{self.identifier}: no test format for the result type {kind}")
@@ -283,7 +374,8 @@ class Member:
             elif kind == "element":
                 arguments.append(families.java_parse(self.integer.carrier, value))
             else:
-                arguments.append(f"{shared_class(self.integer)}.of(elements{suffix}({value}))")
+                made = shared_class(self.integer) if kind == "slice" else mut_class(self.integer)
+                arguments.append(f"{made}.of(elements{suffix}({value}))")
         call = f"v.{self.translation.name}({', '.join(arguments)})"
         result = "\"\"" if self.result_kind() is None else "show(r)"
         statement = f"{call}; " if self.result_kind() is None else f"var r = {call}; "
@@ -297,6 +389,8 @@ class Member:
         kind = self.result_kind()
         if kind is not None and "&mut" in kind:
             return "the result holds two mutable borrows, which a native tuple value cannot give out one at a time"
+        if kind not in NATIVE_RESULTS:
+            return f"a result of type {kind} has no native form yet"
         return None
 
     def row(self):
@@ -314,7 +408,7 @@ class Member:
                 parameters.append(f"{name}: {carrier}")
                 arguments.append(("&" if entry[2] else "") + (name if carrier == t else f"({name} as {t})"))
             else:
-                parameters.append(f"{name}: &[{t}]")
+                parameters.append(f"{name}: &[{t}]" if kind == "slice" else f"{name}: &mut [{t}]")
                 arguments.append(name)
         call = self.call("a0", arguments)
         kind = self.result_kind()
@@ -324,6 +418,7 @@ class Member:
             "Option<&T>": (f"Option<{carrier}>", f"{call}.map(|value| *value as {carrier})"),
             "(&[T], &[T])": (f"(&[{t}], &[{t}])", call),
             "Option<(&[T], &[T])>": (f"Option<(&[{t}], &[{t}])>", call),
+            "&[u8]": (f"&[{t}]", call),
         }
         result, body = results[kind]
         source = (f"#[inline]\nfn {rust_name}({', '.join(parameters)}) -> Result<{result}, JavaFault> {{\n"
@@ -332,8 +427,12 @@ class Member:
                             True, True, rust_name, source)
 
 
+# Result types of slice functions that native code has a value for.
+NATIVE_RESULTS = {None, "usize", "bool", "&T", f"{ITER}<'_, T>", "Option<&T>", "(&[T], &[T])", "Option<(&[T], &[T])>", "&[u8]"}
+
+
 def translator(items):
-    option = rust_signature.class_map({families.OPTION: "Option"}, items)
+    option = rust_signature.class_map({families.OPTION: "Option", families.RESULT: "Result"}, items)
     instances = {f"{ITER}<{integer.rust}>": iter_class(integer) for integer in families.ELEMENTS}
     return rust_signature.Translator(option, families.TUPLES, slices(), instances)
 
@@ -346,7 +445,7 @@ def build(items):
             raise ValueError(f"{SLICE}::{name} has a rule but is not a stable function on every packaged target")
     groups = {}
     for integer in families.ELEMENTS:
-        shared = [Member(integer, name, items, rules, False) for name in SHARED_RULES]
+        shared = [Member(integer, name, items, rules, False) for name in SHARED_RULES if provided(integer, name)]
         mutable = [Member(integer, name, items, rules, True) for name in list(SHARED_RULES) + list(MUT_RULES) if provided(integer, name)]
         groups[integer.rust] = (shared, mutable, iter_members(items, rules, integer))
     return groups
@@ -415,7 +514,7 @@ public final class {name}{into} {{
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}{into_iter}}}
+{chr(10).join(member.java() for member in group)}{into_iter}{ASCII_HELPERS if integer.rust == "u8" and not mutable else ""}}}
 """
 
 
@@ -727,6 +826,8 @@ class RustSliceTest {{
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Tuple2<?, ?> pair) return show(pair._0()) + "|" + show(pair._1());
+        if (value instanceof Result.Ok<?, ?> ok) return "ok " + show(ok.value());
+        if (value instanceof Result.Err<?, ?> err) return "err " + show(err.error());
         return String.valueOf(value);
     }}
 {methods}}}

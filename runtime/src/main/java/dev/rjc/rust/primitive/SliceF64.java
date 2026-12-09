@@ -166,6 +166,40 @@ public final class SliceF64 implements IntoIterator<Double, IterF64> {
     }
 
     /**
+     * {@code slice::split_first}: {@code impl<T> const fn(&self) -> Option<(&T, &[T])>}.
+     */
+    @Rust(value = "#split_first", part = "&[f64]")
+    public Option<Tuple2<Double, SliceF64>> splitFirst() {
+        return length == 0 ? Option.none() : Option.some(new Tuple2<>(data[offset], new SliceF64(data, offset + 1, length - 1)));
+    }
+
+    /**
+     * {@code slice::split_last}: {@code impl<T> const fn(&self) -> Option<(&T, &[T])>}.
+     */
+    @Rust(value = "#split_last", part = "&[f64]")
+    public Option<Tuple2<Double, SliceF64>> splitLast() {
+        return length == 0 ? Option.none() : Option.some(new Tuple2<>(data[offset + length - 1], new SliceF64(data, offset, length - 1)));
+    }
+
+    /**
+     * {@code slice::strip_prefix}: {@code impl<T> fn<P: SlicePattern<Item = T> + ?Sized>(&self, prefix: &P) -> Option<&[T]> where T: PartialEq}.
+     */
+    @Rust(value = "#strip_prefix", part = "&[f64]", adapted = "Rust takes any SlicePattern; here a slice of the same elements")
+    public Option<SliceF64> stripPrefix(SliceF64 prefix) {
+        if (!startsWith(prefix)) return Option.none();
+        return Option.some(new SliceF64(data, offset + prefix.length, length - prefix.length));
+    }
+
+    /**
+     * {@code slice::strip_suffix}: {@code impl<T> fn<P: SlicePattern<Item = T> + ?Sized>(&self, suffix: &P) -> Option<&[T]> where T: PartialEq}.
+     */
+    @Rust(value = "#strip_suffix", part = "&[f64]", adapted = "Rust takes any SlicePattern; here a slice of the same elements")
+    public Option<SliceF64> stripSuffix(SliceF64 suffix) {
+        if (!endsWith(suffix)) return Option.none();
+        return Option.some(new SliceF64(data, offset, length - suffix.length));
+    }
+
+    /**
      * {@code core::iter::IntoIterator::into_iter} for {@code &[f64]}: the same iterator as {@code iter()}.
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "&[f64]",

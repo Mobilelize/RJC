@@ -2,6 +2,7 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.slice.IterI32;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -153,6 +154,46 @@ public final class SliceMutI32 {
     }
 
     /**
+     * {@code slice::binary_search}: {@code impl<T> fn(&self, x: &T) -> core::result::Result<usize, usize> where T: Ord}.
+     */
+    @Rust(value = "#binary_search", part = "&mut [i32]")
+    public Result<Long, Long> binarySearch(int x) {
+        return shared().binarySearch(x);
+    }
+
+    /**
+     * {@code slice::split_first}: {@code impl<T> const fn(&self) -> Option<(&T, &[T])>}.
+     */
+    @Rust(value = "#split_first", part = "&mut [i32]")
+    public Option<Tuple2<Integer, SliceI32>> splitFirst() {
+        return shared().splitFirst();
+    }
+
+    /**
+     * {@code slice::split_last}: {@code impl<T> const fn(&self) -> Option<(&T, &[T])>}.
+     */
+    @Rust(value = "#split_last", part = "&mut [i32]")
+    public Option<Tuple2<Integer, SliceI32>> splitLast() {
+        return shared().splitLast();
+    }
+
+    /**
+     * {@code slice::strip_prefix}: {@code impl<T> fn<P: SlicePattern<Item = T> + ?Sized>(&self, prefix: &P) -> Option<&[T]> where T: PartialEq}.
+     */
+    @Rust(value = "#strip_prefix", part = "&mut [i32]", adapted = "Rust takes any SlicePattern; here a slice of the same elements")
+    public Option<SliceI32> stripPrefix(SliceI32 prefix) {
+        return shared().stripPrefix(prefix);
+    }
+
+    /**
+     * {@code slice::strip_suffix}: {@code impl<T> fn<P: SlicePattern<Item = T> + ?Sized>(&self, suffix: &P) -> Option<&[T]> where T: PartialEq}.
+     */
+    @Rust(value = "#strip_suffix", part = "&mut [i32]", adapted = "Rust takes any SlicePattern; here a slice of the same elements")
+    public Option<SliceI32> stripSuffix(SliceI32 suffix) {
+        return shared().stripSuffix(suffix);
+    }
+
+    /**
      * {@code core::ops::IndexMut::index_mut}: {@code impl<Idx: ?Sized> fn(&mut self, index: Idx) -> &mut Self::Output}.
      */
     @Rust(value = "core::ops::IndexMut::index_mut", part = "&mut [i32]", instance = "IndexMut<usize>", adapted = "set(index, value) is slice[index] = value: Java has no assignment through a returned reference")
@@ -240,5 +281,36 @@ public final class SliceMutI32 {
     public Tuple2<SliceMutI32, SliceMutI32> splitAtMut(long mid) {
         if (Long.compareUnsigned(mid, length) > 0) throw new Panic("mid > len");
         return new Tuple2<>(new SliceMutI32(data, offset, (int) mid), new SliceMutI32(data, offset + (int) mid, length - (int) mid));
+    }
+
+    /**
+     * {@code slice::split_at_mut_checked}: {@code impl<T> const fn(&mut self, mid: usize) -> Option<(&mut [T], &mut [T])>}.
+     */
+    @Rust(value = "#split_at_mut_checked", part = "&mut [i32]")
+    public Option<Tuple2<SliceMutI32, SliceMutI32>> splitAtMutChecked(long mid) {
+        if (Long.compareUnsigned(mid, length) > 0) return Option.none();
+        return Option.some(new Tuple2<>(new SliceMutI32(data, offset, (int) mid), new SliceMutI32(data, offset + (int) mid, length - (int) mid)));
+    }
+
+    /**
+     * {@code slice::swap_with_slice}: {@code impl<T> const fn(&mut self, other: &mut [T])}.
+     */
+    @Rust(value = "#swap_with_slice", part = "&mut [i32]")
+    public void swapWithSlice(SliceMutI32 other) {
+        if (other.length != length) throw new Panic("destination and source slices have different lengths");
+        for (int index = 0; index < length; index++) {
+            int value = data[offset + index];
+            data[offset + index] = other.data[other.offset + index];
+            other.data[other.offset + index] = value;
+        }
+    }
+
+    /**
+     * {@code slice::clone_from_slice}: {@code impl<T> const fn(&mut self, src: &[T]) where T: ~const Clone}.
+     */
+    @Rust(value = "#clone_from_slice", part = "&mut [i32]")
+    public void cloneFromSlice(SliceI32 src) {
+        if (src.length != length) throw new Panic("destination and source slices have different lengths");
+        System.arraycopy(src.data, src.offset, data, offset, length);
     }
 }

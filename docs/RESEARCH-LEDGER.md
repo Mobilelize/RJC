@@ -2520,3 +2520,23 @@ is MIT OR Apache-2.0; no implementation was copied.
   unsigned items (signed Java boxes), so ordering functions stay on
   element-typed classes.
 
+### Atomics (2026-12-09)
+
+- Verified from source: rust-src 1.94.1 `core/src/sync/atomic.rs`
+  panics for a release/acq-rel load (4030-4031), an acquire/acq-rel
+  store (4015-4016) and a release/acq-rel failure ordering (4147-4148);
+  `fetch_update` loads with the fetch ordering and loops on
+  `compare_exchange_weak` (3452-3464).
+- Verified: JVM volatile and CAS operations give the same single-thread
+  results on all 45,914 cases, and lose no update with 8 threads.
+- Hypothesis, not measured: a `lazySet` for Relaxed/Release stores is
+  faster on the JVM.
+
+### Slices part 1 (2026-12-09)
+
+- Verified from source: `binary_search_by` at rust-src 1.94.1
+  `core/src/slice/mod.rs` 2970-3000 has no early exit, so the index of
+  a duplicate is fixed by the algorithm; the Java body has the same
+  steps and agrees on every case.
+- Verified: Rust's ASCII whitespace for `trim_ascii` excludes 0x0B.
+
