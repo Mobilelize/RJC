@@ -29,6 +29,7 @@ import dev.rjc.rust.core.num.SaturatingU32;
 import dev.rjc.rust.core.num.SaturatingU64;
 import dev.rjc.rust.core.num.SaturatingU8;
 import dev.rjc.rust.core.num.SaturatingUSize;
+import dev.rjc.rust.core.num.TryFromIntError;
 import dev.rjc.rust.core.num.WrappingI128;
 import dev.rjc.rust.core.num.WrappingI16;
 import dev.rjc.rust.core.num.WrappingI32;
@@ -75,7 +76,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 3231;
+    static final int FUNCTIONS = 3328;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -289,6 +290,7 @@ class RustFamiliesTest {
         if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
         if (value instanceof Duration duration) return duration.asSecs() + ":" + duration.subsecNanos();
         if (value instanceof ParseIntError error) return error.kind().name();
+        if (value instanceof TryFromIntError) return "TryFromIntError";
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
@@ -474,6 +476,17 @@ class RustFamiliesTest {
             case "i8::bitxor" -> guard(() -> show(I8.bitxor((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::not" -> guard(() -> show(I8.not((byte) Long.parseLong(a[0]))));
             case "i8::from<bool>" -> guard(() -> show(I8.fromBool(Boolean.parseBoolean(a[0]))));
+            case "i8::try_from<i16>" -> guard(() -> show(I8.tryFromI16((short) Long.parseLong(a[0]))));
+            case "i8::try_from<i32>" -> guard(() -> show(I8.tryFromI32((int) Long.parseLong(a[0]))));
+            case "i8::try_from<i64>" -> guard(() -> show(I8.tryFromI64(Long.parseLong(a[0]))));
+            case "i8::try_from<isize>" -> guard(() -> show(I8.tryFromIsize(Long.parseLong(a[0]))));
+            case "i8::try_from<u8>" -> guard(() -> show(I8.tryFromU8((byte) Long.parseLong(a[0]))));
+            case "i8::try_from<u16>" -> guard(() -> show(I8.tryFromU16((char) Integer.parseInt(a[0]))));
+            case "i8::try_from<u32>" -> guard(() -> show(I8.tryFromU32((int) Long.parseLong(a[0]))));
+            case "i8::try_from<u64>" -> guard(() -> show(I8.tryFromU64(Long.parseLong(a[0]))));
+            case "i8::try_from<usize>" -> guard(() -> show(I8.tryFromUsize(Long.parseLong(a[0]))));
+            case "i8::try_from<u128>" -> guard(() -> show(I8.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i8::try_from<i128>" -> guard(() -> show(I8.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -620,6 +633,15 @@ class RustFamiliesTest {
             case "i16::from<bool>" -> guard(() -> show(I16.fromBool(Boolean.parseBoolean(a[0]))));
             case "i16::from<i8>" -> guard(() -> show(I16.fromI8((byte) Long.parseLong(a[0]))));
             case "i16::from<u8>" -> guard(() -> show(I16.fromU8((byte) Long.parseLong(a[0]))));
+            case "i16::try_from<i32>" -> guard(() -> show(I16.tryFromI32((int) Long.parseLong(a[0]))));
+            case "i16::try_from<i64>" -> guard(() -> show(I16.tryFromI64(Long.parseLong(a[0]))));
+            case "i16::try_from<isize>" -> guard(() -> show(I16.tryFromIsize(Long.parseLong(a[0]))));
+            case "i16::try_from<u16>" -> guard(() -> show(I16.tryFromU16((char) Integer.parseInt(a[0]))));
+            case "i16::try_from<u32>" -> guard(() -> show(I16.tryFromU32((int) Long.parseLong(a[0]))));
+            case "i16::try_from<u64>" -> guard(() -> show(I16.tryFromU64(Long.parseLong(a[0]))));
+            case "i16::try_from<usize>" -> guard(() -> show(I16.tryFromUsize(Long.parseLong(a[0]))));
+            case "i16::try_from<u128>" -> guard(() -> show(I16.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i16::try_from<i128>" -> guard(() -> show(I16.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -768,6 +790,13 @@ class RustFamiliesTest {
             case "i32::from<i16>" -> guard(() -> show(I32.fromI16((short) Long.parseLong(a[0]))));
             case "i32::from<u8>" -> guard(() -> show(I32.fromU8((byte) Long.parseLong(a[0]))));
             case "i32::from<u16>" -> guard(() -> show(I32.fromU16((char) Integer.parseInt(a[0]))));
+            case "i32::try_from<i64>" -> guard(() -> show(I32.tryFromI64(Long.parseLong(a[0]))));
+            case "i32::try_from<isize>" -> guard(() -> show(I32.tryFromIsize(Long.parseLong(a[0]))));
+            case "i32::try_from<u32>" -> guard(() -> show(I32.tryFromU32((int) Long.parseLong(a[0]))));
+            case "i32::try_from<u64>" -> guard(() -> show(I32.tryFromU64(Long.parseLong(a[0]))));
+            case "i32::try_from<usize>" -> guard(() -> show(I32.tryFromUsize(Long.parseLong(a[0]))));
+            case "i32::try_from<u128>" -> guard(() -> show(I32.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i32::try_from<i128>" -> guard(() -> show(I32.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -918,6 +947,11 @@ class RustFamiliesTest {
             case "i64::from<u8>" -> guard(() -> show(I64.fromU8((byte) Long.parseLong(a[0]))));
             case "i64::from<u16>" -> guard(() -> show(I64.fromU16((char) Integer.parseInt(a[0]))));
             case "i64::from<u32>" -> guard(() -> show(I64.fromU32((int) Long.parseLong(a[0]))));
+            case "i64::try_from<isize>" -> guard(() -> show(I64.tryFromIsize(Long.parseLong(a[0]))));
+            case "i64::try_from<u64>" -> guard(() -> show(I64.tryFromU64(Long.parseLong(a[0]))));
+            case "i64::try_from<usize>" -> guard(() -> show(I64.tryFromUsize(Long.parseLong(a[0]))));
+            case "i64::try_from<u128>" -> guard(() -> show(I64.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i64::try_from<i128>" -> guard(() -> show(I64.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1065,6 +1099,14 @@ class RustFamiliesTest {
             case "isize::from<i8>" -> guard(() -> show(ISize.fromI8((byte) Long.parseLong(a[0]))));
             case "isize::from<i16>" -> guard(() -> show(ISize.fromI16((short) Long.parseLong(a[0]))));
             case "isize::from<u8>" -> guard(() -> show(ISize.fromU8((byte) Long.parseLong(a[0]))));
+            case "isize::try_from<i32>" -> guard(() -> show(ISize.tryFromI32((int) Long.parseLong(a[0]))));
+            case "isize::try_from<i64>" -> guard(() -> show(ISize.tryFromI64(Long.parseLong(a[0]))));
+            case "isize::try_from<u16>" -> guard(() -> show(ISize.tryFromU16((char) Integer.parseInt(a[0]))));
+            case "isize::try_from<u32>" -> guard(() -> show(ISize.tryFromU32((int) Long.parseLong(a[0]))));
+            case "isize::try_from<u64>" -> guard(() -> show(ISize.tryFromU64(Long.parseLong(a[0]))));
+            case "isize::try_from<usize>" -> guard(() -> show(ISize.tryFromUsize(Long.parseLong(a[0]))));
+            case "isize::try_from<u128>" -> guard(() -> show(ISize.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "isize::try_from<i128>" -> guard(() -> show(ISize.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1223,6 +1265,17 @@ class RustFamiliesTest {
             case "u8::bitxor" -> guard(() -> show(U8.bitxor((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "u8::not" -> guard(() -> show(U8.not((byte) Long.parseLong(a[0]))));
             case "u8::from<bool>" -> guard(() -> show(U8.fromBool(Boolean.parseBoolean(a[0]))));
+            case "u8::try_from<i8>" -> guard(() -> show(U8.tryFromI8((byte) Long.parseLong(a[0]))));
+            case "u8::try_from<i16>" -> guard(() -> show(U8.tryFromI16((short) Long.parseLong(a[0]))));
+            case "u8::try_from<i32>" -> guard(() -> show(U8.tryFromI32((int) Long.parseLong(a[0]))));
+            case "u8::try_from<i64>" -> guard(() -> show(U8.tryFromI64(Long.parseLong(a[0]))));
+            case "u8::try_from<isize>" -> guard(() -> show(U8.tryFromIsize(Long.parseLong(a[0]))));
+            case "u8::try_from<u16>" -> guard(() -> show(U8.tryFromU16((char) Integer.parseInt(a[0]))));
+            case "u8::try_from<u32>" -> guard(() -> show(U8.tryFromU32((int) Long.parseLong(a[0]))));
+            case "u8::try_from<u64>" -> guard(() -> show(U8.tryFromU64(Long.parseLong(a[0]))));
+            case "u8::try_from<usize>" -> guard(() -> show(U8.tryFromUsize(Long.parseLong(a[0]))));
+            case "u8::try_from<u128>" -> guard(() -> show(U8.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u8::try_from<i128>" -> guard(() -> show(U8.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1368,6 +1421,16 @@ class RustFamiliesTest {
             case "u16::not" -> guard(() -> show(U16.not((char) Integer.parseInt(a[0]))));
             case "u16::from<bool>" -> guard(() -> show(U16.fromBool(Boolean.parseBoolean(a[0]))));
             case "u16::from<u8>" -> guard(() -> show(U16.fromU8((byte) Long.parseLong(a[0]))));
+            case "u16::try_from<i8>" -> guard(() -> show(U16.tryFromI8((byte) Long.parseLong(a[0]))));
+            case "u16::try_from<i16>" -> guard(() -> show(U16.tryFromI16((short) Long.parseLong(a[0]))));
+            case "u16::try_from<i32>" -> guard(() -> show(U16.tryFromI32((int) Long.parseLong(a[0]))));
+            case "u16::try_from<i64>" -> guard(() -> show(U16.tryFromI64(Long.parseLong(a[0]))));
+            case "u16::try_from<isize>" -> guard(() -> show(U16.tryFromIsize(Long.parseLong(a[0]))));
+            case "u16::try_from<u32>" -> guard(() -> show(U16.tryFromU32((int) Long.parseLong(a[0]))));
+            case "u16::try_from<u64>" -> guard(() -> show(U16.tryFromU64(Long.parseLong(a[0]))));
+            case "u16::try_from<usize>" -> guard(() -> show(U16.tryFromUsize(Long.parseLong(a[0]))));
+            case "u16::try_from<u128>" -> guard(() -> show(U16.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u16::try_from<i128>" -> guard(() -> show(U16.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1514,6 +1577,15 @@ class RustFamiliesTest {
             case "u32::from<bool>" -> guard(() -> show(U32.fromBool(Boolean.parseBoolean(a[0]))));
             case "u32::from<u8>" -> guard(() -> show(U32.fromU8((byte) Long.parseLong(a[0]))));
             case "u32::from<u16>" -> guard(() -> show(U32.fromU16((char) Integer.parseInt(a[0]))));
+            case "u32::try_from<i8>" -> guard(() -> show(U32.tryFromI8((byte) Long.parseLong(a[0]))));
+            case "u32::try_from<i16>" -> guard(() -> show(U32.tryFromI16((short) Long.parseLong(a[0]))));
+            case "u32::try_from<i32>" -> guard(() -> show(U32.tryFromI32((int) Long.parseLong(a[0]))));
+            case "u32::try_from<i64>" -> guard(() -> show(U32.tryFromI64(Long.parseLong(a[0]))));
+            case "u32::try_from<isize>" -> guard(() -> show(U32.tryFromIsize(Long.parseLong(a[0]))));
+            case "u32::try_from<u64>" -> guard(() -> show(U32.tryFromU64(Long.parseLong(a[0]))));
+            case "u32::try_from<usize>" -> guard(() -> show(U32.tryFromUsize(Long.parseLong(a[0]))));
+            case "u32::try_from<u128>" -> guard(() -> show(U32.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u32::try_from<i128>" -> guard(() -> show(U32.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1661,6 +1733,14 @@ class RustFamiliesTest {
             case "u64::from<u8>" -> guard(() -> show(U64.fromU8((byte) Long.parseLong(a[0]))));
             case "u64::from<u16>" -> guard(() -> show(U64.fromU16((char) Integer.parseInt(a[0]))));
             case "u64::from<u32>" -> guard(() -> show(U64.fromU32((int) Long.parseLong(a[0]))));
+            case "u64::try_from<i8>" -> guard(() -> show(U64.tryFromI8((byte) Long.parseLong(a[0]))));
+            case "u64::try_from<i16>" -> guard(() -> show(U64.tryFromI16((short) Long.parseLong(a[0]))));
+            case "u64::try_from<i32>" -> guard(() -> show(U64.tryFromI32((int) Long.parseLong(a[0]))));
+            case "u64::try_from<i64>" -> guard(() -> show(U64.tryFromI64(Long.parseLong(a[0]))));
+            case "u64::try_from<isize>" -> guard(() -> show(U64.tryFromIsize(Long.parseLong(a[0]))));
+            case "u64::try_from<usize>" -> guard(() -> show(U64.tryFromUsize(Long.parseLong(a[0]))));
+            case "u64::try_from<u128>" -> guard(() -> show(U64.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u64::try_from<i128>" -> guard(() -> show(U64.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -1807,6 +1887,15 @@ class RustFamiliesTest {
             case "usize::from<bool>" -> guard(() -> show(USize.fromBool(Boolean.parseBoolean(a[0]))));
             case "usize::from<u8>" -> guard(() -> show(USize.fromU8((byte) Long.parseLong(a[0]))));
             case "usize::from<u16>" -> guard(() -> show(USize.fromU16((char) Integer.parseInt(a[0]))));
+            case "usize::try_from<i8>" -> guard(() -> show(USize.tryFromI8((byte) Long.parseLong(a[0]))));
+            case "usize::try_from<i16>" -> guard(() -> show(USize.tryFromI16((short) Long.parseLong(a[0]))));
+            case "usize::try_from<i32>" -> guard(() -> show(USize.tryFromI32((int) Long.parseLong(a[0]))));
+            case "usize::try_from<i64>" -> guard(() -> show(USize.tryFromI64(Long.parseLong(a[0]))));
+            case "usize::try_from<isize>" -> guard(() -> show(USize.tryFromIsize(Long.parseLong(a[0]))));
+            case "usize::try_from<u32>" -> guard(() -> show(USize.tryFromU32((int) Long.parseLong(a[0]))));
+            case "usize::try_from<u64>" -> guard(() -> show(USize.tryFromU64(Long.parseLong(a[0]))));
+            case "usize::try_from<u128>" -> guard(() -> show(USize.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "usize::try_from<i128>" -> guard(() -> show(USize.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -2213,6 +2302,13 @@ class RustFamiliesTest {
             case "u128::from<u16>" -> guard(() -> show(U128.fromU16((char) Integer.parseInt(a[0]))));
             case "u128::from<u32>" -> guard(() -> show(U128.fromU32((int) Long.parseLong(a[0]))));
             case "u128::from<u64>" -> guard(() -> show(U128.fromU64(Long.parseLong(a[0]))));
+            case "u128::try_from<i8>" -> guard(() -> show(U128.tryFromI8((byte) Long.parseLong(a[0]))));
+            case "u128::try_from<i16>" -> guard(() -> show(U128.tryFromI16((short) Long.parseLong(a[0]))));
+            case "u128::try_from<i32>" -> guard(() -> show(U128.tryFromI32((int) Long.parseLong(a[0]))));
+            case "u128::try_from<i64>" -> guard(() -> show(U128.tryFromI64(Long.parseLong(a[0]))));
+            case "u128::try_from<isize>" -> guard(() -> show(U128.tryFromIsize(Long.parseLong(a[0]))));
+            case "u128::try_from<usize>" -> guard(() -> show(U128.tryFromUsize(Long.parseLong(a[0]))));
+            case "u128::try_from<i128>" -> guard(() -> show(U128.tryFromI128(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -2363,6 +2459,9 @@ class RustFamiliesTest {
             case "i128::from<u16>" -> guard(() -> show(I128.fromU16((char) Integer.parseInt(a[0]))));
             case "i128::from<u32>" -> guard(() -> show(I128.fromU32((int) Long.parseLong(a[0]))));
             case "i128::from<u64>" -> guard(() -> show(I128.fromU64(Long.parseLong(a[0]))));
+            case "i128::try_from<isize>" -> guard(() -> show(I128.tryFromIsize(Long.parseLong(a[0]))));
+            case "i128::try_from<usize>" -> guard(() -> show(I128.tryFromUsize(Long.parseLong(a[0]))));
+            case "i128::try_from<u128>" -> guard(() -> show(I128.tryFromU128(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

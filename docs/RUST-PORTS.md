@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2219 | provided | has a Java counterpart (@Rust) |
+| 2221 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3508 | open | stable, safe, on every target, no Java counterpart yet |
+| 3506 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -56,6 +56,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::num::NonZero` | 218 of 261 | 218 of 431 |
 | `core::num::ParseIntError` | 1 of 1 | 1 of 1 |
 | `core::num::Saturating` | 180 of 222 | 180 of 222 |
+| `core::num::TryFromIntError` | 0 of 0 | 0 of 0 |
 | `core::num::Wrapping` | 12 of 12 | 12 of 228 |
 | `core::ops::Range` | 1 of 4 | 1 of 4 |
 | `core::ops::RangeInclusive` | 2 of 6 | 2 of 6 |
@@ -1251,6 +1252,103 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromBool` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromU16` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.USize.fromU8` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.I128` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.I128` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I128.I128` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I16.Short` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I32.Integer` | part: i32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I32.Integer` | part: i32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I32.Integer` | part: i32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I32.Integer` | part: i32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I32.Integer` | part: i32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I32.Integer` | part: i32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I32.Integer` | part: i32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I64.Long` | part: i64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I64.Long` | part: i64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I64.Long` | part: i64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I64.Long` | part: i64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I64.Long` | part: i64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.I8.Byte` | part: i8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.ISize.Long` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.ISize.Long` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.ISize.Long` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.ISize.Long` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.ISize.Long` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.ISize.Long` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.ISize.Long` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.ISize.Long` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U128.U128` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U128.U128` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U128.U128` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U128.U128` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U128.U128` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U128.U128` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U128.U128` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U16.Character` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U32.Integer` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U64.Long` | part: u64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U64.Long` | part: u64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U64.Long` | part: u64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U64.Long` | part: u64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U64.Long` | part: u64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U64.Long` | part: u64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U64.Long` | part: u64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U64.Long` | part: u64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.U8.Byte` | part: u8; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::TryFrom::try_from` | `dev.rjc.rust.primitive.USize.Long` | part: usize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeI16.default_` | part: Range<i16> |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeI32.default_` | part: Range<i32> |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeI64.default_` | part: Range<i64> |
@@ -2341,6 +2439,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<usize>::to_be` | `dev.rjc.rust.core.num.SaturatingUSize.toBe` |  |
 | `core::num::Saturating<usize>::to_le` | `dev.rjc.rust.core.num.SaturatingUSize.toLe` |  |
 | `core::num::Saturating<usize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.trailingZeros` |  |
+| `core::num::TryFromIntError` | `dev.rjc.rust.core.num.TryFromIntError` |  |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingI128` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingI16` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingI32` | tagged more than once; give each a part |

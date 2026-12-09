@@ -5,6 +5,7 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.num.NonZeroU16;
 import dev.rjc.rust.core.num.ParseIntError;
+import dev.rjc.rust.core.num.TryFromIntError;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -1185,5 +1186,91 @@ public final class U16 {
     @Rust(value = "core::convert::From::from", part = "u16", instance = "From<u8>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
     public static char fromU8(byte value) {
         return (char) ((value & 0xffL));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<i8>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromI8(byte value) {
+        return (long) value < 0L ? Result.err(TryFromIntError.error()) : Result.ok((char) ((long) value));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<i16>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromI16(short value) {
+        return (long) value < 0L ? Result.err(TryFromIntError.error()) : Result.ok((char) ((long) value));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<i32>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromI32(int value) {
+        return (long) value < 0L || (long) value > 65535L ? Result.err(TryFromIntError.error()) : Result.ok((char) ((long) value));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<i64>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromI64(long value) {
+        return value < 0L || value > 65535L ? Result.err(TryFromIntError.error()) : Result.ok((char) (value));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<isize>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromIsize(long value) {
+        return value < 0L || value > 65535L ? Result.err(TryFromIntError.error()) : Result.ok((char) (value));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<u32>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromU32(int value) {
+        return (value & 0xffffffffL) > 65535L ? Result.err(TryFromIntError.error()) : Result.ok((char) ((value & 0xffffffffL)));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<u64>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromU64(long value) {
+        return Long.compareUnsigned(value, 65535L) > 0 ? Result.err(TryFromIntError.error()) : Result.ok((char) (value));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<usize>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromUsize(long value) {
+        return Long.compareUnsigned(value, 65535L) > 0 ? Result.err(TryFromIntError.error()) : Result.ok((char) (value));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<u128>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromU128(U128 value) {
+        java.math.BigInteger exact = value.toBigInteger(); return exact.compareTo(new java.math.BigInteger("65535")) > 0 ? Result.err(TryFromIntError.error()) : Result.ok((char) (exact.longValue()));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "u16", instance = "TryFrom<i128>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<Character, TryFromIntError> tryFromI128(I128 value) {
+        java.math.BigInteger exact = value.toBigInteger(); return exact.compareTo(new java.math.BigInteger("0")) < 0 || exact.compareTo(new java.math.BigInteger("65535")) > 0 ? Result.err(TryFromIntError.error()) : Result.ok((char) (exact.longValue()));
     }
 }

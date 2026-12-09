@@ -4,6 +4,7 @@ package dev.rjc.rust.primitive;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.num.ParseIntError;
+import dev.rjc.rust.core.num.TryFromIntError;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -1482,5 +1483,35 @@ public final class I128 {
     @Rust(value = "core::convert::From::from", part = "i128", instance = "From<u64>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
     public static I128 fromU64(long value) {
         return wrap(java.math.BigInteger.valueOf(value).and(LOW_MASK));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>isize is 64 bits on every packaged target.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "i128", instance = "TryFrom<isize>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<I128, TryFromIntError> tryFromIsize(long value) {
+        java.math.BigInteger exact = java.math.BigInteger.valueOf(value); return false ? Result.err(TryFromIntError.error()) : Result.ok(I128.fromBigInteger(exact));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "i128", instance = "TryFrom<usize>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<I128, TryFromIntError> tryFromUsize(long value) {
+        java.math.BigInteger exact = new java.math.BigInteger(Long.toUnsignedString(value)); return false ? Result.err(TryFromIntError.error()) : Result.ok(I128.fromBigInteger(exact));
+    }
+
+    /**
+     * {@code core::convert::TryFrom::try_from}: {@code impl<T> fn(value: T) -> core::result::Result<Self, Self::Error>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::TryFrom::try_from", part = "i128", instance = "TryFrom<u128>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static Result<I128, TryFromIntError> tryFromU128(U128 value) {
+        java.math.BigInteger exact = value.toBigInteger(); return exact.compareTo(new java.math.BigInteger("170141183460469231731687303715884105727")) > 0 ? Result.err(TryFromIntError.error()) : Result.ok(I128.fromBigInteger(exact));
     }
 }

@@ -1185,6 +1185,92 @@ FLOAT_TRAIT_RULES = {
     "core::ops::Rem": {"rem": lambda t: "self % rhs"}, "core::ops::Neg": {"neg": lambda t: "-self"},
 }
 
+# ---- TryFrom between the integers and TryFromIntError ----------------------------------------------
+# Rust implements TryFrom<source> for target for every pair of integers where From is not
+# implemented. A value inside the target's range converts; any other is TryFromIntError. The
+# bounds are compared in long where both types fit in one, otherwise in BigInteger.
+TRY_FROM = "core::convert::TryFrom"
+TRY_FROM_INT_ERROR = "core::num::TryFromIntError"
+
+
+def is_try_error(kind):
+    return kind in (TRY_FROM_INT_ERROR, "TryFromIntError")
+
+
+def integer_bounds(t):
+    return (-(1 << (t.width - 1)), (1 << (t.width - 1)) - 1) if t.signed else (0, (1 << t.width) - 1)
+
+
+def try_from_body(source, target):
+    """`TryFrom<source> for target`: Ok of the same value where it is in the target's range."""
+    low, high = integer_bounds(target)
+    source_low, source_high = integer_bounds(source)
+    error = "Result.err(TryFromIntError.error())"
+    if is_wide(source.rust) or is_wide(target.rust):
+        big = ("value.toBigInteger()" if is_wide(source.rust)
+               else "new java.math.BigInteger(Long.toUnsignedString(value))" if source.width == 64 and not source.signed
+               else f"java.math.BigInteger.valueOf({'value' if source.width == 64 else source.exact('value')})")
+        made = f"{target.java_class}.fromBigInteger(exact)" if is_wide(target.rust) else target.cast("exact.longValue()")
+        tests = ([f'exact.compareTo(new java.math.BigInteger("{low}")) < 0'] if low > source_low else []) \
+            + ([f'exact.compareTo(new java.math.BigInteger("{high}")) > 0'] if high < source_high else [])
+        return (f"java.math.BigInteger exact = {big}; "
+                f"return {' || '.join(tests) or 'false'} ? {error} : Result.ok({made});")
+    if source.width == 64 and not source.signed:          # u64 and usize: compared as unsigned
+        test = f"Long.compareUnsigned(value, {high}L) > 0" if high < source_high else "false"
+        return f"return {test} ? {error} : Result.ok({target.cast('value')});"
+    exact = "value" if source.width == 64 else source.exact("value")
+    tests = ([f"{exact} < {low}L"] if low > source_low else []) + ([f"{exact} > {high}L"] if high < min(source_high, (1 << 63) - 1) else [])
+    return f"return {' || '.join(tests) or 'false'} ? {error} : Result.ok({target.cast(exact)});"
+
+
+def try_from_members(target, items, rules, facts):
+    """One member for every `TryFrom<integer>` the snapshot lists for an integer."""
+    members = []
+    for source in [*INTEGERS, *WIDES]:
+        row = items.get(f"impl {TRY_FROM}<{source.rust}> for {target.rust}")
+        if row and row["targets"] == "all" and row["stability"].startswith("stable"):
+            members.append(Member(target.rust, target.java_class, "try_from", try_from_body(source, target), items, rules, facts,
+                                  f"{TRY_FROM}<{source.rust}>", suffix=source.rust, adapted=FROM_ADAPTED))
+    return members
+
+
+TRY_ERROR_CLASS = """package dev.rjc.rust;
+
+import dev.rjc.upstream.Rust;
+
+/**
+ * Rust's {@code core::num::TryFromIntError}: a value is outside the range of the integer type it
+ * was converted to. It holds nothing, so every value is equal to every other. Rust has no public
+ * way to make one; {@link #error} is for the conversions of the other Java packages.
+ */
+@Rust("core::num::TryFromIntError")
+public final class TryFromIntError {
+    private static final TryFromIntError ERROR = new TryFromIntError();
+
+    private TryFromIntError() {
+    }
+
+    /** The error. Not a Rust function. */
+    public static TryFromIntError error() {
+        return ERROR;
+    }
+
+    @Override public boolean equals(Object other) {
+        return other instanceof TryFromIntError;
+    }
+
+    @Override public int hashCode() {
+        return 0;
+    }
+
+    /** The message, as Rust's {@code Display} prints it. */
+    @Override public String toString() {
+        return "out of range integral type conversion attempted";
+    }
+}
+"""
+
+
 # ---- ParseIntError and from_str_radix ------------------------------------------------------------
 # Rust's parser (core/num/mod.rs, from_ascii_radix) is one generic function. Here it is one Java
 # function over BigInteger in the class of the error; each integer narrows its result.
@@ -1847,6 +1933,8 @@ def rust_text(expression, kind):
         return f"(({expression}) as u32).to_string()"
     if kind.kind == "primitive" and is_wide(kind.name):
         return f"({expression}).to_string()"
+    if kind.kind == "path" and is_try_error(kind.text):
+        return 'String::from("TryFromIntError")'
     if kind.kind == "path" and is_parse_error(kind.text):
         return f'format!("{{:?}}", ({expression}).kind())'
     if kind.kind == "path" and is_duration(kind.text):
@@ -1960,7 +2048,7 @@ def carrier_type(kind):
     if kind.kind == "path" and kind.arguments:
         return f"{kind.name}<{', '.join(carrier_type(part) for part in kind.arguments)}>"
     # The snapshot writes an unambiguous name without its path; Rust's prelude does not have every such name.
-    paths = {identifier.rsplit("::", 1)[1]: identifier for identifier in list(ENUMS) + [DURATION]}
+    paths = {identifier.rsplit("::", 1)[1]: identifier for identifier in list(ENUMS) + [DURATION, TRY_FROM_INT_ERROR]}
     return paths.get(kind.text, kind.text)
 
 
@@ -1977,6 +2065,9 @@ def carried(expression, kind):
         return f"{{ let tuple = {expression}; ({parts}) }}"
     if kind.kind == "path" and kind.name == "Option":
         return f"{expression}.map(|value| {carried('value', kind.arguments[0])})"
+    if kind.kind == "path" and kind.name == RESULT:
+        return (f"{expression}.map(|value| {carried('value', kind.arguments[0])})"
+                f".map_err(|error| {carried('error', kind.arguments[1])})")
     raise ValueError(f"no carrier conversion for the Rust type {kind.text}")
 
 
@@ -2558,7 +2649,8 @@ def translator(items):
     tagged = {integer.rust: integer.java_class for integer in INTEGERS}
     tagged.update({float_type.rust: float_type.java_class for float_type in FLOATS})
     tagged.update(ENUMS)
-    tagged.update({OPTION: "Option", RESULT: "Result", DURATION: "Duration", PARSE_INT_ERROR: "ParseIntError"})
+    tagged.update({OPTION: "Option", RESULT: "Result", DURATION: "Duration", PARSE_INT_ERROR: "ParseIntError",
+                   TRY_FROM_INT_ERROR: "TryFromIntError"})
     instances = {}
     for struct in STRUCTS:
         for integer in STRUCT_INTEGERS:
@@ -2590,6 +2682,7 @@ def build(items, facts):
                                     lambda result, rule=rule, integer=integer: rule(integer, result), items, rules, facts, trait,
                                     **({"suffix": "nonZero", "adapted": NAMED} if "<NonZero<" in trait else {})))
         group += from_members(integer, items, rules, facts)
+        group += try_from_members(integer, items, rules, facts)
         groups[integer.rust] = group
     # A mode Rust does not define for an operation (saturating_shl) is not an error; a rule that matches nothing is.
     derived = {f"{mode}_{operation}" for operation in OPERATIONS for mode in ALL_MODES} | set(ASCII_RULES)
@@ -2631,6 +2724,7 @@ def build(items, facts):
             if row and row["targets"] == "all" and row["stability"].startswith("stable"):
                 groups[wide.rust].append(Member(wide.rust, wide.java_class, "from", wide_from(source), items, rules, facts,
                                                 f"{FROM}<{source}>", suffix=source, adapted=FROM_ADAPTED))
+        groups[wide.rust] += try_from_members(wide, items, rules, facts)
     for name in list(DURATION_RULES) + list(DURATION_CONSTANTS):
         if not usable(items, f"{DURATION}::{name}"):
             raise ValueError(f"{DURATION}::{name} has a rule but is not a stable function on every packaged target")
@@ -2964,6 +3058,7 @@ NATIVE_TYPES = {
     "dev.rjc.rust.Ordering": (ORDERING, f"{ORDERING}::Equal", "copy"),
     "dev.rjc.rust.FpCategory": (FP_CATEGORY, f"{FP_CATEGORY}::Zero", "copy"),
     "dev.rjc.rust.IntErrorKind": (INT_ERROR_KIND, f"{INT_ERROR_KIND}::Empty", "copy"),
+    "dev.rjc.rust.TryFromIntError": (TRY_FROM_INT_ERROR, "u8::try_from(-1i32).unwrap_err()", "copy"),
     "dev.rjc.runtime.Option": ("Option<{0}>", "None", "copy"),
     "dev.rjc.runtime.Result": (f"{RESULT}<{{0}}, {{1}}>", f"{RESULT}::Ok({{0}})", "copy"),
 }
@@ -3309,6 +3404,7 @@ class RustFamiliesTest {{
         if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
         if (value instanceof Duration duration) return duration.asSecs() + ":" + duration.subsecNanos();
         if (value instanceof ParseIntError error) return error.kind().name();
+        if (value instanceof TryFromIntError) return "TryFromIntError";
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
@@ -3583,6 +3679,7 @@ def main():
         expected[UNICODE] = unicode
         expected[JAVA / "Duration.java"] = duration_class(groups[DURATION])
         expected[JAVA / "ParseIntError.java"] = parse_error_class(groups[PARSE_INT_ERROR])
+        expected[JAVA / "TryFromIntError.java"] = HEADER + TRY_ERROR_CLASS
         for wide in WIDES:
             expected[JAVA / f"{wide.java_class}.java"] = wide_class(wide, groups[wide.rust])
         for identifier, java_class in ENUMS.items():
@@ -3602,6 +3699,7 @@ def main():
         types["Char"] = CHAR
         types["Duration"] = DURATION
         types["ParseIntError"] = PARSE_INT_ERROR
+        types["TryFromIntError"] = TRY_FROM_INT_ERROR
         types.update({wide.java_class: wide.rust for wide in WIDES})
         types.update({java_class: identifier for identifier, java_class in ENUMS.items()})
         types.update({sum_type.java_class: sum_type.rust for sum_type in SUMS})

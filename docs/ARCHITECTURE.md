@@ -381,6 +381,37 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-01 — `TryFrom` between the integers, `TryFromIntError`
+
+Implemented 2026-12-09. The 97 `TryFrom<source> for target` of the
+snapshot between the twelve integer types, and class
+`dev.rjc.rust.core.num.TryFromIntError`.
+
+- **Body.** A value in the target's range is `Ok` of the same value,
+  any other is `Err`. Only the bounds the source can pass are
+  tested. Both types in a long: compared as longs; a `u64` or
+  `usize` source: compared unsigned; a 128-bit type on either side:
+  compared as `BigInteger`. Java names carry the source type, as for
+  `From` (`tryFromI32`).
+- **The error** holds nothing: one value, all equal, Rust's
+  `Display` text. Rust has no public constructor; `error()` is
+  public, marked as not a Rust function, for the other packages.
+- **Native.** `TryFromIntError` is a native "copy" value (a local
+  starts as the error of `u8::try_from(-1i32)`), and a native wrapper
+  carries a `Result` by mapping both sides. The 97 functions are in
+  the compiler's table; rustc compiles every wrapper.
+
+Verified: 991 rustc cases on the source type's test values (the
+first slice ran one wrong: `u32` to `isize` sign-extended, fixed by
+converting the exact value). On Java 8, 11, 17 and 22.
+
+Limits:
+
+- The example does not run a function that returns `Result` as
+  native code, so the native wrappers are compiled, not run.
+- `TryFrom` of the `NonZero` types, `TryFrom<u32> for char`
+  (`CharTryFromError`) and the float conversions are not provided.
+
 ### D-2026-12-08-18 — `ParseIntError`, `IntErrorKind` and `from_str_radix`
 
 Implemented 2026-12-08. `from_str_radix` for the ten primitive
@@ -489,8 +520,8 @@ Limits:
 - The structs of the 128-bit types have rustc cases and are in the
   compiler's table; the example does not run them as native code
   yet, as it runs no function that takes a struct.
-- Not provided yet: `TryFrom` between the integers and these, and the
-  shift operators (`Shl`, `Shr`). The `unchecked_*` functions are `unsafe fn` and stay
+- Not provided yet: the shift operators (`Shl`, `Shr`). `TryFrom`
+  came with D-2026-12-09-01. The `unchecked_*` functions are `unsafe fn` and stay
   out. The byte-array functions are JVM only, as for the other
   integers (D-2026-12-08-15).
 
