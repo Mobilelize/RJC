@@ -30,6 +30,7 @@ public final class RustIntegersApp {
         f32();
         f64();
         char_();
+        duration();
         ordering();
     }
 
@@ -40,6 +41,10 @@ public final class RustIntegersApp {
             return "panic";
         }
     }
+
+    private static final long[] DURATION_SECS = {0L, 0L, 1L, 1L, 2L, 3600L, -9223372036854775808L, -1L, -1L};
+    private static final int[] DURATION_INDEXES = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+    private static final int[] DURATION_NANOS = {0, 1, 0, 500000000, 999999999, 250, 5, 0, 999999999};
 
     private static String text(long value) { return String.valueOf(value); }
     private static String text(float value) {
@@ -3819,6 +3824,68 @@ public final class RustIntegersApp {
             System.out.println("char::is_whitespace\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.charIsWhitespace(a0))));
         for (int a0 : new int[] {0x0, 0x9, 0xb, 0xc, 0x20, 0x21, 0x2f, 0x30, 0x39, 0x3a, 0x40, 0x41, 0x46, 0x47, 0x5a, 0x5b, 0x60, 0x61, 0x66, 0x67, 0x7a, 0x7b, 0x7e, 0x7f, 0x80, 0xe9, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xfffd, 0xffff, 0x10000, 0x1f600, 0x10ffff, 0x85, 0x9f, 0xa0, 0xaa, 0xb2, 0xbc, 0x1c5, 0x3a9, 0x3c9, 0x430, 0x661, 0x2028, 0x2160, 0x3000, 0x4e2d, 0x1d7ce})
             System.out.println("char::is_control\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.charIsControl(a0))));
+    }
+
+    private static void duration() {
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("core::time::Duration::new\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.durationNewSecs(a0, a1)) + ":" + text(RustIntegers.durationNewNanos(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("core::time::Duration::from_secs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.durationFromSecsSecs(a0)) + ":" + text(RustIntegers.durationFromSecsNanos(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("core::time::Duration::from_millis\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.durationFromMillisSecs(a0)) + ":" + text(RustIntegers.durationFromMillisNanos(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("core::time::Duration::from_micros\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.durationFromMicrosSecs(a0)) + ":" + text(RustIntegers.durationFromMicrosNanos(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("core::time::Duration::from_nanos\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.durationFromNanosSecs(a0)) + ":" + text(RustIntegers.durationFromNanosNanos(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("core::time::Duration::from_mins\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.durationFromMinsSecs(a0)) + ":" + text(RustIntegers.durationFromMinsNanos(a0))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("core::time::Duration::from_hours\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.durationFromHoursSecs(a0)) + ":" + text(RustIntegers.durationFromHoursNanos(a0))));
+        for (int a0 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::is_zero\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "\t" + guard(() -> text(RustIntegers.durationIsZero(DURATION_SECS[a0], DURATION_NANOS[a0]))));
+        for (int a0 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::as_secs\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "\t" + guard(() -> text(RustIntegers.durationAsSecs(DURATION_SECS[a0], DURATION_NANOS[a0]))));
+        for (int a0 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::subsec_nanos\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "\t" + guard(() -> text(RustIntegers.durationSubsecNanos(DURATION_SECS[a0], DURATION_NANOS[a0]))));
+        for (int a0 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::subsec_micros\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "\t" + guard(() -> text(RustIntegers.durationSubsecMicros(DURATION_SECS[a0], DURATION_NANOS[a0]))));
+        for (int a0 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::subsec_millis\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "\t" + guard(() -> text(RustIntegers.durationSubsecMillis(DURATION_SECS[a0], DURATION_NANOS[a0]))));
+        for (int a0 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::as_secs_f64\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "\t" + guard(() -> text(RustIntegers.durationAsSecsF64(DURATION_SECS[a0], DURATION_NANOS[a0]))));
+        for (int a0 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::as_secs_f32\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "\t" + guard(() -> text(RustIntegers.durationAsSecsF32(DURATION_SECS[a0], DURATION_NANOS[a0]))));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::div_duration_f64\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(DURATION_SECS[a1]) + ":" + text(DURATION_NANOS[a1]) + "\t" + guard(() -> text(RustIntegers.durationDivDurationF64(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1]))));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::div_duration_f32\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(DURATION_SECS[a1]) + ":" + text(DURATION_NANOS[a1]) + "\t" + guard(() -> text(RustIntegers.durationDivDurationF32(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1]))));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::checked_add\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(DURATION_SECS[a1]) + ":" + text(DURATION_NANOS[a1]) + "\t" + guard(() -> RustIntegers.durationCheckedAddIsSome(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1]) ? text(RustIntegers.durationCheckedAddSecs(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1])) + ":" + text(RustIntegers.durationCheckedAddNanos(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1])) : "none"));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::checked_sub\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(DURATION_SECS[a1]) + ":" + text(DURATION_NANOS[a1]) + "\t" + guard(() -> RustIntegers.durationCheckedSubIsSome(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1]) ? text(RustIntegers.durationCheckedSubSecs(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1])) + ":" + text(RustIntegers.durationCheckedSubNanos(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1])) : "none"));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("core::time::Duration::checked_mul\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(a1) + "\t" + guard(() -> RustIntegers.durationCheckedMulIsSome(DURATION_SECS[a0], DURATION_NANOS[a0], a1) ? text(RustIntegers.durationCheckedMulSecs(DURATION_SECS[a0], DURATION_NANOS[a0], a1)) + ":" + text(RustIntegers.durationCheckedMulNanos(DURATION_SECS[a0], DURATION_NANOS[a0], a1)) : "none"));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::saturating_add\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(DURATION_SECS[a1]) + ":" + text(DURATION_NANOS[a1]) + "\t" + guard(() -> text(RustIntegers.durationSaturatingAddSecs(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1])) + ":" + text(RustIntegers.durationSaturatingAddNanos(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1]))));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::saturating_sub\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(DURATION_SECS[a1]) + ":" + text(DURATION_NANOS[a1]) + "\t" + guard(() -> text(RustIntegers.durationSaturatingSubSecs(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1])) + ":" + text(RustIntegers.durationSaturatingSubNanos(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1]))));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("core::time::Duration::saturating_mul\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.durationSaturatingMulSecs(DURATION_SECS[a0], DURATION_NANOS[a0], a1)) + ":" + text(RustIntegers.durationSaturatingMulNanos(DURATION_SECS[a0], DURATION_NANOS[a0], a1))));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("core::time::Duration::checked_div\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(a1) + "\t" + guard(() -> RustIntegers.durationCheckedDivIsSome(DURATION_SECS[a0], DURATION_NANOS[a0], a1) ? text(RustIntegers.durationCheckedDivSecs(DURATION_SECS[a0], DURATION_NANOS[a0], a1)) + ":" + text(RustIntegers.durationCheckedDivNanos(DURATION_SECS[a0], DURATION_NANOS[a0], a1)) : "none"));
+        for (int a0 : DURATION_INDEXES)
+        for (int a1 : DURATION_INDEXES)
+            System.out.println("core::time::Duration::abs_diff\t" + text(DURATION_SECS[a0]) + ":" + text(DURATION_NANOS[a0]) + "," + text(DURATION_SECS[a1]) + ":" + text(DURATION_NANOS[a1]) + "\t" + guard(() -> text(RustIntegers.durationAbsDiffSecs(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1])) + ":" + text(RustIntegers.durationAbsDiffNanos(DURATION_SECS[a0], DURATION_NANOS[a0], DURATION_SECS[a1], DURATION_NANOS[a1]))));
     }
 
     private static void ordering() {

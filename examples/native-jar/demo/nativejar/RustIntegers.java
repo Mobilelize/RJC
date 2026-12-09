@@ -2,6 +2,7 @@
 package demo.nativejar;
 
 import dev.rjc.rust.primitive.Char;
+import dev.rjc.rust.core.time.Duration;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
 import dev.rjc.rust.primitive.I16;
@@ -7002,6 +7003,178 @@ public final class RustIntegers {
 
     public static boolean charIsControl(int a0) {
         return Char.isControl(a0);
+    }
+
+    public static long durationNewSecs(long a0, int a1) {
+        return Duration.new_(a0, a1).asSecs();
+    }
+
+    public static int durationNewNanos(long a0, int a1) {
+        return Duration.new_(a0, a1).subsecNanos();
+    }
+
+    public static long durationFromSecsSecs(long a0) {
+        return Duration.fromSecs(a0).asSecs();
+    }
+
+    public static int durationFromSecsNanos(long a0) {
+        return Duration.fromSecs(a0).subsecNanos();
+    }
+
+    public static long durationFromMillisSecs(long a0) {
+        return Duration.fromMillis(a0).asSecs();
+    }
+
+    public static int durationFromMillisNanos(long a0) {
+        return Duration.fromMillis(a0).subsecNanos();
+    }
+
+    public static long durationFromMicrosSecs(long a0) {
+        return Duration.fromMicros(a0).asSecs();
+    }
+
+    public static int durationFromMicrosNanos(long a0) {
+        return Duration.fromMicros(a0).subsecNanos();
+    }
+
+    public static long durationFromNanosSecs(long a0) {
+        return Duration.fromNanos(a0).asSecs();
+    }
+
+    public static int durationFromNanosNanos(long a0) {
+        return Duration.fromNanos(a0).subsecNanos();
+    }
+
+    public static long durationFromMinsSecs(long a0) {
+        return Duration.fromMins(a0).asSecs();
+    }
+
+    public static int durationFromMinsNanos(long a0) {
+        return Duration.fromMins(a0).subsecNanos();
+    }
+
+    public static long durationFromHoursSecs(long a0) {
+        return Duration.fromHours(a0).asSecs();
+    }
+
+    public static int durationFromHoursNanos(long a0) {
+        return Duration.fromHours(a0).subsecNanos();
+    }
+
+    public static boolean durationIsZero(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).isZero();
+    }
+
+    public static long durationAsSecs(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asSecs();
+    }
+
+    public static int durationSubsecNanos(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).subsecNanos();
+    }
+
+    public static int durationSubsecMicros(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).subsecMicros();
+    }
+
+    public static int durationSubsecMillis(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).subsecMillis();
+    }
+
+    public static double durationAsSecsF64(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asSecsF64();
+    }
+
+    public static float durationAsSecsF32(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asSecsF32();
+    }
+
+    public static double durationDivDurationF64(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).divDurationF64(Duration.new_(a1s, a1n));
+    }
+
+    public static float durationDivDurationF32(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).divDurationF32(Duration.new_(a1s, a1n));
+    }
+
+    public static boolean durationCheckedAddIsSome(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).checkedAdd(Duration.new_(a1s, a1n)).isSome();
+    }
+
+    public static long durationCheckedAddSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).checkedAdd(Duration.new_(a1s, a1n)).unwrapOr(Duration.ZERO).asSecs();
+    }
+
+    public static int durationCheckedAddNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).checkedAdd(Duration.new_(a1s, a1n)).unwrapOr(Duration.ZERO).subsecNanos();
+    }
+
+    public static boolean durationCheckedSubIsSome(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).checkedSub(Duration.new_(a1s, a1n)).isSome();
+    }
+
+    public static long durationCheckedSubSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).checkedSub(Duration.new_(a1s, a1n)).unwrapOr(Duration.ZERO).asSecs();
+    }
+
+    public static int durationCheckedSubNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).checkedSub(Duration.new_(a1s, a1n)).unwrapOr(Duration.ZERO).subsecNanos();
+    }
+
+    public static boolean durationCheckedMulIsSome(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).checkedMul(a1).isSome();
+    }
+
+    public static long durationCheckedMulSecs(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).checkedMul(a1).unwrapOr(Duration.ZERO).asSecs();
+    }
+
+    public static int durationCheckedMulNanos(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).checkedMul(a1).unwrapOr(Duration.ZERO).subsecNanos();
+    }
+
+    public static long durationSaturatingAddSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).saturatingAdd(Duration.new_(a1s, a1n)).asSecs();
+    }
+
+    public static int durationSaturatingAddNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).saturatingAdd(Duration.new_(a1s, a1n)).subsecNanos();
+    }
+
+    public static long durationSaturatingSubSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).saturatingSub(Duration.new_(a1s, a1n)).asSecs();
+    }
+
+    public static int durationSaturatingSubNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).saturatingSub(Duration.new_(a1s, a1n)).subsecNanos();
+    }
+
+    public static long durationSaturatingMulSecs(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).saturatingMul(a1).asSecs();
+    }
+
+    public static int durationSaturatingMulNanos(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).saturatingMul(a1).subsecNanos();
+    }
+
+    public static boolean durationCheckedDivIsSome(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).checkedDiv(a1).isSome();
+    }
+
+    public static long durationCheckedDivSecs(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).checkedDiv(a1).unwrapOr(Duration.ZERO).asSecs();
+    }
+
+    public static int durationCheckedDivNanos(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).checkedDiv(a1).unwrapOr(Duration.ZERO).subsecNanos();
+    }
+
+    public static long durationAbsDiffSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).absDiff(Duration.new_(a1s, a1n)).asSecs();
+    }
+
+    public static int durationAbsDiffNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).absDiff(Duration.new_(a1s, a1n)).subsecNanos();
     }
 
     public static boolean orderingIsEq(int a0) {

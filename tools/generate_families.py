@@ -332,6 +332,140 @@ FLOAT_NEAR = {"sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh
 # The most a FLOAT_NEAR result may differ from rustc's on the machine that printed the cases, in
 # units of the last place. Measured, not specified by either side; see docs/ARCHITECTURE.md.
 FLOAT_NEAR_ULPS = 1
+# ---- core::time::Duration: seconds as u64 and nanoseconds below 1e9 -------------------------------
+# The bodies follow library/core/src/time.rs of the pinned rustc step by step. The private helpers
+# plus, minus and times return null where the checked function returns None, so the saturating
+# forms allocate nothing.
+DURATION = "core::time::Duration"
+NANOS = "1_000_000_000"
+DURATION_RULES = {
+    "new": (f"if (Integer.compareUnsigned(nanos, {NANOS}) < 0) return new Duration(secs, nanos); "
+            f"long total = secs + Integer.toUnsignedLong(nanos) / {NANOS}; "
+            'if (Long.compareUnsigned(total, secs) < 0) throw new Panic("overflow in Duration::new"); '
+            f"return new Duration(total, (int) (Integer.toUnsignedLong(nanos) % {NANOS}));"),
+    "from_secs": "return new Duration(secs, 0);",
+    "from_millis": "return new Duration(Long.divideUnsigned(millis, 1000), (int) Long.remainderUnsigned(millis, 1000) * 1_000_000);",
+    "from_micros": "return new Duration(Long.divideUnsigned(micros, 1_000_000), (int) Long.remainderUnsigned(micros, 1_000_000) * 1000);",
+    "from_nanos": f"return new Duration(Long.divideUnsigned(nanos, {NANOS}), (int) Long.remainderUnsigned(nanos, {NANOS}));",
+    "from_mins": ('if (Long.compareUnsigned(mins, Long.divideUnsigned(-1L, 60)) > 0) throw new Panic("overflow in Duration::from_mins"); '
+                  "return new Duration(mins * 60, 0);"),
+    "from_hours": ('if (Long.compareUnsigned(hours, Long.divideUnsigned(-1L, 3600)) > 0) throw new Panic("overflow in Duration::from_hours"); '
+                   "return new Duration(hours * 3600, 0);"),
+    "is_zero": "secs == 0 && nanos == 0",
+    "as_secs": "secs",
+    "subsec_nanos": "nanos",
+    "subsec_micros": "nanos / 1000",
+    "subsec_millis": "nanos / 1_000_000",
+    "as_secs_f64": "f64(secs) + (double) nanos / 1.0e9",
+    "as_secs_f32": "f32(secs) + (float) nanos / 1.0e9f",
+    "div_duration_f64": "(f64(secs) * 1.0e9 + (double) nanos) / (f64(rhs.secs) * 1.0e9 + (double) rhs.nanos)",
+    "div_duration_f32": "(f32(secs) * 1.0e9f + (float) nanos) / (f32(rhs.secs) * 1.0e9f + (float) rhs.nanos)",
+    "checked_add": "Duration sum = plus(rhs); return sum == null ? Option.none() : Option.some(sum);",
+    "checked_sub": "Duration rest = minus(rhs); return rest == null ? Option.none() : Option.some(rest);",
+    "checked_mul": "Duration product = times(rhs); return product == null ? Option.none() : Option.some(product);",
+    "saturating_add": "Duration sum = plus(rhs); return sum == null ? MAX : sum;",
+    "saturating_sub": "Duration rest = minus(rhs); return rest == null ? ZERO : rest;",
+    "saturating_mul": "Duration product = times(rhs); return product == null ? MAX : product;",
+    "checked_div": ("if (rhs == 0) return Option.none(); long divisor = Integer.toUnsignedLong(rhs); "
+                    "long extraSecs = Long.remainderUnsigned(secs, divisor); "
+                    f"long part = nanos / divisor + (extraSecs * {NANOS} + nanos % divisor) / divisor; "
+                    "return Option.some(new Duration(Long.divideUnsigned(secs, divisor), (int) part));"),
+    "abs_diff": "Duration rest = minus(other); return rest != null ? rest : other.minus(this);",
+}
+DURATION_CONSTANTS = {"ZERO": "new Duration(0, 0)", "MAX": "new Duration(-1L, 999_999_999)"}
+# Test values as (seconds, nanoseconds): zero, the smallest steps, carries of the nanoseconds, the largest values.
+DURATION_VALUES = [(0, 0), (0, 1), (1, 0), (1, 500_000_000), (2, 999_999_999), (3600, 250), (1 << 63, 5),
+                   ((1 << 64) - 1, 0), ((1 << 64) - 1, 999_999_999)]
+DURATION_CLASS = """package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+
+/**
+ * Rust's {@code core::time::Duration}: whole seconds as a {@code u64}, carried in a {@code long}
+ * with the same bits, and nanoseconds below 1,000,000,000. A value does not change. In native code
+ * it is that Rust value. Where Rust panics, these methods throw {@link Panic}.
+ */
+@Rust("core::time::Duration")
+public final class Duration {
+    private final long secs;
+    private final int nanos;
+
+    /** Only functions of this class make a value, so the nanoseconds stay below one second. */
+    private Duration(long secs, int nanos) {
+        this.secs = secs;
+        this.nanos = nanos;
+    }
+
+CONSTANTS
+    @Override public boolean equals(Object other) {
+        return other instanceof Duration && ((Duration) other).secs == secs && ((Duration) other).nanos == nanos;
+    }
+
+    @Override public int hashCode() {
+        return Long.hashCode(secs) * 31 + nanos;
+    }
+
+    /** A u64 as the nearest double: Java converts a long as signed. */
+    private static double f64(long unsigned) {
+        return unsigned >= 0 ? (double) unsigned : (double) ((unsigned >>> 1) | (unsigned & 1)) * 2.0;
+    }
+
+    /** A u64 as the nearest float. */
+    private static float f32(long unsigned) {
+        return unsigned >= 0 ? (float) unsigned : (float) ((unsigned >>> 1) | (unsigned & 1)) * 2.0f;
+    }
+
+    /** The sum, or null where it does not fit. */
+    private Duration plus(Duration rhs) {
+        long total = secs + rhs.secs;
+        if (Long.compareUnsigned(total, secs) < 0) return null;
+        int sum = nanos + rhs.nanos;
+        if (sum >= 1_000_000_000) {
+            sum -= 1_000_000_000;
+            if (++total == 0) return null;
+        }
+        return new Duration(total, sum);
+    }
+
+    /** The difference, or null where rhs is longer. */
+    private Duration minus(Duration rhs) {
+        if (Long.compareUnsigned(secs, rhs.secs) < 0) return null;
+        long rest = secs - rhs.secs;
+        int left = nanos - rhs.nanos;
+        if (left < 0) {
+            if (rest == 0) return null;
+            rest--;
+            left += 1_000_000_000;
+        }
+        return new Duration(rest, left);
+    }
+
+    /** The product with a u32, or null where it does not fit. */
+    private Duration times(int rhs) {
+        long factor = Integer.toUnsignedLong(rhs);
+        long total = nanos * factor;
+        if (dev.rjc.runtime.Java8.unsignedMultiplyHigh(secs, factor) != 0) return null;
+        long whole = secs * factor;
+        long sum = whole + total / 1_000_000_000;
+        if (Long.compareUnsigned(sum, whole) < 0) return null;
+        return new Duration(sum, (int) (total % 1_000_000_000));
+    }
+
+MEMBERS}
+"""
+
+
+def duration_class(group):
+    constants = "".join(f"    /** {{@code Duration::{name}}}. */\n    @Rust(\"#{name}\")\n    public static final Duration {name} = {value};\n\n"
+                        for name, value in DURATION_CONSTANTS.items())
+    return HEADER + DURATION_CLASS.replace("CONSTANTS", constants).replace("MEMBERS", chr(10).join(member.java() for member in group))
+
+
+def is_duration(kind):
+    return kind in (DURATION, "Duration")
+
+
 # ---- char: a Unicode scalar value, carried as an int code point -----------------------------------
 # A Java int holds values that are no char (a surrogate, above 10FFFF, negative). A Rust char never
 # does, so native code refuses such an int before the function runs, and so does every body here.
@@ -1126,6 +1260,8 @@ def rust_values(kind):
         return ["false", "true"]
     if kind == CHAR:
         return [f"'\\u{{{value:x}}}'" for value in CHAR_VALUES]
+    if is_duration(kind):
+        return [f"Duration::new({secs}u64, {nanos}u32)" for secs, nanos in DURATION_VALUES]
     array = re.fullmatch(r"\[u8; (\d+)\]", kind)
     if array:
         count = int(array.group(1))
@@ -1159,6 +1295,8 @@ def rust_text(expression, kind):
         return f"({expression}).to_string()"
     if kind.kind == "primitive" and kind.name == CHAR:
         return f"(({expression}) as u32).to_string()"
+    if kind.kind == "path" and is_duration(kind.text):
+        return f'{{ let duration: Duration = {expression}; format!("{{}}:{{}}", duration.as_secs() as i64, duration.subsec_nanos()) }}'
     if kind.kind == "array" and kind.arguments[0].text == "u8":
         return f'({expression}).iter().map(|byte| (*byte as i8).to_string()).collect::<Vec<String>>().join(";")'
     if kind.kind == "primitive" and kind.name == "str":
@@ -1209,6 +1347,8 @@ def java_value(kind, text):
         return f"Boolean.parseBoolean({text})"
     if kind == CHAR:
         return f"Integer.parseInt({text})"
+    if is_duration(kind):
+        return f"duration({text})"
     if re.fullmatch(r"\[u8; \d+\]", kind):
         return f"bytes({text})"
     if struct_type(kind):
@@ -1261,7 +1401,7 @@ def carrier_type(kind):
     if kind.kind == "path" and kind.arguments:
         return f"{kind.name}<{', '.join(carrier_type(part) for part in kind.arguments)}>"
     # The snapshot writes an unambiguous name without its path; Rust's prelude does not have every such name.
-    paths = {identifier.rsplit("::", 1)[1]: identifier for identifier in ENUMS}
+    paths = {identifier.rsplit("::", 1)[1]: identifier for identifier in list(ENUMS) + [DURATION]}
     return paths.get(kind.text, kind.text)
 
 
@@ -1496,7 +1636,8 @@ class Member:
         for index, (kind, by_reference, _) in enumerate(self.inputs(self.self_rust, True)):
             parsed = rust_signature.parse_type(kind, names)
             parameters.append(f"a{index}: {carrier_type(parsed)}")
-            value = f"a{index}" if carrier_type(parsed) == parsed.text or struct_type(kind) else f"(a{index} as {kind})"
+            value = f"a{index}" if carrier_type(parsed) == parsed.text or struct_type(kind) or is_duration(kind) \
+                else f"(a{index} as {kind})"
             if kind == CHAR:        # an int that is no char is refused, as the JVM body refuses it
                 value = f'char::from_u32(a{index} as u32).expect("the int is not a Unicode scalar value")'
             arguments.append(("&" if by_reference else "") + value)
@@ -1519,9 +1660,15 @@ class Member:
             return None
         if self.owner in BY_FLOAT and not self.trait and self.name in FLOAT_EITHER_ZERO | FLOAT_NEAR:
             return None         # the JVM body and the Rust function may differ: no line for line comparison
-        if any(bound or kind not in SCALARS and kind not in (ORDERING, CHAR) for kind, _, bound in self.inputs(self.self_test)):
+        if any(bound or kind not in SCALARS and kind not in (ORDERING, CHAR) and not is_duration(kind)
+               for kind, _, bound in self.inputs(self.self_test)):
             return None
         result = self.translation.result
+        if result == "Duration":
+            return [("Secs", "long", ".asSecs()"), ("Nanos", "int", ".subsecNanos()")]
+        if result == "Option<Duration>":
+            return [("IsSome", "boolean", ".isSome()"), ("Secs", "long", ".unwrapOr(Duration.ZERO).asSecs()"),
+                    ("Nanos", "int", ".unwrapOr(Duration.ZERO).subsecNanos()")]
         if result in CARRIER:
             return [("", result, "")]
         if result == "Ordering":
@@ -1545,6 +1692,9 @@ class Member:
         entries = []
         for index, (kind, _, _) in enumerate(self.inputs(self.self_test)):
             name = f"a{index}"
+            if is_duration(kind):
+                entries.append(("long", f"{name}s, int {name}n", f"Duration.new_({name}s, {name}n)"))
+                continue
             entries.append(("int", name, f"I32.cmp({name}, 0)") if kind == ORDERING else ("int", name, name) if kind == CHAR
                            else (SCALARS[kind].carrier, name, name))
         return entries
@@ -1558,10 +1708,15 @@ class Member:
 
     def loops(self):
         """Java that prints the cases of this function in the format and order of the Rust program."""
-        code, shown = "", []
+        code, shown, passed = "", [], []
         parameters = self.entry_parameters()
-        for (carrier, name, _), (kind, _, _) in zip(parameters, self.inputs(self.self_test)):
-            if kind == ORDERING:
+        for index, ((carrier, _, _), (kind, _, _)) in enumerate(zip(parameters, self.inputs(self.self_test))):
+            name = f"a{index}"
+            passed.append(f"DURATION_SECS[{name}], DURATION_NANOS[{name}]" if is_duration(kind) else name)
+            if is_duration(kind):
+                code += f"        for (int {name} : DURATION_INDEXES)\n"
+                shown.append(f'text(DURATION_SECS[{name}]) + ":" + text(DURATION_NANOS[{name}])')
+            elif kind == ORDERING:
                 code += f"        for (int {name} : new int[] {{-1, 0, 1}})\n"
                 shown.append(f"ordering({name} < 0, {name} > 0)")
             else:
@@ -1569,10 +1724,14 @@ class Member:
                     else ", ".join(java_literal(SCALARS[kind], value) for value in SCALARS[kind].values())
                 code += f"        for ({carrier} {name} : new {carrier}[] {{{literals}}})\n"
                 shown.append(f"text({name})")
-        arguments = ", ".join(name for _, name, _ in parameters)
+        arguments = ", ".join(passed)
         calls = [f"RustIntegers.{self.entry_name(suffix)}({arguments})" for suffix, _, _ in self.probes()]
         result = self.translation.result
-        if result == "Ordering":
+        if result == "Duration":
+            value = f'text({calls[0]}) + ":" + text({calls[1]})'
+        elif result == "Option<Duration>":
+            value = f'{calls[0]} ? text({calls[1]}) + ":" + text({calls[2]}) : "none"'
+        elif result == "Ordering":
             value = f"ordering({calls[0]}, {calls[1]})"
         elif result.startswith("Option"):
             value = f'{calls[0]} ? text({calls[1]}) : "none"'
@@ -1789,7 +1948,7 @@ def translator(items):
     tagged = {integer.rust: integer.java_class for integer in INTEGERS}
     tagged.update({float_type.rust: float_type.java_class for float_type in FLOATS})
     tagged.update(ENUMS)
-    tagged.update({OPTION: "Option", RESULT: "Result"})
+    tagged.update({OPTION: "Option", RESULT: "Result", DURATION: "Duration"})
     instances = {}
     for struct in STRUCTS:
         for integer in INTEGERS:
@@ -1845,6 +2004,10 @@ def build(items, facts):
         if not usable(items, f"{CHAR}::{name}"):
             raise ValueError(f"{CHAR}::{name} has a rule but is not a stable function on every packaged target")
     groups[CHAR] = [Member(CHAR, "Char", name, body, items, rules, facts) for name, body in CHAR_RULES.items()]
+    for name in list(DURATION_RULES) + list(DURATION_CONSTANTS):
+        if not usable(items, f"{DURATION}::{name}"):
+            raise ValueError(f"{DURATION}::{name} has a rule but is not a stable function on every packaged target")
+    groups[DURATION] = [Member(DURATION, "Duration", name, body, items, rules, facts) for name, body in DURATION_RULES.items()]
     groups[ORDERING] = [Member(ORDERING, "Ordering", name, body, items, rules, facts) for name, body in ORDERING_RULES.items()]
     for trait, trait_rules in ORDERING_TRAIT_RULES.items():
         if f"impl {trait} for {ORDERING}" not in items:
@@ -2126,6 +2289,9 @@ def extra_rows(items):
             rust = f"__rjc_{java_class.lower()}_{name.lower()}"
             rows.append(Row(f"dev.rjc.rust.{java_class}", name, -1, False, False, rust,
                             wrapper(rust, [], [], identifier, f"{identifier}::{name}", False)))
+    for name in DURATION_CONSTANTS:
+        rust = f"__rjc_duration_{name.lower()}"
+        rows.append(Row("dev.rjc.rust.Duration", name, -1, False, False, rust, wrapper(rust, [], [], DURATION, f"{DURATION}::{name}", False)))
     for sum_type in SUMS:
         for name, fields, _ in variants(sum_type.rust, items):
             rust = f"__rjc_{sum_type.java_class.lower()}_{name.lower()}_new"
@@ -2151,6 +2317,7 @@ NATIVE_TYPES = {
     "dev.rjc.runtime.Option": ("Option<{0}>", "None", "copy"),
     "dev.rjc.runtime.Result": (f"{RESULT}<{{0}}, {{1}}>", f"{RESULT}::Ok({{0}})", "copy"),
 }
+NATIVE_TYPES["dev.rjc.rust.Duration"] = (DURATION, f"{DURATION}::ZERO", "copy")
 NATIVE_TYPES.update({f"dev.rjc.rust.Tuple{length}": ((f"({', '.join(f'{{{index}}}' for index in range(length))})",) * 2 + ("copy",))
                      for length in TUPLES})
 
@@ -2291,6 +2458,8 @@ def test_class(groups, items):
         if identifier in SCALARS:
             constants = "".join(f'            case "{identifier}::{constant}" -> show({SCALARS[identifier].java_class}.{constant});\n'
                                 for constant in (INTEGER_CONSTANTS if identifier in BY_RUST else FLOAT_CONSTANTS))
+        if identifier == DURATION:
+            constants = "".join(f'            case "{DURATION}::{constant}" -> show(Duration.{constant});\n' for constant in DURATION_CONSTANTS)
         if identifier == CHAR:
             constants = "".join(f'            case "char::{constant}" -> show(Char.{constant});\n' for constant in CHAR_CONSTANTS)
             constants += "".join(f'            case "char::{name}#all" -> all(Char::{rust_signature.java_name(name)});\n'
@@ -2303,7 +2472,7 @@ def test_class(groups, items):
     }}
 """
     count = sum(len(group) for group in groups.values()) + len(INTEGERS) * len(INTEGER_CONSTANTS) \
-        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES)
+        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES) + len(DURATION_CONSTANTS)
     either_zero = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_EITHER_ZERO))
     near = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_NEAR))
     return f"""{HEADER}package dev.rjc.rust;
@@ -2386,6 +2555,11 @@ class RustFamiliesTest {{
             }}
         }}
         return count + "|" + sum;
+    }}
+
+    private static Duration duration(String text) {{
+        String[] parts = text.split(":");
+        return Duration.new_(Long.parseLong(parts[0]), Integer.parseInt(parts[1]));
     }}
 
     private static byte[] bytes(String text) {{
@@ -2476,6 +2650,7 @@ class RustFamiliesTest {{
         }}
         if (value instanceof Float number) return number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
         if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
+        if (value instanceof Duration duration) return duration.asSecs() + ":" + duration.subsecNanos();
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
@@ -2538,6 +2713,10 @@ public final class RustIntegersApp {{
         }}
     }}
 
+    private static final long[] DURATION_SECS = {{{", ".join(str(BY_RUST["u64"].carried(secs)) + "L" for secs, _ in DURATION_VALUES)}}};
+    private static final int[] DURATION_INDEXES = {{{", ".join(str(index) for index in range(len(DURATION_VALUES)))}}};
+    private static final int[] DURATION_NANOS = {{{", ".join(str(nanos) for _, nanos in DURATION_VALUES)}}};
+
     private static String text(long value) {{ return String.valueOf(value); }}
     private static String text(float value) {{
         return Float.isNaN(value) ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(value));
@@ -2552,8 +2731,9 @@ public final class RustIntegersApp {{
 """
 
 
-RUST_PRELUDE = """#![allow(deprecated, unused_parens, unused_comparisons, overflowing_literals, unused_mut, unused_variables)]
+RUST_PRELUDE = """#![allow(deprecated, unused_parens, unused_comparisons, overflowing_literals, unused_mut, unused_variables, unused_imports)]
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use core::time::Duration;
 """
 
 
@@ -2572,6 +2752,9 @@ def rust_program(groups, items):
     for constant in CHAR_CONSTANTS:
         kind = rust_signature.parse_type(concrete(items[f"{CHAR}::{constant}"]["signature"], CHAR, ()))
         lines += f'    println!("char::{constant}\\t\\t{{}}", {rust_text(f"char::{constant}", kind)});\n'
+    for constant in DURATION_CONSTANTS:
+        lines += (f'    println!("{DURATION}::{constant}\\t\\t{{}}", '
+                  f'{rust_text(f"Duration::{constant}", rust_signature.parse_type("Duration"))});\n')
     for name in UNICODE_PROPERTIES:
         lines += (f'    {{ let mut count = 0u64; let mut sum = 0u64; for value in 0..=0x10FFFFu32 {{ '
                   f'if char::from_u32(value).map_or(false, char::{name}) {{ count += 1; sum += value as u64; }} }} '
@@ -2707,6 +2890,7 @@ def main():
                          for float_type in FLOATS})
         expected[JAVA / "Char.java"] = char_class(groups[CHAR], items)
         expected[UNICODE] = unicode
+        expected[JAVA / "Duration.java"] = duration_class(groups[DURATION])
         for identifier, java_class in ENUMS.items():
             expected[JAVA / f"{java_class}.java"] = enum_class(identifier, java_class, groups[identifier], items)
         for sum_type in SUMS:
@@ -2722,6 +2906,7 @@ def main():
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types["Char"] = CHAR
+        types["Duration"] = DURATION
         types.update({java_class: identifier for identifier, java_class in ENUMS.items()})
         types.update({sum_type.java_class: sum_type.rust for sum_type in SUMS})
         types.update({f"Tuple{length}": "tuple" for length in TUPLES})
@@ -2765,7 +2950,7 @@ def main():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(expected[path], encoding="utf-8", newline="\n")
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
-            + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) \
+            + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
             + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules
         cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS)) if args.rustc else 0

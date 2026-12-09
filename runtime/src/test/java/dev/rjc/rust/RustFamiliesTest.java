@@ -33,6 +33,7 @@ import dev.rjc.rust.core.num.WrappingU32;
 import dev.rjc.rust.core.num.WrappingU64;
 import dev.rjc.rust.core.num.WrappingU8;
 import dev.rjc.rust.core.num.WrappingUSize;
+import dev.rjc.rust.core.time.Duration;
 import dev.rjc.rust.primitive.Char;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
@@ -64,7 +65,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 2677;
+    static final int FUNCTIONS = 2703;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -89,6 +90,7 @@ class RustFamiliesTest {
                     case "f32" -> callF32(fields[0], arguments);
                     case "f64" -> callF64(fields[0], arguments);
                     case "char" -> callChar(fields[0], arguments);
+                    case "core::time::Duration" -> callDuration(fields[0], arguments);
                     case "core::cmp::Ordering" -> callOrdering(fields[0], arguments);
                     case "core::option::Option" -> callOption(fields[0], arguments);
                     case "core::result::Result" -> callResult(fields[0], arguments);
@@ -171,6 +173,11 @@ class RustFamiliesTest {
             }
         }
         return count + "|" + sum;
+    }
+
+    private static Duration duration(String text) {
+        String[] parts = text.split(":");
+        return Duration.new_(Long.parseLong(parts[0]), Integer.parseInt(parts[1]));
     }
 
     private static byte[] bytes(String text) {
@@ -261,6 +268,7 @@ class RustFamiliesTest {
         }
         if (value instanceof Float number) return number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
         if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
+        if (value instanceof Duration duration) return duration.asSecs() + ":" + duration.subsecNanos();
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
@@ -2023,6 +2031,38 @@ class RustFamiliesTest {
             case "char::is_uppercase" -> guard(() -> show(Char.isUppercase(Integer.parseInt(a[0]))));
             case "char::is_whitespace" -> guard(() -> show(Char.isWhitespace(Integer.parseInt(a[0]))));
             case "char::is_control" -> guard(() -> show(Char.isControl(Integer.parseInt(a[0]))));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callDuration(String function, String[] a) {
+        return switch (function) {
+            case "core::time::Duration::ZERO" -> show(Duration.ZERO);
+            case "core::time::Duration::MAX" -> show(Duration.MAX);
+            case "core::time::Duration::new" -> guard(() -> show(Duration.new_(Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "core::time::Duration::from_secs" -> guard(() -> show(Duration.fromSecs(Long.parseLong(a[0]))));
+            case "core::time::Duration::from_millis" -> guard(() -> show(Duration.fromMillis(Long.parseLong(a[0]))));
+            case "core::time::Duration::from_micros" -> guard(() -> show(Duration.fromMicros(Long.parseLong(a[0]))));
+            case "core::time::Duration::from_nanos" -> guard(() -> show(Duration.fromNanos(Long.parseLong(a[0]))));
+            case "core::time::Duration::from_mins" -> guard(() -> show(Duration.fromMins(Long.parseLong(a[0]))));
+            case "core::time::Duration::from_hours" -> guard(() -> show(Duration.fromHours(Long.parseLong(a[0]))));
+            case "core::time::Duration::is_zero" -> guard(() -> show(duration(a[0]).isZero()));
+            case "core::time::Duration::as_secs" -> guard(() -> show(duration(a[0]).asSecs()));
+            case "core::time::Duration::subsec_nanos" -> guard(() -> show(duration(a[0]).subsecNanos()));
+            case "core::time::Duration::subsec_micros" -> guard(() -> show(duration(a[0]).subsecMicros()));
+            case "core::time::Duration::subsec_millis" -> guard(() -> show(duration(a[0]).subsecMillis()));
+            case "core::time::Duration::as_secs_f64" -> guard(() -> show(duration(a[0]).asSecsF64()));
+            case "core::time::Duration::as_secs_f32" -> guard(() -> show(duration(a[0]).asSecsF32()));
+            case "core::time::Duration::div_duration_f64" -> guard(() -> show(duration(a[0]).divDurationF64(duration(a[1]))));
+            case "core::time::Duration::div_duration_f32" -> guard(() -> show(duration(a[0]).divDurationF32(duration(a[1]))));
+            case "core::time::Duration::checked_add" -> guard(() -> show(duration(a[0]).checkedAdd(duration(a[1]))));
+            case "core::time::Duration::checked_sub" -> guard(() -> show(duration(a[0]).checkedSub(duration(a[1]))));
+            case "core::time::Duration::checked_mul" -> guard(() -> show(duration(a[0]).checkedMul((int) Long.parseLong(a[1]))));
+            case "core::time::Duration::saturating_add" -> guard(() -> show(duration(a[0]).saturatingAdd(duration(a[1]))));
+            case "core::time::Duration::saturating_sub" -> guard(() -> show(duration(a[0]).saturatingSub(duration(a[1]))));
+            case "core::time::Duration::saturating_mul" -> guard(() -> show(duration(a[0]).saturatingMul((int) Long.parseLong(a[1]))));
+            case "core::time::Duration::checked_div" -> guard(() -> show(duration(a[0]).checkedDiv((int) Long.parseLong(a[1]))));
+            case "core::time::Duration::abs_diff" -> guard(() -> show(duration(a[0]).absDiff(duration(a[1]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

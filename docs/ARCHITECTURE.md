@@ -381,6 +381,49 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-16 — `core::time::Duration`
+
+Implemented 2026-12-08. Class `dev.rjc.rust.core.time.Duration`,
+generated: 24 functions and the constants `ZERO` and `MAX`.
+
+- **Value.** Seconds as a `u64` in a `long` with the same bits, and
+  nanoseconds below 1,000,000,000. The class is final and its
+  constructor private, so the invariant on the nanoseconds holds as
+  it does in Rust. In native code it is `core::time::Duration`
+  itself, a copied value.
+- **Bodies** follow `library/core/src/time.rs` of rustc 1.94.1 step by
+  step (`new` 194, `from_millis` 244, `from_hours` 422, `from_mins`
+  450, `abs_diff` 650, `checked_sub` 727, `checked_mul` 783,
+  `checked_div` 839, `as_secs_f32` 887, `div_duration_f32` 1128).
+  The saturating forms use private helpers that return null instead
+  of an `Option`, so they allocate only their result.
+- **Native example.** A `Duration` crosses the example's entries as
+  its seconds and nanoseconds; every function runs as native code on
+  nine values (zero, single steps, carries, the largest values)
+  through both boundaries and equals the JVM and rustc's cases.
+
+Limits: no `Debug` text (`toString` is Java's default); not provided
+are `from_secs_f32/f64`, `mul_f32/f64`, `div_f32/f64` (the rounding
+of `try_from_secs!`, lines 1560 on, is not yet read),
+`try_from_secs_*` (needs `TryFromFloatSecsError`), `as_millis`,
+`as_micros`, `as_nanos`, `from_nanos_u128` (no 128-bit carrier), and
+the operator traits (`Add`, `Sub`, `Mul<u32>`, `Div<u32>`, the
+comparisons). A `Duration` is one more object on the JVM where Rust
+has two words; not measured.
+
+**Proposed, not implemented: a fixed-length array as a native
+value.** The byte-array functions of D-2026-12-08-15 need it. A Java
+`byte[]` has no length in its type, so the type of a local in native
+code cannot come from the Java type alone. Proposed: the compiler's
+table gives the Rust type of the result (`[u8; 4]`), a local declared
+from such a call takes that type (a copied value on the stack, no
+allocation and so nothing for the memory budget), indexing and
+`length` read it, and passing it to `from_be_bytes` checks the type
+at build time instead of the length at run time. The alternative, a
+`Vec<i8>`, allocates four bytes and loses the length. Blocker: local
+types are fixed from the Java type before initializers are lowered
+(`JavaScalarControlFlow.lower`).
+
 ### D-2026-12-08-15 — Byte arrays of fixed length; functions that follow the build's overflow mode
 
 Implemented 2026-12-08.

@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 1870 | provided | has a Java counterpart (@Rust) |
+| 1897 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 155 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3853 | open | stable, safe, on every target, no Java counterpart yet |
+| 3826 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -60,6 +60,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::option::Option` | 17 of 49 | 17 of 56 |
 | `core::result::Result` | 12 of 39 | 12 of 42 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
+| `core::time::Duration` | 26 of 38 | 26 of 48 |
 | `f32` | 80 of 81 | 80 of 93 |
 | `f64` | 80 of 81 | 80 of 93 |
 | `i16` | 111 of 118 | 111 of 142 |
@@ -2650,6 +2651,33 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU64.asSlice` | tagged more than once; give each a part |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | tagged more than once; give each a part |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | tagged more than once; give each a part |
+| `core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
+| `core::time::Duration::MAX` | `dev.rjc.rust.core.time.Duration.MAX` |  |
+| `core::time::Duration::ZERO` | `dev.rjc.rust.core.time.Duration.ZERO` |  |
+| `core::time::Duration::abs_diff` | `dev.rjc.rust.core.time.Duration.absDiff` |  |
+| `core::time::Duration::as_secs` | `dev.rjc.rust.core.time.Duration.asSecs` |  |
+| `core::time::Duration::as_secs_f32` | `dev.rjc.rust.core.time.Duration.asSecsF32` |  |
+| `core::time::Duration::as_secs_f64` | `dev.rjc.rust.core.time.Duration.asSecsF64` |  |
+| `core::time::Duration::checked_add` | `dev.rjc.rust.core.time.Duration.checkedAdd` |  |
+| `core::time::Duration::checked_div` | `dev.rjc.rust.core.time.Duration.checkedDiv` |  |
+| `core::time::Duration::checked_mul` | `dev.rjc.rust.core.time.Duration.checkedMul` |  |
+| `core::time::Duration::checked_sub` | `dev.rjc.rust.core.time.Duration.checkedSub` |  |
+| `core::time::Duration::div_duration_f32` | `dev.rjc.rust.core.time.Duration.divDurationF32` |  |
+| `core::time::Duration::div_duration_f64` | `dev.rjc.rust.core.time.Duration.divDurationF64` |  |
+| `core::time::Duration::from_hours` | `dev.rjc.rust.core.time.Duration.fromHours` |  |
+| `core::time::Duration::from_micros` | `dev.rjc.rust.core.time.Duration.fromMicros` |  |
+| `core::time::Duration::from_millis` | `dev.rjc.rust.core.time.Duration.fromMillis` |  |
+| `core::time::Duration::from_mins` | `dev.rjc.rust.core.time.Duration.fromMins` |  |
+| `core::time::Duration::from_nanos` | `dev.rjc.rust.core.time.Duration.fromNanos` |  |
+| `core::time::Duration::from_secs` | `dev.rjc.rust.core.time.Duration.fromSecs` |  |
+| `core::time::Duration::is_zero` | `dev.rjc.rust.core.time.Duration.isZero` |  |
+| `core::time::Duration::new` | `dev.rjc.rust.core.time.Duration.new_` |  |
+| `core::time::Duration::saturating_add` | `dev.rjc.rust.core.time.Duration.saturatingAdd` |  |
+| `core::time::Duration::saturating_mul` | `dev.rjc.rust.core.time.Duration.saturatingMul` |  |
+| `core::time::Duration::saturating_sub` | `dev.rjc.rust.core.time.Duration.saturatingSub` |  |
+| `core::time::Duration::subsec_micros` | `dev.rjc.rust.core.time.Duration.subsecMicros` |  |
+| `core::time::Duration::subsec_millis` | `dev.rjc.rust.core.time.Duration.subsecMillis` |  |
+| `core::time::Duration::subsec_nanos` | `dev.rjc.rust.core.time.Duration.subsecNanos` |  |
 | `f32` | `dev.rjc.rust.primitive.F32` |  |
 | `f32::DIGITS` | `dev.rjc.rust.primitive.F32.DIGITS` |  |
 | `f32::EPSILON` | `dev.rjc.rust.primitive.F32.EPSILON` |  |
@@ -6760,6 +6788,30 @@ the method or its class; an unstated difference fails the gate.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU64.asSlice` | `SliceU64()` | `SliceU64()` | same |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | `SliceU8()` | `SliceU8()` | same |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | `SliceUSize()` | `SliceUSize()` | same |
+| `core::time::Duration::abs_diff` | `dev.rjc.rust.core.time.Duration.absDiff` | `Duration(Duration)` | `Duration(Duration)` | same |
+| `core::time::Duration::as_secs` | `dev.rjc.rust.core.time.Duration.asSecs` | `long()` | `long()` | same |
+| `core::time::Duration::as_secs_f32` | `dev.rjc.rust.core.time.Duration.asSecsF32` | `float()` | `float()` | same |
+| `core::time::Duration::as_secs_f64` | `dev.rjc.rust.core.time.Duration.asSecsF64` | `double()` | `double()` | same |
+| `core::time::Duration::checked_add` | `dev.rjc.rust.core.time.Duration.checkedAdd` | `Option<Duration>(Duration)` | `Option<Duration>(Duration)` | same |
+| `core::time::Duration::checked_div` | `dev.rjc.rust.core.time.Duration.checkedDiv` | `Option<Duration>(int)` | `Option<Duration>(int)` | same |
+| `core::time::Duration::checked_mul` | `dev.rjc.rust.core.time.Duration.checkedMul` | `Option<Duration>(int)` | `Option<Duration>(int)` | same |
+| `core::time::Duration::checked_sub` | `dev.rjc.rust.core.time.Duration.checkedSub` | `Option<Duration>(Duration)` | `Option<Duration>(Duration)` | same |
+| `core::time::Duration::div_duration_f32` | `dev.rjc.rust.core.time.Duration.divDurationF32` | `float(Duration)` | `float(Duration)` | same |
+| `core::time::Duration::div_duration_f64` | `dev.rjc.rust.core.time.Duration.divDurationF64` | `double(Duration)` | `double(Duration)` | same |
+| `core::time::Duration::from_hours` | `dev.rjc.rust.core.time.Duration.fromHours` | `Duration(long)` | `Duration(long)` | same |
+| `core::time::Duration::from_micros` | `dev.rjc.rust.core.time.Duration.fromMicros` | `Duration(long)` | `Duration(long)` | same |
+| `core::time::Duration::from_millis` | `dev.rjc.rust.core.time.Duration.fromMillis` | `Duration(long)` | `Duration(long)` | same |
+| `core::time::Duration::from_mins` | `dev.rjc.rust.core.time.Duration.fromMins` | `Duration(long)` | `Duration(long)` | same |
+| `core::time::Duration::from_nanos` | `dev.rjc.rust.core.time.Duration.fromNanos` | `Duration(long)` | `Duration(long)` | same |
+| `core::time::Duration::from_secs` | `dev.rjc.rust.core.time.Duration.fromSecs` | `Duration(long)` | `Duration(long)` | same |
+| `core::time::Duration::is_zero` | `dev.rjc.rust.core.time.Duration.isZero` | `boolean()` | `boolean()` | same |
+| `core::time::Duration::new` | `dev.rjc.rust.core.time.Duration.new_` | `Duration(long, int)` | `Duration(long, int)` | same |
+| `core::time::Duration::saturating_add` | `dev.rjc.rust.core.time.Duration.saturatingAdd` | `Duration(Duration)` | `Duration(Duration)` | same |
+| `core::time::Duration::saturating_mul` | `dev.rjc.rust.core.time.Duration.saturatingMul` | `Duration(int)` | `Duration(int)` | same |
+| `core::time::Duration::saturating_sub` | `dev.rjc.rust.core.time.Duration.saturatingSub` | `Duration(Duration)` | `Duration(Duration)` | same |
+| `core::time::Duration::subsec_micros` | `dev.rjc.rust.core.time.Duration.subsecMicros` | `int()` | `int()` | same |
+| `core::time::Duration::subsec_millis` | `dev.rjc.rust.core.time.Duration.subsecMillis` | `int()` | `int()` | same |
+| `core::time::Duration::subsec_nanos` | `dev.rjc.rust.core.time.Duration.subsecNanos` | `int()` | `int()` | same |
 | `f32::abs` | `dev.rjc.rust.primitive.F32.abs` | `float(float)` | `float(float)` | same |
 | `f32::abs_sub` | `dev.rjc.rust.primitive.F32.absSub` | `float(float, float)` | `float(float, float)` | same |
 | `f32::acos` | `dev.rjc.rust.primitive.F32.acos` | `float(float)` | `float(float)` | same |
@@ -8154,14 +8206,14 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1296 exactly and 2823 with notes; 15766 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1302 exactly and 2846 with notes; 15737 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
 
 | Rust type | Functions |
 |---|---|
-| `std::io::Result` | 211 |
+| `std::io::Result` | 221 |
 | `core::sync::atomic::Ordering` | 131 |
 | `__m128i` | 43 |
 | `__m128` | 37 |
@@ -8174,13 +8226,13 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `m128i` | 27 |
 | `Box` | 25 |
 | `m256i` | 23 |
-| `Duration` | 22 |
 | `float32x2_t` | 19 |
 | `__m128h` | 18 |
 | `float64x2_t` | 18 |
 | `process::Command` | 17 |
 | `Arc` | 16 |
 | `Rc` | 16 |
+| `int16x4_t` | 16 |
 
 ## Tags the snapshot does not contain
 
