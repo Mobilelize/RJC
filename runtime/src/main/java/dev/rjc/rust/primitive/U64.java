@@ -1074,6 +1074,15 @@ public final class U64 {
     }
 
     /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "u64")
+    public static Result<Long, ParseIntError> fromStr(String s) {
+        return fromStrRadix(s, 10);
+    }
+
+    /**
      * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
      * <p>u64 is carried in long: same bits, unsigned meaning.
      */

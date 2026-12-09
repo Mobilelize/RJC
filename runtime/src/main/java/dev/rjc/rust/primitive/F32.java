@@ -4,7 +4,9 @@ package dev.rjc.rust.primitive;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.num.FpCategory;
+import dev.rjc.rust.core.num.ParseFloatError;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
 
 /**
@@ -652,6 +654,14 @@ public final class F32 {
     @Rust("#atanh")
     public static float atanh(float self) {
         return 0.5f * (float) (Math.log1p((2 * self) / (1 - self)));
+    }
+
+    /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "f32")
+    public static Result<Float, ParseFloatError> fromStr(String s) {
+        return ParseFloatError.syntax(s).map(Float::parseFloat);
     }
 
     /**

@@ -102,6 +102,8 @@ public final class RustIntegersApp {
     private static final int[] I128_INDEXES = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
     private static final String[] FROM_STR_RADIX_0 = {"", "+", "-", "0", "-0", "+0", "7", "+7", "-7", "127", "128", "-128", "-129", "255", "256", "32767", "32768", "-32768", "-32769", "65535", "65536", "2147483647", "2147483648", "-2147483648", "-2147483649", "4294967295", "4294967296", "9223372036854775807", "9223372036854775808", "-9223372036854775808", "-9223372036854775809", "18446744073709551615", "18446744073709551616", "170141183460469231731687303715884105727", "170141183460469231731687303715884105728", "-170141183460469231731687303715884105728", "-170141183460469231731687303715884105729", "340282366920938463463374607431768211455", "340282366920938463463374607431768211456", "ff", "FF", "-fF", "zz", "Zz", "7f", "80", "-80", "1111111", "11111111", "-10000000", "-10000001", " 1", "1 ", "1_0", "--1", "+-1", "-+1", "1x", "x1", "12x", "13x", "20x", "999x", "-13x", "-999x", "99999999999999999999999999999999999999999x", "000000000000000000000000000000000000000000000000300", "-000000000000000000000000000000000000000000000000127", "\u00e9", "\u0663", "1\u0663", "\uff11"};
     private static final int[] FROM_STR_RADIX_0_INDEXES = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71};
+    private static final String[] FROM_STR_0 = {"", "+", "-", "0", "-0", "+0", "7", "+7", "-7", "127", "128", "-128", "-129", "255", "256", "32767", "32768", "-32768", "-32769", "65535", "65536", "2147483647", "2147483648", "-2147483648", "-2147483649", "4294967295", "4294967296", "9223372036854775807", "9223372036854775808", "-9223372036854775808", "-9223372036854775809", "18446744073709551615", "18446744073709551616", "170141183460469231731687303715884105727", "170141183460469231731687303715884105728", "-170141183460469231731687303715884105728", "-170141183460469231731687303715884105729", "340282366920938463463374607431768211455", "340282366920938463463374607431768211456", "ff", "FF", "-fF", "zz", "Zz", "7f", "80", "-80", "1111111", "11111111", "-10000000", "-10000001", " 1", "1 ", "1_0", "--1", "+-1", "-+1", "1x", "x1", "12x", "13x", "20x", "999x", "-13x", "-999x", "99999999999999999999999999999999999999999x", "000000000000000000000000000000000000000000000000300", "-000000000000000000000000000000000000000000000000127", "\u00e9", "\u0663", "1\u0663", "\uff11", "1", "1.5", ".5", "5.", ".", "-.", "+.5", "1e5", "1E5", "1e", "1e+", "1e-5", "1.e5", ".e5", "e5", "-", "+", "inf", "INF", "Infinity", "infinity", "-inf", "+infinity", "infinit", "infinityy", "nan", "NaN", "-nan", "nAn", "nan1", "\u0131nf", "0x10", "1f", "1d", "1e400", "-1e400", "1e-400", "-0", "-0.0", "4.9e-324", "2.4703282292062327e-324", "2.4703282292062328e-324", "3.4028235e38", "3.4028236e38", "3.40282357e38", "1.17549435e-38", "1.4e-45", "7.0e-46", "7.1e-46", "0.1", "0.30000000000000004", "9007199254740993", "1.00000005960464477539", "1e99999999999999999999", "1e-99999999999999999999", "123456789012345678901234567890e-10", "true", "false", "True", "a", "ab", "\ud83d\ude00", "\ud83d\ude00a", "1.00000017881393432617187499", "1.00000017881393432617187501", "1.000000178813934326171875"};
+    private static final int[] FROM_STR_0_INDEXES = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137};
     private static final int[] DURATION_INDEXES = {0, 1, 2, 3, 4, 5, 6, 7, 8};
     private static final int[] DURATION_NANOS = {0, 1, 0, 500000000, 999999999, 250, 5, 0, 999999999};
 
@@ -388,6 +390,8 @@ public final class RustIntegersApp {
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("i8::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8Pow(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("i8::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.i8FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.i8FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.i8FromStrKind(FROM_STR_0[a0])].name()));
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
         for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
             System.out.println("i8::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8Eq(a0, a1))));
@@ -752,6 +756,8 @@ public final class RustIntegersApp {
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("i16::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16Pow(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("i16::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.i16FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.i16FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.i16FromStrKind(FROM_STR_0[a0])].name()));
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
         for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
             System.out.println("i16::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16Eq(a0, a1))));
@@ -1116,6 +1122,8 @@ public final class RustIntegersApp {
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("i32::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32Pow(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("i32::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.i32FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.i32FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.i32FromStrKind(FROM_STR_0[a0])].name()));
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
         for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
             System.out.println("i32::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32Eq(a0, a1))));
@@ -1480,6 +1488,8 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("i64::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64Pow(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("i64::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.i64FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.i64FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.i64FromStrKind(FROM_STR_0[a0])].name()));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("i64::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64Eq(a0, a1))));
@@ -1844,6 +1854,8 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("isize::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizePow(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("isize::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.isizeFromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.isizeFromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.isizeFromStrKind(FROM_STR_0[a0])].name()));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
         for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("isize::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeEq(a0, a1))));
@@ -2238,6 +2250,8 @@ public final class RustIntegersApp {
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
         for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
             System.out.println("u8::next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8NextMultipleOf(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("u8::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.u8FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.u8FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.u8FromStrKind(FROM_STR_0[a0])].name()));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
         for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
             System.out.println("u8::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8Eq(a0, a1))));
@@ -2607,6 +2621,8 @@ public final class RustIntegersApp {
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
             System.out.println("u16::next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16NextMultipleOf(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("u16::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.u16FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.u16FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.u16FromStrKind(FROM_STR_0[a0])].name()));
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
             System.out.println("u16::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16Eq(a0, a1))));
@@ -2976,6 +2992,8 @@ public final class RustIntegersApp {
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u32::next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32NextMultipleOf(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("u32::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.u32FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.u32FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.u32FromStrKind(FROM_STR_0[a0])].name()));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u32::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32Eq(a0, a1))));
@@ -3345,6 +3363,8 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("u64::next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64NextMultipleOf(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("u64::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.u64FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.u64FromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.u64FromStrKind(FROM_STR_0[a0])].name()));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("u64::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64Eq(a0, a1))));
@@ -3714,6 +3734,8 @@ public final class RustIntegersApp {
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("usize::next_multiple_of\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeNextMultipleOf(a0, a1))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("usize::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.usizeFromStrIsOk(FROM_STR_0[a0]) ? "ok:" + text(RustIntegers.usizeFromStrUnwrapOr(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.usizeFromStrKind(FROM_STR_0[a0])].name()));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
             System.out.println("usize::eq\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeEq(a0, a1))));
@@ -4422,6 +4444,8 @@ public final class RustIntegersApp {
         for (int a0 : U128_INDEXES)
             System.out.println("u128::clone\t" + U128_TEXT[a0] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128CloneHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128CloneLow(U128_HIGH[a0], U128_LOW[a0])))));
             System.out.println("u128::default\t" + "" + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128DefaultHigh(), RustIntegers.u128DefaultLow()))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("u128::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.u128FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + U128.ofParts(RustIntegers.u128FromStrHigh(FROM_STR_0[a0]), RustIntegers.u128FromStrLow(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.u128FromStrKind(FROM_STR_0[a0])].name()));
         for (int a0 : U128_INDEXES)
         for (int a1 : U128_INDEXES)
             System.out.println("u128::add\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128AddHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128AddLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
@@ -4780,6 +4804,8 @@ public final class RustIntegersApp {
         for (int a0 : I128_INDEXES)
             System.out.println("i128::clone\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128CloneHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128CloneLow(I128_HIGH[a0], I128_LOW[a0])))));
             System.out.println("i128::default\t" + "" + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128DefaultHigh(), RustIntegers.i128DefaultLow()))));
+        for (int a0 : FROM_STR_0_INDEXES)
+            System.out.println("i128::from_str\t" + FROM_STR_0[a0] + "\t" + guard(() -> RustIntegers.i128FromStrIsOk(FROM_STR_0[a0]) ? "ok:" + I128.ofParts(RustIntegers.i128FromStrHigh(FROM_STR_0[a0]), RustIntegers.i128FromStrLow(FROM_STR_0[a0])) : "err:" + IntErrorKind.values()[RustIntegers.i128FromStrKind(FROM_STR_0[a0])].name()));
         for (int a0 : I128_INDEXES)
         for (int a1 : I128_INDEXES)
             System.out.println("i128::add\t" + I128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128AddHigh(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.i128AddLow(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));

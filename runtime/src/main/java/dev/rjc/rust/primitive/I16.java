@@ -969,6 +969,14 @@ public final class I16 {
     }
 
     /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "i16")
+    public static Result<Short, ParseIntError> fromStr(String s) {
+        return fromStrRadix(s, 10);
+    }
+
+    /**
      * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
      */
     @Rust(value = "core::cmp::PartialEq::eq", part = "i16")

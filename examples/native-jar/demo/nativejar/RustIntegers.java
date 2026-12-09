@@ -605,6 +605,18 @@ public final class RustIntegers {
         return I8.pow(a0, a1);
     }
 
+    public static boolean i8FromStrIsOk(String a0) {
+        return I8.fromStr(a0).isOk();
+    }
+
+    public static byte i8FromStrUnwrapOr(String a0) {
+        return I8.fromStr(a0).unwrapOr((byte) 0);
+    }
+
+    public static int i8FromStrKind(String a0) {
+        return I8.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static boolean i8Eq(byte a0, byte a1) {
         return I8.eq(a0, a1);
     }
@@ -1341,6 +1353,18 @@ public final class RustIntegers {
         return I16.pow(a0, a1);
     }
 
+    public static boolean i16FromStrIsOk(String a0) {
+        return I16.fromStr(a0).isOk();
+    }
+
+    public static short i16FromStrUnwrapOr(String a0) {
+        return I16.fromStr(a0).unwrapOr((short) 0);
+    }
+
+    public static int i16FromStrKind(String a0) {
+        return I16.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static boolean i16Eq(short a0, short a1) {
         return I16.eq(a0, a1);
     }
@@ -2069,6 +2093,18 @@ public final class RustIntegers {
         return I32.pow(a0, a1);
     }
 
+    public static boolean i32FromStrIsOk(String a0) {
+        return I32.fromStr(a0).isOk();
+    }
+
+    public static int i32FromStrUnwrapOr(String a0) {
+        return I32.fromStr(a0).unwrapOr((int) 0);
+    }
+
+    public static int i32FromStrKind(String a0) {
+        return I32.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static boolean i32Eq(int a0, int a1) {
         return I32.eq(a0, a1);
     }
@@ -2789,6 +2825,18 @@ public final class RustIntegers {
         return I64.pow(a0, a1);
     }
 
+    public static boolean i64FromStrIsOk(String a0) {
+        return I64.fromStr(a0).isOk();
+    }
+
+    public static long i64FromStrUnwrapOr(String a0) {
+        return I64.fromStr(a0).unwrapOr((long) 0);
+    }
+
+    public static int i64FromStrKind(String a0) {
+        return I64.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static boolean i64Eq(long a0, long a1) {
         return I64.eq(a0, a1);
     }
@@ -3499,6 +3547,18 @@ public final class RustIntegers {
 
     public static long isizePow(long a0, int a1) {
         return ISize.pow(a0, a1);
+    }
+
+    public static boolean isizeFromStrIsOk(String a0) {
+        return ISize.fromStr(a0).isOk();
+    }
+
+    public static long isizeFromStrUnwrapOr(String a0) {
+        return ISize.fromStr(a0).unwrapOr((long) 0);
+    }
+
+    public static int isizeFromStrKind(String a0) {
+        return ISize.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
     }
 
     public static boolean isizeEq(long a0, long a1) {
@@ -4273,6 +4333,18 @@ public final class RustIntegers {
         return U8.nextMultipleOf(a0, a1);
     }
 
+    public static boolean u8FromStrIsOk(String a0) {
+        return U8.fromStr(a0).isOk();
+    }
+
+    public static byte u8FromStrUnwrapOr(String a0) {
+        return U8.fromStr(a0).unwrapOr((byte) 0);
+    }
+
+    public static int u8FromStrKind(String a0) {
+        return U8.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static boolean u8Eq(byte a0, byte a1) {
         return U8.eq(a0, a1);
     }
@@ -5005,6 +5077,18 @@ public final class RustIntegers {
         return U16.nextMultipleOf(a0, a1);
     }
 
+    public static boolean u16FromStrIsOk(String a0) {
+        return U16.fromStr(a0).isOk();
+    }
+
+    public static char u16FromStrUnwrapOr(String a0) {
+        return U16.fromStr(a0).unwrapOr((char) 0);
+    }
+
+    public static int u16FromStrKind(String a0) {
+        return U16.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static boolean u16Eq(char a0, char a1) {
         return U16.eq(a0, a1);
     }
@@ -5733,6 +5817,18 @@ public final class RustIntegers {
         return U32.nextMultipleOf(a0, a1);
     }
 
+    public static boolean u32FromStrIsOk(String a0) {
+        return U32.fromStr(a0).isOk();
+    }
+
+    public static int u32FromStrUnwrapOr(String a0) {
+        return U32.fromStr(a0).unwrapOr((int) 0);
+    }
+
+    public static int u32FromStrKind(String a0) {
+        return U32.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static boolean u32Eq(int a0, int a1) {
         return U32.eq(a0, a1);
     }
@@ -6457,6 +6553,18 @@ public final class RustIntegers {
         return U64.nextMultipleOf(a0, a1);
     }
 
+    public static boolean u64FromStrIsOk(String a0) {
+        return U64.fromStr(a0).isOk();
+    }
+
+    public static long u64FromStrUnwrapOr(String a0) {
+        return U64.fromStr(a0).unwrapOr((long) 0);
+    }
+
+    public static int u64FromStrKind(String a0) {
+        return U64.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static boolean u64Eq(long a0, long a1) {
         return U64.eq(a0, a1);
     }
@@ -7175,6 +7283,18 @@ public final class RustIntegers {
 
     public static long usizeNextMultipleOf(long a0, long a1) {
         return USize.nextMultipleOf(a0, a1);
+    }
+
+    public static boolean usizeFromStrIsOk(String a0) {
+        return USize.fromStr(a0).isOk();
+    }
+
+    public static long usizeFromStrUnwrapOr(String a0) {
+        return USize.fromStr(a0).unwrapOr((long) 0);
+    }
+
+    public static int usizeFromStrKind(String a0) {
+        return USize.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
     }
 
     public static boolean usizeEq(long a0, long a1) {
@@ -8837,6 +8957,22 @@ public final class RustIntegers {
         return U128.default_().low();
     }
 
+    public static boolean u128FromStrIsOk(String a0) {
+        return U128.fromStr(a0).isOk();
+    }
+
+    public static long u128FromStrHigh(String a0) {
+        return U128.fromStr(a0).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128FromStrLow(String a0) {
+        return U128.fromStr(a0).unwrapOr(U128.MIN).low();
+    }
+
+    public static int u128FromStrKind(String a0) {
+        return U128.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
+    }
+
     public static long u128AddHigh(long a0h, long a0l, long a1h, long a1l) {
         return U128.add(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
     }
@@ -10007,6 +10143,22 @@ public final class RustIntegers {
 
     public static long i128DefaultLow() {
         return I128.default_().low();
+    }
+
+    public static boolean i128FromStrIsOk(String a0) {
+        return I128.fromStr(a0).isOk();
+    }
+
+    public static long i128FromStrHigh(String a0) {
+        return I128.fromStr(a0).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128FromStrLow(String a0) {
+        return I128.fromStr(a0).unwrapOr(I128.MIN).low();
+    }
+
+    public static int i128FromStrKind(String a0) {
+        return I128.fromStr(a0).err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant();
     }
 
     public static long i128AddHigh(long a0h, long a0l, long a1h, long a1l) {

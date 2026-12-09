@@ -3,6 +3,7 @@ package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.U16;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -286,6 +287,14 @@ public final class NonZeroU16 {
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u16>")
     public NonZeroU16 clone() {
         return new NonZeroU16(_0);
+    }
+
+    /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "NonZero<u16>")
+    public static Result<NonZeroU16, ParseIntError> fromStr(String s) {
+        Result<Character, ParseIntError> parsed = U16.fromStr(s); if (parsed.isOk() && parsed.unwrap() == (char) (0)) return Result.err(ParseIntError.ofKind(IntErrorKind.Zero)); return parsed.map(NonZeroU16::new);
     }
 
     /**

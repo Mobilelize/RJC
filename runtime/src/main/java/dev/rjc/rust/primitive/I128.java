@@ -1312,6 +1312,15 @@ public final class I128 {
     }
 
     /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "i128")
+    public static Result<I128, ParseIntError> fromStr(String s) {
+        return fromStrRadix(s, 10);
+    }
+
+    /**
      * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
      * <p>i128 is an object of two longs: Java has no 128-bit primitive.
      */

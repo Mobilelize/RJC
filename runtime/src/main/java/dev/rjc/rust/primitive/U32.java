@@ -1043,6 +1043,15 @@ public final class U32 {
     }
 
     /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "u32")
+    public static Result<Integer, ParseIntError> fromStr(String s) {
+        return fromStrRadix(s, 10);
+    }
+
+    /**
      * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
      * <p>u32 is carried in int: same bits, unsigned meaning.
      */

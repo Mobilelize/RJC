@@ -1314,6 +1314,15 @@ public final class U128 {
     }
 
     /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "u128")
+    public static Result<U128, ParseIntError> fromStr(String s) {
+        return fromStrRadix(s, 10);
+    }
+
+    /**
      * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
      * <p>u128 is an object of two longs: Java has no 128-bit primitive.
      */

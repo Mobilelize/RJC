@@ -3,6 +3,7 @@ package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.I8;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
@@ -311,5 +312,13 @@ public final class NonZeroI8 {
     @Rust(value = "core::ops::Neg::neg", part = "NonZero<i8>")
     public NonZeroI8 neg() {
         return new NonZeroI8(I8.neg(_0));
+    }
+
+    /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "NonZero<i8>")
+    public static Result<NonZeroI8, ParseIntError> fromStr(String s) {
+        Result<Byte, ParseIntError> parsed = I8.fromStr(s); if (parsed.isOk() && parsed.unwrap() == (byte) (0)) return Result.err(ParseIntError.ofKind(IntErrorKind.Zero)); return parsed.map(NonZeroI8::new);
     }
 }

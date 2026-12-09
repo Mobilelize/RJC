@@ -3,6 +3,7 @@ package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.U8;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -290,5 +291,13 @@ public final class NonZeroU8 {
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<u8>")
     public NonZeroU8 clone() {
         return new NonZeroU8(_0);
+    }
+
+    /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "NonZero<u8>")
+    public static Result<NonZeroU8, ParseIntError> fromStr(String s) {
+        Result<Byte, ParseIntError> parsed = U8.fromStr(s); if (parsed.isOk() && parsed.unwrap() == (byte) (0)) return Result.err(ParseIntError.ofKind(IntErrorKind.Zero)); return parsed.map(NonZeroU8::new);
     }
 }

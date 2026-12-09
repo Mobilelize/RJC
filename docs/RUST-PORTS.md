@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2221 | provided | has a Java counterpart (@Rust) |
+| 2226 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3506 | open | stable, safe, on every target, no Java counterpart yet |
+| 3501 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -29,7 +29,9 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 |---|---|---|
 | `alloc::vec::IntoIter` | 0 of 2 | 0 of 3 |
 | `alloc::vec::Vec` | 24 of 44 | 24 of 66 |
+| `bool` | 1 of 2 | 1 of 4 |
 | `char` | 32 of 44 | 32 of 47 |
+| `core::char::ParseCharError` | 0 of 0 | 0 of 0 |
 | `core::cmp::Ordering` | 12 of 12 | 12 of 12 |
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
 | `core::iter::Copied` | 0 of 0 | 0 of 0 |
@@ -63,6 +65,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::option::Option` | 17 of 49 | 17 of 56 |
 | `core::result::Result` | 12 of 39 | 12 of 42 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
+| `core::str::ParseBoolError` | 0 of 0 | 0 of 0 |
 | `core::time::Duration` | 36 of 38 | 36 of 48 |
 | `f32` | 80 of 81 | 80 of 93 |
 | `f64` | 80 of 81 | 80 of 93 |
@@ -399,6 +402,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU64.withCapacity` | part: Vec<u64> |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU8.withCapacity` | part: Vec<u8> |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecUSize.withCapacity` | part: Vec<usize> |
+| `bool` | `dev.rjc.rust.primitive.Bool` |  |
+| `bool::then_some` | `dev.rjc.rust.primitive.Bool.thenSome` |  |
 | `char` | `dev.rjc.rust.primitive.Char` |  |
 | `char::MAX` | `dev.rjc.rust.primitive.Char.MAX` |  |
 | `char::MAX_LEN_UTF16` | `dev.rjc.rust.primitive.Char.MAX_LEN_UTF16` |  |
@@ -432,6 +437,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::to_ascii_lowercase` | `dev.rjc.rust.primitive.Char.toAsciiLowercase` |  |
 | `char::to_ascii_uppercase` | `dev.rjc.rust.primitive.Char.toAsciiUppercase` |  |
 | `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` |  |
+| `core::char::ParseCharError` | `dev.rjc.rust.core.char_.ParseCharError` |  |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI128.clone` | part: NonZero<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI16.clone` | part: NonZero<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI32.clone` | part: NonZero<i32> |
@@ -3049,6 +3055,35 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU64.asSlice` | tagged more than once; give each a part |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterU8.asSlice` | tagged more than once; give each a part |
 | `core::slice::Iter::as_slice` | `dev.rjc.rust.core.slice.IterUSize.asSlice` | tagged more than once; give each a part |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI128.NonZeroI128` | part: NonZero<i128> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI16.NonZeroI16` | part: NonZero<i16> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI32.NonZeroI32` | part: NonZero<i32> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI64.NonZeroI64` | part: NonZero<i64> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroI8.NonZeroI8` | part: NonZero<i8> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroISize.NonZeroISize` | part: NonZero<isize> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroU128.NonZeroU128` | part: NonZero<u128> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroU16.NonZeroU16` | part: NonZero<u16> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroU32.NonZeroU32` | part: NonZero<u32> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroU64.NonZeroU64` | part: NonZero<u64> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroU8.NonZeroU8` | part: NonZero<u8> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.core.num.NonZeroUSize.NonZeroUSize` | part: NonZero<usize> |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.Bool.Boolean` | part: bool |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.Char.Integer` | part: char |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.F32.Float` | part: f32 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.F64.Double` | part: f64 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.I128.I128` | part: i128 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.I16.Short` | part: i16 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.I32.Integer` | part: i32 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.I64.Long` | part: i64 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.I8.Byte` | part: i8 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.ISize.Long` | part: isize |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U128.U128` | part: u128 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U16.Character` | part: u16 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U32.Integer` | part: u32 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U64.Long` | part: u64 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U8.Byte` | part: u8 |
+| `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.USize.Long` | part: usize |
+| `core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
 | `core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
 | `core::time::Duration::MAX` | `dev.rjc.rust.core.time.Duration.MAX` |  |
 | `core::time::Duration::ZERO` | `dev.rjc.rust.core.time.Duration.ZERO` |  |
@@ -5337,6 +5372,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU64.withCapacity` | `VecU64(long)` | `VecU64(long)` | same |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecU8.withCapacity` | `VecU8(long)` | `VecU8(long)` | same |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecUSize.withCapacity` | `VecUSize(long)` | `VecUSize(long)` | same |
+| `bool::then_some` | `dev.rjc.rust.primitive.Bool.thenSome` | `Option<T>(boolean, T)` | `Option<T>(boolean, T)` | same |
 | `char::eq_ignore_ascii_case` | `dev.rjc.rust.primitive.Char.eqIgnoreAsciiCase` | `boolean(int, int)` | `boolean(int, int)` | same |
 | `char::from_digit` | `dev.rjc.rust.primitive.Char.fromDigit` | `Option<Integer>(int, int)` | `Option<Integer>(int, int)` | same |
 | `char::from_u32` | `dev.rjc.rust.primitive.Char.fromU32` | `Option<Integer>(int)` | `Option<Integer>(int)` | same |
@@ -9355,4 +9391,9 @@ Rust types without a Java class, by the functions that only that type keeps from
 
 ## Tags the snapshot does not contain
 
-None.
+These are reported, not rejected: the item may be compiled out for the snapshot target, hidden,
+or misspelled.
+
+| Tag | Java | Reason |
+|---|---|---|
+| `core::num::ParseFloatError` | `dev.rjc.rust.core.num.ParseFloatError` | not in the snapshot |

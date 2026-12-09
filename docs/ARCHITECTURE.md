@@ -381,6 +381,64 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-07 — `FromStr` of `bool`, `char` and the floats
+
+Implemented 2026-12-09. Five functions (`Bool.fromStr`,
+`Bool.thenSome`, `Char.fromStr`, `F32.fromStr`, `F64.fromStr`), a
+new `Bool` class, and three error classes: `ParseBoolError`,
+`ParseCharError` and `ParseFloatError`. Each error class holds one
+constant per kind, with Rust's `Display` text. Rust has no public
+constructor for these errors.
+
+- `bool`: only `"true"` and `"false"`, as in `core/str/traits.rs`.
+- `char`: exactly one scalar value, otherwise the error
+  `EmptyString` or `TooManyChars`.
+- **Floats.** `ParseFloatError.syntax` checks Rust's grammar
+  (`core/num/dec2flt/parse.rs`, rustc 1.94.1): an optional sign;
+  digits with an optional point and at least one digit; an optional
+  exponent that has digits; or `inf`, `infinity` and `nan` in any
+  ASCII case only (`ınf` is refused). Java then reads the accepted
+  decimal with `Float.parseFloat` or `Double.parseDouble`, rounded
+  once. Java's own grammar (hex floats, the `f` and `d` suffixes,
+  surrounding whitespace) never reaches it.
+- **Rounding.** 66 texts, including halfway points, subnormals,
+  overflow to infinity and the JDK-4396272 double-rounding inputs,
+  agree with rustc bit for bit: 135 rustc cases per function. The
+  unit tests run on the build JDK. The JDK-4396272 inputs and seven
+  other hard texts were checked by hand on Corretto 8, Temurin 17
+  and JDK 22, with the same bits as Rust. Other Java 8 builds were
+  not checked.
+- **Not native yet.** The three error types have no native value.
+  The functions are refused for native code with "its error has no
+  native value yet", so they run on the JVM only. The integer
+  `from_str` functions run all 66 texts natively.
+- **Snapshot gap.** `ParseFloatError` is missing from the snapshot.
+  `core::num` re-exports it from the private module `dec2flt`, which
+  the extraction does not follow, so the generator names it by its
+  public path.
+
+### D-2026-12-09-06 — `FromStr` of the integers and of `NonZero`
+
+Implemented 2026-12-09. `"7".parse::<i32>()` is
+`<i32 as FromStr>::from_str`: 24 functions (`I32.fromStr` and the
+like, 12 integer types, and `NonZero` of each).
+
+- An integer's `from_str` is `from_str_radix(s, 10)`, as in Rust
+  (`core/num/mod.rs`), so the rule calls the existing function.
+- `NonZero`'s is `NonZero::new(from_str_radix(s, 10)?)` with the
+  error `Zero` for 0 (`core/num/nonzero.rs`).
+- Verified on the 72 texts of `from_str_radix`: 1,728 rustc cases.
+  The 12 integer functions run as native code through both
+  boundaries, taking the `String` itself; the `NonZero` ones are in
+  the compiler's table but not run by the example (it shows no
+  `Result` of a struct yet).
+- The test reader kept no empty argument: `""` as the only argument
+  read as no argument. It now splits with `-1`; a function of no
+  arguments reads none.
+
+Not provided: `FromStr` of `bool`, `char` and the floats (their own
+error types and, for the floats, Rust's decimal parser).
+
 ### D-2026-12-09-05 — `String` arguments across both boundaries
 
 Implemented 2026-12-09. A native method may take a `String`

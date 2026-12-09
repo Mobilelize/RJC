@@ -3,6 +3,7 @@ package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.USize;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
@@ -290,6 +291,14 @@ public final class NonZeroUSize {
     @Rust(value = "core::clone::Clone::clone", part = "NonZero<usize>")
     public NonZeroUSize clone() {
         return new NonZeroUSize(_0);
+    }
+
+    /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "NonZero<usize>")
+    public static Result<NonZeroUSize, ParseIntError> fromStr(String s) {
+        Result<Long, ParseIntError> parsed = USize.fromStr(s); if (parsed.isOk() && parsed.unwrap() == (long) (0)) return Result.err(ParseIntError.ofKind(IntErrorKind.Zero)); return parsed.map(NonZeroUSize::new);
     }
 
     /**

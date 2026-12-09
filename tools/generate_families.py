@@ -1107,7 +1107,10 @@ def shifted(left):
 
 
 # Trait -> function -> rule, for traits every integer implements (Neg: every signed integer).
+FROM_STR = "core::str::FromStr"
 INTEGER_TRAIT_RULES = {
+    # "7".parse::<i32>(): Rust's from_str of an integer is from_str_radix(src, 10).
+    FROM_STR: {"from_str": lambda t, result: "return fromStrRadix(s, 10);"},
     PARTIAL_EQ: {"eq": lambda t, result: "self == other", "ne": lambda t, result: "self != other"},
     PARTIAL_ORD: {
         "partial_cmp": lambda t, result: f"int order = {t.compare('self', 'other')}; return Option.some({ORDER});",
@@ -1172,6 +1175,7 @@ def from_members(target, items, rules, facts):
 
 # The same for the floats. A NaN is not equal to anything and has no order: partial_cmp is None.
 FLOAT_TRAIT_RULES = {
+    "core::str::FromStr": {"from_str": lambda t: f"return ParseFloatError.syntax(s).map({t.wrapper}::parse{t.wrapper});"},
     PARTIAL_EQ: {"eq": lambda t: "self == other", "ne": lambda t: "self != other"},
     PARTIAL_ORD: {
         "partial_cmp": lambda t: ("return self < other ? Option.some(Ordering.Less) : self > other ? Option.some(Ordering.Greater) "
@@ -1271,6 +1275,148 @@ public final class TryFromIntError {
 """
 
 
+# ---- FromStr of bool, char and the floats, and their errors --------------------------------------
+# Each error is a class of constants, one per kind, with Rust's Display text. Rust has no public
+# way to make one; the constants are for the conversions of the other Java packages.
+@dataclass(frozen=True)
+class ErrorType:
+    rust: str
+    java_class: str
+    kinds: dict             # constant -> Display text
+
+
+ERROR_TYPES = [
+    ErrorType("core::str::ParseBoolError", "ParseBoolError", {"ERROR": "provided string was not `true` or `false`"}),
+    ErrorType("core::char::ParseCharError", "ParseCharError", {"EMPTY_STRING": "cannot parse char from empty string",
+                                                               "TOO_MANY_CHARS": "too many characters in string"}),
+    # Not in the snapshot: core::num re-exports it from the private module dec2flt, which the
+    # extraction does not follow. Its path is Rust's public one.
+    ErrorType("core::num::ParseFloatError", "ParseFloatError", {"EMPTY": "cannot parse float from empty string",
+                                                                "INVALID": "invalid float literal"}),
+]
+BY_ERROR = {error.rust: error for error in ERROR_TYPES}
+
+
+def error_type(kind):
+    return next((error for error in ERROR_TYPES if kind in (error.rust, error.java_class)), None)
+
+
+ERROR_CLASS = """package dev.rjc.rust;
+
+import dev.rjc.upstream.Rust;
+
+/**
+ * Rust's {@code RUST}. Rust has no public way to make one: the constants, one per kind of error,
+ * are for the conversions of the other Java packages. {@link #toString} is Rust's Display text.
+ */
+@Rust("RUST")
+public final class CLASS {
+CONSTANTS
+    private final String message;
+
+    private CLASS(String message) {
+        this.message = message;
+    }
+
+    @Override public boolean equals(Object other) {
+        return other instanceof CLASS && ((CLASS) other).message.equals(message);
+    }
+
+    @Override public int hashCode() {
+        return message.hashCode();
+    }
+
+    /** The message, as Rust's {@code Display} prints it. */
+    @Override public String toString() {
+        return message;
+    }
+EXTRA}
+"""
+
+# Rust's float grammar (core/num/dec2flt/parse.rs): after an optional sign, digits with an optional
+# point and at least one digit, then an optional exponent with digits; or inf, infinity or nan in
+# any ASCII case. The result is the text Java parses to the same value, rounded once.
+FLOAT_SYNTAX = """
+    private static final java.util.regex.Pattern DECIMAL =
+            java.util.regex.Pattern.compile("(?:[0-9]+(?:\\\\.[0-9]*)?|\\\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
+
+    /**
+     * The text of a Rust float literal as Java reads it (Infinity, NaN or the decimal), or the
+     * error Rust's from_str gives. Not a Rust function.
+     */
+    public static dev.rjc.runtime.Result<String, ParseFloatError> syntax(String s) {
+        dev.rjc.runtime.NativeText.scalarValues(s, "s");
+        if (s.isEmpty()) return dev.rjc.runtime.Result.err(EMPTY);
+        boolean negative = s.charAt(0) == '-';
+        String body = s.charAt(0) == '-' || s.charAt(0) == '+' ? s.substring(1) : s;
+        String sign = negative ? "-" : "";
+        if (DECIMAL.matcher(body).matches()) return dev.rjc.runtime.Result.ok(sign + body);
+        String upper = ascii(body);
+        if (upper.equals("INF") || upper.equals("INFINITY")) return dev.rjc.runtime.Result.ok(sign + "Infinity");
+        if (upper.equals("NAN")) return dev.rjc.runtime.Result.ok("NaN");
+        return dev.rjc.runtime.Result.err(INVALID);
+    }
+
+    /** ASCII letters in upper case; every other character as it is (Java's toUpperCase maps others too). */
+    private static String ascii(String text) {
+        var upper = new StringBuilder(text.length());
+        for (int index = 0; index < text.length(); index++) {
+            char character = text.charAt(index);
+            upper.append(character >= 'a' && character <= 'z' ? (char) (character - 32) : character);
+        }
+        return upper.toString();
+    }
+"""
+
+
+def error_class(error):
+    constants = "".join(f'    /** {{@code {error.rust}}}: "{text}". Not a Rust function. */\n'
+                        f'    public static final {error.java_class} {name} = new {error.java_class}("{text}");\n\n'
+                        for name, text in error.kinds.items())
+    extra = FLOAT_SYNTAX if error.java_class == "ParseFloatError" else ""
+    return HEADER + ERROR_CLASS.replace("RUST", error.rust).replace("CLASS", error.java_class) \
+        .replace("CONSTANTS", constants).replace("EXTRA", extra)
+
+
+BOOL = "bool"
+BOOL_RULES = {
+    "then_some": "self ? Option.some(t) : Option.none()",
+}
+BOOL_TRAIT_RULES = {
+    FROM_STR: {"from_str": ('dev.rjc.runtime.NativeText.scalarValues(s, "s"); '
+                            'return s.equals("true") ? Result.ok(true) : s.equals("false") ? Result.ok(false) '
+                            ": Result.err(ParseBoolError.ERROR);")},
+}
+BOOL_CLASS = """package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Result;
+import dev.rjc.upstream.Rust;
+
+/** Rust's {@code bool}, a Java boolean. Each Rust method is a static method that takes the receiver first. */
+@Rust("bool")
+public final class Bool {
+    private Bool() {}
+
+MEMBERS}
+"""
+CHAR_FROM_STR = ('dev.rjc.runtime.NativeText.scalarValues(s, "s"); '
+                 "if (s.isEmpty()) return Result.err(ParseCharError.EMPTY_STRING); "
+                 "int point = s.codePointAt(0); "
+                 "return Character.charCount(point) == s.length() ? Result.ok(point) : Result.err(ParseCharError.TOO_MANY_CHARS);")
+FLOAT_STRINGS = [
+    "1", "1.5", ".5", "5.", ".", "-.", "+.5", "1e5", "1E5", "1e", "1e+", "1e-5", "1.e5", ".e5", "e5", "-", "+",
+    "inf", "INF", "Infinity", "infinity", "-inf", "+infinity", "infinit", "infinityy", "nan", "NaN", "-nan", "nAn", "nan1",
+    "ınf", "0x10", "1f", "1d", "1e400", "-1e400", "1e-400", "-0", "-0.0", "4.9e-324", "2.4703282292062327e-324",
+    "2.4703282292062328e-324", "3.4028235e38", "3.4028236e38", "3.40282357e38", "1.17549435e-38", "1.4e-45", "7.0e-46",
+    "7.1e-46", "0.1", "0.30000000000000004", "9007199254740993", "1.00000005960464477539", "1e99999999999999999999",
+    "1e-99999999999999999999", "123456789012345678901234567890e-10", "true", "false", "True", "a", "ab", "\U0001F600",
+    "\U0001F600a",
+    # JDK-4396272: Float.parseFloat once rounded through double; these sit on either side of a halfway point.
+    "1.00000017881393432617187499", "1.00000017881393432617187501", "1.000000178813934326171875",
+]
+
+
 # ---- ParseIntError and from_str_radix ------------------------------------------------------------
 # Rust's parser (core/num/mod.rs, from_ascii_radix) is one generic function. Here it is one Java
 # function over BigInteger in the class of the error; each integer narrows its result.
@@ -1292,7 +1438,8 @@ PARSE_STRINGS = [
     "-000000000000000000000000000000000000000000000000127", "é", "٣", "1٣", "１",
 ]
 # Test values that are not the values of the type: function -> parameter index -> Rust expressions.
-CASE_VALUES = {"from_str_radix": {0: PARSE_STRINGS, 1: [2, 8, 10, 16, 36, 0, 1, 37, 4294967295]}}
+CASE_VALUES = {"from_str_radix": {0: PARSE_STRINGS, 1: [2, 8, 10, 16, 36, 0, 1, 37, 4294967295]},
+               "from_str": {0: PARSE_STRINGS + FLOAT_STRINGS}}
 
 
 def case_values(name, index, kind):
@@ -1610,6 +1757,7 @@ def wide_trait_rules(t):
                         "return self.big().compareTo(min.big()) < 0 ? min : self.big().compareTo(max.big()) > 0 ? max : self;")},
         CLONE: {"clone": "self"},
         DEFAULT: {"default": "ZERO"},
+        FROM_STR: {"from_str": "return fromStrRadix(s, 10);"},
         # The operators: an overflow panics, as RJC builds native code with overflow checks.
         "core::ops::Add": {"add": rules["strict_add"]}, "core::ops::Sub": {"sub": rules["strict_sub"]},
         "core::ops::Mul": {"mul": rules["strict_mul"]}, "core::ops::Div": {"div": rules["strict_div"]},
@@ -1968,6 +2116,8 @@ def rust_text(expression, kind):
         return f"(({expression}) as u32).to_string()"
     if kind.kind == "primitive" and is_wide(kind.name):
         return f"({expression}).to_string()"
+    if kind.kind == "path" and error_type(kind.text):
+        return f"({expression}).to_string()"
     if kind.kind == "path" and is_try_error(kind.text):
         return 'String::from("TryFromIntError")'
     if kind.kind == "path" and is_parse_error(kind.text):
@@ -2299,6 +2449,8 @@ class Member:
         """Why native code cannot call this function, or None."""
         if self.closures():
             return "takes a closure"
+        if any(error_type(part) for part in re.findall(r"\w+", self.translation.result or "")):
+            return "its error has no native value yet"
         outer = [] if self.wrapped else list(self.signature.outer.items())        # an instance meets the struct's bound
         outer = [(name, bounds) for name, bounds in outer if name not in self.fixed]
         for name, bounds in outer + list(self.signature.generics.items()):
@@ -2553,6 +2705,15 @@ def struct_zero(t):
     return f"return new {{C}}({t.cast('0')});"
 
 
+def nonzero_from_str(t):
+    """NonZero's from_str: the integer's, then the error Zero for 0 (core/num/nonzero.rs)."""
+    boxed = t.java_class if is_wide(t.rust) else t.wrapper
+    zero = "parsed.unwrap().high() == 0 && parsed.unwrap().low() == 0" if is_wide(t.rust) else f"parsed.unwrap() == {t.cast('0')}"
+    return (f"Result<{boxed}, ParseIntError> parsed = {t.java_class}.fromStr(s); "
+            f"if (parsed.isOk() && {zero}) return Result.err(ParseIntError.ofKind(IntErrorKind.Zero)); "
+            "return parsed.map({C}::new);")
+
+
 def nonzero_from(t, source):
     """From<NonZero<source>> for NonZero<t>: every value of the source is one of the target."""
     if is_wide(t.rust):
@@ -2594,6 +2755,7 @@ STRUCTS = [
             "count_ones", "leading_zeros", "trailing_zeros", "is_negative", "is_positive", "is_power_of_two",
             "div_ceil", "ilog2", "ilog10", "isqrt", "midpoint")},
     }, {**STRUCT_COMPARISONS, "core::ops::Neg": {"neg": "neg"},
+        FROM_STR: {"from_str": lambda t: nonzero_from_str(t)},
         # From<NonZero<u8>> for NonZero<u16>: every value of the source is one of the target. Rust
         # implements it for the pairs where that holds on every platform.
         **{f"{FROM}<NonZero<{source.rust}>>": {"from": lambda t, source=source: nonzero_from(t, source)} for source in INTEGERS}}),
@@ -2738,7 +2900,8 @@ def translator(items):
     tagged.update({float_type.rust: float_type.java_class for float_type in FLOATS})
     tagged.update(ENUMS)
     tagged.update({OPTION: "Option", RESULT: "Result", DURATION: "Duration", PARSE_INT_ERROR: "ParseIntError",
-                   TRY_FROM_INT_ERROR: "TryFromIntError"})
+                   TRY_FROM_INT_ERROR: "TryFromIntError", "ParseFloatError": "ParseFloatError"})
+    tagged.update({error.rust: error.java_class for error in ERROR_TYPES})
     instances = {}
     for struct in STRUCTS:
         for integer in STRUCT_INTEGERS:
@@ -2795,6 +2958,12 @@ def build(items, facts):
         if not usable(items, f"{CHAR}::{name}"):
             raise ValueError(f"{CHAR}::{name} has a rule but is not a stable function on every packaged target")
     groups[CHAR] = [Member(CHAR, "Char", name, body, items, rules, facts) for name, body in CHAR_RULES.items()]
+    groups[CHAR].append(Member(CHAR, "Char", "from_str", CHAR_FROM_STR, items, rules, facts, FROM_STR))
+    groups[BOOL] = [Member(BOOL, "Bool", name, body, items, rules, facts) for name, body in BOOL_RULES.items()]
+    for trait, trait_rules in BOOL_TRAIT_RULES.items():
+        if f"impl {trait} for {BOOL}" not in items:
+            raise ValueError(f"bool does not implement {trait} in the snapshot")
+        groups[BOOL] += [Member(BOOL, "Bool", name, body, items, rules, facts, trait) for name, body in trait_rules.items()]
     for wide in WIDES:
         groups[wide.rust] = []
         for name, body in wide_rules(wide).items():
@@ -3361,7 +3530,8 @@ class RustFamiliesTest {{
                 RustFamiliesTest.class.getResourceAsStream("rust-families.tsv"), StandardCharsets.UTF_8))) {{
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
                 String[] fields = line.split("\\t", -1);
-                String[] arguments = fields[1].isEmpty() ? new String[0] : fields[1].split(",");
+                // -1 keeps empty texts: "" is the argument of from_str(""), and a function of no arguments reads none.
+                String[] arguments = fields[1].split(",", -1);
                 String owner = fields[0].substring(0, fields[0].lastIndexOf("::"));
                 String actual = switch (owner) {{
 {dispatch}                    default -> throw new AssertionError("no generated type for " + owner);
@@ -3517,6 +3687,7 @@ class RustFamiliesTest {{
         if (value instanceof Duration duration) return duration.asSecs() + ":" + duration.subsecNanos();
         if (value instanceof ParseIntError error) return error.kind().name();
         if (value instanceof TryFromIntError) return "TryFromIntError";
+        if (value instanceof ParseBoolError || value instanceof ParseCharError || value instanceof ParseFloatError) return value.toString();
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
@@ -3822,6 +3993,9 @@ def main():
         expected[UNICODE] = unicode
         expected[JAVA / "Duration.java"] = duration_class(groups[DURATION])
         expected[JAVA / "ParseIntError.java"] = parse_error_class(groups[PARSE_INT_ERROR])
+        expected[JAVA / "Bool.java"] = HEADER + BOOL_CLASS.replace("MEMBERS", chr(10).join(member.java() for member in groups[BOOL]))
+        for error in ERROR_TYPES:
+            expected[JAVA / f"{error.java_class}.java"] = error_class(error)
         expected[JAVA / "TryFromIntError.java"] = HEADER + TRY_ERROR_CLASS
         for wide in WIDES:
             expected[JAVA / f"{wide.java_class}.java"] = wide_class(wide, groups[wide.rust])
@@ -3842,6 +4016,8 @@ def main():
         types["Char"] = CHAR
         types["Duration"] = DURATION
         types["ParseIntError"] = PARSE_INT_ERROR
+        types["Bool"] = BOOL
+        types.update({error.java_class: error.rust for error in ERROR_TYPES})
         types["TryFromIntError"] = TRY_FROM_INT_ERROR
         types.update({wide.java_class: wide.rust for wide in WIDES})
         types.update({java_class: identifier for identifier, java_class in ENUMS.items()})

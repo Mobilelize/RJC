@@ -2,6 +2,8 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.char_.ParseCharError;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -870,5 +872,14 @@ public final class Char {
     @Rust("#is_control")
     public static boolean isControl(int self) {
         scalar(self); return within(IsControl.RANGES, self);
+    }
+
+    /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     * <p>a Rust char is a Unicode scalar value, carried as an int code point.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "char")
+    public static Result<Integer, ParseCharError> fromStr(String s) {
+        dev.rjc.runtime.NativeText.scalarValues(s, "s"); if (s.isEmpty()) return Result.err(ParseCharError.EMPTY_STRING); int point = s.codePointAt(0); return Character.charCount(point) == s.length() ? Result.ok(point) : Result.err(ParseCharError.TOO_MANY_CHARS);
     }
 }

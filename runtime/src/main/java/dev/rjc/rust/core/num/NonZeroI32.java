@@ -3,6 +3,7 @@ package dev.rjc.rust.core.num;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.I32;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
@@ -311,6 +312,14 @@ public final class NonZeroI32 {
     @Rust(value = "core::ops::Neg::neg", part = "NonZero<i32>")
     public NonZeroI32 neg() {
         return new NonZeroI32(I32.neg(_0));
+    }
+
+    /**
+     * {@code core::str::FromStr::from_str}: {@code fn(s: &str) -> core::result::Result<Self, Self::Err>}.
+     */
+    @Rust(value = "core::str::FromStr::from_str", part = "NonZero<i32>")
+    public static Result<NonZeroI32, ParseIntError> fromStr(String s) {
+        Result<Integer, ParseIntError> parsed = I32.fromStr(s); if (parsed.isOk() && parsed.unwrap() == (int) (0)) return Result.err(ParseIntError.ofKind(IntErrorKind.Zero)); return parsed.map(NonZeroI32::new);
     }
 
     /**
