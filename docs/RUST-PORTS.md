@@ -2940,16 +2940,150 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU64.shl` | part: Wrapping<u64> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU8.shl` | part: Wrapping<u8> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingUSize.shl` | part: Wrapping<usize> |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shl` | part: i16 |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shl` | part: i32 |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shl` | part: i64 |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shl` | part: i8 |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shl` | part: isize |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shl` | part: u16 |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shl` | part: u32 |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shl` | part: u64 |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shl` | part: u8 |
-| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shl` | part: usize |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shl` | part: i128; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlI16` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlI32` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlI64` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlI8` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlIsize` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU128` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU16` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU32` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU64` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU8` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlUsize` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shl` | part: i16; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlI128` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlI32` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlI64` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlI8` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlIsize` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU128` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU16` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU32` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU64` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU8` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlUsize` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shl` | part: i32; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlI128` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlI16` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlI64` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlI8` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlIsize` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU128` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU16` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU32` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU64` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU8` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlUsize` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shl` | part: i64; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlI128` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlI16` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlI32` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlI8` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlIsize` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU128` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU16` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU32` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU64` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU8` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlUsize` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shl` | part: i8; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlI128` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlI16` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlI32` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlI64` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlIsize` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU128` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU16` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU32` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU64` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU8` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlUsize` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shl` | part: isize; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI128` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI16` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI32` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI64` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI8` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU128` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU16` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU32` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU64` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU8` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlUsize` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shl` | part: u128; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI128` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI16` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI32` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI64` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI8` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlIsize` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlU16` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlU32` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlU64` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlU8` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlUsize` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shl` | part: u16; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI128` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI16` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI32` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI64` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI8` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlIsize` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlU128` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlU32` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlU64` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlU8` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlUsize` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shl` | part: u32; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI128` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI16` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI32` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI64` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI8` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlIsize` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlU128` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlU16` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlU64` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlU8` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlUsize` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shl` | part: u64; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI128` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI16` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI32` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI64` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI8` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlIsize` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlU128` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlU16` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlU32` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlU8` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlUsize` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shl` | part: u8; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI128` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI16` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI32` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI64` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI8` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlIsize` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlU128` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlU16` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlU32` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlU64` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlUsize` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shl` | part: usize; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI128` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI16` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI32` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI64` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI8` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlIsize` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU128` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU16` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU32` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU64` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU8` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI128.shr` | part: Wrapping<i128> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI16.shr` | part: Wrapping<i16> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI32.shr` | part: Wrapping<i32> |
@@ -2962,16 +3096,150 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU64.shr` | part: Wrapping<u64> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU8.shr` | part: Wrapping<u8> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingUSize.shr` | part: Wrapping<usize> |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shr` | part: i16 |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shr` | part: i32 |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shr` | part: i64 |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shr` | part: i8 |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shr` | part: isize |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shr` | part: u16 |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shr` | part: u32 |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shr` | part: u64 |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shr` | part: u8 |
-| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shr` | part: usize |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shr` | part: i128; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrI16` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrI32` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrI64` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrI8` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrIsize` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU128` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU16` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU32` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU64` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU8` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrUsize` | part: i128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shr` | part: i16; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrI128` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrI32` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrI64` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrI8` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrIsize` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU128` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU16` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU32` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU64` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU8` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrUsize` | part: i16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shr` | part: i32; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrI128` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrI16` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrI64` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrI8` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrIsize` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU128` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU16` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU32` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU64` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU8` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrUsize` | part: i32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shr` | part: i64; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrI128` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrI16` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrI32` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrI8` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrIsize` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU128` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU16` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU32` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU64` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU8` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrUsize` | part: i64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shr` | part: i8; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrI128` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrI16` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrI32` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrI64` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrIsize` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU128` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU16` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU32` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU64` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU8` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrUsize` | part: i8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shr` | part: isize; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI128` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI16` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI32` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI64` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI8` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU128` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU16` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU32` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU64` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU8` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrUsize` | part: isize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shr` | part: u128; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI128` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI16` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI32` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI64` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI8` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrIsize` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrU16` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrU32` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrU64` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrU8` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrUsize` | part: u128; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shr` | part: u16; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI128` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI16` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI32` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI64` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI8` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrIsize` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrU128` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrU32` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrU64` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrU8` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrUsize` | part: u16; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shr` | part: u32; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI128` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI16` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI32` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI64` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI8` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrIsize` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrU128` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrU16` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrU64` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrU8` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrUsize` | part: u32; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shr` | part: u64; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI128` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI16` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI32` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI64` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI8` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrIsize` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrU128` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrU16` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrU32` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrU8` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrUsize` | part: u64; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shr` | part: u8; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI128` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI16` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI32` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI64` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI8` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrIsize` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrU128` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrU16` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrU32` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrU64` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrUsize` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shr` | part: usize; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI128` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI16` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI32` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI64` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI8` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrIsize` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU128` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU16` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU32` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU64` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU8` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI128.sub` | part: Saturating<i128> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI16.sub` | part: Saturating<i16> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI32.sub` | part: Saturating<i32> |
@@ -7665,16 +7933,150 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU64.shl` | `WrappingU64(long)` | `WrappingU64(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU8.shl` | `WrappingU8(long)` | `WrappingU8(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingUSize.shl` | `WrappingUSize(long)` | `WrappingUSize(long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shl` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlI16` | `I128(I128, short)` | `I128(I128, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlI32` | `I128(I128, int)` | `I128(I128, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlI64` | `I128(I128, long)` | `I128(I128, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlI8` | `I128(I128, byte)` | `I128(I128, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlIsize` | `I128(I128, long)` | `I128(I128, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU128` | `I128(I128, U128)` | `I128(I128, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU16` | `I128(I128, char)` | `I128(I128, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU32` | `I128(I128, int)` | `I128(I128, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU64` | `I128(I128, long)` | `I128(I128, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlU8` | `I128(I128, byte)` | `I128(I128, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I128.shlUsize` | `I128(I128, long)` | `I128(I128, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shl` | `short(short, short)` | `short(short, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlI128` | `short(short, I128)` | `short(short, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlI32` | `short(short, int)` | `short(short, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlI64` | `short(short, long)` | `short(short, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlI8` | `short(short, byte)` | `short(short, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlIsize` | `short(short, long)` | `short(short, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU128` | `short(short, U128)` | `short(short, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU16` | `short(short, char)` | `short(short, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU32` | `short(short, int)` | `short(short, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU64` | `short(short, long)` | `short(short, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlU8` | `short(short, byte)` | `short(short, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I16.shlUsize` | `short(short, long)` | `short(short, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shl` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlI128` | `int(int, I128)` | `int(int, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlI16` | `int(int, short)` | `int(int, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlI64` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlI8` | `int(int, byte)` | `int(int, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlIsize` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU128` | `int(int, U128)` | `int(int, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU16` | `int(int, char)` | `int(int, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU32` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU64` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlU8` | `int(int, byte)` | `int(int, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I32.shlUsize` | `int(int, long)` | `int(int, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shl` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlI128` | `long(long, I128)` | `long(long, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlI16` | `long(long, short)` | `long(long, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlI32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlI8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlIsize` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU128` | `long(long, U128)` | `long(long, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU16` | `long(long, char)` | `long(long, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlU8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I64.shlUsize` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shl` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlI128` | `byte(byte, I128)` | `byte(byte, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlI16` | `byte(byte, short)` | `byte(byte, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlI32` | `byte(byte, int)` | `byte(byte, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlI64` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlIsize` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU128` | `byte(byte, U128)` | `byte(byte, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU16` | `byte(byte, char)` | `byte(byte, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU32` | `byte(byte, int)` | `byte(byte, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU64` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlU8` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.I8.shlUsize` | `byte(byte, long)` | `byte(byte, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shl` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI128` | `long(long, I128)` | `long(long, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI16` | `long(long, short)` | `long(long, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlI8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU128` | `long(long, U128)` | `long(long, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU16` | `long(long, char)` | `long(long, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlU8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.ISize.shlUsize` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shl` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI128` | `U128(U128, I128)` | `U128(U128, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI16` | `U128(U128, short)` | `U128(U128, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI32` | `U128(U128, int)` | `U128(U128, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI64` | `U128(U128, long)` | `U128(U128, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlI8` | `U128(U128, byte)` | `U128(U128, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlIsize` | `U128(U128, long)` | `U128(U128, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlU16` | `U128(U128, char)` | `U128(U128, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlU32` | `U128(U128, int)` | `U128(U128, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlU64` | `U128(U128, long)` | `U128(U128, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlU8` | `U128(U128, byte)` | `U128(U128, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U128.shlUsize` | `U128(U128, long)` | `U128(U128, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shl` | `char(char, char)` | `char(char, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI128` | `char(char, I128)` | `char(char, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI16` | `char(char, short)` | `char(char, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI32` | `char(char, int)` | `char(char, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI64` | `char(char, long)` | `char(char, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlI8` | `char(char, byte)` | `char(char, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlIsize` | `char(char, long)` | `char(char, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlU128` | `char(char, U128)` | `char(char, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlU32` | `char(char, int)` | `char(char, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlU64` | `char(char, long)` | `char(char, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlU8` | `char(char, byte)` | `char(char, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U16.shlUsize` | `char(char, long)` | `char(char, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shl` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI128` | `int(int, I128)` | `int(int, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI16` | `int(int, short)` | `int(int, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI32` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI64` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlI8` | `int(int, byte)` | `int(int, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlIsize` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlU128` | `int(int, U128)` | `int(int, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlU16` | `int(int, char)` | `int(int, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlU64` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlU8` | `int(int, byte)` | `int(int, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U32.shlUsize` | `int(int, long)` | `int(int, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shl` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI128` | `long(long, I128)` | `long(long, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI16` | `long(long, short)` | `long(long, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlI8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlIsize` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlU128` | `long(long, U128)` | `long(long, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlU16` | `long(long, char)` | `long(long, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlU32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlU8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shlUsize` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shl` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI128` | `byte(byte, I128)` | `byte(byte, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI16` | `byte(byte, short)` | `byte(byte, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI32` | `byte(byte, int)` | `byte(byte, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI64` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlI8` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlIsize` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlU128` | `byte(byte, U128)` | `byte(byte, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlU16` | `byte(byte, char)` | `byte(byte, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlU32` | `byte(byte, int)` | `byte(byte, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlU64` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shlUsize` | `byte(byte, long)` | `byte(byte, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shl` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI128` | `long(long, I128)` | `long(long, I128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI16` | `long(long, short)` | `long(long, short)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlI8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlIsize` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU128` | `long(long, U128)` | `long(long, U128)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU16` | `long(long, char)` | `long(long, char)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shlU8` | `long(long, byte)` | `long(long, byte)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI128.shr` | `WrappingI128(long)` | `WrappingI128(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI16.shr` | `WrappingI16(long)` | `WrappingI16(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI32.shr` | `WrappingI32(long)` | `WrappingI32(long)` | same |
@@ -7687,16 +8089,150 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU64.shr` | `WrappingU64(long)` | `WrappingU64(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU8.shr` | `WrappingU8(long)` | `WrappingU8(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingUSize.shr` | `WrappingUSize(long)` | `WrappingUSize(long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shr` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrI16` | `I128(I128, short)` | `I128(I128, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrI32` | `I128(I128, int)` | `I128(I128, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrI64` | `I128(I128, long)` | `I128(I128, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrI8` | `I128(I128, byte)` | `I128(I128, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrIsize` | `I128(I128, long)` | `I128(I128, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU128` | `I128(I128, U128)` | `I128(I128, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU16` | `I128(I128, char)` | `I128(I128, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU32` | `I128(I128, int)` | `I128(I128, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU64` | `I128(I128, long)` | `I128(I128, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrU8` | `I128(I128, byte)` | `I128(I128, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I128.shrUsize` | `I128(I128, long)` | `I128(I128, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shr` | `short(short, short)` | `short(short, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrI128` | `short(short, I128)` | `short(short, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrI32` | `short(short, int)` | `short(short, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrI64` | `short(short, long)` | `short(short, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrI8` | `short(short, byte)` | `short(short, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrIsize` | `short(short, long)` | `short(short, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU128` | `short(short, U128)` | `short(short, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU16` | `short(short, char)` | `short(short, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU32` | `short(short, int)` | `short(short, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU64` | `short(short, long)` | `short(short, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrU8` | `short(short, byte)` | `short(short, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I16.shrUsize` | `short(short, long)` | `short(short, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shr` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrI128` | `int(int, I128)` | `int(int, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrI16` | `int(int, short)` | `int(int, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrI64` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrI8` | `int(int, byte)` | `int(int, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrIsize` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU128` | `int(int, U128)` | `int(int, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU16` | `int(int, char)` | `int(int, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU32` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU64` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrU8` | `int(int, byte)` | `int(int, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I32.shrUsize` | `int(int, long)` | `int(int, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shr` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrI128` | `long(long, I128)` | `long(long, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrI16` | `long(long, short)` | `long(long, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrI32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrI8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrIsize` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU128` | `long(long, U128)` | `long(long, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU16` | `long(long, char)` | `long(long, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrU8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I64.shrUsize` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shr` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrI128` | `byte(byte, I128)` | `byte(byte, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrI16` | `byte(byte, short)` | `byte(byte, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrI32` | `byte(byte, int)` | `byte(byte, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrI64` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrIsize` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU128` | `byte(byte, U128)` | `byte(byte, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU16` | `byte(byte, char)` | `byte(byte, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU32` | `byte(byte, int)` | `byte(byte, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU64` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrU8` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.I8.shrUsize` | `byte(byte, long)` | `byte(byte, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shr` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI128` | `long(long, I128)` | `long(long, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI16` | `long(long, short)` | `long(long, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrI8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU128` | `long(long, U128)` | `long(long, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU16` | `long(long, char)` | `long(long, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrU8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.ISize.shrUsize` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shr` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI128` | `U128(U128, I128)` | `U128(U128, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI16` | `U128(U128, short)` | `U128(U128, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI32` | `U128(U128, int)` | `U128(U128, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI64` | `U128(U128, long)` | `U128(U128, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrI8` | `U128(U128, byte)` | `U128(U128, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrIsize` | `U128(U128, long)` | `U128(U128, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrU16` | `U128(U128, char)` | `U128(U128, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrU32` | `U128(U128, int)` | `U128(U128, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrU64` | `U128(U128, long)` | `U128(U128, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrU8` | `U128(U128, byte)` | `U128(U128, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U128.shrUsize` | `U128(U128, long)` | `U128(U128, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shr` | `char(char, char)` | `char(char, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI128` | `char(char, I128)` | `char(char, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI16` | `char(char, short)` | `char(char, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI32` | `char(char, int)` | `char(char, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI64` | `char(char, long)` | `char(char, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrI8` | `char(char, byte)` | `char(char, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrIsize` | `char(char, long)` | `char(char, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrU128` | `char(char, U128)` | `char(char, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrU32` | `char(char, int)` | `char(char, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrU64` | `char(char, long)` | `char(char, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrU8` | `char(char, byte)` | `char(char, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U16.shrUsize` | `char(char, long)` | `char(char, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shr` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI128` | `int(int, I128)` | `int(int, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI16` | `int(int, short)` | `int(int, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI32` | `int(int, int)` | `int(int, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI64` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrI8` | `int(int, byte)` | `int(int, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrIsize` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrU128` | `int(int, U128)` | `int(int, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrU16` | `int(int, char)` | `int(int, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrU64` | `int(int, long)` | `int(int, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrU8` | `int(int, byte)` | `int(int, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U32.shrUsize` | `int(int, long)` | `int(int, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shr` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI128` | `long(long, I128)` | `long(long, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI16` | `long(long, short)` | `long(long, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrI8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrIsize` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrU128` | `long(long, U128)` | `long(long, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrU16` | `long(long, char)` | `long(long, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrU32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrU8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shrUsize` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shr` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI128` | `byte(byte, I128)` | `byte(byte, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI16` | `byte(byte, short)` | `byte(byte, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI32` | `byte(byte, int)` | `byte(byte, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI64` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrI8` | `byte(byte, byte)` | `byte(byte, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrIsize` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrU128` | `byte(byte, U128)` | `byte(byte, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrU16` | `byte(byte, char)` | `byte(byte, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrU32` | `byte(byte, int)` | `byte(byte, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrU64` | `byte(byte, long)` | `byte(byte, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shrUsize` | `byte(byte, long)` | `byte(byte, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shr` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI128` | `long(long, I128)` | `long(long, I128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI16` | `long(long, short)` | `long(long, short)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrI8` | `long(long, byte)` | `long(long, byte)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrIsize` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU128` | `long(long, U128)` | `long(long, U128)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU16` | `long(long, char)` | `long(long, char)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU32` | `long(long, int)` | `long(long, int)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU64` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shrU8` | `long(long, byte)` | `long(long, byte)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI128.sub` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI16.sub` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI32.sub` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |

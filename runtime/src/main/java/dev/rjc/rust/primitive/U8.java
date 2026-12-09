@@ -1549,4 +1549,214 @@ public final class U8 {
     public static Result<Byte, TryFromIntError> tryFromI128(I128 value) {
         java.math.BigInteger exact = value.toBigInteger(); return exact.compareTo(new java.math.BigInteger("0")) < 0 || exact.compareTo(new java.math.BigInteger("255")) > 0 ? Result.err(TryFromIntError.error()) : Result.ok((byte) (exact.longValue()));
     }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<i8>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlI8(byte self, byte rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<i16>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlI16(byte self, short rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<i32>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlI32(byte self, int rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<i64>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlI64(byte self, long rhs) {
+        if (Long.compareUnsigned(rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<isize>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlIsize(byte self, long rhs) {
+        if (Long.compareUnsigned(rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<u16>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlU16(byte self, char rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<u32>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlU32(byte self, int rhs) {
+        if (Long.compareUnsigned((rhs & 0xffffffffL), 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<u64>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlU64(byte self, long rhs) {
+        if (Long.compareUnsigned(rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<usize>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlUsize(byte self, long rhs) {
+        if (Long.compareUnsigned(rhs, 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<u128>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlU128(byte self, U128 rhs) {
+        if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) rhs.low());
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u8", instance = "Shl<i128>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shlI128(byte self, I128 rhs) {
+        if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 8) >= 0) throw new Panic("attempt to shift left with overflow"); return U8.wrappingShl(self, (int) rhs.low());
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<i8>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrI8(byte self, byte rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<i16>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrI16(byte self, short rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<i32>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrI32(byte self, int rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<i64>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrI64(byte self, long rhs) {
+        if (Long.compareUnsigned(rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<isize>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrIsize(byte self, long rhs) {
+        if (Long.compareUnsigned(rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<u16>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrU16(byte self, char rhs) {
+        if (Long.compareUnsigned((long) rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<u32>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrU32(byte self, int rhs) {
+        if (Long.compareUnsigned((rhs & 0xffffffffL), 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<u64>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrU64(byte self, long rhs) {
+        if (Long.compareUnsigned(rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<usize>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrUsize(byte self, long rhs) {
+        if (Long.compareUnsigned(rhs, 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<u128>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrU128(byte self, U128 rhs) {
+        if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) rhs.low());
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u8", instance = "Shr<i128>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static byte shrI128(byte self, I128 rhs) {
+        if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 8) >= 0) throw new Panic("attempt to shift right with overflow"); return U8.wrappingShr(self, (int) rhs.low());
+    }
 }

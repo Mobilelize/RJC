@@ -1526,4 +1526,232 @@ public final class U128 {
     public static Result<U128, TryFromIntError> tryFromI128(I128 value) {
         java.math.BigInteger exact = value.toBigInteger(); return exact.compareTo(new java.math.BigInteger("0")) < 0 ? Result.err(TryFromIntError.error()) : Result.ok(U128.fromBigInteger(exact));
     }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<i8>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlI8(U128 self, byte rhs) {
+        if (Long.compareUnsigned((long) rhs, 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<i16>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlI16(U128 self, short rhs) {
+        if (Long.compareUnsigned((long) rhs, 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<i32>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlI32(U128 self, int rhs) {
+        if (Long.compareUnsigned((long) rhs, 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<i64>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlI64(U128 self, long rhs) {
+        if (Long.compareUnsigned(rhs, 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<isize>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlIsize(U128 self, long rhs) {
+        if (Long.compareUnsigned(rhs, 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<u8>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlU8(U128 self, byte rhs) {
+        if (Long.compareUnsigned((rhs & 0xffL), 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) (rhs & 0xffL));
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<u16>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlU16(U128 self, char rhs) {
+        if (Long.compareUnsigned((long) rhs, 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<u32>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlU32(U128 self, int rhs) {
+        if (Long.compareUnsigned((rhs & 0xffffffffL), 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<u64>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlU64(U128 self, long rhs) {
+        if (Long.compareUnsigned(rhs, 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<usize>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlUsize(U128 self, long rhs) {
+        if (Long.compareUnsigned(rhs, 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128")
+    public static U128 shl(U128 self, U128 rhs) {
+        if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) rhs.low());
+    }
+
+    /**
+     * {@code core::ops::Shl::shl}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shl::shl", part = "u128", instance = "Shl<i128>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shlI128(U128 self, I128 rhs) {
+        if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 128) >= 0) throw new Panic("attempt to shift left with overflow"); return U128.wrappingShl(self, (int) rhs.low());
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<i8>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrI8(U128 self, byte rhs) {
+        if (Long.compareUnsigned((long) rhs, 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<i16>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrI16(U128 self, short rhs) {
+        if (Long.compareUnsigned((long) rhs, 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<i32>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrI32(U128 self, int rhs) {
+        if (Long.compareUnsigned((long) rhs, 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<i64>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrI64(U128 self, long rhs) {
+        if (Long.compareUnsigned(rhs, 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<isize>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrIsize(U128 self, long rhs) {
+        if (Long.compareUnsigned(rhs, 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<u8>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrU8(U128 self, byte rhs) {
+        if (Long.compareUnsigned((rhs & 0xffL), 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) (rhs & 0xffL));
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<u16>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrU16(U128 self, char rhs) {
+        if (Long.compareUnsigned((long) rhs, 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) (long) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<u32>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrU32(U128 self, int rhs) {
+        if (Long.compareUnsigned((rhs & 0xffffffffL), 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<u64>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrU64(U128 self, long rhs) {
+        if (Long.compareUnsigned(rhs, 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<usize>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrUsize(U128 self, long rhs) {
+        if (Long.compareUnsigned(rhs, 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) rhs);
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128")
+    public static U128 shr(U128 self, U128 rhs) {
+        if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) rhs.low());
+    }
+
+    /**
+     * {@code core::ops::Shr::shr}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::ops::Shr::shr", part = "u128", instance = "Shr<i128>", adapted = "one Java name for each implementation of the trait: the other operand's type is in the name")
+    public static U128 shrI128(U128 self, I128 rhs) {
+        if (rhs.high() != 0 || Long.compareUnsigned(rhs.low(), 128) >= 0) throw new Panic("attempt to shift right with overflow"); return U128.wrappingShr(self, (int) rhs.low());
+    }
 }

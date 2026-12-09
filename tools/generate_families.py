@@ -1238,6 +1238,36 @@ def try_from_members(target, items, rules, facts):
     return members
 
 
+def shift_body(target, source, left):
+    """`a << b` and `a >> b` with b of any integer type: a count that is negative or not below the
+    width is an overflow, which panics (overflow-checks=on). Within the width the wrapping shift is
+    the shift."""
+    if is_wide(source.rust):
+        count, over = "rhs.low()", f"rhs.high() != 0 || Long.compareUnsigned(rhs.low(), {target.width}) >= 0"
+    else:
+        count = "rhs" if source.width == 64 else source.exact("rhs")
+        over = f"Long.compareUnsigned({count}, {target.width}) >= 0"
+    return (f'if ({over}) throw new Panic("attempt to shift {"left" if left else "right"} with overflow"); '
+            f"return {target.java_class}.wrapping{'Shl' if left else 'Shr'}(self, (int) {count});")
+
+
+def shift_members(target, items, rules, facts):
+    """One member for every `Shl<integer>` and `Shr<integer>` the snapshot lists for an integer. The
+    shift by the integer's own type keeps the plain name (shl); the others carry the count's type."""
+    members = []
+    for left, trait, name in ((True, "core::ops::Shl", "shl"), (False, "core::ops::Shr", "shr")):
+        for source in [*INTEGERS, *WIDES]:
+            if source == target and not is_wide(target.rust):
+                continue                # INTEGER_TRAIT_RULES has it
+            own = source == target
+            written = trait if own else f"{trait}<{source.rust}>"         # Shl for u128: Rhs is Self by default
+            row = items.get(f"impl {written} for {target.rust}")
+            if row and row["targets"] == "all" and row["stability"].startswith("stable"):
+                members.append(Member(target.rust, target.java_class, name, shift_body(target, source, left), items, rules, facts,
+                                      written, **({} if own else {"suffix": source.rust, "adapted": NAMED})))
+    return members
+
+
 TRY_ERROR_CLASS = """package dev.rjc.rust;
 
 import dev.rjc.upstream.Rust;
@@ -2964,6 +2994,7 @@ def build(items, facts):
                                     **({"suffix": "nonZero", "adapted": NAMED} if "<NonZero<" in trait else {})))
         group += from_members(integer, items, rules, facts)
         group += try_from_members(integer, items, rules, facts)
+        group += shift_members(integer, items, rules, facts)
         groups[integer.rust] = group
     # A mode Rust does not define for an operation (saturating_shl) is not an error; a rule that matches nothing is.
     derived = {f"{mode}_{operation}" for operation in OPERATIONS for mode in ALL_MODES} | set(ASCII_RULES)
@@ -3019,6 +3050,7 @@ def build(items, facts):
                 groups[wide.rust].append(Member(wide.rust, wide.java_class, "from", wide_from(source), items, rules, facts,
                                                 f"{FROM}<{source}>", suffix=source, adapted=FROM_ADAPTED))
         groups[wide.rust] += try_from_members(wide, items, rules, facts)
+        groups[wide.rust] += shift_members(wide, items, rules, facts)
     for name in list(DURATION_RULES) + list(DURATION_CONSTANTS):
         if not usable(items, f"{DURATION}::{name}"):
             raise ValueError(f"{DURATION}::{name} has a rule but is not a stable function on every packaged target")

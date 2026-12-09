@@ -381,6 +381,36 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-09 — Shifts by every integer type
+
+Implemented 2026-12-09. Rust implements `Shl<U>` and `Shr<U>` for
+every integer `T` and every integer count type `U`, 12 by 12.
+`ports --reach` listed these as the largest group of open trait
+pairs that are cheap to add. 268 new functions:
+
+- The 10 narrow integers had only the shift by their own type. Each
+  now has the shift by each other count type, named with the count
+  type as `tryFrom` is named: `I32.shlU8(int, byte)`. `i32` and `u32`
+  are both a Java `int`, so overloads cannot tell the count types
+  apart.
+- `u128` and `i128` had no shift operators at all; they now have all
+  12 for each direction. The shift by their own type is `shl` and
+  `shr`. That impl is written `impl Shl for u128`, with the default
+  `Rhs`, so the rule looks it up by that text.
+- **Rule.** A count that is negative or not below the width
+  panics with "attempt to shift left/right with overflow" (RJC
+  builds native code with overflow-checks=on, D-2026-12-08-04).
+  Otherwise the existing `wrappingShl`/`wrappingShr` gives the
+  result. One `shift_body` serves every pair. A 128-bit count
+  overflows when its high half is not zero.
+- **Verified.** rustc computes every test value of each `T` with
+  every test value of each `U`, including negative and 128-bit
+  counts: 447,077 cases in all. All 268 run as native code through
+  both boundaries.
+
+Totals: 4,991 functions, 4,998 members callable natively, 3,025 run
+as native code.
+
 ### D-2026-12-09-08 — Hidden-module re-exports in the snapshot; native parse errors
 
 Implemented 2026-12-09.

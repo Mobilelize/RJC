@@ -809,6 +809,94 @@ public final class RustIntegers {
         return I8.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((byte) 0);
     }
 
+    public static byte i8ShlI16(byte a0, short a1) {
+        return I8.shlI16(a0, a1);
+    }
+
+    public static byte i8ShlI32(byte a0, int a1) {
+        return I8.shlI32(a0, a1);
+    }
+
+    public static byte i8ShlI64(byte a0, long a1) {
+        return I8.shlI64(a0, a1);
+    }
+
+    public static byte i8ShlIsize(byte a0, long a1) {
+        return I8.shlIsize(a0, a1);
+    }
+
+    public static byte i8ShlU8(byte a0, byte a1) {
+        return I8.shlU8(a0, a1);
+    }
+
+    public static byte i8ShlU16(byte a0, char a1) {
+        return I8.shlU16(a0, a1);
+    }
+
+    public static byte i8ShlU32(byte a0, int a1) {
+        return I8.shlU32(a0, a1);
+    }
+
+    public static byte i8ShlU64(byte a0, long a1) {
+        return I8.shlU64(a0, a1);
+    }
+
+    public static byte i8ShlUsize(byte a0, long a1) {
+        return I8.shlUsize(a0, a1);
+    }
+
+    public static byte i8ShlU128(byte a0, long a1h, long a1l) {
+        return I8.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static byte i8ShlI128(byte a0, long a1h, long a1l) {
+        return I8.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static byte i8ShrI16(byte a0, short a1) {
+        return I8.shrI16(a0, a1);
+    }
+
+    public static byte i8ShrI32(byte a0, int a1) {
+        return I8.shrI32(a0, a1);
+    }
+
+    public static byte i8ShrI64(byte a0, long a1) {
+        return I8.shrI64(a0, a1);
+    }
+
+    public static byte i8ShrIsize(byte a0, long a1) {
+        return I8.shrIsize(a0, a1);
+    }
+
+    public static byte i8ShrU8(byte a0, byte a1) {
+        return I8.shrU8(a0, a1);
+    }
+
+    public static byte i8ShrU16(byte a0, char a1) {
+        return I8.shrU16(a0, a1);
+    }
+
+    public static byte i8ShrU32(byte a0, int a1) {
+        return I8.shrU32(a0, a1);
+    }
+
+    public static byte i8ShrU64(byte a0, long a1) {
+        return I8.shrU64(a0, a1);
+    }
+
+    public static byte i8ShrUsize(byte a0, long a1) {
+        return I8.shrUsize(a0, a1);
+    }
+
+    public static byte i8ShrU128(byte a0, long a1h, long a1l) {
+        return I8.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static byte i8ShrI128(byte a0, long a1h, long a1l) {
+        return I8.shrI128(a0, I128.ofParts(a1h, a1l));
+    }
+
     public static short i16WrappingAdd(short a0, short a1) {
         return I16.wrappingAdd(a0, a1);
     }
@@ -1549,6 +1637,94 @@ public final class RustIntegers {
         return I16.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((short) 0);
     }
 
+    public static short i16ShlI8(short a0, byte a1) {
+        return I16.shlI8(a0, a1);
+    }
+
+    public static short i16ShlI32(short a0, int a1) {
+        return I16.shlI32(a0, a1);
+    }
+
+    public static short i16ShlI64(short a0, long a1) {
+        return I16.shlI64(a0, a1);
+    }
+
+    public static short i16ShlIsize(short a0, long a1) {
+        return I16.shlIsize(a0, a1);
+    }
+
+    public static short i16ShlU8(short a0, byte a1) {
+        return I16.shlU8(a0, a1);
+    }
+
+    public static short i16ShlU16(short a0, char a1) {
+        return I16.shlU16(a0, a1);
+    }
+
+    public static short i16ShlU32(short a0, int a1) {
+        return I16.shlU32(a0, a1);
+    }
+
+    public static short i16ShlU64(short a0, long a1) {
+        return I16.shlU64(a0, a1);
+    }
+
+    public static short i16ShlUsize(short a0, long a1) {
+        return I16.shlUsize(a0, a1);
+    }
+
+    public static short i16ShlU128(short a0, long a1h, long a1l) {
+        return I16.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static short i16ShlI128(short a0, long a1h, long a1l) {
+        return I16.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static short i16ShrI8(short a0, byte a1) {
+        return I16.shrI8(a0, a1);
+    }
+
+    public static short i16ShrI32(short a0, int a1) {
+        return I16.shrI32(a0, a1);
+    }
+
+    public static short i16ShrI64(short a0, long a1) {
+        return I16.shrI64(a0, a1);
+    }
+
+    public static short i16ShrIsize(short a0, long a1) {
+        return I16.shrIsize(a0, a1);
+    }
+
+    public static short i16ShrU8(short a0, byte a1) {
+        return I16.shrU8(a0, a1);
+    }
+
+    public static short i16ShrU16(short a0, char a1) {
+        return I16.shrU16(a0, a1);
+    }
+
+    public static short i16ShrU32(short a0, int a1) {
+        return I16.shrU32(a0, a1);
+    }
+
+    public static short i16ShrU64(short a0, long a1) {
+        return I16.shrU64(a0, a1);
+    }
+
+    public static short i16ShrUsize(short a0, long a1) {
+        return I16.shrUsize(a0, a1);
+    }
+
+    public static short i16ShrU128(short a0, long a1h, long a1l) {
+        return I16.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static short i16ShrI128(short a0, long a1h, long a1l) {
+        return I16.shrI128(a0, I128.ofParts(a1h, a1l));
+    }
+
     public static int i32WrappingAdd(int a0, int a1) {
         return I32.wrappingAdd(a0, a1);
     }
@@ -2281,6 +2457,94 @@ public final class RustIntegers {
         return I32.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((int) 0);
     }
 
+    public static int i32ShlI8(int a0, byte a1) {
+        return I32.shlI8(a0, a1);
+    }
+
+    public static int i32ShlI16(int a0, short a1) {
+        return I32.shlI16(a0, a1);
+    }
+
+    public static int i32ShlI64(int a0, long a1) {
+        return I32.shlI64(a0, a1);
+    }
+
+    public static int i32ShlIsize(int a0, long a1) {
+        return I32.shlIsize(a0, a1);
+    }
+
+    public static int i32ShlU8(int a0, byte a1) {
+        return I32.shlU8(a0, a1);
+    }
+
+    public static int i32ShlU16(int a0, char a1) {
+        return I32.shlU16(a0, a1);
+    }
+
+    public static int i32ShlU32(int a0, int a1) {
+        return I32.shlU32(a0, a1);
+    }
+
+    public static int i32ShlU64(int a0, long a1) {
+        return I32.shlU64(a0, a1);
+    }
+
+    public static int i32ShlUsize(int a0, long a1) {
+        return I32.shlUsize(a0, a1);
+    }
+
+    public static int i32ShlU128(int a0, long a1h, long a1l) {
+        return I32.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static int i32ShlI128(int a0, long a1h, long a1l) {
+        return I32.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static int i32ShrI8(int a0, byte a1) {
+        return I32.shrI8(a0, a1);
+    }
+
+    public static int i32ShrI16(int a0, short a1) {
+        return I32.shrI16(a0, a1);
+    }
+
+    public static int i32ShrI64(int a0, long a1) {
+        return I32.shrI64(a0, a1);
+    }
+
+    public static int i32ShrIsize(int a0, long a1) {
+        return I32.shrIsize(a0, a1);
+    }
+
+    public static int i32ShrU8(int a0, byte a1) {
+        return I32.shrU8(a0, a1);
+    }
+
+    public static int i32ShrU16(int a0, char a1) {
+        return I32.shrU16(a0, a1);
+    }
+
+    public static int i32ShrU32(int a0, int a1) {
+        return I32.shrU32(a0, a1);
+    }
+
+    public static int i32ShrU64(int a0, long a1) {
+        return I32.shrU64(a0, a1);
+    }
+
+    public static int i32ShrUsize(int a0, long a1) {
+        return I32.shrUsize(a0, a1);
+    }
+
+    public static int i32ShrU128(int a0, long a1h, long a1l) {
+        return I32.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static int i32ShrI128(int a0, long a1h, long a1l) {
+        return I32.shrI128(a0, I128.ofParts(a1h, a1l));
+    }
+
     public static long i64WrappingAdd(long a0, long a1) {
         return I64.wrappingAdd(a0, a1);
     }
@@ -3003,6 +3267,94 @@ public final class RustIntegers {
 
     public static long i64TryFromI128UnwrapOr(long a0h, long a0l) {
         return I64.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
+    public static long i64ShlI8(long a0, byte a1) {
+        return I64.shlI8(a0, a1);
+    }
+
+    public static long i64ShlI16(long a0, short a1) {
+        return I64.shlI16(a0, a1);
+    }
+
+    public static long i64ShlI32(long a0, int a1) {
+        return I64.shlI32(a0, a1);
+    }
+
+    public static long i64ShlIsize(long a0, long a1) {
+        return I64.shlIsize(a0, a1);
+    }
+
+    public static long i64ShlU8(long a0, byte a1) {
+        return I64.shlU8(a0, a1);
+    }
+
+    public static long i64ShlU16(long a0, char a1) {
+        return I64.shlU16(a0, a1);
+    }
+
+    public static long i64ShlU32(long a0, int a1) {
+        return I64.shlU32(a0, a1);
+    }
+
+    public static long i64ShlU64(long a0, long a1) {
+        return I64.shlU64(a0, a1);
+    }
+
+    public static long i64ShlUsize(long a0, long a1) {
+        return I64.shlUsize(a0, a1);
+    }
+
+    public static long i64ShlU128(long a0, long a1h, long a1l) {
+        return I64.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static long i64ShlI128(long a0, long a1h, long a1l) {
+        return I64.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static long i64ShrI8(long a0, byte a1) {
+        return I64.shrI8(a0, a1);
+    }
+
+    public static long i64ShrI16(long a0, short a1) {
+        return I64.shrI16(a0, a1);
+    }
+
+    public static long i64ShrI32(long a0, int a1) {
+        return I64.shrI32(a0, a1);
+    }
+
+    public static long i64ShrIsize(long a0, long a1) {
+        return I64.shrIsize(a0, a1);
+    }
+
+    public static long i64ShrU8(long a0, byte a1) {
+        return I64.shrU8(a0, a1);
+    }
+
+    public static long i64ShrU16(long a0, char a1) {
+        return I64.shrU16(a0, a1);
+    }
+
+    public static long i64ShrU32(long a0, int a1) {
+        return I64.shrU32(a0, a1);
+    }
+
+    public static long i64ShrU64(long a0, long a1) {
+        return I64.shrU64(a0, a1);
+    }
+
+    public static long i64ShrUsize(long a0, long a1) {
+        return I64.shrUsize(a0, a1);
+    }
+
+    public static long i64ShrU128(long a0, long a1h, long a1l) {
+        return I64.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static long i64ShrI128(long a0, long a1h, long a1l) {
+        return I64.shrI128(a0, I128.ofParts(a1h, a1l));
     }
 
     public static long isizeWrappingAdd(long a0, long a1) {
@@ -3739,6 +4091,94 @@ public final class RustIntegers {
 
     public static long isizeTryFromI128UnwrapOr(long a0h, long a0l) {
         return ISize.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
+    public static long isizeShlI8(long a0, byte a1) {
+        return ISize.shlI8(a0, a1);
+    }
+
+    public static long isizeShlI16(long a0, short a1) {
+        return ISize.shlI16(a0, a1);
+    }
+
+    public static long isizeShlI32(long a0, int a1) {
+        return ISize.shlI32(a0, a1);
+    }
+
+    public static long isizeShlI64(long a0, long a1) {
+        return ISize.shlI64(a0, a1);
+    }
+
+    public static long isizeShlU8(long a0, byte a1) {
+        return ISize.shlU8(a0, a1);
+    }
+
+    public static long isizeShlU16(long a0, char a1) {
+        return ISize.shlU16(a0, a1);
+    }
+
+    public static long isizeShlU32(long a0, int a1) {
+        return ISize.shlU32(a0, a1);
+    }
+
+    public static long isizeShlU64(long a0, long a1) {
+        return ISize.shlU64(a0, a1);
+    }
+
+    public static long isizeShlUsize(long a0, long a1) {
+        return ISize.shlUsize(a0, a1);
+    }
+
+    public static long isizeShlU128(long a0, long a1h, long a1l) {
+        return ISize.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static long isizeShlI128(long a0, long a1h, long a1l) {
+        return ISize.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static long isizeShrI8(long a0, byte a1) {
+        return ISize.shrI8(a0, a1);
+    }
+
+    public static long isizeShrI16(long a0, short a1) {
+        return ISize.shrI16(a0, a1);
+    }
+
+    public static long isizeShrI32(long a0, int a1) {
+        return ISize.shrI32(a0, a1);
+    }
+
+    public static long isizeShrI64(long a0, long a1) {
+        return ISize.shrI64(a0, a1);
+    }
+
+    public static long isizeShrU8(long a0, byte a1) {
+        return ISize.shrU8(a0, a1);
+    }
+
+    public static long isizeShrU16(long a0, char a1) {
+        return ISize.shrU16(a0, a1);
+    }
+
+    public static long isizeShrU32(long a0, int a1) {
+        return ISize.shrU32(a0, a1);
+    }
+
+    public static long isizeShrU64(long a0, long a1) {
+        return ISize.shrU64(a0, a1);
+    }
+
+    public static long isizeShrUsize(long a0, long a1) {
+        return ISize.shrUsize(a0, a1);
+    }
+
+    public static long isizeShrU128(long a0, long a1h, long a1l) {
+        return ISize.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static long isizeShrI128(long a0, long a1h, long a1l) {
+        return ISize.shrI128(a0, I128.ofParts(a1h, a1l));
     }
 
     public static byte u8WrappingAdd(byte a0, byte a1) {
@@ -4541,6 +4981,94 @@ public final class RustIntegers {
         return U8.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((byte) 0);
     }
 
+    public static byte u8ShlI8(byte a0, byte a1) {
+        return U8.shlI8(a0, a1);
+    }
+
+    public static byte u8ShlI16(byte a0, short a1) {
+        return U8.shlI16(a0, a1);
+    }
+
+    public static byte u8ShlI32(byte a0, int a1) {
+        return U8.shlI32(a0, a1);
+    }
+
+    public static byte u8ShlI64(byte a0, long a1) {
+        return U8.shlI64(a0, a1);
+    }
+
+    public static byte u8ShlIsize(byte a0, long a1) {
+        return U8.shlIsize(a0, a1);
+    }
+
+    public static byte u8ShlU16(byte a0, char a1) {
+        return U8.shlU16(a0, a1);
+    }
+
+    public static byte u8ShlU32(byte a0, int a1) {
+        return U8.shlU32(a0, a1);
+    }
+
+    public static byte u8ShlU64(byte a0, long a1) {
+        return U8.shlU64(a0, a1);
+    }
+
+    public static byte u8ShlUsize(byte a0, long a1) {
+        return U8.shlUsize(a0, a1);
+    }
+
+    public static byte u8ShlU128(byte a0, long a1h, long a1l) {
+        return U8.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static byte u8ShlI128(byte a0, long a1h, long a1l) {
+        return U8.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static byte u8ShrI8(byte a0, byte a1) {
+        return U8.shrI8(a0, a1);
+    }
+
+    public static byte u8ShrI16(byte a0, short a1) {
+        return U8.shrI16(a0, a1);
+    }
+
+    public static byte u8ShrI32(byte a0, int a1) {
+        return U8.shrI32(a0, a1);
+    }
+
+    public static byte u8ShrI64(byte a0, long a1) {
+        return U8.shrI64(a0, a1);
+    }
+
+    public static byte u8ShrIsize(byte a0, long a1) {
+        return U8.shrIsize(a0, a1);
+    }
+
+    public static byte u8ShrU16(byte a0, char a1) {
+        return U8.shrU16(a0, a1);
+    }
+
+    public static byte u8ShrU32(byte a0, int a1) {
+        return U8.shrU32(a0, a1);
+    }
+
+    public static byte u8ShrU64(byte a0, long a1) {
+        return U8.shrU64(a0, a1);
+    }
+
+    public static byte u8ShrUsize(byte a0, long a1) {
+        return U8.shrUsize(a0, a1);
+    }
+
+    public static byte u8ShrU128(byte a0, long a1h, long a1l) {
+        return U8.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static byte u8ShrI128(byte a0, long a1h, long a1l) {
+        return U8.shrI128(a0, I128.ofParts(a1h, a1l));
+    }
+
     public static char u16WrappingAdd(char a0, char a1) {
         return U16.wrappingAdd(a0, a1);
     }
@@ -5281,6 +5809,94 @@ public final class RustIntegers {
         return U16.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((char) 0);
     }
 
+    public static char u16ShlI8(char a0, byte a1) {
+        return U16.shlI8(a0, a1);
+    }
+
+    public static char u16ShlI16(char a0, short a1) {
+        return U16.shlI16(a0, a1);
+    }
+
+    public static char u16ShlI32(char a0, int a1) {
+        return U16.shlI32(a0, a1);
+    }
+
+    public static char u16ShlI64(char a0, long a1) {
+        return U16.shlI64(a0, a1);
+    }
+
+    public static char u16ShlIsize(char a0, long a1) {
+        return U16.shlIsize(a0, a1);
+    }
+
+    public static char u16ShlU8(char a0, byte a1) {
+        return U16.shlU8(a0, a1);
+    }
+
+    public static char u16ShlU32(char a0, int a1) {
+        return U16.shlU32(a0, a1);
+    }
+
+    public static char u16ShlU64(char a0, long a1) {
+        return U16.shlU64(a0, a1);
+    }
+
+    public static char u16ShlUsize(char a0, long a1) {
+        return U16.shlUsize(a0, a1);
+    }
+
+    public static char u16ShlU128(char a0, long a1h, long a1l) {
+        return U16.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static char u16ShlI128(char a0, long a1h, long a1l) {
+        return U16.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static char u16ShrI8(char a0, byte a1) {
+        return U16.shrI8(a0, a1);
+    }
+
+    public static char u16ShrI16(char a0, short a1) {
+        return U16.shrI16(a0, a1);
+    }
+
+    public static char u16ShrI32(char a0, int a1) {
+        return U16.shrI32(a0, a1);
+    }
+
+    public static char u16ShrI64(char a0, long a1) {
+        return U16.shrI64(a0, a1);
+    }
+
+    public static char u16ShrIsize(char a0, long a1) {
+        return U16.shrIsize(a0, a1);
+    }
+
+    public static char u16ShrU8(char a0, byte a1) {
+        return U16.shrU8(a0, a1);
+    }
+
+    public static char u16ShrU32(char a0, int a1) {
+        return U16.shrU32(a0, a1);
+    }
+
+    public static char u16ShrU64(char a0, long a1) {
+        return U16.shrU64(a0, a1);
+    }
+
+    public static char u16ShrUsize(char a0, long a1) {
+        return U16.shrUsize(a0, a1);
+    }
+
+    public static char u16ShrU128(char a0, long a1h, long a1l) {
+        return U16.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static char u16ShrI128(char a0, long a1h, long a1l) {
+        return U16.shrI128(a0, I128.ofParts(a1h, a1l));
+    }
+
     public static int u32WrappingAdd(int a0, int a1) {
         return U32.wrappingAdd(a0, a1);
     }
@@ -6017,6 +6633,94 @@ public final class RustIntegers {
         return U32.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((int) 0);
     }
 
+    public static int u32ShlI8(int a0, byte a1) {
+        return U32.shlI8(a0, a1);
+    }
+
+    public static int u32ShlI16(int a0, short a1) {
+        return U32.shlI16(a0, a1);
+    }
+
+    public static int u32ShlI32(int a0, int a1) {
+        return U32.shlI32(a0, a1);
+    }
+
+    public static int u32ShlI64(int a0, long a1) {
+        return U32.shlI64(a0, a1);
+    }
+
+    public static int u32ShlIsize(int a0, long a1) {
+        return U32.shlIsize(a0, a1);
+    }
+
+    public static int u32ShlU8(int a0, byte a1) {
+        return U32.shlU8(a0, a1);
+    }
+
+    public static int u32ShlU16(int a0, char a1) {
+        return U32.shlU16(a0, a1);
+    }
+
+    public static int u32ShlU64(int a0, long a1) {
+        return U32.shlU64(a0, a1);
+    }
+
+    public static int u32ShlUsize(int a0, long a1) {
+        return U32.shlUsize(a0, a1);
+    }
+
+    public static int u32ShlU128(int a0, long a1h, long a1l) {
+        return U32.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static int u32ShlI128(int a0, long a1h, long a1l) {
+        return U32.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static int u32ShrI8(int a0, byte a1) {
+        return U32.shrI8(a0, a1);
+    }
+
+    public static int u32ShrI16(int a0, short a1) {
+        return U32.shrI16(a0, a1);
+    }
+
+    public static int u32ShrI32(int a0, int a1) {
+        return U32.shrI32(a0, a1);
+    }
+
+    public static int u32ShrI64(int a0, long a1) {
+        return U32.shrI64(a0, a1);
+    }
+
+    public static int u32ShrIsize(int a0, long a1) {
+        return U32.shrIsize(a0, a1);
+    }
+
+    public static int u32ShrU8(int a0, byte a1) {
+        return U32.shrU8(a0, a1);
+    }
+
+    public static int u32ShrU16(int a0, char a1) {
+        return U32.shrU16(a0, a1);
+    }
+
+    public static int u32ShrU64(int a0, long a1) {
+        return U32.shrU64(a0, a1);
+    }
+
+    public static int u32ShrUsize(int a0, long a1) {
+        return U32.shrUsize(a0, a1);
+    }
+
+    public static int u32ShrU128(int a0, long a1h, long a1l) {
+        return U32.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static int u32ShrI128(int a0, long a1h, long a1l) {
+        return U32.shrI128(a0, I128.ofParts(a1h, a1l));
+    }
+
     public static long u64WrappingAdd(long a0, long a1) {
         return U64.wrappingAdd(a0, a1);
     }
@@ -6747,6 +7451,94 @@ public final class RustIntegers {
 
     public static long u64TryFromI128UnwrapOr(long a0h, long a0l) {
         return U64.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
+    public static long u64ShlI8(long a0, byte a1) {
+        return U64.shlI8(a0, a1);
+    }
+
+    public static long u64ShlI16(long a0, short a1) {
+        return U64.shlI16(a0, a1);
+    }
+
+    public static long u64ShlI32(long a0, int a1) {
+        return U64.shlI32(a0, a1);
+    }
+
+    public static long u64ShlI64(long a0, long a1) {
+        return U64.shlI64(a0, a1);
+    }
+
+    public static long u64ShlIsize(long a0, long a1) {
+        return U64.shlIsize(a0, a1);
+    }
+
+    public static long u64ShlU8(long a0, byte a1) {
+        return U64.shlU8(a0, a1);
+    }
+
+    public static long u64ShlU16(long a0, char a1) {
+        return U64.shlU16(a0, a1);
+    }
+
+    public static long u64ShlU32(long a0, int a1) {
+        return U64.shlU32(a0, a1);
+    }
+
+    public static long u64ShlUsize(long a0, long a1) {
+        return U64.shlUsize(a0, a1);
+    }
+
+    public static long u64ShlU128(long a0, long a1h, long a1l) {
+        return U64.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static long u64ShlI128(long a0, long a1h, long a1l) {
+        return U64.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static long u64ShrI8(long a0, byte a1) {
+        return U64.shrI8(a0, a1);
+    }
+
+    public static long u64ShrI16(long a0, short a1) {
+        return U64.shrI16(a0, a1);
+    }
+
+    public static long u64ShrI32(long a0, int a1) {
+        return U64.shrI32(a0, a1);
+    }
+
+    public static long u64ShrI64(long a0, long a1) {
+        return U64.shrI64(a0, a1);
+    }
+
+    public static long u64ShrIsize(long a0, long a1) {
+        return U64.shrIsize(a0, a1);
+    }
+
+    public static long u64ShrU8(long a0, byte a1) {
+        return U64.shrU8(a0, a1);
+    }
+
+    public static long u64ShrU16(long a0, char a1) {
+        return U64.shrU16(a0, a1);
+    }
+
+    public static long u64ShrU32(long a0, int a1) {
+        return U64.shrU32(a0, a1);
+    }
+
+    public static long u64ShrUsize(long a0, long a1) {
+        return U64.shrUsize(a0, a1);
+    }
+
+    public static long u64ShrU128(long a0, long a1h, long a1l) {
+        return U64.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static long u64ShrI128(long a0, long a1h, long a1l) {
+        return U64.shrI128(a0, I128.ofParts(a1h, a1l));
     }
 
     public static long usizeWrappingAdd(long a0, long a1) {
@@ -7483,6 +8275,94 @@ public final class RustIntegers {
 
     public static long usizeTryFromI128UnwrapOr(long a0h, long a0l) {
         return USize.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
+    public static long usizeShlI8(long a0, byte a1) {
+        return USize.shlI8(a0, a1);
+    }
+
+    public static long usizeShlI16(long a0, short a1) {
+        return USize.shlI16(a0, a1);
+    }
+
+    public static long usizeShlI32(long a0, int a1) {
+        return USize.shlI32(a0, a1);
+    }
+
+    public static long usizeShlI64(long a0, long a1) {
+        return USize.shlI64(a0, a1);
+    }
+
+    public static long usizeShlIsize(long a0, long a1) {
+        return USize.shlIsize(a0, a1);
+    }
+
+    public static long usizeShlU8(long a0, byte a1) {
+        return USize.shlU8(a0, a1);
+    }
+
+    public static long usizeShlU16(long a0, char a1) {
+        return USize.shlU16(a0, a1);
+    }
+
+    public static long usizeShlU32(long a0, int a1) {
+        return USize.shlU32(a0, a1);
+    }
+
+    public static long usizeShlU64(long a0, long a1) {
+        return USize.shlU64(a0, a1);
+    }
+
+    public static long usizeShlU128(long a0, long a1h, long a1l) {
+        return USize.shlU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static long usizeShlI128(long a0, long a1h, long a1l) {
+        return USize.shlI128(a0, I128.ofParts(a1h, a1l));
+    }
+
+    public static long usizeShrI8(long a0, byte a1) {
+        return USize.shrI8(a0, a1);
+    }
+
+    public static long usizeShrI16(long a0, short a1) {
+        return USize.shrI16(a0, a1);
+    }
+
+    public static long usizeShrI32(long a0, int a1) {
+        return USize.shrI32(a0, a1);
+    }
+
+    public static long usizeShrI64(long a0, long a1) {
+        return USize.shrI64(a0, a1);
+    }
+
+    public static long usizeShrIsize(long a0, long a1) {
+        return USize.shrIsize(a0, a1);
+    }
+
+    public static long usizeShrU8(long a0, byte a1) {
+        return USize.shrU8(a0, a1);
+    }
+
+    public static long usizeShrU16(long a0, char a1) {
+        return USize.shrU16(a0, a1);
+    }
+
+    public static long usizeShrU32(long a0, int a1) {
+        return USize.shrU32(a0, a1);
+    }
+
+    public static long usizeShrU64(long a0, long a1) {
+        return USize.shrU64(a0, a1);
+    }
+
+    public static long usizeShrU128(long a0, long a1h, long a1l) {
+        return USize.shrU128(a0, U128.ofParts(a1h, a1l));
+    }
+
+    public static long usizeShrI128(long a0, long a1h, long a1l) {
+        return USize.shrI128(a0, I128.ofParts(a1h, a1l));
     }
 
     public static float f32Abs(float a0) {
@@ -9221,6 +10101,198 @@ public final class RustIntegers {
         return U128.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr(U128.MIN).low();
     }
 
+    public static long u128ShlI8High(long a0h, long a0l, byte a1) {
+        return U128.shlI8(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlI8Low(long a0h, long a0l, byte a1) {
+        return U128.shlI8(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlI16High(long a0h, long a0l, short a1) {
+        return U128.shlI16(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlI16Low(long a0h, long a0l, short a1) {
+        return U128.shlI16(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlI32High(long a0h, long a0l, int a1) {
+        return U128.shlI32(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlI32Low(long a0h, long a0l, int a1) {
+        return U128.shlI32(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlI64High(long a0h, long a0l, long a1) {
+        return U128.shlI64(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlI64Low(long a0h, long a0l, long a1) {
+        return U128.shlI64(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlIsizeHigh(long a0h, long a0l, long a1) {
+        return U128.shlIsize(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlIsizeLow(long a0h, long a0l, long a1) {
+        return U128.shlIsize(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlU8High(long a0h, long a0l, byte a1) {
+        return U128.shlU8(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlU8Low(long a0h, long a0l, byte a1) {
+        return U128.shlU8(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlU16High(long a0h, long a0l, char a1) {
+        return U128.shlU16(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlU16Low(long a0h, long a0l, char a1) {
+        return U128.shlU16(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlU32High(long a0h, long a0l, int a1) {
+        return U128.shlU32(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlU32Low(long a0h, long a0l, int a1) {
+        return U128.shlU32(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlU64High(long a0h, long a0l, long a1) {
+        return U128.shlU64(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlU64Low(long a0h, long a0l, long a1) {
+        return U128.shlU64(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlUsizeHigh(long a0h, long a0l, long a1) {
+        return U128.shlUsize(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShlUsizeLow(long a0h, long a0l, long a1) {
+        return U128.shlUsize(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShlHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.shl(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128ShlLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.shl(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128ShlI128High(long a0h, long a0l, long a1h, long a1l) {
+        return U128.shlI128(U128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128ShlI128Low(long a0h, long a0l, long a1h, long a1l) {
+        return U128.shlI128(U128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128ShrI8High(long a0h, long a0l, byte a1) {
+        return U128.shrI8(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrI8Low(long a0h, long a0l, byte a1) {
+        return U128.shrI8(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrI16High(long a0h, long a0l, short a1) {
+        return U128.shrI16(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrI16Low(long a0h, long a0l, short a1) {
+        return U128.shrI16(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrI32High(long a0h, long a0l, int a1) {
+        return U128.shrI32(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrI32Low(long a0h, long a0l, int a1) {
+        return U128.shrI32(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrI64High(long a0h, long a0l, long a1) {
+        return U128.shrI64(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrI64Low(long a0h, long a0l, long a1) {
+        return U128.shrI64(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrIsizeHigh(long a0h, long a0l, long a1) {
+        return U128.shrIsize(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrIsizeLow(long a0h, long a0l, long a1) {
+        return U128.shrIsize(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrU8High(long a0h, long a0l, byte a1) {
+        return U128.shrU8(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrU8Low(long a0h, long a0l, byte a1) {
+        return U128.shrU8(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrU16High(long a0h, long a0l, char a1) {
+        return U128.shrU16(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrU16Low(long a0h, long a0l, char a1) {
+        return U128.shrU16(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrU32High(long a0h, long a0l, int a1) {
+        return U128.shrU32(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrU32Low(long a0h, long a0l, int a1) {
+        return U128.shrU32(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrU64High(long a0h, long a0l, long a1) {
+        return U128.shrU64(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrU64Low(long a0h, long a0l, long a1) {
+        return U128.shrU64(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrUsizeHigh(long a0h, long a0l, long a1) {
+        return U128.shrUsize(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128ShrUsizeLow(long a0h, long a0l, long a1) {
+        return U128.shrUsize(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128ShrHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.shr(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128ShrLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.shr(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128ShrI128High(long a0h, long a0l, long a1h, long a1l) {
+        return U128.shrI128(U128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128ShrI128Low(long a0h, long a0l, long a1h, long a1l) {
+        return U128.shrI128(U128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
     public static long i128WrappingAddHigh(long a0h, long a0l, long a1h, long a1l) {
         return I128.wrappingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
     }
@@ -10391,6 +11463,198 @@ public final class RustIntegers {
 
     public static long i128TryFromU128Low(long a0h, long a0l) {
         return I128.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128ShlI8High(long a0h, long a0l, byte a1) {
+        return I128.shlI8(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlI8Low(long a0h, long a0l, byte a1) {
+        return I128.shlI8(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlI16High(long a0h, long a0l, short a1) {
+        return I128.shlI16(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlI16Low(long a0h, long a0l, short a1) {
+        return I128.shlI16(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlI32High(long a0h, long a0l, int a1) {
+        return I128.shlI32(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlI32Low(long a0h, long a0l, int a1) {
+        return I128.shlI32(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlI64High(long a0h, long a0l, long a1) {
+        return I128.shlI64(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlI64Low(long a0h, long a0l, long a1) {
+        return I128.shlI64(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlIsizeHigh(long a0h, long a0l, long a1) {
+        return I128.shlIsize(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlIsizeLow(long a0h, long a0l, long a1) {
+        return I128.shlIsize(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlU8High(long a0h, long a0l, byte a1) {
+        return I128.shlU8(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlU8Low(long a0h, long a0l, byte a1) {
+        return I128.shlU8(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlU16High(long a0h, long a0l, char a1) {
+        return I128.shlU16(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlU16Low(long a0h, long a0l, char a1) {
+        return I128.shlU16(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlU32High(long a0h, long a0l, int a1) {
+        return I128.shlU32(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlU32Low(long a0h, long a0l, int a1) {
+        return I128.shlU32(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlU64High(long a0h, long a0l, long a1) {
+        return I128.shlU64(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlU64Low(long a0h, long a0l, long a1) {
+        return I128.shlU64(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlUsizeHigh(long a0h, long a0l, long a1) {
+        return I128.shlUsize(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShlUsizeLow(long a0h, long a0l, long a1) {
+        return I128.shlUsize(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShlU128High(long a0h, long a0l, long a1h, long a1l) {
+        return I128.shlU128(I128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128ShlU128Low(long a0h, long a0l, long a1h, long a1l) {
+        return I128.shlU128(I128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128ShlHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.shl(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128ShlLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.shl(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128ShrI8High(long a0h, long a0l, byte a1) {
+        return I128.shrI8(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrI8Low(long a0h, long a0l, byte a1) {
+        return I128.shrI8(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrI16High(long a0h, long a0l, short a1) {
+        return I128.shrI16(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrI16Low(long a0h, long a0l, short a1) {
+        return I128.shrI16(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrI32High(long a0h, long a0l, int a1) {
+        return I128.shrI32(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrI32Low(long a0h, long a0l, int a1) {
+        return I128.shrI32(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrI64High(long a0h, long a0l, long a1) {
+        return I128.shrI64(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrI64Low(long a0h, long a0l, long a1) {
+        return I128.shrI64(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrIsizeHigh(long a0h, long a0l, long a1) {
+        return I128.shrIsize(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrIsizeLow(long a0h, long a0l, long a1) {
+        return I128.shrIsize(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrU8High(long a0h, long a0l, byte a1) {
+        return I128.shrU8(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrU8Low(long a0h, long a0l, byte a1) {
+        return I128.shrU8(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrU16High(long a0h, long a0l, char a1) {
+        return I128.shrU16(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrU16Low(long a0h, long a0l, char a1) {
+        return I128.shrU16(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrU32High(long a0h, long a0l, int a1) {
+        return I128.shrU32(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrU32Low(long a0h, long a0l, int a1) {
+        return I128.shrU32(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrU64High(long a0h, long a0l, long a1) {
+        return I128.shrU64(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrU64Low(long a0h, long a0l, long a1) {
+        return I128.shrU64(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrUsizeHigh(long a0h, long a0l, long a1) {
+        return I128.shrUsize(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128ShrUsizeLow(long a0h, long a0l, long a1) {
+        return I128.shrUsize(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128ShrU128High(long a0h, long a0l, long a1h, long a1l) {
+        return I128.shrU128(I128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128ShrU128Low(long a0h, long a0l, long a1h, long a1l) {
+        return I128.shrU128(I128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128ShrHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.shr(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128ShrLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.shr(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
     }
 
     public static long durationNewSecs(long a0, int a1) {

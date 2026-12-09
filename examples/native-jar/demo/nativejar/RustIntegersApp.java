@@ -486,6 +486,72 @@ public final class RustIntegersApp {
             System.out.println("i8::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i8TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.i8TryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("i8::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i8TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.i8TryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i8::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlI16(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i8::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlI32(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i8::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlI64(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i8::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlIsize(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlU8(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i8::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlU16(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i8::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlU32(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i8::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlU64(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i8::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShlUsize(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : U128_INDEXES)
+            System.out.println("i8::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i8ShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : I128_INDEXES)
+            System.out.println("i8::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i8ShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i8::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrI16(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i8::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrI32(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i8::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrI64(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i8::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrIsize(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i8::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrU8(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i8::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrU16(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i8::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrU32(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i8::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrU64(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i8::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8ShrUsize(a0, a1))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : U128_INDEXES)
+            System.out.println("i8::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i8ShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+        for (int a1 : I128_INDEXES)
+            System.out.println("i8::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i8ShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void i16() {
@@ -852,6 +918,72 @@ public final class RustIntegersApp {
             System.out.println("i16::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i16TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.i16TryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("i16::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i16TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.i16TryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i16::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlI8(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i16::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlI32(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i16::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlI64(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i16::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlIsize(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i16::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlU8(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlU16(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i16::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlU32(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i16::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlU64(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i16::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShlUsize(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : U128_INDEXES)
+            System.out.println("i16::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i16ShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : I128_INDEXES)
+            System.out.println("i16::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i16ShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i16::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrI8(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i16::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrI32(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i16::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrI64(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i16::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrIsize(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i16::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrU8(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i16::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrU16(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i16::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrU32(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i16::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrU64(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i16::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16ShrUsize(a0, a1))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : U128_INDEXES)
+            System.out.println("i16::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i16ShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+        for (int a1 : I128_INDEXES)
+            System.out.println("i16::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i16ShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void i32() {
@@ -1218,6 +1350,72 @@ public final class RustIntegersApp {
             System.out.println("i32::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i32TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.i32TryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("i32::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i32TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.i32TryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i32::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlI8(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i32::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlI16(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i32::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlI64(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i32::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlIsize(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i32::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlU8(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i32::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlU16(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlU32(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i32::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlU64(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i32::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShlUsize(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : U128_INDEXES)
+            System.out.println("i32::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i32ShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : I128_INDEXES)
+            System.out.println("i32::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i32ShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i32::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrI8(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i32::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrI16(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i32::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrI64(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i32::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrIsize(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i32::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrU8(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i32::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrU16(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i32::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrU32(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i32::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrU64(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i32::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32ShrUsize(a0, a1))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : U128_INDEXES)
+            System.out.println("i32::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i32ShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+        for (int a1 : I128_INDEXES)
+            System.out.println("i32::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i32ShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void i64() {
@@ -1584,6 +1782,72 @@ public final class RustIntegersApp {
             System.out.println("i64::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i64TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.i64TryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("i64::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i64TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.i64TryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i64::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlI8(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i64::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlI16(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i64::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlI32(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlIsize(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i64::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlU8(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i64::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlU16(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i64::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlU32(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlU64(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShlUsize(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : U128_INDEXES)
+            System.out.println("i64::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i64ShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : I128_INDEXES)
+            System.out.println("i64::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i64ShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i64::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrI8(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i64::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrI16(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i64::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrI32(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i64::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrIsize(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i64::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrU8(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i64::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrU16(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i64::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrU32(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrU64(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i64::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64ShrUsize(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : U128_INDEXES)
+            System.out.println("i64::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i64ShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : I128_INDEXES)
+            System.out.println("i64::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i64ShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void isize() {
@@ -1950,6 +2214,72 @@ public final class RustIntegersApp {
             System.out.println("isize::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.isizeTryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.isizeTryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("isize::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.isizeTryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.isizeTryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("isize::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlI8(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("isize::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlI16(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("isize::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlI32(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlI64(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("isize::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlU8(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("isize::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlU16(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("isize::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlU32(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlU64(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShlUsize(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : U128_INDEXES)
+            System.out.println("isize::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.isizeShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : I128_INDEXES)
+            System.out.println("isize::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.isizeShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("isize::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrI8(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("isize::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrI16(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("isize::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrI32(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("isize::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrI64(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("isize::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrU8(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("isize::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrU16(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("isize::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrU32(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrU64(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("isize::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeShrUsize(a0, a1))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : U128_INDEXES)
+            System.out.println("isize::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.isizeShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+        for (int a1 : I128_INDEXES)
+            System.out.println("isize::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.isizeShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void u8() {
@@ -2350,6 +2680,72 @@ public final class RustIntegersApp {
             System.out.println("u8::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u8TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.u8TryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("u8::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u8TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.u8TryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlI8(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u8::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlI16(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u8::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlI32(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u8::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlI64(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u8::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlIsize(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u8::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlU16(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u8::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlU32(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u8::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlU64(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u8::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShlUsize(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : U128_INDEXES)
+            System.out.println("u8::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u8ShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : I128_INDEXES)
+            System.out.println("u8::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u8ShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u8::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrI8(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u8::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrI16(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u8::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrI32(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u8::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrI64(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u8::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrIsize(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u8::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrU16(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u8::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrU32(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u8::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrU64(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u8::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8ShrUsize(a0, a1))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : U128_INDEXES)
+            System.out.println("u8::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u8ShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+        for (int a1 : I128_INDEXES)
+            System.out.println("u8::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u8ShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void u16() {
@@ -2721,6 +3117,72 @@ public final class RustIntegersApp {
             System.out.println("u16::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u16TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.u16TryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("u16::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u16TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.u16TryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u16::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlI8(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlI16(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u16::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlI32(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u16::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlI64(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u16::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlIsize(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u16::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlU8(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u16::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlU32(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u16::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlU64(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u16::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShlUsize(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : U128_INDEXES)
+            System.out.println("u16::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u16ShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : I128_INDEXES)
+            System.out.println("u16::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u16ShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u16::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrI8(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u16::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrI16(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u16::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrI32(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u16::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrI64(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u16::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrIsize(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u16::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrU8(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u16::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrU32(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u16::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrU64(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u16::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16ShrUsize(a0, a1))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : U128_INDEXES)
+            System.out.println("u16::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u16ShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+        for (int a1 : I128_INDEXES)
+            System.out.println("u16::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u16ShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void u32() {
@@ -3092,6 +3554,72 @@ public final class RustIntegersApp {
             System.out.println("u32::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u32TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.u32TryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("u32::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u32TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.u32TryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u32::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlI8(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u32::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlI16(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlI32(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u32::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlI64(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u32::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlIsize(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u32::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlU8(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u32::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlU16(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u32::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlU64(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u32::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShlUsize(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : U128_INDEXES)
+            System.out.println("u32::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u32ShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : I128_INDEXES)
+            System.out.println("u32::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u32ShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u32::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrI8(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u32::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrI16(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u32::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrI32(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u32::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrI64(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u32::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrIsize(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u32::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrU8(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u32::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrU16(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u32::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrU64(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u32::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32ShrUsize(a0, a1))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : U128_INDEXES)
+            System.out.println("u32::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u32ShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+        for (int a1 : I128_INDEXES)
+            System.out.println("u32::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u32ShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void u64() {
@@ -3463,6 +3991,72 @@ public final class RustIntegersApp {
             System.out.println("u64::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u64TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.u64TryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("u64::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u64TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.u64TryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u64::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlI8(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u64::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlI16(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u64::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlI32(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlI64(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlIsize(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u64::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlU8(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u64::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlU16(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u64::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlU32(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::shl<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShlUsize(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : U128_INDEXES)
+            System.out.println("u64::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u64ShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : I128_INDEXES)
+            System.out.println("u64::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u64ShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u64::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrI8(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u64::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrI16(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u64::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrI32(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrI64(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u64::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrIsize(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u64::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrU8(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u64::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrU16(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u64::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrU32(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u64::shr<usize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64ShrUsize(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : U128_INDEXES)
+            System.out.println("u64::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u64ShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : I128_INDEXES)
+            System.out.println("u64::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u64ShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void usize() {
@@ -3834,6 +4428,72 @@ public final class RustIntegersApp {
             System.out.println("usize::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.usizeTryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + text(RustIntegers.usizeTryFromU128UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("usize::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.usizeTryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + text(RustIntegers.usizeTryFromI128UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("usize::shl<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlI8(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("usize::shl<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlI16(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("usize::shl<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlI32(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::shl<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlI64(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::shl<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlIsize(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("usize::shl<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlU8(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("usize::shl<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlU16(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("usize::shl<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlU32(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::shl<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShlU64(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : U128_INDEXES)
+            System.out.println("usize::shl<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.usizeShlU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : I128_INDEXES)
+            System.out.println("usize::shl<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.usizeShlI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("usize::shr<i8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrI8(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("usize::shr<i16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrI16(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("usize::shr<i32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrI32(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::shr<i64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrI64(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("usize::shr<isize>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrIsize(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("usize::shr<u8>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrU8(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("usize::shr<u16>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrU16(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("usize::shr<u32>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrU32(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("usize::shr<u64>\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeShrU64(a0, a1))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : U128_INDEXES)
+            System.out.println("usize::shr<u128>\t" + text(a0) + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.usizeShrU128(a0, U128_HIGH[a1], U128_LOW[a1]))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+        for (int a1 : I128_INDEXES)
+            System.out.println("usize::shr<i128>\t" + text(a0) + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.usizeShrI128(a0, I128_HIGH[a1], I128_LOW[a1]))));
     }
 
     private static void f32() {
@@ -4511,6 +5171,78 @@ public final class RustIntegersApp {
             System.out.println("u128::try_from<usize>\t" + text(a0) + "\t" + guard(() -> RustIntegers.u128TryFromUsizeIsOk(a0) ? "ok:" + U128.ofParts(RustIntegers.u128TryFromUsizeHigh(a0), RustIntegers.u128TryFromUsizeLow(a0)) : "err:TryFromIntError"));
         for (int a0 : I128_INDEXES)
             System.out.println("u128::try_from<i128>\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u128TryFromI128IsOk(I128_HIGH[a0], I128_LOW[a0]) ? "ok:" + U128.ofParts(RustIntegers.u128TryFromI128High(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.u128TryFromI128Low(I128_HIGH[a0], I128_LOW[a0])) : "err:TryFromIntError"));
+        for (int a0 : U128_INDEXES)
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u128::shl<i8>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlI8High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlI8Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u128::shl<i16>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlI16High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlI16Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u128::shl<i32>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlI32High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlI32Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u128::shl<i64>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlI64High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlI64Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u128::shl<isize>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlIsizeHigh(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlIsizeLow(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u128::shl<u8>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlU8High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlU8Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u128::shl<u16>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlU16High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlU16Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u128::shl<u32>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlU32High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlU32Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u128::shl<u64>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlU64High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlU64Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u128::shl<usize>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlUsizeHigh(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShlUsizeLow(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::shl\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128ShlLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::shl<i128>\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShlI128High(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128ShlI128Low(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("u128::shr<i8>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrI8High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrI8Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("u128::shr<i16>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrI16High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrI16Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("u128::shr<i32>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrI32High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrI32Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u128::shr<i64>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrI64High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrI64Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("u128::shr<isize>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrIsizeHigh(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrIsizeLow(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u128::shr<u8>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrU8High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrU8Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u128::shr<u16>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrU16High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrU16Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u128::shr<u32>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrU32High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrU32Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u128::shr<u64>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrU64High(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrU64Low(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u128::shr<usize>\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrUsizeHigh(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128ShrUsizeLow(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::shr\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128ShrLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::shr<i128>\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ShrI128High(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128ShrI128Low(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
     }
 
     private static void i128() {
@@ -4871,6 +5603,78 @@ public final class RustIntegersApp {
             System.out.println("i128::try_from<usize>\t" + text(a0) + "\t" + guard(() -> RustIntegers.i128TryFromUsizeIsOk(a0) ? "ok:" + I128.ofParts(RustIntegers.i128TryFromUsizeHigh(a0), RustIntegers.i128TryFromUsizeLow(a0)) : "err:TryFromIntError"));
         for (int a0 : U128_INDEXES)
             System.out.println("i128::try_from<u128>\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i128TryFromU128IsOk(U128_HIGH[a0], U128_LOW[a0]) ? "ok:" + I128.ofParts(RustIntegers.i128TryFromU128High(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.i128TryFromU128Low(U128_HIGH[a0], U128_LOW[a0])) : "err:TryFromIntError"));
+        for (int a0 : I128_INDEXES)
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i128::shl<i8>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlI8High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlI8Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i128::shl<i16>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlI16High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlI16Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i128::shl<i32>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlI32High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlI32Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i128::shl<i64>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlI64High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlI64Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i128::shl<isize>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlIsizeHigh(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlIsizeLow(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i128::shl<u8>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlU8High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlU8Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i128::shl<u16>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlU16High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlU16Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i128::shl<u32>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlU32High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlU32Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i128::shl<u64>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlU64High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlU64Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i128::shl<usize>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlUsizeHigh(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShlUsizeLow(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::shl<u128>\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlU128High(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128ShlU128Low(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("i128::shl\t" + I128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShlHigh(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.i128ShlLow(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+        for (byte a1 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i128::shr<i8>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrI8High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrI8Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (short a1 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i128::shr<i16>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrI16High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrI16Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i128::shr<i32>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrI32High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrI32Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i128::shr<i64>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrI64High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrI64Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (long a1 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i128::shr<isize>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrIsizeHigh(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrIsizeLow(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (byte a1 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i128::shr<u8>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrU8High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrU8Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (char a1 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i128::shr<u16>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrU16High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrU16Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i128::shr<u32>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrU32High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrU32Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i128::shr<u64>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrU64High(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrU64Low(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (long a1 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i128::shr<usize>\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrUsizeHigh(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128ShrUsizeLow(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::shr<u128>\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrU128High(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128ShrU128Low(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("i128::shr\t" + I128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ShrHigh(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.i128ShrLow(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
     }
 
     private static void duration() {
