@@ -381,6 +381,44 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-05 — `String` arguments across both boundaries
+
+Implemented 2026-12-09. A native method may take a `String`
+parameter; in native code it is a Rust `&str` borrowed for the call
+(the type of D-2026-12-09-04 is now `&str`, not `&'static str`, so a
+constant and an argument are one type).
+
+- **Java side.** New `dev.rjc.runtime.NativeText` (in every native
+  JAR, Java 8 and later): `utf8(text, name)` refuses null and a
+  string with an unpaired surrogate (`IllegalArgumentException`:
+  no Rust `str` holds one, and `String.getBytes` would replace it
+  silently), then gives its UTF-8 bytes. Both bindings (FFM and
+  JNI) call it first and pass the bytes as a read-only slice, with
+  the slice rules that already exist (lent when short, copied when
+  long, pinned by JNI).
+- **Rust side.** `SliceParameter` has a `text` kind for `&str`. The
+  export reads the bytes as `&[u8]` and makes the `&str` with
+  `core::str::from_utf8`: a check, one pass over the bytes, and not
+  `from_utf8_unchecked`, so no unchecked memory contract is added.
+  The check cannot fail for bytes the binding made; if it did, the
+  call would panic, not read invalid UTF-8.
+- **JVM bodies.** A Rust function that takes `&str` refuses the
+  same strings on the JVM (`NativeText.scalarValues`), so the JVM
+  and native code agree on every Java string, not only on those Rust
+  can have. `from_str_radix` is the first.
+- **Example.** The `from_str_radix` entries take the `String`
+  itself: 7,776 cases agree with rustc through FFM (Java 22) and JNI
+  (Java 8, 11, 17, 21), non-ASCII texts included. A `nostr` run
+  checks that four strings with unpaired surrogates are refused on
+  the JVM and by both bindings.
+
+Limits: a `String` result, a string made in native code
+(concatenation, `String` methods), a `String` field of a native
+object and a `String` parameter of a method of a native object that
+also takes a native object are not provided. Each string argument
+costs a scan, an encoding and an allocation on the JVM side and a
+UTF-8 check on the native side: not measured.
+
 ### D-2026-12-09-04 — String constants in native code
 
 Implemented 2026-12-09. First slice of Java `String` in native code.
@@ -394,8 +432,8 @@ Implemented 2026-12-09. First slice of Java `String` in native code.
   `str` holds, fails the build. Locals, conditionals and arguments
   of Rust library functions that take `&str` work as for any other
   copy value.
-- **Not yet, and refused at build time:** a `String` parameter or
-  result of a native method (no boundary conversion), a string from
+- **Not yet, and refused at build time:** a `String` result of a
+  native method (parameters came with D-2026-12-09-05), a string from
   anything but a constant (concatenation, `String` methods, a
   `static final` field), a `String` field of a native object. These
   need a decision on the boundary (UTF-16 to UTF-8, with the same

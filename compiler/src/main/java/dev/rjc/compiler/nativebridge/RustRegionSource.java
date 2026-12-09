@@ -171,11 +171,19 @@ final class RustRegionSource {
             Map.entry("i64", 8), Map.entry("u64", 8), Map.entry("isize", 8), Map.entry("usize", 8), Map.entry("f64", 8));
 
     /** A parameter that is a slice of primitives: {@code &[T]}, or {@code &mut [T]} when native code may write it. */
-    record SliceParameter(String element, int bytes, boolean mutable) {
-        /** Null when the type is not such a slice. */
+    record SliceParameter(String element, int bytes, boolean mutable, boolean text) {
+        SliceParameter(String element, int bytes, boolean mutable) {
+            this(element, bytes, mutable, false);
+        }
+
+        /**
+         * Null when the type is not such a slice. A Java String ({@code &str}) crosses as the
+         * read-only slice of its UTF-8 bytes (dev.rjc.runtime.NativeText).
+         */
         static SliceParameter of(Type type) {
             if (!(type instanceof RustValue value)) return null;
             String rust = value.rust();
+            if (rust.equals(Text.TYPE.rust())) return new SliceParameter("u8", 1, false, true);
             boolean mutable = rust.startsWith("&mut [");
             if (!mutable && !rust.startsWith("&[") || !rust.endsWith("]")) return null;
             String element = rust.substring(mutable ? 6 : 2, rust.length() - 1);
@@ -221,10 +229,17 @@ final class RustRegionSource {
             arguments.add("data" + index + ": *" + (slice.mutable() ? "mut " : "const ") + slice.element());
             arguments.add("len" + index + ": i64");
             // A slice of no elements is made without the address, which then need not be valid.
-            slices.append("    let slice").append(index).append(": ").append(type(type)).append(" = if len").append(index)
+            String bytes = slice.text() ? "bytes" : "slice";
+            slices.append("    let ").append(bytes).append(index).append(": ").append(slice.text() ? "&[u8]" : type(type))
+                    .append(" = if len").append(index)
                     .append(" == 0 { &").append(slice.mutable() ? "mut " : "").append("[] } else { unsafe { core::slice::from_raw_parts")
                     .append(slice.mutable() ? "_mut" : "").append("(data").append(index).append(", len").append(index)
                     .append(" as usize) } };\n");
+            if (slice.text()) {
+                // The binding passes the UTF-8 of a string without unpaired surrogates; the check costs one pass.
+                slices.append("    let slice").append(index).append(": &str = core::str::from_utf8(bytes").append(index)
+                        .append(").expect(\"RJC passes a Java string as UTF-8\");\n");
+            }
             passed.add("slice" + index);
         }
         String call = target + "(" + String.join(", ", passed) + ")";

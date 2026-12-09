@@ -443,8 +443,12 @@ public final class NativeJarPackager {
         // A method of a native object has the address of the object before its own parameters.
         int leading = parameters.size() - method.arguments().size();
         code.append("  static ").append(result == null ? "void" : result.javaType).append(" call_").append(name).append("(")
-                .append(IntStream.range(0, parameters.size()).mapToObj(i -> method.javaTypes().get(i) + " arg" + i)
+                .append(IntStream.range(0, parameters.size()).mapToObj(i -> slices.containsKey(i) && slices.get(i).text()
+                                ? "java.lang.String text" + i : method.javaTypes().get(i) + " arg" + i)
                         .collect(Collectors.joining(", "))).append(") {\n");
+        for (var slice : slices.entrySet()) {
+            code.append(textArgument(slice.getValue(), slice.getKey(), method.arguments().get(slice.getKey() - leading)));
+        }
         for (int index : slices.keySet()) {
             code.append("    java.util.Objects.requireNonNull(arg").append(index).append(", \"")
                     .append(method.arguments().get(index - leading)).append("\");\n");
@@ -492,6 +496,12 @@ public final class NativeJarPackager {
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
                 .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC slice downcall failed\", failure); }\n")
                 .append("  }\n");
+    }
+
+    /** For a String argument (a text slice): the line that makes its UTF-8 bytes, named as the other slices are. */
+    static String textArgument(RustRegionSource.SliceParameter slice, int index, String name) {
+        return slice.text() ? "    var arg" + index + " = " + dev.rjc.runtime.NativeText.class.getCanonicalName()
+                + ".utf8(text" + index + ", \"" + name + "\");\n" : "";
     }
 
     private static String sliceInvoke(String handle, String memory, List<NativeIr.Type> parameters,
@@ -558,7 +568,7 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class));
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)
                 : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.NativeSlices.class));
         for (Class<?> helper : helpers) {

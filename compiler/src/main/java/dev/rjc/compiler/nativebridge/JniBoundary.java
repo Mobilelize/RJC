@@ -426,7 +426,10 @@ final class JniBoundary {
                 var slices = new java.util.TreeMap<Integer, RustRegionSource.SliceParameter>();
                 for (int index = 0; index < parameters.size(); index++) {
                     var slice = RustRegionSource.SliceParameter.of(parameters.get(index));
-                    declared.add(method.javaTypes().get(index) + " arg" + index);
+                    declared.add(slice != null && slice.text() ? "java.lang.String text" + index : method.javaTypes().get(index) + " arg" + index);
+                    if (slice != null) {
+                        checks.append(NativeJarPackager.textArgument(slice, index, method.arguments().get(index - leading)));
+                    }
                     if (slice == null) {
                         natives.add("long a" + index);
                         passed.add(NativeJarPackager.toBits((Primitive) parameters.get(index), "arg" + index));

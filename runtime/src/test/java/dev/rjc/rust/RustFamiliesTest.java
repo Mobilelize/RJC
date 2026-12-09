@@ -60,6 +60,7 @@ import dev.rjc.rust.primitive.U64;
 import dev.rjc.rust.primitive.U8;
 import dev.rjc.rust.primitive.USize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.rjc.rust.core.option.Option;
@@ -171,6 +172,12 @@ class RustFamiliesTest {
         assertEquals("panic", guard(() -> String.valueOf(F64.fromLeBytes(new byte[9]))));
         assertEquals("panic", guard(() -> String.valueOf(U8.fromNeBytes(new byte[0]))));
         assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xE000))));
+        // A String with an unpaired surrogate is no Rust str: refused as native code refuses it.
+        for (String text : new String[] {"\ud800", "1\udc00", "\udc00\ud800"}) {
+            assertThrows(IllegalArgumentException.class, () -> I32.fromStrRadix(text, 10));
+            assertThrows(IllegalArgumentException.class, () -> U128.fromStrRadix(text, 10));
+        }
+        assertTrue(I32.fromStrRadix("\ud83d\ude00", 10).isErr());      // a pair is one scalar value: no digit
     }
 
     private static String guard(Supplier<String> body) {

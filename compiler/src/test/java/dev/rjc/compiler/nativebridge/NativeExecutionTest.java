@@ -206,6 +206,14 @@ class NativeExecutionTest {
             assertEquals(refused, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
                     "nochar")).lines().toList());
             assertEquals(refused, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nochar")).lines().toList());
+            // A String with an unpaired surrogate is no Rust str: refused on the JVM, and by both
+            // bindings before native code runs.
+            var noStr = java.util.Collections.nCopies(4, "refused");
+            assertEquals(noStr, run(directory, 0, List.of(tool("java"), "-cp", plain + java.io.File.pathSeparator + runtime,
+                    example.main(), "nostr")).lines().toList());
+            assertEquals(noStr, run(directory, 0, List.of(tool("java"), "--enable-native-access=ALL-UNNAMED", "-jar", jar.toString(),
+                    "nostr")).lines().toList());
+            assertEquals(noStr, run(directory, 0, List.of(java21, "-jar", jar.toString(), "nostr")).lines().toList());
             // The native run above printed the same lines, so this compares native code with rustc's own results.
             var printed = expected.lines().toList();
             var functions = printed.stream().map(line -> line.substring(0, line.indexOf('\t'))).collect(java.util.stream.Collectors.toSet());

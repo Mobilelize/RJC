@@ -47,7 +47,7 @@ renderer has exhaustive switches over sealed operations and types.
 | Category | Operation | Checked invariant |
 |---|---|---|
 | IR expression | Constant | Literal carrier matches its primitive type |
-| IR expression | Text | A Java string constant is a Rust &'static str literal of the same Unicode scalar values; a constant with an unpaired surrogate, which no Rust str holds, is refused |
+| IR expression | Text | A Java string constant is a Rust str literal of the same Unicode scalar values; a constant with an unpaired surrogate, which no Rust str holds, is refused |
 | IR expression | Read | Reads a typed local or record field, with checked indexing on owned or stable borrowed storage |
 | IR expression | ArrayLength | Returns the length of the owned or stable borrowed array in Java int units |
 | IR expression | Binary | Promoted operands and operation types checked; dynamic integral faults propagate as Rust Result |

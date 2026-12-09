@@ -38,7 +38,7 @@ final class RustIntrinsic {
         Map.entry("dev.rjc.rust.core.cmp.Ordering", new String[] {"core::cmp::Ordering", "core::cmp::Ordering::Equal", "copy"}),
         Map.entry("dev.rjc.rust.core.num.FpCategory", new String[] {"core::num::FpCategory", "core::num::FpCategory::Zero", "copy"}),
         Map.entry("dev.rjc.rust.core.num.IntErrorKind", new String[] {"core::num::IntErrorKind", "core::num::IntErrorKind::Empty", "copy"}),
-        Map.entry("java.lang.String", new String[] {"&'static str", "\"\"", "copy"}),
+        Map.entry("java.lang.String", new String[] {"&str", "\"\"", "copy"}),
         Map.entry("dev.rjc.rust.core.num.ParseIntError", new String[] {"core::num::ParseIntError", "\"\".parse::<u8>().unwrap_err()", "copy"}),
         Map.entry("dev.rjc.rust.core.num.TryFromIntError", new String[] {"core::num::TryFromIntError", "u8::try_from(-1i32).unwrap_err()", "copy"}),
         Map.entry("dev.rjc.rust.core.option.Option", new String[] {"Option<{0}>", "None", "copy"}),

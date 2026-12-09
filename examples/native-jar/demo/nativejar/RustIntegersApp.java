@@ -22,6 +22,18 @@ public final class RustIntegersApp {
             }
             return;
         }
+        if (args.length == 1 && args[0].equals("nostr")) {
+            // Strings that are no Rust str: refused on the JVM and before native code runs alike.
+            for (String value : new String[] {"\ud800", "1\udc00", "\udc00\ud800", "7\ud800"}) {
+                try {
+                    System.out.println(RustIntegers.i32FromStrRadixIsOk(value, 10));
+                } catch (IllegalArgumentException refused) {
+                    System.out.println(refused.getMessage().startsWith("a string with an unpaired surrogate is not a Rust str")
+                            ? "refused" : refused.getMessage());
+                }
+            }
+            return;
+        }
         i8();
         i16();
         i32();
@@ -370,7 +382,7 @@ public final class RustIntegersApp {
             System.out.println("i8::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i8StrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("i8::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8FromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.i8FromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.i8FromStrRadixKind(a0, a1)].name()));
+            System.out.println("i8::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i8FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.i8FromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.i8FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
             System.out.println("i8::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i8Abs(a0))));
         for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
@@ -734,7 +746,7 @@ public final class RustIntegersApp {
             System.out.println("i16::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i16StrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("i16::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16FromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.i16FromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.i16FromStrRadixKind(a0, a1)].name()));
+            System.out.println("i16::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i16FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.i16FromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.i16FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
             System.out.println("i16::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i16Abs(a0))));
         for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
@@ -1098,7 +1110,7 @@ public final class RustIntegersApp {
             System.out.println("i32::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i32StrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("i32::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32FromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.i32FromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.i32FromStrRadixKind(a0, a1)].name()));
+            System.out.println("i32::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i32FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.i32FromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.i32FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
             System.out.println("i32::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i32Abs(a0))));
         for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
@@ -1462,7 +1474,7 @@ public final class RustIntegersApp {
             System.out.println("i64::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.i64StrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("i64::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64FromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.i64FromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.i64FromStrRadixKind(a0, a1)].name()));
+            System.out.println("i64::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i64FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.i64FromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.i64FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("i64::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.i64Abs(a0))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
@@ -1826,7 +1838,7 @@ public final class RustIntegersApp {
             System.out.println("isize::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.isizeStrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("isize::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeFromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.isizeFromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.isizeFromStrRadixKind(a0, a1)].name()));
+            System.out.println("isize::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.isizeFromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.isizeFromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.isizeFromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
             System.out.println("isize::abs\t" + text(a0) + "\t" + guard(() -> text(RustIntegers.isizeAbs(a0))));
         for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
@@ -2217,7 +2229,7 @@ public final class RustIntegersApp {
             System.out.println("u8::eq_ignore_ascii_case\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8EqIgnoreAsciiCase(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("u8::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8FromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.u8FromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.u8FromStrRadixKind(a0, a1)].name()));
+            System.out.println("u8::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u8FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.u8FromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.u8FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u8::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u8Pow(a0, a1))));
@@ -2586,7 +2598,7 @@ public final class RustIntegersApp {
             System.out.println("u16::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16StrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("u16::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16FromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.u16FromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.u16FromStrRadixKind(a0, a1)].name()));
+            System.out.println("u16::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u16FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.u16FromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.u16FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u16::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u16Pow(a0, a1))));
@@ -2955,7 +2967,7 @@ public final class RustIntegersApp {
             System.out.println("u32::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32StrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("u32::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32FromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.u32FromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.u32FromStrRadixKind(a0, a1)].name()));
+            System.out.println("u32::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u32FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.u32FromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.u32FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u32::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u32Pow(a0, a1))));
@@ -3324,7 +3336,7 @@ public final class RustIntegersApp {
             System.out.println("u64::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64StrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("u64::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64FromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.u64FromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.u64FromStrRadixKind(a0, a1)].name()));
+            System.out.println("u64::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u64FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.u64FromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.u64FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("u64::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.u64Pow(a0, a1))));
@@ -3693,7 +3705,7 @@ public final class RustIntegersApp {
             System.out.println("usize::strict_rem_euclid\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizeStrictRemEuclid(a0, a1))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("usize::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeFromStrRadixIsOk(a0, a1) ? "ok:" + text(RustIntegers.usizeFromStrRadixUnwrapOr(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.usizeFromStrRadixKind(a0, a1)].name()));
+            System.out.println("usize::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.usizeFromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + text(RustIntegers.usizeFromStrRadixUnwrapOr(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.usizeFromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
         for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
             System.out.println("usize::pow\t" + text(a0) + "," + text(a1) + "\t" + guard(() -> text(RustIntegers.usizePow(a0, a1))));
@@ -4335,7 +4347,7 @@ public final class RustIntegersApp {
             System.out.println("u128::max_value\t" + "" + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128MaxValueHigh(), RustIntegers.u128MaxValueLow()))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("u128::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u128FromStrRadixIsOk(a0, a1) ? "ok:" + U128.ofParts(RustIntegers.u128FromStrRadixHigh(a0, a1), RustIntegers.u128FromStrRadixLow(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.u128FromStrRadixKind(a0, a1)].name()));
+            System.out.println("u128::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.u128FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + U128.ofParts(RustIntegers.u128FromStrRadixHigh(FROM_STR_RADIX_0[a0], a1), RustIntegers.u128FromStrRadixLow(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.u128FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (int a0 : U128_INDEXES)
             System.out.println("u128::ilog2\t" + U128_TEXT[a0] + "\t" + guard(() -> text(RustIntegers.u128Ilog2(U128_HIGH[a0], U128_LOW[a0]))));
         for (int a0 : U128_INDEXES)
@@ -4692,7 +4704,7 @@ public final class RustIntegersApp {
             System.out.println("i128::max_value\t" + "" + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128MaxValueHigh(), RustIntegers.i128MaxValueLow()))));
         for (int a0 : FROM_STR_RADIX_0_INDEXES)
         for (int a1 : new int[] {2, 8, 10, 16, 36, 0, 1, 37, -1})
-            System.out.println("i128::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i128FromStrRadixIsOk(a0, a1) ? "ok:" + I128.ofParts(RustIntegers.i128FromStrRadixHigh(a0, a1), RustIntegers.i128FromStrRadixLow(a0, a1)) : "err:" + IntErrorKind.values()[RustIntegers.i128FromStrRadixKind(a0, a1)].name()));
+            System.out.println("i128::from_str_radix\t" + FROM_STR_RADIX_0[a0] + "," + text(a1) + "\t" + guard(() -> RustIntegers.i128FromStrRadixIsOk(FROM_STR_RADIX_0[a0], a1) ? "ok:" + I128.ofParts(RustIntegers.i128FromStrRadixHigh(FROM_STR_RADIX_0[a0], a1), RustIntegers.i128FromStrRadixLow(FROM_STR_RADIX_0[a0], a1)) : "err:" + IntErrorKind.values()[RustIntegers.i128FromStrRadixKind(FROM_STR_RADIX_0[a0], a1)].name()));
         for (int a0 : I128_INDEXES)
             System.out.println("i128::ilog2\t" + I128_TEXT[a0] + "\t" + guard(() -> text(RustIntegers.i128Ilog2(I128_HIGH[a0], I128_LOW[a0]))));
         for (int a0 : I128_INDEXES)

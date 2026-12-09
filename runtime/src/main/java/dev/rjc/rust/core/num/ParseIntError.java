@@ -30,6 +30,7 @@ public final class ParseIntError {
      * decides the error. Not a Rust function.
      */
     public static Result<BigInteger, ParseIntError> parse(String src, int radix, boolean signed, int bits) {
+        dev.rjc.runtime.NativeText.scalarValues(src, "src");       // a Rust str, as native code requires
         if (radix < 2 || radix > 36) throw new Panic("from_ascii_radix: radix must lie in the range `[2, 36]`");
         if (src.isEmpty()) return Result.err(new ParseIntError(IntErrorKind.Empty));
         int start = 0;

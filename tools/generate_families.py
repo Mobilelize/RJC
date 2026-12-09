@@ -1362,6 +1362,7 @@ public final class ParseIntError {
      * decides the error. Not a Rust function.
      */
     public static Result<BigInteger, ParseIntError> parse(String src, int radix, boolean signed, int bits) {
+        dev.rjc.runtime.NativeText.scalarValues(src, "src");       // a Rust str, as native code requires
         if (radix < 2 || radix > 36) throw new Panic("from_ascii_radix: radix must lie in the range `[2, 36]`");
         if (src.isEmpty()) return Result.err(new ParseIntError(IntErrorKind.Empty));
         int start = 0;
@@ -2423,12 +2424,8 @@ class Member:
                 made = f"new {struct.class_name(integer)}({name})" if struct.public else f"{struct.class_name(integer)}.new_({name}).unwrap()"
                 entries.append((integer.carrier, name, made))
                 continue
-            if kind == "str":       # the constant at an index, selected in native code
-                texts = CASE_VALUES[self.name][index]
-                chosen = java_string(texts[-1])
-                for position in range(len(texts) - 2, -1, -1):
-                    chosen = f"{name} == {position} ? {java_string(texts[position])} : {chosen}"
-                entries.append(("int", name, f"({chosen})"))
+            if kind == "str":       # a Java String crosses the boundary as its UTF-8
+                entries.append(("String", name, name))
                 continue
             entries.append(("int", name, f"I32.cmp({name}, 0)") if kind == ORDERING else ("int", name, name) if kind == CHAR
                            else (SCALARS[kind].carrier, name, name))
@@ -2448,7 +2445,8 @@ class Member:
         for index, ((carrier, _, _), (kind, _, _)) in enumerate(zip(parameters, self.inputs(self.self_test))):
             name = f"a{index}"
             passed.append(f"DURATION_SECS[{name}], DURATION_NANOS[{name}]" if is_duration(kind)
-                          else f"{kind.upper()}_HIGH[{name}], {kind.upper()}_LOW[{name}]" if is_wide(kind) else name)
+                          else f"{kind.upper()}_HIGH[{name}], {kind.upper()}_LOW[{name}]" if is_wide(kind)
+                          else f"{self.name.upper()}_{index}[{name}]" if kind == "str" else name)
             if is_wide(kind):
                 code += f"        for (int {name} : {kind.upper()}_INDEXES)\n"
                 shown.append(f"{kind.upper()}_TEXT[{name}]")
@@ -3160,8 +3158,9 @@ NATIVE_TYPES = {
     "dev.rjc.rust.Ordering": (ORDERING, f"{ORDERING}::Equal", "copy"),
     "dev.rjc.rust.FpCategory": (FP_CATEGORY, f"{FP_CATEGORY}::Zero", "copy"),
     "dev.rjc.rust.IntErrorKind": (INT_ERROR_KIND, f"{INT_ERROR_KIND}::Empty", "copy"),
-    # A Java String in native code is a string constant: Rust's &'static str (NativeIr.Text).
-    "java.lang.String": ("&'static str", '""', "copy"),
+    # A Java String in native code is Rust's &str: a constant (NativeIr.Text) or an argument
+    # borrowed for the call (dev.rjc.runtime.NativeText).
+    "java.lang.String": ("&str", '""', "copy"),
     # Clone but not Copy: rustc refuses a second use of a moved error, so "copy" fails closed.
     "dev.rjc.rust.ParseIntError": (PARSE_INT_ERROR, '"".parse::<u8>().unwrap_err()', "copy"),
     "dev.rjc.rust.TryFromIntError": (TRY_FROM_INT_ERROR, "u8::try_from(-1i32).unwrap_err()", "copy"),
@@ -3336,6 +3335,7 @@ def test_class(groups, items):
     return f"""{HEADER}package dev.rjc.rust;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.rjc.runtime.Option;
@@ -3391,6 +3391,12 @@ class RustFamiliesTest {{
         assertEquals("panic", guard(() -> String.valueOf(F64.fromLeBytes(new byte[9]))));
         assertEquals("panic", guard(() -> String.valueOf(U8.fromNeBytes(new byte[0]))));
         assertEquals("false", guard(() -> String.valueOf(Char.isAscii(0xE000))));
+        // A String with an unpaired surrogate is no Rust str: refused as native code refuses it.
+        for (String text : new String[] {{"\\ud800", "1\\udc00", "\\udc00\\ud800"}}) {{
+            assertThrows(IllegalArgumentException.class, () -> I32.fromStrRadix(text, 10));
+            assertThrows(IllegalArgumentException.class, () -> U128.fromStrRadix(text, 10));
+        }}
+        assertTrue(I32.fromStrRadix("\\ud83d\\ude00", 10).isErr());      // a pair is one scalar value: no digit
     }}
 
     private static String guard(Supplier<String> body) {{
@@ -3595,6 +3601,18 @@ public final class RustIntegersApp {{
             for (int value : new int[] {{-1, 0xD800, 0xDFFF, 0x110000}}) {{
                 System.out.println(guard(() -> text(RustIntegers.charIsAscii(value)))
                         + " " + guard(() -> text(RustIntegers.charEqIgnoreAsciiCase('a', value))));
+            }}
+            return;
+        }}
+        if (args.length == 1 && args[0].equals("nostr")) {{
+            // Strings that are no Rust str: refused on the JVM and before native code runs alike.
+            for (String value : new String[] {{"\\ud800", "1\\udc00", "\\udc00\\ud800", "7\\ud800"}}) {{
+                try {{
+                    System.out.println(RustIntegers.i32FromStrRadixIsOk(value, 10));
+                }} catch (IllegalArgumentException refused) {{
+                    System.out.println(refused.getMessage().startsWith("a string with an unpaired surrogate is not a Rust str")
+                            ? "refused" : refused.getMessage());
+                }}
             }}
             return;
         }}

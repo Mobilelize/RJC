@@ -129,14 +129,14 @@ final class NativeIr {
         }
     }
     @IrOperation(kind = "expression",
-            invariant = "A Java string constant is a Rust &'static str literal of the same Unicode scalar values; "
+            invariant = "A Java string constant is a Rust str literal of the same Unicode scalar values; "
                     + "a constant with an unpaired surrogate, which no Rust str holds, is refused",
             checks = {
             "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
             "NativeExecutionTest#packagedNativeRunMatchesPlainJava"})
     record Text(String value) implements Expr {
-        /** A Java String in native code: an immutable string that lives as long as the program. */
-        static final RustValue TYPE = new RustValue("&'static str", "\"\"");
+        /** A Java String in native code: an immutable string, borrowed for the call that received it. */
+        static final RustValue TYPE = new RustValue("&str", "\"\"");
 
         Text {
             Objects.requireNonNull(value, "value");
