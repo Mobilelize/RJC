@@ -3,6 +3,8 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.num.ParseIntError;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -890,6 +892,15 @@ public final class I64 {
     @Rust("#strict_rem_euclid")
     public static long strictRemEuclid(long self, long rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); if (self == Long.MIN_VALUE && rhs == -1) throw new Panic("attempt to calculate the remainder with overflow"); return (long) (self % rhs < 0 ? (rhs < 0 ? self % rhs - rhs : self % rhs + rhs) : self % rhs);
+    }
+
+    /**
+     * {@code i64::from_str_radix}: {@code const fn(src: &str, radix: u32) -> core::result::Result<i64, ParseIntError>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#from_str_radix")
+    public static Result<Long, ParseIntError> fromStrRadix(String src, int radix) {
+        return ParseIntError.parse(src, radix, true, 64).map(value -> (long) (value.longValue()));
     }
 
     /**

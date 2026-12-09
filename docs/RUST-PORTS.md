@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2053 | provided | has a Java counterpart (@Rust) |
+| 2219 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
-| 155 | deprecated | deprecated in Rust |
+| 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3670 | open | stable, safe, on every target, no Java counterpart yet |
+| 3508 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -52,9 +52,11 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::iter::TakeWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Zip` | 0 of 0 | 0 of 0 |
 | `core::num::FpCategory` | 5 of 5 | 5 of 5 |
-| `core::num::NonZero` | 182 of 261 | 182 of 431 |
-| `core::num::Saturating` | 150 of 222 | 150 of 222 |
-| `core::num::Wrapping` | 10 of 12 | 10 of 228 |
+| `core::num::IntErrorKind` | 5 of 5 | 5 of 5 |
+| `core::num::NonZero` | 218 of 261 | 218 of 431 |
+| `core::num::ParseIntError` | 1 of 1 | 1 of 1 |
+| `core::num::Saturating` | 180 of 222 | 180 of 222 |
+| `core::num::Wrapping` | 12 of 12 | 12 of 228 |
 | `core::ops::Range` | 1 of 4 | 1 of 4 |
 | `core::ops::RangeInclusive` | 2 of 6 | 2 of 6 |
 | `core::option::Option` | 17 of 49 | 17 of 56 |
@@ -63,20 +65,20 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::time::Duration` | 36 of 38 | 36 of 48 |
 | `f32` | 80 of 81 | 80 of 93 |
 | `f64` | 80 of 81 | 80 of 93 |
-| `i128` | 77 of 118 | 77 of 142 |
-| `i16` | 111 of 118 | 111 of 142 |
-| `i32` | 111 of 118 | 111 of 142 |
-| `i64` | 111 of 118 | 111 of 142 |
-| `i8` | 111 of 118 | 111 of 142 |
-| `isize` | 111 of 118 | 111 of 142 |
+| `i128` | 112 of 118 | 112 of 142 |
+| `i16` | 112 of 118 | 112 of 142 |
+| `i32` | 112 of 118 | 112 of 142 |
+| `i64` | 112 of 118 | 112 of 142 |
+| `i8` | 112 of 118 | 112 of 142 |
+| `isize` | 112 of 118 | 112 of 142 |
 | `slice` | 20 of 119 | 20 of 148 |
 | `tuple` | 0 of 0 | 0 of 0 |
-| `u128` | 67 of 117 | 67 of 140 |
-| `u16` | 110 of 117 | 110 of 141 |
-| `u32` | 110 of 117 | 110 of 140 |
-| `u64` | 110 of 117 | 110 of 140 |
-| `u8` | 124 of 134 | 124 of 160 |
-| `usize` | 110 of 117 | 110 of 140 |
+| `u128` | 112 of 117 | 112 of 140 |
+| `u16` | 111 of 117 | 111 of 141 |
+| `u32` | 111 of 117 | 111 of 140 |
+| `u64` | 111 of 117 | 111 of 140 |
+| `u8` | 125 of 134 | 125 of 160 |
+| `usize` | 111 of 117 | 111 of 140 |
 
 List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 
@@ -429,11 +431,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `char::to_ascii_lowercase` | `dev.rjc.rust.primitive.Char.toAsciiLowercase` |  |
 | `char::to_ascii_uppercase` | `dev.rjc.rust.primitive.Char.toAsciiUppercase` |  |
 | `char::to_digit` | `dev.rjc.rust.primitive.Char.toDigit` |  |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI128.clone` | part: NonZero<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI16.clone` | part: NonZero<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI32.clone` | part: NonZero<i32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI64.clone` | part: NonZero<i64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI8.clone` | part: NonZero<i8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroISize.clone` | part: NonZero<isize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU128.clone` | part: NonZero<u128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU16.clone` | part: NonZero<u16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU32.clone` | part: NonZero<u32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU64.clone` | part: NonZero<u64> |
@@ -459,11 +463,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.RangeInclusiveU64.clone` | part: RangeInclusive<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.RangeInclusiveU8.clone` | part: RangeInclusive<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.clone` | part: RangeInclusive<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI128.clone` | part: Saturating<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI16.clone` | part: Saturating<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI32.clone` | part: Saturating<i32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI64.clone` | part: Saturating<i64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI8.clone` | part: Saturating<i8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingISize.clone` | part: Saturating<isize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU128.clone` | part: Saturating<u128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU16.clone` | part: Saturating<u16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU32.clone` | part: Saturating<u32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU64.clone` | part: Saturating<u64> |
@@ -481,11 +487,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU64.clone` | part: Vec<u64>; adapted: Rust does not say what capacity the copy has; here it is the length |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU8.clone` | part: Vec<u8>; adapted: Rust does not say what capacity the copy has; here it is the length |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecUSize.clone` | part: Vec<usize>; adapted: Rust does not say what capacity the copy has; here it is the length |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI128.clone` | part: Wrapping<i128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI16.clone` | part: Wrapping<i16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI32.clone` | part: Wrapping<i32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI64.clone` | part: Wrapping<i64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI8.clone` | part: Wrapping<i8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingISize.clone` | part: Wrapping<isize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU128.clone` | part: Wrapping<u128> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU16.clone` | part: Wrapping<u16> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU32.clone` | part: Wrapping<u32> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU64.clone` | part: Wrapping<u64> |
@@ -506,31 +514,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U64.clone` | part: u64 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | part: u8 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | part: usize |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI128.clamp` | part: NonZero<i128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI16.clamp` | part: NonZero<i16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI32.clamp` | part: NonZero<i32> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI64.clamp` | part: NonZero<i64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI8.clamp` | part: NonZero<i8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroISize.clamp` | part: NonZero<isize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU128.clamp` | part: NonZero<u128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU16.clamp` | part: NonZero<u16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU32.clamp` | part: NonZero<u32> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU64.clamp` | part: NonZero<u64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU8.clamp` | part: NonZero<u8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroUSize.clamp` | part: NonZero<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI128.clamp` | part: Saturating<i128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI16.clamp` | part: Saturating<i16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI32.clamp` | part: Saturating<i32> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI64.clamp` | part: Saturating<i64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI8.clamp` | part: Saturating<i8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingISize.clamp` | part: Saturating<isize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU128.clamp` | part: Saturating<u128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU16.clamp` | part: Saturating<u16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU32.clamp` | part: Saturating<u32> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU64.clamp` | part: Saturating<u64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU8.clamp` | part: Saturating<u8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingUSize.clamp` | part: Saturating<usize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI128.clamp` | part: Wrapping<i128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI16.clamp` | part: Wrapping<i16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI32.clamp` | part: Wrapping<i32> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI64.clamp` | part: Wrapping<i64> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI8.clamp` | part: Wrapping<i8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingISize.clamp` | part: Wrapping<isize> |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU128.clamp` | part: Wrapping<u128> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU16.clamp` | part: Wrapping<u16> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU32.clamp` | part: Wrapping<u32> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU64.clamp` | part: Wrapping<u64> |
@@ -550,31 +564,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U64.clamp` | part: u64 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U8.clamp` | part: u8 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.USize.clamp` | part: usize |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI128.cmp` | part: NonZero<i128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI16.cmp` | part: NonZero<i16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI32.cmp` | part: NonZero<i32> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI64.cmp` | part: NonZero<i64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI8.cmp` | part: NonZero<i8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroISize.cmp` | part: NonZero<isize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU128.cmp` | part: NonZero<u128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU16.cmp` | part: NonZero<u16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU32.cmp` | part: NonZero<u32> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU64.cmp` | part: NonZero<u64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU8.cmp` | part: NonZero<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroUSize.cmp` | part: NonZero<usize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI128.cmp` | part: Saturating<i128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI16.cmp` | part: Saturating<i16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI32.cmp` | part: Saturating<i32> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI64.cmp` | part: Saturating<i64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI8.cmp` | part: Saturating<i8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingISize.cmp` | part: Saturating<isize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU128.cmp` | part: Saturating<u128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU16.cmp` | part: Saturating<u16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU32.cmp` | part: Saturating<u32> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU64.cmp` | part: Saturating<u64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU8.cmp` | part: Saturating<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingUSize.cmp` | part: Saturating<usize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI128.cmp` | part: Wrapping<i128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI16.cmp` | part: Wrapping<i16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI32.cmp` | part: Wrapping<i32> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI64.cmp` | part: Wrapping<i64> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI8.cmp` | part: Wrapping<i8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingISize.cmp` | part: Wrapping<isize> |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU128.cmp` | part: Wrapping<u128> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU16.cmp` | part: Wrapping<u16> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU32.cmp` | part: Wrapping<u32> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU64.cmp` | part: Wrapping<u64> |
@@ -594,31 +614,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U64.cmp` | part: u64 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U8.cmp` | part: u8 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.USize.cmp` | part: usize |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI128.max` | part: NonZero<i128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI16.max` | part: NonZero<i16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI32.max` | part: NonZero<i32> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI64.max` | part: NonZero<i64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI8.max` | part: NonZero<i8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroISize.max` | part: NonZero<isize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU128.max` | part: NonZero<u128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU16.max` | part: NonZero<u16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU32.max` | part: NonZero<u32> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU64.max` | part: NonZero<u64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU8.max` | part: NonZero<u8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroUSize.max` | part: NonZero<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI128.max` | part: Saturating<i128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI16.max` | part: Saturating<i16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI32.max` | part: Saturating<i32> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI64.max` | part: Saturating<i64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI8.max` | part: Saturating<i8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingISize.max` | part: Saturating<isize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU128.max` | part: Saturating<u128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU16.max` | part: Saturating<u16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU32.max` | part: Saturating<u32> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU64.max` | part: Saturating<u64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU8.max` | part: Saturating<u8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingUSize.max` | part: Saturating<usize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI128.max` | part: Wrapping<i128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI16.max` | part: Wrapping<i16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI32.max` | part: Wrapping<i32> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI64.max` | part: Wrapping<i64> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI8.max` | part: Wrapping<i8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingISize.max` | part: Wrapping<isize> |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU128.max` | part: Wrapping<u128> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU16.max` | part: Wrapping<u16> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU32.max` | part: Wrapping<u32> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU64.max` | part: Wrapping<u64> |
@@ -638,31 +664,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U64.max` | part: u64 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U8.max` | part: u8 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.USize.max` | part: usize |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI128.min` | part: NonZero<i128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI16.min` | part: NonZero<i16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI32.min` | part: NonZero<i32> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI64.min` | part: NonZero<i64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI8.min` | part: NonZero<i8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroISize.min` | part: NonZero<isize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU128.min` | part: NonZero<u128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU16.min` | part: NonZero<u16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU32.min` | part: NonZero<u32> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU64.min` | part: NonZero<u64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU8.min` | part: NonZero<u8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroUSize.min` | part: NonZero<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI128.min` | part: Saturating<i128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI16.min` | part: Saturating<i16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI32.min` | part: Saturating<i32> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI64.min` | part: Saturating<i64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI8.min` | part: Saturating<i8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingISize.min` | part: Saturating<isize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU128.min` | part: Saturating<u128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU16.min` | part: Saturating<u16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU32.min` | part: Saturating<u32> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU64.min` | part: Saturating<u64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU8.min` | part: Saturating<u8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingUSize.min` | part: Saturating<usize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI128.min` | part: Wrapping<i128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI16.min` | part: Wrapping<i16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI32.min` | part: Wrapping<i32> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI64.min` | part: Wrapping<i64> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI8.min` | part: Wrapping<i8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingISize.min` | part: Wrapping<isize> |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU128.min` | part: Wrapping<u128> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU16.min` | part: Wrapping<u16> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU32.min` | part: Wrapping<u32> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU64.min` | part: Wrapping<u64> |
@@ -695,11 +727,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ordering::reverse` | `dev.rjc.rust.core.cmp.Ordering.reverse` |  |
 | `core::cmp::Ordering::then` | `dev.rjc.rust.core.cmp.Ordering.then` |  |
 | `core::cmp::Ordering::then_with` | `dev.rjc.rust.core.cmp.Ordering.thenWith` |  |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI128.eq` | part: NonZero<i128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI16.eq` | part: NonZero<i16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI32.eq` | part: NonZero<i32> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI64.eq` | part: NonZero<i64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI8.eq` | part: NonZero<i8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroISize.eq` | part: NonZero<isize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU128.eq` | part: NonZero<u128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU16.eq` | part: NonZero<u16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU32.eq` | part: NonZero<u32> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU64.eq` | part: NonZero<u64> |
@@ -725,11 +759,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.RangeInclusiveU64.eq` | part: RangeInclusive<u64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.RangeInclusiveU8.eq` | part: RangeInclusive<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.eq` | part: RangeInclusive<usize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI128.eq` | part: Saturating<i128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI16.eq` | part: Saturating<i16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI32.eq` | part: Saturating<i32> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI64.eq` | part: Saturating<i64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI8.eq` | part: Saturating<i8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingISize.eq` | part: Saturating<isize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU128.eq` | part: Saturating<u128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU16.eq` | part: Saturating<u16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU32.eq` | part: Saturating<u32> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU64.eq` | part: Saturating<u64> |
@@ -747,11 +783,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU64.eq` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU8.eq` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecUSize.eq` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI128.eq` | part: Wrapping<i128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI16.eq` | part: Wrapping<i16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI32.eq` | part: Wrapping<i32> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI64.eq` | part: Wrapping<i64> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI8.eq` | part: Wrapping<i8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingISize.eq` | part: Wrapping<isize> |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU128.eq` | part: Wrapping<u128> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU16.eq` | part: Wrapping<u16> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU32.eq` | part: Wrapping<u32> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU64.eq` | part: Wrapping<u64> |
@@ -773,11 +811,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U64.eq` | part: u64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.U8.eq` | part: u8 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.USize.eq` | part: usize |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI128.ne` | part: NonZero<i128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI16.ne` | part: NonZero<i16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI32.ne` | part: NonZero<i32> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI64.ne` | part: NonZero<i64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI8.ne` | part: NonZero<i8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroISize.ne` | part: NonZero<isize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU128.ne` | part: NonZero<u128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU16.ne` | part: NonZero<u16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU32.ne` | part: NonZero<u32> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU64.ne` | part: NonZero<u64> |
@@ -803,11 +843,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.RangeInclusiveU64.ne` | part: RangeInclusive<u64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.RangeInclusiveU8.ne` | part: RangeInclusive<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.ne` | part: RangeInclusive<usize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI128.ne` | part: Saturating<i128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI16.ne` | part: Saturating<i16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI32.ne` | part: Saturating<i32> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI64.ne` | part: Saturating<i64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI8.ne` | part: Saturating<i8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingISize.ne` | part: Saturating<isize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU128.ne` | part: Saturating<u128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU16.ne` | part: Saturating<u16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU32.ne` | part: Saturating<u32> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU64.ne` | part: Saturating<u64> |
@@ -825,11 +867,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU64.ne` | part: Vec<u64>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU8.ne` | part: Vec<u8>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecUSize.ne` | part: Vec<usize>; adapted: Rust compares with any type whose elements compare; here with the same vector type |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI128.ne` | part: Wrapping<i128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI16.ne` | part: Wrapping<i16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI32.ne` | part: Wrapping<i32> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI64.ne` | part: Wrapping<i64> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI8.ne` | part: Wrapping<i8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingISize.ne` | part: Wrapping<isize> |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU128.ne` | part: Wrapping<u128> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU16.ne` | part: Wrapping<u16> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU32.ne` | part: Wrapping<u32> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU64.ne` | part: Wrapping<u64> |
@@ -851,31 +895,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U64.ne` | part: u64 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U8.ne` | part: u8 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.USize.ne` | part: usize |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI128.ge` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI16.ge` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI32.ge` | part: NonZero<i32> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI64.ge` | part: NonZero<i64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI8.ge` | part: NonZero<i8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroISize.ge` | part: NonZero<isize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU128.ge` | part: NonZero<u128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU16.ge` | part: NonZero<u16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU32.ge` | part: NonZero<u32> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU64.ge` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU8.ge` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroUSize.ge` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI128.ge` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI16.ge` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI32.ge` | part: Saturating<i32> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI64.ge` | part: Saturating<i64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI8.ge` | part: Saturating<i8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingISize.ge` | part: Saturating<isize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU128.ge` | part: Saturating<u128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU16.ge` | part: Saturating<u16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU32.ge` | part: Saturating<u32> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU64.ge` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU8.ge` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingUSize.ge` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI128.ge` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI16.ge` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI32.ge` | part: Wrapping<i32> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI64.ge` | part: Wrapping<i64> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI8.ge` | part: Wrapping<i8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingISize.ge` | part: Wrapping<isize> |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU128.ge` | part: Wrapping<u128> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU16.ge` | part: Wrapping<u16> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU32.ge` | part: Wrapping<u32> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU64.ge` | part: Wrapping<u64> |
@@ -897,31 +947,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U64.ge` | part: u64 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U8.ge` | part: u8 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.USize.ge` | part: usize |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI128.gt` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI16.gt` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI32.gt` | part: NonZero<i32> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI64.gt` | part: NonZero<i64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI8.gt` | part: NonZero<i8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroISize.gt` | part: NonZero<isize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU128.gt` | part: NonZero<u128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU16.gt` | part: NonZero<u16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU32.gt` | part: NonZero<u32> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU64.gt` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU8.gt` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroUSize.gt` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI128.gt` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI16.gt` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI32.gt` | part: Saturating<i32> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI64.gt` | part: Saturating<i64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI8.gt` | part: Saturating<i8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingISize.gt` | part: Saturating<isize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU128.gt` | part: Saturating<u128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU16.gt` | part: Saturating<u16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU32.gt` | part: Saturating<u32> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU64.gt` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU8.gt` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingUSize.gt` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI128.gt` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI16.gt` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI32.gt` | part: Wrapping<i32> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI64.gt` | part: Wrapping<i64> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI8.gt` | part: Wrapping<i8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingISize.gt` | part: Wrapping<isize> |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU128.gt` | part: Wrapping<u128> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU16.gt` | part: Wrapping<u16> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU32.gt` | part: Wrapping<u32> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU64.gt` | part: Wrapping<u64> |
@@ -943,31 +999,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U64.gt` | part: u64 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U8.gt` | part: u8 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.USize.gt` | part: usize |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI128.le` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI16.le` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI32.le` | part: NonZero<i32> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI64.le` | part: NonZero<i64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI8.le` | part: NonZero<i8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroISize.le` | part: NonZero<isize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU128.le` | part: NonZero<u128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU16.le` | part: NonZero<u16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU32.le` | part: NonZero<u32> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU64.le` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU8.le` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroUSize.le` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI128.le` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI16.le` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI32.le` | part: Saturating<i32> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI64.le` | part: Saturating<i64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI8.le` | part: Saturating<i8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingISize.le` | part: Saturating<isize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU128.le` | part: Saturating<u128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU16.le` | part: Saturating<u16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU32.le` | part: Saturating<u32> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU64.le` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU8.le` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingUSize.le` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI128.le` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI16.le` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI32.le` | part: Wrapping<i32> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI64.le` | part: Wrapping<i64> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI8.le` | part: Wrapping<i8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingISize.le` | part: Wrapping<isize> |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU128.le` | part: Wrapping<u128> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU16.le` | part: Wrapping<u16> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU32.le` | part: Wrapping<u32> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU64.le` | part: Wrapping<u64> |
@@ -989,31 +1051,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U64.le` | part: u64 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U8.le` | part: u8 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.USize.le` | part: usize |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI128.lt` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI16.lt` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI32.lt` | part: NonZero<i32> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI64.lt` | part: NonZero<i64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI8.lt` | part: NonZero<i8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroISize.lt` | part: NonZero<isize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU128.lt` | part: NonZero<u128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU16.lt` | part: NonZero<u16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU32.lt` | part: NonZero<u32> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU64.lt` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU8.lt` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroUSize.lt` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI128.lt` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI16.lt` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI32.lt` | part: Saturating<i32> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI64.lt` | part: Saturating<i64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI8.lt` | part: Saturating<i8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingISize.lt` | part: Saturating<isize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU128.lt` | part: Saturating<u128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU16.lt` | part: Saturating<u16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU32.lt` | part: Saturating<u32> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU64.lt` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU8.lt` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingUSize.lt` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI128.lt` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI16.lt` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI32.lt` | part: Wrapping<i32> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI64.lt` | part: Wrapping<i64> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI8.lt` | part: Wrapping<i8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingISize.lt` | part: Wrapping<isize> |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU128.lt` | part: Wrapping<u128> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU16.lt` | part: Wrapping<u16> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU32.lt` | part: Wrapping<u32> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU64.lt` | part: Wrapping<u64> |
@@ -1035,31 +1103,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U64.lt` | part: u64 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U8.lt` | part: u8 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.USize.lt` | part: usize |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI128.partialCmp` | part: NonZero<i128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI16.partialCmp` | part: NonZero<i16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI32.partialCmp` | part: NonZero<i32> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI64.partialCmp` | part: NonZero<i64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI8.partialCmp` | part: NonZero<i8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroISize.partialCmp` | part: NonZero<isize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU128.partialCmp` | part: NonZero<u128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU16.partialCmp` | part: NonZero<u16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU32.partialCmp` | part: NonZero<u32> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU64.partialCmp` | part: NonZero<u64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU8.partialCmp` | part: NonZero<u8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroUSize.partialCmp` | part: NonZero<usize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI128.partialCmp` | part: Saturating<i128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI16.partialCmp` | part: Saturating<i16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI32.partialCmp` | part: Saturating<i32> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI64.partialCmp` | part: Saturating<i64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI8.partialCmp` | part: Saturating<i8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingISize.partialCmp` | part: Saturating<isize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU128.partialCmp` | part: Saturating<u128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU16.partialCmp` | part: Saturating<u16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU32.partialCmp` | part: Saturating<u32> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU64.partialCmp` | part: Saturating<u64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU8.partialCmp` | part: Saturating<u8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingUSize.partialCmp` | part: Saturating<usize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI128.partialCmp` | part: Wrapping<i128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI16.partialCmp` | part: Wrapping<i16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI32.partialCmp` | part: Wrapping<i32> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI64.partialCmp` | part: Wrapping<i64> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI8.partialCmp` | part: Wrapping<i8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingISize.partialCmp` | part: Wrapping<isize> |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU128.partialCmp` | part: Wrapping<u128> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU16.partialCmp` | part: Wrapping<u16> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU32.partialCmp` | part: Wrapping<u32> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU64.partialCmp` | part: Wrapping<u64> |
@@ -1081,6 +1155,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U64.partialCmp` | part: u64 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U8.partialCmp` | part: u8 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.USize.partialCmp` | part: usize |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI16` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI32` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI64` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI8` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromU16` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromU32` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromU64` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromU8` | part: NonZero<i128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI16.fromI8` | part: NonZero<i16>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI16.fromU8` | part: NonZero<i16>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromI16` | part: NonZero<i32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
@@ -1096,6 +1178,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromI16` | part: NonZero<isize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromI8` | part: NonZero<isize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromU8` | part: NonZero<isize>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU128.fromU16` | part: NonZero<u128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU128.fromU32` | part: NonZero<u128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU128.fromU64` | part: NonZero<u128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU128.fromU8` | part: NonZero<u128>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU16.fromU8` | part: NonZero<u16>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU32.fromU16` | part: NonZero<u32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU32.fromU8` | part: NonZero<u32>; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
@@ -1117,6 +1203,15 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F64.fromU16` | part: f64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F64.fromU32` | part: f64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F64.fromU8` | part: f64; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromBool` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromI16` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromI32` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromI64` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromI8` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromU16` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromU32` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromU64` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromU8` | part: i128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.I16.fromBool` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.I16.fromI8` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.I16.fromU8` | part: i16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
@@ -1137,6 +1232,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI16` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI8` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromU8` | part: isize; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromBool` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromChar` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU16` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU32` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU64` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU8` | part: u128; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U16.fromBool` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U16.fromU8` | part: u16; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U32.fromBool` | part: u32; adapted: Java cannot overload on i8 and u8, which are both a byte: the source type is in the name; tagged more than once |
@@ -1160,11 +1261,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeU64.default_` | part: Range<u64> |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeU8.default_` | part: Range<u8> |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeUSize.default_` | part: Range<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI128.default_` | part: Saturating<i128> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI16.default_` | part: Saturating<i16> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI32.default_` | part: Saturating<i32> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI64.default_` | part: Saturating<i64> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI8.default_` | part: Saturating<i8> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingISize.default_` | part: Saturating<isize> |
+| `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU128.default_` | part: Saturating<u128> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU16.default_` | part: Saturating<u16> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU32.default_` | part: Saturating<u32> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU64.default_` | part: Saturating<u64> |
@@ -1182,11 +1285,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecU64.default_` | part: Vec<u64> |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecU8.default_` | part: Vec<u8> |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecUSize.default_` | part: Vec<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI128.default_` | part: Wrapping<i128> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI16.default_` | part: Wrapping<i16> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI32.default_` | part: Wrapping<i32> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI64.default_` | part: Wrapping<i64> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI8.default_` | part: Wrapping<i8> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingISize.default_` | part: Wrapping<isize> |
+| `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU128.default_` | part: Wrapping<u128> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU16.default_` | part: Wrapping<u16> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU32.default_` | part: Wrapping<u32> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU64.default_` | part: Wrapping<u64> |
@@ -1784,36 +1889,67 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::FpCategory::Normal` | `dev.rjc.rust.core.num.FpCategory.Normal` |  |
 | `core::num::FpCategory::Subnormal` | `dev.rjc.rust.core.num.FpCategory.Subnormal` |  |
 | `core::num::FpCategory::Zero` | `dev.rjc.rust.core.num.FpCategory.Zero` |  |
+| `core::num::IntErrorKind` | `dev.rjc.rust.core.num.IntErrorKind` |  |
+| `core::num::IntErrorKind::Empty` | `dev.rjc.rust.core.num.IntErrorKind.Empty` |  |
+| `core::num::IntErrorKind::InvalidDigit` | `dev.rjc.rust.core.num.IntErrorKind.InvalidDigit` |  |
+| `core::num::IntErrorKind::NegOverflow` | `dev.rjc.rust.core.num.IntErrorKind.NegOverflow` |  |
+| `core::num::IntErrorKind::PosOverflow` | `dev.rjc.rust.core.num.IntErrorKind.PosOverflow` |  |
+| `core::num::IntErrorKind::Zero` | `dev.rjc.rust.core.num.IntErrorKind.Zero` |  |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI128` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI16` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI32` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI64` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroI8` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroISize` | tagged more than once; give each a part |
+| `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU128` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU16` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU32` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU64` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroU8` | tagged more than once; give each a part |
 | `core::num::NonZero` | `dev.rjc.rust.core.num.NonZeroUSize` | tagged more than once; give each a part |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI128.get` | part: NonZero<i128> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | part: NonZero<i16> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | part: NonZero<i32> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI64.get` | part: NonZero<i64> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI8.get` | part: NonZero<i8> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroISize.get` | part: NonZero<isize> |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU128.get` | part: NonZero<u128> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU16.get` | part: NonZero<u16> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU32.get` | part: NonZero<u32> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU64.get` | part: NonZero<u64> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU8.get` | part: NonZero<u8> |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroUSize.get` | part: NonZero<usize> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI128.new_` | part: NonZero<i128> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI16.new_` | part: NonZero<i16> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI32.new_` | part: NonZero<i32> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI64.new_` | part: NonZero<i64> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI8.new_` | part: NonZero<i8> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroISize.new_` | part: NonZero<isize> |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU128.new_` | part: NonZero<u128> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU16.new_` | part: NonZero<u16> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU32.new_` | part: NonZero<u32> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU64.new_` | part: NonZero<u64> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU8.new_` | part: NonZero<u8> |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroUSize.new_` | part: NonZero<usize> |
+| `core::num::NonZero<i128>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI128.castUnsigned` |  |
+| `core::num::NonZero<i128>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI128.checkedAbs` |  |
+| `core::num::NonZero<i128>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI128.checkedMul` |  |
+| `core::num::NonZero<i128>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI128.checkedNeg` |  |
+| `core::num::NonZero<i128>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI128.checkedPow` |  |
+| `core::num::NonZero<i128>::count_ones` | `dev.rjc.rust.core.num.NonZeroI128.countOnes` |  |
+| `core::num::NonZero<i128>::is_negative` | `dev.rjc.rust.core.num.NonZeroI128.isNegative` |  |
+| `core::num::NonZero<i128>::is_positive` | `dev.rjc.rust.core.num.NonZeroI128.isPositive` |  |
+| `core::num::NonZero<i128>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI128.leadingZeros` |  |
+| `core::num::NonZero<i128>::overflowing_abs` | `dev.rjc.rust.core.num.NonZeroI128.NonZeroI128` |  |
+| `core::num::NonZero<i128>::overflowing_neg` | `dev.rjc.rust.core.num.NonZeroI128.NonZeroI128` |  |
+| `core::num::NonZero<i128>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI128.saturatingAbs` |  |
+| `core::num::NonZero<i128>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI128.saturatingMul` |  |
+| `core::num::NonZero<i128>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI128.saturatingNeg` |  |
+| `core::num::NonZero<i128>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI128.saturatingPow` |  |
+| `core::num::NonZero<i128>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI128.trailingZeros` |  |
+| `core::num::NonZero<i128>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI128.unsignedAbs` |  |
+| `core::num::NonZero<i128>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI128.wrappingAbs` |  |
+| `core::num::NonZero<i128>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI128.wrappingNeg` |  |
 | `core::num::NonZero<i16>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI16.castUnsigned` |  |
 | `core::num::NonZero<i16>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI16.checkedAbs` |  |
 | `core::num::NonZero<i16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI16.checkedMul` |  |
@@ -1909,6 +2045,23 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<isize>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroISize.unsignedAbs` |  |
 | `core::num::NonZero<isize>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroISize.wrappingAbs` |  |
 | `core::num::NonZero<isize>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroISize.wrappingNeg` |  |
+| `core::num::NonZero<u128>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU128.castSigned` |  |
+| `core::num::NonZero<u128>::checked_add` | `dev.rjc.rust.core.num.NonZeroU128.checkedAdd` |  |
+| `core::num::NonZero<u128>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU128.checkedMul` |  |
+| `core::num::NonZero<u128>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU128.checkedNextPowerOfTwo` |  |
+| `core::num::NonZero<u128>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU128.checkedPow` |  |
+| `core::num::NonZero<u128>::count_ones` | `dev.rjc.rust.core.num.NonZeroU128.countOnes` |  |
+| `core::num::NonZero<u128>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU128.divCeil` |  |
+| `core::num::NonZero<u128>::ilog10` | `dev.rjc.rust.core.num.NonZeroU128.ilog10` |  |
+| `core::num::NonZero<u128>::ilog2` | `dev.rjc.rust.core.num.NonZeroU128.ilog2` |  |
+| `core::num::NonZero<u128>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU128.isPowerOfTwo` |  |
+| `core::num::NonZero<u128>::isqrt` | `dev.rjc.rust.core.num.NonZeroU128.isqrt` |  |
+| `core::num::NonZero<u128>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU128.leadingZeros` |  |
+| `core::num::NonZero<u128>::midpoint` | `dev.rjc.rust.core.num.NonZeroU128.midpoint` |  |
+| `core::num::NonZero<u128>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU128.saturatingAdd` |  |
+| `core::num::NonZero<u128>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU128.saturatingMul` |  |
+| `core::num::NonZero<u128>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU128.saturatingPow` |  |
+| `core::num::NonZero<u128>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU128.trailingZeros` |  |
 | `core::num::NonZero<u16>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU16.castSigned` |  |
 | `core::num::NonZero<u16>::checked_add` | `dev.rjc.rust.core.num.NonZeroU16.checkedAdd` |  |
 | `core::num::NonZero<u16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU16.checkedMul` |  |
@@ -1994,16 +2147,37 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::NonZero<usize>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingMul` |  |
 | `core::num::NonZero<usize>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingPow` |  |
 | `core::num::NonZero<usize>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroUSize.trailingZeros` |  |
+| `core::num::ParseIntError` | `dev.rjc.rust.core.num.ParseIntError` |  |
+| `core::num::ParseIntError::kind` | `dev.rjc.rust.core.num.ParseIntError.kind` |  |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI128` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI16` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI32` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI64` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingI8` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingISize` | tagged more than once; give each a part |
+| `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU128` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU16` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU32` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU64` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingU8` | tagged more than once; give each a part |
 | `core::num::Saturating` | `dev.rjc.rust.core.num.SaturatingUSize` | tagged more than once; give each a part |
+| `core::num::Saturating<i128>::abs` | `dev.rjc.rust.core.num.SaturatingI128.abs` |  |
+| `core::num::Saturating<i128>::count_ones` | `dev.rjc.rust.core.num.SaturatingI128.countOnes` |  |
+| `core::num::Saturating<i128>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI128.countZeros` |  |
+| `core::num::Saturating<i128>::from_be` | `dev.rjc.rust.core.num.SaturatingI128.fromBe` |  |
+| `core::num::Saturating<i128>::from_le` | `dev.rjc.rust.core.num.SaturatingI128.fromLe` |  |
+| `core::num::Saturating<i128>::is_negative` | `dev.rjc.rust.core.num.SaturatingI128.isNegative` |  |
+| `core::num::Saturating<i128>::is_positive` | `dev.rjc.rust.core.num.SaturatingI128.isPositive` |  |
+| `core::num::Saturating<i128>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI128.leadingZeros` |  |
+| `core::num::Saturating<i128>::pow` | `dev.rjc.rust.core.num.SaturatingI128.pow` |  |
+| `core::num::Saturating<i128>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI128.reverseBits` |  |
+| `core::num::Saturating<i128>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI128.rotateLeft` |  |
+| `core::num::Saturating<i128>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI128.rotateRight` |  |
+| `core::num::Saturating<i128>::signum` | `dev.rjc.rust.core.num.SaturatingI128.signum` |  |
+| `core::num::Saturating<i128>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI128.swapBytes` |  |
+| `core::num::Saturating<i128>::to_be` | `dev.rjc.rust.core.num.SaturatingI128.toBe` |  |
+| `core::num::Saturating<i128>::to_le` | `dev.rjc.rust.core.num.SaturatingI128.toLe` |  |
+| `core::num::Saturating<i128>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI128.trailingZeros` |  |
 | `core::num::Saturating<i16>::abs` | `dev.rjc.rust.core.num.SaturatingI16.abs` |  |
 | `core::num::Saturating<i16>::count_ones` | `dev.rjc.rust.core.num.SaturatingI16.countOnes` |  |
 | `core::num::Saturating<i16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI16.countZeros` |  |
@@ -2089,6 +2263,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<isize>::to_be` | `dev.rjc.rust.core.num.SaturatingISize.toBe` |  |
 | `core::num::Saturating<isize>::to_le` | `dev.rjc.rust.core.num.SaturatingISize.toLe` |  |
 | `core::num::Saturating<isize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingISize.trailingZeros` |  |
+| `core::num::Saturating<u128>::count_ones` | `dev.rjc.rust.core.num.SaturatingU128.countOnes` |  |
+| `core::num::Saturating<u128>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU128.countZeros` |  |
+| `core::num::Saturating<u128>::from_be` | `dev.rjc.rust.core.num.SaturatingU128.fromBe` |  |
+| `core::num::Saturating<u128>::from_le` | `dev.rjc.rust.core.num.SaturatingU128.fromLe` |  |
+| `core::num::Saturating<u128>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU128.leadingZeros` |  |
+| `core::num::Saturating<u128>::pow` | `dev.rjc.rust.core.num.SaturatingU128.pow` |  |
+| `core::num::Saturating<u128>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU128.reverseBits` |  |
+| `core::num::Saturating<u128>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU128.rotateLeft` |  |
+| `core::num::Saturating<u128>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU128.rotateRight` |  |
+| `core::num::Saturating<u128>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU128.swapBytes` |  |
+| `core::num::Saturating<u128>::to_be` | `dev.rjc.rust.core.num.SaturatingU128.toBe` |  |
+| `core::num::Saturating<u128>::to_le` | `dev.rjc.rust.core.num.SaturatingU128.toLe` |  |
+| `core::num::Saturating<u128>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU128.trailingZeros` |  |
 | `core::num::Saturating<u16>::count_ones` | `dev.rjc.rust.core.num.SaturatingU16.countOnes` |  |
 | `core::num::Saturating<u16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU16.countZeros` |  |
 | `core::num::Saturating<u16>::from_be` | `dev.rjc.rust.core.num.SaturatingU16.fromBe` |  |
@@ -2154,41 +2341,49 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::num::Saturating<usize>::to_be` | `dev.rjc.rust.core.num.SaturatingUSize.toBe` |  |
 | `core::num::Saturating<usize>::to_le` | `dev.rjc.rust.core.num.SaturatingUSize.toLe` |  |
 | `core::num::Saturating<usize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.trailingZeros` |  |
+| `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingI128` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingI16` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingI32` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingI64` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingI8` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingISize` | tagged more than once; give each a part |
+| `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingU128` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingU16` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingU32` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingU64` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingU8` | tagged more than once; give each a part |
 | `core::num::Wrapping` | `dev.rjc.rust.core.num.WrappingUSize` | tagged more than once; give each a part |
+| `core::num::Wrapping<i128>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI128.reverseBits` |  |
 | `core::num::Wrapping<i16>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI16.reverseBits` |  |
 | `core::num::Wrapping<i32>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI32.reverseBits` |  |
 | `core::num::Wrapping<i64>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI64.reverseBits` |  |
 | `core::num::Wrapping<i8>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI8.reverseBits` |  |
 | `core::num::Wrapping<isize>::reverse_bits` | `dev.rjc.rust.core.num.WrappingISize.reverseBits` |  |
+| `core::num::Wrapping<u128>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU128.reverseBits` |  |
 | `core::num::Wrapping<u16>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU16.reverseBits` |  |
 | `core::num::Wrapping<u32>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU32.reverseBits` |  |
 | `core::num::Wrapping<u64>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU64.reverseBits` |  |
 | `core::num::Wrapping<u8>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU8.reverseBits` |  |
 | `core::num::Wrapping<usize>::reverse_bits` | `dev.rjc.rust.core.num.WrappingUSize.reverseBits` |  |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI128.add` | part: Saturating<i128> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI16.add` | part: Saturating<i16> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI32.add` | part: Saturating<i32> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI64.add` | part: Saturating<i64> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI8.add` | part: Saturating<i8> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingISize.add` | part: Saturating<isize> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU128.add` | part: Saturating<u128> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU16.add` | part: Saturating<u16> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU32.add` | part: Saturating<u32> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU64.add` | part: Saturating<u64> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU8.add` | part: Saturating<u8> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingUSize.add` | part: Saturating<usize> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI128.add` | part: Wrapping<i128> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI16.add` | part: Wrapping<i16> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI32.add` | part: Wrapping<i32> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI64.add` | part: Wrapping<i64> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI8.add` | part: Wrapping<i8> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingISize.add` | part: Wrapping<isize> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU128.add` | part: Wrapping<u128> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU16.add` | part: Wrapping<u16> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU32.add` | part: Wrapping<u32> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU64.add` | part: Wrapping<u64> |
@@ -2209,21 +2404,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U64.add` | part: u64 |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U8.add` | part: u8 |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.USize.add` | part: usize |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI128.bitand` | part: Saturating<i128> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI16.bitand` | part: Saturating<i16> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI32.bitand` | part: Saturating<i32> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI64.bitand` | part: Saturating<i64> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI8.bitand` | part: Saturating<i8> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingISize.bitand` | part: Saturating<isize> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU128.bitand` | part: Saturating<u128> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU16.bitand` | part: Saturating<u16> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU32.bitand` | part: Saturating<u32> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU64.bitand` | part: Saturating<u64> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU8.bitand` | part: Saturating<u8> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingUSize.bitand` | part: Saturating<usize> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI128.bitand` | part: Wrapping<i128> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI16.bitand` | part: Wrapping<i16> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI32.bitand` | part: Wrapping<i32> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI64.bitand` | part: Wrapping<i64> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI8.bitand` | part: Wrapping<i8> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingISize.bitand` | part: Wrapping<isize> |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU128.bitand` | part: Wrapping<u128> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU16.bitand` | part: Wrapping<u16> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU32.bitand` | part: Wrapping<u32> |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU64.bitand` | part: Wrapping<u64> |
@@ -2241,21 +2440,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.U64.bitand` | part: u64 |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.U8.bitand` | part: u8 |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.USize.bitand` | part: usize |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI128.bitor` | part: Saturating<i128> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI16.bitor` | part: Saturating<i16> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI32.bitor` | part: Saturating<i32> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI64.bitor` | part: Saturating<i64> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI8.bitor` | part: Saturating<i8> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingISize.bitor` | part: Saturating<isize> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU128.bitor` | part: Saturating<u128> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU16.bitor` | part: Saturating<u16> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU32.bitor` | part: Saturating<u32> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU64.bitor` | part: Saturating<u64> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU8.bitor` | part: Saturating<u8> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingUSize.bitor` | part: Saturating<usize> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI128.bitor` | part: Wrapping<i128> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI16.bitor` | part: Wrapping<i16> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI32.bitor` | part: Wrapping<i32> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI64.bitor` | part: Wrapping<i64> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI8.bitor` | part: Wrapping<i8> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingISize.bitor` | part: Wrapping<isize> |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU128.bitor` | part: Wrapping<u128> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU16.bitor` | part: Wrapping<u16> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU32.bitor` | part: Wrapping<u32> |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU64.bitor` | part: Wrapping<u64> |
@@ -2273,21 +2476,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.U64.bitor` | part: u64 |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.U8.bitor` | part: u8 |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.USize.bitor` | part: usize |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI128.bitxor` | part: Saturating<i128> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI16.bitxor` | part: Saturating<i16> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI32.bitxor` | part: Saturating<i32> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI64.bitxor` | part: Saturating<i64> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI8.bitxor` | part: Saturating<i8> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingISize.bitxor` | part: Saturating<isize> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU128.bitxor` | part: Saturating<u128> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU16.bitxor` | part: Saturating<u16> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU32.bitxor` | part: Saturating<u32> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU64.bitxor` | part: Saturating<u64> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU8.bitxor` | part: Saturating<u8> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingUSize.bitxor` | part: Saturating<usize> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI128.bitxor` | part: Wrapping<i128> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI16.bitxor` | part: Wrapping<i16> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI32.bitxor` | part: Wrapping<i32> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI64.bitxor` | part: Wrapping<i64> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI8.bitxor` | part: Wrapping<i8> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingISize.bitxor` | part: Wrapping<isize> |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingU128.bitxor` | part: Wrapping<u128> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingU16.bitxor` | part: Wrapping<u16> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingU32.bitxor` | part: Wrapping<u32> |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingU64.bitxor` | part: Wrapping<u64> |
@@ -2305,21 +2512,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.primitive.U64.bitxor` | part: u64 |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.primitive.U8.bitxor` | part: u8 |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.primitive.USize.bitxor` | part: usize |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | part: Saturating<i128> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | part: Saturating<i16> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | part: Saturating<i32> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI64.div` | part: Saturating<i64> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI8.div` | part: Saturating<i8> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingISize.div` | part: Saturating<isize> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU128.div` | part: Saturating<u128> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU16.div` | part: Saturating<u16> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU32.div` | part: Saturating<u32> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU64.div` | part: Saturating<u64> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU8.div` | part: Saturating<u8> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingUSize.div` | part: Saturating<usize> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI128.div` | part: Wrapping<i128> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI16.div` | part: Wrapping<i16> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI32.div` | part: Wrapping<i32> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI64.div` | part: Wrapping<i64> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI8.div` | part: Wrapping<i8> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingISize.div` | part: Wrapping<isize> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU128.div` | part: Wrapping<u128> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU16.div` | part: Wrapping<u16> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU32.div` | part: Wrapping<u32> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU64.div` | part: Wrapping<u64> |
@@ -2381,21 +2592,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU64.set` | part: &mut [u64]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU8.set` | part: &mut [u8]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutUSize.set` | part: &mut [usize]; adapted: set(index, value) is slice[index] = value: Java has no assignment through a returned reference |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI128.mul` | part: Saturating<i128> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI16.mul` | part: Saturating<i16> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI32.mul` | part: Saturating<i32> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI64.mul` | part: Saturating<i64> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI8.mul` | part: Saturating<i8> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingISize.mul` | part: Saturating<isize> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU128.mul` | part: Saturating<u128> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU16.mul` | part: Saturating<u16> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU32.mul` | part: Saturating<u32> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU64.mul` | part: Saturating<u64> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU8.mul` | part: Saturating<u8> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingUSize.mul` | part: Saturating<usize> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI128.mul` | part: Wrapping<i128> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI16.mul` | part: Wrapping<i16> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI32.mul` | part: Wrapping<i32> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI64.mul` | part: Wrapping<i64> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI8.mul` | part: Wrapping<i8> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingISize.mul` | part: Wrapping<isize> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU128.mul` | part: Wrapping<u128> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU16.mul` | part: Wrapping<u16> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU32.mul` | part: Wrapping<u32> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU64.mul` | part: Wrapping<u64> |
@@ -2416,21 +2631,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.U64.mul` | part: u64 |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.U8.mul` | part: u8 |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.USize.mul` | part: usize |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI128.neg` | part: NonZero<i128> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI16.neg` | part: NonZero<i16> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI32.neg` | part: NonZero<i32> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI64.neg` | part: NonZero<i64> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI8.neg` | part: NonZero<i8> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroISize.neg` | part: NonZero<isize> |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI128.neg` | part: Saturating<i128> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI16.neg` | part: Saturating<i16> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI32.neg` | part: Saturating<i32> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI64.neg` | part: Saturating<i64> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI8.neg` | part: Saturating<i8> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingISize.neg` | part: Saturating<isize> |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI128.neg` | part: Wrapping<i128> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI16.neg` | part: Wrapping<i16> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI32.neg` | part: Wrapping<i32> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI64.neg` | part: Wrapping<i64> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI8.neg` | part: Wrapping<i8> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingISize.neg` | part: Wrapping<isize> |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingU128.neg` | part: Wrapping<u128> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingU16.neg` | part: Wrapping<u16> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingU32.neg` | part: Wrapping<u32> |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingU64.neg` | part: Wrapping<u64> |
@@ -2444,21 +2663,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.I64.neg` | part: i64 |
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.I8.neg` | part: i8 |
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.ISize.neg` | part: isize |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI128.not` | part: Saturating<i128> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI16.not` | part: Saturating<i16> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI32.not` | part: Saturating<i32> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI64.not` | part: Saturating<i64> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI8.not` | part: Saturating<i8> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingISize.not` | part: Saturating<isize> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU128.not` | part: Saturating<u128> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU16.not` | part: Saturating<u16> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU32.not` | part: Saturating<u32> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU64.not` | part: Saturating<u64> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU8.not` | part: Saturating<u8> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingUSize.not` | part: Saturating<usize> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI128.not` | part: Wrapping<i128> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI16.not` | part: Wrapping<i16> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI32.not` | part: Wrapping<i32> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI64.not` | part: Wrapping<i64> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI8.not` | part: Wrapping<i8> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingISize.not` | part: Wrapping<isize> |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU128.not` | part: Wrapping<u128> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU16.not` | part: Wrapping<u16> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU32.not` | part: Wrapping<u32> |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU64.not` | part: Wrapping<u64> |
@@ -2546,21 +2769,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU64.RangeInclusiveU64` | tagged more than once; give each a part |
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU8.RangeInclusiveU8` | tagged more than once; give each a part |
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.RangeInclusiveUSize` | tagged more than once; give each a part |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI128.rem` | part: Saturating<i128> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI16.rem` | part: Saturating<i16> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI32.rem` | part: Saturating<i32> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI64.rem` | part: Saturating<i64> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI8.rem` | part: Saturating<i8> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingISize.rem` | part: Saturating<isize> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU128.rem` | part: Saturating<u128> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU16.rem` | part: Saturating<u16> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU32.rem` | part: Saturating<u32> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU64.rem` | part: Saturating<u64> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU8.rem` | part: Saturating<u8> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingUSize.rem` | part: Saturating<usize> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI128.rem` | part: Wrapping<i128> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI16.rem` | part: Wrapping<i16> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI32.rem` | part: Wrapping<i32> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI64.rem` | part: Wrapping<i64> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI8.rem` | part: Wrapping<i8> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingISize.rem` | part: Wrapping<isize> |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingU128.rem` | part: Wrapping<u128> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingU16.rem` | part: Wrapping<u16> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingU32.rem` | part: Wrapping<u32> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingU64.rem` | part: Wrapping<u64> |
@@ -2585,11 +2812,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U8.remNonZero` | part: u8; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.rem` | part: usize; tagged more than once |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.remNonZero` | part: usize; adapted: one Java name for each implementation of the trait: the other operand's type is in the name; tagged more than once |
+| `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI128.shl` | part: Wrapping<i128> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI16.shl` | part: Wrapping<i16> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI32.shl` | part: Wrapping<i32> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI64.shl` | part: Wrapping<i64> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI8.shl` | part: Wrapping<i8> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingISize.shl` | part: Wrapping<isize> |
+| `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU128.shl` | part: Wrapping<u128> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU16.shl` | part: Wrapping<u16> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU32.shl` | part: Wrapping<u32> |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU64.shl` | part: Wrapping<u64> |
@@ -2605,11 +2834,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shl` | part: u64 |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shl` | part: u8 |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shl` | part: usize |
+| `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI128.shr` | part: Wrapping<i128> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI16.shr` | part: Wrapping<i16> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI32.shr` | part: Wrapping<i32> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI64.shr` | part: Wrapping<i64> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI8.shr` | part: Wrapping<i8> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingISize.shr` | part: Wrapping<isize> |
+| `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU128.shr` | part: Wrapping<u128> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU16.shr` | part: Wrapping<u16> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU32.shr` | part: Wrapping<u32> |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU64.shr` | part: Wrapping<u64> |
@@ -2625,21 +2856,25 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shr` | part: u64 |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shr` | part: u8 |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shr` | part: usize |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI128.sub` | part: Saturating<i128> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI16.sub` | part: Saturating<i16> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI32.sub` | part: Saturating<i32> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI64.sub` | part: Saturating<i64> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI8.sub` | part: Saturating<i8> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingISize.sub` | part: Saturating<isize> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU128.sub` | part: Saturating<u128> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU16.sub` | part: Saturating<u16> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU32.sub` | part: Saturating<u32> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU64.sub` | part: Saturating<u64> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU8.sub` | part: Saturating<u8> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingUSize.sub` | part: Saturating<usize> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI128.sub` | part: Wrapping<i128> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI16.sub` | part: Wrapping<i16> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI32.sub` | part: Wrapping<i32> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI64.sub` | part: Wrapping<i64> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI8.sub` | part: Wrapping<i8> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingISize.sub` | part: Wrapping<isize> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU128.sub` | part: Wrapping<u128> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU16.sub` | part: Wrapping<u16> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU32.sub` | part: Wrapping<u32> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU64.sub` | part: Wrapping<u64> |
@@ -2920,10 +3155,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i128::MIN` | `dev.rjc.rust.primitive.I128.MIN` |  |
 | `i128::abs` | `dev.rjc.rust.primitive.I128.abs` |  |
 | `i128::abs_diff` | `dev.rjc.rust.primitive.I128.absDiff` |  |
+| `i128::cast_unsigned` | `dev.rjc.rust.primitive.I128.castUnsigned` |  |
 | `i128::checked_abs` | `dev.rjc.rust.primitive.I128.checkedAbs` |  |
 | `i128::checked_add` | `dev.rjc.rust.primitive.I128.checkedAdd` |  |
+| `i128::checked_add_unsigned` | `dev.rjc.rust.primitive.I128.checkedAddUnsigned` |  |
 | `i128::checked_div` | `dev.rjc.rust.primitive.I128.checkedDiv` |  |
 | `i128::checked_div_euclid` | `dev.rjc.rust.primitive.I128.checkedDivEuclid` |  |
+| `i128::checked_ilog` | `dev.rjc.rust.primitive.I128.checkedIlog` |  |
+| `i128::checked_ilog10` | `dev.rjc.rust.primitive.I128.checkedIlog10` |  |
+| `i128::checked_ilog2` | `dev.rjc.rust.primitive.I128.checkedIlog2` |  |
+| `i128::checked_isqrt` | `dev.rjc.rust.primitive.I128.checkedIsqrt` |  |
 | `i128::checked_mul` | `dev.rjc.rust.primitive.I128.checkedMul` |  |
 | `i128::checked_neg` | `dev.rjc.rust.primitive.I128.checkedNeg` |  |
 | `i128::checked_pow` | `dev.rjc.rust.primitive.I128.checkedPow` |  |
@@ -2932,15 +3173,30 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i128::checked_shl` | `dev.rjc.rust.primitive.I128.checkedShl` |  |
 | `i128::checked_shr` | `dev.rjc.rust.primitive.I128.checkedShr` |  |
 | `i128::checked_sub` | `dev.rjc.rust.primitive.I128.checkedSub` |  |
+| `i128::checked_sub_unsigned` | `dev.rjc.rust.primitive.I128.checkedSubUnsigned` |  |
 | `i128::count_ones` | `dev.rjc.rust.primitive.I128.countOnes` |  |
 | `i128::count_zeros` | `dev.rjc.rust.primitive.I128.countZeros` |  |
 | `i128::div_euclid` | `dev.rjc.rust.primitive.I128.divEuclid` |  |
+| `i128::from_be` | `dev.rjc.rust.primitive.I128.fromBe` |  |
+| `i128::from_be_bytes` | `dev.rjc.rust.primitive.I128.fromBeBytes` |  |
+| `i128::from_le` | `dev.rjc.rust.primitive.I128.fromLe` |  |
+| `i128::from_le_bytes` | `dev.rjc.rust.primitive.I128.fromLeBytes` |  |
+| `i128::from_ne_bytes` | `dev.rjc.rust.primitive.I128.fromNeBytes` |  |
+| `i128::from_str_radix` | `dev.rjc.rust.primitive.I128.I128` |  |
+| `i128::ilog` | `dev.rjc.rust.primitive.I128.ilog` |  |
+| `i128::ilog10` | `dev.rjc.rust.primitive.I128.ilog10` |  |
+| `i128::ilog2` | `dev.rjc.rust.primitive.I128.ilog2` |  |
 | `i128::is_negative` | `dev.rjc.rust.primitive.I128.isNegative` |  |
 | `i128::is_positive` | `dev.rjc.rust.primitive.I128.isPositive` |  |
+| `i128::isqrt` | `dev.rjc.rust.primitive.I128.isqrt` |  |
 | `i128::leading_ones` | `dev.rjc.rust.primitive.I128.leadingOnes` |  |
 | `i128::leading_zeros` | `dev.rjc.rust.primitive.I128.leadingZeros` |  |
+| `i128::max_value` | `dev.rjc.rust.primitive.I128.maxValue` |  |
+| `i128::midpoint` | `dev.rjc.rust.primitive.I128.midpoint` |  |
+| `i128::min_value` | `dev.rjc.rust.primitive.I128.minValue` |  |
 | `i128::overflowing_abs` | `dev.rjc.rust.primitive.I128.I128` |  |
 | `i128::overflowing_add` | `dev.rjc.rust.primitive.I128.I128` |  |
+| `i128::overflowing_add_unsigned` | `dev.rjc.rust.primitive.I128.I128` |  |
 | `i128::overflowing_div` | `dev.rjc.rust.primitive.I128.I128` |  |
 | `i128::overflowing_div_euclid` | `dev.rjc.rust.primitive.I128.I128` |  |
 | `i128::overflowing_mul` | `dev.rjc.rust.primitive.I128.I128` |  |
@@ -2951,6 +3207,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i128::overflowing_shl` | `dev.rjc.rust.primitive.I128.I128` |  |
 | `i128::overflowing_shr` | `dev.rjc.rust.primitive.I128.I128` |  |
 | `i128::overflowing_sub` | `dev.rjc.rust.primitive.I128.I128` |  |
+| `i128::overflowing_sub_unsigned` | `dev.rjc.rust.primitive.I128.I128` |  |
 | `i128::pow` | `dev.rjc.rust.primitive.I128.pow` |  |
 | `i128::rem_euclid` | `dev.rjc.rust.primitive.I128.remEuclid` |  |
 | `i128::reverse_bits` | `dev.rjc.rust.primitive.I128.reverseBits` |  |
@@ -2958,14 +3215,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i128::rotate_right` | `dev.rjc.rust.primitive.I128.rotateRight` |  |
 | `i128::saturating_abs` | `dev.rjc.rust.primitive.I128.saturatingAbs` |  |
 | `i128::saturating_add` | `dev.rjc.rust.primitive.I128.saturatingAdd` |  |
+| `i128::saturating_add_unsigned` | `dev.rjc.rust.primitive.I128.saturatingAddUnsigned` |  |
 | `i128::saturating_div` | `dev.rjc.rust.primitive.I128.saturatingDiv` |  |
 | `i128::saturating_mul` | `dev.rjc.rust.primitive.I128.saturatingMul` |  |
 | `i128::saturating_neg` | `dev.rjc.rust.primitive.I128.saturatingNeg` |  |
 | `i128::saturating_pow` | `dev.rjc.rust.primitive.I128.saturatingPow` |  |
 | `i128::saturating_sub` | `dev.rjc.rust.primitive.I128.saturatingSub` |  |
+| `i128::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I128.saturatingSubUnsigned` |  |
 | `i128::signum` | `dev.rjc.rust.primitive.I128.signum` |  |
 | `i128::strict_abs` | `dev.rjc.rust.primitive.I128.strictAbs` |  |
 | `i128::strict_add` | `dev.rjc.rust.primitive.I128.strictAdd` |  |
+| `i128::strict_add_unsigned` | `dev.rjc.rust.primitive.I128.strictAddUnsigned` |  |
 | `i128::strict_div` | `dev.rjc.rust.primitive.I128.strictDiv` |  |
 | `i128::strict_div_euclid` | `dev.rjc.rust.primitive.I128.strictDivEuclid` |  |
 | `i128::strict_mul` | `dev.rjc.rust.primitive.I128.strictMul` |  |
@@ -2973,8 +3233,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i128::strict_pow` | `dev.rjc.rust.primitive.I128.strictPow` |  |
 | `i128::strict_rem` | `dev.rjc.rust.primitive.I128.strictRem` |  |
 | `i128::strict_rem_euclid` | `dev.rjc.rust.primitive.I128.strictRemEuclid` |  |
+| `i128::strict_shl` | `dev.rjc.rust.primitive.I128.strictShl` |  |
+| `i128::strict_shr` | `dev.rjc.rust.primitive.I128.strictShr` |  |
 | `i128::strict_sub` | `dev.rjc.rust.primitive.I128.strictSub` |  |
+| `i128::strict_sub_unsigned` | `dev.rjc.rust.primitive.I128.strictSubUnsigned` |  |
 | `i128::swap_bytes` | `dev.rjc.rust.primitive.I128.swapBytes` |  |
+| `i128::to_be` | `dev.rjc.rust.primitive.I128.toBe` |  |
+| `i128::to_be_bytes` | `dev.rjc.rust.primitive.I128.toBeBytes` |  |
+| `i128::to_le` | `dev.rjc.rust.primitive.I128.toLe` |  |
+| `i128::to_le_bytes` | `dev.rjc.rust.primitive.I128.toLeBytes` |  |
+| `i128::to_ne_bytes` | `dev.rjc.rust.primitive.I128.toNeBytes` |  |
 | `i128::trailing_ones` | `dev.rjc.rust.primitive.I128.trailingOnes` |  |
 | `i128::trailing_zeros` | `dev.rjc.rust.primitive.I128.trailingZeros` |  |
 | `i128::unbounded_shl` | `dev.rjc.rust.primitive.I128.unboundedShl` |  |
@@ -2982,6 +3250,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i128::unsigned_abs` | `dev.rjc.rust.primitive.I128.unsignedAbs` |  |
 | `i128::wrapping_abs` | `dev.rjc.rust.primitive.I128.wrappingAbs` |  |
 | `i128::wrapping_add` | `dev.rjc.rust.primitive.I128.wrappingAdd` |  |
+| `i128::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I128.wrappingAddUnsigned` |  |
 | `i128::wrapping_div` | `dev.rjc.rust.primitive.I128.wrappingDiv` |  |
 | `i128::wrapping_div_euclid` | `dev.rjc.rust.primitive.I128.wrappingDivEuclid` |  |
 | `i128::wrapping_mul` | `dev.rjc.rust.primitive.I128.wrappingMul` |  |
@@ -2992,6 +3261,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i128::wrapping_shl` | `dev.rjc.rust.primitive.I128.wrappingShl` |  |
 | `i128::wrapping_shr` | `dev.rjc.rust.primitive.I128.wrappingShr` |  |
 | `i128::wrapping_sub` | `dev.rjc.rust.primitive.I128.wrappingSub` |  |
+| `i128::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I128.wrappingSubUnsigned` |  |
 | `i16` | `dev.rjc.rust.primitive.I16` |  |
 | `i16::BITS` | `dev.rjc.rust.primitive.I16.BITS` |  |
 | `i16::MAX` | `dev.rjc.rust.primitive.I16.MAX` |  |
@@ -3025,6 +3295,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i16::from_le` | `dev.rjc.rust.primitive.I16.fromLe` |  |
 | `i16::from_le_bytes` | `dev.rjc.rust.primitive.I16.fromLeBytes` |  |
 | `i16::from_ne_bytes` | `dev.rjc.rust.primitive.I16.fromNeBytes` |  |
+| `i16::from_str_radix` | `dev.rjc.rust.primitive.I16.Short` |  |
 | `i16::ilog` | `dev.rjc.rust.primitive.I16.ilog` |  |
 | `i16::ilog10` | `dev.rjc.rust.primitive.I16.ilog10` |  |
 | `i16::ilog2` | `dev.rjc.rust.primitive.I16.ilog2` |  |
@@ -3137,6 +3408,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i32::from_le` | `dev.rjc.rust.primitive.I32.fromLe` |  |
 | `i32::from_le_bytes` | `dev.rjc.rust.primitive.I32.fromLeBytes` |  |
 | `i32::from_ne_bytes` | `dev.rjc.rust.primitive.I32.fromNeBytes` |  |
+| `i32::from_str_radix` | `dev.rjc.rust.primitive.I32.Integer` |  |
 | `i32::ilog` | `dev.rjc.rust.primitive.I32.ilog` |  |
 | `i32::ilog10` | `dev.rjc.rust.primitive.I32.ilog10` |  |
 | `i32::ilog2` | `dev.rjc.rust.primitive.I32.ilog2` |  |
@@ -3257,6 +3529,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i64::from_le` | `dev.rjc.rust.primitive.I64.fromLe` |  |
 | `i64::from_le_bytes` | `dev.rjc.rust.primitive.I64.fromLeBytes` |  |
 | `i64::from_ne_bytes` | `dev.rjc.rust.primitive.I64.fromNeBytes` |  |
+| `i64::from_str_radix` | `dev.rjc.rust.primitive.I64.Long` |  |
 | `i64::ilog` | `dev.rjc.rust.primitive.I64.ilog` |  |
 | `i64::ilog10` | `dev.rjc.rust.primitive.I64.ilog10` |  |
 | `i64::ilog2` | `dev.rjc.rust.primitive.I64.ilog2` |  |
@@ -3377,6 +3650,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::from_le` | `dev.rjc.rust.primitive.I8.fromLe` |  |
 | `i8::from_le_bytes` | `dev.rjc.rust.primitive.I8.fromLeBytes` |  |
 | `i8::from_ne_bytes` | `dev.rjc.rust.primitive.I8.fromNeBytes` |  |
+| `i8::from_str_radix` | `dev.rjc.rust.primitive.I8.Byte` |  |
 | `i8::ilog` | `dev.rjc.rust.primitive.I8.ilog` |  |
 | `i8::ilog10` | `dev.rjc.rust.primitive.I8.ilog10` |  |
 | `i8::ilog2` | `dev.rjc.rust.primitive.I8.ilog2` |  |
@@ -3489,6 +3763,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `isize::from_le` | `dev.rjc.rust.primitive.ISize.fromLe` |  |
 | `isize::from_le_bytes` | `dev.rjc.rust.primitive.ISize.fromLeBytes` |  |
 | `isize::from_ne_bytes` | `dev.rjc.rust.primitive.ISize.fromNeBytes` |  |
+| `isize::from_str_radix` | `dev.rjc.rust.primitive.ISize.Long` |  |
 | `isize::ilog` | `dev.rjc.rust.primitive.ISize.ilog` |  |
 | `isize::ilog10` | `dev.rjc.rust.primitive.ISize.ilog10` |  |
 | `isize::ilog2` | `dev.rjc.rust.primitive.ISize.ilog2` |  |
@@ -3982,24 +4257,55 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u128::MAX` | `dev.rjc.rust.primitive.U128.MAX` |  |
 | `u128::MIN` | `dev.rjc.rust.primitive.U128.MIN` |  |
 | `u128::abs_diff` | `dev.rjc.rust.primitive.U128.absDiff` |  |
+| `u128::borrowing_sub` | `dev.rjc.rust.primitive.U128.U128` |  |
+| `u128::carrying_add` | `dev.rjc.rust.primitive.U128.U128` |  |
+| `u128::carrying_mul` | `dev.rjc.rust.primitive.U128.U128` |  |
+| `u128::carrying_mul_add` | `dev.rjc.rust.primitive.U128.U128` |  |
+| `u128::cast_signed` | `dev.rjc.rust.primitive.U128.castSigned` |  |
 | `u128::checked_add` | `dev.rjc.rust.primitive.U128.checkedAdd` |  |
+| `u128::checked_add_signed` | `dev.rjc.rust.primitive.U128.checkedAddSigned` |  |
 | `u128::checked_div` | `dev.rjc.rust.primitive.U128.checkedDiv` |  |
 | `u128::checked_div_euclid` | `dev.rjc.rust.primitive.U128.checkedDivEuclid` |  |
+| `u128::checked_ilog` | `dev.rjc.rust.primitive.U128.checkedIlog` |  |
+| `u128::checked_ilog10` | `dev.rjc.rust.primitive.U128.checkedIlog10` |  |
+| `u128::checked_ilog2` | `dev.rjc.rust.primitive.U128.checkedIlog2` |  |
 | `u128::checked_mul` | `dev.rjc.rust.primitive.U128.checkedMul` |  |
 | `u128::checked_neg` | `dev.rjc.rust.primitive.U128.checkedNeg` |  |
+| `u128::checked_next_multiple_of` | `dev.rjc.rust.primitive.U128.checkedNextMultipleOf` |  |
+| `u128::checked_next_power_of_two` | `dev.rjc.rust.primitive.U128.checkedNextPowerOfTwo` |  |
 | `u128::checked_pow` | `dev.rjc.rust.primitive.U128.checkedPow` |  |
 | `u128::checked_rem` | `dev.rjc.rust.primitive.U128.checkedRem` |  |
 | `u128::checked_rem_euclid` | `dev.rjc.rust.primitive.U128.checkedRemEuclid` |  |
 | `u128::checked_shl` | `dev.rjc.rust.primitive.U128.checkedShl` |  |
 | `u128::checked_shr` | `dev.rjc.rust.primitive.U128.checkedShr` |  |
+| `u128::checked_signed_diff` | `dev.rjc.rust.primitive.U128.checkedSignedDiff` |  |
 | `u128::checked_sub` | `dev.rjc.rust.primitive.U128.checkedSub` |  |
+| `u128::checked_sub_signed` | `dev.rjc.rust.primitive.U128.checkedSubSigned` |  |
 | `u128::count_ones` | `dev.rjc.rust.primitive.U128.countOnes` |  |
 | `u128::count_zeros` | `dev.rjc.rust.primitive.U128.countZeros` |  |
+| `u128::div_ceil` | `dev.rjc.rust.primitive.U128.divCeil` |  |
 | `u128::div_euclid` | `dev.rjc.rust.primitive.U128.divEuclid` |  |
+| `u128::from_be` | `dev.rjc.rust.primitive.U128.fromBe` |  |
+| `u128::from_be_bytes` | `dev.rjc.rust.primitive.U128.fromBeBytes` |  |
+| `u128::from_le` | `dev.rjc.rust.primitive.U128.fromLe` |  |
+| `u128::from_le_bytes` | `dev.rjc.rust.primitive.U128.fromLeBytes` |  |
+| `u128::from_ne_bytes` | `dev.rjc.rust.primitive.U128.fromNeBytes` |  |
+| `u128::from_str_radix` | `dev.rjc.rust.primitive.U128.U128` |  |
+| `u128::ilog` | `dev.rjc.rust.primitive.U128.ilog` |  |
+| `u128::ilog10` | `dev.rjc.rust.primitive.U128.ilog10` |  |
+| `u128::ilog2` | `dev.rjc.rust.primitive.U128.ilog2` |  |
+| `u128::is_multiple_of` | `dev.rjc.rust.primitive.U128.isMultipleOf` |  |
 | `u128::is_power_of_two` | `dev.rjc.rust.primitive.U128.isPowerOfTwo` |  |
+| `u128::isqrt` | `dev.rjc.rust.primitive.U128.isqrt` |  |
 | `u128::leading_ones` | `dev.rjc.rust.primitive.U128.leadingOnes` |  |
 | `u128::leading_zeros` | `dev.rjc.rust.primitive.U128.leadingZeros` |  |
+| `u128::max_value` | `dev.rjc.rust.primitive.U128.maxValue` |  |
+| `u128::midpoint` | `dev.rjc.rust.primitive.U128.midpoint` |  |
+| `u128::min_value` | `dev.rjc.rust.primitive.U128.minValue` |  |
+| `u128::next_multiple_of` | `dev.rjc.rust.primitive.U128.nextMultipleOf` |  |
+| `u128::next_power_of_two` | `dev.rjc.rust.primitive.U128.nextPowerOfTwo` |  |
 | `u128::overflowing_add` | `dev.rjc.rust.primitive.U128.U128` |  |
+| `u128::overflowing_add_signed` | `dev.rjc.rust.primitive.U128.U128` |  |
 | `u128::overflowing_div` | `dev.rjc.rust.primitive.U128.U128` |  |
 | `u128::overflowing_div_euclid` | `dev.rjc.rust.primitive.U128.U128` |  |
 | `u128::overflowing_mul` | `dev.rjc.rust.primitive.U128.U128` |  |
@@ -4010,17 +4316,21 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u128::overflowing_shl` | `dev.rjc.rust.primitive.U128.U128` |  |
 | `u128::overflowing_shr` | `dev.rjc.rust.primitive.U128.U128` |  |
 | `u128::overflowing_sub` | `dev.rjc.rust.primitive.U128.U128` |  |
+| `u128::overflowing_sub_signed` | `dev.rjc.rust.primitive.U128.U128` |  |
 | `u128::pow` | `dev.rjc.rust.primitive.U128.pow` |  |
 | `u128::rem_euclid` | `dev.rjc.rust.primitive.U128.remEuclid` |  |
 | `u128::reverse_bits` | `dev.rjc.rust.primitive.U128.reverseBits` |  |
 | `u128::rotate_left` | `dev.rjc.rust.primitive.U128.rotateLeft` |  |
 | `u128::rotate_right` | `dev.rjc.rust.primitive.U128.rotateRight` |  |
 | `u128::saturating_add` | `dev.rjc.rust.primitive.U128.saturatingAdd` |  |
+| `u128::saturating_add_signed` | `dev.rjc.rust.primitive.U128.saturatingAddSigned` |  |
 | `u128::saturating_div` | `dev.rjc.rust.primitive.U128.saturatingDiv` |  |
 | `u128::saturating_mul` | `dev.rjc.rust.primitive.U128.saturatingMul` |  |
 | `u128::saturating_pow` | `dev.rjc.rust.primitive.U128.saturatingPow` |  |
 | `u128::saturating_sub` | `dev.rjc.rust.primitive.U128.saturatingSub` |  |
+| `u128::saturating_sub_signed` | `dev.rjc.rust.primitive.U128.saturatingSubSigned` |  |
 | `u128::strict_add` | `dev.rjc.rust.primitive.U128.strictAdd` |  |
+| `u128::strict_add_signed` | `dev.rjc.rust.primitive.U128.strictAddSigned` |  |
 | `u128::strict_div` | `dev.rjc.rust.primitive.U128.strictDiv` |  |
 | `u128::strict_div_euclid` | `dev.rjc.rust.primitive.U128.strictDivEuclid` |  |
 | `u128::strict_mul` | `dev.rjc.rust.primitive.U128.strictMul` |  |
@@ -4028,13 +4338,22 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u128::strict_pow` | `dev.rjc.rust.primitive.U128.strictPow` |  |
 | `u128::strict_rem` | `dev.rjc.rust.primitive.U128.strictRem` |  |
 | `u128::strict_rem_euclid` | `dev.rjc.rust.primitive.U128.strictRemEuclid` |  |
+| `u128::strict_shl` | `dev.rjc.rust.primitive.U128.strictShl` |  |
+| `u128::strict_shr` | `dev.rjc.rust.primitive.U128.strictShr` |  |
 | `u128::strict_sub` | `dev.rjc.rust.primitive.U128.strictSub` |  |
+| `u128::strict_sub_signed` | `dev.rjc.rust.primitive.U128.strictSubSigned` |  |
 | `u128::swap_bytes` | `dev.rjc.rust.primitive.U128.swapBytes` |  |
+| `u128::to_be` | `dev.rjc.rust.primitive.U128.toBe` |  |
+| `u128::to_be_bytes` | `dev.rjc.rust.primitive.U128.toBeBytes` |  |
+| `u128::to_le` | `dev.rjc.rust.primitive.U128.toLe` |  |
+| `u128::to_le_bytes` | `dev.rjc.rust.primitive.U128.toLeBytes` |  |
+| `u128::to_ne_bytes` | `dev.rjc.rust.primitive.U128.toNeBytes` |  |
 | `u128::trailing_ones` | `dev.rjc.rust.primitive.U128.trailingOnes` |  |
 | `u128::trailing_zeros` | `dev.rjc.rust.primitive.U128.trailingZeros` |  |
 | `u128::unbounded_shl` | `dev.rjc.rust.primitive.U128.unboundedShl` |  |
 | `u128::unbounded_shr` | `dev.rjc.rust.primitive.U128.unboundedShr` |  |
 | `u128::wrapping_add` | `dev.rjc.rust.primitive.U128.wrappingAdd` |  |
+| `u128::wrapping_add_signed` | `dev.rjc.rust.primitive.U128.wrappingAddSigned` |  |
 | `u128::wrapping_div` | `dev.rjc.rust.primitive.U128.wrappingDiv` |  |
 | `u128::wrapping_div_euclid` | `dev.rjc.rust.primitive.U128.wrappingDivEuclid` |  |
 | `u128::wrapping_mul` | `dev.rjc.rust.primitive.U128.wrappingMul` |  |
@@ -4045,6 +4364,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u128::wrapping_shl` | `dev.rjc.rust.primitive.U128.wrappingShl` |  |
 | `u128::wrapping_shr` | `dev.rjc.rust.primitive.U128.wrappingShr` |  |
 | `u128::wrapping_sub` | `dev.rjc.rust.primitive.U128.wrappingSub` |  |
+| `u128::wrapping_sub_signed` | `dev.rjc.rust.primitive.U128.wrappingSubSigned` |  |
 | `u16` | `dev.rjc.rust.primitive.U16` |  |
 | `u16::BITS` | `dev.rjc.rust.primitive.U16.BITS` |  |
 | `u16::MAX` | `dev.rjc.rust.primitive.U16.MAX` |  |
@@ -4082,6 +4402,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u16::from_le` | `dev.rjc.rust.primitive.U16.fromLe` |  |
 | `u16::from_le_bytes` | `dev.rjc.rust.primitive.U16.fromLeBytes` |  |
 | `u16::from_ne_bytes` | `dev.rjc.rust.primitive.U16.fromNeBytes` |  |
+| `u16::from_str_radix` | `dev.rjc.rust.primitive.U16.Character` |  |
 | `u16::ilog` | `dev.rjc.rust.primitive.U16.ilog` |  |
 | `u16::ilog10` | `dev.rjc.rust.primitive.U16.ilog10` |  |
 | `u16::ilog2` | `dev.rjc.rust.primitive.U16.ilog2` |  |
@@ -4193,6 +4514,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u32::from_le` | `dev.rjc.rust.primitive.U32.fromLe` |  |
 | `u32::from_le_bytes` | `dev.rjc.rust.primitive.U32.fromLeBytes` |  |
 | `u32::from_ne_bytes` | `dev.rjc.rust.primitive.U32.fromNeBytes` |  |
+| `u32::from_str_radix` | `dev.rjc.rust.primitive.U32.Integer` |  |
 | `u32::ilog` | `dev.rjc.rust.primitive.U32.ilog` |  |
 | `u32::ilog10` | `dev.rjc.rust.primitive.U32.ilog10` |  |
 | `u32::ilog2` | `dev.rjc.rust.primitive.U32.ilog2` |  |
@@ -4305,6 +4627,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u64::from_le` | `dev.rjc.rust.primitive.U64.fromLe` |  |
 | `u64::from_le_bytes` | `dev.rjc.rust.primitive.U64.fromLeBytes` |  |
 | `u64::from_ne_bytes` | `dev.rjc.rust.primitive.U64.fromNeBytes` |  |
+| `u64::from_str_radix` | `dev.rjc.rust.primitive.U64.Long` |  |
 | `u64::ilog` | `dev.rjc.rust.primitive.U64.ilog` |  |
 | `u64::ilog10` | `dev.rjc.rust.primitive.U64.ilog10` |  |
 | `u64::ilog2` | `dev.rjc.rust.primitive.U64.ilog2` |  |
@@ -4418,6 +4741,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `u8::from_le` | `dev.rjc.rust.primitive.U8.fromLe` |  |
 | `u8::from_le_bytes` | `dev.rjc.rust.primitive.U8.fromLeBytes` |  |
 | `u8::from_ne_bytes` | `dev.rjc.rust.primitive.U8.fromNeBytes` |  |
+| `u8::from_str_radix` | `dev.rjc.rust.primitive.U8.Byte` |  |
 | `u8::ilog` | `dev.rjc.rust.primitive.U8.ilog` |  |
 | `u8::ilog10` | `dev.rjc.rust.primitive.U8.ilog10` |  |
 | `u8::ilog2` | `dev.rjc.rust.primitive.U8.ilog2` |  |
@@ -4542,6 +4866,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `usize::from_le` | `dev.rjc.rust.primitive.USize.fromLe` |  |
 | `usize::from_le_bytes` | `dev.rjc.rust.primitive.USize.fromLeBytes` |  |
 | `usize::from_ne_bytes` | `dev.rjc.rust.primitive.USize.fromNeBytes` |  |
+| `usize::from_str_radix` | `dev.rjc.rust.primitive.USize.Long` |  |
 | `usize::ilog` | `dev.rjc.rust.primitive.USize.ilog` |  |
 | `usize::ilog10` | `dev.rjc.rust.primitive.USize.ilog10` |  |
 | `usize::ilog2` | `dev.rjc.rust.primitive.USize.ilog2` |  |
@@ -4952,31 +5277,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU64.clone` | `VecU64()` | `VecU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecU8.clone` | `VecU8()` | `VecU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.alloc.vec.VecUSize.clone` | `VecUSize()` | `VecUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI128.clone` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI16.clone` | `NonZeroI16()` | `NonZeroI16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI32.clone` | `NonZeroI32()` | `NonZeroI32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI64.clone` | `NonZeroI64()` | `NonZeroI64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroI8.clone` | `NonZeroI8()` | `NonZeroI8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroISize.clone` | `NonZeroISize()` | `NonZeroISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU128.clone` | `NonZeroU128()` | `NonZeroU128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU16.clone` | `NonZeroU16()` | `NonZeroU16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU32.clone` | `NonZeroU32()` | `NonZeroU32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU64.clone` | `NonZeroU64()` | `NonZeroU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroU8.clone` | `NonZeroU8()` | `NonZeroU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.NonZeroUSize.clone` | `NonZeroUSize()` | `NonZeroUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI128.clone` | `SaturatingI128()` | `SaturatingI128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI16.clone` | `SaturatingI16()` | `SaturatingI16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI32.clone` | `SaturatingI32()` | `SaturatingI32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI64.clone` | `SaturatingI64()` | `SaturatingI64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingI8.clone` | `SaturatingI8()` | `SaturatingI8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingISize.clone` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU128.clone` | `SaturatingU128()` | `SaturatingU128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU16.clone` | `SaturatingU16()` | `SaturatingU16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU32.clone` | `SaturatingU32()` | `SaturatingU32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU64.clone` | `SaturatingU64()` | `SaturatingU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingU8.clone` | `SaturatingU8()` | `SaturatingU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.SaturatingUSize.clone` | `SaturatingUSize()` | `SaturatingUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI128.clone` | `WrappingI128()` | `WrappingI128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI16.clone` | `WrappingI16()` | `WrappingI16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI32.clone` | `WrappingI32()` | `WrappingI32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI64.clone` | `WrappingI64()` | `WrappingI64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingI8.clone` | `WrappingI8()` | `WrappingI8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingISize.clone` | `WrappingISize()` | `WrappingISize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU128.clone` | `WrappingU128()` | `WrappingU128()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU16.clone` | `WrappingU16()` | `WrappingU16()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU32.clone` | `WrappingU32()` | `WrappingU32()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU64.clone` | `WrappingU64()` | `WrappingU64()` | same |
@@ -5018,31 +5349,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.U8.clone` | `byte(byte)` | `byte(byte)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.USize.clone` | `long(long)` | `long(long)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.cmp.Ordering.clamp` | `Ordering(Ordering, Ordering)` | `Ordering(Ordering, Ordering)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI128.clamp` | `NonZeroI128(NonZeroI128, NonZeroI128)` | `NonZeroI128(NonZeroI128, NonZeroI128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI16.clamp` | `NonZeroI16(NonZeroI16, NonZeroI16)` | `NonZeroI16(NonZeroI16, NonZeroI16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI32.clamp` | `NonZeroI32(NonZeroI32, NonZeroI32)` | `NonZeroI32(NonZeroI32, NonZeroI32)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI64.clamp` | `NonZeroI64(NonZeroI64, NonZeroI64)` | `NonZeroI64(NonZeroI64, NonZeroI64)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroI8.clamp` | `NonZeroI8(NonZeroI8, NonZeroI8)` | `NonZeroI8(NonZeroI8, NonZeroI8)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroISize.clamp` | `NonZeroISize(NonZeroISize, NonZeroISize)` | `NonZeroISize(NonZeroISize, NonZeroISize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU128.clamp` | `NonZeroU128(NonZeroU128, NonZeroU128)` | `NonZeroU128(NonZeroU128, NonZeroU128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU16.clamp` | `NonZeroU16(NonZeroU16, NonZeroU16)` | `NonZeroU16(NonZeroU16, NonZeroU16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU32.clamp` | `NonZeroU32(NonZeroU32, NonZeroU32)` | `NonZeroU32(NonZeroU32, NonZeroU32)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU64.clamp` | `NonZeroU64(NonZeroU64, NonZeroU64)` | `NonZeroU64(NonZeroU64, NonZeroU64)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroU8.clamp` | `NonZeroU8(NonZeroU8, NonZeroU8)` | `NonZeroU8(NonZeroU8, NonZeroU8)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.NonZeroUSize.clamp` | `NonZeroUSize(NonZeroUSize, NonZeroUSize)` | `NonZeroUSize(NonZeroUSize, NonZeroUSize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI128.clamp` | `SaturatingI128(SaturatingI128, SaturatingI128)` | `SaturatingI128(SaturatingI128, SaturatingI128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI16.clamp` | `SaturatingI16(SaturatingI16, SaturatingI16)` | `SaturatingI16(SaturatingI16, SaturatingI16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI32.clamp` | `SaturatingI32(SaturatingI32, SaturatingI32)` | `SaturatingI32(SaturatingI32, SaturatingI32)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI64.clamp` | `SaturatingI64(SaturatingI64, SaturatingI64)` | `SaturatingI64(SaturatingI64, SaturatingI64)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingI8.clamp` | `SaturatingI8(SaturatingI8, SaturatingI8)` | `SaturatingI8(SaturatingI8, SaturatingI8)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingISize.clamp` | `SaturatingISize(SaturatingISize, SaturatingISize)` | `SaturatingISize(SaturatingISize, SaturatingISize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU128.clamp` | `SaturatingU128(SaturatingU128, SaturatingU128)` | `SaturatingU128(SaturatingU128, SaturatingU128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU16.clamp` | `SaturatingU16(SaturatingU16, SaturatingU16)` | `SaturatingU16(SaturatingU16, SaturatingU16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU32.clamp` | `SaturatingU32(SaturatingU32, SaturatingU32)` | `SaturatingU32(SaturatingU32, SaturatingU32)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU64.clamp` | `SaturatingU64(SaturatingU64, SaturatingU64)` | `SaturatingU64(SaturatingU64, SaturatingU64)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingU8.clamp` | `SaturatingU8(SaturatingU8, SaturatingU8)` | `SaturatingU8(SaturatingU8, SaturatingU8)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.SaturatingUSize.clamp` | `SaturatingUSize(SaturatingUSize, SaturatingUSize)` | `SaturatingUSize(SaturatingUSize, SaturatingUSize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI128.clamp` | `WrappingI128(WrappingI128, WrappingI128)` | `WrappingI128(WrappingI128, WrappingI128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI16.clamp` | `WrappingI16(WrappingI16, WrappingI16)` | `WrappingI16(WrappingI16, WrappingI16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI32.clamp` | `WrappingI32(WrappingI32, WrappingI32)` | `WrappingI32(WrappingI32, WrappingI32)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI64.clamp` | `WrappingI64(WrappingI64, WrappingI64)` | `WrappingI64(WrappingI64, WrappingI64)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingI8.clamp` | `WrappingI8(WrappingI8, WrappingI8)` | `WrappingI8(WrappingI8, WrappingI8)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingISize.clamp` | `WrappingISize(WrappingISize, WrappingISize)` | `WrappingISize(WrappingISize, WrappingISize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU128.clamp` | `WrappingU128(WrappingU128, WrappingU128)` | `WrappingU128(WrappingU128, WrappingU128)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU16.clamp` | `WrappingU16(WrappingU16, WrappingU16)` | `WrappingU16(WrappingU16, WrappingU16)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU32.clamp` | `WrappingU32(WrappingU32, WrappingU32)` | `WrappingU32(WrappingU32, WrappingU32)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU64.clamp` | `WrappingU64(WrappingU64, WrappingU64)` | `WrappingU64(WrappingU64, WrappingU64)` | same |
@@ -5062,31 +5399,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.U8.clamp` | `byte(byte, byte, byte)` | `byte(byte, byte, byte)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.USize.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI128.cmp` | `Ordering(NonZeroI128)` | `Ordering(NonZeroI128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI16.cmp` | `Ordering(NonZeroI16)` | `Ordering(NonZeroI16)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI32.cmp` | `Ordering(NonZeroI32)` | `Ordering(NonZeroI32)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI64.cmp` | `Ordering(NonZeroI64)` | `Ordering(NonZeroI64)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroI8.cmp` | `Ordering(NonZeroI8)` | `Ordering(NonZeroI8)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroISize.cmp` | `Ordering(NonZeroISize)` | `Ordering(NonZeroISize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU128.cmp` | `Ordering(NonZeroU128)` | `Ordering(NonZeroU128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU16.cmp` | `Ordering(NonZeroU16)` | `Ordering(NonZeroU16)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU32.cmp` | `Ordering(NonZeroU32)` | `Ordering(NonZeroU32)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU64.cmp` | `Ordering(NonZeroU64)` | `Ordering(NonZeroU64)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroU8.cmp` | `Ordering(NonZeroU8)` | `Ordering(NonZeroU8)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.NonZeroUSize.cmp` | `Ordering(NonZeroUSize)` | `Ordering(NonZeroUSize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI128.cmp` | `Ordering(SaturatingI128)` | `Ordering(SaturatingI128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI16.cmp` | `Ordering(SaturatingI16)` | `Ordering(SaturatingI16)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI32.cmp` | `Ordering(SaturatingI32)` | `Ordering(SaturatingI32)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI64.cmp` | `Ordering(SaturatingI64)` | `Ordering(SaturatingI64)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingI8.cmp` | `Ordering(SaturatingI8)` | `Ordering(SaturatingI8)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingISize.cmp` | `Ordering(SaturatingISize)` | `Ordering(SaturatingISize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU128.cmp` | `Ordering(SaturatingU128)` | `Ordering(SaturatingU128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU16.cmp` | `Ordering(SaturatingU16)` | `Ordering(SaturatingU16)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU32.cmp` | `Ordering(SaturatingU32)` | `Ordering(SaturatingU32)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU64.cmp` | `Ordering(SaturatingU64)` | `Ordering(SaturatingU64)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingU8.cmp` | `Ordering(SaturatingU8)` | `Ordering(SaturatingU8)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.SaturatingUSize.cmp` | `Ordering(SaturatingUSize)` | `Ordering(SaturatingUSize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI128.cmp` | `Ordering(WrappingI128)` | `Ordering(WrappingI128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI16.cmp` | `Ordering(WrappingI16)` | `Ordering(WrappingI16)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI32.cmp` | `Ordering(WrappingI32)` | `Ordering(WrappingI32)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI64.cmp` | `Ordering(WrappingI64)` | `Ordering(WrappingI64)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingI8.cmp` | `Ordering(WrappingI8)` | `Ordering(WrappingI8)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingISize.cmp` | `Ordering(WrappingISize)` | `Ordering(WrappingISize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU128.cmp` | `Ordering(WrappingU128)` | `Ordering(WrappingU128)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU16.cmp` | `Ordering(WrappingU16)` | `Ordering(WrappingU16)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU32.cmp` | `Ordering(WrappingU32)` | `Ordering(WrappingU32)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU64.cmp` | `Ordering(WrappingU64)` | `Ordering(WrappingU64)` | same |
@@ -5106,31 +5449,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.U8.cmp` | `Ordering(byte, byte)` | `Ordering(byte, byte)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.USize.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI128.max` | `NonZeroI128(NonZeroI128)` | `NonZeroI128(NonZeroI128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI16.max` | `NonZeroI16(NonZeroI16)` | `NonZeroI16(NonZeroI16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI32.max` | `NonZeroI32(NonZeroI32)` | `NonZeroI32(NonZeroI32)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI64.max` | `NonZeroI64(NonZeroI64)` | `NonZeroI64(NonZeroI64)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroI8.max` | `NonZeroI8(NonZeroI8)` | `NonZeroI8(NonZeroI8)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroISize.max` | `NonZeroISize(NonZeroISize)` | `NonZeroISize(NonZeroISize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU128.max` | `NonZeroU128(NonZeroU128)` | `NonZeroU128(NonZeroU128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU16.max` | `NonZeroU16(NonZeroU16)` | `NonZeroU16(NonZeroU16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU32.max` | `NonZeroU32(NonZeroU32)` | `NonZeroU32(NonZeroU32)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU64.max` | `NonZeroU64(NonZeroU64)` | `NonZeroU64(NonZeroU64)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroU8.max` | `NonZeroU8(NonZeroU8)` | `NonZeroU8(NonZeroU8)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.NonZeroUSize.max` | `NonZeroUSize(NonZeroUSize)` | `NonZeroUSize(NonZeroUSize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI128.max` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI16.max` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI32.max` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI64.max` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingI8.max` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingISize.max` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU128.max` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU16.max` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU32.max` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU64.max` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingU8.max` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.SaturatingUSize.max` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI128.max` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI16.max` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI32.max` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI64.max` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingI8.max` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingISize.max` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU128.max` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU16.max` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU32.max` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU64.max` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -5150,31 +5499,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.U8.max` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.USize.max` | `long(long, long)` | `long(long, long)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.cmp.Ordering.min` | `Ordering(Ordering)` | `Ordering(Ordering)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI128.min` | `NonZeroI128(NonZeroI128)` | `NonZeroI128(NonZeroI128)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI16.min` | `NonZeroI16(NonZeroI16)` | `NonZeroI16(NonZeroI16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI32.min` | `NonZeroI32(NonZeroI32)` | `NonZeroI32(NonZeroI32)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI64.min` | `NonZeroI64(NonZeroI64)` | `NonZeroI64(NonZeroI64)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroI8.min` | `NonZeroI8(NonZeroI8)` | `NonZeroI8(NonZeroI8)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroISize.min` | `NonZeroISize(NonZeroISize)` | `NonZeroISize(NonZeroISize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU128.min` | `NonZeroU128(NonZeroU128)` | `NonZeroU128(NonZeroU128)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU16.min` | `NonZeroU16(NonZeroU16)` | `NonZeroU16(NonZeroU16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU32.min` | `NonZeroU32(NonZeroU32)` | `NonZeroU32(NonZeroU32)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU64.min` | `NonZeroU64(NonZeroU64)` | `NonZeroU64(NonZeroU64)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroU8.min` | `NonZeroU8(NonZeroU8)` | `NonZeroU8(NonZeroU8)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.NonZeroUSize.min` | `NonZeroUSize(NonZeroUSize)` | `NonZeroUSize(NonZeroUSize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI128.min` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI16.min` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI32.min` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI64.min` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingI8.min` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingISize.min` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU128.min` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU16.min` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU32.min` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU64.min` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingU8.min` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.SaturatingUSize.min` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI128.min` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI16.min` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI32.min` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI64.min` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingI8.min` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingISize.min` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU128.min` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU16.min` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU32.min` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU64.min` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -5215,31 +5570,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecU8.eq` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.alloc.vec.VecUSize.eq` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI128.eq` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI16.eq` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI32.eq` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI64.eq` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroI8.eq` | `boolean(NonZeroI8)` | `boolean(NonZeroI8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroISize.eq` | `boolean(NonZeroISize)` | `boolean(NonZeroISize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU128.eq` | `boolean(NonZeroU128)` | `boolean(NonZeroU128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU16.eq` | `boolean(NonZeroU16)` | `boolean(NonZeroU16)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU32.eq` | `boolean(NonZeroU32)` | `boolean(NonZeroU32)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU64.eq` | `boolean(NonZeroU64)` | `boolean(NonZeroU64)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroU8.eq` | `boolean(NonZeroU8)` | `boolean(NonZeroU8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.NonZeroUSize.eq` | `boolean(NonZeroUSize)` | `boolean(NonZeroUSize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI128.eq` | `boolean(SaturatingI128)` | `boolean(SaturatingI128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI16.eq` | `boolean(SaturatingI16)` | `boolean(SaturatingI16)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI32.eq` | `boolean(SaturatingI32)` | `boolean(SaturatingI32)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI64.eq` | `boolean(SaturatingI64)` | `boolean(SaturatingI64)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingI8.eq` | `boolean(SaturatingI8)` | `boolean(SaturatingI8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingISize.eq` | `boolean(SaturatingISize)` | `boolean(SaturatingISize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU128.eq` | `boolean(SaturatingU128)` | `boolean(SaturatingU128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU16.eq` | `boolean(SaturatingU16)` | `boolean(SaturatingU16)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU32.eq` | `boolean(SaturatingU32)` | `boolean(SaturatingU32)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU64.eq` | `boolean(SaturatingU64)` | `boolean(SaturatingU64)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingU8.eq` | `boolean(SaturatingU8)` | `boolean(SaturatingU8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.SaturatingUSize.eq` | `boolean(SaturatingUSize)` | `boolean(SaturatingUSize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI128.eq` | `boolean(WrappingI128)` | `boolean(WrappingI128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI16.eq` | `boolean(WrappingI16)` | `boolean(WrappingI16)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI32.eq` | `boolean(WrappingI32)` | `boolean(WrappingI32)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI64.eq` | `boolean(WrappingI64)` | `boolean(WrappingI64)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingI8.eq` | `boolean(WrappingI8)` | `boolean(WrappingI8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingISize.eq` | `boolean(WrappingISize)` | `boolean(WrappingISize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU128.eq` | `boolean(WrappingU128)` | `boolean(WrappingU128)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU16.eq` | `boolean(WrappingU16)` | `boolean(WrappingU16)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU32.eq` | `boolean(WrappingU32)` | `boolean(WrappingU32)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU64.eq` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
@@ -5293,31 +5654,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecU8.ne` | `no rule: ByteStr: no Java class is tagged for this Rust type` | `boolean(VecU8)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.alloc.vec.VecUSize.ne` | `no rule: Vec: no Java class is tagged for this Rust type` | `boolean(VecUSize)` | differs, stated |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI128.ne` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI16.ne` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI32.ne` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI64.ne` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroI8.ne` | `boolean(NonZeroI8)` | `boolean(NonZeroI8)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroISize.ne` | `boolean(NonZeroISize)` | `boolean(NonZeroISize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU128.ne` | `boolean(NonZeroU128)` | `boolean(NonZeroU128)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU16.ne` | `boolean(NonZeroU16)` | `boolean(NonZeroU16)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU32.ne` | `boolean(NonZeroU32)` | `boolean(NonZeroU32)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU64.ne` | `boolean(NonZeroU64)` | `boolean(NonZeroU64)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroU8.ne` | `boolean(NonZeroU8)` | `boolean(NonZeroU8)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.NonZeroUSize.ne` | `boolean(NonZeroUSize)` | `boolean(NonZeroUSize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI128.ne` | `boolean(SaturatingI128)` | `boolean(SaturatingI128)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI16.ne` | `boolean(SaturatingI16)` | `boolean(SaturatingI16)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI32.ne` | `boolean(SaturatingI32)` | `boolean(SaturatingI32)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI64.ne` | `boolean(SaturatingI64)` | `boolean(SaturatingI64)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingI8.ne` | `boolean(SaturatingI8)` | `boolean(SaturatingI8)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingISize.ne` | `boolean(SaturatingISize)` | `boolean(SaturatingISize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU128.ne` | `boolean(SaturatingU128)` | `boolean(SaturatingU128)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU16.ne` | `boolean(SaturatingU16)` | `boolean(SaturatingU16)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU32.ne` | `boolean(SaturatingU32)` | `boolean(SaturatingU32)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU64.ne` | `boolean(SaturatingU64)` | `boolean(SaturatingU64)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingU8.ne` | `boolean(SaturatingU8)` | `boolean(SaturatingU8)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.SaturatingUSize.ne` | `boolean(SaturatingUSize)` | `boolean(SaturatingUSize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI128.ne` | `boolean(WrappingI128)` | `boolean(WrappingI128)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI16.ne` | `boolean(WrappingI16)` | `boolean(WrappingI16)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI32.ne` | `boolean(WrappingI32)` | `boolean(WrappingI32)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI64.ne` | `boolean(WrappingI64)` | `boolean(WrappingI64)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingI8.ne` | `boolean(WrappingI8)` | `boolean(WrappingI8)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingISize.ne` | `boolean(WrappingISize)` | `boolean(WrappingISize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU128.ne` | `boolean(WrappingU128)` | `boolean(WrappingU128)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU16.ne` | `boolean(WrappingU16)` | `boolean(WrappingU16)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU32.ne` | `boolean(WrappingU32)` | `boolean(WrappingU32)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU64.ne` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
@@ -5359,31 +5726,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.U8.ne` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.USize.ne` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.cmp.Ordering.ge` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI128.ge` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI16.ge` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI32.ge` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI64.ge` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroI8.ge` | `boolean(NonZeroI8)` | `boolean(NonZeroI8)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroISize.ge` | `boolean(NonZeroISize)` | `boolean(NonZeroISize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU128.ge` | `boolean(NonZeroU128)` | `boolean(NonZeroU128)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU16.ge` | `boolean(NonZeroU16)` | `boolean(NonZeroU16)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU32.ge` | `boolean(NonZeroU32)` | `boolean(NonZeroU32)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU64.ge` | `boolean(NonZeroU64)` | `boolean(NonZeroU64)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroU8.ge` | `boolean(NonZeroU8)` | `boolean(NonZeroU8)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.NonZeroUSize.ge` | `boolean(NonZeroUSize)` | `boolean(NonZeroUSize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI128.ge` | `boolean(SaturatingI128)` | `boolean(SaturatingI128)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI16.ge` | `boolean(SaturatingI16)` | `boolean(SaturatingI16)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI32.ge` | `boolean(SaturatingI32)` | `boolean(SaturatingI32)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI64.ge` | `boolean(SaturatingI64)` | `boolean(SaturatingI64)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingI8.ge` | `boolean(SaturatingI8)` | `boolean(SaturatingI8)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingISize.ge` | `boolean(SaturatingISize)` | `boolean(SaturatingISize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU128.ge` | `boolean(SaturatingU128)` | `boolean(SaturatingU128)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU16.ge` | `boolean(SaturatingU16)` | `boolean(SaturatingU16)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU32.ge` | `boolean(SaturatingU32)` | `boolean(SaturatingU32)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU64.ge` | `boolean(SaturatingU64)` | `boolean(SaturatingU64)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingU8.ge` | `boolean(SaturatingU8)` | `boolean(SaturatingU8)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.SaturatingUSize.ge` | `boolean(SaturatingUSize)` | `boolean(SaturatingUSize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI128.ge` | `boolean(WrappingI128)` | `boolean(WrappingI128)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI16.ge` | `boolean(WrappingI16)` | `boolean(WrappingI16)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI32.ge` | `boolean(WrappingI32)` | `boolean(WrappingI32)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI64.ge` | `boolean(WrappingI64)` | `boolean(WrappingI64)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingI8.ge` | `boolean(WrappingI8)` | `boolean(WrappingI8)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingISize.ge` | `boolean(WrappingISize)` | `boolean(WrappingISize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU128.ge` | `boolean(WrappingU128)` | `boolean(WrappingU128)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU16.ge` | `boolean(WrappingU16)` | `boolean(WrappingU16)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU32.ge` | `boolean(WrappingU32)` | `boolean(WrappingU32)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU64.ge` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
@@ -5405,31 +5778,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.U8.ge` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.USize.ge` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.cmp.Ordering.gt` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI128.gt` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI16.gt` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI32.gt` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI64.gt` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroI8.gt` | `boolean(NonZeroI8)` | `boolean(NonZeroI8)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroISize.gt` | `boolean(NonZeroISize)` | `boolean(NonZeroISize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU128.gt` | `boolean(NonZeroU128)` | `boolean(NonZeroU128)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU16.gt` | `boolean(NonZeroU16)` | `boolean(NonZeroU16)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU32.gt` | `boolean(NonZeroU32)` | `boolean(NonZeroU32)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU64.gt` | `boolean(NonZeroU64)` | `boolean(NonZeroU64)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroU8.gt` | `boolean(NonZeroU8)` | `boolean(NonZeroU8)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.NonZeroUSize.gt` | `boolean(NonZeroUSize)` | `boolean(NonZeroUSize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI128.gt` | `boolean(SaturatingI128)` | `boolean(SaturatingI128)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI16.gt` | `boolean(SaturatingI16)` | `boolean(SaturatingI16)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI32.gt` | `boolean(SaturatingI32)` | `boolean(SaturatingI32)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI64.gt` | `boolean(SaturatingI64)` | `boolean(SaturatingI64)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingI8.gt` | `boolean(SaturatingI8)` | `boolean(SaturatingI8)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingISize.gt` | `boolean(SaturatingISize)` | `boolean(SaturatingISize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU128.gt` | `boolean(SaturatingU128)` | `boolean(SaturatingU128)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU16.gt` | `boolean(SaturatingU16)` | `boolean(SaturatingU16)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU32.gt` | `boolean(SaturatingU32)` | `boolean(SaturatingU32)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU64.gt` | `boolean(SaturatingU64)` | `boolean(SaturatingU64)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingU8.gt` | `boolean(SaturatingU8)` | `boolean(SaturatingU8)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.SaturatingUSize.gt` | `boolean(SaturatingUSize)` | `boolean(SaturatingUSize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI128.gt` | `boolean(WrappingI128)` | `boolean(WrappingI128)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI16.gt` | `boolean(WrappingI16)` | `boolean(WrappingI16)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI32.gt` | `boolean(WrappingI32)` | `boolean(WrappingI32)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI64.gt` | `boolean(WrappingI64)` | `boolean(WrappingI64)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingI8.gt` | `boolean(WrappingI8)` | `boolean(WrappingI8)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingISize.gt` | `boolean(WrappingISize)` | `boolean(WrappingISize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU128.gt` | `boolean(WrappingU128)` | `boolean(WrappingU128)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU16.gt` | `boolean(WrappingU16)` | `boolean(WrappingU16)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU32.gt` | `boolean(WrappingU32)` | `boolean(WrappingU32)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU64.gt` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
@@ -5451,31 +5830,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.U8.gt` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.USize.gt` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.cmp.Ordering.le` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI128.le` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI16.le` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI32.le` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI64.le` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroI8.le` | `boolean(NonZeroI8)` | `boolean(NonZeroI8)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroISize.le` | `boolean(NonZeroISize)` | `boolean(NonZeroISize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU128.le` | `boolean(NonZeroU128)` | `boolean(NonZeroU128)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU16.le` | `boolean(NonZeroU16)` | `boolean(NonZeroU16)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU32.le` | `boolean(NonZeroU32)` | `boolean(NonZeroU32)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU64.le` | `boolean(NonZeroU64)` | `boolean(NonZeroU64)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroU8.le` | `boolean(NonZeroU8)` | `boolean(NonZeroU8)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.NonZeroUSize.le` | `boolean(NonZeroUSize)` | `boolean(NonZeroUSize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI128.le` | `boolean(SaturatingI128)` | `boolean(SaturatingI128)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI16.le` | `boolean(SaturatingI16)` | `boolean(SaturatingI16)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI32.le` | `boolean(SaturatingI32)` | `boolean(SaturatingI32)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI64.le` | `boolean(SaturatingI64)` | `boolean(SaturatingI64)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingI8.le` | `boolean(SaturatingI8)` | `boolean(SaturatingI8)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingISize.le` | `boolean(SaturatingISize)` | `boolean(SaturatingISize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU128.le` | `boolean(SaturatingU128)` | `boolean(SaturatingU128)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU16.le` | `boolean(SaturatingU16)` | `boolean(SaturatingU16)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU32.le` | `boolean(SaturatingU32)` | `boolean(SaturatingU32)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU64.le` | `boolean(SaturatingU64)` | `boolean(SaturatingU64)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingU8.le` | `boolean(SaturatingU8)` | `boolean(SaturatingU8)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.SaturatingUSize.le` | `boolean(SaturatingUSize)` | `boolean(SaturatingUSize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI128.le` | `boolean(WrappingI128)` | `boolean(WrappingI128)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI16.le` | `boolean(WrappingI16)` | `boolean(WrappingI16)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI32.le` | `boolean(WrappingI32)` | `boolean(WrappingI32)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI64.le` | `boolean(WrappingI64)` | `boolean(WrappingI64)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingI8.le` | `boolean(WrappingI8)` | `boolean(WrappingI8)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingISize.le` | `boolean(WrappingISize)` | `boolean(WrappingISize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU128.le` | `boolean(WrappingU128)` | `boolean(WrappingU128)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU16.le` | `boolean(WrappingU16)` | `boolean(WrappingU16)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU32.le` | `boolean(WrappingU32)` | `boolean(WrappingU32)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU64.le` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
@@ -5497,31 +5882,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.U8.le` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.USize.le` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.cmp.Ordering.lt` | `boolean(Ordering)` | `boolean(Ordering)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI128.lt` | `boolean(NonZeroI128)` | `boolean(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI16.lt` | `boolean(NonZeroI16)` | `boolean(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI32.lt` | `boolean(NonZeroI32)` | `boolean(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI64.lt` | `boolean(NonZeroI64)` | `boolean(NonZeroI64)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroI8.lt` | `boolean(NonZeroI8)` | `boolean(NonZeroI8)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroISize.lt` | `boolean(NonZeroISize)` | `boolean(NonZeroISize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU128.lt` | `boolean(NonZeroU128)` | `boolean(NonZeroU128)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU16.lt` | `boolean(NonZeroU16)` | `boolean(NonZeroU16)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU32.lt` | `boolean(NonZeroU32)` | `boolean(NonZeroU32)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU64.lt` | `boolean(NonZeroU64)` | `boolean(NonZeroU64)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroU8.lt` | `boolean(NonZeroU8)` | `boolean(NonZeroU8)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.NonZeroUSize.lt` | `boolean(NonZeroUSize)` | `boolean(NonZeroUSize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI128.lt` | `boolean(SaturatingI128)` | `boolean(SaturatingI128)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI16.lt` | `boolean(SaturatingI16)` | `boolean(SaturatingI16)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI32.lt` | `boolean(SaturatingI32)` | `boolean(SaturatingI32)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI64.lt` | `boolean(SaturatingI64)` | `boolean(SaturatingI64)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingI8.lt` | `boolean(SaturatingI8)` | `boolean(SaturatingI8)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingISize.lt` | `boolean(SaturatingISize)` | `boolean(SaturatingISize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU128.lt` | `boolean(SaturatingU128)` | `boolean(SaturatingU128)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU16.lt` | `boolean(SaturatingU16)` | `boolean(SaturatingU16)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU32.lt` | `boolean(SaturatingU32)` | `boolean(SaturatingU32)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU64.lt` | `boolean(SaturatingU64)` | `boolean(SaturatingU64)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingU8.lt` | `boolean(SaturatingU8)` | `boolean(SaturatingU8)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.SaturatingUSize.lt` | `boolean(SaturatingUSize)` | `boolean(SaturatingUSize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI128.lt` | `boolean(WrappingI128)` | `boolean(WrappingI128)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI16.lt` | `boolean(WrappingI16)` | `boolean(WrappingI16)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI32.lt` | `boolean(WrappingI32)` | `boolean(WrappingI32)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI64.lt` | `boolean(WrappingI64)` | `boolean(WrappingI64)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingI8.lt` | `boolean(WrappingI8)` | `boolean(WrappingI8)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingISize.lt` | `boolean(WrappingISize)` | `boolean(WrappingISize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU128.lt` | `boolean(WrappingU128)` | `boolean(WrappingU128)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU16.lt` | `boolean(WrappingU16)` | `boolean(WrappingU16)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU32.lt` | `boolean(WrappingU32)` | `boolean(WrappingU32)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU64.lt` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
@@ -5543,31 +5934,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.U8.lt` | `boolean(byte, byte)` | `boolean(byte, byte)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.USize.lt` | `boolean(long, long)` | `boolean(long, long)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.cmp.Ordering.partialCmp` | `Option<Ordering>(Ordering)` | `Option<Ordering>(Ordering)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI128.partialCmp` | `Option<Ordering>(NonZeroI128)` | `Option<Ordering>(NonZeroI128)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI16.partialCmp` | `Option<Ordering>(NonZeroI16)` | `Option<Ordering>(NonZeroI16)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI32.partialCmp` | `Option<Ordering>(NonZeroI32)` | `Option<Ordering>(NonZeroI32)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI64.partialCmp` | `Option<Ordering>(NonZeroI64)` | `Option<Ordering>(NonZeroI64)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroI8.partialCmp` | `Option<Ordering>(NonZeroI8)` | `Option<Ordering>(NonZeroI8)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroISize.partialCmp` | `Option<Ordering>(NonZeroISize)` | `Option<Ordering>(NonZeroISize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU128.partialCmp` | `Option<Ordering>(NonZeroU128)` | `Option<Ordering>(NonZeroU128)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU16.partialCmp` | `Option<Ordering>(NonZeroU16)` | `Option<Ordering>(NonZeroU16)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU32.partialCmp` | `Option<Ordering>(NonZeroU32)` | `Option<Ordering>(NonZeroU32)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU64.partialCmp` | `Option<Ordering>(NonZeroU64)` | `Option<Ordering>(NonZeroU64)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroU8.partialCmp` | `Option<Ordering>(NonZeroU8)` | `Option<Ordering>(NonZeroU8)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.NonZeroUSize.partialCmp` | `Option<Ordering>(NonZeroUSize)` | `Option<Ordering>(NonZeroUSize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI128.partialCmp` | `Option<Ordering>(SaturatingI128)` | `Option<Ordering>(SaturatingI128)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI16.partialCmp` | `Option<Ordering>(SaturatingI16)` | `Option<Ordering>(SaturatingI16)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI32.partialCmp` | `Option<Ordering>(SaturatingI32)` | `Option<Ordering>(SaturatingI32)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI64.partialCmp` | `Option<Ordering>(SaturatingI64)` | `Option<Ordering>(SaturatingI64)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingI8.partialCmp` | `Option<Ordering>(SaturatingI8)` | `Option<Ordering>(SaturatingI8)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingISize.partialCmp` | `Option<Ordering>(SaturatingISize)` | `Option<Ordering>(SaturatingISize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU128.partialCmp` | `Option<Ordering>(SaturatingU128)` | `Option<Ordering>(SaturatingU128)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU16.partialCmp` | `Option<Ordering>(SaturatingU16)` | `Option<Ordering>(SaturatingU16)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU32.partialCmp` | `Option<Ordering>(SaturatingU32)` | `Option<Ordering>(SaturatingU32)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU64.partialCmp` | `Option<Ordering>(SaturatingU64)` | `Option<Ordering>(SaturatingU64)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingU8.partialCmp` | `Option<Ordering>(SaturatingU8)` | `Option<Ordering>(SaturatingU8)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.SaturatingUSize.partialCmp` | `Option<Ordering>(SaturatingUSize)` | `Option<Ordering>(SaturatingUSize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI128.partialCmp` | `Option<Ordering>(WrappingI128)` | `Option<Ordering>(WrappingI128)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI16.partialCmp` | `Option<Ordering>(WrappingI16)` | `Option<Ordering>(WrappingI16)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI32.partialCmp` | `Option<Ordering>(WrappingI32)` | `Option<Ordering>(WrappingI32)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI64.partialCmp` | `Option<Ordering>(WrappingI64)` | `Option<Ordering>(WrappingI64)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingI8.partialCmp` | `Option<Ordering>(WrappingI8)` | `Option<Ordering>(WrappingI8)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingISize.partialCmp` | `Option<Ordering>(WrappingISize)` | `Option<Ordering>(WrappingISize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU128.partialCmp` | `Option<Ordering>(WrappingU128)` | `Option<Ordering>(WrappingU128)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU16.partialCmp` | `Option<Ordering>(WrappingU16)` | `Option<Ordering>(WrappingU16)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU32.partialCmp` | `Option<Ordering>(WrappingU32)` | `Option<Ordering>(WrappingU32)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU64.partialCmp` | `Option<Ordering>(WrappingU64)` | `Option<Ordering>(WrappingU64)` | same |
@@ -5588,6 +5985,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U64.partialCmp` | `Option<Ordering>(long, long)` | `Option<Ordering>(long, long)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.U8.partialCmp` | `Option<Ordering>(byte, byte)` | `Option<Ordering>(byte, byte)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.USize.partialCmp` | `Option<Ordering>(long, long)` | `Option<Ordering>(long, long)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI16` | `NonZeroI128(NonZeroI16)` | `NonZeroI128(NonZeroI16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI32` | `NonZeroI128(NonZeroI32)` | `NonZeroI128(NonZeroI32)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI64` | `NonZeroI128(NonZeroI64)` | `NonZeroI128(NonZeroI64)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromI8` | `NonZeroI128(NonZeroI8)` | `NonZeroI128(NonZeroI8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromU16` | `NonZeroI128(NonZeroU16)` | `NonZeroI128(NonZeroU16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromU32` | `NonZeroI128(NonZeroU32)` | `NonZeroI128(NonZeroU32)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromU64` | `NonZeroI128(NonZeroU64)` | `NonZeroI128(NonZeroU64)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI128.fromU8` | `NonZeroI128(NonZeroU8)` | `NonZeroI128(NonZeroU8)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI16.fromI8` | `NonZeroI16(NonZeroI8)` | `NonZeroI16(NonZeroI8)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI16.fromU8` | `NonZeroI16(NonZeroU8)` | `NonZeroI16(NonZeroU8)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroI32.fromI16` | `NonZeroI32(NonZeroI16)` | `NonZeroI32(NonZeroI16)` | same |
@@ -5603,6 +6008,10 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromI16` | `NonZeroISize(NonZeroI16)` | `NonZeroISize(NonZeroI16)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromI8` | `NonZeroISize(NonZeroI8)` | `NonZeroISize(NonZeroI8)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroISize.fromU8` | `NonZeroISize(NonZeroU8)` | `NonZeroISize(NonZeroU8)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU128.fromU16` | `NonZeroU128(NonZeroU16)` | `NonZeroU128(NonZeroU16)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU128.fromU32` | `NonZeroU128(NonZeroU32)` | `NonZeroU128(NonZeroU32)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU128.fromU64` | `NonZeroU128(NonZeroU64)` | `NonZeroU128(NonZeroU64)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU128.fromU8` | `NonZeroU128(NonZeroU8)` | `NonZeroU128(NonZeroU8)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU16.fromU8` | `NonZeroU16(NonZeroU8)` | `NonZeroU16(NonZeroU8)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU32.fromU16` | `NonZeroU32(NonZeroU16)` | `NonZeroU32(NonZeroU16)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.core.num.NonZeroU32.fromU8` | `NonZeroU32(NonZeroU8)` | `NonZeroU32(NonZeroU8)` | same |
@@ -5624,6 +6033,15 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F64.fromU16` | `double(char)` | `double(char)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F64.fromU32` | `double(int)` | `double(int)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.F64.fromU8` | `double(byte)` | `double(byte)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromBool` | `I128(boolean)` | `I128(boolean)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromI16` | `I128(short)` | `I128(short)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromI32` | `I128(int)` | `I128(int)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromI64` | `I128(long)` | `I128(long)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromI8` | `I128(byte)` | `I128(byte)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromU16` | `I128(char)` | `I128(char)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromU32` | `I128(int)` | `I128(int)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromU64` | `I128(long)` | `I128(long)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.I128.fromU8` | `I128(byte)` | `I128(byte)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.I16.fromBool` | `short(boolean)` | `short(boolean)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.I16.fromI8` | `short(byte)` | `short(byte)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.I16.fromU8` | `short(byte)` | `short(byte)` | same |
@@ -5644,6 +6062,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI16` | `long(short)` | `long(short)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromI8` | `long(byte)` | `long(byte)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.ISize.fromU8` | `long(byte)` | `long(byte)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromBool` | `U128(boolean)` | `U128(boolean)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromChar` | `U128(int)` | `U128(int)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU16` | `U128(char)` | `U128(char)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU32` | `U128(int)` | `U128(int)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU64` | `U128(long)` | `U128(long)` | same |
+| `core::convert::From::from` | `dev.rjc.rust.primitive.U128.fromU8` | `U128(byte)` | `U128(byte)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U16.fromBool` | `char(boolean)` | `char(boolean)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U16.fromU8` | `char(byte)` | `char(byte)` | same |
 | `core::convert::From::from` | `dev.rjc.rust.primitive.U32.fromBool` | `int(boolean)` | `int(boolean)` | same |
@@ -5669,21 +6093,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecU64.default_` | `VecU64()` | `VecU64()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecU8.default_` | `VecU8()` | `VecU8()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.alloc.vec.VecUSize.default_` | `VecUSize()` | `VecUSize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI128.default_` | `SaturatingI128()` | `SaturatingI128()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI16.default_` | `SaturatingI16()` | `SaturatingI16()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI32.default_` | `SaturatingI32()` | `SaturatingI32()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI64.default_` | `SaturatingI64()` | `SaturatingI64()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingI8.default_` | `SaturatingI8()` | `SaturatingI8()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingISize.default_` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU128.default_` | `SaturatingU128()` | `SaturatingU128()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU16.default_` | `SaturatingU16()` | `SaturatingU16()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU32.default_` | `SaturatingU32()` | `SaturatingU32()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU64.default_` | `SaturatingU64()` | `SaturatingU64()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingU8.default_` | `SaturatingU8()` | `SaturatingU8()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.SaturatingUSize.default_` | `SaturatingUSize()` | `SaturatingUSize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI128.default_` | `WrappingI128()` | `WrappingI128()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI16.default_` | `WrappingI16()` | `WrappingI16()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI32.default_` | `WrappingI32()` | `WrappingI32()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI64.default_` | `WrappingI64()` | `WrappingI64()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingI8.default_` | `WrappingI8()` | `WrappingI8()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingISize.default_` | `WrappingISize()` | `WrappingISize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU128.default_` | `WrappingU128()` | `WrappingU128()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU16.default_` | `WrappingU16()` | `WrappingU16()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU32.default_` | `WrappingU32()` | `WrappingU32()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU64.default_` | `WrappingU64()` | `WrappingU64()` | same |
@@ -6222,26 +6650,47 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::sum` | `dev.rjc.rust.core.slice.IterUSize.sum` | `S()` | `long()` | differs, stated |
 | `core::iter::Peekable::next_if` | `dev.rjc.rust.core.iter.Peekable.nextIf` | `no rule: I::Item: associated type; I::Item: associated type` | `Option<T>(Predicate<T>)` | differs, stated |
 | `core::iter::Peekable::peek` | `dev.rjc.rust.core.iter.Peekable.peek` | `no rule: I::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI128.get` | `I128()` | `I128()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | `short()` | `short()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | `int()` | `int()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI64.get` | `long()` | `long()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI8.get` | `byte()` | `byte()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroISize.get` | `long()` | `long()` | same |
+| `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU128.get` | `U128()` | `U128()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU16.get` | `char()` | `char()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU32.get` | `int()` | `int()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU64.get` | `long()` | `long()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroU8.get` | `byte()` | `byte()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroUSize.get` | `long()` | `long()` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI128.new_` | `Option<NonZeroI128>(I128)` | `Option<NonZeroI128>(I128)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI16.new_` | `Option<NonZeroI16>(short)` | `Option<NonZeroI16>(short)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI32.new_` | `Option<NonZeroI32>(int)` | `Option<NonZeroI32>(int)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI64.new_` | `Option<NonZeroI64>(long)` | `Option<NonZeroI64>(long)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroI8.new_` | `Option<NonZeroI8>(byte)` | `Option<NonZeroI8>(byte)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroISize.new_` | `Option<NonZeroISize>(long)` | `Option<NonZeroISize>(long)` | same |
+| `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU128.new_` | `Option<NonZeroU128>(U128)` | `Option<NonZeroU128>(U128)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU16.new_` | `Option<NonZeroU16>(char)` | `Option<NonZeroU16>(char)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU32.new_` | `Option<NonZeroU32>(int)` | `Option<NonZeroU32>(int)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU64.new_` | `Option<NonZeroU64>(long)` | `Option<NonZeroU64>(long)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroU8.new_` | `Option<NonZeroU8>(byte)` | `Option<NonZeroU8>(byte)` | same |
 | `core::num::NonZero::new` | `dev.rjc.rust.core.num.NonZeroUSize.new_` | `Option<NonZeroUSize>(long)` | `Option<NonZeroUSize>(long)` | same |
+| `core::num::NonZero<i128>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI128.castUnsigned` | `NonZeroU128()` | `NonZeroU128()` | same |
+| `core::num::NonZero<i128>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI128.checkedAbs` | `Option<NonZeroI128>()` | `Option<NonZeroI128>()` | same |
+| `core::num::NonZero<i128>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI128.checkedMul` | `Option<NonZeroI128>(NonZeroI128)` | `Option<NonZeroI128>(NonZeroI128)` | same |
+| `core::num::NonZero<i128>::checked_neg` | `dev.rjc.rust.core.num.NonZeroI128.checkedNeg` | `Option<NonZeroI128>()` | `Option<NonZeroI128>()` | same |
+| `core::num::NonZero<i128>::checked_pow` | `dev.rjc.rust.core.num.NonZeroI128.checkedPow` | `Option<NonZeroI128>(int)` | `Option<NonZeroI128>(int)` | same |
+| `core::num::NonZero<i128>::count_ones` | `dev.rjc.rust.core.num.NonZeroI128.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<i128>::is_negative` | `dev.rjc.rust.core.num.NonZeroI128.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i128>::is_positive` | `dev.rjc.rust.core.num.NonZeroI128.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<i128>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroI128.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i128>::saturating_abs` | `dev.rjc.rust.core.num.NonZeroI128.saturatingAbs` | `NonZeroI128()` | `NonZeroI128()` | same |
+| `core::num::NonZero<i128>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroI128.saturatingMul` | `NonZeroI128(NonZeroI128)` | `NonZeroI128(NonZeroI128)` | same |
+| `core::num::NonZero<i128>::saturating_neg` | `dev.rjc.rust.core.num.NonZeroI128.saturatingNeg` | `NonZeroI128()` | `NonZeroI128()` | same |
+| `core::num::NonZero<i128>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroI128.saturatingPow` | `NonZeroI128(int)` | `NonZeroI128(int)` | same |
+| `core::num::NonZero<i128>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroI128.trailingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<i128>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroI128.unsignedAbs` | `NonZeroU128()` | `NonZeroU128()` | same |
+| `core::num::NonZero<i128>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroI128.wrappingAbs` | `NonZeroI128()` | `NonZeroI128()` | same |
+| `core::num::NonZero<i128>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroI128.wrappingNeg` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::num::NonZero<i16>::cast_unsigned` | `dev.rjc.rust.core.num.NonZeroI16.castUnsigned` | `NonZeroU16()` | `NonZeroU16()` | same |
 | `core::num::NonZero<i16>::checked_abs` | `dev.rjc.rust.core.num.NonZeroI16.checkedAbs` | `Option<NonZeroI16>()` | `Option<NonZeroI16>()` | same |
 | `core::num::NonZero<i16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroI16.checkedMul` | `Option<NonZeroI16>(NonZeroI16)` | `Option<NonZeroI16>(NonZeroI16)` | same |
@@ -6327,6 +6776,23 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero<isize>::unsigned_abs` | `dev.rjc.rust.core.num.NonZeroISize.unsignedAbs` | `NonZeroUSize()` | `NonZeroUSize()` | same |
 | `core::num::NonZero<isize>::wrapping_abs` | `dev.rjc.rust.core.num.NonZeroISize.wrappingAbs` | `NonZeroISize()` | `NonZeroISize()` | same |
 | `core::num::NonZero<isize>::wrapping_neg` | `dev.rjc.rust.core.num.NonZeroISize.wrappingNeg` | `NonZeroISize()` | `NonZeroISize()` | same |
+| `core::num::NonZero<u128>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU128.castSigned` | `NonZeroI128()` | `NonZeroI128()` | same |
+| `core::num::NonZero<u128>::checked_add` | `dev.rjc.rust.core.num.NonZeroU128.checkedAdd` | `Option<NonZeroU128>(U128)` | `Option<NonZeroU128>(U128)` | same |
+| `core::num::NonZero<u128>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU128.checkedMul` | `Option<NonZeroU128>(NonZeroU128)` | `Option<NonZeroU128>(NonZeroU128)` | same |
+| `core::num::NonZero<u128>::checked_next_power_of_two` | `dev.rjc.rust.core.num.NonZeroU128.checkedNextPowerOfTwo` | `Option<NonZeroU128>()` | `Option<NonZeroU128>()` | same |
+| `core::num::NonZero<u128>::checked_pow` | `dev.rjc.rust.core.num.NonZeroU128.checkedPow` | `Option<NonZeroU128>(int)` | `Option<NonZeroU128>(int)` | same |
+| `core::num::NonZero<u128>::count_ones` | `dev.rjc.rust.core.num.NonZeroU128.countOnes` | `NonZeroU32()` | `NonZeroU32()` | same |
+| `core::num::NonZero<u128>::div_ceil` | `dev.rjc.rust.core.num.NonZeroU128.divCeil` | `NonZeroU128(NonZeroU128)` | `NonZeroU128(NonZeroU128)` | same |
+| `core::num::NonZero<u128>::ilog10` | `dev.rjc.rust.core.num.NonZeroU128.ilog10` | `int()` | `int()` | same |
+| `core::num::NonZero<u128>::ilog2` | `dev.rjc.rust.core.num.NonZeroU128.ilog2` | `int()` | `int()` | same |
+| `core::num::NonZero<u128>::is_power_of_two` | `dev.rjc.rust.core.num.NonZeroU128.isPowerOfTwo` | `boolean()` | `boolean()` | same |
+| `core::num::NonZero<u128>::isqrt` | `dev.rjc.rust.core.num.NonZeroU128.isqrt` | `NonZeroU128()` | `NonZeroU128()` | same |
+| `core::num::NonZero<u128>::leading_zeros` | `dev.rjc.rust.core.num.NonZeroU128.leadingZeros` | `int()` | `int()` | same |
+| `core::num::NonZero<u128>::midpoint` | `dev.rjc.rust.core.num.NonZeroU128.midpoint` | `NonZeroU128(NonZeroU128)` | `NonZeroU128(NonZeroU128)` | same |
+| `core::num::NonZero<u128>::saturating_add` | `dev.rjc.rust.core.num.NonZeroU128.saturatingAdd` | `NonZeroU128(U128)` | `NonZeroU128(U128)` | same |
+| `core::num::NonZero<u128>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroU128.saturatingMul` | `NonZeroU128(NonZeroU128)` | `NonZeroU128(NonZeroU128)` | same |
+| `core::num::NonZero<u128>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroU128.saturatingPow` | `NonZeroU128(int)` | `NonZeroU128(int)` | same |
+| `core::num::NonZero<u128>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroU128.trailingZeros` | `int()` | `int()` | same |
 | `core::num::NonZero<u16>::cast_signed` | `dev.rjc.rust.core.num.NonZeroU16.castSigned` | `NonZeroI16()` | `NonZeroI16()` | same |
 | `core::num::NonZero<u16>::checked_add` | `dev.rjc.rust.core.num.NonZeroU16.checkedAdd` | `Option<NonZeroU16>(char)` | `Option<NonZeroU16>(char)` | same |
 | `core::num::NonZero<u16>::checked_mul` | `dev.rjc.rust.core.num.NonZeroU16.checkedMul` | `Option<NonZeroU16>(NonZeroU16)` | `Option<NonZeroU16>(NonZeroU16)` | same |
@@ -6412,6 +6878,24 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::NonZero<usize>::saturating_mul` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingMul` | `NonZeroUSize(NonZeroUSize)` | `NonZeroUSize(NonZeroUSize)` | same |
 | `core::num::NonZero<usize>::saturating_pow` | `dev.rjc.rust.core.num.NonZeroUSize.saturatingPow` | `NonZeroUSize(int)` | `NonZeroUSize(int)` | same |
 | `core::num::NonZero<usize>::trailing_zeros` | `dev.rjc.rust.core.num.NonZeroUSize.trailingZeros` | `int()` | `int()` | same |
+| `core::num::ParseIntError::kind` | `dev.rjc.rust.core.num.ParseIntError.kind` | `IntErrorKind()` | `IntErrorKind()` | same |
+| `core::num::Saturating<i128>::abs` | `dev.rjc.rust.core.num.SaturatingI128.abs` | `SaturatingI128()` | `SaturatingI128()` | same |
+| `core::num::Saturating<i128>::count_ones` | `dev.rjc.rust.core.num.SaturatingI128.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<i128>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI128.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i128>::from_be` | `dev.rjc.rust.core.num.SaturatingI128.fromBe` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
+| `core::num::Saturating<i128>::from_le` | `dev.rjc.rust.core.num.SaturatingI128.fromLe` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
+| `core::num::Saturating<i128>::is_negative` | `dev.rjc.rust.core.num.SaturatingI128.isNegative` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i128>::is_positive` | `dev.rjc.rust.core.num.SaturatingI128.isPositive` | `boolean()` | `boolean()` | same |
+| `core::num::Saturating<i128>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingI128.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<i128>::pow` | `dev.rjc.rust.core.num.SaturatingI128.pow` | `SaturatingI128(int)` | `SaturatingI128(int)` | same |
+| `core::num::Saturating<i128>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingI128.reverseBits` | `SaturatingI128()` | `SaturatingI128()` | same |
+| `core::num::Saturating<i128>::rotate_left` | `dev.rjc.rust.core.num.SaturatingI128.rotateLeft` | `SaturatingI128(int)` | `SaturatingI128(int)` | same |
+| `core::num::Saturating<i128>::rotate_right` | `dev.rjc.rust.core.num.SaturatingI128.rotateRight` | `SaturatingI128(int)` | `SaturatingI128(int)` | same |
+| `core::num::Saturating<i128>::signum` | `dev.rjc.rust.core.num.SaturatingI128.signum` | `SaturatingI128()` | `SaturatingI128()` | same |
+| `core::num::Saturating<i128>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingI128.swapBytes` | `SaturatingI128()` | `SaturatingI128()` | same |
+| `core::num::Saturating<i128>::to_be` | `dev.rjc.rust.core.num.SaturatingI128.toBe` | `SaturatingI128()` | `SaturatingI128()` | same |
+| `core::num::Saturating<i128>::to_le` | `dev.rjc.rust.core.num.SaturatingI128.toLe` | `SaturatingI128()` | `SaturatingI128()` | same |
+| `core::num::Saturating<i128>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingI128.trailingZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<i16>::abs` | `dev.rjc.rust.core.num.SaturatingI16.abs` | `SaturatingI16()` | `SaturatingI16()` | same |
 | `core::num::Saturating<i16>::count_ones` | `dev.rjc.rust.core.num.SaturatingI16.countOnes` | `int()` | `int()` | same |
 | `core::num::Saturating<i16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingI16.countZeros` | `int()` | `int()` | same |
@@ -6497,6 +6981,19 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<isize>::to_be` | `dev.rjc.rust.core.num.SaturatingISize.toBe` | `SaturatingISize()` | `SaturatingISize()` | same |
 | `core::num::Saturating<isize>::to_le` | `dev.rjc.rust.core.num.SaturatingISize.toLe` | `SaturatingISize()` | `SaturatingISize()` | same |
 | `core::num::Saturating<isize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingISize.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u128>::count_ones` | `dev.rjc.rust.core.num.SaturatingU128.countOnes` | `int()` | `int()` | same |
+| `core::num::Saturating<u128>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU128.countZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u128>::from_be` | `dev.rjc.rust.core.num.SaturatingU128.fromBe` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
+| `core::num::Saturating<u128>::from_le` | `dev.rjc.rust.core.num.SaturatingU128.fromLe` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
+| `core::num::Saturating<u128>::leading_zeros` | `dev.rjc.rust.core.num.SaturatingU128.leadingZeros` | `int()` | `int()` | same |
+| `core::num::Saturating<u128>::pow` | `dev.rjc.rust.core.num.SaturatingU128.pow` | `SaturatingU128(int)` | `SaturatingU128(int)` | same |
+| `core::num::Saturating<u128>::reverse_bits` | `dev.rjc.rust.core.num.SaturatingU128.reverseBits` | `SaturatingU128()` | `SaturatingU128()` | same |
+| `core::num::Saturating<u128>::rotate_left` | `dev.rjc.rust.core.num.SaturatingU128.rotateLeft` | `SaturatingU128(int)` | `SaturatingU128(int)` | same |
+| `core::num::Saturating<u128>::rotate_right` | `dev.rjc.rust.core.num.SaturatingU128.rotateRight` | `SaturatingU128(int)` | `SaturatingU128(int)` | same |
+| `core::num::Saturating<u128>::swap_bytes` | `dev.rjc.rust.core.num.SaturatingU128.swapBytes` | `SaturatingU128()` | `SaturatingU128()` | same |
+| `core::num::Saturating<u128>::to_be` | `dev.rjc.rust.core.num.SaturatingU128.toBe` | `SaturatingU128()` | `SaturatingU128()` | same |
+| `core::num::Saturating<u128>::to_le` | `dev.rjc.rust.core.num.SaturatingU128.toLe` | `SaturatingU128()` | `SaturatingU128()` | same |
+| `core::num::Saturating<u128>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingU128.trailingZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u16>::count_ones` | `dev.rjc.rust.core.num.SaturatingU16.countOnes` | `int()` | `int()` | same |
 | `core::num::Saturating<u16>::count_zeros` | `dev.rjc.rust.core.num.SaturatingU16.countZeros` | `int()` | `int()` | same |
 | `core::num::Saturating<u16>::from_be` | `dev.rjc.rust.core.num.SaturatingU16.fromBe` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
@@ -6562,31 +7059,37 @@ the method or its class; an unstated difference fails the gate.
 | `core::num::Saturating<usize>::to_be` | `dev.rjc.rust.core.num.SaturatingUSize.toBe` | `SaturatingUSize()` | `SaturatingUSize()` | same |
 | `core::num::Saturating<usize>::to_le` | `dev.rjc.rust.core.num.SaturatingUSize.toLe` | `SaturatingUSize()` | `SaturatingUSize()` | same |
 | `core::num::Saturating<usize>::trailing_zeros` | `dev.rjc.rust.core.num.SaturatingUSize.trailingZeros` | `int()` | `int()` | same |
+| `core::num::Wrapping<i128>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI128.reverseBits` | `WrappingI128()` | `WrappingI128()` | same |
 | `core::num::Wrapping<i16>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI16.reverseBits` | `WrappingI16()` | `WrappingI16()` | same |
 | `core::num::Wrapping<i32>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI32.reverseBits` | `WrappingI32()` | `WrappingI32()` | same |
 | `core::num::Wrapping<i64>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI64.reverseBits` | `WrappingI64()` | `WrappingI64()` | same |
 | `core::num::Wrapping<i8>::reverse_bits` | `dev.rjc.rust.core.num.WrappingI8.reverseBits` | `WrappingI8()` | `WrappingI8()` | same |
 | `core::num::Wrapping<isize>::reverse_bits` | `dev.rjc.rust.core.num.WrappingISize.reverseBits` | `WrappingISize()` | `WrappingISize()` | same |
+| `core::num::Wrapping<u128>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU128.reverseBits` | `WrappingU128()` | `WrappingU128()` | same |
 | `core::num::Wrapping<u16>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU16.reverseBits` | `WrappingU16()` | `WrappingU16()` | same |
 | `core::num::Wrapping<u32>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU32.reverseBits` | `WrappingU32()` | `WrappingU32()` | same |
 | `core::num::Wrapping<u64>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU64.reverseBits` | `WrappingU64()` | `WrappingU64()` | same |
 | `core::num::Wrapping<u8>::reverse_bits` | `dev.rjc.rust.core.num.WrappingU8.reverseBits` | `WrappingU8()` | `WrappingU8()` | same |
 | `core::num::Wrapping<usize>::reverse_bits` | `dev.rjc.rust.core.num.WrappingUSize.reverseBits` | `WrappingUSize()` | `WrappingUSize()` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI128.add` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI16.add` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI32.add` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI64.add` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingI8.add` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingISize.add` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU128.add` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU16.add` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU32.add` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU64.add` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingU8.add` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.SaturatingUSize.add` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI128.add` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI16.add` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI32.add` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI64.add` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingI8.add` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingISize.add` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU128.add` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU16.add` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU32.add` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU64.add` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -6607,21 +7110,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U64.add` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.U8.add` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.USize.add` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI128.bitand` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI16.bitand` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI32.bitand` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI64.bitand` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingI8.bitand` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingISize.bitand` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU128.bitand` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU16.bitand` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU32.bitand` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU64.bitand` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingU8.bitand` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.SaturatingUSize.bitand` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI128.bitand` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI16.bitand` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI32.bitand` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI64.bitand` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingI8.bitand` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingISize.bitand` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU128.bitand` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU16.bitand` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU32.bitand` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.core.num.WrappingU64.bitand` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -6639,21 +7146,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.U64.bitand` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.U8.bitand` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::BitAnd::bitand` | `dev.rjc.rust.primitive.USize.bitand` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI128.bitor` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI16.bitor` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI32.bitor` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI64.bitor` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingI8.bitor` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingISize.bitor` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU128.bitor` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU16.bitor` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU32.bitor` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU64.bitor` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingU8.bitor` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.SaturatingUSize.bitor` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI128.bitor` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI16.bitor` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI32.bitor` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI64.bitor` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingI8.bitor` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingISize.bitor` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU128.bitor` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU16.bitor` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU32.bitor` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.core.num.WrappingU64.bitor` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -6671,21 +7182,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.U64.bitor` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.U8.bitor` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::BitOr::bitor` | `dev.rjc.rust.primitive.USize.bitor` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI128.bitxor` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI16.bitxor` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI32.bitxor` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI64.bitxor` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingI8.bitxor` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingISize.bitxor` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU128.bitxor` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU16.bitxor` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU32.bitxor` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU64.bitxor` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingU8.bitxor` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.SaturatingUSize.bitxor` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI128.bitxor` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI16.bitxor` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI32.bitxor` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI64.bitxor` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingI8.bitxor` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingISize.bitxor` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingU128.bitxor` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingU16.bitxor` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingU32.bitxor` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.core.num.WrappingU64.bitxor` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -6703,21 +7218,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.primitive.U64.bitxor` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.primitive.U8.bitxor` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::BitXor::bitxor` | `dev.rjc.rust.primitive.USize.bitxor` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI128.div` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI16.div` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI32.div` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI64.div` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingI8.div` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingISize.div` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU128.div` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU16.div` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU32.div` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU64.div` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingU8.div` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.SaturatingUSize.div` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI128.div` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI16.div` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI32.div` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI64.div` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingI8.div` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingISize.div` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU128.div` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU16.div` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU32.div` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU64.div` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -6779,21 +7298,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU64.set` | `long(long)` | `void(long, long)` | differs, stated |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutU8.set` | `byte(long)` | `void(long, byte)` | differs, stated |
 | `core::ops::IndexMut::index_mut` | `dev.rjc.rust.primitive.SliceMutUSize.set` | `long(long)` | `void(long, long)` | differs, stated |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI128.mul` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI16.mul` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI32.mul` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI64.mul` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingI8.mul` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingISize.mul` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU128.mul` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU16.mul` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU32.mul` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU64.mul` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingU8.mul` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.SaturatingUSize.mul` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI128.mul` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI16.mul` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI32.mul` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI64.mul` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingI8.mul` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingISize.mul` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU128.mul` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU16.mul` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU32.mul` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU64.mul` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -6814,21 +7337,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.U64.mul` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.U8.mul` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.USize.mul` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI128.neg` | `NonZeroI128()` | `NonZeroI128()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI16.neg` | `NonZeroI16()` | `NonZeroI16()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI32.neg` | `NonZeroI32()` | `NonZeroI32()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI64.neg` | `NonZeroI64()` | `NonZeroI64()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroI8.neg` | `NonZeroI8()` | `NonZeroI8()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.NonZeroISize.neg` | `NonZeroISize()` | `NonZeroISize()` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI128.neg` | `SaturatingI128()` | `SaturatingI128()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI16.neg` | `SaturatingI16()` | `SaturatingI16()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI32.neg` | `SaturatingI32()` | `SaturatingI32()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI64.neg` | `SaturatingI64()` | `SaturatingI64()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingI8.neg` | `SaturatingI8()` | `SaturatingI8()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.SaturatingISize.neg` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI128.neg` | `WrappingI128()` | `WrappingI128()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI16.neg` | `WrappingI16()` | `WrappingI16()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI32.neg` | `WrappingI32()` | `WrappingI32()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI64.neg` | `WrappingI64()` | `WrappingI64()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingI8.neg` | `WrappingI8()` | `WrappingI8()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingISize.neg` | `WrappingISize()` | `WrappingISize()` | same |
+| `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingU128.neg` | `WrappingU128()` | `WrappingU128()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingU16.neg` | `WrappingU16()` | `WrappingU16()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingU32.neg` | `WrappingU32()` | `WrappingU32()` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.core.num.WrappingU64.neg` | `WrappingU64()` | `WrappingU64()` | same |
@@ -6842,21 +7369,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.I64.neg` | `long(long)` | `long(long)` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.I8.neg` | `byte(byte)` | `byte(byte)` | same |
 | `core::ops::Neg::neg` | `dev.rjc.rust.primitive.ISize.neg` | `long(long)` | `long(long)` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI128.not` | `SaturatingI128()` | `SaturatingI128()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI16.not` | `SaturatingI16()` | `SaturatingI16()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI32.not` | `SaturatingI32()` | `SaturatingI32()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI64.not` | `SaturatingI64()` | `SaturatingI64()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingI8.not` | `SaturatingI8()` | `SaturatingI8()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingISize.not` | `SaturatingISize()` | `SaturatingISize()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU128.not` | `SaturatingU128()` | `SaturatingU128()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU16.not` | `SaturatingU16()` | `SaturatingU16()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU32.not` | `SaturatingU32()` | `SaturatingU32()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU64.not` | `SaturatingU64()` | `SaturatingU64()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingU8.not` | `SaturatingU8()` | `SaturatingU8()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.SaturatingUSize.not` | `SaturatingUSize()` | `SaturatingUSize()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI128.not` | `WrappingI128()` | `WrappingI128()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI16.not` | `WrappingI16()` | `WrappingI16()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI32.not` | `WrappingI32()` | `WrappingI32()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI64.not` | `WrappingI64()` | `WrappingI64()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingI8.not` | `WrappingI8()` | `WrappingI8()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingISize.not` | `WrappingISize()` | `WrappingISize()` | same |
+| `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU128.not` | `WrappingU128()` | `WrappingU128()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU16.not` | `WrappingU16()` | `WrappingU16()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU32.not` | `WrappingU32()` | `WrappingU32()` | same |
 | `core::ops::Not::not` | `dev.rjc.rust.core.num.WrappingU64.not` | `WrappingU64()` | `WrappingU64()` | same |
@@ -6924,21 +7455,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU64.RangeInclusiveU64` | `new(long, long)` | `new(long, long)` | same |
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU8.RangeInclusiveU8` | `new(byte, byte)` | `new(byte, byte)` | same |
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.RangeInclusiveUSize` | `new(long, long)` | `new(long, long)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI128.rem` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI16.rem` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI32.rem` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI64.rem` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI8.rem` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingISize.rem` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU128.rem` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU16.rem` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU32.rem` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU64.rem` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingU8.rem` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingUSize.rem` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI128.rem` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI16.rem` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI32.rem` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI64.rem` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingI8.rem` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingISize.rem` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingU128.rem` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingU16.rem` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingU32.rem` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.WrappingU64.rem` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -6963,11 +7498,13 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.U8.remNonZero` | `byte(byte, NonZeroU8)` | `byte(byte, NonZeroU8)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.rem` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.primitive.USize.remNonZero` | `long(long, NonZeroUSize)` | `long(long, NonZeroUSize)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI128.shl` | `WrappingI128(long)` | `WrappingI128(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI16.shl` | `WrappingI16(long)` | `WrappingI16(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI32.shl` | `WrappingI32(long)` | `WrappingI32(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI64.shl` | `WrappingI64(long)` | `WrappingI64(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingI8.shl` | `WrappingI8(long)` | `WrappingI8(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingISize.shl` | `WrappingISize(long)` | `WrappingISize(long)` | same |
+| `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU128.shl` | `WrappingU128(long)` | `WrappingU128(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU16.shl` | `WrappingU16(long)` | `WrappingU16(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU32.shl` | `WrappingU32(long)` | `WrappingU32(long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.core.num.WrappingU64.shl` | `WrappingU64(long)` | `WrappingU64(long)` | same |
@@ -6983,11 +7520,13 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U64.shl` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.U8.shl` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Shl::shl` | `dev.rjc.rust.primitive.USize.shl` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI128.shr` | `WrappingI128(long)` | `WrappingI128(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI16.shr` | `WrappingI16(long)` | `WrappingI16(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI32.shr` | `WrappingI32(long)` | `WrappingI32(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI64.shr` | `WrappingI64(long)` | `WrappingI64(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingI8.shr` | `WrappingI8(long)` | `WrappingI8(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingISize.shr` | `WrappingISize(long)` | `WrappingISize(long)` | same |
+| `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU128.shr` | `WrappingU128(long)` | `WrappingU128(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU16.shr` | `WrappingU16(long)` | `WrappingU16(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU32.shr` | `WrappingU32(long)` | `WrappingU32(long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.core.num.WrappingU64.shr` | `WrappingU64(long)` | `WrappingU64(long)` | same |
@@ -7003,21 +7542,25 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U64.shr` | `long(long, long)` | `long(long, long)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.U8.shr` | `byte(byte, byte)` | `byte(byte, byte)` | same |
 | `core::ops::Shr::shr` | `dev.rjc.rust.primitive.USize.shr` | `long(long, long)` | `long(long, long)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI128.sub` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI16.sub` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI32.sub` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI64.sub` | `SaturatingI64(SaturatingI64)` | `SaturatingI64(SaturatingI64)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingI8.sub` | `SaturatingI8(SaturatingI8)` | `SaturatingI8(SaturatingI8)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingISize.sub` | `SaturatingISize(SaturatingISize)` | `SaturatingISize(SaturatingISize)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU128.sub` | `SaturatingU128(SaturatingU128)` | `SaturatingU128(SaturatingU128)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU16.sub` | `SaturatingU16(SaturatingU16)` | `SaturatingU16(SaturatingU16)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU32.sub` | `SaturatingU32(SaturatingU32)` | `SaturatingU32(SaturatingU32)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU64.sub` | `SaturatingU64(SaturatingU64)` | `SaturatingU64(SaturatingU64)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingU8.sub` | `SaturatingU8(SaturatingU8)` | `SaturatingU8(SaturatingU8)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.SaturatingUSize.sub` | `SaturatingUSize(SaturatingUSize)` | `SaturatingUSize(SaturatingUSize)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI128.sub` | `WrappingI128(WrappingI128)` | `WrappingI128(WrappingI128)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI16.sub` | `WrappingI16(WrappingI16)` | `WrappingI16(WrappingI16)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI32.sub` | `WrappingI32(WrappingI32)` | `WrappingI32(WrappingI32)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI64.sub` | `WrappingI64(WrappingI64)` | `WrappingI64(WrappingI64)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingI8.sub` | `WrappingI8(WrappingI8)` | `WrappingI8(WrappingI8)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingISize.sub` | `WrappingISize(WrappingISize)` | `WrappingISize(WrappingISize)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU128.sub` | `WrappingU128(WrappingU128)` | `WrappingU128(WrappingU128)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU16.sub` | `WrappingU16(WrappingU16)` | `WrappingU16(WrappingU16)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU32.sub` | `WrappingU32(WrappingU32)` | `WrappingU32(WrappingU32)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU64.sub` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
@@ -7236,10 +7779,16 @@ the method or its class; an unstated difference fails the gate.
 | `f64::trunc` | `dev.rjc.rust.primitive.F64.trunc` | `double(double)` | `double(double)` | same |
 | `i128::abs` | `dev.rjc.rust.primitive.I128.abs` | `I128(I128)` | `I128(I128)` | same |
 | `i128::abs_diff` | `dev.rjc.rust.primitive.I128.absDiff` | `U128(I128, I128)` | `U128(I128, I128)` | same |
+| `i128::cast_unsigned` | `dev.rjc.rust.primitive.I128.castUnsigned` | `U128(I128)` | `U128(I128)` | same |
 | `i128::checked_abs` | `dev.rjc.rust.primitive.I128.checkedAbs` | `Option<I128>(I128)` | `Option<I128>(I128)` | same |
 | `i128::checked_add` | `dev.rjc.rust.primitive.I128.checkedAdd` | `Option<I128>(I128, I128)` | `Option<I128>(I128, I128)` | same |
+| `i128::checked_add_unsigned` | `dev.rjc.rust.primitive.I128.checkedAddUnsigned` | `Option<I128>(I128, U128)` | `Option<I128>(I128, U128)` | same |
 | `i128::checked_div` | `dev.rjc.rust.primitive.I128.checkedDiv` | `Option<I128>(I128, I128)` | `Option<I128>(I128, I128)` | same |
 | `i128::checked_div_euclid` | `dev.rjc.rust.primitive.I128.checkedDivEuclid` | `Option<I128>(I128, I128)` | `Option<I128>(I128, I128)` | same |
+| `i128::checked_ilog` | `dev.rjc.rust.primitive.I128.checkedIlog` | `Option<Integer>(I128, I128)` | `Option<Integer>(I128, I128)` | same |
+| `i128::checked_ilog10` | `dev.rjc.rust.primitive.I128.checkedIlog10` | `Option<Integer>(I128)` | `Option<Integer>(I128)` | same |
+| `i128::checked_ilog2` | `dev.rjc.rust.primitive.I128.checkedIlog2` | `Option<Integer>(I128)` | `Option<Integer>(I128)` | same |
+| `i128::checked_isqrt` | `dev.rjc.rust.primitive.I128.checkedIsqrt` | `Option<I128>(I128)` | `Option<I128>(I128)` | same |
 | `i128::checked_mul` | `dev.rjc.rust.primitive.I128.checkedMul` | `Option<I128>(I128, I128)` | `Option<I128>(I128, I128)` | same |
 | `i128::checked_neg` | `dev.rjc.rust.primitive.I128.checkedNeg` | `Option<I128>(I128)` | `Option<I128>(I128)` | same |
 | `i128::checked_pow` | `dev.rjc.rust.primitive.I128.checkedPow` | `Option<I128>(I128, int)` | `Option<I128>(I128, int)` | same |
@@ -7248,13 +7797,26 @@ the method or its class; an unstated difference fails the gate.
 | `i128::checked_shl` | `dev.rjc.rust.primitive.I128.checkedShl` | `Option<I128>(I128, int)` | `Option<I128>(I128, int)` | same |
 | `i128::checked_shr` | `dev.rjc.rust.primitive.I128.checkedShr` | `Option<I128>(I128, int)` | `Option<I128>(I128, int)` | same |
 | `i128::checked_sub` | `dev.rjc.rust.primitive.I128.checkedSub` | `Option<I128>(I128, I128)` | `Option<I128>(I128, I128)` | same |
+| `i128::checked_sub_unsigned` | `dev.rjc.rust.primitive.I128.checkedSubUnsigned` | `Option<I128>(I128, U128)` | `Option<I128>(I128, U128)` | same |
 | `i128::count_ones` | `dev.rjc.rust.primitive.I128.countOnes` | `int(I128)` | `int(I128)` | same |
 | `i128::count_zeros` | `dev.rjc.rust.primitive.I128.countZeros` | `int(I128)` | `int(I128)` | same |
 | `i128::div_euclid` | `dev.rjc.rust.primitive.I128.divEuclid` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::from_be` | `dev.rjc.rust.primitive.I128.fromBe` | `I128(I128)` | `I128(I128)` | same |
+| `i128::from_be_bytes` | `dev.rjc.rust.primitive.I128.fromBeBytes` | `I128(byte[])` | `I128(byte[])` | same |
+| `i128::from_le` | `dev.rjc.rust.primitive.I128.fromLe` | `I128(I128)` | `I128(I128)` | same |
+| `i128::from_le_bytes` | `dev.rjc.rust.primitive.I128.fromLeBytes` | `I128(byte[])` | `I128(byte[])` | same |
+| `i128::from_ne_bytes` | `dev.rjc.rust.primitive.I128.fromNeBytes` | `I128(byte[])` | `I128(byte[])` | same |
+| `i128::ilog` | `dev.rjc.rust.primitive.I128.ilog` | `int(I128, I128)` | `int(I128, I128)` | same |
+| `i128::ilog10` | `dev.rjc.rust.primitive.I128.ilog10` | `int(I128)` | `int(I128)` | same |
+| `i128::ilog2` | `dev.rjc.rust.primitive.I128.ilog2` | `int(I128)` | `int(I128)` | same |
 | `i128::is_negative` | `dev.rjc.rust.primitive.I128.isNegative` | `boolean(I128)` | `boolean(I128)` | same |
 | `i128::is_positive` | `dev.rjc.rust.primitive.I128.isPositive` | `boolean(I128)` | `boolean(I128)` | same |
+| `i128::isqrt` | `dev.rjc.rust.primitive.I128.isqrt` | `I128(I128)` | `I128(I128)` | same |
 | `i128::leading_ones` | `dev.rjc.rust.primitive.I128.leadingOnes` | `int(I128)` | `int(I128)` | same |
 | `i128::leading_zeros` | `dev.rjc.rust.primitive.I128.leadingZeros` | `int(I128)` | `int(I128)` | same |
+| `i128::max_value` | `dev.rjc.rust.primitive.I128.maxValue` | `I128()` | `I128()` | same |
+| `i128::midpoint` | `dev.rjc.rust.primitive.I128.midpoint` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::min_value` | `dev.rjc.rust.primitive.I128.minValue` | `I128()` | `I128()` | same |
 | `i128::pow` | `dev.rjc.rust.primitive.I128.pow` | `I128(I128, int)` | `I128(I128, int)` | same |
 | `i128::rem_euclid` | `dev.rjc.rust.primitive.I128.remEuclid` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `i128::reverse_bits` | `dev.rjc.rust.primitive.I128.reverseBits` | `I128(I128)` | `I128(I128)` | same |
@@ -7262,14 +7824,17 @@ the method or its class; an unstated difference fails the gate.
 | `i128::rotate_right` | `dev.rjc.rust.primitive.I128.rotateRight` | `I128(I128, int)` | `I128(I128, int)` | same |
 | `i128::saturating_abs` | `dev.rjc.rust.primitive.I128.saturatingAbs` | `I128(I128)` | `I128(I128)` | same |
 | `i128::saturating_add` | `dev.rjc.rust.primitive.I128.saturatingAdd` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::saturating_add_unsigned` | `dev.rjc.rust.primitive.I128.saturatingAddUnsigned` | `I128(I128, U128)` | `I128(I128, U128)` | same |
 | `i128::saturating_div` | `dev.rjc.rust.primitive.I128.saturatingDiv` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `i128::saturating_mul` | `dev.rjc.rust.primitive.I128.saturatingMul` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `i128::saturating_neg` | `dev.rjc.rust.primitive.I128.saturatingNeg` | `I128(I128)` | `I128(I128)` | same |
 | `i128::saturating_pow` | `dev.rjc.rust.primitive.I128.saturatingPow` | `I128(I128, int)` | `I128(I128, int)` | same |
 | `i128::saturating_sub` | `dev.rjc.rust.primitive.I128.saturatingSub` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::saturating_sub_unsigned` | `dev.rjc.rust.primitive.I128.saturatingSubUnsigned` | `I128(I128, U128)` | `I128(I128, U128)` | same |
 | `i128::signum` | `dev.rjc.rust.primitive.I128.signum` | `I128(I128)` | `I128(I128)` | same |
 | `i128::strict_abs` | `dev.rjc.rust.primitive.I128.strictAbs` | `I128(I128)` | `I128(I128)` | same |
 | `i128::strict_add` | `dev.rjc.rust.primitive.I128.strictAdd` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::strict_add_unsigned` | `dev.rjc.rust.primitive.I128.strictAddUnsigned` | `I128(I128, U128)` | `I128(I128, U128)` | same |
 | `i128::strict_div` | `dev.rjc.rust.primitive.I128.strictDiv` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `i128::strict_div_euclid` | `dev.rjc.rust.primitive.I128.strictDivEuclid` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `i128::strict_mul` | `dev.rjc.rust.primitive.I128.strictMul` | `I128(I128, I128)` | `I128(I128, I128)` | same |
@@ -7277,8 +7842,16 @@ the method or its class; an unstated difference fails the gate.
 | `i128::strict_pow` | `dev.rjc.rust.primitive.I128.strictPow` | `I128(I128, int)` | `I128(I128, int)` | same |
 | `i128::strict_rem` | `dev.rjc.rust.primitive.I128.strictRem` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `i128::strict_rem_euclid` | `dev.rjc.rust.primitive.I128.strictRemEuclid` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::strict_shl` | `dev.rjc.rust.primitive.I128.strictShl` | `I128(I128, int)` | `I128(I128, int)` | same |
+| `i128::strict_shr` | `dev.rjc.rust.primitive.I128.strictShr` | `I128(I128, int)` | `I128(I128, int)` | same |
 | `i128::strict_sub` | `dev.rjc.rust.primitive.I128.strictSub` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::strict_sub_unsigned` | `dev.rjc.rust.primitive.I128.strictSubUnsigned` | `I128(I128, U128)` | `I128(I128, U128)` | same |
 | `i128::swap_bytes` | `dev.rjc.rust.primitive.I128.swapBytes` | `I128(I128)` | `I128(I128)` | same |
+| `i128::to_be` | `dev.rjc.rust.primitive.I128.toBe` | `I128(I128)` | `I128(I128)` | same |
+| `i128::to_be_bytes` | `dev.rjc.rust.primitive.I128.toBeBytes` | `byte[](I128)` | `byte[](I128)` | same |
+| `i128::to_le` | `dev.rjc.rust.primitive.I128.toLe` | `I128(I128)` | `I128(I128)` | same |
+| `i128::to_le_bytes` | `dev.rjc.rust.primitive.I128.toLeBytes` | `byte[](I128)` | `byte[](I128)` | same |
+| `i128::to_ne_bytes` | `dev.rjc.rust.primitive.I128.toNeBytes` | `byte[](I128)` | `byte[](I128)` | same |
 | `i128::trailing_ones` | `dev.rjc.rust.primitive.I128.trailingOnes` | `int(I128)` | `int(I128)` | same |
 | `i128::trailing_zeros` | `dev.rjc.rust.primitive.I128.trailingZeros` | `int(I128)` | `int(I128)` | same |
 | `i128::unbounded_shl` | `dev.rjc.rust.primitive.I128.unboundedShl` | `I128(I128, int)` | `I128(I128, int)` | same |
@@ -7286,6 +7859,7 @@ the method or its class; an unstated difference fails the gate.
 | `i128::unsigned_abs` | `dev.rjc.rust.primitive.I128.unsignedAbs` | `U128(I128)` | `U128(I128)` | same |
 | `i128::wrapping_abs` | `dev.rjc.rust.primitive.I128.wrappingAbs` | `I128(I128)` | `I128(I128)` | same |
 | `i128::wrapping_add` | `dev.rjc.rust.primitive.I128.wrappingAdd` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::wrapping_add_unsigned` | `dev.rjc.rust.primitive.I128.wrappingAddUnsigned` | `I128(I128, U128)` | `I128(I128, U128)` | same |
 | `i128::wrapping_div` | `dev.rjc.rust.primitive.I128.wrappingDiv` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `i128::wrapping_div_euclid` | `dev.rjc.rust.primitive.I128.wrappingDivEuclid` | `I128(I128, I128)` | `I128(I128, I128)` | same |
 | `i128::wrapping_mul` | `dev.rjc.rust.primitive.I128.wrappingMul` | `I128(I128, I128)` | `I128(I128, I128)` | same |
@@ -7296,6 +7870,7 @@ the method or its class; an unstated difference fails the gate.
 | `i128::wrapping_shl` | `dev.rjc.rust.primitive.I128.wrappingShl` | `I128(I128, int)` | `I128(I128, int)` | same |
 | `i128::wrapping_shr` | `dev.rjc.rust.primitive.I128.wrappingShr` | `I128(I128, int)` | `I128(I128, int)` | same |
 | `i128::wrapping_sub` | `dev.rjc.rust.primitive.I128.wrappingSub` | `I128(I128, I128)` | `I128(I128, I128)` | same |
+| `i128::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I128.wrappingSubUnsigned` | `I128(I128, U128)` | `I128(I128, U128)` | same |
 | `i16::abs` | `dev.rjc.rust.primitive.I16.abs` | `short(short)` | `short(short)` | same |
 | `i16::abs_diff` | `dev.rjc.rust.primitive.I16.absDiff` | `char(short, short)` | `char(short, short)` | same |
 | `i16::cast_unsigned` | `dev.rjc.rust.primitive.I16.castUnsigned` | `char(short)` | `char(short)` | same |
@@ -8089,34 +8664,62 @@ the method or its class; an unstated difference fails the gate.
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutU8.swap` | `void(long, long)` | `void(long, long)` | same |
 | `slice::swap` | `dev.rjc.rust.primitive.SliceMutUSize.swap` | `void(long, long)` | `void(long, long)` | same |
 | `u128::abs_diff` | `dev.rjc.rust.primitive.U128.absDiff` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::cast_signed` | `dev.rjc.rust.primitive.U128.castSigned` | `I128(U128)` | `I128(U128)` | same |
 | `u128::checked_add` | `dev.rjc.rust.primitive.U128.checkedAdd` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
+| `u128::checked_add_signed` | `dev.rjc.rust.primitive.U128.checkedAddSigned` | `Option<U128>(U128, I128)` | `Option<U128>(U128, I128)` | same |
 | `u128::checked_div` | `dev.rjc.rust.primitive.U128.checkedDiv` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
 | `u128::checked_div_euclid` | `dev.rjc.rust.primitive.U128.checkedDivEuclid` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
+| `u128::checked_ilog` | `dev.rjc.rust.primitive.U128.checkedIlog` | `Option<Integer>(U128, U128)` | `Option<Integer>(U128, U128)` | same |
+| `u128::checked_ilog10` | `dev.rjc.rust.primitive.U128.checkedIlog10` | `Option<Integer>(U128)` | `Option<Integer>(U128)` | same |
+| `u128::checked_ilog2` | `dev.rjc.rust.primitive.U128.checkedIlog2` | `Option<Integer>(U128)` | `Option<Integer>(U128)` | same |
 | `u128::checked_mul` | `dev.rjc.rust.primitive.U128.checkedMul` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
 | `u128::checked_neg` | `dev.rjc.rust.primitive.U128.checkedNeg` | `Option<U128>(U128)` | `Option<U128>(U128)` | same |
+| `u128::checked_next_multiple_of` | `dev.rjc.rust.primitive.U128.checkedNextMultipleOf` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
+| `u128::checked_next_power_of_two` | `dev.rjc.rust.primitive.U128.checkedNextPowerOfTwo` | `Option<U128>(U128)` | `Option<U128>(U128)` | same |
 | `u128::checked_pow` | `dev.rjc.rust.primitive.U128.checkedPow` | `Option<U128>(U128, int)` | `Option<U128>(U128, int)` | same |
 | `u128::checked_rem` | `dev.rjc.rust.primitive.U128.checkedRem` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
 | `u128::checked_rem_euclid` | `dev.rjc.rust.primitive.U128.checkedRemEuclid` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
 | `u128::checked_shl` | `dev.rjc.rust.primitive.U128.checkedShl` | `Option<U128>(U128, int)` | `Option<U128>(U128, int)` | same |
 | `u128::checked_shr` | `dev.rjc.rust.primitive.U128.checkedShr` | `Option<U128>(U128, int)` | `Option<U128>(U128, int)` | same |
+| `u128::checked_signed_diff` | `dev.rjc.rust.primitive.U128.checkedSignedDiff` | `Option<I128>(U128, U128)` | `Option<I128>(U128, U128)` | same |
 | `u128::checked_sub` | `dev.rjc.rust.primitive.U128.checkedSub` | `Option<U128>(U128, U128)` | `Option<U128>(U128, U128)` | same |
+| `u128::checked_sub_signed` | `dev.rjc.rust.primitive.U128.checkedSubSigned` | `Option<U128>(U128, I128)` | `Option<U128>(U128, I128)` | same |
 | `u128::count_ones` | `dev.rjc.rust.primitive.U128.countOnes` | `int(U128)` | `int(U128)` | same |
 | `u128::count_zeros` | `dev.rjc.rust.primitive.U128.countZeros` | `int(U128)` | `int(U128)` | same |
+| `u128::div_ceil` | `dev.rjc.rust.primitive.U128.divCeil` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::div_euclid` | `dev.rjc.rust.primitive.U128.divEuclid` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::from_be` | `dev.rjc.rust.primitive.U128.fromBe` | `U128(U128)` | `U128(U128)` | same |
+| `u128::from_be_bytes` | `dev.rjc.rust.primitive.U128.fromBeBytes` | `U128(byte[])` | `U128(byte[])` | same |
+| `u128::from_le` | `dev.rjc.rust.primitive.U128.fromLe` | `U128(U128)` | `U128(U128)` | same |
+| `u128::from_le_bytes` | `dev.rjc.rust.primitive.U128.fromLeBytes` | `U128(byte[])` | `U128(byte[])` | same |
+| `u128::from_ne_bytes` | `dev.rjc.rust.primitive.U128.fromNeBytes` | `U128(byte[])` | `U128(byte[])` | same |
+| `u128::ilog` | `dev.rjc.rust.primitive.U128.ilog` | `int(U128, U128)` | `int(U128, U128)` | same |
+| `u128::ilog10` | `dev.rjc.rust.primitive.U128.ilog10` | `int(U128)` | `int(U128)` | same |
+| `u128::ilog2` | `dev.rjc.rust.primitive.U128.ilog2` | `int(U128)` | `int(U128)` | same |
+| `u128::is_multiple_of` | `dev.rjc.rust.primitive.U128.isMultipleOf` | `boolean(U128, U128)` | `boolean(U128, U128)` | same |
 | `u128::is_power_of_two` | `dev.rjc.rust.primitive.U128.isPowerOfTwo` | `boolean(U128)` | `boolean(U128)` | same |
+| `u128::isqrt` | `dev.rjc.rust.primitive.U128.isqrt` | `U128(U128)` | `U128(U128)` | same |
 | `u128::leading_ones` | `dev.rjc.rust.primitive.U128.leadingOnes` | `int(U128)` | `int(U128)` | same |
 | `u128::leading_zeros` | `dev.rjc.rust.primitive.U128.leadingZeros` | `int(U128)` | `int(U128)` | same |
+| `u128::max_value` | `dev.rjc.rust.primitive.U128.maxValue` | `U128()` | `U128()` | same |
+| `u128::midpoint` | `dev.rjc.rust.primitive.U128.midpoint` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::min_value` | `dev.rjc.rust.primitive.U128.minValue` | `U128()` | `U128()` | same |
+| `u128::next_multiple_of` | `dev.rjc.rust.primitive.U128.nextMultipleOf` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::next_power_of_two` | `dev.rjc.rust.primitive.U128.nextPowerOfTwo` | `U128(U128)` | `U128(U128)` | same |
 | `u128::pow` | `dev.rjc.rust.primitive.U128.pow` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::rem_euclid` | `dev.rjc.rust.primitive.U128.remEuclid` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::reverse_bits` | `dev.rjc.rust.primitive.U128.reverseBits` | `U128(U128)` | `U128(U128)` | same |
 | `u128::rotate_left` | `dev.rjc.rust.primitive.U128.rotateLeft` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::rotate_right` | `dev.rjc.rust.primitive.U128.rotateRight` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::saturating_add` | `dev.rjc.rust.primitive.U128.saturatingAdd` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::saturating_add_signed` | `dev.rjc.rust.primitive.U128.saturatingAddSigned` | `U128(U128, I128)` | `U128(U128, I128)` | same |
 | `u128::saturating_div` | `dev.rjc.rust.primitive.U128.saturatingDiv` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::saturating_mul` | `dev.rjc.rust.primitive.U128.saturatingMul` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::saturating_pow` | `dev.rjc.rust.primitive.U128.saturatingPow` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::saturating_sub` | `dev.rjc.rust.primitive.U128.saturatingSub` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::saturating_sub_signed` | `dev.rjc.rust.primitive.U128.saturatingSubSigned` | `U128(U128, I128)` | `U128(U128, I128)` | same |
 | `u128::strict_add` | `dev.rjc.rust.primitive.U128.strictAdd` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::strict_add_signed` | `dev.rjc.rust.primitive.U128.strictAddSigned` | `U128(U128, I128)` | `U128(U128, I128)` | same |
 | `u128::strict_div` | `dev.rjc.rust.primitive.U128.strictDiv` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::strict_div_euclid` | `dev.rjc.rust.primitive.U128.strictDivEuclid` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::strict_mul` | `dev.rjc.rust.primitive.U128.strictMul` | `U128(U128, U128)` | `U128(U128, U128)` | same |
@@ -8124,13 +8727,22 @@ the method or its class; an unstated difference fails the gate.
 | `u128::strict_pow` | `dev.rjc.rust.primitive.U128.strictPow` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::strict_rem` | `dev.rjc.rust.primitive.U128.strictRem` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::strict_rem_euclid` | `dev.rjc.rust.primitive.U128.strictRemEuclid` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::strict_shl` | `dev.rjc.rust.primitive.U128.strictShl` | `U128(U128, int)` | `U128(U128, int)` | same |
+| `u128::strict_shr` | `dev.rjc.rust.primitive.U128.strictShr` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::strict_sub` | `dev.rjc.rust.primitive.U128.strictSub` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::strict_sub_signed` | `dev.rjc.rust.primitive.U128.strictSubSigned` | `U128(U128, I128)` | `U128(U128, I128)` | same |
 | `u128::swap_bytes` | `dev.rjc.rust.primitive.U128.swapBytes` | `U128(U128)` | `U128(U128)` | same |
+| `u128::to_be` | `dev.rjc.rust.primitive.U128.toBe` | `U128(U128)` | `U128(U128)` | same |
+| `u128::to_be_bytes` | `dev.rjc.rust.primitive.U128.toBeBytes` | `byte[](U128)` | `byte[](U128)` | same |
+| `u128::to_le` | `dev.rjc.rust.primitive.U128.toLe` | `U128(U128)` | `U128(U128)` | same |
+| `u128::to_le_bytes` | `dev.rjc.rust.primitive.U128.toLeBytes` | `byte[](U128)` | `byte[](U128)` | same |
+| `u128::to_ne_bytes` | `dev.rjc.rust.primitive.U128.toNeBytes` | `byte[](U128)` | `byte[](U128)` | same |
 | `u128::trailing_ones` | `dev.rjc.rust.primitive.U128.trailingOnes` | `int(U128)` | `int(U128)` | same |
 | `u128::trailing_zeros` | `dev.rjc.rust.primitive.U128.trailingZeros` | `int(U128)` | `int(U128)` | same |
 | `u128::unbounded_shl` | `dev.rjc.rust.primitive.U128.unboundedShl` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::unbounded_shr` | `dev.rjc.rust.primitive.U128.unboundedShr` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::wrapping_add` | `dev.rjc.rust.primitive.U128.wrappingAdd` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::wrapping_add_signed` | `dev.rjc.rust.primitive.U128.wrappingAddSigned` | `U128(U128, I128)` | `U128(U128, I128)` | same |
 | `u128::wrapping_div` | `dev.rjc.rust.primitive.U128.wrappingDiv` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::wrapping_div_euclid` | `dev.rjc.rust.primitive.U128.wrappingDivEuclid` | `U128(U128, U128)` | `U128(U128, U128)` | same |
 | `u128::wrapping_mul` | `dev.rjc.rust.primitive.U128.wrappingMul` | `U128(U128, U128)` | `U128(U128, U128)` | same |
@@ -8141,6 +8753,7 @@ the method or its class; an unstated difference fails the gate.
 | `u128::wrapping_shl` | `dev.rjc.rust.primitive.U128.wrappingShl` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::wrapping_shr` | `dev.rjc.rust.primitive.U128.wrappingShr` | `U128(U128, int)` | `U128(U128, int)` | same |
 | `u128::wrapping_sub` | `dev.rjc.rust.primitive.U128.wrappingSub` | `U128(U128, U128)` | `U128(U128, U128)` | same |
+| `u128::wrapping_sub_signed` | `dev.rjc.rust.primitive.U128.wrappingSubSigned` | `U128(U128, I128)` | `U128(U128, I128)` | same |
 | `u16::abs_diff` | `dev.rjc.rust.primitive.U16.absDiff` | `char(char, char)` | `char(char, char)` | same |
 | `u16::cast_signed` | `dev.rjc.rust.primitive.U16.castSigned` | `short(char)` | `short(char)` | same |
 | `u16::checked_add` | `dev.rjc.rust.primitive.U16.checkedAdd` | `Option<Character>(char, char)` | `Option<Character>(char, char)` | same |
@@ -8613,7 +9226,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1302 exactly and 3113 with notes; 15470 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1308 exactly and 3151 with notes; 15426 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:
@@ -8624,7 +9237,6 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `core::sync::atomic::Ordering` | 155 |
 | `__m128i` | 43 |
 | `__m128` | 37 |
-| `ParseIntError` | 36 |
 | `__m256i` | 36 |
 | `__m128d` | 35 |
 | `never` | 35 |
@@ -8640,6 +9252,7 @@ Rust types without a Java class, by the functions that only that type keeps from
 | `int32x4_t` | 17 |
 | `process::Command` | 17 |
 | `Arc` | 16 |
+| `Rc` | 16 |
 
 ## Tags the snapshot does not contain
 

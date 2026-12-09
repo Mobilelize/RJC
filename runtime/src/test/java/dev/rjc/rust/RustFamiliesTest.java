@@ -3,31 +3,39 @@ package dev.rjc.rust;
 
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.Map;
+import dev.rjc.rust.core.num.IntErrorKind;
+import dev.rjc.rust.core.num.NonZeroI128;
 import dev.rjc.rust.core.num.NonZeroI16;
 import dev.rjc.rust.core.num.NonZeroI32;
 import dev.rjc.rust.core.num.NonZeroI64;
 import dev.rjc.rust.core.num.NonZeroI8;
 import dev.rjc.rust.core.num.NonZeroISize;
+import dev.rjc.rust.core.num.NonZeroU128;
 import dev.rjc.rust.core.num.NonZeroU16;
 import dev.rjc.rust.core.num.NonZeroU32;
 import dev.rjc.rust.core.num.NonZeroU64;
 import dev.rjc.rust.core.num.NonZeroU8;
 import dev.rjc.rust.core.num.NonZeroUSize;
+import dev.rjc.rust.core.num.ParseIntError;
+import dev.rjc.rust.core.num.SaturatingI128;
 import dev.rjc.rust.core.num.SaturatingI16;
 import dev.rjc.rust.core.num.SaturatingI32;
 import dev.rjc.rust.core.num.SaturatingI64;
 import dev.rjc.rust.core.num.SaturatingI8;
 import dev.rjc.rust.core.num.SaturatingISize;
+import dev.rjc.rust.core.num.SaturatingU128;
 import dev.rjc.rust.core.num.SaturatingU16;
 import dev.rjc.rust.core.num.SaturatingU32;
 import dev.rjc.rust.core.num.SaturatingU64;
 import dev.rjc.rust.core.num.SaturatingU8;
 import dev.rjc.rust.core.num.SaturatingUSize;
+import dev.rjc.rust.core.num.WrappingI128;
 import dev.rjc.rust.core.num.WrappingI16;
 import dev.rjc.rust.core.num.WrappingI32;
 import dev.rjc.rust.core.num.WrappingI64;
 import dev.rjc.rust.core.num.WrappingI8;
 import dev.rjc.rust.core.num.WrappingISize;
+import dev.rjc.rust.core.num.WrappingU128;
 import dev.rjc.rust.core.num.WrappingU16;
 import dev.rjc.rust.core.num.WrappingU32;
 import dev.rjc.rust.core.num.WrappingU64;
@@ -67,7 +75,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 2921;
+    static final int FUNCTIONS = 3231;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -96,6 +104,7 @@ class RustFamiliesTest {
                     case "i128" -> callI128(fields[0], arguments);
                     case "core::time::Duration" -> callDuration(fields[0], arguments);
                     case "core::cmp::Ordering" -> callOrdering(fields[0], arguments);
+                    case "core::num::ParseIntError" -> callParseinterror(fields[0], arguments);
                     case "core::option::Option" -> callOption(fields[0], arguments);
                     case "core::result::Result" -> callResult(fields[0], arguments);
                     case "core::num::Saturating<i8>" -> callSaturatingI8(fields[0], arguments);
@@ -108,6 +117,8 @@ class RustFamiliesTest {
                     case "core::num::Saturating<u32>" -> callSaturatingU32(fields[0], arguments);
                     case "core::num::Saturating<u64>" -> callSaturatingU64(fields[0], arguments);
                     case "core::num::Saturating<usize>" -> callSaturatingUsize(fields[0], arguments);
+                    case "core::num::Saturating<u128>" -> callSaturatingU128(fields[0], arguments);
+                    case "core::num::Saturating<i128>" -> callSaturatingI128(fields[0], arguments);
                     case "core::num::Wrapping<i8>" -> callWrappingI8(fields[0], arguments);
                     case "core::num::Wrapping<i16>" -> callWrappingI16(fields[0], arguments);
                     case "core::num::Wrapping<i32>" -> callWrappingI32(fields[0], arguments);
@@ -118,6 +129,8 @@ class RustFamiliesTest {
                     case "core::num::Wrapping<u32>" -> callWrappingU32(fields[0], arguments);
                     case "core::num::Wrapping<u64>" -> callWrappingU64(fields[0], arguments);
                     case "core::num::Wrapping<usize>" -> callWrappingUsize(fields[0], arguments);
+                    case "core::num::Wrapping<u128>" -> callWrappingU128(fields[0], arguments);
+                    case "core::num::Wrapping<i128>" -> callWrappingI128(fields[0], arguments);
                     case "core::num::NonZero<i8>" -> callNonzeroI8(fields[0], arguments);
                     case "core::num::NonZero<i16>" -> callNonzeroI16(fields[0], arguments);
                     case "core::num::NonZero<i32>" -> callNonzeroI32(fields[0], arguments);
@@ -128,6 +141,8 @@ class RustFamiliesTest {
                     case "core::num::NonZero<u32>" -> callNonzeroU32(fields[0], arguments);
                     case "core::num::NonZero<u64>" -> callNonzeroU64(fields[0], arguments);
                     case "core::num::NonZero<usize>" -> callNonzeroUsize(fields[0], arguments);
+                    case "core::num::NonZero<u128>" -> callNonzeroU128(fields[0], arguments);
+                    case "core::num::NonZero<i128>" -> callNonzeroI128(fields[0], arguments);
                     default -> throw new AssertionError("no generated type for " + owner);
                 };
                 current = line;
@@ -273,6 +288,7 @@ class RustFamiliesTest {
         if (value instanceof Float number) return number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
         if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
         if (value instanceof Duration duration) return duration.asSecs() + ":" + duration.subsecNanos();
+        if (value instanceof ParseIntError error) return error.kind().name();
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
@@ -289,6 +305,8 @@ class RustFamiliesTest {
         if (value instanceof SaturatingU32 wrapped) return show(wrapped._0());
         if (value instanceof SaturatingU64 wrapped) return show(wrapped._0());
         if (value instanceof SaturatingUSize wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingU128 wrapped) return show(wrapped._0());
+        if (value instanceof SaturatingI128 wrapped) return show(wrapped._0());
         if (value instanceof WrappingI8 wrapped) return show(wrapped._0());
         if (value instanceof WrappingI16 wrapped) return show(wrapped._0());
         if (value instanceof WrappingI32 wrapped) return show(wrapped._0());
@@ -299,6 +317,8 @@ class RustFamiliesTest {
         if (value instanceof WrappingU32 wrapped) return show(wrapped._0());
         if (value instanceof WrappingU64 wrapped) return show(wrapped._0());
         if (value instanceof WrappingUSize wrapped) return show(wrapped._0());
+        if (value instanceof WrappingU128 wrapped) return show(wrapped._0());
+        if (value instanceof WrappingI128 wrapped) return show(wrapped._0());
         if (value instanceof NonZeroI8 wrapped) return show(wrapped.get());
         if (value instanceof NonZeroI16 wrapped) return show(wrapped.get());
         if (value instanceof NonZeroI32 wrapped) return show(wrapped.get());
@@ -309,6 +329,8 @@ class RustFamiliesTest {
         if (value instanceof NonZeroU32 wrapped) return show(wrapped.get());
         if (value instanceof NonZeroU64 wrapped) return show(wrapped.get());
         if (value instanceof NonZeroUSize wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroU128 wrapped) return show(wrapped.get());
+        if (value instanceof NonZeroI128 wrapped) return show(wrapped.get());
         return String.valueOf(value);
     }
 
@@ -417,6 +439,7 @@ class RustFamiliesTest {
             case "i8::overflowing_rem_euclid" -> guard(() -> show(I8.overflowingRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::checked_rem_euclid" -> guard(() -> show(I8.checkedRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
             case "i8::strict_rem_euclid" -> guard(() -> show(I8.strictRemEuclid((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "i8::from_str_radix" -> guard(() -> show(I8.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "i8::to_be_bytes" -> guard(() -> show(I8.toBeBytes((byte) Long.parseLong(a[0]))));
             case "i8::to_le_bytes" -> guard(() -> show(I8.toLeBytes((byte) Long.parseLong(a[0]))));
             case "i8::to_ne_bytes" -> guard(() -> show(I8.toNeBytes((byte) Long.parseLong(a[0]))));
@@ -560,6 +583,7 @@ class RustFamiliesTest {
             case "i16::overflowing_rem_euclid" -> guard(() -> show(I16.overflowingRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::checked_rem_euclid" -> guard(() -> show(I16.checkedRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
             case "i16::strict_rem_euclid" -> guard(() -> show(I16.strictRemEuclid((short) Long.parseLong(a[0]), (short) Long.parseLong(a[1]))));
+            case "i16::from_str_radix" -> guard(() -> show(I16.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "i16::to_be_bytes" -> guard(() -> show(I16.toBeBytes((short) Long.parseLong(a[0]))));
             case "i16::to_le_bytes" -> guard(() -> show(I16.toLeBytes((short) Long.parseLong(a[0]))));
             case "i16::to_ne_bytes" -> guard(() -> show(I16.toNeBytes((short) Long.parseLong(a[0]))));
@@ -705,6 +729,7 @@ class RustFamiliesTest {
             case "i32::overflowing_rem_euclid" -> guard(() -> show(I32.overflowingRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::checked_rem_euclid" -> guard(() -> show(I32.checkedRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "i32::strict_rem_euclid" -> guard(() -> show(I32.strictRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "i32::from_str_radix" -> guard(() -> show(I32.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "i32::to_be_bytes" -> guard(() -> show(I32.toBeBytes((int) Long.parseLong(a[0]))));
             case "i32::to_le_bytes" -> guard(() -> show(I32.toLeBytes((int) Long.parseLong(a[0]))));
             case "i32::to_ne_bytes" -> guard(() -> show(I32.toNeBytes((int) Long.parseLong(a[0]))));
@@ -852,6 +877,7 @@ class RustFamiliesTest {
             case "i64::overflowing_rem_euclid" -> guard(() -> show(I64.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::checked_rem_euclid" -> guard(() -> show(I64.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "i64::strict_rem_euclid" -> guard(() -> show(I64.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "i64::from_str_radix" -> guard(() -> show(I64.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "i64::to_be_bytes" -> guard(() -> show(I64.toBeBytes(Long.parseLong(a[0]))));
             case "i64::to_le_bytes" -> guard(() -> show(I64.toLeBytes(Long.parseLong(a[0]))));
             case "i64::to_ne_bytes" -> guard(() -> show(I64.toNeBytes(Long.parseLong(a[0]))));
@@ -1001,6 +1027,7 @@ class RustFamiliesTest {
             case "isize::overflowing_rem_euclid" -> guard(() -> show(ISize.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::checked_rem_euclid" -> guard(() -> show(ISize.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "isize::strict_rem_euclid" -> guard(() -> show(ISize.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "isize::from_str_radix" -> guard(() -> show(ISize.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "isize::to_be_bytes" -> guard(() -> show(ISize.toBeBytes(Long.parseLong(a[0]))));
             case "isize::to_le_bytes" -> guard(() -> show(ISize.toLeBytes(Long.parseLong(a[0]))));
             case "isize::to_ne_bytes" -> guard(() -> show(ISize.toNeBytes(Long.parseLong(a[0]))));
@@ -1159,6 +1186,7 @@ class RustFamiliesTest {
             case "u8::to_ascii_lowercase" -> guard(() -> show(U8.toAsciiLowercase((byte) Long.parseLong(a[0]))));
             case "u8::to_ascii_uppercase" -> guard(() -> show(U8.toAsciiUppercase((byte) Long.parseLong(a[0]))));
             case "u8::eq_ignore_ascii_case" -> guard(() -> show(U8.eqIgnoreAsciiCase((byte) Long.parseLong(a[0]), (byte) Long.parseLong(a[1]))));
+            case "u8::from_str_radix" -> guard(() -> show(U8.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "u8::to_be_bytes" -> guard(() -> show(U8.toBeBytes((byte) Long.parseLong(a[0]))));
             case "u8::to_le_bytes" -> guard(() -> show(U8.toLeBytes((byte) Long.parseLong(a[0]))));
             case "u8::to_ne_bytes" -> guard(() -> show(U8.toNeBytes((byte) Long.parseLong(a[0]))));
@@ -1302,6 +1330,7 @@ class RustFamiliesTest {
             case "u16::overflowing_rem_euclid" -> guard(() -> show(U16.overflowingRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::checked_rem_euclid" -> guard(() -> show(U16.checkedRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
             case "u16::strict_rem_euclid" -> guard(() -> show(U16.strictRemEuclid((char) Integer.parseInt(a[0]), (char) Integer.parseInt(a[1]))));
+            case "u16::from_str_radix" -> guard(() -> show(U16.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "u16::to_be_bytes" -> guard(() -> show(U16.toBeBytes((char) Integer.parseInt(a[0]))));
             case "u16::to_le_bytes" -> guard(() -> show(U16.toLeBytes((char) Integer.parseInt(a[0]))));
             case "u16::to_ne_bytes" -> guard(() -> show(U16.toNeBytes((char) Integer.parseInt(a[0]))));
@@ -1446,6 +1475,7 @@ class RustFamiliesTest {
             case "u32::overflowing_rem_euclid" -> guard(() -> show(U32.overflowingRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::checked_rem_euclid" -> guard(() -> show(U32.checkedRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "u32::strict_rem_euclid" -> guard(() -> show(U32.strictRemEuclid((int) Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
+            case "u32::from_str_radix" -> guard(() -> show(U32.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "u32::to_be_bytes" -> guard(() -> show(U32.toBeBytes((int) Long.parseLong(a[0]))));
             case "u32::to_le_bytes" -> guard(() -> show(U32.toLeBytes((int) Long.parseLong(a[0]))));
             case "u32::to_ne_bytes" -> guard(() -> show(U32.toNeBytes((int) Long.parseLong(a[0]))));
@@ -1591,6 +1621,7 @@ class RustFamiliesTest {
             case "u64::overflowing_rem_euclid" -> guard(() -> show(U64.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::checked_rem_euclid" -> guard(() -> show(U64.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "u64::strict_rem_euclid" -> guard(() -> show(U64.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "u64::from_str_radix" -> guard(() -> show(U64.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "u64::to_be_bytes" -> guard(() -> show(U64.toBeBytes(Long.parseLong(a[0]))));
             case "u64::to_le_bytes" -> guard(() -> show(U64.toLeBytes(Long.parseLong(a[0]))));
             case "u64::to_ne_bytes" -> guard(() -> show(U64.toNeBytes(Long.parseLong(a[0]))));
@@ -1737,6 +1768,7 @@ class RustFamiliesTest {
             case "usize::overflowing_rem_euclid" -> guard(() -> show(USize.overflowingRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::checked_rem_euclid" -> guard(() -> show(USize.checkedRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
             case "usize::strict_rem_euclid" -> guard(() -> show(USize.strictRemEuclid(Long.parseLong(a[0]), Long.parseLong(a[1]))));
+            case "usize::from_str_radix" -> guard(() -> show(USize.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
             case "usize::to_be_bytes" -> guard(() -> show(USize.toBeBytes(Long.parseLong(a[0]))));
             case "usize::to_le_bytes" -> guard(() -> show(USize.toLeBytes(Long.parseLong(a[0]))));
             case "usize::to_ne_bytes" -> guard(() -> show(USize.toNeBytes(Long.parseLong(a[0]))));
@@ -2107,6 +2139,51 @@ class RustFamiliesTest {
             case "u128::rotate_left" -> guard(() -> show(U128.rotateLeft(U128.fromBigInteger(new java.math.BigInteger(a[0])), (int) Long.parseLong(a[1]))));
             case "u128::rotate_right" -> guard(() -> show(U128.rotateRight(U128.fromBigInteger(new java.math.BigInteger(a[0])), (int) Long.parseLong(a[1]))));
             case "u128::abs_diff" -> guard(() -> show(U128.absDiff(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::wrapping_add_signed" -> guard(() -> show(U128.wrappingAddSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::checked_add_signed" -> guard(() -> show(U128.checkedAddSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::overflowing_add_signed" -> guard(() -> show(U128.overflowingAddSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::saturating_add_signed" -> guard(() -> show(U128.saturatingAddSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::strict_add_signed" -> guard(() -> show(U128.strictAddSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::wrapping_sub_signed" -> guard(() -> show(U128.wrappingSubSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::checked_sub_signed" -> guard(() -> show(U128.checkedSubSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::overflowing_sub_signed" -> guard(() -> show(U128.overflowingSubSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::saturating_sub_signed" -> guard(() -> show(U128.saturatingSubSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::strict_sub_signed" -> guard(() -> show(U128.strictSubSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::cast_signed" -> guard(() -> show(U128.castSigned(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::strict_shl" -> guard(() -> show(U128.strictShl(U128.fromBigInteger(new java.math.BigInteger(a[0])), (int) Long.parseLong(a[1]))));
+            case "u128::strict_shr" -> guard(() -> show(U128.strictShr(U128.fromBigInteger(new java.math.BigInteger(a[0])), (int) Long.parseLong(a[1]))));
+            case "u128::to_be" -> guard(() -> show(U128.toBe(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::from_be" -> guard(() -> show(U128.fromBe(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::to_le" -> guard(() -> show(U128.toLe(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::from_le" -> guard(() -> show(U128.fromLe(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::min_value" -> guard(() -> show(U128.minValue()));
+            case "u128::max_value" -> guard(() -> show(U128.maxValue()));
+            case "u128::to_be_bytes" -> guard(() -> show(U128.toBeBytes(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::from_be_bytes" -> guard(() -> show(U128.fromBeBytes(bytes(a[0]))));
+            case "u128::to_le_bytes" -> guard(() -> show(U128.toLeBytes(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::from_le_bytes" -> guard(() -> show(U128.fromLeBytes(bytes(a[0]))));
+            case "u128::to_ne_bytes" -> guard(() -> show(U128.toNeBytes(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::from_ne_bytes" -> guard(() -> show(U128.fromNeBytes(bytes(a[0]))));
+            case "u128::from_str_radix" -> guard(() -> show(U128.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
+            case "u128::ilog2" -> guard(() -> show(U128.ilog2(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::ilog10" -> guard(() -> show(U128.ilog10(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::ilog" -> guard(() -> show(U128.ilog(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::checked_ilog2" -> guard(() -> show(U128.checkedIlog2(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::checked_ilog10" -> guard(() -> show(U128.checkedIlog10(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::checked_ilog" -> guard(() -> show(U128.checkedIlog(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::isqrt" -> guard(() -> show(U128.isqrt(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::midpoint" -> guard(() -> show(U128.midpoint(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::is_multiple_of" -> guard(() -> show(U128.isMultipleOf(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::div_ceil" -> guard(() -> show(U128.divCeil(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::checked_next_multiple_of" -> guard(() -> show(U128.checkedNextMultipleOf(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::next_multiple_of" -> guard(() -> show(U128.nextMultipleOf(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::checked_next_power_of_two" -> guard(() -> show(U128.checkedNextPowerOfTwo(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::next_power_of_two" -> guard(() -> show(U128.nextPowerOfTwo(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "u128::checked_signed_diff" -> guard(() -> show(U128.checkedSignedDiff(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::carrying_add" -> guard(() -> show(U128.carryingAdd(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])), Boolean.parseBoolean(a[2]))));
+            case "u128::borrowing_sub" -> guard(() -> show(U128.borrowingSub(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])), Boolean.parseBoolean(a[2]))));
+            case "u128::carrying_mul" -> guard(() -> show(U128.carryingMul(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])), U128.fromBigInteger(new java.math.BigInteger(a[2])))));
+            case "u128::carrying_mul_add" -> guard(() -> show(U128.carryingMulAdd(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])), U128.fromBigInteger(new java.math.BigInteger(a[2])), U128.fromBigInteger(new java.math.BigInteger(a[3])))));
             case "u128::is_power_of_two" -> guard(() -> show(U128.isPowerOfTwo(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
             case "u128::eq" -> guard(() -> show(U128.eq(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
             case "u128::ne" -> guard(() -> show(U128.ne(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
@@ -2130,6 +2207,12 @@ class RustFamiliesTest {
             case "u128::bitand" -> guard(() -> show(U128.bitand(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
             case "u128::bitor" -> guard(() -> show(U128.bitor(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
             case "u128::bitxor" -> guard(() -> show(U128.bitxor(U128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "u128::from<bool>" -> guard(() -> show(U128.fromBool(Boolean.parseBoolean(a[0]))));
+            case "u128::from<char>" -> guard(() -> show(U128.fromChar(Integer.parseInt(a[0]))));
+            case "u128::from<u8>" -> guard(() -> show(U128.fromU8((byte) Long.parseLong(a[0]))));
+            case "u128::from<u16>" -> guard(() -> show(U128.fromU16((char) Integer.parseInt(a[0]))));
+            case "u128::from<u32>" -> guard(() -> show(U128.fromU32((int) Long.parseLong(a[0]))));
+            case "u128::from<u64>" -> guard(() -> show(U128.fromU64(Long.parseLong(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -2203,6 +2286,41 @@ class RustFamiliesTest {
             case "i128::rotate_left" -> guard(() -> show(I128.rotateLeft(I128.fromBigInteger(new java.math.BigInteger(a[0])), (int) Long.parseLong(a[1]))));
             case "i128::rotate_right" -> guard(() -> show(I128.rotateRight(I128.fromBigInteger(new java.math.BigInteger(a[0])), (int) Long.parseLong(a[1]))));
             case "i128::abs_diff" -> guard(() -> show(I128.absDiff(I128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::wrapping_add_unsigned" -> guard(() -> show(I128.wrappingAddUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::checked_add_unsigned" -> guard(() -> show(I128.checkedAddUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::overflowing_add_unsigned" -> guard(() -> show(I128.overflowingAddUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::saturating_add_unsigned" -> guard(() -> show(I128.saturatingAddUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::strict_add_unsigned" -> guard(() -> show(I128.strictAddUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::wrapping_sub_unsigned" -> guard(() -> show(I128.wrappingSubUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::checked_sub_unsigned" -> guard(() -> show(I128.checkedSubUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::overflowing_sub_unsigned" -> guard(() -> show(I128.overflowingSubUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::saturating_sub_unsigned" -> guard(() -> show(I128.saturatingSubUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::strict_sub_unsigned" -> guard(() -> show(I128.strictSubUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])), U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::cast_unsigned" -> guard(() -> show(I128.castUnsigned(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::strict_shl" -> guard(() -> show(I128.strictShl(I128.fromBigInteger(new java.math.BigInteger(a[0])), (int) Long.parseLong(a[1]))));
+            case "i128::strict_shr" -> guard(() -> show(I128.strictShr(I128.fromBigInteger(new java.math.BigInteger(a[0])), (int) Long.parseLong(a[1]))));
+            case "i128::to_be" -> guard(() -> show(I128.toBe(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::from_be" -> guard(() -> show(I128.fromBe(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::to_le" -> guard(() -> show(I128.toLe(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::from_le" -> guard(() -> show(I128.fromLe(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::min_value" -> guard(() -> show(I128.minValue()));
+            case "i128::max_value" -> guard(() -> show(I128.maxValue()));
+            case "i128::to_be_bytes" -> guard(() -> show(I128.toBeBytes(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::from_be_bytes" -> guard(() -> show(I128.fromBeBytes(bytes(a[0]))));
+            case "i128::to_le_bytes" -> guard(() -> show(I128.toLeBytes(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::from_le_bytes" -> guard(() -> show(I128.fromLeBytes(bytes(a[0]))));
+            case "i128::to_ne_bytes" -> guard(() -> show(I128.toNeBytes(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::from_ne_bytes" -> guard(() -> show(I128.fromNeBytes(bytes(a[0]))));
+            case "i128::from_str_radix" -> guard(() -> show(I128.fromStrRadix(a[0], (int) Long.parseLong(a[1]))));
+            case "i128::ilog2" -> guard(() -> show(I128.ilog2(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::ilog10" -> guard(() -> show(I128.ilog10(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::ilog" -> guard(() -> show(I128.ilog(I128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::checked_ilog2" -> guard(() -> show(I128.checkedIlog2(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::checked_ilog10" -> guard(() -> show(I128.checkedIlog10(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::checked_ilog" -> guard(() -> show(I128.checkedIlog(I128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "i128::isqrt" -> guard(() -> show(I128.isqrt(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::checked_isqrt" -> guard(() -> show(I128.checkedIsqrt(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::midpoint" -> guard(() -> show(I128.midpoint(I128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
             case "i128::wrapping_abs" -> guard(() -> show(I128.wrappingAbs(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             case "i128::checked_abs" -> guard(() -> show(I128.checkedAbs(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
             case "i128::overflowing_abs" -> guard(() -> show(I128.overflowingAbs(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
@@ -2236,6 +2354,15 @@ class RustFamiliesTest {
             case "i128::bitor" -> guard(() -> show(I128.bitor(I128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
             case "i128::bitxor" -> guard(() -> show(I128.bitxor(I128.fromBigInteger(new java.math.BigInteger(a[0])), I128.fromBigInteger(new java.math.BigInteger(a[1])))));
             case "i128::neg" -> guard(() -> show(I128.neg(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "i128::from<bool>" -> guard(() -> show(I128.fromBool(Boolean.parseBoolean(a[0]))));
+            case "i128::from<i8>" -> guard(() -> show(I128.fromI8((byte) Long.parseLong(a[0]))));
+            case "i128::from<i16>" -> guard(() -> show(I128.fromI16((short) Long.parseLong(a[0]))));
+            case "i128::from<i32>" -> guard(() -> show(I128.fromI32((int) Long.parseLong(a[0]))));
+            case "i128::from<i64>" -> guard(() -> show(I128.fromI64(Long.parseLong(a[0]))));
+            case "i128::from<u8>" -> guard(() -> show(I128.fromU8((byte) Long.parseLong(a[0]))));
+            case "i128::from<u16>" -> guard(() -> show(I128.fromU16((char) Integer.parseInt(a[0]))));
+            case "i128::from<u32>" -> guard(() -> show(I128.fromU32((int) Long.parseLong(a[0]))));
+            case "i128::from<u64>" -> guard(() -> show(I128.fromU64(Long.parseLong(a[0]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -2323,6 +2450,13 @@ class RustFamiliesTest {
             case "core::cmp::Ordering::max" -> guard(() -> show(Ordering.valueOf(a[0]).max(Ordering.valueOf(a[1]))));
             case "core::cmp::Ordering::min" -> guard(() -> show(Ordering.valueOf(a[0]).min(Ordering.valueOf(a[1]))));
             case "core::cmp::Ordering::clamp" -> guard(() -> show(Ordering.valueOf(a[0]).clamp(Ordering.valueOf(a[1]), Ordering.valueOf(a[2]))));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callParseinterror(String function, String[] a) {
+        return switch (function) {
+            case "core::num::ParseIntError::kind" -> guard(() -> show(ParseIntError.ofKind(IntErrorKind.valueOf(a[0])).kind()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -2799,6 +2933,93 @@ class RustFamiliesTest {
         };
     }
 
+    private static String callSaturatingU128(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Saturating<u128>::count_ones" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).countOnes()));
+            case "core::num::Saturating<u128>::count_zeros" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).countZeros()));
+            case "core::num::Saturating<u128>::leading_zeros" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).leadingZeros()));
+            case "core::num::Saturating<u128>::trailing_zeros" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).trailingZeros()));
+            case "core::num::Saturating<u128>::reverse_bits" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).reverseBits()));
+            case "core::num::Saturating<u128>::rotate_left" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).rotateLeft((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u128>::rotate_right" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).rotateRight((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u128>::swap_bytes" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).swapBytes()));
+            case "core::num::Saturating<u128>::to_be" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).toBe()));
+            case "core::num::Saturating<u128>::to_le" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).toLe()));
+            case "core::num::Saturating<u128>::from_be" -> guard(() -> show(SaturatingU128.fromBe(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))))));
+            case "core::num::Saturating<u128>::from_le" -> guard(() -> show(SaturatingU128.fromLe(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))))));
+            case "core::num::Saturating<u128>::pow" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<u128>::add" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).add(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::sub" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).sub(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::mul" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).mul(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::div" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).div(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::rem" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).rem(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::not" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).not()));
+            case "core::num::Saturating<u128>::bitand" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).bitand(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::bitor" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).bitor(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::bitxor" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).bitxor(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::eq" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).eq(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::ne" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).ne(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::partial_cmp" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).partialCmp(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::lt" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).lt(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::le" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).le(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::gt" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).gt(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::ge" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).ge(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::cmp" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).cmp(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::max" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).max(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::min" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).min(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<u128>::clamp" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).clamp(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))), new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[2]))))));
+            case "core::num::Saturating<u128>::clone" -> guard(() -> show(new SaturatingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).clone()));
+            case "core::num::Saturating<u128>::default" -> guard(() -> show(SaturatingU128.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callSaturatingI128(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Saturating<i128>::count_ones" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).countOnes()));
+            case "core::num::Saturating<i128>::count_zeros" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).countZeros()));
+            case "core::num::Saturating<i128>::leading_zeros" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).leadingZeros()));
+            case "core::num::Saturating<i128>::trailing_zeros" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).trailingZeros()));
+            case "core::num::Saturating<i128>::is_negative" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).isNegative()));
+            case "core::num::Saturating<i128>::is_positive" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).isPositive()));
+            case "core::num::Saturating<i128>::signum" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).signum()));
+            case "core::num::Saturating<i128>::reverse_bits" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).reverseBits()));
+            case "core::num::Saturating<i128>::rotate_left" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).rotateLeft((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<i128>::rotate_right" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).rotateRight((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<i128>::swap_bytes" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).swapBytes()));
+            case "core::num::Saturating<i128>::to_be" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).toBe()));
+            case "core::num::Saturating<i128>::to_le" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).toLe()));
+            case "core::num::Saturating<i128>::from_be" -> guard(() -> show(SaturatingI128.fromBe(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))))));
+            case "core::num::Saturating<i128>::from_le" -> guard(() -> show(SaturatingI128.fromLe(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))))));
+            case "core::num::Saturating<i128>::abs" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).abs()));
+            case "core::num::Saturating<i128>::pow" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).pow((int) Long.parseLong(a[1]))));
+            case "core::num::Saturating<i128>::add" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).add(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::sub" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).sub(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::mul" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).mul(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::div" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).div(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::rem" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).rem(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::neg" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).neg()));
+            case "core::num::Saturating<i128>::not" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).not()));
+            case "core::num::Saturating<i128>::bitand" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).bitand(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::bitor" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).bitor(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::bitxor" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).bitxor(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::eq" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).eq(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::ne" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).ne(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::partial_cmp" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).partialCmp(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::lt" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).lt(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::le" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).le(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::gt" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).gt(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::ge" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).ge(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::cmp" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).cmp(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::max" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).max(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::min" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).min(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Saturating<i128>::clamp" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).clamp(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))), new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[2]))))));
+            case "core::num::Saturating<i128>::clone" -> guard(() -> show(new SaturatingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).clone()));
+            case "core::num::Saturating<i128>::default" -> guard(() -> show(SaturatingI128.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
     private static String callWrappingI8(String function, String[] a) {
         return switch (function) {
             case "core::num::Wrapping<i8>::reverse_bits" -> guard(() -> show(new WrappingI8((byte) Long.parseLong(a[0])).reverseBits()));
@@ -3115,6 +3336,70 @@ class RustFamiliesTest {
             case "core::num::Wrapping<usize>::clamp" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).clamp(new WrappingUSize(Long.parseLong(a[1])), new WrappingUSize(Long.parseLong(a[2])))));
             case "core::num::Wrapping<usize>::clone" -> guard(() -> show(new WrappingUSize(Long.parseLong(a[0])).clone()));
             case "core::num::Wrapping<usize>::default" -> guard(() -> show(WrappingUSize.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingU128(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<u128>::reverse_bits" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).reverseBits()));
+            case "core::num::Wrapping<u128>::add" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).add(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::sub" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).sub(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::mul" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).mul(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::div" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).div(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::rem" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).rem(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::neg" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).neg()));
+            case "core::num::Wrapping<u128>::not" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).not()));
+            case "core::num::Wrapping<u128>::bitand" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).bitand(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::bitor" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).bitor(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::bitxor" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).bitxor(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::shl" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u128>::shr" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<u128>::eq" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).eq(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::ne" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).ne(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::partial_cmp" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).partialCmp(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::lt" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).lt(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::le" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).le(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::gt" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).gt(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::ge" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).ge(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::cmp" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).cmp(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::max" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).max(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::min" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).min(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<u128>::clamp" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).clamp(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[1]))), new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[2]))))));
+            case "core::num::Wrapping<u128>::clone" -> guard(() -> show(new WrappingU128(U128.fromBigInteger(new java.math.BigInteger(a[0]))).clone()));
+            case "core::num::Wrapping<u128>::default" -> guard(() -> show(WrappingU128.default_()));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callWrappingI128(String function, String[] a) {
+        return switch (function) {
+            case "core::num::Wrapping<i128>::reverse_bits" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).reverseBits()));
+            case "core::num::Wrapping<i128>::add" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).add(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::sub" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).sub(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::mul" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).mul(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::div" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).div(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::rem" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).rem(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::neg" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).neg()));
+            case "core::num::Wrapping<i128>::not" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).not()));
+            case "core::num::Wrapping<i128>::bitand" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).bitand(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::bitor" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).bitor(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::bitxor" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).bitxor(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::shl" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).shl(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i128>::shr" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).shr(Long.parseLong(a[1]))));
+            case "core::num::Wrapping<i128>::eq" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).eq(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::ne" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).ne(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::partial_cmp" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).partialCmp(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::lt" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).lt(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::le" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).le(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::gt" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).gt(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::ge" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).ge(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::cmp" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).cmp(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::max" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).max(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::min" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).min(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))))));
+            case "core::num::Wrapping<i128>::clamp" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).clamp(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[1]))), new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[2]))))));
+            case "core::num::Wrapping<i128>::clone" -> guard(() -> show(new WrappingI128(I128.fromBigInteger(new java.math.BigInteger(a[0]))).clone()));
+            case "core::num::Wrapping<i128>::default" -> guard(() -> show(WrappingI128.default_()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -3523,6 +3808,95 @@ class RustFamiliesTest {
             case "core::num::NonZero<usize>::clone" -> guard(() -> show(NonZeroUSize.new_(Long.parseLong(a[0])).unwrap().clone()));
             case "core::num::NonZero<usize>::from<u8>" -> guard(() -> show(NonZeroUSize.fromU8(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap())));
             case "core::num::NonZero<usize>::from<u16>" -> guard(() -> show(NonZeroUSize.fromU16(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap())));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callNonzeroU128(String function, String[] a) {
+        return switch (function) {
+            case "core::num::NonZero<u128>::new" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "core::num::NonZero<u128>::get" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().get()));
+            case "core::num::NonZero<u128>::checked_mul" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedMul(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::checked_pow" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedPow((int) Long.parseLong(a[1]))));
+            case "core::num::NonZero<u128>::checked_add" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedAdd(U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "core::num::NonZero<u128>::checked_next_power_of_two" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedNextPowerOfTwo()));
+            case "core::num::NonZero<u128>::saturating_mul" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().saturatingMul(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::saturating_pow" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().saturatingPow((int) Long.parseLong(a[1]))));
+            case "core::num::NonZero<u128>::saturating_add" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().saturatingAdd(U128.fromBigInteger(new java.math.BigInteger(a[1])))));
+            case "core::num::NonZero<u128>::cast_signed" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().castSigned()));
+            case "core::num::NonZero<u128>::count_ones" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().countOnes()));
+            case "core::num::NonZero<u128>::leading_zeros" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().leadingZeros()));
+            case "core::num::NonZero<u128>::trailing_zeros" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().trailingZeros()));
+            case "core::num::NonZero<u128>::is_power_of_two" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().isPowerOfTwo()));
+            case "core::num::NonZero<u128>::div_ceil" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().divCeil(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::ilog2" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().ilog2()));
+            case "core::num::NonZero<u128>::ilog10" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().ilog10()));
+            case "core::num::NonZero<u128>::isqrt" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().isqrt()));
+            case "core::num::NonZero<u128>::midpoint" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().midpoint(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::eq" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().eq(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::ne" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().ne(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::partial_cmp" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().partialCmp(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::lt" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().lt(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::le" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().le(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::gt" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().gt(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::ge" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().ge(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::cmp" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().cmp(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::max" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().max(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::min" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().min(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<u128>::clamp" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().clamp(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap(), NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[2]))).unwrap())));
+            case "core::num::NonZero<u128>::clone" -> guard(() -> show(NonZeroU128.new_(U128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().clone()));
+            case "core::num::NonZero<u128>::from<u8>" -> guard(() -> show(NonZeroU128.fromU8(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap())));
+            case "core::num::NonZero<u128>::from<u16>" -> guard(() -> show(NonZeroU128.fromU16(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap())));
+            case "core::num::NonZero<u128>::from<u32>" -> guard(() -> show(NonZeroU128.fromU32(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap())));
+            case "core::num::NonZero<u128>::from<u64>" -> guard(() -> show(NonZeroU128.fromU64(NonZeroU64.new_(Long.parseLong(a[0])).unwrap())));
+            default -> throw new AssertionError("no generated function for " + function);
+        };
+    }
+
+    private static String callNonzeroI128(String function, String[] a) {
+        return switch (function) {
+            case "core::num::NonZero<i128>::new" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0])))));
+            case "core::num::NonZero<i128>::get" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().get()));
+            case "core::num::NonZero<i128>::checked_abs" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedAbs()));
+            case "core::num::NonZero<i128>::checked_mul" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedMul(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::checked_neg" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedNeg()));
+            case "core::num::NonZero<i128>::checked_pow" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().checkedPow((int) Long.parseLong(a[1]))));
+            case "core::num::NonZero<i128>::overflowing_abs" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().overflowingAbs()));
+            case "core::num::NonZero<i128>::overflowing_neg" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().overflowingNeg()));
+            case "core::num::NonZero<i128>::saturating_abs" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().saturatingAbs()));
+            case "core::num::NonZero<i128>::saturating_mul" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().saturatingMul(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::saturating_neg" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().saturatingNeg()));
+            case "core::num::NonZero<i128>::saturating_pow" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().saturatingPow((int) Long.parseLong(a[1]))));
+            case "core::num::NonZero<i128>::wrapping_abs" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().wrappingAbs()));
+            case "core::num::NonZero<i128>::wrapping_neg" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().wrappingNeg()));
+            case "core::num::NonZero<i128>::unsigned_abs" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().unsignedAbs()));
+            case "core::num::NonZero<i128>::cast_unsigned" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().castUnsigned()));
+            case "core::num::NonZero<i128>::count_ones" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().countOnes()));
+            case "core::num::NonZero<i128>::leading_zeros" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().leadingZeros()));
+            case "core::num::NonZero<i128>::trailing_zeros" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().trailingZeros()));
+            case "core::num::NonZero<i128>::is_negative" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().isNegative()));
+            case "core::num::NonZero<i128>::is_positive" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().isPositive()));
+            case "core::num::NonZero<i128>::eq" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().eq(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::ne" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().ne(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::partial_cmp" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().partialCmp(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::lt" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().lt(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::le" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().le(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::gt" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().gt(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::ge" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().ge(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::cmp" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().cmp(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::max" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().max(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::min" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().min(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap())));
+            case "core::num::NonZero<i128>::clamp" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().clamp(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[1]))).unwrap(), NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[2]))).unwrap())));
+            case "core::num::NonZero<i128>::clone" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().clone()));
+            case "core::num::NonZero<i128>::neg" -> guard(() -> show(NonZeroI128.new_(I128.fromBigInteger(new java.math.BigInteger(a[0]))).unwrap().neg()));
+            case "core::num::NonZero<i128>::from<i8>" -> guard(() -> show(NonZeroI128.fromI8(NonZeroI8.new_((byte) Long.parseLong(a[0])).unwrap())));
+            case "core::num::NonZero<i128>::from<i16>" -> guard(() -> show(NonZeroI128.fromI16(NonZeroI16.new_((short) Long.parseLong(a[0])).unwrap())));
+            case "core::num::NonZero<i128>::from<i32>" -> guard(() -> show(NonZeroI128.fromI32(NonZeroI32.new_((int) Long.parseLong(a[0])).unwrap())));
+            case "core::num::NonZero<i128>::from<i64>" -> guard(() -> show(NonZeroI128.fromI64(NonZeroI64.new_(Long.parseLong(a[0])).unwrap())));
+            case "core::num::NonZero<i128>::from<u8>" -> guard(() -> show(NonZeroI128.fromU8(NonZeroU8.new_((byte) Long.parseLong(a[0])).unwrap())));
+            case "core::num::NonZero<i128>::from<u16>" -> guard(() -> show(NonZeroI128.fromU16(NonZeroU16.new_((char) Integer.parseInt(a[0])).unwrap())));
+            case "core::num::NonZero<i128>::from<u32>" -> guard(() -> show(NonZeroI128.fromU32(NonZeroU32.new_((int) Long.parseLong(a[0])).unwrap())));
+            case "core::num::NonZero<i128>::from<u64>" -> guard(() -> show(NonZeroI128.fromU64(NonZeroU64.new_(Long.parseLong(a[0])).unwrap())));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

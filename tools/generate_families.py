@@ -53,7 +53,9 @@ RESULT = "core::result::Result"
 ORD = "core::cmp::Ord"
 FP_CATEGORY = "core::num::FpCategory"
 # Rust enums without fields -> Java enum.
-ENUMS = {ORDERING: "Ordering", FP_CATEGORY: "FpCategory"}
+INT_ERROR_KIND = "core::num::IntErrorKind"
+PARSE_INT_ERROR = "core::num::ParseIntError"
+ENUMS = {ORDERING: "Ordering", FP_CATEGORY: "FpCategory", INT_ERROR_KIND: "IntErrorKind"}
 TUPLES = (2, 3, 4)
 MARKER_BOUNDS = r"(?:~const |\?)?(?:Sized|Copy|Clone|Send|Sync|Destruct|Unpin)"
 
@@ -1077,6 +1079,8 @@ def unwrapped(checked, message):
 # RJC compiles native code with overflow-checks=on (decision D-2026-12-08-04), so they are the
 # strict ones: an overflow panics.
 INTEGER_RULES.update({
+    "from_str_radix": lambda t, result: (f"return ParseIntError.parse(src, radix, {str(t.signed).lower()}, {t.width})"
+                                         f".map(value -> {t.cast('value.longValue()')});"),
     **{f"to_{order}_bytes": (lambda t, result, order=order: to_bytes(order, t.width, "self")) for order in BYTE_ORDERS},
     **{f"from_{order}_bytes": (lambda t, result, order=order: from_bytes(order, t.width, t.cast("bits"))) for order in BYTE_ORDERS},
     "abs": lambda t, result: INTEGER_RULES["strict_abs"](t, result),
@@ -1181,6 +1185,119 @@ FLOAT_TRAIT_RULES = {
     "core::ops::Rem": {"rem": lambda t: "self % rhs"}, "core::ops::Neg": {"neg": lambda t: "-self"},
 }
 
+# ---- ParseIntError and from_str_radix ------------------------------------------------------------
+# Rust's parser (core/num/mod.rs, from_ascii_radix) is one generic function. Here it is one Java
+# function over BigInteger in the class of the error; each integer narrows its result.
+def is_parse_error(kind):
+    return kind in (PARSE_INT_ERROR, "ParseIntError")
+
+
+PARSE_STRINGS = [
+    "", "+", "-", "0", "-0", "+0", "7", "+7", "-7", "127", "128", "-128", "-129", "255", "256", "32767", "32768", "-32768", "-32769",
+    "65535", "65536", "2147483647", "2147483648", "-2147483648", "-2147483649", "4294967295", "4294967296",
+    "9223372036854775807", "9223372036854775808", "-9223372036854775808", "-9223372036854775809",
+    "18446744073709551615", "18446744073709551616",
+    "170141183460469231731687303715884105727", "170141183460469231731687303715884105728",
+    "-170141183460469231731687303715884105728", "-170141183460469231731687303715884105729",
+    "340282366920938463463374607431768211455", "340282366920938463463374607431768211456",
+    "ff", "FF", "-fF", "zz", "Zz", "7f", "80", "-80", "1111111", "11111111", "-10000000", "-10000001",
+    " 1", "1 ", "1_0", "--1", "+-1", "-+1", "1x", "x1", "12x", "13x", "20x", "999x", "-13x", "-999x",
+    "99999999999999999999999999999999999999999x", "000000000000000000000000000000000000000000000000300",
+    "-000000000000000000000000000000000000000000000000127", "é", "٣", "1٣", "１",
+]
+# Test values that are not the values of the type: function -> parameter index -> Rust expressions.
+CASE_VALUES = {"from_str_radix": {0: ['"' + text + '"' for text in PARSE_STRINGS],
+                                  1: [f"{radix}u32" for radix in (2, 8, 10, 16, 36, 0, 1, 37, 4294967295)]}}
+PARSE_ERROR_VALUES = ['&i8::from_str_radix("", 10).unwrap_err()', '&i8::from_str_radix("x", 10).unwrap_err()',
+                      '&i8::from_str_radix("999", 10).unwrap_err()', '&i8::from_str_radix("-999", 10).unwrap_err()',
+                      '&"0".parse::<core::num::NonZero<u8>>().unwrap_err()']
+PARSE_ERROR_CLASS = """package dev.rjc.rust;
+
+import dev.rjc.rust.Panic;
+import dev.rjc.runtime.Result;
+import dev.rjc.upstream.Rust;
+import java.math.BigInteger;
+
+/**
+ * Rust's {@code core::num::ParseIntError}: why a text is not an integer of a type. Rust has no
+ * public way to make one; {@link #ofKind} is for Java code and tests.
+ */
+@Rust("core::num::ParseIntError")
+public final class ParseIntError {
+    private final IntErrorKind kind;
+
+    private ParseIntError(IntErrorKind kind) {
+        this.kind = java.util.Objects.requireNonNull(kind, "kind");
+    }
+
+    /** An error of a kind. Not a Rust function. */
+    public static ParseIntError ofKind(IntErrorKind kind) {
+        return new ParseIntError(kind);
+    }
+
+    /**
+     * The parser behind every {@code from_str_radix}, as Rust's {@code from_ascii_radix}: an
+     * optional sign (a minus only for a signed type), then digits of the radix in either case.
+     * The first digit that is no digit, or the first that takes the value out of the range,
+     * decides the error. Not a Rust function.
+     */
+    public static Result<BigInteger, ParseIntError> parse(String src, int radix, boolean signed, int bits) {
+        if (radix < 2 || radix > 36) throw new Panic("from_ascii_radix: radix must lie in the range `[2, 36]`");
+        if (src.isEmpty()) return Result.err(new ParseIntError(IntErrorKind.Empty));
+        int start = 0;
+        boolean negative = false;
+        char first = src.charAt(0);
+        if (first == '+' || first == '-') {
+            if (src.length() == 1) return Result.err(new ParseIntError(IntErrorKind.InvalidDigit));
+            if (first == '+') {
+                start = 1;
+            } else if (signed) {
+                start = 1;
+                negative = true;
+            }
+        }
+        BigInteger low = signed ? BigInteger.ONE.shiftLeft(bits - 1).negate() : BigInteger.ZERO;
+        BigInteger high = BigInteger.ONE.shiftLeft(signed ? bits - 1 : bits).subtract(BigInteger.ONE);
+        BigInteger base = BigInteger.valueOf(radix);
+        BigInteger value = BigInteger.ZERO;
+        for (int index = start; index < src.length(); index++) {
+            char character = src.charAt(index);
+            int digit = character < 128 ? Character.digit(character, radix) : -1;      // Rust reads ASCII digits only
+            if (digit < 0) return Result.err(new ParseIntError(IntErrorKind.InvalidDigit));
+            value = value.multiply(base);
+            value = negative ? value.subtract(BigInteger.valueOf(digit)) : value.add(BigInteger.valueOf(digit));
+            if (negative ? value.compareTo(low) < 0 : value.compareTo(high) > 0) {
+                return Result.err(new ParseIntError(negative ? IntErrorKind.NegOverflow : IntErrorKind.PosOverflow));
+            }
+        }
+        return Result.ok(value);
+    }
+
+    @Override public boolean equals(Object other) {
+        return other instanceof ParseIntError && ((ParseIntError) other).kind == kind;
+    }
+
+    @Override public int hashCode() {
+        return kind.hashCode();
+    }
+
+    /** The message, as Rust's {@code Display} prints it. */
+    @Override public String toString() {
+        if (kind == IntErrorKind.Empty) return "cannot parse integer from empty string";
+        if (kind == IntErrorKind.InvalidDigit) return "invalid digit found in string";
+        if (kind == IntErrorKind.PosOverflow) return "number too large to fit in target type";
+        if (kind == IntErrorKind.NegOverflow) return "number too small to fit in target type";
+        return "number would be zero for non-zero type";
+    }
+
+MEMBERS}
+"""
+
+
+def parse_error_class(group):
+    return HEADER + PARSE_ERROR_CLASS.replace("MEMBERS", chr(10).join(member.java() for member in group))
+
+
 # ---- u128 and i128: an object of two longs ---------------------------------------------------
 # Java has no 128-bit primitive. The bodies compute the exact result with java.math.BigInteger and
 # apply Rust's overflow mode to it, so one rule per operation gives every mode. Functions that
@@ -1190,6 +1307,16 @@ class Wide:
     rust: str
     java_class: str
     signed: bool
+
+    width = 128
+    wrapper = "java.util.Objects"       # for hashCode of the object
+
+    @property
+    def carrier(self):
+        return self.java_class
+
+    def cast(self, expression):
+        return expression
 
     def values(self):
         if self.signed:
@@ -1267,6 +1394,74 @@ def wide_rules(t):
         "rotate_right": "return wrap(self.bits().shiftRight(n & 127).or(self.bits().shiftLeft(128 - (n & 127))));",
         "abs_diff": "U128.fromBigInteger(self.big().subtract(other.big()).abs())",
     })
+    # ---- the other sign: u128 with an i128 and the reverse. The other class gives its value by toBigInteger.
+    other = "signed" if not t.signed else "unsigned"
+    rules.update(wide_modes(f"add_{other}", "self.big().add(rhs.toBigInteger())", "add", plain=False))
+    rules.update(wide_modes(f"sub_{other}", "self.big().subtract(rhs.toBigInteger())", "subtract", plain=False))
+    twin = "I128" if not t.signed else "U128"
+    rules[f"cast_{other}"] = f"{twin}.ofParts(self.high, self.low)"
+    # ---- shifts that panic, byte order (every packaged target is little-endian)
+    for left, name in ((True, "shl"), (False, "shr")):
+        rules[f"strict_{name}"] = (f'if (!({count})) throw new Panic("attempt to shift {"left" if left else "right"} with overflow"); '
+                                   f"return wrap({shifted(left)});")
+    swapped = lambda name: f"new {c}(Long.reverseBytes({name}.low), Long.reverseBytes({name}.high))"
+    rules.update({"to_be": swapped("self"), "from_be": swapped("x"), "to_le": "self", "from_le": "x",
+                  "min_value": "MIN", "max_value": "MAX"})
+    # ---- the 16 bytes: [u8; 16] is a Java byte[] whose length is checked. "ne" is little-endian on every packaged target.
+    little = ".order(java.nio.ByteOrder.LITTLE_ENDIAN)"
+    length = 'if (bytes.length != 16) throw new Panic("the array does not have 16 elements"); '
+    for order in BYTE_ORDERS:
+        if order == "be":
+            rules["to_be_bytes"] = "java.nio.ByteBuffer.allocate(16).putLong(self.high).putLong(self.low).array()"
+            rules["from_be_bytes"] = length + f"java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes); long high = buffer.getLong(); return new {c}(high, buffer.getLong());"
+        else:
+            rules[f"to_{order}_bytes"] = f"java.nio.ByteBuffer.allocate(16){little}.putLong(self.low).putLong(self.high).array()"
+            rules[f"from_{order}_bytes"] = length + (f"java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes){little}; "
+                                                    f"long low = buffer.getLong(); return new {c}(buffer.getLong(), low);")
+    rules["from_str_radix"] = f"ParseIntError.parse(src, radix, {str(t.signed).lower()}, 128).map({c}::fromBigInteger)"
+    # ---- logarithms and the square root: a panic where the argument has none
+    positive = 'if (self.big().signum() <= 0) throw new Panic("argument of integer logarithm must be positive"); '
+    based = positive + 'if (base.big().compareTo(java.math.BigInteger.valueOf(2)) < 0) throw new Panic("argument of integer logarithm must be positive"); '
+    rules.update({
+        "ilog2": positive + "return self.big().bitLength() - 1;",
+        "ilog10": positive + "return self.big().toString().length() - 1;",
+        "ilog": based + "return log(self.big(), base.big());",
+        "checked_ilog2": "self.big().signum() <= 0 ? Option.none() : Option.some(self.big().bitLength() - 1)",
+        "checked_ilog10": "self.big().signum() <= 0 ? Option.none() : Option.some(self.big().toString().length() - 1)",
+        "checked_ilog": ("self.big().signum() <= 0 || base.big().compareTo(java.math.BigInteger.valueOf(2)) < 0 "
+                         "? Option.none() : Option.some(log(self.big(), base.big()))"),
+        "isqrt": ('if (self.big().signum() < 0) throw new Panic("argument of integer square root cannot be negative"); '
+                  "return wrap(root(self.big()));"),
+        "checked_isqrt": "self.big().signum() < 0 ? Option.none() : Option.some(wrap(root(self.big())))",
+        # u128: the floor of the mean. i128: the mean rounded towards zero.
+        "midpoint": "wrap(self.big().add(rhs.big()).shiftRight(1))" if not t.signed
+        else f"wrap(self.big().add(rhs.big()).divide({BIG}.valueOf(2)))",
+    })
+    if not t.signed:
+        zero = 'if (rhs.big().signum() == 0) throw new Panic("attempt to divide by zero"); '
+        up = "self.big().add(rhs.big().subtract(self.big().mod(rhs.big())).mod(rhs.big()))"
+        power = f"(self.big().compareTo({BIG}.ONE) <= 0 ? {BIG}.ONE : {BIG}.ONE.shiftLeft(self.big().subtract({BIG}.ONE).bitLength()))"
+        rules.update({
+            "is_multiple_of": "rhs.big().signum() == 0 ? self.big().signum() == 0 : self.big().mod(rhs.big()).signum() == 0",
+            "div_ceil": zero + f"{BIG}[] parts = self.big().divideAndRemainder(rhs.big()); "
+                               f"return wrap(parts[1].signum() > 0 ? parts[0].add({BIG}.ONE) : parts[0]);",
+            "checked_next_multiple_of": f"if (rhs.big().signum() == 0) return Option.none(); {BIG} exact = {up}; "
+                                        "return fits(exact) ? Option.some(wrap(exact)) : Option.none();",
+            "next_multiple_of": zero + f'{BIG} exact = {up}; if (!fits(exact)) throw new Panic("attempt to add with overflow"); return wrap(exact);',
+            "checked_next_power_of_two": f"{BIG} exact = {power}; return fits(exact) ? Option.some(wrap(exact)) : Option.none();",
+            "next_power_of_two": f'{BIG} exact = {power}; if (!fits(exact)) throw new Panic("attempt to add with overflow"); return wrap(exact);',
+            "checked_signed_diff": f"{BIG} exact = self.big().subtract(rhs.big()); "
+                                   "return exact.bitLength() <= 127 ? Option.some(I128.fromBigInteger(exact)) : Option.none();",
+            # The carries of arithmetic in more than one word: the low word, then the carry or the high word.
+            "carrying_add": f"{BIG} exact = self.big().add(rhs.big()).add(carry ? {BIG}.ONE : {BIG}.ZERO); "
+                            "return new Tuple2<>(wrap(exact), !fits(exact));",
+            "borrowing_sub": f"{BIG} exact = self.big().subtract(rhs.big()).subtract(borrow ? {BIG}.ONE : {BIG}.ZERO); "
+                             "return new Tuple2<>(wrap(exact), exact.signum() < 0);",
+            "carrying_mul": f"{BIG} exact = self.big().multiply(rhs.big()).add(carry.big()); "
+                            "return new Tuple2<>(wrap(exact), wrap(exact.shiftRight(128)));",
+            "carrying_mul_add": f"{BIG} exact = self.big().multiply(rhs.big()).add(carry.big()).add(add.big()); "
+                                "return new Tuple2<>(wrap(exact), wrap(exact.shiftRight(128)));",
+        })
     if t.signed:
         rules.update(wide_modes("abs", "self.big().abs()", "negate"))
         rules.update({
@@ -1390,6 +1585,27 @@ public final class CLASS {
         return value.compareTo(LOWEST) >= 0 && value.compareTo(HIGHEST) <= 0;
     }
 
+    /** The floor of the square root of a number that is not negative (Newton's steps from above; Java 8 has no BigInteger.sqrt). */
+    private static BigInteger root(BigInteger value) {
+        if (value.signum() == 0) return value;
+        BigInteger guess = BigInteger.ONE.shiftLeft((value.bitLength() + 1) / 2);
+        while (true) {
+            BigInteger next = guess.add(value.divide(guess)).shiftRight(1);
+            if (next.compareTo(guess) >= 0) return guess;
+            guess = next;
+        }
+    }
+
+    /** The floor of the logarithm of a positive number to a base of two or more. */
+    private static int log(BigInteger value, BigInteger base) {
+        int count = 0;
+        while (value.compareTo(base) >= 0) {
+            value = value.divide(base);
+            count++;
+        }
+        return count;
+    }
+
     /** The low 128 bits of a number. */
     private static CLASS wrap(BigInteger value) {
         return new CLASS(value.shiftRight(64).longValue(), value.longValue());
@@ -1423,6 +1639,19 @@ public final class CLASS {
 
 MEMBERS}
 """
+
+
+def wide_from(source):
+    """`From<source>` for a 128-bit integer: every value of the source is a value of the target."""
+    if source == "bool":
+        return "value ? wrap(java.math.BigInteger.ONE) : ZERO"
+    if source == CHAR:
+        return ('if (value < 0 || value > 0x10FFFF || value >= 0xD800 && value <= 0xDFFF) throw new Panic("the int is not a Unicode scalar value"); '
+                "return wrap(java.math.BigInteger.valueOf(value));")
+    integer = BY_RUST[source]
+    if integer.width == 64 and not integer.signed:
+        return "wrap(java.math.BigInteger.valueOf(value).and(LOW_MASK))"
+    return f"wrap(java.math.BigInteger.valueOf({integer.exact('value')}))"
 
 
 def wide_class(t, group):
@@ -1579,6 +1808,8 @@ def rust_values(kind):
         return [f"'\\u{{{value:x}}}'" for value in CHAR_VALUES]
     if is_duration(kind):
         return [f"Duration::new({secs}u64, {nanos}u32)" for secs, nanos in DURATION_VALUES]
+    if is_parse_error(kind):
+        return PARSE_ERROR_VALUES
     if is_wide(kind):
         return [f"({value}{kind})" for value in BY_WIDE[kind].values()]
     array = re.fullmatch(r"\[u8; (\d+)\]", kind)
@@ -1616,6 +1847,8 @@ def rust_text(expression, kind):
         return f"(({expression}) as u32).to_string()"
     if kind.kind == "primitive" and is_wide(kind.name):
         return f"({expression}).to_string()"
+    if kind.kind == "path" and is_parse_error(kind.text):
+        return f'format!("{{:?}}", ({expression}).kind())'
     if kind.kind == "path" and is_duration(kind.text):
         return f'{{ let duration: Duration = {expression}; format!("{{}}:{{}}", duration.as_secs() as i64, duration.subsec_nanos()) }}'
     if kind.kind == "array" and kind.arguments[0].text == "u8":
@@ -1670,13 +1903,16 @@ def java_value(kind, text):
         return f"Integer.parseInt({text})"
     if is_duration(kind):
         return f"duration({text})"
+    if is_parse_error(kind):
+        return f"ParseIntError.ofKind(IntErrorKind.valueOf({text}))"
     if is_wide(kind):
         return f"{BY_WIDE[kind].java_class}.fromBigInteger(new java.math.BigInteger({text}))"
     if re.fullmatch(r"\[u8; \d+\]", kind):
         return f"bytes({text})"
     if struct_type(kind):
         struct, integer = struct_type(kind)
-        value = java_parse(integer.carrier, text)
+        value = f"{integer.java_class}.fromBigInteger(new java.math.BigInteger({text}))" if is_wide(integer.rust) \
+            else java_parse(integer.carrier, text)
         name = struct.class_name(integer)
         return f"new {name}({value})" if struct.public else f"{name}.new_({value}).unwrap()"
     if kind == "str":
@@ -1911,7 +2147,8 @@ class Member:
                 texts.append('String::from("f")')
                 continue
             name = f"a{index}"
-            code += f"    for &{name} in &[{', '.join(rust_values(kind))}] {{\n"
+            values = CASE_VALUES.get(self.name, {}).get(index) or rust_values(kind)
+            code += f"    for &{name} in &[{', '.join(values)}] {{\n"
             depth += 1
             arguments.append(("&" if by_reference else "") + name)
             texts.append(rust_text(name, rust_signature.parse_type(kind)))
@@ -1934,6 +2171,8 @@ class Member:
         """Why native code cannot call this function, or None."""
         if self.closures():
             return "takes a closure"
+        if self.owner == PARSE_INT_ERROR:
+            return "the error has no native value yet"
         outer = [] if self.wrapped else list(self.signature.outer.items())        # an instance meets the struct's bound
         outer = [(name, bounds) for name, bounds in outer if name not in self.fixed]
         for name, bounds in outer + list(self.signature.generics.items()):
@@ -2118,13 +2357,33 @@ def operators(mode, rem):
 
     `mode` is the integer functions' overflow mode. Division by zero panics, as for the integer.
     """
-    bits = lambda symbol: lambda t: f"return new {{C}}({t.cast(f'_0 {symbol} rhs._0')});"
+    names = {"&": "bitand", "|": "bitor", "^": "bitxor"}
+    bits = lambda symbol: lambda t: (f"return new {{C}}({t.java_class}.{names[symbol]}(_0, rhs._0));" if is_wide(t.rust)
+                                     else f"return new {{C}}({t.cast(f'_0 {symbol} rhs._0')});")
     return {"core::ops::Add": {"add": f"{mode}_add"}, "core::ops::Sub": {"sub": f"{mode}_sub"},
             "core::ops::Mul": {"mul": f"{mode}_mul"}, "core::ops::Div": {"div": f"{mode}_div"},
             "core::ops::Rem": {"rem": rem}, "core::ops::Neg": {"neg": f"{mode}_neg"},
-            "core::ops::Not": {"not": lambda t: f"return new {{C}}({t.cast('~_0')});"},
+            "core::ops::Not": {"not": lambda t: f"return new {{C}}({t.java_class}.not(_0));" if is_wide(t.rust)
+                               else f"return new {{C}}({t.cast('~_0')});"},
             "core::ops::BitAnd": {"bitand": bits("&")}, "core::ops::BitOr": {"bitor": bits("|")},
             "core::ops::BitXor": {"bitxor": bits("^")}}
+
+
+def struct_zero(t):
+    if is_wide(t.rust):
+        return f"return new {{C}}({t.java_class}.fromBigInteger(java.math.BigInteger.ZERO));"
+    return f"return new {{C}}({t.cast('0')});"
+
+
+def nonzero_from(t, source):
+    """From<NonZero<source>> for NonZero<t>: every value of the source is one of the target."""
+    if is_wide(t.rust):
+        number = "new java.math.BigInteger(Long.toUnsignedString(value.get()))" if source.width == 64 and not source.signed \
+            else f"java.math.BigInteger.valueOf({'value.get()' if source.width == 64 else source.exact('value.get()')})"
+        return f"return new {{C}}({t.java_class}.fromBigInteger({number}));"
+    if source.width == 64:
+        raise ValueError(f"no rule for From<NonZero<{source.rust}>> for NonZero<{t.rust}>")
+    return f"return new {{C}}({t.cast(source.exact('value.get()'))});"
 
 
 # A struct compares as the value inside does, and a copy has the same value.
@@ -2139,15 +2398,16 @@ SAME = ("count_ones", "count_zeros", "leading_zeros", "trailing_zeros", "is_nega
 STRUCTS = [
     Struct("core::num::Saturating", "Saturating", True,
            {**{name: name for name in SAME}, "abs": "saturating_abs", "pow": "saturating_pow"},
-           {**operators("saturating", "strict_rem"), **STRUCT_COMPARISONS, DEFAULT: {"default": lambda t: f"return new {{C}}({t.cast('0')});"}}),
+           {**operators("saturating", "strict_rem"), **STRUCT_COMPARISONS, DEFAULT: {"default": struct_zero}}),
     # Wrapping shifts by a usize and uses its low bits, as the integer's wrapping_shl does with a u32.
     Struct("core::num::Wrapping", "Wrapping", True, {"reverse_bits": "reverse_bits"},
            {**operators("wrapping", "wrapping_rem"),
             "core::ops::Shl<usize>": {"shl": lambda t: f"return new {{C}}({t.java_class}.wrappingShl(_0, (int) rhs));"},
             "core::ops::Shr<usize>": {"shr": lambda t: f"return new {{C}}({t.java_class}.wrappingShr(_0, (int) rhs));"},
-            **STRUCT_COMPARISONS, DEFAULT: {"default": lambda t: f"return new {{C}}({t.cast('0')});"}}),
+            **STRUCT_COMPARISONS, DEFAULT: {"default": struct_zero}}),
     Struct("core::num::NonZero", "NonZero", False, {
-        "new": "return n == 0 ? Option.none() : Option.some(new {C}(n));",
+        "new": lambda t: ("return n.high() == 0 && n.low() == 0 ? Option.none() : Option.some(new {C}(n));" if is_wide(t.rust)
+                          else "return n == 0 ? Option.none() : Option.some(new {C}(n));"),
         "get": "return _0;",
         **{name: name for name in (
             "checked_abs", "checked_mul", "checked_neg", "checked_pow", "checked_add", "checked_next_power_of_two",
@@ -2158,11 +2418,12 @@ STRUCTS = [
     }, {**STRUCT_COMPARISONS, "core::ops::Neg": {"neg": "neg"},
         # From<NonZero<u8>> for NonZero<u16>: every value of the source is one of the target. Rust
         # implements it for the pairs where that holds on every platform.
-        **{f"{FROM}<NonZero<{source.rust}>>": {"from": lambda t, source=source: f"return new {{C}}({t.cast(source.exact('value.get()'))});"}
-           for source in INTEGERS if source.width < 64}}),
+        **{f"{FROM}<NonZero<{source.rust}>>": {"from": lambda t, source=source: nonzero_from(t, source)} for source in INTEGERS}}),
 ]
+# The integers a struct has an instance for: the primitives and the two 128-bit classes.
+STRUCT_INTEGERS = [*INTEGERS, *WIDES]
 # instance (full path) -> (struct, integer)
-WRAPPED = {struct.instance(integer): (struct, integer) for struct in STRUCTS for integer in INTEGERS}
+WRAPPED = {struct.instance(integer): (struct, integer) for struct in STRUCTS for integer in STRUCT_INTEGERS}
 STRUCT_CLASS = re.compile("^(" + "|".join(struct.java for struct in STRUCTS) + r")[IU]\w+$")
 
 
@@ -2209,7 +2470,9 @@ def struct_body(struct, integer, name, translation, signature, trait=None):
 def struct_class(struct, integer, group):
     name, carrier = struct.class_name(integer), integer.carrier
     import generate_vec     # it imports this module
-    shown = generate_vec.shown(integer, "_0")
+    wide = is_wide(integer.rust)
+    shown = "_0" if wide else generate_vec.shown(integer, "_0")
+    same = "value._0.equals(_0)" if wide else "value._0 == _0"
     if struct.public:
         access = f"""    /** The value: the field {{@code .0}} of Rust's tuple struct. */
     public {carrier} _0() {{
@@ -2243,7 +2506,7 @@ public final class {name} {{
 
 {access}
     @Override public boolean equals(Object other) {{
-        return other instanceof {name} value && value._0 == _0;
+        return other instanceof {name} value && {same};
     }}
 
     @Override public int hashCode() {{
@@ -2263,10 +2526,11 @@ def struct_rows():
     """Table rows for the constructor and the field of a tuple struct with a public value."""
     rows = []
     for struct in STRUCTS:
-        for integer in INTEGERS:
+        for integer in STRUCT_INTEGERS:
             if not struct.public:
                 continue
-            name, carrier, rust = struct.class_name(integer), CARRIER[integer.carrier][0], struct.instance(integer)
+            name, rust = struct.class_name(integer), struct.instance(integer)
+            carrier = integer.rust if is_wide(integer.rust) else CARRIER[integer.carrier][0]
             value = "a0" if carrier == integer.rust else f"(a0 as {integer.rust})"
             inner = "a0.0" if carrier == integer.rust else f"(a0.0 as {carrier})"
             rows.append(Row(f"dev.rjc.rust.{name}", "<init>", 1, False, False, f"__rjc_{name.lower()}_new",
@@ -2280,7 +2544,7 @@ def struct_types():
     """Native types of the instances: Java class -> (Rust type, the value a local starts with, "copy")."""
     return {f"dev.rjc.rust.{struct.class_name(integer)}": (
         struct.instance(integer), f"{struct.rust}(0)" if struct.public else f"<{struct.instance(integer)}>::MIN", "copy")
-        for struct in STRUCTS for integer in INTEGERS}
+        for struct in STRUCTS for integer in STRUCT_INTEGERS}
 
 
 
@@ -2294,10 +2558,10 @@ def translator(items):
     tagged = {integer.rust: integer.java_class for integer in INTEGERS}
     tagged.update({float_type.rust: float_type.java_class for float_type in FLOATS})
     tagged.update(ENUMS)
-    tagged.update({OPTION: "Option", RESULT: "Result", DURATION: "Duration"})
+    tagged.update({OPTION: "Option", RESULT: "Result", DURATION: "Duration", PARSE_INT_ERROR: "ParseIntError"})
     instances = {}
     for struct in STRUCTS:
-        for integer in INTEGERS:
+        for integer in STRUCT_INTEGERS:
             instances[struct.instance(integer)] = instances[f"{struct.java}<{integer.rust}>"] = struct.class_name(integer)
     return rust_signature.Translator(rust_signature.class_map(tagged, items), TUPLES, None, instances)
 
@@ -2362,6 +2626,11 @@ def build(items, facts):
                 if not usable(items, f"{trait}::{name}"):
                     raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
                 groups[wide.rust].append(Member(wide.rust, wide.java_class, name, body, items, rules, facts, trait))
+        for source in ["bool", CHAR, *BY_RUST]:
+            row = items.get(f"impl {FROM}<{source}> for {wide.rust}")
+            if row and row["targets"] == "all" and row["stability"].startswith("stable"):
+                groups[wide.rust].append(Member(wide.rust, wide.java_class, "from", wide_from(source), items, rules, facts,
+                                                f"{FROM}<{source}>", suffix=source, adapted=FROM_ADAPTED))
     for name in list(DURATION_RULES) + list(DURATION_CONSTANTS):
         if not usable(items, f"{DURATION}::{name}"):
             raise ValueError(f"{DURATION}::{name} has a rule but is not a stable function on every packaged target")
@@ -2379,6 +2648,10 @@ def build(items, facts):
             raise ValueError(f"{ORDERING} does not implement {trait} in the snapshot")
         groups[ORDERING] += [Member(ORDERING, "Ordering", name, body, items, rules, facts, trait) for name, body in trait_rules.items()]
     groups[FP_CATEGORY] = []
+    groups[INT_ERROR_KIND] = []
+    if not usable(items, f"{PARSE_INT_ERROR}::kind"):
+        raise ValueError(f"{PARSE_INT_ERROR}::kind is not a stable function on every packaged target")
+    groups[PARSE_INT_ERROR] = [Member(PARSE_INT_ERROR, "ParseIntError", "kind", "kind", items, rules, facts)]
     for sum_type in SUMS:
         for name in sum_type.rules:
             if not usable(items, f"{sum_type.rust}::{name}"):
@@ -2387,7 +2660,7 @@ def build(items, facts):
                                  for name, body in sum_type.rules.items()]
     for struct in STRUCTS:
         matched = set()
-        for integer in INTEGERS:
+        for integer in STRUCT_INTEGERS:
             owner = struct.instance(integer)
             names = [name for name in struct.rules if usable(items, f"{owner}::{name}") or usable(items, f"{struct.rust}::{name}")]
             matched.update(names)
@@ -2690,6 +2963,7 @@ def extra_rows(items):
 NATIVE_TYPES = {
     "dev.rjc.rust.Ordering": (ORDERING, f"{ORDERING}::Equal", "copy"),
     "dev.rjc.rust.FpCategory": (FP_CATEGORY, f"{FP_CATEGORY}::Zero", "copy"),
+    "dev.rjc.rust.IntErrorKind": (INT_ERROR_KIND, f"{INT_ERROR_KIND}::Empty", "copy"),
     "dev.rjc.runtime.Option": ("Option<{0}>", "None", "copy"),
     "dev.rjc.runtime.Result": (f"{RESULT}<{{0}}, {{1}}>", f"{RESULT}::Ok({{0}})", "copy"),
 }
@@ -3034,13 +3308,14 @@ class RustFamiliesTest {{
         if (value instanceof Float number) return number.isNaN() ? "NaN" : Integer.toUnsignedString(Float.floatToRawIntBits(number));
         if (value instanceof Double number) return number.isNaN() ? "NaN" : Long.toUnsignedString(Double.doubleToRawLongBits(number));
         if (value instanceof Duration duration) return duration.asSecs() + ":" + duration.subsecNanos();
+        if (value instanceof ParseIntError error) return error.kind().name();
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Result.Ok<?, ?> ok) return "ok:" + show(ok.value());
         if (value instanceof Result.Err<?, ?> err) return "err:" + show(err.error());
         if (value instanceof Tuple2<?, ?> tuple) return show(tuple._0()) + "|" + show(tuple._1());
         if (value instanceof Enum<?> constant) return constant.name();
-{"".join(f"        if (value instanceof {struct.class_name(integer)} wrapped) return show(wrapped.{'_0' if struct.public else 'get'}());" + chr(10) for struct in STRUCTS for integer in INTEGERS)}        return String.valueOf(value);
+{"".join(f"        if (value instanceof {struct.class_name(integer)} wrapped) return show(wrapped.{'_0' if struct.public else 'get'}());" + chr(10) for struct in STRUCTS for integer in STRUCT_INTEGERS)}        return String.valueOf(value);
     }}
 {methods}}}
 """
@@ -3307,6 +3582,7 @@ def main():
         expected[JAVA / "Char.java"] = char_class(groups[CHAR], items)
         expected[UNICODE] = unicode
         expected[JAVA / "Duration.java"] = duration_class(groups[DURATION])
+        expected[JAVA / "ParseIntError.java"] = parse_error_class(groups[PARSE_INT_ERROR])
         for wide in WIDES:
             expected[JAVA / f"{wide.java_class}.java"] = wide_class(wide, groups[wide.rust])
         for identifier, java_class in ENUMS.items():
@@ -3315,7 +3591,7 @@ def main():
             expected[RUNTIME / f"{sum_type.java_class}.java"] = sum_class(sum_type, groups[sum_type.rust], items, None)
         expected.update({JAVA / f"Tuple{length}.java": tuple_class(length) for length in TUPLES})
         for struct in STRUCTS:
-            for integer in INTEGERS:
+            for integer in STRUCT_INTEGERS:
                 expected[JAVA / f"{struct.class_name(integer)}.java"] = struct_class(struct, integer, groups[struct.instance(integer)])
         expected.update(vec.files)
         expected.update(slices.files)
@@ -3325,11 +3601,12 @@ def main():
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types["Char"] = CHAR
         types["Duration"] = DURATION
+        types["ParseIntError"] = PARSE_INT_ERROR
         types.update({wide.java_class: wide.rust for wide in WIDES})
         types.update({java_class: identifier for identifier, java_class in ENUMS.items()})
         types.update({sum_type.java_class: sum_type.rust for sum_type in SUMS})
         types.update({f"Tuple{length}": "tuple" for length in TUPLES})
-        types.update({struct.class_name(integer): struct.rust for struct in STRUCTS for integer in INTEGERS})
+        types.update({struct.class_name(integer): struct.rust for struct in STRUCTS for integer in STRUCT_INTEGERS})
         types.update(vec.rust_types)
         types.update(slices.rust_types)
         types.update(iterators.rust_types)

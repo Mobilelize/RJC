@@ -4,6 +4,8 @@ package dev.rjc.rust.primitive;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.num.NonZeroU32;
+import dev.rjc.rust.core.num.ParseIntError;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -935,6 +937,15 @@ public final class U32 {
     @Rust("#strict_rem_euclid")
     public static int strictRemEuclid(int self, int rhs) {
         if (rhs == 0) throw new Panic("attempt to calculate the remainder with a divisor of zero"); return (int) ((self & 0xffffffffL) % (rhs & 0xffffffffL));
+    }
+
+    /**
+     * {@code u32::from_str_radix}: {@code const fn(src: &str, radix: u32) -> core::result::Result<u32, ParseIntError>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#from_str_radix")
+    public static Result<Integer, ParseIntError> fromStrRadix(String src, int radix) {
+        return ParseIntError.parse(src, radix, false, 32).map(value -> (int) (value.longValue()));
     }
 
     /**

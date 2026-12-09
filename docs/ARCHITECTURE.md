@@ -381,10 +381,51 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-18 — `ParseIntError`, `IntErrorKind` and `from_str_radix`
+
+Implemented 2026-12-08. `from_str_radix` for the ten primitive
+integers and the two 128-bit classes; class
+`dev.rjc.rust.core.num.ParseIntError` with `kind()`; enum
+`IntErrorKind` with Rust's five variants.
+
+- **One parser.** Rust's parser is one generic function
+  (`from_ascii_radix`, `core/num/mod.rs`). Here it is one Java
+  function, `ParseIntError.parse(src, radix, signed, bits)`, over
+  `BigInteger`; each integer narrows the result. A radix outside
+  2..=36 panics. An empty text is `Empty`; a lone sign is
+  `InvalidDigit`; a minus is a sign only for a signed type; the
+  first character that is no ASCII digit of the radix is
+  `InvalidDigit`, the first digit that takes the value out of the
+  range is `PosOverflow` or `NegOverflow`. `Character.digit` accepts
+  digits of other scripts, Rust does not: the body asks it only for
+  characters below 128.
+- **The error.** Rust has no public constructor. `ofKind` and
+  `parse` are public, marked as not Rust functions, because the
+  integers are in another Java package. `toString` is Rust's
+  `Display` text.
+- **Test values by function.** A string and a radix have no useful
+  values by type, so `CASE_VALUES` gives 72 texts and 9 radixes to
+  `from_str_radix` alone.
+
+Verified: 7,776 rustc cases (648 per type: the edges of every width
+with their neighbours, signs, both cases, spaces, underscores, an
+invalid digit before and after an overflow, long runs of zeros,
+non-ASCII digits) and 5 for `kind()`. On Java 8, 11, 17 and 22.
+
+Limits:
+
+- JVM only: no function that takes a string is in the compiler's
+  table yet, and `ParseIntError` has no native value.
+- The parser allocates `BigInteger` values for every type. Not
+  measured.
+- `FromStr` (`"7".parse::<i32>()`), `TryFromIntError` and the float
+  parser are not provided.
+
 ### D-2026-12-08-17 — `u128` and `i128`: an object of two longs
 
 Implemented 2026-12-08. Classes `dev.rjc.rust.primitive.U128` and
-`I128`, generated: 187 functions and `MIN`, `MAX`, `BITS` for each.
+`I128`, generated: 280 functions and `MIN`, `MAX`, `BITS` for each
+(187 in the first slice, 93 in the second).
 This replaces "no 128-bit integer carrier" in the signature rules.
 
 - **Value.** Java has no 128-bit primitive. A value is a final object
@@ -408,8 +449,31 @@ This replaces "no 128-bit integer carrier" in the signature rules.
   compiler's table, so native code can make and take apart a value.
 - **`Duration`** gains `as_millis`, `as_micros`, `as_nanos` and
   `from_nanos_u128`.
+- **Second slice.** The functions of the other sign
+  (`checked_add_signed`, `wrapping_sub_unsigned` and the like, by
+  the same mode rule), `cast_signed` and `cast_unsigned`,
+  `strict_shl` and `strict_shr`, `to_be`, `to_le`, `from_be`,
+  `from_le`, `ilog`, `ilog2`, `ilog10` and their checked forms,
+  `isqrt` (Newton's steps: Java 8 has no `BigInteger.sqrt`),
+  `midpoint` (floor for `u128`, towards zero for `i128`),
+  `is_multiple_of`, `div_ceil`, `next_multiple_of`,
+  `next_power_of_two`, `checked_signed_diff`, `carrying_add`,
+  `borrowing_sub`, `carrying_mul`, `carrying_mul_add`, the
+  deprecated `min_value` and `max_value`, `From` of `bool`, `char`
+  and each smaller integer the snapshot lists, and the six
+  byte-array functions over `[u8; 16]`.
 
-Verified: 24,213 rustc cases for the two types on 11 and 12 values
+- **Third slice: the structs.** `Saturating`, `Wrapping` and
+  `NonZero` of `u128` and `i128` are six more classes
+  (`SaturatingU128` and the like), 204 functions, from the rules the
+  other integers' structs already have: the 128-bit class answers
+  what those rules ask of an integer. Only the bodies that use a
+  Java operator on the value inside have a second form (`&`, `|`,
+  `^`, `~`, the zero of `Default`, the zero test of `NonZero::new`,
+  `equals`). `From<NonZero<u64>>` and `From<NonZero<i64>>` exist for
+  the 128-bit targets only.
+
+Verified: 46,109 rustc cases for the two types on 11 and 12 values
 (the edges, both sides of 2^64, a bit pattern); the functions with
 values the example can pass run as native code through both
 boundaries, a value crossing as its two halves. On Java 8, 11, 17
@@ -422,13 +486,13 @@ Limits:
   comparisons and the shifts is the obvious next step. Not measured.
 - A value is an object on the JVM (16 bytes of fields and a header)
   where Rust has 16 bytes.
-- Not provided yet: `From` and `TryFrom` between the integers and
-  these, the shift operators (`Shl`, `Shr`), `midpoint`, `isqrt`,
-  `ilog*`, `next_power_of_two`, the `carrying_*` and `widening_*`
-  forms, `from_str_radix`, the byte-array functions, and
-  `Saturating`, `Wrapping`, `NonZero` of these types.
-- Mixed-sign functions (`checked_add_unsigned` and the like) are not
-  provided.
+- The structs of the 128-bit types have rustc cases and are in the
+  compiler's table; the example does not run them as native code
+  yet, as it runs no function that takes a struct.
+- Not provided yet: `TryFrom` between the integers and these, and the
+  shift operators (`Shl`, `Shr`). The `unchecked_*` functions are `unsafe fn` and stay
+  out. The byte-array functions are JVM only, as for the other
+  integers (D-2026-12-08-15).
 
 ### D-2026-12-08-16 — `core::time::Duration`
 

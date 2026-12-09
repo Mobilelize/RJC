@@ -4,6 +4,8 @@ package dev.rjc.rust.primitive;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.num.NonZeroU8;
+import dev.rjc.rust.core.num.ParseIntError;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -1090,6 +1092,16 @@ public final class U8 {
     @Rust("#eq_ignore_ascii_case")
     public static boolean eqIgnoreAsciiCase(byte self, byte other) {
         return ((self & 0xff) >= 'A' && (self & 0xff) <= 'Z' ? (self & 0xff) | 0x20 : (self & 0xff)) == ((other & 0xff) >= 'A' && (other & 0xff) <= 'Z' ? (other & 0xff) | 0x20 : (other & 0xff));
+    }
+
+    /**
+     * {@code u8::from_str_radix}: {@code const fn(src: &str, radix: u32) -> core::result::Result<u8, ParseIntError>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#from_str_radix")
+    public static Result<Byte, ParseIntError> fromStrRadix(String src, int radix) {
+        return ParseIntError.parse(src, radix, false, 8).map(value -> (byte) (value.longValue()));
     }
 
     /**

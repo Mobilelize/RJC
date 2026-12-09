@@ -3,6 +3,8 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.num.ParseIntError;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 import java.math.BigInteger;
@@ -80,6 +82,27 @@ public final class U128 {
 
     private static boolean fits(BigInteger value) {
         return value.compareTo(LOWEST) >= 0 && value.compareTo(HIGHEST) <= 0;
+    }
+
+    /** The floor of the square root of a number that is not negative (Newton's steps from above; Java 8 has no BigInteger.sqrt). */
+    private static BigInteger root(BigInteger value) {
+        if (value.signum() == 0) return value;
+        BigInteger guess = BigInteger.ONE.shiftLeft((value.bitLength() + 1) / 2);
+        while (true) {
+            BigInteger next = guess.add(value.divide(guess)).shiftRight(1);
+            if (next.compareTo(guess) >= 0) return guess;
+            guess = next;
+        }
+    }
+
+    /** The floor of the logarithm of a positive number to a base of two or more. */
+    private static int log(BigInteger value, BigInteger base) {
+        int count = 0;
+        while (value.compareTo(base) >= 0) {
+            value = value.divide(base);
+            count++;
+        }
+        return count;
     }
 
     /** The low 128 bits of a number. */
@@ -714,6 +737,456 @@ public final class U128 {
     }
 
     /**
+     * {@code u128::wrapping_add_signed}: {@code const fn(self, rhs: i128) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#wrapping_add_signed")
+    public static U128 wrappingAddSigned(U128 self, I128 rhs) {
+        return wrap(self.big().add(rhs.toBigInteger()));
+    }
+
+    /**
+     * {@code u128::checked_add_signed}: {@code const fn(self, rhs: i128) -> Option<Self>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#checked_add_signed")
+    public static Option<U128> checkedAddSigned(U128 self, I128 rhs) {
+        java.math.BigInteger exact = self.big().add(rhs.toBigInteger()); return !fits(exact) ? Option.none() : Option.some(wrap(exact));
+    }
+
+    /**
+     * {@code u128::overflowing_add_signed}: {@code const fn(self, rhs: i128) -> (Self, bool)}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_add_signed")
+    public static Tuple2<U128, Boolean> overflowingAddSigned(U128 self, I128 rhs) {
+        java.math.BigInteger exact = self.big().add(rhs.toBigInteger()); return new Tuple2<>(wrap(exact), !fits(exact));
+    }
+
+    /**
+     * {@code u128::saturating_add_signed}: {@code const fn(self, rhs: i128) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#saturating_add_signed")
+    public static U128 saturatingAddSigned(U128 self, I128 rhs) {
+        java.math.BigInteger exact = self.big().add(rhs.toBigInteger()); return !(!fits(exact)) ? wrap(exact) : exact.signum() < 0 ? MIN : MAX;
+    }
+
+    /**
+     * {@code u128::strict_add_signed}: {@code const fn(self, rhs: i128) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#strict_add_signed")
+    public static U128 strictAddSigned(U128 self, I128 rhs) {
+        java.math.BigInteger exact = self.big().add(rhs.toBigInteger()); if (!fits(exact)) throw new Panic("attempt to add with overflow"); return wrap(exact);
+    }
+
+    /**
+     * {@code u128::wrapping_sub_signed}: {@code const fn(self, rhs: i128) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#wrapping_sub_signed")
+    public static U128 wrappingSubSigned(U128 self, I128 rhs) {
+        return wrap(self.big().subtract(rhs.toBigInteger()));
+    }
+
+    /**
+     * {@code u128::checked_sub_signed}: {@code const fn(self, rhs: i128) -> Option<Self>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#checked_sub_signed")
+    public static Option<U128> checkedSubSigned(U128 self, I128 rhs) {
+        java.math.BigInteger exact = self.big().subtract(rhs.toBigInteger()); return !fits(exact) ? Option.none() : Option.some(wrap(exact));
+    }
+
+    /**
+     * {@code u128::overflowing_sub_signed}: {@code const fn(self, rhs: i128) -> (Self, bool)}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#overflowing_sub_signed")
+    public static Tuple2<U128, Boolean> overflowingSubSigned(U128 self, I128 rhs) {
+        java.math.BigInteger exact = self.big().subtract(rhs.toBigInteger()); return new Tuple2<>(wrap(exact), !fits(exact));
+    }
+
+    /**
+     * {@code u128::saturating_sub_signed}: {@code const fn(self, rhs: i128) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#saturating_sub_signed")
+    public static U128 saturatingSubSigned(U128 self, I128 rhs) {
+        java.math.BigInteger exact = self.big().subtract(rhs.toBigInteger()); return !(!fits(exact)) ? wrap(exact) : exact.signum() < 0 ? MIN : MAX;
+    }
+
+    /**
+     * {@code u128::strict_sub_signed}: {@code const fn(self, rhs: i128) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#strict_sub_signed")
+    public static U128 strictSubSigned(U128 self, I128 rhs) {
+        java.math.BigInteger exact = self.big().subtract(rhs.toBigInteger()); if (!fits(exact)) throw new Panic("attempt to subtract with overflow"); return wrap(exact);
+    }
+
+    /**
+     * {@code u128::cast_signed}: {@code const fn(self) -> i128}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#cast_signed")
+    public static I128 castSigned(U128 self) {
+        return I128.ofParts(self.high, self.low);
+    }
+
+    /**
+     * {@code u128::strict_shl}: {@code const fn(self, rhs: u32) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#strict_shl")
+    public static U128 strictShl(U128 self, int rhs) {
+        if (!(Integer.compareUnsigned(rhs, 128) < 0)) throw new Panic("attempt to shift left with overflow"); return wrap(self.big().shiftLeft(rhs & 127));
+    }
+
+    /**
+     * {@code u128::strict_shr}: {@code const fn(self, rhs: u32) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#strict_shr")
+    public static U128 strictShr(U128 self, int rhs) {
+        if (!(Integer.compareUnsigned(rhs, 128) < 0)) throw new Panic("attempt to shift right with overflow"); return wrap(self.big().shiftRight(rhs & 127));
+    }
+
+    /**
+     * {@code u128::to_be}: {@code const fn(self) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#to_be")
+    public static U128 toBe(U128 self) {
+        return new U128(Long.reverseBytes(self.low), Long.reverseBytes(self.high));
+    }
+
+    /**
+     * {@code u128::from_be}: {@code const fn(x: Self) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#from_be")
+    public static U128 fromBe(U128 x) {
+        return new U128(Long.reverseBytes(x.low), Long.reverseBytes(x.high));
+    }
+
+    /**
+     * {@code u128::to_le}: {@code const fn(self) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#to_le")
+    public static U128 toLe(U128 self) {
+        return self;
+    }
+
+    /**
+     * {@code u128::from_le}: {@code const fn(x: Self) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#from_le")
+    public static U128 fromLe(U128 x) {
+        return x;
+    }
+
+    /**
+     * {@code u128::min_value}: {@code const fn() -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     *
+     * @deprecated Deprecated in Rust.
+     */
+    @Rust("#min_value")
+    @Deprecated
+    public static U128 minValue() {
+        return MIN;
+    }
+
+    /**
+     * {@code u128::max_value}: {@code const fn() -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     *
+     * @deprecated Deprecated in Rust.
+     */
+    @Rust("#max_value")
+    @Deprecated
+    public static U128 maxValue() {
+        return MAX;
+    }
+
+    /**
+     * {@code u128::to_be_bytes}: {@code const fn(self) -> [u8; 16]}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>[u8; 16]: fixed length 16 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_be_bytes")
+    public static byte[] toBeBytes(U128 self) {
+        return java.nio.ByteBuffer.allocate(16).putLong(self.high).putLong(self.low).array();
+    }
+
+    /**
+     * {@code u128::from_be_bytes}: {@code const fn(bytes: [u8; 16]) -> Self}.
+     * <p>[u8; 16]: fixed length 16 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#from_be_bytes")
+    public static U128 fromBeBytes(byte[] bytes) {
+        if (bytes.length != 16) throw new Panic("the array does not have 16 elements"); java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes); long high = buffer.getLong(); return new U128(high, buffer.getLong());
+    }
+
+    /**
+     * {@code u128::to_le_bytes}: {@code const fn(self) -> [u8; 16]}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>[u8; 16]: fixed length 16 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_le_bytes")
+    public static byte[] toLeBytes(U128 self) {
+        return java.nio.ByteBuffer.allocate(16).order(java.nio.ByteOrder.LITTLE_ENDIAN).putLong(self.low).putLong(self.high).array();
+    }
+
+    /**
+     * {@code u128::from_le_bytes}: {@code const fn(bytes: [u8; 16]) -> Self}.
+     * <p>[u8; 16]: fixed length 16 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#from_le_bytes")
+    public static U128 fromLeBytes(byte[] bytes) {
+        if (bytes.length != 16) throw new Panic("the array does not have 16 elements"); java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN); long low = buffer.getLong(); return new U128(buffer.getLong(), low);
+    }
+
+    /**
+     * {@code u128::to_ne_bytes}: {@code const fn(self) -> [u8; 16]}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>[u8; 16]: fixed length 16 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust("#to_ne_bytes")
+    public static byte[] toNeBytes(U128 self) {
+        return java.nio.ByteBuffer.allocate(16).order(java.nio.ByteOrder.LITTLE_ENDIAN).putLong(self.low).putLong(self.high).array();
+    }
+
+    /**
+     * {@code u128::from_ne_bytes}: {@code const fn(bytes: [u8; 16]) -> Self}.
+     * <p>[u8; 16]: fixed length 16 is not in the Java type.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#from_ne_bytes")
+    public static U128 fromNeBytes(byte[] bytes) {
+        if (bytes.length != 16) throw new Panic("the array does not have 16 elements"); java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN); long low = buffer.getLong(); return new U128(buffer.getLong(), low);
+    }
+
+    /**
+     * {@code u128::from_str_radix}: {@code const fn(src: &str, radix: u32) -> core::result::Result<u128, ParseIntError>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#from_str_radix")
+    public static Result<U128, ParseIntError> fromStrRadix(String src, int radix) {
+        return ParseIntError.parse(src, radix, false, 128).map(U128::fromBigInteger);
+    }
+
+    /**
+     * {@code u128::ilog2}: {@code const fn(self) -> u32}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#ilog2")
+    public static int ilog2(U128 self) {
+        if (self.big().signum() <= 0) throw new Panic("argument of integer logarithm must be positive"); return self.big().bitLength() - 1;
+    }
+
+    /**
+     * {@code u128::ilog10}: {@code const fn(self) -> u32}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#ilog10")
+    public static int ilog10(U128 self) {
+        if (self.big().signum() <= 0) throw new Panic("argument of integer logarithm must be positive"); return self.big().toString().length() - 1;
+    }
+
+    /**
+     * {@code u128::ilog}: {@code const fn(self, base: Self) -> u32}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#ilog")
+    public static int ilog(U128 self, U128 base) {
+        if (self.big().signum() <= 0) throw new Panic("argument of integer logarithm must be positive"); if (base.big().compareTo(java.math.BigInteger.valueOf(2)) < 0) throw new Panic("argument of integer logarithm must be positive"); return log(self.big(), base.big());
+    }
+
+    /**
+     * {@code u128::checked_ilog2}: {@code const fn(self) -> Option<u32>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_ilog2")
+    public static Option<Integer> checkedIlog2(U128 self) {
+        return self.big().signum() <= 0 ? Option.none() : Option.some(self.big().bitLength() - 1);
+    }
+
+    /**
+     * {@code u128::checked_ilog10}: {@code const fn(self) -> Option<u32>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_ilog10")
+    public static Option<Integer> checkedIlog10(U128 self) {
+        return self.big().signum() <= 0 ? Option.none() : Option.some(self.big().toString().length() - 1);
+    }
+
+    /**
+     * {@code u128::checked_ilog}: {@code const fn(self, base: Self) -> Option<u32>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust("#checked_ilog")
+    public static Option<Integer> checkedIlog(U128 self, U128 base) {
+        return self.big().signum() <= 0 || base.big().compareTo(java.math.BigInteger.valueOf(2)) < 0 ? Option.none() : Option.some(log(self.big(), base.big()));
+    }
+
+    /**
+     * {@code u128::isqrt}: {@code const fn(self) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#isqrt")
+    public static U128 isqrt(U128 self) {
+        if (self.big().signum() < 0) throw new Panic("argument of integer square root cannot be negative"); return wrap(root(self.big()));
+    }
+
+    /**
+     * {@code u128::midpoint}: {@code const fn(self, rhs: u128) -> u128}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#midpoint")
+    public static U128 midpoint(U128 self, U128 rhs) {
+        return wrap(self.big().add(rhs.big()).shiftRight(1));
+    }
+
+    /**
+     * {@code u128::is_multiple_of}: {@code const fn(self, rhs: Self) -> bool}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#is_multiple_of")
+    public static boolean isMultipleOf(U128 self, U128 rhs) {
+        return rhs.big().signum() == 0 ? self.big().signum() == 0 : self.big().mod(rhs.big()).signum() == 0;
+    }
+
+    /**
+     * {@code u128::div_ceil}: {@code const fn(self, rhs: Self) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#div_ceil")
+    public static U128 divCeil(U128 self, U128 rhs) {
+        if (rhs.big().signum() == 0) throw new Panic("attempt to divide by zero"); java.math.BigInteger[] parts = self.big().divideAndRemainder(rhs.big()); return wrap(parts[1].signum() > 0 ? parts[0].add(java.math.BigInteger.ONE) : parts[0]);
+    }
+
+    /**
+     * {@code u128::checked_next_multiple_of}: {@code const fn(self, rhs: Self) -> Option<Self>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#checked_next_multiple_of")
+    public static Option<U128> checkedNextMultipleOf(U128 self, U128 rhs) {
+        if (rhs.big().signum() == 0) return Option.none(); java.math.BigInteger exact = self.big().add(rhs.big().subtract(self.big().mod(rhs.big())).mod(rhs.big())); return fits(exact) ? Option.some(wrap(exact)) : Option.none();
+    }
+
+    /**
+     * {@code u128::next_multiple_of}: {@code const fn(self, rhs: Self) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#next_multiple_of")
+    public static U128 nextMultipleOf(U128 self, U128 rhs) {
+        if (rhs.big().signum() == 0) throw new Panic("attempt to divide by zero"); java.math.BigInteger exact = self.big().add(rhs.big().subtract(self.big().mod(rhs.big())).mod(rhs.big())); if (!fits(exact)) throw new Panic("attempt to add with overflow"); return wrap(exact);
+    }
+
+    /**
+     * {@code u128::checked_next_power_of_two}: {@code const fn(self) -> Option<Self>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#checked_next_power_of_two")
+    public static Option<U128> checkedNextPowerOfTwo(U128 self) {
+        java.math.BigInteger exact = (self.big().compareTo(java.math.BigInteger.ONE) <= 0 ? java.math.BigInteger.ONE : java.math.BigInteger.ONE.shiftLeft(self.big().subtract(java.math.BigInteger.ONE).bitLength())); return fits(exact) ? Option.some(wrap(exact)) : Option.none();
+    }
+
+    /**
+     * {@code u128::next_power_of_two}: {@code const fn(self) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#next_power_of_two")
+    public static U128 nextPowerOfTwo(U128 self) {
+        java.math.BigInteger exact = (self.big().compareTo(java.math.BigInteger.ONE) <= 0 ? java.math.BigInteger.ONE : java.math.BigInteger.ONE.shiftLeft(self.big().subtract(java.math.BigInteger.ONE).bitLength())); if (!fits(exact)) throw new Panic("attempt to add with overflow"); return wrap(exact);
+    }
+
+    /**
+     * {@code u128::checked_signed_diff}: {@code const fn(self, rhs: Self) -> Option<i128>}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>i128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#checked_signed_diff")
+    public static Option<I128> checkedSignedDiff(U128 self, U128 rhs) {
+        java.math.BigInteger exact = self.big().subtract(rhs.big()); return exact.bitLength() <= 127 ? Option.some(I128.fromBigInteger(exact)) : Option.none();
+    }
+
+    /**
+     * {@code u128::carrying_add}: {@code const fn(self, rhs: Self, carry: bool) -> (Self, bool)}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#carrying_add")
+    public static Tuple2<U128, Boolean> carryingAdd(U128 self, U128 rhs, boolean carry) {
+        java.math.BigInteger exact = self.big().add(rhs.big()).add(carry ? java.math.BigInteger.ONE : java.math.BigInteger.ZERO); return new Tuple2<>(wrap(exact), !fits(exact));
+    }
+
+    /**
+     * {@code u128::borrowing_sub}: {@code const fn(self, rhs: Self, borrow: bool) -> (Self, bool)}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#borrowing_sub")
+    public static Tuple2<U128, Boolean> borrowingSub(U128 self, U128 rhs, boolean borrow) {
+        java.math.BigInteger exact = self.big().subtract(rhs.big()).subtract(borrow ? java.math.BigInteger.ONE : java.math.BigInteger.ZERO); return new Tuple2<>(wrap(exact), exact.signum() < 0);
+    }
+
+    /**
+     * {@code u128::carrying_mul}: {@code const fn(self, rhs: Self, carry: Self) -> (Self, Self)}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#carrying_mul")
+    public static Tuple2<U128, U128> carryingMul(U128 self, U128 rhs, U128 carry) {
+        java.math.BigInteger exact = self.big().multiply(rhs.big()).add(carry.big()); return new Tuple2<>(wrap(exact), wrap(exact.shiftRight(128)));
+    }
+
+    /**
+     * {@code u128::carrying_mul_add}: {@code const fn(self, rhs: Self, carry: Self, add: Self) -> (Self, Self)}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust("#carrying_mul_add")
+    public static Tuple2<U128, U128> carryingMulAdd(U128 self, U128 rhs, U128 carry, U128 add) {
+        java.math.BigInteger exact = self.big().multiply(rhs.big()).add(carry.big()).add(add.big()); return new Tuple2<>(wrap(exact), wrap(exact.shiftRight(128)));
+    }
+
+    /**
      * {@code u128::is_power_of_two}: {@code const fn(self) -> bool}.
      * <p>u128 is an object of two longs: Java has no 128-bit primitive.
      */
@@ -918,5 +1391,63 @@ public final class U128 {
     @Rust(value = "core::ops::BitXor::bitxor", part = "u128")
     public static U128 bitxor(U128 self, U128 rhs) {
         return new U128(self.high ^ rhs.high, self.low ^ rhs.low);
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::From::from", part = "u128", instance = "From<bool>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static U128 fromBool(boolean value) {
+        return value ? wrap(java.math.BigInteger.ONE) : ZERO;
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>a Rust char is a Unicode scalar value, carried as an int code point.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::From::from", part = "u128", instance = "From<char>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static U128 fromChar(int value) {
+        if (value < 0 || value > 0x10FFFF || value >= 0xD800 && value <= 0xDFFF) throw new Panic("the int is not a Unicode scalar value"); return wrap(java.math.BigInteger.valueOf(value));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::From::from", part = "u128", instance = "From<u8>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static U128 fromU8(byte value) {
+        return wrap(java.math.BigInteger.valueOf((value & 0xffL)));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::From::from", part = "u128", instance = "From<u16>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static U128 fromU16(char value) {
+        return wrap(java.math.BigInteger.valueOf((long) value));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::From::from", part = "u128", instance = "From<u32>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static U128 fromU32(int value) {
+        return wrap(java.math.BigInteger.valueOf((value & 0xffffffffL)));
+    }
+
+    /**
+     * {@code core::convert::From::from}: {@code impl<T> fn(value: T) -> Self}.
+     * <p>u64 is carried in long: same bits, unsigned meaning.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust(value = "core::convert::From::from", part = "u128", instance = "From<u64>", adapted = "Java cannot overload on i8 and u8, which are both a byte: the source type is in the name")
+    public static U128 fromU64(long value) {
+        return wrap(java.math.BigInteger.valueOf(value).and(LOW_MASK));
     }
 }

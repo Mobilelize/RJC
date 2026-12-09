@@ -4017,6 +4017,92 @@ public final class RustIntegersApp {
         for (int a1 : U128_INDEXES)
             System.out.println("u128::abs_diff\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128AbsDiffHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128AbsDiffLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
         for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::wrapping_add_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128WrappingAddSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128WrappingAddSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::checked_add_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> RustIntegers.u128CheckedAddSignedIsSome(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]) ? String.valueOf(U128.ofParts(RustIntegers.u128CheckedAddSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128CheckedAddSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]))) : "none"));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::overflowing_add_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> U128.ofParts(RustIntegers.u128OverflowingAddSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128OverflowingAddSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])) + "|" + text(RustIntegers.u128OverflowingAddSigned1(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::saturating_add_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128SaturatingAddSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128SaturatingAddSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::strict_add_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128StrictAddSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128StrictAddSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::wrapping_sub_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128WrappingSubSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128WrappingSubSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::checked_sub_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> RustIntegers.u128CheckedSubSignedIsSome(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]) ? String.valueOf(U128.ofParts(RustIntegers.u128CheckedSubSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128CheckedSubSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]))) : "none"));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::overflowing_sub_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> U128.ofParts(RustIntegers.u128OverflowingSubSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128OverflowingSubSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])) + "|" + text(RustIntegers.u128OverflowingSubSigned1(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::saturating_sub_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128SaturatingSubSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128SaturatingSubSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("u128::strict_sub_signed\t" + U128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128StrictSubSignedHigh(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.u128StrictSubSignedLow(U128_HIGH[a0], U128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::cast_signed\t" + U128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.u128CastSignedHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128CastSignedLow(U128_HIGH[a0], U128_LOW[a0])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u128::strict_shl\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128StrictShlHigh(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128StrictShlLow(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u128::strict_shr\t" + U128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128StrictShrHigh(U128_HIGH[a0], U128_LOW[a0], a1), RustIntegers.u128StrictShrLow(U128_HIGH[a0], U128_LOW[a0], a1)))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::to_be\t" + U128_TEXT[a0] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ToBeHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128ToBeLow(U128_HIGH[a0], U128_LOW[a0])))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::from_be\t" + U128_TEXT[a0] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128FromBeHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128FromBeLow(U128_HIGH[a0], U128_LOW[a0])))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::to_le\t" + U128_TEXT[a0] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128ToLeHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128ToLeLow(U128_HIGH[a0], U128_LOW[a0])))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::from_le\t" + U128_TEXT[a0] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128FromLeHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128FromLeLow(U128_HIGH[a0], U128_LOW[a0])))));
+            System.out.println("u128::min_value\t" + "" + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128MinValueHigh(), RustIntegers.u128MinValueLow()))));
+            System.out.println("u128::max_value\t" + "" + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128MaxValueHigh(), RustIntegers.u128MaxValueLow()))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::ilog2\t" + U128_TEXT[a0] + "\t" + guard(() -> text(RustIntegers.u128Ilog2(U128_HIGH[a0], U128_LOW[a0]))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::ilog10\t" + U128_TEXT[a0] + "\t" + guard(() -> text(RustIntegers.u128Ilog10(U128_HIGH[a0], U128_LOW[a0]))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::ilog\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u128Ilog(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::checked_ilog2\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u128CheckedIlog2IsSome(U128_HIGH[a0], U128_LOW[a0]) ? text(RustIntegers.u128CheckedIlog2UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "none"));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::checked_ilog10\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u128CheckedIlog10IsSome(U128_HIGH[a0], U128_LOW[a0]) ? text(RustIntegers.u128CheckedIlog10UnwrapOr(U128_HIGH[a0], U128_LOW[a0])) : "none"));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::checked_ilog\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> RustIntegers.u128CheckedIlogIsSome(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]) ? text(RustIntegers.u128CheckedIlogUnwrapOr(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])) : "none"));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::isqrt\t" + U128_TEXT[a0] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128IsqrtHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128IsqrtLow(U128_HIGH[a0], U128_LOW[a0])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::midpoint\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128MidpointHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128MidpointLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::is_multiple_of\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.u128IsMultipleOf(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::div_ceil\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128DivCeilHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128DivCeilLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::checked_next_multiple_of\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> RustIntegers.u128CheckedNextMultipleOfIsSome(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]) ? String.valueOf(U128.ofParts(RustIntegers.u128CheckedNextMultipleOfHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128CheckedNextMultipleOfLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]))) : "none"));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::next_multiple_of\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128NextMultipleOfHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128NextMultipleOfLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::checked_next_power_of_two\t" + U128_TEXT[a0] + "\t" + guard(() -> RustIntegers.u128CheckedNextPowerOfTwoIsSome(U128_HIGH[a0], U128_LOW[a0]) ? String.valueOf(U128.ofParts(RustIntegers.u128CheckedNextPowerOfTwoHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128CheckedNextPowerOfTwoLow(U128_HIGH[a0], U128_LOW[a0]))) : "none"));
+        for (int a0 : U128_INDEXES)
+            System.out.println("u128::next_power_of_two\t" + U128_TEXT[a0] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128NextPowerOfTwoHigh(U128_HIGH[a0], U128_LOW[a0]), RustIntegers.u128NextPowerOfTwoLow(U128_HIGH[a0], U128_LOW[a0])))));
+        for (int a0 : U128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("u128::checked_signed_diff\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> RustIntegers.u128CheckedSignedDiffIsSome(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]) ? String.valueOf(I128.ofParts(RustIntegers.u128CheckedSignedDiffHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128CheckedSignedDiffLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]))) : "none"));
+        for (int a0 : U128_INDEXES)
             System.out.println("u128::is_power_of_two\t" + U128_TEXT[a0] + "\t" + guard(() -> text(RustIntegers.u128IsPowerOfTwo(U128_HIGH[a0], U128_LOW[a0]))));
         for (int a0 : U128_INDEXES)
         for (int a1 : U128_INDEXES)
@@ -4078,6 +4164,16 @@ public final class RustIntegersApp {
         for (int a0 : U128_INDEXES)
         for (int a1 : U128_INDEXES)
             System.out.println("u128::bitxor\t" + U128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128BitxorHigh(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.u128BitxorLow(U128_HIGH[a0], U128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : new int[] {0x0, 0x9, 0xb, 0xc, 0x20, 0x21, 0x2f, 0x30, 0x39, 0x3a, 0x40, 0x41, 0x46, 0x47, 0x5a, 0x5b, 0x60, 0x61, 0x66, 0x67, 0x7a, 0x7b, 0x7e, 0x7f, 0x80, 0xe9, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xfffd, 0xffff, 0x10000, 0x1f600, 0x10ffff, 0x85, 0x9f, 0xa0, 0xaa, 0xb2, 0xbc, 0x1c5, 0x3a9, 0x3c9, 0x430, 0x661, 0x2028, 0x2160, 0x3000, 0x4e2d, 0x1d7ce})
+            System.out.println("u128::from<char>\t" + text(a0) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128FromCharHigh(a0), RustIntegers.u128FromCharLow(a0)))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("u128::from<u8>\t" + text(a0) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128FromU8High(a0), RustIntegers.u128FromU8Low(a0)))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("u128::from<u16>\t" + text(a0) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128FromU16High(a0), RustIntegers.u128FromU16Low(a0)))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("u128::from<u32>\t" + text(a0) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128FromU32High(a0), RustIntegers.u128FromU32Low(a0)))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("u128::from<u64>\t" + text(a0) + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.u128FromU64High(a0), RustIntegers.u128FromU64Low(a0)))));
     }
 
     private static void i128() {
@@ -4261,6 +4357,75 @@ public final class RustIntegersApp {
         for (int a1 : I128_INDEXES)
             System.out.println("i128::abs_diff\t" + I128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.i128AbsDiffHigh(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.i128AbsDiffLow(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
         for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::wrapping_add_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128WrappingAddUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128WrappingAddUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::checked_add_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> RustIntegers.i128CheckedAddUnsignedIsSome(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]) ? String.valueOf(I128.ofParts(RustIntegers.i128CheckedAddUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128CheckedAddUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]))) : "none"));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::overflowing_add_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> I128.ofParts(RustIntegers.i128OverflowingAddUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128OverflowingAddUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])) + "|" + text(RustIntegers.i128OverflowingAddUnsigned1(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::saturating_add_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128SaturatingAddUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128SaturatingAddUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::strict_add_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128StrictAddUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128StrictAddUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::wrapping_sub_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128WrappingSubUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128WrappingSubUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::checked_sub_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> RustIntegers.i128CheckedSubUnsignedIsSome(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]) ? String.valueOf(I128.ofParts(RustIntegers.i128CheckedSubUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128CheckedSubUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]))) : "none"));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::overflowing_sub_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> I128.ofParts(RustIntegers.i128OverflowingSubUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128OverflowingSubUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])) + "|" + text(RustIntegers.i128OverflowingSubUnsigned1(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::saturating_sub_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128SaturatingSubUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128SaturatingSubUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : U128_INDEXES)
+            System.out.println("i128::strict_sub_unsigned\t" + I128_TEXT[a0] + "," + U128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128StrictSubUnsignedHigh(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1]), RustIntegers.i128StrictSubUnsignedLow(I128_HIGH[a0], I128_LOW[a0], U128_HIGH[a1], U128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::cast_unsigned\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(U128.ofParts(RustIntegers.i128CastUnsignedHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128CastUnsignedLow(I128_HIGH[a0], I128_LOW[a0])))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i128::strict_shl\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128StrictShlHigh(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128StrictShlLow(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i128::strict_shr\t" + I128_TEXT[a0] + "," + text(a1) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128StrictShrHigh(I128_HIGH[a0], I128_LOW[a0], a1), RustIntegers.i128StrictShrLow(I128_HIGH[a0], I128_LOW[a0], a1)))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::to_be\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ToBeHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128ToBeLow(I128_HIGH[a0], I128_LOW[a0])))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::from_be\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromBeHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128FromBeLow(I128_HIGH[a0], I128_LOW[a0])))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::to_le\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128ToLeHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128ToLeLow(I128_HIGH[a0], I128_LOW[a0])))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::from_le\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromLeHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128FromLeLow(I128_HIGH[a0], I128_LOW[a0])))));
+            System.out.println("i128::min_value\t" + "" + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128MinValueHigh(), RustIntegers.i128MinValueLow()))));
+            System.out.println("i128::max_value\t" + "" + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128MaxValueHigh(), RustIntegers.i128MaxValueLow()))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::ilog2\t" + I128_TEXT[a0] + "\t" + guard(() -> text(RustIntegers.i128Ilog2(I128_HIGH[a0], I128_LOW[a0]))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::ilog10\t" + I128_TEXT[a0] + "\t" + guard(() -> text(RustIntegers.i128Ilog10(I128_HIGH[a0], I128_LOW[a0]))));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("i128::ilog\t" + I128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> text(RustIntegers.i128Ilog(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::checked_ilog2\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i128CheckedIlog2IsSome(I128_HIGH[a0], I128_LOW[a0]) ? text(RustIntegers.i128CheckedIlog2UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "none"));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::checked_ilog10\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i128CheckedIlog10IsSome(I128_HIGH[a0], I128_LOW[a0]) ? text(RustIntegers.i128CheckedIlog10UnwrapOr(I128_HIGH[a0], I128_LOW[a0])) : "none"));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("i128::checked_ilog\t" + I128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> RustIntegers.i128CheckedIlogIsSome(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]) ? text(RustIntegers.i128CheckedIlogUnwrapOr(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])) : "none"));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::isqrt\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128IsqrtHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128IsqrtLow(I128_HIGH[a0], I128_LOW[a0])))));
+        for (int a0 : I128_INDEXES)
+            System.out.println("i128::checked_isqrt\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i128CheckedIsqrtIsSome(I128_HIGH[a0], I128_LOW[a0]) ? String.valueOf(I128.ofParts(RustIntegers.i128CheckedIsqrtHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128CheckedIsqrtLow(I128_HIGH[a0], I128_LOW[a0]))) : "none"));
+        for (int a0 : I128_INDEXES)
+        for (int a1 : I128_INDEXES)
+            System.out.println("i128::midpoint\t" + I128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128MidpointHigh(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.i128MidpointLow(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
+        for (int a0 : I128_INDEXES)
             System.out.println("i128::wrapping_abs\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128WrappingAbsHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128WrappingAbsLow(I128_HIGH[a0], I128_LOW[a0])))));
         for (int a0 : I128_INDEXES)
             System.out.println("i128::checked_abs\t" + I128_TEXT[a0] + "\t" + guard(() -> RustIntegers.i128CheckedAbsIsSome(I128_HIGH[a0], I128_LOW[a0]) ? String.valueOf(I128.ofParts(RustIntegers.i128CheckedAbsHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128CheckedAbsLow(I128_HIGH[a0], I128_LOW[a0]))) : "none"));
@@ -4342,6 +4507,22 @@ public final class RustIntegersApp {
             System.out.println("i128::bitxor\t" + I128_TEXT[a0] + "," + I128_TEXT[a1] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128BitxorHigh(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1]), RustIntegers.i128BitxorLow(I128_HIGH[a0], I128_LOW[a0], I128_HIGH[a1], I128_LOW[a1])))));
         for (int a0 : I128_INDEXES)
             System.out.println("i128::neg\t" + I128_TEXT[a0] + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128NegHigh(I128_HIGH[a0], I128_LOW[a0]), RustIntegers.i128NegLow(I128_HIGH[a0], I128_LOW[a0])))));
+        for (byte a0 : new byte[] {(byte) -128, (byte) -127, (byte) -1, (byte) 0, (byte) 1, (byte) 3, (byte) 126, (byte) 127, (byte) 18})
+            System.out.println("i128::from<i8>\t" + text(a0) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromI8High(a0), RustIntegers.i128FromI8Low(a0)))));
+        for (short a0 : new short[] {(short) -32768, (short) -32767, (short) -1, (short) 0, (short) 1, (short) 3, (short) 32766, (short) 32767, (short) 4660})
+            System.out.println("i128::from<i16>\t" + text(a0) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromI16High(a0), RustIntegers.i128FromI16Low(a0)))));
+        for (int a0 : new int[] {-2147483648, -2147483647, -1, 0, 1, 3, 2147483646, 2147483647, 305419896})
+            System.out.println("i128::from<i32>\t" + text(a0) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromI32High(a0), RustIntegers.i128FromI32Low(a0)))));
+        for (long a0 : new long[] {-9223372036854775808L, -9223372036854775807L, -1L, 0L, 1L, 3L, 9223372036854775806L, 9223372036854775807L, 1311768467463790320L})
+            System.out.println("i128::from<i64>\t" + text(a0) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromI64High(a0), RustIntegers.i128FromI64Low(a0)))));
+        for (byte a0 : new byte[] {(byte) 0, (byte) 1, (byte) 2, (byte) 3, (byte) 127, (byte) -128, (byte) -2, (byte) -1, (byte) -102})
+            System.out.println("i128::from<u8>\t" + text(a0) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromU8High(a0), RustIntegers.i128FromU8Low(a0)))));
+        for (char a0 : new char[] {(char) 0, (char) 1, (char) 2, (char) 3, (char) 32767, (char) 32768, (char) 65534, (char) 65535, (char) 39612})
+            System.out.println("i128::from<u16>\t" + text(a0) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromU16High(a0), RustIntegers.i128FromU16Low(a0)))));
+        for (int a0 : new int[] {0, 1, 2, 3, 2147483647, -2147483648, -2, -1, -1698898192, 7, 8, 15, 16, 31, 32, 63, 64, 65})
+            System.out.println("i128::from<u32>\t" + text(a0) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromU32High(a0), RustIntegers.i128FromU32Low(a0)))));
+        for (long a0 : new long[] {0L, 1L, 2L, 3L, 9223372036854775807L, -9223372036854775808L, -2L, -1L, -7296712173568108936L})
+            System.out.println("i128::from<u64>\t" + text(a0) + "\t" + guard(() -> String.valueOf(I128.ofParts(RustIntegers.i128FromU64High(a0), RustIntegers.i128FromU64Low(a0)))));
     }
 
     private static void duration() {
