@@ -381,6 +381,45 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-03 — Two quadratic passes of the packager removed
+
+Implemented 2026-12-09. Measured with Java Flight Recorder on the
+packaging of the generated example `RustIntegers.java` (about 10,000
+methods), library cache warm, so no rustc time:
+
+| Step | Packaging time |
+| --- | --- |
+| before | 98 s |
+| tree paths indexed | 20 s |
+| called names collected once | 13 s |
+
+- **Tree paths.** `TreePath.getPath(unit, tree)` searches the whole
+  compilation unit on each call; the frontend, the ownership pass
+  and the Rust emitter asked it for nearly every node (48 % of the
+  samples were `TreePath.<init>`). New `dev.rjc.compiler.TreePaths`
+  builds one identity index per unit, from the same scan order, so
+  it returns the path `getPath` returns; a tree not in the index
+  falls back to the search. The index is held softly: the first
+  version held it weakly by unit, but the index refers to its unit,
+  so nothing was freed and the test JVM ran out of memory.
+- **Wrapper selection.** The emitter searched the whole generated
+  Rust text once per table entry (4,670) for `name(`. Now one pass
+  collects the names and paths followed by `(` (with each shorter
+  path that ends them, so `a::b(` still calls `b`), and a wrapper
+  that is added adds the names it calls, as before. The first
+  version split paths and lost `RjcItem::java`: four examples failed
+  to link, so the test caught it.
+
+Equivalence: the packaged JAR's contents are byte-identical before
+and after, and the Rust source is the same (same library cache keys).
+
+Effect on the `RustIntegers` native test with a warm library cache:
+162 s → 63 s. The remaining 63 s are about 15 JVM runs of the
+example, a few seconds each. A gate run after a change to the
+example also runs rustc twice (baseline and x86-64-v3): the run
+before this change took 317 s for that test and about 8 minutes in
+all; the run after, with a warm cache, about 4 minutes.
+
 ### D-2026-12-09-02 — The native example runs structs and `Result`
 
 Implemented 2026-12-09. The generated native example
@@ -403,8 +442,9 @@ Limits:
 
 - Structs of the 128-bit types and functions that return an
   `Option` of a struct are not run yet.
-- The example roughly doubled: `rjcVerifyLocal` took about 8 minutes
-  in the last run, against about 4 before. Not split yet.
+- The example roughly doubled: `rjcVerifyLocal` took about 8 minutes.
+  D-2026-12-09-03 brought it back to about 4 by making the packager
+  faster, not by splitting the example.
 
 ### D-2026-12-09-01 — `TryFrom` between the integers, `TryFromIntError`
 

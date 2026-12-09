@@ -1,5 +1,6 @@
 package dev.rjc.compiler.frontend;
 
+import dev.rjc.compiler.TreePaths;
 import com.sun.source.tree.*;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreePath;
@@ -241,7 +242,7 @@ public final class JavaOwnershipControlFlow {
             blocks.add(block.toOwnershipBlock());
             return id;
         }
-        private TreePath path(Tree tree) { return TreePath.getPath(unit, tree); }
+        private TreePath path(Tree tree) { return TreePaths.of(unit, tree); }
         private Element element(Tree tree) { var path = path(tree); return path == null ? null : trees.getElement(path); }
         private String name(Element variable, Tree declaration) {
             return variable.getSimpleName() + "@" + trees.getSourcePositions().getStartPosition(unit, declaration);

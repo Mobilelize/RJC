@@ -304,7 +304,7 @@ public final class Rjc {
                 main = method;
             }
             if (main == null || main.getBody() == null) { error(program, "strict subset requires a main method body"); return; }
-            Element symbol = trees.getElement(TreePath.getPath(unit, main));
+            Element symbol = trees.getElement(TreePaths.of(unit, main));
             var allowedModifiers = java.util.Set.of(javax.lang.model.element.Modifier.PUBLIC,
                     javax.lang.model.element.Modifier.STATIC);
             boolean validSignature = symbol instanceof ExecutableElement method
@@ -317,10 +317,10 @@ public final class Rjc {
             if (main.getModifiers().getAnnotations().stream().anyMatch(annotation -> !strictPolicyAnnotation(annotation))
                     || main.getParameters().stream().anyMatch(parameter -> !parameter.getModifiers().getAnnotations().isEmpty()))
                 error(main, "method and parameter annotations are outside the strict subset");
-            scan(new TreePath(TreePath.getPath(unit, main), main.getBody()), null);
+            scan(new TreePath(TreePaths.of(unit, main), main.getBody()), null);
         }
         private boolean strictPolicyAnnotation(AnnotationTree annotation) {
-            TreePath typePath = TreePath.getPath(unit, annotation.getAnnotationType());
+            TreePath typePath = TreePaths.of(unit, annotation.getAnnotationType());
             Element type = typePath == null ? null : trees.getElement(typePath);
             return type != null && type.toString().equals("dev.rjc.runtime.RjcStrict");
         }
@@ -333,7 +333,7 @@ public final class Rjc {
             long line = position < 0 ? 0 : unit.getLineMap().getLineNumber(position);
             errors.add(status + " " + unit.getSourceFile() + ":" + line + ": " + message);
         }
-        private Element element(Tree tree) { var path = TreePath.getPath(unit, tree); return path == null ? null : trees.getElement(path); }
+        private Element element(Tree tree) { var path = TreePaths.of(unit, tree); return path == null ? null : trees.getElement(path); }
         private boolean harmlessDefaultConstructor(MethodTree method) {
             if (!method.getName().contentEquals("<init>") || !method.getParameters().isEmpty()
                     || method.getBody() == null || !method.getModifiers().getAnnotations().isEmpty()
@@ -356,7 +356,7 @@ public final class Rjc {
             return false;
         }
         private String type(Tree tree) {
-            var path = TreePath.getPath(unit, tree); var mirror = path == null ? null : trees.getTypeMirror(path);
+            var path = TreePaths.of(unit, tree); var mirror = path == null ? null : trees.getTypeMirror(path);
             return mirror == null ? "" : mirror.toString();
         }
         @Override public Void visitVariable(VariableTree node, Void unused) {

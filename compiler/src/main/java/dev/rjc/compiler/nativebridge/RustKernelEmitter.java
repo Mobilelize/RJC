@@ -1,5 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
+import dev.rjc.compiler.TreePaths;
 import com.sun.source.tree.ArrayAccessTree;
 import com.sun.source.tree.AssignmentTree;
 import com.sun.source.tree.BinaryTree;
@@ -99,6 +100,32 @@ public final class RustKernelEmitter {
                        List<NativeBody> nativeBodies, List<HelperUnit> helpers, List<SourceEdit> edits) {}
     /** A change to the primary source of a native object: its fields go, its handle comes. */
     record SourceEdit(int start, int end, String text) {}
+
+    /** The Rust names and paths in {@code text} from {@code start} on that are followed by an opening parenthesis. */
+    static Set<String> calledNames(CharSequence text, int start) {
+        var names = new HashSet<String>();
+        int index = start;
+        while (index < text.length()) {
+            char character = text.charAt(index);
+            if (!Character.isLetter(character) && character != '_') {
+                index++;
+                continue;
+            }
+            int begin = index;
+            // A path is one name, as a table entry names it: RjcItem::java.
+            while (index < text.length() && (Character.isLetterOrDigit(text.charAt(index)) || text.charAt(index) == '_'
+                    || text.charAt(index) == ':')) index++;
+            if (index < text.length() && text.charAt(index) == '(') {
+                String name = text.subSequence(begin, index).toString();
+                names.add(name);
+                // and each shorter path that ends the name: a::b::c also calls b::c and c
+                for (int separator = name.indexOf("::"); separator >= 0; separator = name.indexOf("::", separator + 2)) {
+                    names.add(name.substring(separator + 2));
+                }
+            }
+        }
+        return names;
+    }
 
     static final String JVM = "dev.rjc.runtime.Jvm";
     static final String NATIVE_ONLY = "dev.rjc.runtime.NativeOnly";
@@ -353,9 +380,16 @@ public final class RustKernelEmitter {
             for (var kernel : kernels.values()) {
                 kernel.owner().emitMethod(generated, kernel, checkedNames, packaged, bindings);
             }
-            // Wrappers for the Rust library functions the kernels call, in table order.
+            // Wrappers for the Rust library functions the kernels call, in table order. The names
+            // called are collected in one pass: a search of the whole text for each of the thousands
+            // of table entries took most of the packaging time of a large source.
+            var called = calledNames(generated, 0);
             for (var intrinsic : RustIntrinsic.values()) {
-                if (generated.indexOf(intrinsic.rustName + "(") >= 0) generated.append(intrinsic.rustSource);
+                if (called.contains(intrinsic.rustName)) {
+                    int start = generated.length();
+                    generated.append(intrinsic.rustSource);
+                    called.addAll(calledNames(generated, start));     // a wrapper may call a later one, as before
+                }
             }
             // JVM code may enter native code only through a generated binding. A call to any other
             // native method would run its authored body on the JVM, so it is an error.
@@ -1188,12 +1222,12 @@ public final class RustKernelEmitter {
                 return local != null && local.type() instanceof ValueRecord ? new Place(local) : null;
             }
             if (expression instanceof ArrayAccessTree access
-                    && record(trees.getTypeMirror(TreePath.getPath(unit, access))) != null) {
+                    && record(trees.getTypeMirror(TreePaths.of(unit, access))) != null) {
                 return indexedPlace(access, names, callees);
             }
             if (expression instanceof MethodInvocationTree call && call.getMethodSelect() instanceof MemberSelectTree select
                     && call.getArguments().isEmpty()) {
-                var representation = record(trees.getTypeMirror(TreePath.getPath(unit, select.getExpression())));
+                var representation = record(trees.getTypeMirror(TreePaths.of(unit, select.getExpression())));
                 if (representation == null) return null;
                 var target = element(call);
                 for (int index = 0; index < representation.components().size(); index++) {
@@ -1332,7 +1366,7 @@ public final class RustKernelEmitter {
                 return new Read(indexedPlace(access, names, callees));
             }
             if (expression instanceof MemberSelectTree select && select.getIdentifier().contentEquals("length")
-                    && trees.getTypeMirror(TreePath.getPath(unit, select.getExpression())).getKind() == TypeKind.ARRAY) {
+                    && trees.getTypeMirror(TreePaths.of(unit, select.getExpression())).getKind() == TypeKind.ARRAY) {
                 return new ArrayLength(stableStorage(select.getExpression(), names));
             }
             if (expression instanceof LiteralTree literal) {
@@ -1428,7 +1462,7 @@ public final class RustKernelEmitter {
         }
 
         private TypeMirror typeOf(Tree tree) {
-            return trees.getTypeMirror(TreePath.getPath(unit, tree));
+            return trees.getTypeMirror(TreePaths.of(unit, tree));
         }
 
         private static final Map<String, Primitive> BOXES = Map.of("java.lang.Byte", Primitive.I8, "java.lang.Short", Primitive.I16,
@@ -1804,7 +1838,7 @@ public final class RustKernelEmitter {
         }
 
         private Element element(Tree tree) {
-            return trees.getElement(TreePath.getPath(unit, tree));
+            return trees.getElement(TreePaths.of(unit, tree));
         }
 
         private UnsupportedJava unsupported(Tree tree, String reason) {
