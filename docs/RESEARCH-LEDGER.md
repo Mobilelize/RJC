@@ -2509,3 +2509,14 @@ is MIT OR Apache-2.0; no implementation was copied.
 - Not measured: the cost of the second downcall. Hypothesis: for short
   strings it dominates the transfer; a single-call form (Java passes a
   buffer sized by a guess) is a candidate once measured.
+
+### Iterator batch (2026-12-09)
+
+- Verified: Rust's `Iterator::eq` calls the other iterator's `next`
+  once after this one ends, and the Java body does the same; the
+  differential test with `inspect` and `by_ref` chains agrees on all
+  21,565 new cases.
+- Verified constraint: a generic item order on the JVM is wrong for
+  unsigned items (signed Java boxes), so ordering functions stay on
+  element-typed classes.
+

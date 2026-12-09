@@ -3,11 +3,14 @@ package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Rust's {@code core::iter::Iterator}. A class implements {@link #next}; every other function is
@@ -220,6 +223,70 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
     }
 
     /**
+     * {@code core::iter::Iterator::eq}.
+     */
+    @Rust("core::iter::Iterator::eq")
+    default <U, J extends Iterator<U, J>> boolean eq(IntoIterator<U, J> other) {
+        J right = other.intoIter();
+        while (true) {
+            Option<T> left = next();
+            Option<U> item = right.next();
+            if (left.isNone()) return item.isNone();
+            if (item.isNone() || !RustItems.equal(left.unwrap(), item.unwrap())) return false;
+        }
+    }
+
+    /**
+     * {@code core::iter::Iterator::ne}.
+     */
+    @Rust("core::iter::Iterator::ne")
+    default <U, J extends Iterator<U, J>> boolean ne(IntoIterator<U, J> other) {
+        return !eq(other);
+    }
+
+    /**
+     * {@code core::iter::Iterator::is_sorted_by}.
+     */
+    @Rust("core::iter::Iterator::is_sorted_by")
+    default boolean isSortedBy(BiPredicate<T, T> compare) {
+        Option<T> first = next();
+        if (first.isNone()) return true;
+        T last = first.unwrap();
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (!compare.test(last, item.unwrap())) return false;
+            last = item.unwrap();
+        }
+        return true;
+    }
+
+    /**
+     * {@code core::iter::Iterator::is_sorted_by_key}.
+     * <p>Rust's key is any PartialOrd; here a Comparable, compared as Rust's partial_cmp (a NaN key is unordered).
+     */
+    @Rust("core::iter::Iterator::is_sorted_by_key")
+    default <K extends Comparable<? super K>> boolean isSortedByKey(Function<T, K> f) {
+        Option<T> first = next();
+        if (first.isNone()) return true;
+        K last = f.apply(first.unwrap());
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            K key = f.apply(item.unwrap());
+            int order = RustItems.partialCompare(last, key);
+            if (order != -1 && order != 0) return false;
+            last = key;
+        }
+        return true;
+    }
+
+    /**
+     * {@code core::iter::Iterator::by_ref}.
+     * <p>Rust returns a &mut to the iterator; here the iterator itself, which an adapter made from it then reads.
+     */
+    @Rust("core::iter::Iterator::by_ref")
+    default S byRef() {
+        return self();
+    }
+
+    /**
      * {@code core::iter::Iterator::skip}.
      * <p>Rust moves the iterator into the result; here the result reads from it.
      */
@@ -298,6 +365,24 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
     @Rust("core::iter::Iterator::copied")
     default Copied<T, S> copied() {
         return new Copied<>(self());
+    }
+
+    /**
+     * {@code core::iter::Iterator::cloned}.
+     * <p>Rust moves the iterator into the result; here the result reads from it; Java has no Clone: the item is the same Java value.
+     */
+    @Rust("core::iter::Iterator::cloned")
+    default Cloned<T, S> cloned() {
+        return new Cloned<>(self());
+    }
+
+    /**
+     * {@code core::iter::Iterator::flat_map}.
+     * <p>Rust moves the iterator into the result; here the result reads from it.
+     */
+    @Rust("core::iter::Iterator::flat_map")
+    default <U, J extends Iterator<U, J>> FlatMap<T, U, J, S> flatMap(Function<T, ? extends IntoIterator<U, J>> f) {
+        return new FlatMap<>(self(), f);
     }
 
     /**

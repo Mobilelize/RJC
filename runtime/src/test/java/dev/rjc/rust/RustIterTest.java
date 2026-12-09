@@ -2,8 +2,18 @@
 package dev.rjc.rust;
 
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.iter.Chain;
+import dev.rjc.rust.core.iter.Empty;
+import dev.rjc.rust.core.iter.FromFn;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.core.iter.Once;
+import dev.rjc.rust.core.iter.OnceWith;
 import dev.rjc.rust.core.iter.Peekable;
+import dev.rjc.rust.core.iter.Repeat;
+import dev.rjc.rust.core.iter.RepeatN;
+import dev.rjc.rust.core.iter.RepeatWith;
+import dev.rjc.rust.core.iter.Successors;
+import dev.rjc.rust.core.iter.Zip;
 import dev.rjc.rust.core.slice.IterI32;
 import dev.rjc.rust.primitive.Tuple2;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +33,7 @@ import org.junit.jupiter.api.Test;
  * The expected values in rust-iter.tsv were printed by a program compiled with rustc.
  */
 class RustIterTest {
-    static final int PIPELINES = 175;
+    static final int PIPELINES = 338;
     private static final int[][] SOURCES = {{}, {5}, {1, 2, 3}, {3, 1, 2, 2}, {7, 7, 9, 4, 1, -2}};
     private static final int[] OTHER = {9, 8, -3};
 
@@ -49,7 +59,7 @@ class RustIterTest {
             }
         }
         assertEquals(PIPELINES, seen.size(), "every generated chain needs cases");
-        assertEquals(15840, cases);
+        assertEquals(37405, cases);
     }
 
     private static String run(String pipeline, String end, int[] data) {
@@ -76,159 +86,322 @@ class RustIterTest {
             case "fuse" -> pipeline19(end, data);
             case "inspect" -> pipeline20(end, data);
             case "peekable" -> pipeline21(end, data);
-            case "skip2_skip2" -> pipeline22(end, data);
-            case "skip2_take2" -> pipeline23(end, data);
-            case "skip2_step2" -> pipeline24(end, data);
-            case "skip2_chain" -> pipeline25(end, data);
-            case "skip2_zip" -> pipeline26(end, data);
-            case "skip2_enumerate" -> pipeline27(end, data);
-            case "skip2_map" -> pipeline28(end, data);
-            case "skip2_filter" -> pipeline29(end, data);
-            case "skip2_takewhile" -> pipeline30(end, data);
-            case "skip2_skipwhile" -> pipeline31(end, data);
-            case "skip2_filtermap" -> pipeline32(end, data);
-            case "skip2_peekable" -> pipeline33(end, data);
-            case "take2_skip2" -> pipeline34(end, data);
-            case "take2_take2" -> pipeline35(end, data);
-            case "take2_step2" -> pipeline36(end, data);
-            case "take2_chain" -> pipeline37(end, data);
-            case "take2_zip" -> pipeline38(end, data);
-            case "take2_enumerate" -> pipeline39(end, data);
-            case "take2_map" -> pipeline40(end, data);
-            case "take2_filter" -> pipeline41(end, data);
-            case "take2_takewhile" -> pipeline42(end, data);
-            case "take2_skipwhile" -> pipeline43(end, data);
-            case "take2_filtermap" -> pipeline44(end, data);
-            case "take2_peekable" -> pipeline45(end, data);
-            case "step2_skip2" -> pipeline46(end, data);
-            case "step2_take2" -> pipeline47(end, data);
-            case "step2_step2" -> pipeline48(end, data);
-            case "step2_chain" -> pipeline49(end, data);
-            case "step2_zip" -> pipeline50(end, data);
-            case "step2_enumerate" -> pipeline51(end, data);
-            case "step2_map" -> pipeline52(end, data);
-            case "step2_filter" -> pipeline53(end, data);
-            case "step2_takewhile" -> pipeline54(end, data);
-            case "step2_skipwhile" -> pipeline55(end, data);
-            case "step2_filtermap" -> pipeline56(end, data);
-            case "step2_peekable" -> pipeline57(end, data);
-            case "chain_skip2" -> pipeline58(end, data);
-            case "chain_take2" -> pipeline59(end, data);
-            case "chain_step2" -> pipeline60(end, data);
-            case "chain_chain" -> pipeline61(end, data);
-            case "chain_zip" -> pipeline62(end, data);
-            case "chain_enumerate" -> pipeline63(end, data);
-            case "chain_map" -> pipeline64(end, data);
-            case "chain_filter" -> pipeline65(end, data);
-            case "chain_takewhile" -> pipeline66(end, data);
-            case "chain_skipwhile" -> pipeline67(end, data);
-            case "chain_filtermap" -> pipeline68(end, data);
-            case "chain_peekable" -> pipeline69(end, data);
-            case "zip_skip2" -> pipeline70(end, data);
-            case "zip_take2" -> pipeline71(end, data);
-            case "zip_step2" -> pipeline72(end, data);
-            case "zip_zip" -> pipeline73(end, data);
-            case "zip_enumerate" -> pipeline74(end, data);
-            case "zip_map" -> pipeline75(end, data);
-            case "zip_filter" -> pipeline76(end, data);
-            case "zip_takewhile" -> pipeline77(end, data);
-            case "zip_skipwhile" -> pipeline78(end, data);
-            case "zip_filtermap" -> pipeline79(end, data);
-            case "zip_peekable" -> pipeline80(end, data);
-            case "enumerate_skip2" -> pipeline81(end, data);
-            case "enumerate_take2" -> pipeline82(end, data);
-            case "enumerate_step2" -> pipeline83(end, data);
-            case "enumerate_zip" -> pipeline84(end, data);
-            case "enumerate_enumerate" -> pipeline85(end, data);
-            case "enumerate_map" -> pipeline86(end, data);
-            case "enumerate_filter" -> pipeline87(end, data);
-            case "enumerate_takewhile" -> pipeline88(end, data);
-            case "enumerate_skipwhile" -> pipeline89(end, data);
-            case "enumerate_filtermap" -> pipeline90(end, data);
-            case "enumerate_peekable" -> pipeline91(end, data);
-            case "map_skip2" -> pipeline92(end, data);
-            case "map_take2" -> pipeline93(end, data);
-            case "map_step2" -> pipeline94(end, data);
-            case "map_zip" -> pipeline95(end, data);
-            case "map_enumerate" -> pipeline96(end, data);
-            case "map_map" -> pipeline97(end, data);
-            case "map_filter" -> pipeline98(end, data);
-            case "map_takewhile" -> pipeline99(end, data);
-            case "map_skipwhile" -> pipeline100(end, data);
-            case "map_filtermap" -> pipeline101(end, data);
-            case "map_peekable" -> pipeline102(end, data);
-            case "filter_skip2" -> pipeline103(end, data);
-            case "filter_take2" -> pipeline104(end, data);
-            case "filter_step2" -> pipeline105(end, data);
-            case "filter_chain" -> pipeline106(end, data);
-            case "filter_zip" -> pipeline107(end, data);
-            case "filter_enumerate" -> pipeline108(end, data);
-            case "filter_map" -> pipeline109(end, data);
-            case "filter_filter" -> pipeline110(end, data);
-            case "filter_takewhile" -> pipeline111(end, data);
-            case "filter_skipwhile" -> pipeline112(end, data);
-            case "filter_filtermap" -> pipeline113(end, data);
-            case "filter_peekable" -> pipeline114(end, data);
-            case "rev_skip2" -> pipeline115(end, data);
-            case "rev_take2" -> pipeline116(end, data);
-            case "rev_step2" -> pipeline117(end, data);
-            case "rev_chain" -> pipeline118(end, data);
-            case "rev_zip" -> pipeline119(end, data);
-            case "rev_enumerate" -> pipeline120(end, data);
-            case "rev_map" -> pipeline121(end, data);
-            case "rev_filter" -> pipeline122(end, data);
-            case "rev_rev" -> pipeline123(end, data);
-            case "rev_takewhile" -> pipeline124(end, data);
-            case "rev_skipwhile" -> pipeline125(end, data);
-            case "rev_filtermap" -> pipeline126(end, data);
-            case "rev_peekable" -> pipeline127(end, data);
-            case "takewhile_skip2" -> pipeline128(end, data);
-            case "takewhile_take2" -> pipeline129(end, data);
-            case "takewhile_step2" -> pipeline130(end, data);
-            case "takewhile_chain" -> pipeline131(end, data);
-            case "takewhile_zip" -> pipeline132(end, data);
-            case "takewhile_enumerate" -> pipeline133(end, data);
-            case "takewhile_map" -> pipeline134(end, data);
-            case "takewhile_filter" -> pipeline135(end, data);
-            case "takewhile_takewhile" -> pipeline136(end, data);
-            case "takewhile_skipwhile" -> pipeline137(end, data);
-            case "takewhile_filtermap" -> pipeline138(end, data);
-            case "takewhile_peekable" -> pipeline139(end, data);
-            case "skipwhile_skip2" -> pipeline140(end, data);
-            case "skipwhile_take2" -> pipeline141(end, data);
-            case "skipwhile_step2" -> pipeline142(end, data);
-            case "skipwhile_chain" -> pipeline143(end, data);
-            case "skipwhile_zip" -> pipeline144(end, data);
-            case "skipwhile_enumerate" -> pipeline145(end, data);
-            case "skipwhile_map" -> pipeline146(end, data);
-            case "skipwhile_filter" -> pipeline147(end, data);
-            case "skipwhile_takewhile" -> pipeline148(end, data);
-            case "skipwhile_skipwhile" -> pipeline149(end, data);
-            case "skipwhile_filtermap" -> pipeline150(end, data);
-            case "skipwhile_peekable" -> pipeline151(end, data);
-            case "filtermap_skip2" -> pipeline152(end, data);
-            case "filtermap_take2" -> pipeline153(end, data);
-            case "filtermap_step2" -> pipeline154(end, data);
-            case "filtermap_zip" -> pipeline155(end, data);
-            case "filtermap_enumerate" -> pipeline156(end, data);
-            case "filtermap_map" -> pipeline157(end, data);
-            case "filtermap_filter" -> pipeline158(end, data);
-            case "filtermap_takewhile" -> pipeline159(end, data);
-            case "filtermap_skipwhile" -> pipeline160(end, data);
-            case "filtermap_filtermap" -> pipeline161(end, data);
-            case "filtermap_peekable" -> pipeline162(end, data);
-            case "peekable_skip2" -> pipeline163(end, data);
-            case "peekable_take2" -> pipeline164(end, data);
-            case "peekable_step2" -> pipeline165(end, data);
-            case "peekable_chain" -> pipeline166(end, data);
-            case "peekable_zip" -> pipeline167(end, data);
-            case "peekable_enumerate" -> pipeline168(end, data);
-            case "peekable_map" -> pipeline169(end, data);
-            case "peekable_filter" -> pipeline170(end, data);
-            case "peekable_takewhile" -> pipeline171(end, data);
-            case "peekable_skipwhile" -> pipeline172(end, data);
-            case "peekable_filtermap" -> pipeline173(end, data);
-            case "peekable_peekable" -> pipeline174(end, data);
+            case "cloned" -> pipeline22(end, data);
+            case "flatmap" -> pipeline23(end, data);
+            case "skip2_skip2" -> pipeline24(end, data);
+            case "skip2_take2" -> pipeline25(end, data);
+            case "skip2_step2" -> pipeline26(end, data);
+            case "skip2_chain" -> pipeline27(end, data);
+            case "skip2_zip" -> pipeline28(end, data);
+            case "skip2_enumerate" -> pipeline29(end, data);
+            case "skip2_map" -> pipeline30(end, data);
+            case "skip2_filter" -> pipeline31(end, data);
+            case "skip2_takewhile" -> pipeline32(end, data);
+            case "skip2_skipwhile" -> pipeline33(end, data);
+            case "skip2_filtermap" -> pipeline34(end, data);
+            case "skip2_peekable" -> pipeline35(end, data);
+            case "skip2_flatmap" -> pipeline36(end, data);
+            case "take2_skip2" -> pipeline37(end, data);
+            case "take2_take2" -> pipeline38(end, data);
+            case "take2_step2" -> pipeline39(end, data);
+            case "take2_chain" -> pipeline40(end, data);
+            case "take2_zip" -> pipeline41(end, data);
+            case "take2_enumerate" -> pipeline42(end, data);
+            case "take2_map" -> pipeline43(end, data);
+            case "take2_filter" -> pipeline44(end, data);
+            case "take2_takewhile" -> pipeline45(end, data);
+            case "take2_skipwhile" -> pipeline46(end, data);
+            case "take2_filtermap" -> pipeline47(end, data);
+            case "take2_peekable" -> pipeline48(end, data);
+            case "take2_flatmap" -> pipeline49(end, data);
+            case "step2_skip2" -> pipeline50(end, data);
+            case "step2_take2" -> pipeline51(end, data);
+            case "step2_step2" -> pipeline52(end, data);
+            case "step2_chain" -> pipeline53(end, data);
+            case "step2_zip" -> pipeline54(end, data);
+            case "step2_enumerate" -> pipeline55(end, data);
+            case "step2_map" -> pipeline56(end, data);
+            case "step2_filter" -> pipeline57(end, data);
+            case "step2_takewhile" -> pipeline58(end, data);
+            case "step2_skipwhile" -> pipeline59(end, data);
+            case "step2_filtermap" -> pipeline60(end, data);
+            case "step2_peekable" -> pipeline61(end, data);
+            case "step2_flatmap" -> pipeline62(end, data);
+            case "chain_skip2" -> pipeline63(end, data);
+            case "chain_take2" -> pipeline64(end, data);
+            case "chain_step2" -> pipeline65(end, data);
+            case "chain_chain" -> pipeline66(end, data);
+            case "chain_zip" -> pipeline67(end, data);
+            case "chain_enumerate" -> pipeline68(end, data);
+            case "chain_map" -> pipeline69(end, data);
+            case "chain_filter" -> pipeline70(end, data);
+            case "chain_takewhile" -> pipeline71(end, data);
+            case "chain_skipwhile" -> pipeline72(end, data);
+            case "chain_filtermap" -> pipeline73(end, data);
+            case "chain_peekable" -> pipeline74(end, data);
+            case "chain_flatmap" -> pipeline75(end, data);
+            case "zip_skip2" -> pipeline76(end, data);
+            case "zip_take2" -> pipeline77(end, data);
+            case "zip_step2" -> pipeline78(end, data);
+            case "zip_zip" -> pipeline79(end, data);
+            case "zip_enumerate" -> pipeline80(end, data);
+            case "zip_map" -> pipeline81(end, data);
+            case "zip_filter" -> pipeline82(end, data);
+            case "zip_takewhile" -> pipeline83(end, data);
+            case "zip_skipwhile" -> pipeline84(end, data);
+            case "zip_filtermap" -> pipeline85(end, data);
+            case "zip_peekable" -> pipeline86(end, data);
+            case "zip_flatmap" -> pipeline87(end, data);
+            case "enumerate_skip2" -> pipeline88(end, data);
+            case "enumerate_take2" -> pipeline89(end, data);
+            case "enumerate_step2" -> pipeline90(end, data);
+            case "enumerate_zip" -> pipeline91(end, data);
+            case "enumerate_enumerate" -> pipeline92(end, data);
+            case "enumerate_map" -> pipeline93(end, data);
+            case "enumerate_filter" -> pipeline94(end, data);
+            case "enumerate_takewhile" -> pipeline95(end, data);
+            case "enumerate_skipwhile" -> pipeline96(end, data);
+            case "enumerate_filtermap" -> pipeline97(end, data);
+            case "enumerate_peekable" -> pipeline98(end, data);
+            case "enumerate_flatmap" -> pipeline99(end, data);
+            case "map_skip2" -> pipeline100(end, data);
+            case "map_take2" -> pipeline101(end, data);
+            case "map_step2" -> pipeline102(end, data);
+            case "map_zip" -> pipeline103(end, data);
+            case "map_enumerate" -> pipeline104(end, data);
+            case "map_map" -> pipeline105(end, data);
+            case "map_filter" -> pipeline106(end, data);
+            case "map_takewhile" -> pipeline107(end, data);
+            case "map_skipwhile" -> pipeline108(end, data);
+            case "map_filtermap" -> pipeline109(end, data);
+            case "map_peekable" -> pipeline110(end, data);
+            case "map_flatmap" -> pipeline111(end, data);
+            case "filter_skip2" -> pipeline112(end, data);
+            case "filter_take2" -> pipeline113(end, data);
+            case "filter_step2" -> pipeline114(end, data);
+            case "filter_chain" -> pipeline115(end, data);
+            case "filter_zip" -> pipeline116(end, data);
+            case "filter_enumerate" -> pipeline117(end, data);
+            case "filter_map" -> pipeline118(end, data);
+            case "filter_filter" -> pipeline119(end, data);
+            case "filter_takewhile" -> pipeline120(end, data);
+            case "filter_skipwhile" -> pipeline121(end, data);
+            case "filter_filtermap" -> pipeline122(end, data);
+            case "filter_peekable" -> pipeline123(end, data);
+            case "filter_flatmap" -> pipeline124(end, data);
+            case "rev_skip2" -> pipeline125(end, data);
+            case "rev_take2" -> pipeline126(end, data);
+            case "rev_step2" -> pipeline127(end, data);
+            case "rev_chain" -> pipeline128(end, data);
+            case "rev_zip" -> pipeline129(end, data);
+            case "rev_enumerate" -> pipeline130(end, data);
+            case "rev_map" -> pipeline131(end, data);
+            case "rev_filter" -> pipeline132(end, data);
+            case "rev_rev" -> pipeline133(end, data);
+            case "rev_takewhile" -> pipeline134(end, data);
+            case "rev_skipwhile" -> pipeline135(end, data);
+            case "rev_filtermap" -> pipeline136(end, data);
+            case "rev_peekable" -> pipeline137(end, data);
+            case "rev_flatmap" -> pipeline138(end, data);
+            case "takewhile_skip2" -> pipeline139(end, data);
+            case "takewhile_take2" -> pipeline140(end, data);
+            case "takewhile_step2" -> pipeline141(end, data);
+            case "takewhile_chain" -> pipeline142(end, data);
+            case "takewhile_zip" -> pipeline143(end, data);
+            case "takewhile_enumerate" -> pipeline144(end, data);
+            case "takewhile_map" -> pipeline145(end, data);
+            case "takewhile_filter" -> pipeline146(end, data);
+            case "takewhile_takewhile" -> pipeline147(end, data);
+            case "takewhile_skipwhile" -> pipeline148(end, data);
+            case "takewhile_filtermap" -> pipeline149(end, data);
+            case "takewhile_peekable" -> pipeline150(end, data);
+            case "takewhile_flatmap" -> pipeline151(end, data);
+            case "skipwhile_skip2" -> pipeline152(end, data);
+            case "skipwhile_take2" -> pipeline153(end, data);
+            case "skipwhile_step2" -> pipeline154(end, data);
+            case "skipwhile_chain" -> pipeline155(end, data);
+            case "skipwhile_zip" -> pipeline156(end, data);
+            case "skipwhile_enumerate" -> pipeline157(end, data);
+            case "skipwhile_map" -> pipeline158(end, data);
+            case "skipwhile_filter" -> pipeline159(end, data);
+            case "skipwhile_takewhile" -> pipeline160(end, data);
+            case "skipwhile_skipwhile" -> pipeline161(end, data);
+            case "skipwhile_filtermap" -> pipeline162(end, data);
+            case "skipwhile_peekable" -> pipeline163(end, data);
+            case "skipwhile_flatmap" -> pipeline164(end, data);
+            case "filtermap_skip2" -> pipeline165(end, data);
+            case "filtermap_take2" -> pipeline166(end, data);
+            case "filtermap_step2" -> pipeline167(end, data);
+            case "filtermap_zip" -> pipeline168(end, data);
+            case "filtermap_enumerate" -> pipeline169(end, data);
+            case "filtermap_map" -> pipeline170(end, data);
+            case "filtermap_filter" -> pipeline171(end, data);
+            case "filtermap_takewhile" -> pipeline172(end, data);
+            case "filtermap_skipwhile" -> pipeline173(end, data);
+            case "filtermap_filtermap" -> pipeline174(end, data);
+            case "filtermap_peekable" -> pipeline175(end, data);
+            case "filtermap_flatmap" -> pipeline176(end, data);
+            case "peekable_skip2" -> pipeline177(end, data);
+            case "peekable_take2" -> pipeline178(end, data);
+            case "peekable_step2" -> pipeline179(end, data);
+            case "peekable_chain" -> pipeline180(end, data);
+            case "peekable_zip" -> pipeline181(end, data);
+            case "peekable_enumerate" -> pipeline182(end, data);
+            case "peekable_map" -> pipeline183(end, data);
+            case "peekable_filter" -> pipeline184(end, data);
+            case "peekable_takewhile" -> pipeline185(end, data);
+            case "peekable_skipwhile" -> pipeline186(end, data);
+            case "peekable_filtermap" -> pipeline187(end, data);
+            case "peekable_peekable" -> pipeline188(end, data);
+            case "peekable_flatmap" -> pipeline189(end, data);
+            case "flatmap_skip2" -> pipeline190(end, data);
+            case "flatmap_take2" -> pipeline191(end, data);
+            case "flatmap_step2" -> pipeline192(end, data);
+            case "flatmap_chain" -> pipeline193(end, data);
+            case "flatmap_zip" -> pipeline194(end, data);
+            case "flatmap_enumerate" -> pipeline195(end, data);
+            case "flatmap_map" -> pipeline196(end, data);
+            case "flatmap_filter" -> pipeline197(end, data);
+            case "flatmap_takewhile" -> pipeline198(end, data);
+            case "flatmap_skipwhile" -> pipeline199(end, data);
+            case "flatmap_filtermap" -> pipeline200(end, data);
+            case "flatmap_peekable" -> pipeline201(end, data);
+            case "flatmap_flatmap" -> pipeline202(end, data);
+            case "empty" -> pipeline203(end, data);
+            case "once" -> pipeline204(end, data);
+            case "oncewith" -> pipeline205(end, data);
+            case "repeat" -> pipeline206(end, data);
+            case "repeatn" -> pipeline207(end, data);
+            case "repeatwith" -> pipeline208(end, data);
+            case "fromfn" -> pipeline209(end, data);
+            case "successors" -> pipeline210(end, data);
+            case "chainfn" -> pipeline211(end, data);
+            case "zipfn" -> pipeline212(end, data);
+            case "empty_skip2" -> pipeline213(end, data);
+            case "empty_take2" -> pipeline214(end, data);
+            case "empty_step2" -> pipeline215(end, data);
+            case "empty_zip" -> pipeline216(end, data);
+            case "empty_enumerate" -> pipeline217(end, data);
+            case "empty_map" -> pipeline218(end, data);
+            case "empty_filter" -> pipeline219(end, data);
+            case "empty_rev" -> pipeline220(end, data);
+            case "empty_takewhile" -> pipeline221(end, data);
+            case "empty_skipwhile" -> pipeline222(end, data);
+            case "empty_filtermap" -> pipeline223(end, data);
+            case "empty_peekable" -> pipeline224(end, data);
+            case "empty_flatmap" -> pipeline225(end, data);
+            case "once_skip2" -> pipeline226(end, data);
+            case "once_take2" -> pipeline227(end, data);
+            case "once_step2" -> pipeline228(end, data);
+            case "once_zip" -> pipeline229(end, data);
+            case "once_enumerate" -> pipeline230(end, data);
+            case "once_map" -> pipeline231(end, data);
+            case "once_filter" -> pipeline232(end, data);
+            case "once_rev" -> pipeline233(end, data);
+            case "once_takewhile" -> pipeline234(end, data);
+            case "once_skipwhile" -> pipeline235(end, data);
+            case "once_filtermap" -> pipeline236(end, data);
+            case "once_peekable" -> pipeline237(end, data);
+            case "once_flatmap" -> pipeline238(end, data);
+            case "oncewith_skip2" -> pipeline239(end, data);
+            case "oncewith_take2" -> pipeline240(end, data);
+            case "oncewith_step2" -> pipeline241(end, data);
+            case "oncewith_zip" -> pipeline242(end, data);
+            case "oncewith_enumerate" -> pipeline243(end, data);
+            case "oncewith_map" -> pipeline244(end, data);
+            case "oncewith_filter" -> pipeline245(end, data);
+            case "oncewith_rev" -> pipeline246(end, data);
+            case "oncewith_takewhile" -> pipeline247(end, data);
+            case "oncewith_skipwhile" -> pipeline248(end, data);
+            case "oncewith_filtermap" -> pipeline249(end, data);
+            case "oncewith_peekable" -> pipeline250(end, data);
+            case "oncewith_flatmap" -> pipeline251(end, data);
+            case "repeat_skip2" -> pipeline252(end, data);
+            case "repeat_take2" -> pipeline253(end, data);
+            case "repeat_step2" -> pipeline254(end, data);
+            case "repeat_zip" -> pipeline255(end, data);
+            case "repeat_enumerate" -> pipeline256(end, data);
+            case "repeat_map" -> pipeline257(end, data);
+            case "repeat_filter" -> pipeline258(end, data);
+            case "repeat_takewhile" -> pipeline259(end, data);
+            case "repeat_skipwhile" -> pipeline260(end, data);
+            case "repeat_filtermap" -> pipeline261(end, data);
+            case "repeat_peekable" -> pipeline262(end, data);
+            case "repeat_flatmap" -> pipeline263(end, data);
+            case "repeatn_skip2" -> pipeline264(end, data);
+            case "repeatn_take2" -> pipeline265(end, data);
+            case "repeatn_step2" -> pipeline266(end, data);
+            case "repeatn_zip" -> pipeline267(end, data);
+            case "repeatn_enumerate" -> pipeline268(end, data);
+            case "repeatn_map" -> pipeline269(end, data);
+            case "repeatn_filter" -> pipeline270(end, data);
+            case "repeatn_rev" -> pipeline271(end, data);
+            case "repeatn_takewhile" -> pipeline272(end, data);
+            case "repeatn_skipwhile" -> pipeline273(end, data);
+            case "repeatn_filtermap" -> pipeline274(end, data);
+            case "repeatn_peekable" -> pipeline275(end, data);
+            case "repeatn_flatmap" -> pipeline276(end, data);
+            case "repeatwith_skip2" -> pipeline277(end, data);
+            case "repeatwith_take2" -> pipeline278(end, data);
+            case "repeatwith_step2" -> pipeline279(end, data);
+            case "repeatwith_zip" -> pipeline280(end, data);
+            case "repeatwith_enumerate" -> pipeline281(end, data);
+            case "repeatwith_map" -> pipeline282(end, data);
+            case "repeatwith_filter" -> pipeline283(end, data);
+            case "repeatwith_takewhile" -> pipeline284(end, data);
+            case "repeatwith_skipwhile" -> pipeline285(end, data);
+            case "repeatwith_filtermap" -> pipeline286(end, data);
+            case "repeatwith_peekable" -> pipeline287(end, data);
+            case "repeatwith_flatmap" -> pipeline288(end, data);
+            case "fromfn_skip2" -> pipeline289(end, data);
+            case "fromfn_take2" -> pipeline290(end, data);
+            case "fromfn_step2" -> pipeline291(end, data);
+            case "fromfn_zip" -> pipeline292(end, data);
+            case "fromfn_enumerate" -> pipeline293(end, data);
+            case "fromfn_map" -> pipeline294(end, data);
+            case "fromfn_filter" -> pipeline295(end, data);
+            case "fromfn_takewhile" -> pipeline296(end, data);
+            case "fromfn_skipwhile" -> pipeline297(end, data);
+            case "fromfn_filtermap" -> pipeline298(end, data);
+            case "fromfn_peekable" -> pipeline299(end, data);
+            case "fromfn_flatmap" -> pipeline300(end, data);
+            case "successors_skip2" -> pipeline301(end, data);
+            case "successors_take2" -> pipeline302(end, data);
+            case "successors_step2" -> pipeline303(end, data);
+            case "successors_zip" -> pipeline304(end, data);
+            case "successors_enumerate" -> pipeline305(end, data);
+            case "successors_map" -> pipeline306(end, data);
+            case "successors_filter" -> pipeline307(end, data);
+            case "successors_takewhile" -> pipeline308(end, data);
+            case "successors_skipwhile" -> pipeline309(end, data);
+            case "successors_filtermap" -> pipeline310(end, data);
+            case "successors_peekable" -> pipeline311(end, data);
+            case "successors_flatmap" -> pipeline312(end, data);
+            case "chainfn_skip2" -> pipeline313(end, data);
+            case "chainfn_take2" -> pipeline314(end, data);
+            case "chainfn_step2" -> pipeline315(end, data);
+            case "chainfn_chain" -> pipeline316(end, data);
+            case "chainfn_zip" -> pipeline317(end, data);
+            case "chainfn_enumerate" -> pipeline318(end, data);
+            case "chainfn_map" -> pipeline319(end, data);
+            case "chainfn_filter" -> pipeline320(end, data);
+            case "chainfn_takewhile" -> pipeline321(end, data);
+            case "chainfn_skipwhile" -> pipeline322(end, data);
+            case "chainfn_filtermap" -> pipeline323(end, data);
+            case "chainfn_peekable" -> pipeline324(end, data);
+            case "chainfn_flatmap" -> pipeline325(end, data);
+            case "zipfn_skip2" -> pipeline326(end, data);
+            case "zipfn_take2" -> pipeline327(end, data);
+            case "zipfn_step2" -> pipeline328(end, data);
+            case "zipfn_zip" -> pipeline329(end, data);
+            case "zipfn_enumerate" -> pipeline330(end, data);
+            case "zipfn_map" -> pipeline331(end, data);
+            case "zipfn_filter" -> pipeline332(end, data);
+            case "zipfn_takewhile" -> pipeline333(end, data);
+            case "zipfn_skipwhile" -> pipeline334(end, data);
+            case "zipfn_filtermap" -> pipeline335(end, data);
+            case "zipfn_peekable" -> pipeline336(end, data);
+            case "zipfn_flatmap" -> pipeline337(end, data);
             default -> throw new AssertionError("no generated chain " + pipeline);
         };
     }
@@ -292,6 +465,29 @@ class RustIterTest {
         return out.toString();
     }
 
+    /** Two items through by_ref, then what is left: Rust's it.by_ref().take(2) then it.count(). */
+    private static <T, S extends Iterator<T, S>> String byRef(Iterator<T, S> iterator) {
+        var first = new ArrayList<Long>();
+        iterator.byRef().take(2L).forEach(item -> first.add(val(item)));
+        return first + " " + iterator.count();
+    }
+
+    /** 2, 4, 6, ...: the closure of the Rust program's repeat_with. */
+    private static java.util.function.Supplier<Integer> counter() {
+        int[] n = {0};
+        return () -> n[0] += 2;
+    }
+
+    /** Each element times two, then None forever: the closure of the Rust program's from_fn. */
+    private static java.util.function.Supplier<Option<Integer>> doubled(int[] data) {
+        int[] i = {0};
+        return () -> i[0]++ < data.length ? Option.some(data[i[0] - 1] * 2) : Option.none();
+    }
+
+    private static Option<Integer> first(int[] data) {
+        return data.length == 0 ? Option.none() : Option.some(data[0]);
+    }
+
     private static String pipeline0(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(0L).count());
@@ -312,6 +508,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(0L));
             case "drain" -> drain(source(data).skip(0L));
             case "seen" -> seen(source(data).skip(0L));
+            case "eq" -> show(source(data).skip(0L).eq(source(data).skip(0L))) + " " + show(source(data).skip(0L).eq(source(data).skip(0L).skip(1L))) + " " + show(source(data).skip(0L).ne(source(data).skip(0L).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(0L));
+            case "is_sorted_by" -> show(source(data).skip(0L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(0L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -336,6 +536,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L));
             case "drain" -> drain(source(data).skip(2L));
             case "seen" -> seen(source(data).skip(2L));
+            case "eq" -> show(source(data).skip(2L).eq(source(data).skip(2L))) + " " + show(source(data).skip(2L).eq(source(data).skip(2L).skip(1L))) + " " + show(source(data).skip(2L).ne(source(data).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L));
+            case "is_sorted_by" -> show(source(data).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -360,6 +564,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(0L));
             case "drain" -> drain(source(data).take(0L));
             case "seen" -> seen(source(data).take(0L));
+            case "eq" -> show(source(data).take(0L).eq(source(data).take(0L))) + " " + show(source(data).take(0L).eq(source(data).take(0L).skip(1L))) + " " + show(source(data).take(0L).ne(source(data).take(0L).take(2L)));
+            case "by_ref" -> byRef(source(data).take(0L));
+            case "is_sorted_by" -> show(source(data).take(0L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(0L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -384,6 +592,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L));
             case "drain" -> drain(source(data).take(2L));
             case "seen" -> seen(source(data).take(2L));
+            case "eq" -> show(source(data).take(2L).eq(source(data).take(2L))) + " " + show(source(data).take(2L).eq(source(data).take(2L).skip(1L))) + " " + show(source(data).take(2L).ne(source(data).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L));
+            case "is_sorted_by" -> show(source(data).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -408,6 +620,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(9L));
             case "drain" -> drain(source(data).take(9L));
             case "seen" -> seen(source(data).take(9L));
+            case "eq" -> show(source(data).take(9L).eq(source(data).take(9L))) + " " + show(source(data).take(9L).eq(source(data).take(9L).skip(1L))) + " " + show(source(data).take(9L).ne(source(data).take(9L).take(2L)));
+            case "by_ref" -> byRef(source(data).take(9L));
+            case "is_sorted_by" -> show(source(data).take(9L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(9L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -432,6 +648,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(1L));
             case "drain" -> drain(source(data).stepBy(1L));
             case "seen" -> seen(source(data).stepBy(1L));
+            case "eq" -> show(source(data).stepBy(1L).eq(source(data).stepBy(1L))) + " " + show(source(data).stepBy(1L).eq(source(data).stepBy(1L).skip(1L))) + " " + show(source(data).stepBy(1L).ne(source(data).stepBy(1L).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(1L));
+            case "is_sorted_by" -> show(source(data).stepBy(1L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(1L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -456,6 +676,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L));
             case "drain" -> drain(source(data).stepBy(2L));
             case "seen" -> seen(source(data).stepBy(2L));
+            case "eq" -> show(source(data).stepBy(2L).eq(source(data).stepBy(2L))) + " " + show(source(data).stepBy(2L).eq(source(data).stepBy(2L).skip(1L))) + " " + show(source(data).stepBy(2L).ne(source(data).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -480,6 +704,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(0L));
             case "drain" -> drain(source(data).stepBy(0L));
             case "seen" -> seen(source(data).stepBy(0L));
+            case "eq" -> show(source(data).stepBy(0L).eq(source(data).stepBy(0L))) + " " + show(source(data).stepBy(0L).eq(source(data).stepBy(0L).skip(1L))) + " " + show(source(data).stepBy(0L).ne(source(data).stepBy(0L).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(0L));
+            case "is_sorted_by" -> show(source(data).stepBy(0L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(0L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -504,6 +732,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()));
             case "drain" -> drain(source(data).chain(other()));
             case "seen" -> seen(source(data).chain(other()));
+            case "eq" -> show(source(data).chain(other()).eq(source(data).chain(other()))) + " " + show(source(data).chain(other()).eq(source(data).chain(other()).skip(1L))) + " " + show(source(data).chain(other()).ne(source(data).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()));
+            case "is_sorted_by" -> show(source(data).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -528,6 +760,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()));
             case "drain" -> drain(source(data).zip(other()));
             case "seen" -> seen(source(data).zip(other()));
+            case "eq" -> show(source(data).zip(other()).eq(source(data).zip(other()))) + " " + show(source(data).zip(other()).eq(source(data).zip(other()).skip(1L))) + " " + show(source(data).zip(other()).ne(source(data).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()));
+            case "is_sorted_by" -> show(source(data).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -552,6 +788,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate());
             case "drain" -> drain(source(data).enumerate());
             case "seen" -> seen(source(data).enumerate());
+            case "eq" -> show(source(data).enumerate().eq(source(data).enumerate())) + " " + show(source(data).enumerate().eq(source(data).enumerate().skip(1L))) + " " + show(source(data).enumerate().ne(source(data).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate());
+            case "is_sorted_by" -> show(source(data).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -576,6 +816,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).eq(source(data).map(v -> val(v) * 2))) + " " + show(source(data).map(v -> val(v) * 2).eq(source(data).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).ne(source(data).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -600,6 +844,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).eq(source(data).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).eq(source(data).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).ne(source(data).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -624,6 +872,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev());
             case "drain" -> drain(source(data).rev());
             case "seen" -> seen(source(data).rev());
+            case "eq" -> show(source(data).rev().eq(source(data).rev())) + " " + show(source(data).rev().eq(source(data).rev().skip(1L))) + " " + show(source(data).rev().ne(source(data).rev().take(2L)));
+            case "by_ref" -> byRef(source(data).rev());
+            case "is_sorted_by" -> show(source(data).rev().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().isSortedByKey(v -> val(v) % 4));
             case "rfind" -> show(source(data).rev().rfind(v -> val(v) < 3));
             case "rfold" -> show(source(data).rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
@@ -650,6 +902,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).copied());
             case "drain" -> drain(source(data).copied());
             case "seen" -> seen(source(data).copied());
+            case "eq" -> show(source(data).copied().eq(source(data).copied())) + " " + show(source(data).copied().eq(source(data).copied().skip(1L))) + " " + show(source(data).copied().ne(source(data).copied().take(2L)));
+            case "by_ref" -> byRef(source(data).copied());
+            case "is_sorted_by" -> show(source(data).copied().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).copied().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -674,6 +930,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).eq(source(data).takeWhile(v -> val(v) < 7))) + " " + show(source(data).takeWhile(v -> val(v) < 7).eq(source(data).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).ne(source(data).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -698,6 +958,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).eq(source(data).skipWhile(v -> val(v) < 3))) + " " + show(source(data).skipWhile(v -> val(v) < 3).eq(source(data).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).ne(source(data).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -722,6 +986,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)));
             case "drain" -> drain(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)));
             case "seen" -> seen(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)));
+            case "eq" -> show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).eq(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)))) + " " + show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).eq(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).skip(1L))) + " " + show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).ne(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).take(2L)));
+            case "by_ref" -> byRef(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)));
+            case "is_sorted_by" -> show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).mapWhile(v -> when(val(v) < 7, val(v) + 1)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -746,6 +1014,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -770,6 +1042,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).fuse());
             case "drain" -> drain(source(data).fuse());
             case "seen" -> seen(source(data).fuse());
+            case "eq" -> show(source(data).fuse().eq(source(data).fuse())) + " " + show(source(data).fuse().eq(source(data).fuse().skip(1L))) + " " + show(source(data).fuse().ne(source(data).fuse().take(2L)));
+            case "by_ref" -> byRef(source(data).fuse());
+            case "is_sorted_by" -> show(source(data).fuse().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).fuse().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -794,6 +1070,10 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).inspect(v -> seen = seen * 7 + val(v)));
             case "drain" -> drain(source(data).inspect(v -> seen = seen * 7 + val(v)));
             case "seen" -> seen(source(data).inspect(v -> seen = seen * 7 + val(v)));
+            case "eq" -> show(source(data).inspect(v -> seen = seen * 7 + val(v)).eq(source(data).inspect(v -> seen = seen * 7 + val(v)))) + " " + show(source(data).inspect(v -> seen = seen * 7 + val(v)).eq(source(data).inspect(v -> seen = seen * 7 + val(v)).skip(1L))) + " " + show(source(data).inspect(v -> seen = seen * 7 + val(v)).ne(source(data).inspect(v -> seen = seen * 7 + val(v)).take(2L)));
+            case "by_ref" -> byRef(source(data).inspect(v -> seen = seen * 7 + val(v)));
+            case "is_sorted_by" -> show(source(data).inspect(v -> seen = seen * 7 + val(v)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).inspect(v -> seen = seen * 7 + val(v)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
@@ -818,12 +1098,72 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable());
             case "drain" -> drain(source(data).peekable());
             case "seen" -> seen(source(data).peekable());
+            case "eq" -> show(source(data).peekable().eq(source(data).peekable())) + " " + show(source(data).peekable().eq(source(data).peekable().skip(1L))) + " " + show(source(data).peekable().ne(source(data).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).peekable());
+            case "is_sorted_by" -> show(source(data).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
     private static String pipeline22(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).cloned().count());
+            case "last" -> show(source(data).cloned().last());
+            case "nth0" -> show(source(data).cloned().nth(0L));
+            case "nth2" -> show(source(data).cloned().nth(2L));
+            case "all" -> show(source(data).cloned().all(v -> val(v) > 1));
+            case "any" -> show(source(data).cloned().any(v -> val(v) > 6));
+            case "position" -> show(source(data).cloned().position(v -> val(v) > 2));
+            case "find" -> show(source(data).cloned().find(v -> val(v) > 2));
+            case "fold" -> show(source(data).cloned().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).cloned().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).cloned().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).cloned().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).cloned().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).cloned().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).cloned().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).cloned());
+            case "drain" -> drain(source(data).cloned());
+            case "seen" -> seen(source(data).cloned());
+            case "eq" -> show(source(data).cloned().eq(source(data).cloned())) + " " + show(source(data).cloned().eq(source(data).cloned().skip(1L))) + " " + show(source(data).cloned().ne(source(data).cloned().take(2L)));
+            case "by_ref" -> byRef(source(data).cloned());
+            case "is_sorted_by" -> show(source(data).cloned().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).cloned().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline23(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline24(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).skip(2L).count());
             case "last" -> show(source(data).skip(2L).skip(2L).last());
@@ -843,11 +1183,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).skip(2L));
             case "drain" -> drain(source(data).skip(2L).skip(2L));
             case "seen" -> seen(source(data).skip(2L).skip(2L));
+            case "eq" -> show(source(data).skip(2L).skip(2L).eq(source(data).skip(2L).skip(2L))) + " " + show(source(data).skip(2L).skip(2L).eq(source(data).skip(2L).skip(2L).skip(1L))) + " " + show(source(data).skip(2L).skip(2L).ne(source(data).skip(2L).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).skip(2L));
+            case "is_sorted_by" -> show(source(data).skip(2L).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline23(String end, int[] data) {
+    private static String pipeline25(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).take(2L).count());
             case "last" -> show(source(data).skip(2L).take(2L).last());
@@ -867,11 +1211,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).take(2L));
             case "drain" -> drain(source(data).skip(2L).take(2L));
             case "seen" -> seen(source(data).skip(2L).take(2L));
+            case "eq" -> show(source(data).skip(2L).take(2L).eq(source(data).skip(2L).take(2L))) + " " + show(source(data).skip(2L).take(2L).eq(source(data).skip(2L).take(2L).skip(1L))) + " " + show(source(data).skip(2L).take(2L).ne(source(data).skip(2L).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).take(2L));
+            case "is_sorted_by" -> show(source(data).skip(2L).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline24(String end, int[] data) {
+    private static String pipeline26(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).stepBy(2L).count());
             case "last" -> show(source(data).skip(2L).stepBy(2L).last());
@@ -891,11 +1239,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).stepBy(2L));
             case "drain" -> drain(source(data).skip(2L).stepBy(2L));
             case "seen" -> seen(source(data).skip(2L).stepBy(2L));
+            case "eq" -> show(source(data).skip(2L).stepBy(2L).eq(source(data).skip(2L).stepBy(2L))) + " " + show(source(data).skip(2L).stepBy(2L).eq(source(data).skip(2L).stepBy(2L).skip(1L))) + " " + show(source(data).skip(2L).stepBy(2L).ne(source(data).skip(2L).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).skip(2L).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline25(String end, int[] data) {
+    private static String pipeline27(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).chain(other()).count());
             case "last" -> show(source(data).skip(2L).chain(other()).last());
@@ -915,11 +1267,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).chain(other()));
             case "drain" -> drain(source(data).skip(2L).chain(other()));
             case "seen" -> seen(source(data).skip(2L).chain(other()));
+            case "eq" -> show(source(data).skip(2L).chain(other()).eq(source(data).skip(2L).chain(other()))) + " " + show(source(data).skip(2L).chain(other()).eq(source(data).skip(2L).chain(other()).skip(1L))) + " " + show(source(data).skip(2L).chain(other()).ne(source(data).skip(2L).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).chain(other()));
+            case "is_sorted_by" -> show(source(data).skip(2L).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline26(String end, int[] data) {
+    private static String pipeline28(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).zip(other()).count());
             case "last" -> show(source(data).skip(2L).zip(other()).last());
@@ -939,11 +1295,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).zip(other()));
             case "drain" -> drain(source(data).skip(2L).zip(other()));
             case "seen" -> seen(source(data).skip(2L).zip(other()));
+            case "eq" -> show(source(data).skip(2L).zip(other()).eq(source(data).skip(2L).zip(other()))) + " " + show(source(data).skip(2L).zip(other()).eq(source(data).skip(2L).zip(other()).skip(1L))) + " " + show(source(data).skip(2L).zip(other()).ne(source(data).skip(2L).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).zip(other()));
+            case "is_sorted_by" -> show(source(data).skip(2L).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline27(String end, int[] data) {
+    private static String pipeline29(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).enumerate().count());
             case "last" -> show(source(data).skip(2L).enumerate().last());
@@ -963,11 +1323,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).enumerate());
             case "drain" -> drain(source(data).skip(2L).enumerate());
             case "seen" -> seen(source(data).skip(2L).enumerate());
+            case "eq" -> show(source(data).skip(2L).enumerate().eq(source(data).skip(2L).enumerate())) + " " + show(source(data).skip(2L).enumerate().eq(source(data).skip(2L).enumerate().skip(1L))) + " " + show(source(data).skip(2L).enumerate().ne(source(data).skip(2L).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).enumerate());
+            case "is_sorted_by" -> show(source(data).skip(2L).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline28(String end, int[] data) {
+    private static String pipeline30(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).skip(2L).map(v -> val(v) * 2).last());
@@ -987,11 +1351,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).skip(2L).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).skip(2L).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).skip(2L).map(v -> val(v) * 2).eq(source(data).skip(2L).map(v -> val(v) * 2))) + " " + show(source(data).skip(2L).map(v -> val(v) * 2).eq(source(data).skip(2L).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).skip(2L).map(v -> val(v) * 2).ne(source(data).skip(2L).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).skip(2L).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline29(String end, int[] data) {
+    private static String pipeline31(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).last());
@@ -1011,11 +1379,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).skip(2L).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).skip(2L).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).eq(source(data).skip(2L).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).eq(source(data).skip(2L).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).ne(source(data).skip(2L).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline30(String end, int[] data) {
+    private static String pipeline32(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).last());
@@ -1035,11 +1407,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).skip(2L).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).skip(2L).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).eq(source(data).skip(2L).takeWhile(v -> val(v) < 7))) + " " + show(source(data).skip(2L).takeWhile(v -> val(v) < 7).eq(source(data).skip(2L).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).skip(2L).takeWhile(v -> val(v) < 7).ne(source(data).skip(2L).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline31(String end, int[] data) {
+    private static String pipeline33(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).last());
@@ -1059,11 +1435,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).skip(2L).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).skip(2L).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).eq(source(data).skip(2L).skipWhile(v -> val(v) < 3))) + " " + show(source(data).skip(2L).skipWhile(v -> val(v) < 3).eq(source(data).skip(2L).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).skip(2L).skipWhile(v -> val(v) < 3).ne(source(data).skip(2L).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline32(String end, int[] data) {
+    private static String pipeline34(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -1083,11 +1463,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline33(String end, int[] data) {
+    private static String pipeline35(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skip(2L).peekable().count());
             case "last" -> show(source(data).skip(2L).peekable().last());
@@ -1107,12 +1491,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skip(2L).peekable());
             case "drain" -> drain(source(data).skip(2L).peekable());
             case "seen" -> seen(source(data).skip(2L).peekable());
+            case "eq" -> show(source(data).skip(2L).peekable().eq(source(data).skip(2L).peekable())) + " " + show(source(data).skip(2L).peekable().eq(source(data).skip(2L).peekable().skip(1L))) + " " + show(source(data).skip(2L).peekable().ne(source(data).skip(2L).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).peekable());
+            case "is_sorted_by" -> show(source(data).skip(2L).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).skip(2L).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline34(String end, int[] data) {
+    private static String pipeline36(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skip(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline37(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).skip(2L).count());
             case "last" -> show(source(data).take(2L).skip(2L).last());
@@ -1132,11 +1548,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).skip(2L));
             case "drain" -> drain(source(data).take(2L).skip(2L));
             case "seen" -> seen(source(data).take(2L).skip(2L));
+            case "eq" -> show(source(data).take(2L).skip(2L).eq(source(data).take(2L).skip(2L))) + " " + show(source(data).take(2L).skip(2L).eq(source(data).take(2L).skip(2L).skip(1L))) + " " + show(source(data).take(2L).skip(2L).ne(source(data).take(2L).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).skip(2L));
+            case "is_sorted_by" -> show(source(data).take(2L).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline35(String end, int[] data) {
+    private static String pipeline38(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).take(2L).count());
             case "last" -> show(source(data).take(2L).take(2L).last());
@@ -1156,11 +1576,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).take(2L));
             case "drain" -> drain(source(data).take(2L).take(2L));
             case "seen" -> seen(source(data).take(2L).take(2L));
+            case "eq" -> show(source(data).take(2L).take(2L).eq(source(data).take(2L).take(2L))) + " " + show(source(data).take(2L).take(2L).eq(source(data).take(2L).take(2L).skip(1L))) + " " + show(source(data).take(2L).take(2L).ne(source(data).take(2L).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).take(2L));
+            case "is_sorted_by" -> show(source(data).take(2L).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline36(String end, int[] data) {
+    private static String pipeline39(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).stepBy(2L).count());
             case "last" -> show(source(data).take(2L).stepBy(2L).last());
@@ -1180,11 +1604,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).stepBy(2L));
             case "drain" -> drain(source(data).take(2L).stepBy(2L));
             case "seen" -> seen(source(data).take(2L).stepBy(2L));
+            case "eq" -> show(source(data).take(2L).stepBy(2L).eq(source(data).take(2L).stepBy(2L))) + " " + show(source(data).take(2L).stepBy(2L).eq(source(data).take(2L).stepBy(2L).skip(1L))) + " " + show(source(data).take(2L).stepBy(2L).ne(source(data).take(2L).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).take(2L).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline37(String end, int[] data) {
+    private static String pipeline40(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).chain(other()).count());
             case "last" -> show(source(data).take(2L).chain(other()).last());
@@ -1204,11 +1632,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).chain(other()));
             case "drain" -> drain(source(data).take(2L).chain(other()));
             case "seen" -> seen(source(data).take(2L).chain(other()));
+            case "eq" -> show(source(data).take(2L).chain(other()).eq(source(data).take(2L).chain(other()))) + " " + show(source(data).take(2L).chain(other()).eq(source(data).take(2L).chain(other()).skip(1L))) + " " + show(source(data).take(2L).chain(other()).ne(source(data).take(2L).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).chain(other()));
+            case "is_sorted_by" -> show(source(data).take(2L).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline38(String end, int[] data) {
+    private static String pipeline41(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).zip(other()).count());
             case "last" -> show(source(data).take(2L).zip(other()).last());
@@ -1228,11 +1660,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).zip(other()));
             case "drain" -> drain(source(data).take(2L).zip(other()));
             case "seen" -> seen(source(data).take(2L).zip(other()));
+            case "eq" -> show(source(data).take(2L).zip(other()).eq(source(data).take(2L).zip(other()))) + " " + show(source(data).take(2L).zip(other()).eq(source(data).take(2L).zip(other()).skip(1L))) + " " + show(source(data).take(2L).zip(other()).ne(source(data).take(2L).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).zip(other()));
+            case "is_sorted_by" -> show(source(data).take(2L).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline39(String end, int[] data) {
+    private static String pipeline42(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).enumerate().count());
             case "last" -> show(source(data).take(2L).enumerate().last());
@@ -1252,11 +1688,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).enumerate());
             case "drain" -> drain(source(data).take(2L).enumerate());
             case "seen" -> seen(source(data).take(2L).enumerate());
+            case "eq" -> show(source(data).take(2L).enumerate().eq(source(data).take(2L).enumerate())) + " " + show(source(data).take(2L).enumerate().eq(source(data).take(2L).enumerate().skip(1L))) + " " + show(source(data).take(2L).enumerate().ne(source(data).take(2L).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).enumerate());
+            case "is_sorted_by" -> show(source(data).take(2L).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline40(String end, int[] data) {
+    private static String pipeline43(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).take(2L).map(v -> val(v) * 2).last());
@@ -1276,11 +1716,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).take(2L).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).take(2L).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).take(2L).map(v -> val(v) * 2).eq(source(data).take(2L).map(v -> val(v) * 2))) + " " + show(source(data).take(2L).map(v -> val(v) * 2).eq(source(data).take(2L).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).take(2L).map(v -> val(v) * 2).ne(source(data).take(2L).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).take(2L).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline41(String end, int[] data) {
+    private static String pipeline44(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).last());
@@ -1300,11 +1744,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).take(2L).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).take(2L).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).eq(source(data).take(2L).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).take(2L).filter(v -> val(v) % 2 != 0).eq(source(data).take(2L).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).take(2L).filter(v -> val(v) % 2 != 0).ne(source(data).take(2L).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline42(String end, int[] data) {
+    private static String pipeline45(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).last());
@@ -1324,11 +1772,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).take(2L).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).take(2L).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).eq(source(data).take(2L).takeWhile(v -> val(v) < 7))) + " " + show(source(data).take(2L).takeWhile(v -> val(v) < 7).eq(source(data).take(2L).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).take(2L).takeWhile(v -> val(v) < 7).ne(source(data).take(2L).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline43(String end, int[] data) {
+    private static String pipeline46(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).last());
@@ -1348,11 +1800,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).take(2L).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).take(2L).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).eq(source(data).take(2L).skipWhile(v -> val(v) < 3))) + " " + show(source(data).take(2L).skipWhile(v -> val(v) < 3).eq(source(data).take(2L).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).take(2L).skipWhile(v -> val(v) < 3).ne(source(data).take(2L).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline44(String end, int[] data) {
+    private static String pipeline47(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -1372,11 +1828,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline45(String end, int[] data) {
+    private static String pipeline48(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).take(2L).peekable().count());
             case "last" -> show(source(data).take(2L).peekable().last());
@@ -1396,12 +1856,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).take(2L).peekable());
             case "drain" -> drain(source(data).take(2L).peekable());
             case "seen" -> seen(source(data).take(2L).peekable());
+            case "eq" -> show(source(data).take(2L).peekable().eq(source(data).take(2L).peekable())) + " " + show(source(data).take(2L).peekable().eq(source(data).take(2L).peekable().skip(1L))) + " " + show(source(data).take(2L).peekable().ne(source(data).take(2L).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).peekable());
+            case "is_sorted_by" -> show(source(data).take(2L).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).take(2L).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline46(String end, int[] data) {
+    private static String pipeline49(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).take(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline50(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).skip(2L).count());
             case "last" -> show(source(data).stepBy(2L).skip(2L).last());
@@ -1421,11 +1913,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).skip(2L));
             case "drain" -> drain(source(data).stepBy(2L).skip(2L));
             case "seen" -> seen(source(data).stepBy(2L).skip(2L));
+            case "eq" -> show(source(data).stepBy(2L).skip(2L).eq(source(data).stepBy(2L).skip(2L))) + " " + show(source(data).stepBy(2L).skip(2L).eq(source(data).stepBy(2L).skip(2L).skip(1L))) + " " + show(source(data).stepBy(2L).skip(2L).ne(source(data).stepBy(2L).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).skip(2L));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline47(String end, int[] data) {
+    private static String pipeline51(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).take(2L).count());
             case "last" -> show(source(data).stepBy(2L).take(2L).last());
@@ -1445,11 +1941,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).take(2L));
             case "drain" -> drain(source(data).stepBy(2L).take(2L));
             case "seen" -> seen(source(data).stepBy(2L).take(2L));
+            case "eq" -> show(source(data).stepBy(2L).take(2L).eq(source(data).stepBy(2L).take(2L))) + " " + show(source(data).stepBy(2L).take(2L).eq(source(data).stepBy(2L).take(2L).skip(1L))) + " " + show(source(data).stepBy(2L).take(2L).ne(source(data).stepBy(2L).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).take(2L));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline48(String end, int[] data) {
+    private static String pipeline52(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).stepBy(2L).count());
             case "last" -> show(source(data).stepBy(2L).stepBy(2L).last());
@@ -1469,11 +1969,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).stepBy(2L));
             case "drain" -> drain(source(data).stepBy(2L).stepBy(2L));
             case "seen" -> seen(source(data).stepBy(2L).stepBy(2L));
+            case "eq" -> show(source(data).stepBy(2L).stepBy(2L).eq(source(data).stepBy(2L).stepBy(2L))) + " " + show(source(data).stepBy(2L).stepBy(2L).eq(source(data).stepBy(2L).stepBy(2L).skip(1L))) + " " + show(source(data).stepBy(2L).stepBy(2L).ne(source(data).stepBy(2L).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline49(String end, int[] data) {
+    private static String pipeline53(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).chain(other()).count());
             case "last" -> show(source(data).stepBy(2L).chain(other()).last());
@@ -1493,11 +1997,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).chain(other()));
             case "drain" -> drain(source(data).stepBy(2L).chain(other()));
             case "seen" -> seen(source(data).stepBy(2L).chain(other()));
+            case "eq" -> show(source(data).stepBy(2L).chain(other()).eq(source(data).stepBy(2L).chain(other()))) + " " + show(source(data).stepBy(2L).chain(other()).eq(source(data).stepBy(2L).chain(other()).skip(1L))) + " " + show(source(data).stepBy(2L).chain(other()).ne(source(data).stepBy(2L).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).chain(other()));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline50(String end, int[] data) {
+    private static String pipeline54(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).zip(other()).count());
             case "last" -> show(source(data).stepBy(2L).zip(other()).last());
@@ -1517,11 +2025,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).zip(other()));
             case "drain" -> drain(source(data).stepBy(2L).zip(other()));
             case "seen" -> seen(source(data).stepBy(2L).zip(other()));
+            case "eq" -> show(source(data).stepBy(2L).zip(other()).eq(source(data).stepBy(2L).zip(other()))) + " " + show(source(data).stepBy(2L).zip(other()).eq(source(data).stepBy(2L).zip(other()).skip(1L))) + " " + show(source(data).stepBy(2L).zip(other()).ne(source(data).stepBy(2L).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).zip(other()));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline51(String end, int[] data) {
+    private static String pipeline55(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).enumerate().count());
             case "last" -> show(source(data).stepBy(2L).enumerate().last());
@@ -1541,11 +2053,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).enumerate());
             case "drain" -> drain(source(data).stepBy(2L).enumerate());
             case "seen" -> seen(source(data).stepBy(2L).enumerate());
+            case "eq" -> show(source(data).stepBy(2L).enumerate().eq(source(data).stepBy(2L).enumerate())) + " " + show(source(data).stepBy(2L).enumerate().eq(source(data).stepBy(2L).enumerate().skip(1L))) + " " + show(source(data).stepBy(2L).enumerate().ne(source(data).stepBy(2L).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).enumerate());
+            case "is_sorted_by" -> show(source(data).stepBy(2L).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline52(String end, int[] data) {
+    private static String pipeline56(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).last());
@@ -1565,11 +2081,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).stepBy(2L).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).stepBy(2L).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).eq(source(data).stepBy(2L).map(v -> val(v) * 2))) + " " + show(source(data).stepBy(2L).map(v -> val(v) * 2).eq(source(data).stepBy(2L).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).stepBy(2L).map(v -> val(v) * 2).ne(source(data).stepBy(2L).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline53(String end, int[] data) {
+    private static String pipeline57(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).last());
@@ -1589,11 +2109,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).eq(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).eq(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).ne(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline54(String end, int[] data) {
+    private static String pipeline58(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).last());
@@ -1613,11 +2137,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).stepBy(2L).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).stepBy(2L).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).eq(source(data).stepBy(2L).takeWhile(v -> val(v) < 7))) + " " + show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).eq(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).ne(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline55(String end, int[] data) {
+    private static String pipeline59(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).last());
@@ -1637,11 +2165,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).stepBy(2L).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).stepBy(2L).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).eq(source(data).stepBy(2L).skipWhile(v -> val(v) < 3))) + " " + show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).eq(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).ne(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline56(String end, int[] data) {
+    private static String pipeline60(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -1661,11 +2193,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline57(String end, int[] data) {
+    private static String pipeline61(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).stepBy(2L).peekable().count());
             case "last" -> show(source(data).stepBy(2L).peekable().last());
@@ -1685,12 +2221,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).stepBy(2L).peekable());
             case "drain" -> drain(source(data).stepBy(2L).peekable());
             case "seen" -> seen(source(data).stepBy(2L).peekable());
+            case "eq" -> show(source(data).stepBy(2L).peekable().eq(source(data).stepBy(2L).peekable())) + " " + show(source(data).stepBy(2L).peekable().eq(source(data).stepBy(2L).peekable().skip(1L))) + " " + show(source(data).stepBy(2L).peekable().ne(source(data).stepBy(2L).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).peekable());
+            case "is_sorted_by" -> show(source(data).stepBy(2L).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).stepBy(2L).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline58(String end, int[] data) {
+    private static String pipeline62(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).stepBy(2L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline63(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).skip(2L).count());
             case "last" -> show(source(data).chain(other()).skip(2L).last());
@@ -1710,11 +2278,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).skip(2L));
             case "drain" -> drain(source(data).chain(other()).skip(2L));
             case "seen" -> seen(source(data).chain(other()).skip(2L));
+            case "eq" -> show(source(data).chain(other()).skip(2L).eq(source(data).chain(other()).skip(2L))) + " " + show(source(data).chain(other()).skip(2L).eq(source(data).chain(other()).skip(2L).skip(1L))) + " " + show(source(data).chain(other()).skip(2L).ne(source(data).chain(other()).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).skip(2L));
+            case "is_sorted_by" -> show(source(data).chain(other()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline59(String end, int[] data) {
+    private static String pipeline64(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).take(2L).count());
             case "last" -> show(source(data).chain(other()).take(2L).last());
@@ -1734,11 +2306,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).take(2L));
             case "drain" -> drain(source(data).chain(other()).take(2L));
             case "seen" -> seen(source(data).chain(other()).take(2L));
+            case "eq" -> show(source(data).chain(other()).take(2L).eq(source(data).chain(other()).take(2L))) + " " + show(source(data).chain(other()).take(2L).eq(source(data).chain(other()).take(2L).skip(1L))) + " " + show(source(data).chain(other()).take(2L).ne(source(data).chain(other()).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).take(2L));
+            case "is_sorted_by" -> show(source(data).chain(other()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline60(String end, int[] data) {
+    private static String pipeline65(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).stepBy(2L).count());
             case "last" -> show(source(data).chain(other()).stepBy(2L).last());
@@ -1758,11 +2334,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).stepBy(2L));
             case "drain" -> drain(source(data).chain(other()).stepBy(2L));
             case "seen" -> seen(source(data).chain(other()).stepBy(2L));
+            case "eq" -> show(source(data).chain(other()).stepBy(2L).eq(source(data).chain(other()).stepBy(2L))) + " " + show(source(data).chain(other()).stepBy(2L).eq(source(data).chain(other()).stepBy(2L).skip(1L))) + " " + show(source(data).chain(other()).stepBy(2L).ne(source(data).chain(other()).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).chain(other()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline61(String end, int[] data) {
+    private static String pipeline66(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).chain(other()).count());
             case "last" -> show(source(data).chain(other()).chain(other()).last());
@@ -1782,11 +2362,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).chain(other()));
             case "drain" -> drain(source(data).chain(other()).chain(other()));
             case "seen" -> seen(source(data).chain(other()).chain(other()));
+            case "eq" -> show(source(data).chain(other()).chain(other()).eq(source(data).chain(other()).chain(other()))) + " " + show(source(data).chain(other()).chain(other()).eq(source(data).chain(other()).chain(other()).skip(1L))) + " " + show(source(data).chain(other()).chain(other()).ne(source(data).chain(other()).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).chain(other()));
+            case "is_sorted_by" -> show(source(data).chain(other()).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline62(String end, int[] data) {
+    private static String pipeline67(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).zip(other()).count());
             case "last" -> show(source(data).chain(other()).zip(other()).last());
@@ -1806,11 +2390,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).zip(other()));
             case "drain" -> drain(source(data).chain(other()).zip(other()));
             case "seen" -> seen(source(data).chain(other()).zip(other()));
+            case "eq" -> show(source(data).chain(other()).zip(other()).eq(source(data).chain(other()).zip(other()))) + " " + show(source(data).chain(other()).zip(other()).eq(source(data).chain(other()).zip(other()).skip(1L))) + " " + show(source(data).chain(other()).zip(other()).ne(source(data).chain(other()).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).zip(other()));
+            case "is_sorted_by" -> show(source(data).chain(other()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline63(String end, int[] data) {
+    private static String pipeline68(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).enumerate().count());
             case "last" -> show(source(data).chain(other()).enumerate().last());
@@ -1830,11 +2418,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).enumerate());
             case "drain" -> drain(source(data).chain(other()).enumerate());
             case "seen" -> seen(source(data).chain(other()).enumerate());
+            case "eq" -> show(source(data).chain(other()).enumerate().eq(source(data).chain(other()).enumerate())) + " " + show(source(data).chain(other()).enumerate().eq(source(data).chain(other()).enumerate().skip(1L))) + " " + show(source(data).chain(other()).enumerate().ne(source(data).chain(other()).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).enumerate());
+            case "is_sorted_by" -> show(source(data).chain(other()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline64(String end, int[] data) {
+    private static String pipeline69(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).chain(other()).map(v -> val(v) * 2).last());
@@ -1854,11 +2446,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).chain(other()).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).chain(other()).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).chain(other()).map(v -> val(v) * 2).eq(source(data).chain(other()).map(v -> val(v) * 2))) + " " + show(source(data).chain(other()).map(v -> val(v) * 2).eq(source(data).chain(other()).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).chain(other()).map(v -> val(v) * 2).ne(source(data).chain(other()).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).chain(other()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline65(String end, int[] data) {
+    private static String pipeline70(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).last());
@@ -1878,11 +2474,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).chain(other()).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).chain(other()).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).eq(source(data).chain(other()).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).eq(source(data).chain(other()).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).ne(source(data).chain(other()).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline66(String end, int[] data) {
+    private static String pipeline71(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).last());
@@ -1902,11 +2502,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).chain(other()).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).chain(other()).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).eq(source(data).chain(other()).takeWhile(v -> val(v) < 7))) + " " + show(source(data).chain(other()).takeWhile(v -> val(v) < 7).eq(source(data).chain(other()).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).chain(other()).takeWhile(v -> val(v) < 7).ne(source(data).chain(other()).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline67(String end, int[] data) {
+    private static String pipeline72(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).last());
@@ -1926,11 +2530,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).chain(other()).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).chain(other()).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).eq(source(data).chain(other()).skipWhile(v -> val(v) < 3))) + " " + show(source(data).chain(other()).skipWhile(v -> val(v) < 3).eq(source(data).chain(other()).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).chain(other()).skipWhile(v -> val(v) < 3).ne(source(data).chain(other()).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline68(String end, int[] data) {
+    private static String pipeline73(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -1950,11 +2558,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline69(String end, int[] data) {
+    private static String pipeline74(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).chain(other()).peekable().count());
             case "last" -> show(source(data).chain(other()).peekable().last());
@@ -1974,12 +2586,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).chain(other()).peekable());
             case "drain" -> drain(source(data).chain(other()).peekable());
             case "seen" -> seen(source(data).chain(other()).peekable());
+            case "eq" -> show(source(data).chain(other()).peekable().eq(source(data).chain(other()).peekable())) + " " + show(source(data).chain(other()).peekable().eq(source(data).chain(other()).peekable().skip(1L))) + " " + show(source(data).chain(other()).peekable().ne(source(data).chain(other()).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).peekable());
+            case "is_sorted_by" -> show(source(data).chain(other()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).chain(other()).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline70(String end, int[] data) {
+    private static String pipeline75(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).chain(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline76(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).skip(2L).count());
             case "last" -> show(source(data).zip(other()).skip(2L).last());
@@ -1999,11 +2643,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).skip(2L));
             case "drain" -> drain(source(data).zip(other()).skip(2L));
             case "seen" -> seen(source(data).zip(other()).skip(2L));
+            case "eq" -> show(source(data).zip(other()).skip(2L).eq(source(data).zip(other()).skip(2L))) + " " + show(source(data).zip(other()).skip(2L).eq(source(data).zip(other()).skip(2L).skip(1L))) + " " + show(source(data).zip(other()).skip(2L).ne(source(data).zip(other()).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).skip(2L));
+            case "is_sorted_by" -> show(source(data).zip(other()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline71(String end, int[] data) {
+    private static String pipeline77(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).take(2L).count());
             case "last" -> show(source(data).zip(other()).take(2L).last());
@@ -2023,11 +2671,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).take(2L));
             case "drain" -> drain(source(data).zip(other()).take(2L));
             case "seen" -> seen(source(data).zip(other()).take(2L));
+            case "eq" -> show(source(data).zip(other()).take(2L).eq(source(data).zip(other()).take(2L))) + " " + show(source(data).zip(other()).take(2L).eq(source(data).zip(other()).take(2L).skip(1L))) + " " + show(source(data).zip(other()).take(2L).ne(source(data).zip(other()).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).take(2L));
+            case "is_sorted_by" -> show(source(data).zip(other()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline72(String end, int[] data) {
+    private static String pipeline78(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).stepBy(2L).count());
             case "last" -> show(source(data).zip(other()).stepBy(2L).last());
@@ -2047,11 +2699,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).stepBy(2L));
             case "drain" -> drain(source(data).zip(other()).stepBy(2L));
             case "seen" -> seen(source(data).zip(other()).stepBy(2L));
+            case "eq" -> show(source(data).zip(other()).stepBy(2L).eq(source(data).zip(other()).stepBy(2L))) + " " + show(source(data).zip(other()).stepBy(2L).eq(source(data).zip(other()).stepBy(2L).skip(1L))) + " " + show(source(data).zip(other()).stepBy(2L).ne(source(data).zip(other()).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).zip(other()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline73(String end, int[] data) {
+    private static String pipeline79(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).zip(other()).count());
             case "last" -> show(source(data).zip(other()).zip(other()).last());
@@ -2071,11 +2727,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).zip(other()));
             case "drain" -> drain(source(data).zip(other()).zip(other()));
             case "seen" -> seen(source(data).zip(other()).zip(other()));
+            case "eq" -> show(source(data).zip(other()).zip(other()).eq(source(data).zip(other()).zip(other()))) + " " + show(source(data).zip(other()).zip(other()).eq(source(data).zip(other()).zip(other()).skip(1L))) + " " + show(source(data).zip(other()).zip(other()).ne(source(data).zip(other()).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).zip(other()));
+            case "is_sorted_by" -> show(source(data).zip(other()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline74(String end, int[] data) {
+    private static String pipeline80(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).enumerate().count());
             case "last" -> show(source(data).zip(other()).enumerate().last());
@@ -2095,11 +2755,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).enumerate());
             case "drain" -> drain(source(data).zip(other()).enumerate());
             case "seen" -> seen(source(data).zip(other()).enumerate());
+            case "eq" -> show(source(data).zip(other()).enumerate().eq(source(data).zip(other()).enumerate())) + " " + show(source(data).zip(other()).enumerate().eq(source(data).zip(other()).enumerate().skip(1L))) + " " + show(source(data).zip(other()).enumerate().ne(source(data).zip(other()).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).enumerate());
+            case "is_sorted_by" -> show(source(data).zip(other()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline75(String end, int[] data) {
+    private static String pipeline81(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).zip(other()).map(v -> val(v) * 2).last());
@@ -2119,11 +2783,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).zip(other()).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).zip(other()).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).zip(other()).map(v -> val(v) * 2).eq(source(data).zip(other()).map(v -> val(v) * 2))) + " " + show(source(data).zip(other()).map(v -> val(v) * 2).eq(source(data).zip(other()).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).zip(other()).map(v -> val(v) * 2).ne(source(data).zip(other()).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).zip(other()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline76(String end, int[] data) {
+    private static String pipeline82(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).last());
@@ -2143,11 +2811,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).zip(other()).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).zip(other()).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).eq(source(data).zip(other()).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).eq(source(data).zip(other()).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).ne(source(data).zip(other()).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline77(String end, int[] data) {
+    private static String pipeline83(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).last());
@@ -2167,11 +2839,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).zip(other()).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).zip(other()).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).eq(source(data).zip(other()).takeWhile(v -> val(v) < 7))) + " " + show(source(data).zip(other()).takeWhile(v -> val(v) < 7).eq(source(data).zip(other()).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).zip(other()).takeWhile(v -> val(v) < 7).ne(source(data).zip(other()).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline78(String end, int[] data) {
+    private static String pipeline84(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).last());
@@ -2191,11 +2867,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).zip(other()).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).zip(other()).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).eq(source(data).zip(other()).skipWhile(v -> val(v) < 3))) + " " + show(source(data).zip(other()).skipWhile(v -> val(v) < 3).eq(source(data).zip(other()).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).zip(other()).skipWhile(v -> val(v) < 3).ne(source(data).zip(other()).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline79(String end, int[] data) {
+    private static String pipeline85(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -2215,11 +2895,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline80(String end, int[] data) {
+    private static String pipeline86(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).zip(other()).peekable().count());
             case "last" -> show(source(data).zip(other()).peekable().last());
@@ -2239,12 +2923,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).zip(other()).peekable());
             case "drain" -> drain(source(data).zip(other()).peekable());
             case "seen" -> seen(source(data).zip(other()).peekable());
+            case "eq" -> show(source(data).zip(other()).peekable().eq(source(data).zip(other()).peekable())) + " " + show(source(data).zip(other()).peekable().eq(source(data).zip(other()).peekable().skip(1L))) + " " + show(source(data).zip(other()).peekable().ne(source(data).zip(other()).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).peekable());
+            case "is_sorted_by" -> show(source(data).zip(other()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).zip(other()).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline81(String end, int[] data) {
+    private static String pipeline87(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).zip(other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline88(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().skip(2L).count());
             case "last" -> show(source(data).enumerate().skip(2L).last());
@@ -2264,11 +2980,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().skip(2L));
             case "drain" -> drain(source(data).enumerate().skip(2L));
             case "seen" -> seen(source(data).enumerate().skip(2L));
+            case "eq" -> show(source(data).enumerate().skip(2L).eq(source(data).enumerate().skip(2L))) + " " + show(source(data).enumerate().skip(2L).eq(source(data).enumerate().skip(2L).skip(1L))) + " " + show(source(data).enumerate().skip(2L).ne(source(data).enumerate().skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().skip(2L));
+            case "is_sorted_by" -> show(source(data).enumerate().skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline82(String end, int[] data) {
+    private static String pipeline89(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().take(2L).count());
             case "last" -> show(source(data).enumerate().take(2L).last());
@@ -2288,11 +3008,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().take(2L));
             case "drain" -> drain(source(data).enumerate().take(2L));
             case "seen" -> seen(source(data).enumerate().take(2L));
+            case "eq" -> show(source(data).enumerate().take(2L).eq(source(data).enumerate().take(2L))) + " " + show(source(data).enumerate().take(2L).eq(source(data).enumerate().take(2L).skip(1L))) + " " + show(source(data).enumerate().take(2L).ne(source(data).enumerate().take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().take(2L));
+            case "is_sorted_by" -> show(source(data).enumerate().take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline83(String end, int[] data) {
+    private static String pipeline90(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().stepBy(2L).count());
             case "last" -> show(source(data).enumerate().stepBy(2L).last());
@@ -2312,11 +3036,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().stepBy(2L));
             case "drain" -> drain(source(data).enumerate().stepBy(2L));
             case "seen" -> seen(source(data).enumerate().stepBy(2L));
+            case "eq" -> show(source(data).enumerate().stepBy(2L).eq(source(data).enumerate().stepBy(2L))) + " " + show(source(data).enumerate().stepBy(2L).eq(source(data).enumerate().stepBy(2L).skip(1L))) + " " + show(source(data).enumerate().stepBy(2L).ne(source(data).enumerate().stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().stepBy(2L));
+            case "is_sorted_by" -> show(source(data).enumerate().stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline84(String end, int[] data) {
+    private static String pipeline91(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().zip(other()).count());
             case "last" -> show(source(data).enumerate().zip(other()).last());
@@ -2336,11 +3064,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().zip(other()));
             case "drain" -> drain(source(data).enumerate().zip(other()));
             case "seen" -> seen(source(data).enumerate().zip(other()));
+            case "eq" -> show(source(data).enumerate().zip(other()).eq(source(data).enumerate().zip(other()))) + " " + show(source(data).enumerate().zip(other()).eq(source(data).enumerate().zip(other()).skip(1L))) + " " + show(source(data).enumerate().zip(other()).ne(source(data).enumerate().zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().zip(other()));
+            case "is_sorted_by" -> show(source(data).enumerate().zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline85(String end, int[] data) {
+    private static String pipeline92(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().enumerate().count());
             case "last" -> show(source(data).enumerate().enumerate().last());
@@ -2360,11 +3092,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().enumerate());
             case "drain" -> drain(source(data).enumerate().enumerate());
             case "seen" -> seen(source(data).enumerate().enumerate());
+            case "eq" -> show(source(data).enumerate().enumerate().eq(source(data).enumerate().enumerate())) + " " + show(source(data).enumerate().enumerate().eq(source(data).enumerate().enumerate().skip(1L))) + " " + show(source(data).enumerate().enumerate().ne(source(data).enumerate().enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().enumerate());
+            case "is_sorted_by" -> show(source(data).enumerate().enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline86(String end, int[] data) {
+    private static String pipeline93(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().map(v -> val(v) * 2).count());
             case "last" -> show(source(data).enumerate().map(v -> val(v) * 2).last());
@@ -2384,11 +3120,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().map(v -> val(v) * 2));
             case "drain" -> drain(source(data).enumerate().map(v -> val(v) * 2));
             case "seen" -> seen(source(data).enumerate().map(v -> val(v) * 2));
+            case "eq" -> show(source(data).enumerate().map(v -> val(v) * 2).eq(source(data).enumerate().map(v -> val(v) * 2))) + " " + show(source(data).enumerate().map(v -> val(v) * 2).eq(source(data).enumerate().map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).enumerate().map(v -> val(v) * 2).ne(source(data).enumerate().map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).enumerate().map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline87(String end, int[] data) {
+    private static String pipeline94(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).last());
@@ -2408,11 +3148,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).enumerate().filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).enumerate().filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).eq(source(data).enumerate().filter(v -> val(v) % 2 != 0))) + " " + show(source(data).enumerate().filter(v -> val(v) % 2 != 0).eq(source(data).enumerate().filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).enumerate().filter(v -> val(v) % 2 != 0).ne(source(data).enumerate().filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline88(String end, int[] data) {
+    private static String pipeline95(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).last());
@@ -2432,11 +3176,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).enumerate().takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).enumerate().takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).eq(source(data).enumerate().takeWhile(v -> val(v) < 7))) + " " + show(source(data).enumerate().takeWhile(v -> val(v) < 7).eq(source(data).enumerate().takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).enumerate().takeWhile(v -> val(v) < 7).ne(source(data).enumerate().takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline89(String end, int[] data) {
+    private static String pipeline96(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).last());
@@ -2456,11 +3204,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).enumerate().skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).enumerate().skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).eq(source(data).enumerate().skipWhile(v -> val(v) < 3))) + " " + show(source(data).enumerate().skipWhile(v -> val(v) < 3).eq(source(data).enumerate().skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).enumerate().skipWhile(v -> val(v) < 3).ne(source(data).enumerate().skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline90(String end, int[] data) {
+    private static String pipeline97(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -2480,11 +3232,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline91(String end, int[] data) {
+    private static String pipeline98(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).enumerate().peekable().count());
             case "last" -> show(source(data).enumerate().peekable().last());
@@ -2504,12 +3260,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).enumerate().peekable());
             case "drain" -> drain(source(data).enumerate().peekable());
             case "seen" -> seen(source(data).enumerate().peekable());
+            case "eq" -> show(source(data).enumerate().peekable().eq(source(data).enumerate().peekable())) + " " + show(source(data).enumerate().peekable().eq(source(data).enumerate().peekable().skip(1L))) + " " + show(source(data).enumerate().peekable().ne(source(data).enumerate().peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().peekable());
+            case "is_sorted_by" -> show(source(data).enumerate().peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).enumerate().peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline92(String end, int[] data) {
+    private static String pipeline99(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).enumerate().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline100(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).skip(2L).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).skip(2L).last());
@@ -2529,11 +3317,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).skip(2L));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).skip(2L));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).skip(2L));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).skip(2L).eq(source(data).map(v -> val(v) * 2).skip(2L))) + " " + show(source(data).map(v -> val(v) * 2).skip(2L).eq(source(data).map(v -> val(v) * 2).skip(2L).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).skip(2L).ne(source(data).map(v -> val(v) * 2).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).skip(2L));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline93(String end, int[] data) {
+    private static String pipeline101(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).take(2L).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).take(2L).last());
@@ -2553,11 +3345,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).take(2L));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).take(2L));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).take(2L));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).take(2L).eq(source(data).map(v -> val(v) * 2).take(2L))) + " " + show(source(data).map(v -> val(v) * 2).take(2L).eq(source(data).map(v -> val(v) * 2).take(2L).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).take(2L).ne(source(data).map(v -> val(v) * 2).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).take(2L));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline94(String end, int[] data) {
+    private static String pipeline102(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).last());
@@ -2577,11 +3373,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).stepBy(2L));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).stepBy(2L));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).stepBy(2L));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).eq(source(data).map(v -> val(v) * 2).stepBy(2L))) + " " + show(source(data).map(v -> val(v) * 2).stepBy(2L).eq(source(data).map(v -> val(v) * 2).stepBy(2L).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).stepBy(2L).ne(source(data).map(v -> val(v) * 2).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline95(String end, int[] data) {
+    private static String pipeline103(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).zip(other()).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).zip(other()).last());
@@ -2601,11 +3401,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).zip(other()));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).zip(other()));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).zip(other()));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).zip(other()).eq(source(data).map(v -> val(v) * 2).zip(other()))) + " " + show(source(data).map(v -> val(v) * 2).zip(other()).eq(source(data).map(v -> val(v) * 2).zip(other()).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).zip(other()).ne(source(data).map(v -> val(v) * 2).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).zip(other()));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline96(String end, int[] data) {
+    private static String pipeline104(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).enumerate().count());
             case "last" -> show(source(data).map(v -> val(v) * 2).enumerate().last());
@@ -2625,11 +3429,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).enumerate());
             case "drain" -> drain(source(data).map(v -> val(v) * 2).enumerate());
             case "seen" -> seen(source(data).map(v -> val(v) * 2).enumerate());
+            case "eq" -> show(source(data).map(v -> val(v) * 2).enumerate().eq(source(data).map(v -> val(v) * 2).enumerate())) + " " + show(source(data).map(v -> val(v) * 2).enumerate().eq(source(data).map(v -> val(v) * 2).enumerate().skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).enumerate().ne(source(data).map(v -> val(v) * 2).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).enumerate());
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline97(String end, int[] data) {
+    private static String pipeline105(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).last());
@@ -2649,11 +3457,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).eq(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2))) + " " + show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).eq(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).ne(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline98(String end, int[] data) {
+    private static String pipeline106(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).last());
@@ -2673,11 +3485,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).eq(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).eq(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).ne(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline99(String end, int[] data) {
+    private static String pipeline107(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).last());
@@ -2697,11 +3513,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).eq(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7))) + " " + show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).eq(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).ne(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline100(String end, int[] data) {
+    private static String pipeline108(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).last());
@@ -2721,11 +3541,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).eq(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3))) + " " + show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).eq(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).ne(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline101(String end, int[] data) {
+    private static String pipeline109(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -2745,11 +3569,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline102(String end, int[] data) {
+    private static String pipeline110(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).map(v -> val(v) * 2).peekable().count());
             case "last" -> show(source(data).map(v -> val(v) * 2).peekable().last());
@@ -2769,12 +3597,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).map(v -> val(v) * 2).peekable());
             case "drain" -> drain(source(data).map(v -> val(v) * 2).peekable());
             case "seen" -> seen(source(data).map(v -> val(v) * 2).peekable());
+            case "eq" -> show(source(data).map(v -> val(v) * 2).peekable().eq(source(data).map(v -> val(v) * 2).peekable())) + " " + show(source(data).map(v -> val(v) * 2).peekable().eq(source(data).map(v -> val(v) * 2).peekable().skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).peekable().ne(source(data).map(v -> val(v) * 2).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).peekable());
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).map(v -> val(v) * 2).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline103(String end, int[] data) {
+    private static String pipeline111(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).map(v -> val(v) * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline112(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).last());
@@ -2794,11 +3654,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).skip(2L));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).skip(2L));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).skip(2L));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).eq(source(data).filter(v -> val(v) % 2 != 0).skip(2L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).eq(source(data).filter(v -> val(v) % 2 != 0).skip(2L).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).ne(source(data).filter(v -> val(v) % 2 != 0).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).skip(2L));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline104(String end, int[] data) {
+    private static String pipeline113(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).last());
@@ -2818,11 +3682,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).take(2L));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).take(2L));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).take(2L));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).eq(source(data).filter(v -> val(v) % 2 != 0).take(2L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).take(2L).eq(source(data).filter(v -> val(v) % 2 != 0).take(2L).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).take(2L).ne(source(data).filter(v -> val(v) % 2 != 0).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).take(2L));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline105(String end, int[] data) {
+    private static String pipeline114(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).last());
@@ -2842,11 +3710,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).eq(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).eq(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).ne(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline106(String end, int[] data) {
+    private static String pipeline115(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).last());
@@ -2866,11 +3738,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).chain(other()));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).chain(other()));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).chain(other()));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).eq(source(data).filter(v -> val(v) % 2 != 0).chain(other()))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).eq(source(data).filter(v -> val(v) % 2 != 0).chain(other()).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).ne(source(data).filter(v -> val(v) % 2 != 0).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).chain(other()));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline107(String end, int[] data) {
+    private static String pipeline116(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).last());
@@ -2890,11 +3766,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).zip(other()));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).zip(other()));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).zip(other()));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).eq(source(data).filter(v -> val(v) % 2 != 0).zip(other()))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).eq(source(data).filter(v -> val(v) % 2 != 0).zip(other()).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).ne(source(data).filter(v -> val(v) % 2 != 0).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).zip(other()));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline108(String end, int[] data) {
+    private static String pipeline117(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().last());
@@ -2914,11 +3794,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).enumerate());
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).enumerate());
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).enumerate());
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().eq(source(data).filter(v -> val(v) % 2 != 0).enumerate())) + " " + show(source(data).filter(v -> val(v) % 2 != 0).enumerate().eq(source(data).filter(v -> val(v) % 2 != 0).enumerate().skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).enumerate().ne(source(data).filter(v -> val(v) % 2 != 0).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).enumerate());
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline109(String end, int[] data) {
+    private static String pipeline118(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).last());
@@ -2938,11 +3822,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).eq(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).eq(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).ne(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline110(String end, int[] data) {
+    private static String pipeline119(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).last());
@@ -2962,11 +3850,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).eq(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).eq(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).ne(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline111(String end, int[] data) {
+    private static String pipeline120(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).last());
@@ -2986,11 +3878,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).eq(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).eq(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).ne(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline112(String end, int[] data) {
+    private static String pipeline121(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).last());
@@ -3010,11 +3906,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).eq(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).eq(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).ne(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline113(String end, int[] data) {
+    private static String pipeline122(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -3034,11 +3934,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline114(String end, int[] data) {
+    private static String pipeline123(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().count());
             case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().last());
@@ -3058,12 +3962,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).peekable());
             case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).peekable());
             case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).peekable());
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().eq(source(data).filter(v -> val(v) % 2 != 0).peekable())) + " " + show(source(data).filter(v -> val(v) % 2 != 0).peekable().eq(source(data).filter(v -> val(v) % 2 != 0).peekable().skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).peekable().ne(source(data).filter(v -> val(v) % 2 != 0).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).peekable());
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).filter(v -> val(v) % 2 != 0).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline115(String end, int[] data) {
+    private static String pipeline124(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filter(v -> val(v) % 2 != 0).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline125(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().skip(2L).count());
             case "last" -> show(source(data).rev().skip(2L).last());
@@ -3083,11 +4019,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().skip(2L));
             case "drain" -> drain(source(data).rev().skip(2L));
             case "seen" -> seen(source(data).rev().skip(2L));
+            case "eq" -> show(source(data).rev().skip(2L).eq(source(data).rev().skip(2L))) + " " + show(source(data).rev().skip(2L).eq(source(data).rev().skip(2L).skip(1L))) + " " + show(source(data).rev().skip(2L).ne(source(data).rev().skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().skip(2L));
+            case "is_sorted_by" -> show(source(data).rev().skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline116(String end, int[] data) {
+    private static String pipeline126(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().take(2L).count());
             case "last" -> show(source(data).rev().take(2L).last());
@@ -3107,11 +4047,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().take(2L));
             case "drain" -> drain(source(data).rev().take(2L));
             case "seen" -> seen(source(data).rev().take(2L));
+            case "eq" -> show(source(data).rev().take(2L).eq(source(data).rev().take(2L))) + " " + show(source(data).rev().take(2L).eq(source(data).rev().take(2L).skip(1L))) + " " + show(source(data).rev().take(2L).ne(source(data).rev().take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().take(2L));
+            case "is_sorted_by" -> show(source(data).rev().take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline117(String end, int[] data) {
+    private static String pipeline127(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().stepBy(2L).count());
             case "last" -> show(source(data).rev().stepBy(2L).last());
@@ -3131,11 +4075,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().stepBy(2L));
             case "drain" -> drain(source(data).rev().stepBy(2L));
             case "seen" -> seen(source(data).rev().stepBy(2L));
+            case "eq" -> show(source(data).rev().stepBy(2L).eq(source(data).rev().stepBy(2L))) + " " + show(source(data).rev().stepBy(2L).eq(source(data).rev().stepBy(2L).skip(1L))) + " " + show(source(data).rev().stepBy(2L).ne(source(data).rev().stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().stepBy(2L));
+            case "is_sorted_by" -> show(source(data).rev().stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline118(String end, int[] data) {
+    private static String pipeline128(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().chain(other()).count());
             case "last" -> show(source(data).rev().chain(other()).last());
@@ -3155,11 +4103,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().chain(other()));
             case "drain" -> drain(source(data).rev().chain(other()));
             case "seen" -> seen(source(data).rev().chain(other()));
+            case "eq" -> show(source(data).rev().chain(other()).eq(source(data).rev().chain(other()))) + " " + show(source(data).rev().chain(other()).eq(source(data).rev().chain(other()).skip(1L))) + " " + show(source(data).rev().chain(other()).ne(source(data).rev().chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().chain(other()));
+            case "is_sorted_by" -> show(source(data).rev().chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline119(String end, int[] data) {
+    private static String pipeline129(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().zip(other()).count());
             case "last" -> show(source(data).rev().zip(other()).last());
@@ -3179,11 +4131,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().zip(other()));
             case "drain" -> drain(source(data).rev().zip(other()));
             case "seen" -> seen(source(data).rev().zip(other()));
+            case "eq" -> show(source(data).rev().zip(other()).eq(source(data).rev().zip(other()))) + " " + show(source(data).rev().zip(other()).eq(source(data).rev().zip(other()).skip(1L))) + " " + show(source(data).rev().zip(other()).ne(source(data).rev().zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().zip(other()));
+            case "is_sorted_by" -> show(source(data).rev().zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline120(String end, int[] data) {
+    private static String pipeline130(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().enumerate().count());
             case "last" -> show(source(data).rev().enumerate().last());
@@ -3203,11 +4159,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().enumerate());
             case "drain" -> drain(source(data).rev().enumerate());
             case "seen" -> seen(source(data).rev().enumerate());
+            case "eq" -> show(source(data).rev().enumerate().eq(source(data).rev().enumerate())) + " " + show(source(data).rev().enumerate().eq(source(data).rev().enumerate().skip(1L))) + " " + show(source(data).rev().enumerate().ne(source(data).rev().enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).rev().enumerate());
+            case "is_sorted_by" -> show(source(data).rev().enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline121(String end, int[] data) {
+    private static String pipeline131(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().map(v -> val(v) * 2).count());
             case "last" -> show(source(data).rev().map(v -> val(v) * 2).last());
@@ -3227,11 +4187,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().map(v -> val(v) * 2));
             case "drain" -> drain(source(data).rev().map(v -> val(v) * 2));
             case "seen" -> seen(source(data).rev().map(v -> val(v) * 2));
+            case "eq" -> show(source(data).rev().map(v -> val(v) * 2).eq(source(data).rev().map(v -> val(v) * 2))) + " " + show(source(data).rev().map(v -> val(v) * 2).eq(source(data).rev().map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).rev().map(v -> val(v) * 2).ne(source(data).rev().map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).rev().map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline122(String end, int[] data) {
+    private static String pipeline132(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).last());
@@ -3251,11 +4215,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).rev().filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).rev().filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).eq(source(data).rev().filter(v -> val(v) % 2 != 0))) + " " + show(source(data).rev().filter(v -> val(v) % 2 != 0).eq(source(data).rev().filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).rev().filter(v -> val(v) % 2 != 0).ne(source(data).rev().filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline123(String end, int[] data) {
+    private static String pipeline133(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().rev().count());
             case "last" -> show(source(data).rev().rev().last());
@@ -3275,13 +4243,17 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().rev());
             case "drain" -> drain(source(data).rev().rev());
             case "seen" -> seen(source(data).rev().rev());
+            case "eq" -> show(source(data).rev().rev().eq(source(data).rev().rev())) + " " + show(source(data).rev().rev().eq(source(data).rev().rev().skip(1L))) + " " + show(source(data).rev().rev().ne(source(data).rev().rev().take(2L)));
+            case "by_ref" -> byRef(source(data).rev().rev());
+            case "is_sorted_by" -> show(source(data).rev().rev().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().rev().isSortedByKey(v -> val(v) % 4));
             case "rfind" -> show(source(data).rev().rev().rfind(v -> val(v) < 3));
             case "rfold" -> show(source(data).rev().rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline124(String end, int[] data) {
+    private static String pipeline134(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).rev().takeWhile(v -> val(v) < 7).last());
@@ -3301,11 +4273,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).rev().takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).rev().takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).rev().takeWhile(v -> val(v) < 7).eq(source(data).rev().takeWhile(v -> val(v) < 7))) + " " + show(source(data).rev().takeWhile(v -> val(v) < 7).eq(source(data).rev().takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).rev().takeWhile(v -> val(v) < 7).ne(source(data).rev().takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).rev().takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline125(String end, int[] data) {
+    private static String pipeline135(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).rev().skipWhile(v -> val(v) < 3).last());
@@ -3325,11 +4301,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).rev().skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).rev().skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).rev().skipWhile(v -> val(v) < 3).eq(source(data).rev().skipWhile(v -> val(v) < 3))) + " " + show(source(data).rev().skipWhile(v -> val(v) < 3).eq(source(data).rev().skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).rev().skipWhile(v -> val(v) < 3).ne(source(data).rev().skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).rev().skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline126(String end, int[] data) {
+    private static String pipeline136(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -3349,11 +4329,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline127(String end, int[] data) {
+    private static String pipeline137(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).rev().peekable().count());
             case "last" -> show(source(data).rev().peekable().last());
@@ -3373,12 +4357,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).rev().peekable());
             case "drain" -> drain(source(data).rev().peekable());
             case "seen" -> seen(source(data).rev().peekable());
+            case "eq" -> show(source(data).rev().peekable().eq(source(data).rev().peekable())) + " " + show(source(data).rev().peekable().eq(source(data).rev().peekable().skip(1L))) + " " + show(source(data).rev().peekable().ne(source(data).rev().peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).rev().peekable());
+            case "is_sorted_by" -> show(source(data).rev().peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).rev().peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline128(String end, int[] data) {
+    private static String pipeline138(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).rev().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline139(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).last());
@@ -3398,11 +4414,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).skip(2L));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).skip(2L));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).skip(2L));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).eq(source(data).takeWhile(v -> val(v) < 7).skip(2L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).skip(2L).eq(source(data).takeWhile(v -> val(v) < 7).skip(2L).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).skip(2L).ne(source(data).takeWhile(v -> val(v) < 7).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).skip(2L));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline129(String end, int[] data) {
+    private static String pipeline140(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).last());
@@ -3422,11 +4442,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).take(2L));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).take(2L));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).take(2L));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).eq(source(data).takeWhile(v -> val(v) < 7).take(2L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).take(2L).eq(source(data).takeWhile(v -> val(v) < 7).take(2L).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).take(2L).ne(source(data).takeWhile(v -> val(v) < 7).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).take(2L));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline130(String end, int[] data) {
+    private static String pipeline141(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).last());
@@ -3446,11 +4470,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).stepBy(2L));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).stepBy(2L));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).stepBy(2L));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).eq(source(data).takeWhile(v -> val(v) < 7).stepBy(2L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).eq(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).ne(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline131(String end, int[] data) {
+    private static String pipeline142(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).last());
@@ -3470,11 +4498,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).chain(other()));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).chain(other()));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).chain(other()));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).eq(source(data).takeWhile(v -> val(v) < 7).chain(other()))) + " " + show(source(data).takeWhile(v -> val(v) < 7).chain(other()).eq(source(data).takeWhile(v -> val(v) < 7).chain(other()).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).chain(other()).ne(source(data).takeWhile(v -> val(v) < 7).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).chain(other()));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline132(String end, int[] data) {
+    private static String pipeline143(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).last());
@@ -3494,11 +4526,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).zip(other()));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).zip(other()));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).zip(other()));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).eq(source(data).takeWhile(v -> val(v) < 7).zip(other()))) + " " + show(source(data).takeWhile(v -> val(v) < 7).zip(other()).eq(source(data).takeWhile(v -> val(v) < 7).zip(other()).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).zip(other()).ne(source(data).takeWhile(v -> val(v) < 7).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).zip(other()));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline133(String end, int[] data) {
+    private static String pipeline144(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().last());
@@ -3518,11 +4554,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).enumerate());
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).enumerate());
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).enumerate());
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().eq(source(data).takeWhile(v -> val(v) < 7).enumerate())) + " " + show(source(data).takeWhile(v -> val(v) < 7).enumerate().eq(source(data).takeWhile(v -> val(v) < 7).enumerate().skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).enumerate().ne(source(data).takeWhile(v -> val(v) < 7).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).enumerate());
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline134(String end, int[] data) {
+    private static String pipeline145(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).last());
@@ -3542,11 +4582,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).eq(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2))) + " " + show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).eq(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).ne(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline135(String end, int[] data) {
+    private static String pipeline146(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).last());
@@ -3566,11 +4610,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).eq(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).eq(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).ne(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline136(String end, int[] data) {
+    private static String pipeline147(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).last());
@@ -3590,11 +4638,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).eq(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7))) + " " + show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).eq(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).ne(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline137(String end, int[] data) {
+    private static String pipeline148(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).last());
@@ -3614,11 +4666,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).eq(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3))) + " " + show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).eq(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).ne(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline138(String end, int[] data) {
+    private static String pipeline149(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -3638,11 +4694,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline139(String end, int[] data) {
+    private static String pipeline150(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().count());
             case "last" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().last());
@@ -3662,12 +4722,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).peekable());
             case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).peekable());
             case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).peekable());
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().eq(source(data).takeWhile(v -> val(v) < 7).peekable())) + " " + show(source(data).takeWhile(v -> val(v) < 7).peekable().eq(source(data).takeWhile(v -> val(v) < 7).peekable().skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).peekable().ne(source(data).takeWhile(v -> val(v) < 7).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).peekable());
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).takeWhile(v -> val(v) < 7).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline140(String end, int[] data) {
+    private static String pipeline151(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).takeWhile(v -> val(v) < 7).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline152(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).last());
@@ -3687,11 +4779,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).skip(2L));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).skip(2L));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).skip(2L));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).eq(source(data).skipWhile(v -> val(v) < 3).skip(2L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).skip(2L).eq(source(data).skipWhile(v -> val(v) < 3).skip(2L).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).skip(2L).ne(source(data).skipWhile(v -> val(v) < 3).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).skip(2L));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline141(String end, int[] data) {
+    private static String pipeline153(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).last());
@@ -3711,11 +4807,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).take(2L));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).take(2L));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).take(2L));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).eq(source(data).skipWhile(v -> val(v) < 3).take(2L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).take(2L).eq(source(data).skipWhile(v -> val(v) < 3).take(2L).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).take(2L).ne(source(data).skipWhile(v -> val(v) < 3).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).take(2L));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline142(String end, int[] data) {
+    private static String pipeline154(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).last());
@@ -3735,11 +4835,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).stepBy(2L));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).stepBy(2L));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).stepBy(2L));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).eq(source(data).skipWhile(v -> val(v) < 3).stepBy(2L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).eq(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).ne(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline143(String end, int[] data) {
+    private static String pipeline155(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).last());
@@ -3759,11 +4863,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).chain(other()));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).chain(other()));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).chain(other()));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).eq(source(data).skipWhile(v -> val(v) < 3).chain(other()))) + " " + show(source(data).skipWhile(v -> val(v) < 3).chain(other()).eq(source(data).skipWhile(v -> val(v) < 3).chain(other()).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).chain(other()).ne(source(data).skipWhile(v -> val(v) < 3).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).chain(other()));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline144(String end, int[] data) {
+    private static String pipeline156(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).last());
@@ -3783,11 +4891,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).zip(other()));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).zip(other()));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).zip(other()));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).eq(source(data).skipWhile(v -> val(v) < 3).zip(other()))) + " " + show(source(data).skipWhile(v -> val(v) < 3).zip(other()).eq(source(data).skipWhile(v -> val(v) < 3).zip(other()).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).zip(other()).ne(source(data).skipWhile(v -> val(v) < 3).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).zip(other()));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline145(String end, int[] data) {
+    private static String pipeline157(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().last());
@@ -3807,11 +4919,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).enumerate());
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).enumerate());
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).enumerate());
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().eq(source(data).skipWhile(v -> val(v) < 3).enumerate())) + " " + show(source(data).skipWhile(v -> val(v) < 3).enumerate().eq(source(data).skipWhile(v -> val(v) < 3).enumerate().skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).enumerate().ne(source(data).skipWhile(v -> val(v) < 3).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).enumerate());
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline146(String end, int[] data) {
+    private static String pipeline158(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).last());
@@ -3831,11 +4947,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).eq(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2))) + " " + show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).eq(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).ne(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline147(String end, int[] data) {
+    private static String pipeline159(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).last());
@@ -3855,11 +4975,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).eq(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).eq(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).ne(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline148(String end, int[] data) {
+    private static String pipeline160(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).last());
@@ -3879,11 +5003,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).eq(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7))) + " " + show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).eq(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).ne(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline149(String end, int[] data) {
+    private static String pipeline161(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).last());
@@ -3903,11 +5031,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).eq(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3))) + " " + show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).eq(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).ne(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline150(String end, int[] data) {
+    private static String pipeline162(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -3927,11 +5059,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline151(String end, int[] data) {
+    private static String pipeline163(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().count());
             case "last" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().last());
@@ -3951,12 +5087,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).peekable());
             case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).peekable());
             case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).peekable());
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().eq(source(data).skipWhile(v -> val(v) < 3).peekable())) + " " + show(source(data).skipWhile(v -> val(v) < 3).peekable().eq(source(data).skipWhile(v -> val(v) < 3).peekable().skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).peekable().ne(source(data).skipWhile(v -> val(v) < 3).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).peekable());
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).skipWhile(v -> val(v) < 3).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline152(String end, int[] data) {
+    private static String pipeline164(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).skipWhile(v -> val(v) < 3).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline165(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).last());
@@ -3976,11 +5144,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline153(String end, int[] data) {
+    private static String pipeline166(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).last());
@@ -4000,11 +5172,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline154(String end, int[] data) {
+    private static String pipeline167(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).last());
@@ -4024,11 +5200,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline155(String end, int[] data) {
+    private static String pipeline168(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).last());
@@ -4048,11 +5228,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline156(String end, int[] data) {
+    private static String pipeline169(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().last());
@@ -4072,11 +5256,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate());
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate());
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate());
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate())) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate());
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline157(String end, int[] data) {
+    private static String pipeline170(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).last());
@@ -4096,11 +5284,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline158(String end, int[] data) {
+    private static String pipeline171(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).last());
@@ -4120,11 +5312,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline159(String end, int[] data) {
+    private static String pipeline172(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).last());
@@ -4144,11 +5340,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline160(String end, int[] data) {
+    private static String pipeline173(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).last());
@@ -4168,11 +5368,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline161(String end, int[] data) {
+    private static String pipeline174(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -4192,11 +5396,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline162(String end, int[] data) {
+    private static String pipeline175(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().count());
             case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().last());
@@ -4216,12 +5424,44 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable());
             case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable());
             case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable());
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable())) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable());
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).peekable());
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline163(String end, int[] data) {
+    private static String pipeline176(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline177(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().skip(2L).count());
             case "last" -> show(source(data).peekable().skip(2L).last());
@@ -4241,11 +5481,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().skip(2L));
             case "drain" -> drain(source(data).peekable().skip(2L));
             case "seen" -> seen(source(data).peekable().skip(2L));
+            case "eq" -> show(source(data).peekable().skip(2L).eq(source(data).peekable().skip(2L))) + " " + show(source(data).peekable().skip(2L).eq(source(data).peekable().skip(2L).skip(1L))) + " " + show(source(data).peekable().skip(2L).ne(source(data).peekable().skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().skip(2L));
+            case "is_sorted_by" -> show(source(data).peekable().skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().skip(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline164(String end, int[] data) {
+    private static String pipeline178(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().take(2L).count());
             case "last" -> show(source(data).peekable().take(2L).last());
@@ -4265,11 +5509,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().take(2L));
             case "drain" -> drain(source(data).peekable().take(2L));
             case "seen" -> seen(source(data).peekable().take(2L));
+            case "eq" -> show(source(data).peekable().take(2L).eq(source(data).peekable().take(2L))) + " " + show(source(data).peekable().take(2L).eq(source(data).peekable().take(2L).skip(1L))) + " " + show(source(data).peekable().take(2L).ne(source(data).peekable().take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().take(2L));
+            case "is_sorted_by" -> show(source(data).peekable().take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().take(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline165(String end, int[] data) {
+    private static String pipeline179(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().stepBy(2L).count());
             case "last" -> show(source(data).peekable().stepBy(2L).last());
@@ -4289,11 +5537,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().stepBy(2L));
             case "drain" -> drain(source(data).peekable().stepBy(2L));
             case "seen" -> seen(source(data).peekable().stepBy(2L));
+            case "eq" -> show(source(data).peekable().stepBy(2L).eq(source(data).peekable().stepBy(2L))) + " " + show(source(data).peekable().stepBy(2L).eq(source(data).peekable().stepBy(2L).skip(1L))) + " " + show(source(data).peekable().stepBy(2L).ne(source(data).peekable().stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().stepBy(2L));
+            case "is_sorted_by" -> show(source(data).peekable().stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().stepBy(2L).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline166(String end, int[] data) {
+    private static String pipeline180(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().chain(other()).count());
             case "last" -> show(source(data).peekable().chain(other()).last());
@@ -4313,11 +5565,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().chain(other()));
             case "drain" -> drain(source(data).peekable().chain(other()));
             case "seen" -> seen(source(data).peekable().chain(other()));
+            case "eq" -> show(source(data).peekable().chain(other()).eq(source(data).peekable().chain(other()))) + " " + show(source(data).peekable().chain(other()).eq(source(data).peekable().chain(other()).skip(1L))) + " " + show(source(data).peekable().chain(other()).ne(source(data).peekable().chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().chain(other()));
+            case "is_sorted_by" -> show(source(data).peekable().chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().chain(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline167(String end, int[] data) {
+    private static String pipeline181(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().zip(other()).count());
             case "last" -> show(source(data).peekable().zip(other()).last());
@@ -4337,11 +5593,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().zip(other()));
             case "drain" -> drain(source(data).peekable().zip(other()));
             case "seen" -> seen(source(data).peekable().zip(other()));
+            case "eq" -> show(source(data).peekable().zip(other()).eq(source(data).peekable().zip(other()))) + " " + show(source(data).peekable().zip(other()).eq(source(data).peekable().zip(other()).skip(1L))) + " " + show(source(data).peekable().zip(other()).ne(source(data).peekable().zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().zip(other()));
+            case "is_sorted_by" -> show(source(data).peekable().zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().zip(other()).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline168(String end, int[] data) {
+    private static String pipeline182(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().enumerate().count());
             case "last" -> show(source(data).peekable().enumerate().last());
@@ -4361,11 +5621,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().enumerate());
             case "drain" -> drain(source(data).peekable().enumerate());
             case "seen" -> seen(source(data).peekable().enumerate());
+            case "eq" -> show(source(data).peekable().enumerate().eq(source(data).peekable().enumerate())) + " " + show(source(data).peekable().enumerate().eq(source(data).peekable().enumerate().skip(1L))) + " " + show(source(data).peekable().enumerate().ne(source(data).peekable().enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().enumerate());
+            case "is_sorted_by" -> show(source(data).peekable().enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().enumerate().isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline169(String end, int[] data) {
+    private static String pipeline183(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().map(v -> val(v) * 2).count());
             case "last" -> show(source(data).peekable().map(v -> val(v) * 2).last());
@@ -4385,11 +5649,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().map(v -> val(v) * 2));
             case "drain" -> drain(source(data).peekable().map(v -> val(v) * 2));
             case "seen" -> seen(source(data).peekable().map(v -> val(v) * 2));
+            case "eq" -> show(source(data).peekable().map(v -> val(v) * 2).eq(source(data).peekable().map(v -> val(v) * 2))) + " " + show(source(data).peekable().map(v -> val(v) * 2).eq(source(data).peekable().map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).peekable().map(v -> val(v) * 2).ne(source(data).peekable().map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).peekable().map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline170(String end, int[] data) {
+    private static String pipeline184(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).count());
             case "last" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).last());
@@ -4409,11 +5677,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().filter(v -> val(v) % 2 != 0));
             case "drain" -> drain(source(data).peekable().filter(v -> val(v) % 2 != 0));
             case "seen" -> seen(source(data).peekable().filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).eq(source(data).peekable().filter(v -> val(v) % 2 != 0))) + " " + show(source(data).peekable().filter(v -> val(v) % 2 != 0).eq(source(data).peekable().filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).peekable().filter(v -> val(v) % 2 != 0).ne(source(data).peekable().filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline171(String end, int[] data) {
+    private static String pipeline185(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).count());
             case "last" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).last());
@@ -4433,11 +5705,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().takeWhile(v -> val(v) < 7));
             case "drain" -> drain(source(data).peekable().takeWhile(v -> val(v) < 7));
             case "seen" -> seen(source(data).peekable().takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).eq(source(data).peekable().takeWhile(v -> val(v) < 7))) + " " + show(source(data).peekable().takeWhile(v -> val(v) < 7).eq(source(data).peekable().takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).peekable().takeWhile(v -> val(v) < 7).ne(source(data).peekable().takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline172(String end, int[] data) {
+    private static String pipeline186(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).count());
             case "last" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).last());
@@ -4457,11 +5733,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().skipWhile(v -> val(v) < 3));
             case "drain" -> drain(source(data).peekable().skipWhile(v -> val(v) < 3));
             case "seen" -> seen(source(data).peekable().skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).eq(source(data).peekable().skipWhile(v -> val(v) < 3))) + " " + show(source(data).peekable().skipWhile(v -> val(v) < 3).eq(source(data).peekable().skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).peekable().skipWhile(v -> val(v) < 3).ne(source(data).peekable().skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline173(String end, int[] data) {
+    private static String pipeline187(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
             case "last" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
@@ -4481,11 +5761,15 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "drain" -> drain(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
             case "seen" -> seen(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }
 
-    private static String pipeline174(String end, int[] data) {
+    private static String pipeline188(String end, int[] data) {
         return switch (end) {
             case "count" -> show(source(data).peekable().peekable().count());
             case "last" -> show(source(data).peekable().peekable().last());
@@ -4505,7 +5789,4210 @@ class RustIterTest {
             case "for_each" -> forEach(source(data).peekable().peekable());
             case "drain" -> drain(source(data).peekable().peekable());
             case "seen" -> seen(source(data).peekable().peekable());
+            case "eq" -> show(source(data).peekable().peekable().eq(source(data).peekable().peekable())) + " " + show(source(data).peekable().peekable().eq(source(data).peekable().peekable().skip(1L))) + " " + show(source(data).peekable().peekable().ne(source(data).peekable().peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().peekable());
+            case "is_sorted_by" -> show(source(data).peekable().peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().peekable().isSortedByKey(v -> val(v) % 4));
             case "peek" -> peeked(source(data).peekable().peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline189(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).peekable().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline190(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline191(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline192(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline193(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).chain(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline194(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline195(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate());
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate());
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate());
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate())) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate());
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline196(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline197(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline198(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline199(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline200(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline201(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable());
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable());
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable());
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable())) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable());
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline202(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(source(data).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline203(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().count());
+            case "last" -> show(Empty.<Integer>empty().last());
+            case "nth0" -> show(Empty.<Integer>empty().nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().nth(2L));
+            case "all" -> show(Empty.<Integer>empty().all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty());
+            case "drain" -> drain(Empty.<Integer>empty());
+            case "seen" -> seen(Empty.<Integer>empty());
+            case "eq" -> show(Empty.<Integer>empty().eq(Empty.<Integer>empty())) + " " + show(Empty.<Integer>empty().eq(Empty.<Integer>empty().skip(1L))) + " " + show(Empty.<Integer>empty().ne(Empty.<Integer>empty().take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty());
+            case "is_sorted_by" -> show(Empty.<Integer>empty().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().isSortedByKey(v -> val(v) % 4));
+            case "rfind" -> show(Empty.<Integer>empty().rfind(v -> val(v) < 3));
+            case "rfold" -> show(Empty.<Integer>empty().rfold(0L, (sum, v) -> sum * 3 + val(v)));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline204(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).count());
+            case "last" -> show(Once.once(data.length).last());
+            case "nth0" -> show(Once.once(data.length).nth(0L));
+            case "nth2" -> show(Once.once(data.length).nth(2L));
+            case "all" -> show(Once.once(data.length).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length));
+            case "drain" -> drain(Once.once(data.length));
+            case "seen" -> seen(Once.once(data.length));
+            case "eq" -> show(Once.once(data.length).eq(Once.once(data.length))) + " " + show(Once.once(data.length).eq(Once.once(data.length).skip(1L))) + " " + show(Once.once(data.length).ne(Once.once(data.length).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length));
+            case "is_sorted_by" -> show(Once.once(data.length).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).isSortedByKey(v -> val(v) % 4));
+            case "rfind" -> show(Once.once(data.length).rfind(v -> val(v) < 3));
+            case "rfold" -> show(Once.once(data.length).rfold(0L, (sum, v) -> sum * 3 + val(v)));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline205(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).eq(OnceWith.onceWith(() -> data.length * 2))) + " " + show(OnceWith.onceWith(() -> data.length * 2).eq(OnceWith.onceWith(() -> data.length * 2).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).ne(OnceWith.onceWith(() -> data.length * 2).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).isSortedByKey(v -> val(v) % 4));
+            case "rfind" -> show(OnceWith.onceWith(() -> data.length * 2).rfind(v -> val(v) < 3));
+            case "rfold" -> show(OnceWith.onceWith(() -> data.length * 2).rfold(0L, (sum, v) -> sum * 3 + val(v)));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline206(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).eq(Repeat.repeat(data.length).take(3L))) + " " + show(Repeat.repeat(data.length).take(3L).eq(Repeat.repeat(data.length).take(3L).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).ne(Repeat.repeat(data.length).take(3L).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline207(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).eq(RepeatN.repeatN(5, (long) data.length))) + " " + show(RepeatN.repeatN(5, (long) data.length).eq(RepeatN.repeatN(5, (long) data.length).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).ne(RepeatN.repeatN(5, (long) data.length).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).isSortedByKey(v -> val(v) % 4));
+            case "rfind" -> show(RepeatN.repeatN(5, (long) data.length).rfind(v -> val(v) < 3));
+            case "rfold" -> show(RepeatN.repeatN(5, (long) data.length).rfold(0L, (sum, v) -> sum * 3 + val(v)));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline208(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).eq(RepeatWith.repeatWith(counter()).take((long) data.length))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).eq(RepeatWith.repeatWith(counter()).take((long) data.length).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).ne(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline209(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).eq(FromFn.fromFn(doubled(data)))) + " " + show(FromFn.fromFn(doubled(data)).eq(FromFn.fromFn(doubled(data)).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).ne(FromFn.fromFn(doubled(data)).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline210(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline211(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).count());
+            case "last" -> show(Chain.chain(source(data), other()).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()));
+            case "drain" -> drain(Chain.chain(source(data), other()));
+            case "seen" -> seen(Chain.chain(source(data), other()));
+            case "eq" -> show(Chain.chain(source(data), other()).eq(Chain.chain(source(data), other()))) + " " + show(Chain.chain(source(data), other()).eq(Chain.chain(source(data), other()).skip(1L))) + " " + show(Chain.chain(source(data), other()).ne(Chain.chain(source(data), other()).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline212(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).count());
+            case "last" -> show(Zip.zip(source(data), other()).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()));
+            case "drain" -> drain(Zip.zip(source(data), other()));
+            case "seen" -> seen(Zip.zip(source(data), other()));
+            case "eq" -> show(Zip.zip(source(data), other()).eq(Zip.zip(source(data), other()))) + " " + show(Zip.zip(source(data), other()).eq(Zip.zip(source(data), other()).skip(1L))) + " " + show(Zip.zip(source(data), other()).ne(Zip.zip(source(data), other()).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline213(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().skip(2L).count());
+            case "last" -> show(Empty.<Integer>empty().skip(2L).last());
+            case "nth0" -> show(Empty.<Integer>empty().skip(2L).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().skip(2L).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().skip(2L));
+            case "drain" -> drain(Empty.<Integer>empty().skip(2L));
+            case "seen" -> seen(Empty.<Integer>empty().skip(2L));
+            case "eq" -> show(Empty.<Integer>empty().skip(2L).eq(Empty.<Integer>empty().skip(2L))) + " " + show(Empty.<Integer>empty().skip(2L).eq(Empty.<Integer>empty().skip(2L).skip(1L))) + " " + show(Empty.<Integer>empty().skip(2L).ne(Empty.<Integer>empty().skip(2L).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().skip(2L));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline214(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().take(2L).count());
+            case "last" -> show(Empty.<Integer>empty().take(2L).last());
+            case "nth0" -> show(Empty.<Integer>empty().take(2L).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().take(2L).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().take(2L).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().take(2L).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().take(2L).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().take(2L));
+            case "drain" -> drain(Empty.<Integer>empty().take(2L));
+            case "seen" -> seen(Empty.<Integer>empty().take(2L));
+            case "eq" -> show(Empty.<Integer>empty().take(2L).eq(Empty.<Integer>empty().take(2L))) + " " + show(Empty.<Integer>empty().take(2L).eq(Empty.<Integer>empty().take(2L).skip(1L))) + " " + show(Empty.<Integer>empty().take(2L).ne(Empty.<Integer>empty().take(2L).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().take(2L));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline215(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().stepBy(2L).count());
+            case "last" -> show(Empty.<Integer>empty().stepBy(2L).last());
+            case "nth0" -> show(Empty.<Integer>empty().stepBy(2L).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().stepBy(2L).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().stepBy(2L));
+            case "drain" -> drain(Empty.<Integer>empty().stepBy(2L));
+            case "seen" -> seen(Empty.<Integer>empty().stepBy(2L));
+            case "eq" -> show(Empty.<Integer>empty().stepBy(2L).eq(Empty.<Integer>empty().stepBy(2L))) + " " + show(Empty.<Integer>empty().stepBy(2L).eq(Empty.<Integer>empty().stepBy(2L).skip(1L))) + " " + show(Empty.<Integer>empty().stepBy(2L).ne(Empty.<Integer>empty().stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().stepBy(2L));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline216(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().zip(other()).count());
+            case "last" -> show(Empty.<Integer>empty().zip(other()).last());
+            case "nth0" -> show(Empty.<Integer>empty().zip(other()).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().zip(other()).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().zip(other()));
+            case "drain" -> drain(Empty.<Integer>empty().zip(other()));
+            case "seen" -> seen(Empty.<Integer>empty().zip(other()));
+            case "eq" -> show(Empty.<Integer>empty().zip(other()).eq(Empty.<Integer>empty().zip(other()))) + " " + show(Empty.<Integer>empty().zip(other()).eq(Empty.<Integer>empty().zip(other()).skip(1L))) + " " + show(Empty.<Integer>empty().zip(other()).ne(Empty.<Integer>empty().zip(other()).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().zip(other()));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline217(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().enumerate().count());
+            case "last" -> show(Empty.<Integer>empty().enumerate().last());
+            case "nth0" -> show(Empty.<Integer>empty().enumerate().nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().enumerate().nth(2L));
+            case "all" -> show(Empty.<Integer>empty().enumerate().all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().enumerate().any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().enumerate().position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().enumerate());
+            case "drain" -> drain(Empty.<Integer>empty().enumerate());
+            case "seen" -> seen(Empty.<Integer>empty().enumerate());
+            case "eq" -> show(Empty.<Integer>empty().enumerate().eq(Empty.<Integer>empty().enumerate())) + " " + show(Empty.<Integer>empty().enumerate().eq(Empty.<Integer>empty().enumerate().skip(1L))) + " " + show(Empty.<Integer>empty().enumerate().ne(Empty.<Integer>empty().enumerate().take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().enumerate());
+            case "is_sorted_by" -> show(Empty.<Integer>empty().enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline218(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).count());
+            case "last" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).last());
+            case "nth0" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().map(v -> val(v) * 2));
+            case "drain" -> drain(Empty.<Integer>empty().map(v -> val(v) * 2));
+            case "seen" -> seen(Empty.<Integer>empty().map(v -> val(v) * 2));
+            case "eq" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).eq(Empty.<Integer>empty().map(v -> val(v) * 2))) + " " + show(Empty.<Integer>empty().map(v -> val(v) * 2).eq(Empty.<Integer>empty().map(v -> val(v) * 2).skip(1L))) + " " + show(Empty.<Integer>empty().map(v -> val(v) * 2).ne(Empty.<Integer>empty().map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline219(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).eq(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0))) + " " + show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).eq(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).ne(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline220(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().rev().count());
+            case "last" -> show(Empty.<Integer>empty().rev().last());
+            case "nth0" -> show(Empty.<Integer>empty().rev().nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().rev().nth(2L));
+            case "all" -> show(Empty.<Integer>empty().rev().all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().rev().any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().rev().position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().rev().find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().rev().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().rev().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().rev().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().rev().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().rev().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().rev().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().rev().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().rev());
+            case "drain" -> drain(Empty.<Integer>empty().rev());
+            case "seen" -> seen(Empty.<Integer>empty().rev());
+            case "eq" -> show(Empty.<Integer>empty().rev().eq(Empty.<Integer>empty().rev())) + " " + show(Empty.<Integer>empty().rev().eq(Empty.<Integer>empty().rev().skip(1L))) + " " + show(Empty.<Integer>empty().rev().ne(Empty.<Integer>empty().rev().take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().rev());
+            case "is_sorted_by" -> show(Empty.<Integer>empty().rev().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().rev().isSortedByKey(v -> val(v) % 4));
+            case "rfind" -> show(Empty.<Integer>empty().rev().rfind(v -> val(v) < 3));
+            case "rfold" -> show(Empty.<Integer>empty().rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline221(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(Empty.<Integer>empty().takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(Empty.<Integer>empty().takeWhile(v -> val(v) < 7));
+            case "eq" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).eq(Empty.<Integer>empty().takeWhile(v -> val(v) < 7))) + " " + show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).eq(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).ne(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline222(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(Empty.<Integer>empty().skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(Empty.<Integer>empty().skipWhile(v -> val(v) < 3));
+            case "eq" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).eq(Empty.<Integer>empty().skipWhile(v -> val(v) < 3))) + " " + show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).eq(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).ne(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline223(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline224(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().peekable().count());
+            case "last" -> show(Empty.<Integer>empty().peekable().last());
+            case "nth0" -> show(Empty.<Integer>empty().peekable().nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().peekable().nth(2L));
+            case "all" -> show(Empty.<Integer>empty().peekable().all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().peekable().any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().peekable().position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().peekable().find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().peekable());
+            case "drain" -> drain(Empty.<Integer>empty().peekable());
+            case "seen" -> seen(Empty.<Integer>empty().peekable());
+            case "eq" -> show(Empty.<Integer>empty().peekable().eq(Empty.<Integer>empty().peekable())) + " " + show(Empty.<Integer>empty().peekable().eq(Empty.<Integer>empty().peekable().skip(1L))) + " " + show(Empty.<Integer>empty().peekable().ne(Empty.<Integer>empty().peekable().take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().peekable());
+            case "is_sorted_by" -> show(Empty.<Integer>empty().peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(Empty.<Integer>empty().peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline225(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Empty.<Integer>empty().flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline226(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).skip(2L).count());
+            case "last" -> show(Once.once(data.length).skip(2L).last());
+            case "nth0" -> show(Once.once(data.length).skip(2L).nth(0L));
+            case "nth2" -> show(Once.once(data.length).skip(2L).nth(2L));
+            case "all" -> show(Once.once(data.length).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).skip(2L));
+            case "drain" -> drain(Once.once(data.length).skip(2L));
+            case "seen" -> seen(Once.once(data.length).skip(2L));
+            case "eq" -> show(Once.once(data.length).skip(2L).eq(Once.once(data.length).skip(2L))) + " " + show(Once.once(data.length).skip(2L).eq(Once.once(data.length).skip(2L).skip(1L))) + " " + show(Once.once(data.length).skip(2L).ne(Once.once(data.length).skip(2L).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).skip(2L));
+            case "is_sorted_by" -> show(Once.once(data.length).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline227(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).take(2L).count());
+            case "last" -> show(Once.once(data.length).take(2L).last());
+            case "nth0" -> show(Once.once(data.length).take(2L).nth(0L));
+            case "nth2" -> show(Once.once(data.length).take(2L).nth(2L));
+            case "all" -> show(Once.once(data.length).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).take(2L));
+            case "drain" -> drain(Once.once(data.length).take(2L));
+            case "seen" -> seen(Once.once(data.length).take(2L));
+            case "eq" -> show(Once.once(data.length).take(2L).eq(Once.once(data.length).take(2L))) + " " + show(Once.once(data.length).take(2L).eq(Once.once(data.length).take(2L).skip(1L))) + " " + show(Once.once(data.length).take(2L).ne(Once.once(data.length).take(2L).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).take(2L));
+            case "is_sorted_by" -> show(Once.once(data.length).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline228(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).stepBy(2L).count());
+            case "last" -> show(Once.once(data.length).stepBy(2L).last());
+            case "nth0" -> show(Once.once(data.length).stepBy(2L).nth(0L));
+            case "nth2" -> show(Once.once(data.length).stepBy(2L).nth(2L));
+            case "all" -> show(Once.once(data.length).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).stepBy(2L));
+            case "drain" -> drain(Once.once(data.length).stepBy(2L));
+            case "seen" -> seen(Once.once(data.length).stepBy(2L));
+            case "eq" -> show(Once.once(data.length).stepBy(2L).eq(Once.once(data.length).stepBy(2L))) + " " + show(Once.once(data.length).stepBy(2L).eq(Once.once(data.length).stepBy(2L).skip(1L))) + " " + show(Once.once(data.length).stepBy(2L).ne(Once.once(data.length).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).stepBy(2L));
+            case "is_sorted_by" -> show(Once.once(data.length).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline229(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).zip(other()).count());
+            case "last" -> show(Once.once(data.length).zip(other()).last());
+            case "nth0" -> show(Once.once(data.length).zip(other()).nth(0L));
+            case "nth2" -> show(Once.once(data.length).zip(other()).nth(2L));
+            case "all" -> show(Once.once(data.length).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).zip(other()));
+            case "drain" -> drain(Once.once(data.length).zip(other()));
+            case "seen" -> seen(Once.once(data.length).zip(other()));
+            case "eq" -> show(Once.once(data.length).zip(other()).eq(Once.once(data.length).zip(other()))) + " " + show(Once.once(data.length).zip(other()).eq(Once.once(data.length).zip(other()).skip(1L))) + " " + show(Once.once(data.length).zip(other()).ne(Once.once(data.length).zip(other()).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).zip(other()));
+            case "is_sorted_by" -> show(Once.once(data.length).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline230(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).enumerate().count());
+            case "last" -> show(Once.once(data.length).enumerate().last());
+            case "nth0" -> show(Once.once(data.length).enumerate().nth(0L));
+            case "nth2" -> show(Once.once(data.length).enumerate().nth(2L));
+            case "all" -> show(Once.once(data.length).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).enumerate());
+            case "drain" -> drain(Once.once(data.length).enumerate());
+            case "seen" -> seen(Once.once(data.length).enumerate());
+            case "eq" -> show(Once.once(data.length).enumerate().eq(Once.once(data.length).enumerate())) + " " + show(Once.once(data.length).enumerate().eq(Once.once(data.length).enumerate().skip(1L))) + " " + show(Once.once(data.length).enumerate().ne(Once.once(data.length).enumerate().take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).enumerate());
+            case "is_sorted_by" -> show(Once.once(data.length).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline231(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).map(v -> val(v) * 2).count());
+            case "last" -> show(Once.once(data.length).map(v -> val(v) * 2).last());
+            case "nth0" -> show(Once.once(data.length).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(Once.once(data.length).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(Once.once(data.length).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).map(v -> val(v) * 2));
+            case "drain" -> drain(Once.once(data.length).map(v -> val(v) * 2));
+            case "seen" -> seen(Once.once(data.length).map(v -> val(v) * 2));
+            case "eq" -> show(Once.once(data.length).map(v -> val(v) * 2).eq(Once.once(data.length).map(v -> val(v) * 2))) + " " + show(Once.once(data.length).map(v -> val(v) * 2).eq(Once.once(data.length).map(v -> val(v) * 2).skip(1L))) + " " + show(Once.once(data.length).map(v -> val(v) * 2).ne(Once.once(data.length).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(Once.once(data.length).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline232(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(Once.once(data.length).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(Once.once(data.length).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).eq(Once.once(data.length).filter(v -> val(v) % 2 != 0))) + " " + show(Once.once(data.length).filter(v -> val(v) % 2 != 0).eq(Once.once(data.length).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(Once.once(data.length).filter(v -> val(v) % 2 != 0).ne(Once.once(data.length).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline233(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).rev().count());
+            case "last" -> show(Once.once(data.length).rev().last());
+            case "nth0" -> show(Once.once(data.length).rev().nth(0L));
+            case "nth2" -> show(Once.once(data.length).rev().nth(2L));
+            case "all" -> show(Once.once(data.length).rev().all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).rev().any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).rev().position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).rev().find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).rev().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).rev().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).rev().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).rev().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).rev().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).rev().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).rev().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).rev());
+            case "drain" -> drain(Once.once(data.length).rev());
+            case "seen" -> seen(Once.once(data.length).rev());
+            case "eq" -> show(Once.once(data.length).rev().eq(Once.once(data.length).rev())) + " " + show(Once.once(data.length).rev().eq(Once.once(data.length).rev().skip(1L))) + " " + show(Once.once(data.length).rev().ne(Once.once(data.length).rev().take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).rev());
+            case "is_sorted_by" -> show(Once.once(data.length).rev().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).rev().isSortedByKey(v -> val(v) % 4));
+            case "rfind" -> show(Once.once(data.length).rev().rfind(v -> val(v) < 3));
+            case "rfold" -> show(Once.once(data.length).rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline234(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(Once.once(data.length).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(Once.once(data.length).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).eq(Once.once(data.length).takeWhile(v -> val(v) < 7))) + " " + show(Once.once(data.length).takeWhile(v -> val(v) < 7).eq(Once.once(data.length).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(Once.once(data.length).takeWhile(v -> val(v) < 7).ne(Once.once(data.length).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline235(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(Once.once(data.length).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(Once.once(data.length).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).eq(Once.once(data.length).skipWhile(v -> val(v) < 3))) + " " + show(Once.once(data.length).skipWhile(v -> val(v) < 3).eq(Once.once(data.length).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(Once.once(data.length).skipWhile(v -> val(v) < 3).ne(Once.once(data.length).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline236(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline237(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).peekable().count());
+            case "last" -> show(Once.once(data.length).peekable().last());
+            case "nth0" -> show(Once.once(data.length).peekable().nth(0L));
+            case "nth2" -> show(Once.once(data.length).peekable().nth(2L));
+            case "all" -> show(Once.once(data.length).peekable().all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).peekable().any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).peekable().position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).peekable());
+            case "drain" -> drain(Once.once(data.length).peekable());
+            case "seen" -> seen(Once.once(data.length).peekable());
+            case "eq" -> show(Once.once(data.length).peekable().eq(Once.once(data.length).peekable())) + " " + show(Once.once(data.length).peekable().eq(Once.once(data.length).peekable().skip(1L))) + " " + show(Once.once(data.length).peekable().ne(Once.once(data.length).peekable().take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).peekable());
+            case "is_sorted_by" -> show(Once.once(data.length).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(Once.once(data.length).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline238(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Once.once(data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline239(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).skip(2L));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).skip(2L));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).skip(2L));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).eq(OnceWith.onceWith(() -> data.length * 2).skip(2L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).skip(2L).eq(OnceWith.onceWith(() -> data.length * 2).skip(2L).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).skip(2L).ne(OnceWith.onceWith(() -> data.length * 2).skip(2L).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).skip(2L));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline240(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).take(2L));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).take(2L));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).take(2L));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).eq(OnceWith.onceWith(() -> data.length * 2).take(2L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).take(2L).eq(OnceWith.onceWith(() -> data.length * 2).take(2L).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).take(2L).ne(OnceWith.onceWith(() -> data.length * 2).take(2L).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).take(2L));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline241(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).stepBy(2L));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).stepBy(2L));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).stepBy(2L));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).eq(OnceWith.onceWith(() -> data.length * 2).stepBy(2L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).eq(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).ne(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).stepBy(2L));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline242(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).zip(other()));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).zip(other()));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).zip(other()));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).eq(OnceWith.onceWith(() -> data.length * 2).zip(other()))) + " " + show(OnceWith.onceWith(() -> data.length * 2).zip(other()).eq(OnceWith.onceWith(() -> data.length * 2).zip(other()).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).zip(other()).ne(OnceWith.onceWith(() -> data.length * 2).zip(other()).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).zip(other()));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline243(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).enumerate());
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).enumerate());
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).enumerate());
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().eq(OnceWith.onceWith(() -> data.length * 2).enumerate())) + " " + show(OnceWith.onceWith(() -> data.length * 2).enumerate().eq(OnceWith.onceWith(() -> data.length * 2).enumerate().skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).enumerate().ne(OnceWith.onceWith(() -> data.length * 2).enumerate().take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).enumerate());
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline244(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).eq(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2))) + " " + show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).eq(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).ne(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline245(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).eq(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0))) + " " + show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).eq(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).ne(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline246(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).rev().count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).rev().last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).rev().nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).rev().nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).rev().all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).rev().any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).rev().position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).rev().find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).rev().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).rev().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).rev().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).rev().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).rev().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).rev().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).rev().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).rev());
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).rev());
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).rev());
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).rev().eq(OnceWith.onceWith(() -> data.length * 2).rev())) + " " + show(OnceWith.onceWith(() -> data.length * 2).rev().eq(OnceWith.onceWith(() -> data.length * 2).rev().skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).rev().ne(OnceWith.onceWith(() -> data.length * 2).rev().take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).rev());
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).rev().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).rev().isSortedByKey(v -> val(v) % 4));
+            case "rfind" -> show(OnceWith.onceWith(() -> data.length * 2).rev().rfind(v -> val(v) < 3));
+            case "rfold" -> show(OnceWith.onceWith(() -> data.length * 2).rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline247(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).eq(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7))) + " " + show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).eq(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).ne(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline248(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).eq(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3))) + " " + show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).eq(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).ne(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline249(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline250(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).peekable());
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).peekable());
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).peekable());
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().eq(OnceWith.onceWith(() -> data.length * 2).peekable())) + " " + show(OnceWith.onceWith(() -> data.length * 2).peekable().eq(OnceWith.onceWith(() -> data.length * 2).peekable().skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).peekable().ne(OnceWith.onceWith(() -> data.length * 2).peekable().take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).peekable());
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(OnceWith.onceWith(() -> data.length * 2).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline251(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(OnceWith.onceWith(() -> data.length * 2).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline252(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).skip(2L).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).skip(2L).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).skip(2L).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).skip(2L).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).skip(2L));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).skip(2L));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).skip(2L));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).skip(2L).eq(Repeat.repeat(data.length).take(3L).skip(2L))) + " " + show(Repeat.repeat(data.length).take(3L).skip(2L).eq(Repeat.repeat(data.length).take(3L).skip(2L).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).skip(2L).ne(Repeat.repeat(data.length).take(3L).skip(2L).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).skip(2L));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline253(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).take(2L).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).take(2L).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).take(2L).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).take(2L).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).take(2L));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).take(2L));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).take(2L));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).take(2L).eq(Repeat.repeat(data.length).take(3L).take(2L))) + " " + show(Repeat.repeat(data.length).take(3L).take(2L).eq(Repeat.repeat(data.length).take(3L).take(2L).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).take(2L).ne(Repeat.repeat(data.length).take(3L).take(2L).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).take(2L));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline254(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).stepBy(2L));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).stepBy(2L));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).stepBy(2L));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).eq(Repeat.repeat(data.length).take(3L).stepBy(2L))) + " " + show(Repeat.repeat(data.length).take(3L).stepBy(2L).eq(Repeat.repeat(data.length).take(3L).stepBy(2L).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).stepBy(2L).ne(Repeat.repeat(data.length).take(3L).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).stepBy(2L));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline255(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).zip(other()).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).zip(other()).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).zip(other()).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).zip(other()).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).zip(other()));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).zip(other()));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).zip(other()));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).zip(other()).eq(Repeat.repeat(data.length).take(3L).zip(other()))) + " " + show(Repeat.repeat(data.length).take(3L).zip(other()).eq(Repeat.repeat(data.length).take(3L).zip(other()).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).zip(other()).ne(Repeat.repeat(data.length).take(3L).zip(other()).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).zip(other()));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline256(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).enumerate().count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).enumerate().last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).enumerate().nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).enumerate().nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).enumerate());
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).enumerate());
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).enumerate());
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).enumerate().eq(Repeat.repeat(data.length).take(3L).enumerate())) + " " + show(Repeat.repeat(data.length).take(3L).enumerate().eq(Repeat.repeat(data.length).take(3L).enumerate().skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).enumerate().ne(Repeat.repeat(data.length).take(3L).enumerate().take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).enumerate());
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline257(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).eq(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2))) + " " + show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).eq(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).ne(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline258(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).eq(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0))) + " " + show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).eq(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).ne(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline259(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).eq(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7))) + " " + show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).eq(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).ne(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline260(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).eq(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3))) + " " + show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).eq(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).ne(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline261(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline262(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).peekable().count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).peekable().last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).peekable().nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).peekable().nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).peekable().all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).peekable().any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).peekable().position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).peekable());
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).peekable());
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).peekable());
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).peekable().eq(Repeat.repeat(data.length).take(3L).peekable())) + " " + show(Repeat.repeat(data.length).take(3L).peekable().eq(Repeat.repeat(data.length).take(3L).peekable().skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).peekable().ne(Repeat.repeat(data.length).take(3L).peekable().take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).peekable());
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(Repeat.repeat(data.length).take(3L).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline263(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Repeat.repeat(data.length).take(3L).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline264(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).skip(2L));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).skip(2L));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).skip(2L));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).eq(RepeatN.repeatN(5, (long) data.length).skip(2L))) + " " + show(RepeatN.repeatN(5, (long) data.length).skip(2L).eq(RepeatN.repeatN(5, (long) data.length).skip(2L).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).skip(2L).ne(RepeatN.repeatN(5, (long) data.length).skip(2L).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).skip(2L));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline265(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).take(2L));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).take(2L));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).take(2L));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).eq(RepeatN.repeatN(5, (long) data.length).take(2L))) + " " + show(RepeatN.repeatN(5, (long) data.length).take(2L).eq(RepeatN.repeatN(5, (long) data.length).take(2L).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).take(2L).ne(RepeatN.repeatN(5, (long) data.length).take(2L).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).take(2L));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline266(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).stepBy(2L));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).stepBy(2L));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).stepBy(2L));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).eq(RepeatN.repeatN(5, (long) data.length).stepBy(2L))) + " " + show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).eq(RepeatN.repeatN(5, (long) data.length).stepBy(2L).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).ne(RepeatN.repeatN(5, (long) data.length).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).stepBy(2L));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline267(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).zip(other()));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).zip(other()));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).zip(other()));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).eq(RepeatN.repeatN(5, (long) data.length).zip(other()))) + " " + show(RepeatN.repeatN(5, (long) data.length).zip(other()).eq(RepeatN.repeatN(5, (long) data.length).zip(other()).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).zip(other()).ne(RepeatN.repeatN(5, (long) data.length).zip(other()).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).zip(other()));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline268(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).enumerate());
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).enumerate());
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).enumerate());
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().eq(RepeatN.repeatN(5, (long) data.length).enumerate())) + " " + show(RepeatN.repeatN(5, (long) data.length).enumerate().eq(RepeatN.repeatN(5, (long) data.length).enumerate().skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).enumerate().ne(RepeatN.repeatN(5, (long) data.length).enumerate().take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).enumerate());
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline269(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).eq(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2))) + " " + show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).eq(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).ne(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline270(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).eq(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0))) + " " + show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).eq(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).ne(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline271(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).rev().count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).rev().last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).rev().nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).rev().nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).rev().all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).rev().any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).rev().position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).rev().find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).rev().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).rev().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).rev().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).rev().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).rev().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).rev().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).rev().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).rev());
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).rev());
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).rev());
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).rev().eq(RepeatN.repeatN(5, (long) data.length).rev())) + " " + show(RepeatN.repeatN(5, (long) data.length).rev().eq(RepeatN.repeatN(5, (long) data.length).rev().skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).rev().ne(RepeatN.repeatN(5, (long) data.length).rev().take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).rev());
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).rev().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).rev().isSortedByKey(v -> val(v) % 4));
+            case "rfind" -> show(RepeatN.repeatN(5, (long) data.length).rev().rfind(v -> val(v) < 3));
+            case "rfold" -> show(RepeatN.repeatN(5, (long) data.length).rev().rfold(0L, (sum, v) -> sum * 3 + val(v)));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline272(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).eq(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7))) + " " + show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).eq(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).ne(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline273(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).eq(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3))) + " " + show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).eq(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).ne(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline274(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline275(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).peekable().count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).peekable().last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).peekable().nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).peekable().nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).peekable().all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).peekable().any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).peekable().position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).peekable());
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).peekable());
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).peekable());
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).peekable().eq(RepeatN.repeatN(5, (long) data.length).peekable())) + " " + show(RepeatN.repeatN(5, (long) data.length).peekable().eq(RepeatN.repeatN(5, (long) data.length).peekable().skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).peekable().ne(RepeatN.repeatN(5, (long) data.length).peekable().take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).peekable());
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(RepeatN.repeatN(5, (long) data.length).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline276(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatN.repeatN(5, (long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline277(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).eq(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).eq(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).ne(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline278(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).eq(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).eq(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).ne(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline279(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).eq(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).eq(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).ne(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline280(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).eq(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).eq(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).ne(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline281(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate());
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate());
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate());
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().eq(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate())) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().eq(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().ne(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate());
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline282(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).eq(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).eq(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).ne(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline283(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).eq(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).eq(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).ne(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline284(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).eq(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).eq(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).ne(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline285(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).eq(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).eq(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).ne(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline286(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline287(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).peekable());
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).peekable());
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).peekable());
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().eq(RepeatWith.repeatWith(counter()).take((long) data.length).peekable())) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().eq(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().ne(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).peekable());
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(RepeatWith.repeatWith(counter()).take((long) data.length).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline288(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(RepeatWith.repeatWith(counter()).take((long) data.length).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline289(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).skip(2L).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).skip(2L).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).skip(2L).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).skip(2L).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).skip(2L));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).skip(2L));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).skip(2L));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).skip(2L).eq(FromFn.fromFn(doubled(data)).skip(2L))) + " " + show(FromFn.fromFn(doubled(data)).skip(2L).eq(FromFn.fromFn(doubled(data)).skip(2L).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).skip(2L).ne(FromFn.fromFn(doubled(data)).skip(2L).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).skip(2L));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline290(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).take(2L).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).take(2L).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).take(2L).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).take(2L).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).take(2L));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).take(2L));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).take(2L));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).take(2L).eq(FromFn.fromFn(doubled(data)).take(2L))) + " " + show(FromFn.fromFn(doubled(data)).take(2L).eq(FromFn.fromFn(doubled(data)).take(2L).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).take(2L).ne(FromFn.fromFn(doubled(data)).take(2L).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).take(2L));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline291(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).stepBy(2L));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).stepBy(2L));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).stepBy(2L));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).eq(FromFn.fromFn(doubled(data)).stepBy(2L))) + " " + show(FromFn.fromFn(doubled(data)).stepBy(2L).eq(FromFn.fromFn(doubled(data)).stepBy(2L).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).stepBy(2L).ne(FromFn.fromFn(doubled(data)).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).stepBy(2L));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline292(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).zip(other()).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).zip(other()).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).zip(other()).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).zip(other()).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).zip(other()));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).zip(other()));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).zip(other()));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).zip(other()).eq(FromFn.fromFn(doubled(data)).zip(other()))) + " " + show(FromFn.fromFn(doubled(data)).zip(other()).eq(FromFn.fromFn(doubled(data)).zip(other()).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).zip(other()).ne(FromFn.fromFn(doubled(data)).zip(other()).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).zip(other()));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline293(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).enumerate().count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).enumerate().last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).enumerate().nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).enumerate().nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).enumerate());
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).enumerate());
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).enumerate());
+            case "eq" -> show(FromFn.fromFn(doubled(data)).enumerate().eq(FromFn.fromFn(doubled(data)).enumerate())) + " " + show(FromFn.fromFn(doubled(data)).enumerate().eq(FromFn.fromFn(doubled(data)).enumerate().skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).enumerate().ne(FromFn.fromFn(doubled(data)).enumerate().take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).enumerate());
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline294(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).eq(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2))) + " " + show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).eq(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).ne(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline295(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).eq(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0))) + " " + show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).eq(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).ne(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline296(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).eq(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7))) + " " + show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).eq(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).ne(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline297(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).eq(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3))) + " " + show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).eq(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).ne(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline298(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline299(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).peekable().count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).peekable().last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).peekable().nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).peekable().nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).peekable().all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).peekable().any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).peekable().position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).peekable());
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).peekable());
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).peekable());
+            case "eq" -> show(FromFn.fromFn(doubled(data)).peekable().eq(FromFn.fromFn(doubled(data)).peekable())) + " " + show(FromFn.fromFn(doubled(data)).peekable().eq(FromFn.fromFn(doubled(data)).peekable().skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).peekable().ne(FromFn.fromFn(doubled(data)).peekable().take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).peekable());
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(FromFn.fromFn(doubled(data)).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline300(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(FromFn.fromFn(doubled(data)).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline301(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline302(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline303(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline304(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline305(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate());
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate());
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate());
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate())) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate());
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline306(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline307(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline308(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline309(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline310(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline311(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable());
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable());
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable());
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable())) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable());
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline312(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline313(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).skip(2L).count());
+            case "last" -> show(Chain.chain(source(data), other()).skip(2L).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).skip(2L).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).skip(2L).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).skip(2L));
+            case "drain" -> drain(Chain.chain(source(data), other()).skip(2L));
+            case "seen" -> seen(Chain.chain(source(data), other()).skip(2L));
+            case "eq" -> show(Chain.chain(source(data), other()).skip(2L).eq(Chain.chain(source(data), other()).skip(2L))) + " " + show(Chain.chain(source(data), other()).skip(2L).eq(Chain.chain(source(data), other()).skip(2L).skip(1L))) + " " + show(Chain.chain(source(data), other()).skip(2L).ne(Chain.chain(source(data), other()).skip(2L).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).skip(2L));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline314(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).take(2L).count());
+            case "last" -> show(Chain.chain(source(data), other()).take(2L).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).take(2L).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).take(2L).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).take(2L));
+            case "drain" -> drain(Chain.chain(source(data), other()).take(2L));
+            case "seen" -> seen(Chain.chain(source(data), other()).take(2L));
+            case "eq" -> show(Chain.chain(source(data), other()).take(2L).eq(Chain.chain(source(data), other()).take(2L))) + " " + show(Chain.chain(source(data), other()).take(2L).eq(Chain.chain(source(data), other()).take(2L).skip(1L))) + " " + show(Chain.chain(source(data), other()).take(2L).ne(Chain.chain(source(data), other()).take(2L).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).take(2L));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline315(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).stepBy(2L).count());
+            case "last" -> show(Chain.chain(source(data), other()).stepBy(2L).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).stepBy(2L).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).stepBy(2L).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).stepBy(2L));
+            case "drain" -> drain(Chain.chain(source(data), other()).stepBy(2L));
+            case "seen" -> seen(Chain.chain(source(data), other()).stepBy(2L));
+            case "eq" -> show(Chain.chain(source(data), other()).stepBy(2L).eq(Chain.chain(source(data), other()).stepBy(2L))) + " " + show(Chain.chain(source(data), other()).stepBy(2L).eq(Chain.chain(source(data), other()).stepBy(2L).skip(1L))) + " " + show(Chain.chain(source(data), other()).stepBy(2L).ne(Chain.chain(source(data), other()).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).stepBy(2L));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline316(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).chain(other()).count());
+            case "last" -> show(Chain.chain(source(data), other()).chain(other()).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).chain(other()).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).chain(other()).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).chain(other()).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).chain(other()).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).chain(other()).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).chain(other()).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).chain(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).chain(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).chain(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).chain(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).chain(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).chain(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).chain(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).chain(other()));
+            case "drain" -> drain(Chain.chain(source(data), other()).chain(other()));
+            case "seen" -> seen(Chain.chain(source(data), other()).chain(other()));
+            case "eq" -> show(Chain.chain(source(data), other()).chain(other()).eq(Chain.chain(source(data), other()).chain(other()))) + " " + show(Chain.chain(source(data), other()).chain(other()).eq(Chain.chain(source(data), other()).chain(other()).skip(1L))) + " " + show(Chain.chain(source(data), other()).chain(other()).ne(Chain.chain(source(data), other()).chain(other()).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).chain(other()));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).chain(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).chain(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline317(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).zip(other()).count());
+            case "last" -> show(Chain.chain(source(data), other()).zip(other()).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).zip(other()).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).zip(other()).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).zip(other()));
+            case "drain" -> drain(Chain.chain(source(data), other()).zip(other()));
+            case "seen" -> seen(Chain.chain(source(data), other()).zip(other()));
+            case "eq" -> show(Chain.chain(source(data), other()).zip(other()).eq(Chain.chain(source(data), other()).zip(other()))) + " " + show(Chain.chain(source(data), other()).zip(other()).eq(Chain.chain(source(data), other()).zip(other()).skip(1L))) + " " + show(Chain.chain(source(data), other()).zip(other()).ne(Chain.chain(source(data), other()).zip(other()).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).zip(other()));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline318(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).enumerate().count());
+            case "last" -> show(Chain.chain(source(data), other()).enumerate().last());
+            case "nth0" -> show(Chain.chain(source(data), other()).enumerate().nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).enumerate().nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).enumerate());
+            case "drain" -> drain(Chain.chain(source(data), other()).enumerate());
+            case "seen" -> seen(Chain.chain(source(data), other()).enumerate());
+            case "eq" -> show(Chain.chain(source(data), other()).enumerate().eq(Chain.chain(source(data), other()).enumerate())) + " " + show(Chain.chain(source(data), other()).enumerate().eq(Chain.chain(source(data), other()).enumerate().skip(1L))) + " " + show(Chain.chain(source(data), other()).enumerate().ne(Chain.chain(source(data), other()).enumerate().take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).enumerate());
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline319(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).count());
+            case "last" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).map(v -> val(v) * 2));
+            case "drain" -> drain(Chain.chain(source(data), other()).map(v -> val(v) * 2));
+            case "seen" -> seen(Chain.chain(source(data), other()).map(v -> val(v) * 2));
+            case "eq" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).eq(Chain.chain(source(data), other()).map(v -> val(v) * 2))) + " " + show(Chain.chain(source(data), other()).map(v -> val(v) * 2).eq(Chain.chain(source(data), other()).map(v -> val(v) * 2).skip(1L))) + " " + show(Chain.chain(source(data), other()).map(v -> val(v) * 2).ne(Chain.chain(source(data), other()).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline320(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).eq(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0))) + " " + show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).eq(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).ne(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline321(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).eq(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7))) + " " + show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).eq(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).ne(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline322(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).eq(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3))) + " " + show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).eq(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).ne(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline323(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline324(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).peekable().count());
+            case "last" -> show(Chain.chain(source(data), other()).peekable().last());
+            case "nth0" -> show(Chain.chain(source(data), other()).peekable().nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).peekable().nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).peekable().all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).peekable().any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).peekable().position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).peekable());
+            case "drain" -> drain(Chain.chain(source(data), other()).peekable());
+            case "seen" -> seen(Chain.chain(source(data), other()).peekable());
+            case "eq" -> show(Chain.chain(source(data), other()).peekable().eq(Chain.chain(source(data), other()).peekable())) + " " + show(Chain.chain(source(data), other()).peekable().eq(Chain.chain(source(data), other()).peekable().skip(1L))) + " " + show(Chain.chain(source(data), other()).peekable().ne(Chain.chain(source(data), other()).peekable().take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).peekable());
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(Chain.chain(source(data), other()).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline325(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Chain.chain(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline326(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).skip(2L).count());
+            case "last" -> show(Zip.zip(source(data), other()).skip(2L).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).skip(2L).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).skip(2L).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).skip(2L).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).skip(2L).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).skip(2L).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).skip(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).skip(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).skip(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).skip(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).skip(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).skip(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).skip(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).skip(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).skip(2L));
+            case "drain" -> drain(Zip.zip(source(data), other()).skip(2L));
+            case "seen" -> seen(Zip.zip(source(data), other()).skip(2L));
+            case "eq" -> show(Zip.zip(source(data), other()).skip(2L).eq(Zip.zip(source(data), other()).skip(2L))) + " " + show(Zip.zip(source(data), other()).skip(2L).eq(Zip.zip(source(data), other()).skip(2L).skip(1L))) + " " + show(Zip.zip(source(data), other()).skip(2L).ne(Zip.zip(source(data), other()).skip(2L).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).skip(2L));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).skip(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).skip(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline327(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).take(2L).count());
+            case "last" -> show(Zip.zip(source(data), other()).take(2L).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).take(2L).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).take(2L).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).take(2L).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).take(2L).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).take(2L).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).take(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).take(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).take(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).take(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).take(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).take(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).take(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).take(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).take(2L));
+            case "drain" -> drain(Zip.zip(source(data), other()).take(2L));
+            case "seen" -> seen(Zip.zip(source(data), other()).take(2L));
+            case "eq" -> show(Zip.zip(source(data), other()).take(2L).eq(Zip.zip(source(data), other()).take(2L))) + " " + show(Zip.zip(source(data), other()).take(2L).eq(Zip.zip(source(data), other()).take(2L).skip(1L))) + " " + show(Zip.zip(source(data), other()).take(2L).ne(Zip.zip(source(data), other()).take(2L).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).take(2L));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).take(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).take(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline328(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).stepBy(2L).count());
+            case "last" -> show(Zip.zip(source(data), other()).stepBy(2L).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).stepBy(2L).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).stepBy(2L).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).stepBy(2L).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).stepBy(2L).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).stepBy(2L).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).stepBy(2L).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).stepBy(2L).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).stepBy(2L).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).stepBy(2L).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).stepBy(2L).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).stepBy(2L).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).stepBy(2L).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).stepBy(2L).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).stepBy(2L));
+            case "drain" -> drain(Zip.zip(source(data), other()).stepBy(2L));
+            case "seen" -> seen(Zip.zip(source(data), other()).stepBy(2L));
+            case "eq" -> show(Zip.zip(source(data), other()).stepBy(2L).eq(Zip.zip(source(data), other()).stepBy(2L))) + " " + show(Zip.zip(source(data), other()).stepBy(2L).eq(Zip.zip(source(data), other()).stepBy(2L).skip(1L))) + " " + show(Zip.zip(source(data), other()).stepBy(2L).ne(Zip.zip(source(data), other()).stepBy(2L).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).stepBy(2L));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).stepBy(2L).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).stepBy(2L).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline329(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).zip(other()).count());
+            case "last" -> show(Zip.zip(source(data), other()).zip(other()).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).zip(other()).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).zip(other()).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).zip(other()).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).zip(other()).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).zip(other()).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).zip(other()).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).zip(other()).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).zip(other()).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).zip(other()).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).zip(other()).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).zip(other()).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).zip(other()).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).zip(other()).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).zip(other()));
+            case "drain" -> drain(Zip.zip(source(data), other()).zip(other()));
+            case "seen" -> seen(Zip.zip(source(data), other()).zip(other()));
+            case "eq" -> show(Zip.zip(source(data), other()).zip(other()).eq(Zip.zip(source(data), other()).zip(other()))) + " " + show(Zip.zip(source(data), other()).zip(other()).eq(Zip.zip(source(data), other()).zip(other()).skip(1L))) + " " + show(Zip.zip(source(data), other()).zip(other()).ne(Zip.zip(source(data), other()).zip(other()).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).zip(other()));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).zip(other()).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).zip(other()).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline330(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).enumerate().count());
+            case "last" -> show(Zip.zip(source(data), other()).enumerate().last());
+            case "nth0" -> show(Zip.zip(source(data), other()).enumerate().nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).enumerate().nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).enumerate().all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).enumerate().any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).enumerate().position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).enumerate().find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).enumerate().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).enumerate().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).enumerate().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).enumerate().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).enumerate().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).enumerate().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).enumerate().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).enumerate());
+            case "drain" -> drain(Zip.zip(source(data), other()).enumerate());
+            case "seen" -> seen(Zip.zip(source(data), other()).enumerate());
+            case "eq" -> show(Zip.zip(source(data), other()).enumerate().eq(Zip.zip(source(data), other()).enumerate())) + " " + show(Zip.zip(source(data), other()).enumerate().eq(Zip.zip(source(data), other()).enumerate().skip(1L))) + " " + show(Zip.zip(source(data), other()).enumerate().ne(Zip.zip(source(data), other()).enumerate().take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).enumerate());
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).enumerate().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).enumerate().isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline331(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).count());
+            case "last" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).map(v -> val(v) * 2));
+            case "drain" -> drain(Zip.zip(source(data), other()).map(v -> val(v) * 2));
+            case "seen" -> seen(Zip.zip(source(data), other()).map(v -> val(v) * 2));
+            case "eq" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).eq(Zip.zip(source(data), other()).map(v -> val(v) * 2))) + " " + show(Zip.zip(source(data), other()).map(v -> val(v) * 2).eq(Zip.zip(source(data), other()).map(v -> val(v) * 2).skip(1L))) + " " + show(Zip.zip(source(data), other()).map(v -> val(v) * 2).ne(Zip.zip(source(data), other()).map(v -> val(v) * 2).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).map(v -> val(v) * 2));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).map(v -> val(v) * 2).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline332(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).count());
+            case "last" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0));
+            case "drain" -> drain(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0));
+            case "seen" -> seen(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0));
+            case "eq" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).eq(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0))) + " " + show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).eq(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).skip(1L))) + " " + show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).ne(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).filter(v -> val(v) % 2 != 0).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline333(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).count());
+            case "last" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7));
+            case "drain" -> drain(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7));
+            case "seen" -> seen(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7));
+            case "eq" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).eq(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7))) + " " + show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).eq(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).skip(1L))) + " " + show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).ne(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).takeWhile(v -> val(v) < 7).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline334(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).count());
+            case "last" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3));
+            case "drain" -> drain(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3));
+            case "seen" -> seen(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3));
+            case "eq" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).eq(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3))) + " " + show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).eq(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).skip(1L))) + " " + show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).ne(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).skipWhile(v -> val(v) < 3).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline335(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).count());
+            case "last" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "drain" -> drain(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "seen" -> seen(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "eq" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)))) + " " + show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).eq(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).skip(1L))) + " " + show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).ne(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).filterMap(v -> when(val(v) % 2 != 0, val(v) * 3)).isSortedByKey(v -> val(v) % 4));
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline336(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).peekable().count());
+            case "last" -> show(Zip.zip(source(data), other()).peekable().last());
+            case "nth0" -> show(Zip.zip(source(data), other()).peekable().nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).peekable().nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).peekable().all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).peekable().any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).peekable().position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).peekable().find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).peekable().fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).peekable().reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).peekable().findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).peekable().maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).peekable().minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).peekable().maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).peekable().minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).peekable());
+            case "drain" -> drain(Zip.zip(source(data), other()).peekable());
+            case "seen" -> seen(Zip.zip(source(data), other()).peekable());
+            case "eq" -> show(Zip.zip(source(data), other()).peekable().eq(Zip.zip(source(data), other()).peekable())) + " " + show(Zip.zip(source(data), other()).peekable().eq(Zip.zip(source(data), other()).peekable().skip(1L))) + " " + show(Zip.zip(source(data), other()).peekable().ne(Zip.zip(source(data), other()).peekable().take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).peekable());
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).peekable().isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).peekable().isSortedByKey(v -> val(v) % 4));
+            case "peek" -> peeked(Zip.zip(source(data), other()).peekable());
+            default -> throw new AssertionError("no generated end " + end);
+        };
+    }
+
+    private static String pipeline337(String end, int[] data) {
+        return switch (end) {
+            case "count" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).count());
+            case "last" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).last());
+            case "nth0" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(0L));
+            case "nth2" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).nth(2L));
+            case "all" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).all(v -> val(v) > 1));
+            case "any" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).any(v -> val(v) > 6));
+            case "position" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).position(v -> val(v) > 2));
+            case "find" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).find(v -> val(v) > 2));
+            case "fold" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).fold(0L, (sum, v) -> sum * 3 + val(v)));
+            case "reduce" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).reduce((a, b) -> val(a) >= val(b) ? a : b));
+            case "find_map" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).findMap(v -> when(val(v) > 2, val(v) * 2)));
+            case "max_by_key" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxByKey(v -> val(v) % 3));
+            case "min_by_key" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minByKey(v -> val(v) % 3));
+            case "max_by" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).maxBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "min_by" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).minBy((a, b) -> order(val(a) / 2, val(b) / 2)));
+            case "for_each" -> forEach(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "drain" -> drain(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "seen" -> seen(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "eq" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))))) + " " + show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).eq(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).skip(1L))) + " " + show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).ne(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).take(2L)));
+            case "by_ref" -> byRef(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))));
+            case "is_sorted_by" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedBy((a, b) -> val(a) <= val(b)));
+            case "is_sorted_by_key" -> show(Zip.zip(source(data), other()).flatMap(v -> other().take(Math.floorMod(val(v), 3L))).isSortedByKey(v -> val(v) % 4));
             default -> throw new AssertionError("no generated end " + end);
         };
     }

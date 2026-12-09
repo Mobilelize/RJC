@@ -2,11 +2,14 @@
 package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Rust's {@code core::iter::Chain}, which {@code Iterator::chain} returns.
@@ -33,5 +36,13 @@ public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> 
             a = null;
         }
         return b.next();
+    }
+
+    /**
+     * {@code core::iter::chain}: the items of a, then those of b.
+     */
+    @Rust("core::iter::chain")
+    public static <T, A extends Iterator<T, A>, B extends Iterator<T, B>> Chain<T, A, B> chain(IntoIterator<T, A> a, IntoIterator<T, B> b) {
+        return new Chain<>(a.intoIter(), b.intoIter());
     }
 }

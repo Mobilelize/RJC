@@ -2,7 +2,9 @@
 package dev.rjc.rust.core.ops;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.primitive.I8;
 import dev.rjc.rust.core.option.Option;
@@ -203,5 +205,89 @@ public final class RangeInclusiveI8 implements DoubleEndedIterator<Byte, RangeIn
         byte total = 1;
         for (Option<Byte> item = next(); item.isSome(); item = next()) total = I8.mul(total, item.unwrap());
         return total;
+    }
+
+    /**
+     * {@code core::iter::Iterator::partial_cmp} for {@code RangeInclusive<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::partial_cmp", part = "RangeInclusive<i8>", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    public <J extends Iterator<Byte, J>> Option<Ordering> partialCmp(IntoIterator<Byte, J> other) {
+        J right = other.intoIter();
+        for (Option<Byte> item = next(); item.isSome(); item = next()) {
+            Option<Byte> theirs = right.next();
+            if (theirs.isNone()) return Option.some(Ordering.Greater);
+            byte a = item.unwrap(), b = theirs.unwrap();
+            int order = Long.compare((long) a, (long) b);
+            if (order != 0) return Option.some(order < 0 ? Ordering.Less : Ordering.Greater);
+        }
+        return Option.some(right.next().isNone() ? Ordering.Equal : Ordering.Less);
+    }
+
+    /**
+     * {@code core::iter::Iterator::cmp} for {@code RangeInclusive<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::cmp", part = "RangeInclusive<i8>", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    public <J extends Iterator<Byte, J>> Ordering cmp(IntoIterator<Byte, J> other) {
+        J right = other.intoIter();
+        for (Option<Byte> item = next(); item.isSome(); item = next()) {
+            Option<Byte> theirs = right.next();
+            if (theirs.isNone()) return Ordering.Greater;
+            byte a = item.unwrap(), b = theirs.unwrap();
+            int order = Long.compare((long) a, (long) b);
+            if (order != 0) return order < 0 ? Ordering.Less : Ordering.Greater;
+        }
+        return right.next().isNone() ? Ordering.Equal : Ordering.Less;
+    }
+
+    /**
+     * {@code core::iter::Iterator::lt} for {@code RangeInclusive<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::lt", part = "RangeInclusive<i8>", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    public <J extends Iterator<Byte, J>> boolean lt(IntoIterator<Byte, J> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Less;
+    }
+
+    /**
+     * {@code core::iter::Iterator::le} for {@code RangeInclusive<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::le", part = "RangeInclusive<i8>", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    public <J extends Iterator<Byte, J>> boolean le(IntoIterator<Byte, J> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Greater;
+    }
+
+    /**
+     * {@code core::iter::Iterator::gt} for {@code RangeInclusive<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::gt", part = "RangeInclusive<i8>", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    public <J extends Iterator<Byte, J>> boolean gt(IntoIterator<Byte, J> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() == Ordering.Greater;
+    }
+
+    /**
+     * {@code core::iter::Iterator::ge} for {@code RangeInclusive<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::ge", part = "RangeInclusive<i8>", adapted = "Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped")
+    public <J extends Iterator<Byte, J>> boolean ge(IntoIterator<Byte, J> other) {
+        Option<Ordering> order = partialCmp(other);
+        return order.isSome() && order.unwrap() != Ordering.Less;
+    }
+
+    /**
+     * {@code core::iter::Iterator::is_sorted} for {@code RangeInclusive<i8>}.
+     */
+    @Rust(value = "core::iter::Iterator::is_sorted", part = "RangeInclusive<i8>", adapted = "Rust moves the iterator; here it is left empty")
+    public boolean isSorted() {
+        Option<Byte> first = next();
+        if (first.isNone()) return true;
+        byte last = first.unwrap();
+        for (Option<Byte> item = next(); item.isSome(); item = next()) {
+            byte value = item.unwrap();
+            if (!(Long.compare((long) last, (long) value) <= 0)) return false;
+            last = value;
+        }
+        return true;
     }
 }

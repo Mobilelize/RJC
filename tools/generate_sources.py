@@ -33,7 +33,8 @@ VALUE = "Java has no associated type: the item is the boxed element type"
 CAPACITY = "the capacity grows as by push: Rust does not specify the capacity this leaves"
 USED = ("core::iter::Iterator::sum", "core::iter::Iterator::product", "core::clone::Clone::clone", "core::cmp::PartialEq::eq", "core::cmp::PartialEq::ne", "core::ops::RangeBounds::contains",
         "core::iter::ExactSizeIterator::len", "core::default::Default::default", f"{RANGE}::is_empty", f"{INCLUSIVE}::new", f"{INCLUSIVE}::is_empty", f"{ITERATOR}::next", f"{ITERATOR}::nth", f"{ITERATOR}::count", f"{ITERATOR}::last",
-        f"{ITERATOR}::max", f"{ITERATOR}::min", f"{DOUBLE_ENDED}::next_back", f"{DOUBLE_ENDED}::nth_back", INTO, FROM, EXTEND)
+        f"{ITERATOR}::max", f"{ITERATOR}::min", f"{DOUBLE_ENDED}::next_back", f"{DOUBLE_ENDED}::nth_back", INTO, FROM, EXTEND,
+        *(f"{ITERATOR}::{name}" for name in ("partial_cmp", "cmp", "lt", "le", "gt", "ge", "is_sorted")))
 
 
 def range_class(integer):
@@ -118,7 +119,60 @@ def sum_members(t, part):
     # Rust's sum of floats starts from -0.0, so that the sum of nothing and of -0.0 alone is -0.0.
     zero = ("-0.0f" if t.width == 32 else "-0.0") if families.is_float(t) else "0"
     return [member(f"{ITERATOR}::sum", part, f"public {c} sum()", body(zero, "add"), SUMMED),
-            member(f"{ITERATOR}::product", part, f"public {c} product()", body("1", "mul"), SUMMED)]
+            member(f"{ITERATOR}::product", part, f"public {c} product()", body("1", "mul"), SUMMED)] + order_members(t, part)
+
+
+ORDERED = ("Rust takes any IntoIterator whose items compare with these; here one of the same item type. "
+           "Rust moves both iterators; here they are left where the comparison stopped")
+# The functions of Iterator that order items. They are here, on the classes that know their element
+# type, and not in the Java interface: an unsigned item is carried by a signed Java box.
+ORDER_FUNCTIONS = ("partial_cmp", "cmp", "lt", "le", "gt", "ge", "is_sorted")
+
+
+def order_members(t, part):
+    """Iterator::partial_cmp, cmp (not for floats), lt, le, gt, ge and is_sorted, by Rust's order of the element type.
+
+    As Rust's iter_compare: one item of each at a time, the other's next called after this one's,
+    also once after this one ends; the first unequal pair decides, else the shorter is less."""
+    c, w = t.carrier, t.wrapper
+    floating = families.is_float(t)
+    if floating:
+        differ = ("if (a < b) return Option.some(Ordering.Less);\n            if (a > b) return Option.some(Ordering.Greater);\n"
+                  "            if (a != b) return Option.none();")
+        lower = "last <= value"
+    else:
+        differ = (f"int order = {t.compare('a', 'b')};\n"
+                  "            if (order != 0) return Option.some(order < 0 ? Ordering.Less : Ordering.Greater);")
+        lower = f"{t.compare('last', 'value')} <= 0"
+
+    def compare(result, differ, wrap):
+        return (f"J right = other.intoIter();\n        for (Option<{w}> item = next(); item.isSome(); item = next()) {{\n"
+                f"            Option<{w}> theirs = right.next();\n            if (theirs.isNone()) return {wrap('Ordering.Greater')};\n"
+                f"            {c} a = item.unwrap(), b = theirs.unwrap();\n            {differ}\n        }}\n"
+                f"        return {wrap('right.next().isNone() ? Ordering.Equal : Ordering.Less')};")
+
+    generic = f"<J extends Iterator<{w}, J>>"
+    members = [member(f"{ITERATOR}::partial_cmp", part, f"public {generic} Option<Ordering> partialCmp(IntoIterator<{w}, J> other)",
+                      compare("Option<Ordering>", differ, lambda value: f"Option.some({value})"), ORDERED)]
+    if not floating:
+        total = differ.replace("Option.some(order < 0 ? Ordering.Less : Ordering.Greater)", "order < 0 ? Ordering.Less : Ordering.Greater")
+        members.append(member(f"{ITERATOR}::cmp", part, f"public {generic} Ordering cmp(IntoIterator<{w}, J> other)",
+                              compare("Ordering", total, lambda value: value), ORDERED))
+    for name, test in (("lt", "order.unwrap() == Ordering.Less"), ("le", "order.unwrap() != Ordering.Greater"),
+                       ("gt", "order.unwrap() == Ordering.Greater"), ("ge", "order.unwrap() != Ordering.Less")):
+        members.append(member(f"{ITERATOR}::{name}", part, f"public {generic} boolean {name}(IntoIterator<{w}, J> other)",
+                              f"Option<Ordering> order = partialCmp(other);\n        return order.isSome() && {test};", ORDERED))
+    members.append(member(f"{ITERATOR}::is_sorted", part, "public boolean isSorted()",
+                          f"""Option<{w}> first = next();
+        if (first.isNone()) return true;
+        {c} last = first.unwrap();
+        for (Option<{w}> item = next(); item.isSome(); item = next()) {{
+            {c} value = item.unwrap();
+            if (!({lower})) return false;
+            last = value;
+        }}
+        return true;""", MOVED))
+    return members
 
 
 def iter_members(t):
@@ -532,7 +586,7 @@ def small(t):
 
 
 # Operations that need an integer element: a total order, %, ^.
-INTEGER_DATA_OPS = ("intomax", "intomin", "fromfilter", "zipslice")
+INTEGER_DATA_OPS = ("intomax", "intomin", "fromfilter", "zipslice", "slicecmpord", "intocmpord")
 
 
 def data_ops(t):
@@ -586,6 +640,11 @@ SMALL_OPS = [
     ("collect", DEBUG.replace("PIPE", "Vec::from_iter(r)"), "VEC.fromIter(r).toString()"),
     ("sum", 'format!("{:?}", r.sum::<TYPE>())', "TEXT(r.sum())"),
     ("product", 'format!("{:?}", r.product::<TYPE>())', "TEXT(r.product())"),
+    ("order", '{ let a = r.clone().partial_cmp(r.clone().rev()); let b = r.clone().cmp(r.clone().skip(2)); '
+              'let c = r.clone().lt(r.clone().skip(1)); let e = r.clone().ge(r.clone().rev()); '
+              'format!("{:?} {:?} {:?} {:?} {:?}", a, b, c, e, r.is_sorted()) }',
+     'ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) '
+     '+ " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted()'),
 ]
 DATA_OPS = [
     ("into", JOINED.replace("PIPE", "v.into_iter()"), "DRAIN(v.intoIter())"),
@@ -608,6 +667,22 @@ DATA_OPS = [
     ("chainvec", JOINED.replace("PIPE", "d.iter().copied().chain(v)"), "DRAIN(SLICE.of(d).iter().copied().chain(v))"),
     ("zipslice", JOINED.replace("PIPE", "v.into_iter().zip(d).map(|(a, b)| a ^ *b)"),
      "DRAIN(v.intoIter().zip(SLICE.of(d)).map(pair -> ({c}) (pair._0() ^ pair._1())))"),
+    # Against itself, a shorter and a reversed copy; for floats NaN has no order and -0.0 equals 0.0.
+    ("slicecmp", '{ let a = d.iter().partial_cmp(d.iter()); let b = d.iter().partial_cmp(d.iter().skip(1)); '
+                 'let c = d.iter().partial_cmp(d.iter().rev()); format!("{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}", a, b, c, '
+                 'd.iter().lt(d.iter().rev()), d.iter().le(d.iter().skip(1)), d.iter().gt(d.iter().rev()), d.iter().ge(d.iter()), '
+                 'd.iter().is_sorted()) }',
+     'ordered(SLICE.of(d).iter().partialCmp(SLICE.of(d).iter())) + " " + ordered(SLICE.of(d).iter().partialCmp(SLICE.of(d).iter().skip(1L))) '
+     '+ " " + ordered(SLICE.of(d).iter().partialCmp(SLICE.of(d).iter().rev())) + " " + SLICE.of(d).iter().lt(SLICE.of(d).iter().rev()) '
+     '+ " " + SLICE.of(d).iter().le(SLICE.of(d).iter().skip(1L)) + " " + SLICE.of(d).iter().gt(SLICE.of(d).iter().rev()) '
+     '+ " " + SLICE.of(d).iter().ge(SLICE.of(d).iter()) + " " + SLICE.of(d).iter().isSorted()'),
+    ("slicecmpord", 'format!("{:?} {:?}", d.iter().cmp(d.iter().rev()), d.iter().cmp(d.iter().skip(1)))',
+     'SLICE.of(d).iter().cmp(SLICE.of(d).iter().rev()) + " " + SLICE.of(d).iter().cmp(SLICE.of(d).iter().skip(1L))'),
+    ("intocmp", '{ let w = v.clone(); let a = v.clone().into_iter().partial_cmp(d.iter().copied().rev()); '
+                'format!("{:?} {:?} {:?}", a, w.into_iter().ge(d.iter().copied().skip(1)), v.into_iter().is_sorted()) }',
+     'var w = v.clone(); String a = ordered(v.clone().intoIter().partialCmp(SLICE.of(d).iter().rev())); '
+     'yield a + " " + w.intoIter().ge(SLICE.of(d).iter().skip(1L)) + " " + v.intoIter().isSorted();'),
+    ("intocmpord", 'format!("{:?}", v.into_iter().cmp(d.iter().copied().rev()))', 'v.intoIter().cmp(SLICE.of(d).iter().rev()).toString()'),
     ("extendslice", '{ let mut w = vec![1, 2]; w.extend(d); w.extend(v); format!("{:?} {}", w, w.len()) }', "extendedBoth(d, v)"),
     ("extend", '{ let mut w = vec![1, 2]; w.extend(d.iter().copied()); w.extend(d.iter().rev().copied().take(2)); '
                'format!("{:?} {}", w, w.len()) }', "extended(d)"),
@@ -772,6 +847,11 @@ class RustSourcesTest {{
         }}
         assertEquals({cases()}, cases);
     }}
+
+    /** An Option of an Ordering as Rust's Debug prints it. */
+    private static String ordered(Option<Ordering> order) {{
+        return order.isSome() ? "Some(" + order.unwrap() + ")" : "None";
+    }}
 {methods}}}
 """
 
@@ -803,6 +883,8 @@ class Generated:
         self.count = len(families.INTEGERS) * (9 + 10 + 4 + 3 + 1 + 4 + 4 + 1 + 8 + 4) + len(EXACT[False]) + len(EXACT[True])
         # A float type: IntoIter next and next_back, Vec's seven, the slice's into_iter, sum and product twice.
         self.count += len(families.FLOATS) * (2 + 7 + 1 + 4)
+        # ... and the order functions on the same four classes (two for a float type, without cmp).
+        self.count += len(families.INTEGERS) * 4 * len(ORDER_FUNCTIONS) + len(families.FLOATS) * 2 * (len(ORDER_FUNCTIONS) - 1)
         self.classes = len(self.rust_types)
         self.rows, self.types = native_rows(), native_types()
 

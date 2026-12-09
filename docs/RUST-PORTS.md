@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2250 | provided | has a Java counterpart (@Rust) |
+| 2284 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3478 | open | stable, safe, on every target, no Java counterpart yet |
+| 3444 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -35,22 +35,32 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::char::ParseCharError` | 0 of 0 | 0 of 0 |
 | `core::cmp::Ordering` | 12 of 12 | 12 of 12 |
 | `core::iter::Chain` | 0 of 0 | 0 of 0 |
+| `core::iter::Cloned` | 0 of 0 | 0 of 0 |
 | `core::iter::Copied` | 0 of 0 | 0 of 0 |
 | `core::iter::DoubleEndedIterator` | 4 of 5 | 4 of 6 |
+| `core::iter::Empty` | 0 of 0 | 0 of 0 |
 | `core::iter::Enumerate` | 0 of 0 | 0 of 1 |
 | `core::iter::Filter` | 0 of 0 | 0 of 0 |
 | `core::iter::FilterMap` | 0 of 0 | 0 of 0 |
+| `core::iter::FlatMap` | 0 of 0 | 0 of 0 |
+| `core::iter::FromFn` | 0 of 0 | 0 of 0 |
 | `core::iter::Fuse` | 0 of 0 | 0 of 0 |
 | `core::iter::Inspect` | 0 of 0 | 0 of 0 |
 | `core::iter::IntoIterator` | 1 of 3 | 1 of 3 |
-| `core::iter::Iterator` | 37 of 62 | 37 of 77 |
+| `core::iter::Iterator` | 51 of 62 | 51 of 77 |
 | `core::iter::Map` | 0 of 0 | 0 of 0 |
 | `core::iter::MapWhile` | 0 of 0 | 0 of 0 |
+| `core::iter::Once` | 0 of 0 | 0 of 0 |
+| `core::iter::OnceWith` | 0 of 0 | 0 of 0 |
 | `core::iter::Peekable` | 2 of 6 | 2 of 6 |
+| `core::iter::Repeat` | 0 of 0 | 0 of 0 |
+| `core::iter::RepeatN` | 0 of 0 | 0 of 0 |
+| `core::iter::RepeatWith` | 0 of 0 | 0 of 0 |
 | `core::iter::Rev` | 0 of 0 | 0 of 1 |
 | `core::iter::Skip` | 0 of 0 | 0 of 0 |
 | `core::iter::SkipWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::StepBy` | 0 of 0 | 0 of 0 |
+| `core::iter::Successors` | 0 of 0 | 0 of 0 |
 | `core::iter::Take` | 0 of 0 | 0 of 0 |
 | `core::iter::TakeWhile` | 0 of 0 | 0 of 0 |
 | `core::iter::Zip` | 0 of 0 | 0 of 0 |
@@ -1451,9 +1461,11 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | part: u8 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | part: usize |
 | `core::iter::Chain` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Cloned` | `dev.rjc.rust.core.iter.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Copied` | `dev.rjc.rust.core.iter.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::DoubleEndedIterator` | `dev.rjc.rust.core.iter.DoubleEndedIterator` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` |  |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Empty.nextBack` | part: Empty |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF32.nextBack` | part: IntoIter<f32> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF64.nextBack` | part: IntoIter<f64> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterI16.nextBack` | part: IntoIter<i16> |
@@ -1466,6 +1478,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU64.nextBack` | part: IntoIter<u64> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU8.nextBack` | part: IntoIter<u8> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterUSize.nextBack` | part: IntoIter<usize> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Once.nextBack` | part: Once |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.OnceWith.nextBack` | part: OnceWith |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI16.nextBack` | part: Range<i16> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI32.nextBack` | part: Range<i32> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI64.nextBack` | part: Range<i64> |
@@ -1486,6 +1500,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU64.nextBack` | part: RangeInclusive<u64> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveU8.nextBack` | part: RangeInclusive<u8> |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.nextBack` | part: RangeInclusive<usize> |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Repeat.nextBack` | part: Repeat |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.RepeatN.nextBack` | part: RepeatN |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Rev.nextBack` | part: Rev |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterF32.nextBack` | part: core::slice::Iter<f32>; adapted: the item is a &f32, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterF64.nextBack` | part: core::slice::Iter<f64>; adapted: the item is a &f64, returned or passed by value |
@@ -1534,6 +1550,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::nth_back` | `dev.rjc.rust.core.slice.IterUSize.nthBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
 | `core::iter::DoubleEndedIterator::rfind` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rfind` |  |
 | `core::iter::DoubleEndedIterator::rfold` | `dev.rjc.rust.core.iter.DoubleEndedIterator.rfold` |  |
+| `core::iter::Empty` | `dev.rjc.rust.core.iter.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Enumerate` | `dev.rjc.rust.core.iter.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI16.len` | part: Range<i16> |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI32.len` | part: Range<i32> |
@@ -1573,6 +1590,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
 | `core::iter::Filter` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FilterMap` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::FlatMap` | `dev.rjc.rust.core.iter.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::FromFn` | `dev.rjc.rust.core.iter.FromFn` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecF32.Float` | part: Vec<f32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecF64.Double` | part: Vec<f64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
@@ -1641,7 +1660,49 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU64.any` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::by_ref` | `dev.rjc.rust.core.iter.Iterator.byRef` |  |
 | `core::iter::Iterator::chain` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::cloned` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterI16.Short` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterI32.Integer` | part: IntoIter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterI64.Long` | part: IntoIter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterI8.Byte` | part: IntoIter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterISize.Long` | part: IntoIter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterU16.Character` | part: IntoIter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterU32.Integer` | part: IntoIter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterU64.Long` | part: IntoIter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterU8.Byte` | part: IntoIter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.alloc.vec.IntoIterUSize.Long` | part: IntoIter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeI16.Short` | part: Range<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeI32.Integer` | part: Range<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeI64.Long` | part: Range<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeI8.Byte` | part: Range<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeISize.Long` | part: Range<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeU16.Character` | part: Range<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeU32.Integer` | part: Range<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeU64.Long` | part: Range<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeU8.Byte` | part: Range<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeUSize.Long` | part: Range<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveI16.Short` | part: RangeInclusive<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveI32.Integer` | part: RangeInclusive<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveI64.Long` | part: RangeInclusive<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveI8.Byte` | part: RangeInclusive<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveISize.Long` | part: RangeInclusive<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveU16.Character` | part: RangeInclusive<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveU32.Integer` | part: RangeInclusive<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveU64.Long` | part: RangeInclusive<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveU8.Byte` | part: RangeInclusive<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.Long` | part: RangeInclusive<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterI16.Short` | part: core::slice::Iter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterI32.Integer` | part: core::slice::Iter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterI64.Long` | part: core::slice::Iter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterI8.Byte` | part: core::slice::Iter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterISize.Long` | part: core::slice::Iter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterU16.Character` | part: core::slice::Iter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterU32.Integer` | part: core::slice::Iter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterU64.Long` | part: core::slice::Iter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterU8.Byte` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::cmp` | `dev.rjc.rust.core.slice.IterUSize.Long` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::copied` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.iter.Iterator.count` |  |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeI16.count` | part: Range<i16>; adapted: Rust moves the iterator; here it is left empty |
@@ -1677,14 +1738,150 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterU8.count` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.slice.IterUSize.count` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::enumerate` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::eq` | `dev.rjc.rust.core.iter.Iterator.U` |  |
 | `core::iter::Iterator::filter` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::filter_map` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::find` | `dev.rjc.rust.core.iter.Iterator.find` |  |
 | `core::iter::Iterator::find_map` | `dev.rjc.rust.core.iter.Iterator.findMap` |  |
+| `core::iter::Iterator::flat_map` | `dev.rjc.rust.core.iter.Iterator.U` |  |
 | `core::iter::Iterator::fold` | `dev.rjc.rust.core.iter.Iterator.fold` |  |
 | `core::iter::Iterator::for_each` | `dev.rjc.rust.core.iter.Iterator.forEach` |  |
 | `core::iter::Iterator::fuse` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterF32.Float` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterF64.Double` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterI16.Short` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterI32.Integer` | part: IntoIter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterI64.Long` | part: IntoIter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterI8.Byte` | part: IntoIter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterISize.Long` | part: IntoIter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterU16.Character` | part: IntoIter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterU32.Integer` | part: IntoIter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterU64.Long` | part: IntoIter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterU8.Byte` | part: IntoIter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.alloc.vec.IntoIterUSize.Long` | part: IntoIter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeI16.Short` | part: Range<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeI32.Integer` | part: Range<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeI64.Long` | part: Range<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeI8.Byte` | part: Range<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeISize.Long` | part: Range<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeU16.Character` | part: Range<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeU32.Integer` | part: Range<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeU64.Long` | part: Range<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeU8.Byte` | part: Range<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeUSize.Long` | part: Range<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveI16.Short` | part: RangeInclusive<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveI32.Integer` | part: RangeInclusive<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveI64.Long` | part: RangeInclusive<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveI8.Byte` | part: RangeInclusive<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveISize.Long` | part: RangeInclusive<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveU16.Character` | part: RangeInclusive<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveU32.Integer` | part: RangeInclusive<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveU64.Long` | part: RangeInclusive<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveU8.Byte` | part: RangeInclusive<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.Long` | part: RangeInclusive<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterF32.Float` | part: core::slice::Iter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterF64.Double` | part: core::slice::Iter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterI16.Short` | part: core::slice::Iter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterI32.Integer` | part: core::slice::Iter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterI64.Long` | part: core::slice::Iter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterI8.Byte` | part: core::slice::Iter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterISize.Long` | part: core::slice::Iter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterU16.Character` | part: core::slice::Iter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterU32.Integer` | part: core::slice::Iter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterU64.Long` | part: core::slice::Iter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterU8.Byte` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::ge` | `dev.rjc.rust.core.slice.IterUSize.Long` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterF32.Float` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterF64.Double` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterI16.Short` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterI32.Integer` | part: IntoIter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterI64.Long` | part: IntoIter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterI8.Byte` | part: IntoIter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterISize.Long` | part: IntoIter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterU16.Character` | part: IntoIter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterU32.Integer` | part: IntoIter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterU64.Long` | part: IntoIter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterU8.Byte` | part: IntoIter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.alloc.vec.IntoIterUSize.Long` | part: IntoIter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeI16.Short` | part: Range<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeI32.Integer` | part: Range<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeI64.Long` | part: Range<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeI8.Byte` | part: Range<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeISize.Long` | part: Range<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeU16.Character` | part: Range<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeU32.Integer` | part: Range<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeU64.Long` | part: Range<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeU8.Byte` | part: Range<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeUSize.Long` | part: Range<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveI16.Short` | part: RangeInclusive<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveI32.Integer` | part: RangeInclusive<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveI64.Long` | part: RangeInclusive<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveI8.Byte` | part: RangeInclusive<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveISize.Long` | part: RangeInclusive<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveU16.Character` | part: RangeInclusive<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveU32.Integer` | part: RangeInclusive<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveU64.Long` | part: RangeInclusive<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveU8.Byte` | part: RangeInclusive<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.Long` | part: RangeInclusive<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterF32.Float` | part: core::slice::Iter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterF64.Double` | part: core::slice::Iter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterI16.Short` | part: core::slice::Iter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterI32.Integer` | part: core::slice::Iter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterI64.Long` | part: core::slice::Iter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterI8.Byte` | part: core::slice::Iter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterISize.Long` | part: core::slice::Iter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterU16.Character` | part: core::slice::Iter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterU32.Integer` | part: core::slice::Iter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterU64.Long` | part: core::slice::Iter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterU8.Byte` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::gt` | `dev.rjc.rust.core.slice.IterUSize.Long` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::inspect` | `dev.rjc.rust.core.iter.Iterator.T` |  |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterF32.isSorted` | part: IntoIter<f32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterF64.isSorted` | part: IntoIter<f64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI16.isSorted` | part: IntoIter<i16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI32.isSorted` | part: IntoIter<i32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI64.isSorted` | part: IntoIter<i64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI8.isSorted` | part: IntoIter<i8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterISize.isSorted` | part: IntoIter<isize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU16.isSorted` | part: IntoIter<u16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU32.isSorted` | part: IntoIter<u32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU64.isSorted` | part: IntoIter<u64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU8.isSorted` | part: IntoIter<u8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterUSize.isSorted` | part: IntoIter<usize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeI16.isSorted` | part: Range<i16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeI32.isSorted` | part: Range<i32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeI64.isSorted` | part: Range<i64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeI8.isSorted` | part: Range<i8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeISize.isSorted` | part: Range<isize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeU16.isSorted` | part: Range<u16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeU32.isSorted` | part: Range<u32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeU64.isSorted` | part: Range<u64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeU8.isSorted` | part: Range<u8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeUSize.isSorted` | part: Range<usize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveI16.isSorted` | part: RangeInclusive<i16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveI32.isSorted` | part: RangeInclusive<i32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveI64.isSorted` | part: RangeInclusive<i64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveI8.isSorted` | part: RangeInclusive<i8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveISize.isSorted` | part: RangeInclusive<isize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveU16.isSorted` | part: RangeInclusive<u16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveU32.isSorted` | part: RangeInclusive<u32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveU64.isSorted` | part: RangeInclusive<u64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveU8.isSorted` | part: RangeInclusive<u8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.isSorted` | part: RangeInclusive<usize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterF32.isSorted` | part: core::slice::Iter<f32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterF64.isSorted` | part: core::slice::Iter<f64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterI16.isSorted` | part: core::slice::Iter<i16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterI32.isSorted` | part: core::slice::Iter<i32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterI64.isSorted` | part: core::slice::Iter<i64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterI8.isSorted` | part: core::slice::Iter<i8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterISize.isSorted` | part: core::slice::Iter<isize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterU16.isSorted` | part: core::slice::Iter<u16>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterU32.isSorted` | part: core::slice::Iter<u32>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterU64.isSorted` | part: core::slice::Iter<u64>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterU8.isSorted` | part: core::slice::Iter<u8>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterUSize.isSorted` | part: core::slice::Iter<usize>; adapted: Rust moves the iterator; here it is left empty |
+| `core::iter::Iterator::is_sorted_by` | `dev.rjc.rust.core.iter.Iterator.isSortedBy` |  |
+| `core::iter::Iterator::is_sorted_by_key` | `dev.rjc.rust.core.iter.Iterator.isSortedByKey` |  |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.iter.Iterator.last` |  |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeI16.last` | part: Range<i16>; adapted: Rust moves the iterator; here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeI32.last` | part: Range<i32>; adapted: Rust moves the iterator; here it is left empty |
@@ -1718,6 +1915,94 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU64.last` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterU8.last` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.slice.IterUSize.last` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterF32.Float` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterF64.Double` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterI16.Short` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterI32.Integer` | part: IntoIter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterI64.Long` | part: IntoIter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterI8.Byte` | part: IntoIter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterISize.Long` | part: IntoIter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterU16.Character` | part: IntoIter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterU32.Integer` | part: IntoIter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterU64.Long` | part: IntoIter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterU8.Byte` | part: IntoIter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.alloc.vec.IntoIterUSize.Long` | part: IntoIter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeI16.Short` | part: Range<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeI32.Integer` | part: Range<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeI64.Long` | part: Range<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeI8.Byte` | part: Range<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeISize.Long` | part: Range<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeU16.Character` | part: Range<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeU32.Integer` | part: Range<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeU64.Long` | part: Range<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeU8.Byte` | part: Range<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeUSize.Long` | part: Range<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveI16.Short` | part: RangeInclusive<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveI32.Integer` | part: RangeInclusive<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveI64.Long` | part: RangeInclusive<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveI8.Byte` | part: RangeInclusive<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveISize.Long` | part: RangeInclusive<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveU16.Character` | part: RangeInclusive<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveU32.Integer` | part: RangeInclusive<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveU64.Long` | part: RangeInclusive<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveU8.Byte` | part: RangeInclusive<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.Long` | part: RangeInclusive<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterF32.Float` | part: core::slice::Iter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterF64.Double` | part: core::slice::Iter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterI16.Short` | part: core::slice::Iter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterI32.Integer` | part: core::slice::Iter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterI64.Long` | part: core::slice::Iter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterI8.Byte` | part: core::slice::Iter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterISize.Long` | part: core::slice::Iter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterU16.Character` | part: core::slice::Iter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterU32.Integer` | part: core::slice::Iter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterU64.Long` | part: core::slice::Iter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterU8.Byte` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::le` | `dev.rjc.rust.core.slice.IterUSize.Long` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterF32.Float` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterF64.Double` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterI16.Short` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterI32.Integer` | part: IntoIter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterI64.Long` | part: IntoIter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterI8.Byte` | part: IntoIter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterISize.Long` | part: IntoIter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterU16.Character` | part: IntoIter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterU32.Integer` | part: IntoIter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterU64.Long` | part: IntoIter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterU8.Byte` | part: IntoIter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.alloc.vec.IntoIterUSize.Long` | part: IntoIter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeI16.Short` | part: Range<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeI32.Integer` | part: Range<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeI64.Long` | part: Range<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeI8.Byte` | part: Range<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeISize.Long` | part: Range<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeU16.Character` | part: Range<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeU32.Integer` | part: Range<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeU64.Long` | part: Range<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeU8.Byte` | part: Range<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeUSize.Long` | part: Range<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveI16.Short` | part: RangeInclusive<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveI32.Integer` | part: RangeInclusive<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveI64.Long` | part: RangeInclusive<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveI8.Byte` | part: RangeInclusive<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveISize.Long` | part: RangeInclusive<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveU16.Character` | part: RangeInclusive<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveU32.Integer` | part: RangeInclusive<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveU64.Long` | part: RangeInclusive<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveU8.Byte` | part: RangeInclusive<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.Long` | part: RangeInclusive<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterF32.Float` | part: core::slice::Iter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterF64.Double` | part: core::slice::Iter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterI16.Short` | part: core::slice::Iter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterI32.Integer` | part: core::slice::Iter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterI64.Long` | part: core::slice::Iter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterI8.Byte` | part: core::slice::Iter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterISize.Long` | part: core::slice::Iter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterU16.Character` | part: core::slice::Iter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterU32.Integer` | part: core::slice::Iter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterU64.Long` | part: core::slice::Iter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterU8.Byte` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::lt` | `dev.rjc.rust.core.slice.IterUSize.Long` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::map` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::map_while` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::max` | `dev.rjc.rust.alloc.vec.IntoIterI16.max` | part: IntoIter<i16>; adapted: Rust moves the iterator; here it is left empty |
@@ -1804,12 +2089,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterUSize.min` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value; Rust moves the iterator, here it is left empty |
 | `core::iter::Iterator::min_by` | `dev.rjc.rust.core.iter.Iterator.minBy` |  |
 | `core::iter::Iterator::min_by_key` | `dev.rjc.rust.core.iter.Iterator.minByKey` |  |
+| `core::iter::Iterator::ne` | `dev.rjc.rust.core.iter.Iterator.U` |  |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Iterator.next` |  |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | part: Chain |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cloned.next` | part: Cloned |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | part: Copied |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Empty.next` | part: Empty |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Enumerate.Long` | part: Enumerate |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | part: Filter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FilterMap.next` | part: FilterMap |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FlatMap.next` | part: FlatMap |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FromFn.next` | part: FromFn |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Fuse.next` | part: Fuse |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Inspect.next` | part: Inspect |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterF32.next` | part: IntoIter<f32> |
@@ -1826,6 +2116,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterUSize.next` | part: IntoIter<usize> |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Map.next` | part: Map |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.MapWhile.next` | part: MapWhile |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Once.next` | part: Once |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.OnceWith.next` | part: OnceWith |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Peekable.next` | part: Peekable |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeI16.next` | part: Range<i16> |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeI32.next` | part: Range<i32> |
@@ -1847,10 +2139,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU64.next` | part: RangeInclusive<u64> |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveU8.next` | part: RangeInclusive<u8> |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.next` | part: RangeInclusive<usize> |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Repeat.next` | part: Repeat |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatN.next` | part: RepeatN |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatWith.next` | part: RepeatWith |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | part: Rev |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | part: Skip |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.SkipWhile.next` | part: SkipWhile |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.StepBy.next` | part: StepBy |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Successors.next` | part: Successors |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Take.next` | part: Take |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.TakeWhile.next` | part: TakeWhile |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Zip.T` | part: Zip |
@@ -1899,6 +2195,50 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU64.nth` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterU8.nth` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.slice.IterUSize.nth` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterF32.Float` | part: IntoIter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterF64.Double` | part: IntoIter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterI16.Short` | part: IntoIter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterI32.Integer` | part: IntoIter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterI64.Long` | part: IntoIter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterI8.Byte` | part: IntoIter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterISize.Long` | part: IntoIter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterU16.Character` | part: IntoIter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterU32.Integer` | part: IntoIter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterU64.Long` | part: IntoIter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterU8.Byte` | part: IntoIter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.alloc.vec.IntoIterUSize.Long` | part: IntoIter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeI16.Short` | part: Range<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeI32.Integer` | part: Range<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeI64.Long` | part: Range<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeI8.Byte` | part: Range<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeISize.Long` | part: Range<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeU16.Character` | part: Range<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeU32.Integer` | part: Range<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeU64.Long` | part: Range<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeU8.Byte` | part: Range<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeUSize.Long` | part: Range<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveI16.Short` | part: RangeInclusive<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveI32.Integer` | part: RangeInclusive<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveI64.Long` | part: RangeInclusive<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveI8.Byte` | part: RangeInclusive<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveISize.Long` | part: RangeInclusive<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveU16.Character` | part: RangeInclusive<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveU32.Integer` | part: RangeInclusive<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveU64.Long` | part: RangeInclusive<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveU8.Byte` | part: RangeInclusive<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.Long` | part: RangeInclusive<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterF32.Float` | part: core::slice::Iter<f32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterF64.Double` | part: core::slice::Iter<f64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterI16.Short` | part: core::slice::Iter<i16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterI32.Integer` | part: core::slice::Iter<i32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterI64.Long` | part: core::slice::Iter<i64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterI8.Byte` | part: core::slice::Iter<i8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterISize.Long` | part: core::slice::Iter<isize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterU16.Character` | part: core::slice::Iter<u16>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterU32.Integer` | part: core::slice::Iter<u32>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterU64.Long` | part: core::slice::Iter<u64>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterU8.Byte` | part: core::slice::Iter<u8>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
+| `core::iter::Iterator::partial_cmp` | `dev.rjc.rust.core.slice.IterUSize.Long` | part: core::slice::Iter<usize>; adapted: Rust takes any IntoIterator whose items compare with these; here one of the same item type. Rust moves both iterators; here they are left where the comparison stopped |
 | `core::iter::Iterator::peekable` | `dev.rjc.rust.core.iter.Iterator.T` |  |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.iter.Iterator.position` |  |
 | `core::iter::Iterator::position` | `dev.rjc.rust.core.slice.IterF32.position` | part: core::slice::Iter<f32>; adapted: the item is a &f32, returned or passed by value |
@@ -2011,16 +2351,32 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::zip` | `dev.rjc.rust.core.iter.Iterator.U` |  |
 | `core::iter::Map` | `dev.rjc.rust.core.iter.Map` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::MapWhile` | `dev.rjc.rust.core.iter.MapWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Once` | `dev.rjc.rust.core.iter.Once` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::OnceWith` | `dev.rjc.rust.core.iter.OnceWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Peekable` | `dev.rjc.rust.core.iter.Peekable` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Peekable::next_if` | `dev.rjc.rust.core.iter.Peekable.nextIf` |  |
 | `core::iter::Peekable::peek` | `dev.rjc.rust.core.iter.Peekable.peek` |  |
+| `core::iter::Repeat` | `dev.rjc.rust.core.iter.Repeat` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::RepeatN` | `dev.rjc.rust.core.iter.RepeatN` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::RepeatWith` | `dev.rjc.rust.core.iter.RepeatWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Rev` | `dev.rjc.rust.core.iter.Rev` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Skip` | `dev.rjc.rust.core.iter.Skip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::SkipWhile` | `dev.rjc.rust.core.iter.SkipWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::StepBy` | `dev.rjc.rust.core.iter.StepBy` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Successors` | `dev.rjc.rust.core.iter.Successors` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Take` | `dev.rjc.rust.core.iter.Take` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::TakeWhile` | `dev.rjc.rust.core.iter.TakeWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Zip` | `dev.rjc.rust.core.iter.Zip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::chain` | `dev.rjc.rust.core.iter.Chain.T` |  |
+| `core::iter::empty` | `dev.rjc.rust.core.iter.Empty.empty` |  |
+| `core::iter::from_fn` | `dev.rjc.rust.core.iter.FromFn.fromFn` |  |
+| `core::iter::once` | `dev.rjc.rust.core.iter.Once.once` |  |
+| `core::iter::once_with` | `dev.rjc.rust.core.iter.OnceWith.onceWith` |  |
+| `core::iter::repeat` | `dev.rjc.rust.core.iter.Repeat.repeat` | adapted: Java has no Clone: every item is the same Java value |
+| `core::iter::repeat_n` | `dev.rjc.rust.core.iter.RepeatN.repeatN` | adapted: Java has no Clone: every item is the same Java value |
+| `core::iter::repeat_with` | `dev.rjc.rust.core.iter.RepeatWith.repeatWith` |  |
+| `core::iter::successors` | `dev.rjc.rust.core.iter.Successors.successors` |  |
+| `core::iter::zip` | `dev.rjc.rust.core.iter.Zip.T` |  |
 | `core::num::FpCategory` | `dev.rjc.rust.core.num.FpCategory` |  |
 | `core::num::FpCategory::Infinite` | `dev.rjc.rust.core.num.FpCategory.Infinite` |  |
 | `core::num::FpCategory::Nan` | `dev.rjc.rust.core.num.FpCategory.Nan` |  |
@@ -6624,6 +6980,11 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` | `Option<T>()` | `Option<T>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Empty.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Once.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.OnceWith.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Repeat.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.RepeatN.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Rev.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI16.nextBack` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
@@ -6768,6 +7129,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU64.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterU8.any` | `boolean(Predicate<Byte>)` | `boolean(Predicate<Byte>)` | same |
 | `core::iter::Iterator::any` | `dev.rjc.rust.core.slice.IterUSize.any` | `boolean(Predicate<Long>)` | `boolean(Predicate<Long>)` | same |
+| `core::iter::Iterator::by_ref` | `dev.rjc.rust.core.iter.Iterator.byRef` | `S()` | `S()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.iter.Iterator.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeI16.count` | `long()` | `long()` | same |
 | `core::iter::Iterator::count` | `dev.rjc.rust.core.ops.RangeI32.count` | `long()` | `long()` | same |
@@ -6805,6 +7167,52 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::find_map` | `dev.rjc.rust.core.iter.Iterator.findMap` | `Option<B>(Function<T, Option<B>>)` | `Option<B>(Function<T,Option<B>>)` | same |
 | `core::iter::Iterator::fold` | `dev.rjc.rust.core.iter.Iterator.fold` | `B(B, BiFunction<B, T, B>)` | `B(B, BiFunction<B,T,B>)` | same |
 | `core::iter::Iterator::for_each` | `dev.rjc.rust.core.iter.Iterator.forEach` | `void(Consumer<T>)` | `void(Consumer<T>)` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterF32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterF64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI16.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterI8.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterISize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU16.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterU8.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.alloc.vec.IntoIterUSize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeI16.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeI32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeI64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeI8.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeISize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveI16.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveI32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveI64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveI8.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveISize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveU16.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveU32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveU64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveU8.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeU16.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeU32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeU64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeU8.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.ops.RangeUSize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterF32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterF64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterI16.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterI32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterI64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterI8.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterISize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterU16.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterU32.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterU64.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterU8.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted` | `dev.rjc.rust.core.slice.IterUSize.isSorted` | `boolean()` | `boolean()` | same |
+| `core::iter::Iterator::is_sorted_by` | `dev.rjc.rust.core.iter.Iterator.isSortedBy` | `boolean(BiPredicate<T, T>)` | `boolean(BiPredicate<T,T>)` | same |
+| `core::iter::Iterator::is_sorted_by_key` | `dev.rjc.rust.core.iter.Iterator.isSortedByKey` | `boolean(Function<T, K>)` | `boolean(Function<T,K>)` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.iter.Iterator.last` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeI16.last` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::Iterator::last` | `dev.rjc.rust.core.ops.RangeI32.last` | `Option<Integer>()` | `Option<Integer>()` | same |
@@ -6935,19 +7343,29 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cloned.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Empty.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FilterMap.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FlatMap.next` | `no rule: <U as IntoIterator>::Item: associated type` | `Option<U>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FromFn.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Fuse.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Inspect.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Iterator.next` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Map.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.MapWhile.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Once.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.OnceWith.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Peekable.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Repeat.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatN.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatWith.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.SkipWhile.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.StepBy.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Successors.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Take.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.TakeWhile.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeI16.next` | `Option<Short>()` | `Option<Short>()` | same |
@@ -7119,6 +7537,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::sum` | `dev.rjc.rust.core.slice.IterUSize.sum` | `S()` | `long()` | differs, stated |
 | `core::iter::Peekable::next_if` | `dev.rjc.rust.core.iter.Peekable.nextIf` | `no rule: I::Item: associated type; I::Item: associated type` | `Option<T>(Predicate<T>)` | differs, stated |
 | `core::iter::Peekable::peek` | `dev.rjc.rust.core.iter.Peekable.peek` | `no rule: I::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::empty` | `dev.rjc.rust.core.iter.Empty.empty` | `Empty<T>()` | `Empty<T>()` | same |
+| `core::iter::from_fn` | `dev.rjc.rust.core.iter.FromFn.fromFn` | `FromFn<Supplier<Option<T>>>(Supplier<Option<T>>)` | `FromFn<T>(Supplier<Option<T>>)` | differs, stated |
+| `core::iter::once` | `dev.rjc.rust.core.iter.Once.once` | `Once<T>(T)` | `Once<T>(T)` | same |
+| `core::iter::once_with` | `dev.rjc.rust.core.iter.OnceWith.onceWith` | `OnceWith<Supplier<A>>(Supplier<A>)` | `OnceWith<T>(Supplier<T>)` | differs, stated |
+| `core::iter::repeat` | `dev.rjc.rust.core.iter.Repeat.repeat` | `Repeat<T>(T)` | `Repeat<T>(T)` | same |
+| `core::iter::repeat_n` | `dev.rjc.rust.core.iter.RepeatN.repeatN` | `RepeatN<T>(T, long)` | `RepeatN<T>(T, long)` | same |
+| `core::iter::repeat_with` | `dev.rjc.rust.core.iter.RepeatWith.repeatWith` | `RepeatWith<Supplier<A>>(Supplier<A>)` | `RepeatWith<T>(Supplier<T>)` | differs, stated |
+| `core::iter::successors` | `dev.rjc.rust.core.iter.Successors.successors` | `Successors<T, Function<T, Option<T>>>(Option<T>, Function<T, Option<T>>)` | `Successors<T>(Option<T>, Function<T,Option<T>>)` | differs, stated |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI128.get` | `I128()` | `I128()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI16.get` | `short()` | `short()` | same |
 | `core::num::NonZero::get` | `dev.rjc.rust.core.num.NonZeroI32.get` | `int()` | `int()` | same |
@@ -9963,7 +10389,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1308 exactly and 3151 with notes; 15426 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1315 exactly and 3153 with notes; 15417 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

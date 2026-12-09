@@ -104,6 +104,41 @@ CONSUMERS = {
         }
         return best;"""),
     "for_each": ("void forEach(Consumer<T> f)", "for (Option<T> item = next(); item.isSome(); item = next()) f.accept(item.unwrap());"),
+    # Rust reads both one item at a time and stops at the first difference; the other's next is
+    # called after this one's, also when this one has ended.
+    "eq": ("<U, J extends Iterator<U, J>> boolean eq(IntoIterator<U, J> other)", """J right = other.intoIter();
+        while (true) {
+            Option<T> left = next();
+            Option<U> item = right.next();
+            if (left.isNone()) return item.isNone();
+            if (item.isNone() || !RustItems.equal(left.unwrap(), item.unwrap())) return false;
+        }"""),
+    "ne": ("<U, J extends Iterator<U, J>> boolean ne(IntoIterator<U, J> other)", "return !eq(other);"),
+    "is_sorted_by": ("boolean isSortedBy(BiPredicate<T, T> compare)", """Option<T> first = next();
+        if (first.isNone()) return true;
+        T last = first.unwrap();
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            if (!compare.test(last, item.unwrap())) return false;
+            last = item.unwrap();
+        }
+        return true;"""),
+    # Rust: self.map(f).is_sorted(), each key <= the next by partial_cmp; a NaN key is not.
+    "is_sorted_by_key": ("<K extends Comparable<? super K>> boolean isSortedByKey(Function<T, K> f)", """Option<T> first = next();
+        if (first.isNone()) return true;
+        K last = f.apply(first.unwrap());
+        for (Option<T> item = next(); item.isSome(); item = next()) {
+            K key = f.apply(item.unwrap());
+            int order = RustItems.partialCompare(last, key);
+            if (order != -1 && order != 0) return false;
+            last = key;
+        }
+        return true;"""),
+    "by_ref": ("S byRef()", "return self();"),
+}
+# What a consumer does differently from Rust, beyond the item type.
+CONSUMER_NOTES = {
+    "by_ref": "Rust returns a &mut to the iterator; here the iterator itself, which an adapter made from it then reads",
+    "is_sorted_by_key": "Rust's key is any PartialOrd; here a Comparable, compared as Rust's partial_cmp (a NaN key is unordered)",
 }
 
 
@@ -153,7 +188,15 @@ ADAPTERS = [
             if (item.isSome()) return item;
             a = null;
         }
-        return b.next();"""),
+        return b.next();""", extra="""
+    /**
+     * {@code core::iter::chain}: the items of a, then those of b.
+     */
+    @Rust("core::iter::chain")
+    public static <T, A extends Iterator<T, A>, B extends Iterator<T, B>> Chain<T, A, B> chain(IntoIterator<T, A> a, IntoIterator<T, B> b) {
+        return new Chain<>(a.intoIter(), b.intoIter());
+    }
+"""),
     Adapter("enumerate", "Enumerate", "I extends Iterator<T, I>", "Enumerate<T, S> enumerate()", "new Enumerate<>(self())",
             "private final I iter;\n    private long count;", "Enumerate(I iter) {\n        this.iter = iter;\n    }",
             """Option<T> item = iter.next();
@@ -166,7 +209,15 @@ ADAPTERS = [
         if (left.isNone()) return Option.none();
         Option<U> right = b.next();
         if (right.isNone()) return Option.none();
-        return Option.some(new Tuple2<>(left.unwrap(), right.unwrap()));"""),
+        return Option.some(new Tuple2<>(left.unwrap(), right.unwrap()));""", extra="""
+    /**
+     * {@code core::iter::zip}: pairs of the items of a and b, until either ends.
+     */
+    @Rust("core::iter::zip")
+    public static <T, U, A extends Iterator<T, A>, B extends Iterator<U, B>> Zip<T, U, A, B> zip(IntoIterator<T, A> a, IntoIterator<U, B> b) {
+        return new Zip<>(a.intoIter(), b.intoIter());
+    }
+"""),
     Adapter("map", "Map", "B, I extends Iterator<T, I>", "<B> Map<T, B, S> map(Function<T, B> f)", "new Map<>(self(), f)",
             "private final I iter;\n    private final Function<T, B> f;",
             "Map(I iter, Function<T, B> f) {\n        this.iter = iter;\n        this.f = f;\n    }",
@@ -177,6 +228,25 @@ ADAPTERS = [
             "return iter.find(predicate);"),
     Adapter("copied", "Copied", "I extends Iterator<T, I>", "Copied<T, S> copied()", "new Copied<>(self())",
             "private final I iter;", "Copied(I iter) {\n        this.iter = iter;\n    }", "return iter.next();"),
+    Adapter("cloned", "Cloned", "I extends Iterator<T, I>", "Cloned<T, S> cloned()", "new Cloned<>(self())",
+            "private final I iter;", "Cloned(I iter) {\n        this.iter = iter;\n    }", "return iter.next();",
+            "Java has no Clone: the item is the same Java value"),
+    # Rust keeps the iterator of the current item until it ends, then takes the next item.
+    Adapter("flat_map", "FlatMap", "U, J extends Iterator<U, J>, I extends Iterator<T, I>",
+            "<U, J extends Iterator<U, J>> FlatMap<T, U, J, S> flatMap(Function<T, ? extends IntoIterator<U, J>> f)",
+            "new FlatMap<>(self(), f)",
+            "private final I iter;\n    private final Function<T, ? extends IntoIterator<U, J>> f;\n    private J current;",
+            "FlatMap(I iter, Function<T, ? extends IntoIterator<U, J>> f) {\n        this.iter = iter;\n        this.f = f;\n    }",
+            """while (true) {
+            if (current != null) {
+                Option<U> item = current.next();
+                if (item.isSome()) return item;
+                current = null;
+            }
+            Option<T> outer = iter.next();
+            if (outer.isNone()) return Option.none();
+            current = f.apply(outer.unwrap()).intoIter();
+        }"""),
     Adapter("take_while", "TakeWhile", "I extends Iterator<T, I>", "TakeWhile<T, S> takeWhile(Predicate<T> predicate)",
             "new TakeWhile<>(self(), predicate)",
             "private final I iter;\n    private final Predicate<T> predicate;\n    private boolean done;",
@@ -250,13 +320,111 @@ ADAPTERS = [
 """),
 ]
 # The item of an adapter, where it is not T.
-ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B"}
+ITEMS = {"Enumerate": "Tuple2<Long, T>", "Zip": "Tuple2<T, U>", "Map": "B", "MapWhile": "B", "FilterMap": "B", "FlatMap": "U"}
 IMPORTS = """import dev.rjc.runtime.Option;
+import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
+"""
+
+
+class Source:
+    """An iterator that no other iterator feeds: the function of core::iter that makes it and its class."""
+
+    def __init__(self, function, name, declaration, creation, fields, next_body, back=False, note=""):
+        self.function, self.name, self.declaration, self.creation = function, name, declaration, creation
+        self.fields, self.next_body, self.back, self.note = fields, next_body, back, note
+
+    @property
+    def rust(self):
+        return f"core::iter::{self.name}"
+
+
+CLONE = "Java has no Clone: every item is the same Java value"
+# A double-ended source yields the same items from its end; for these, in the same order.
+SOURCES_ITER = [
+    Source("empty", "Empty", "<T> Empty<T> empty()", "new Empty<>()", "", "return Option.none();", back=True),
+    Source("once", "Once", "<T> Once<T> once(T value)", "new Once<>(Option.some(value))",
+           "private Option<T> value;", """Option<T> item = value;
+        value = Option.none();
+        return item;""", back=True),
+    Source("once_with", "OnceWith", "<T> OnceWith<T> onceWith(Supplier<T> make)", "new OnceWith<>(make)",
+           "private Supplier<T> make;      // null once called", """if (make == null) return Option.none();
+        Supplier<T> called = make;
+        make = null;
+        return Option.some(called.get());""", back=True),
+    Source("repeat", "Repeat", "<T> Repeat<T> repeat(T elt)", "new Repeat<>(elt)", "private final T elt;",
+           "return Option.some(elt);", back=True, note=CLONE),
+    # The count is a usize: compared with zero and decremented, it is unsigned.
+    Source("repeat_n", "RepeatN", "<T> RepeatN<T> repeatN(T element, long count)", "new RepeatN<>(element, count)",
+           "private final T element;\n    private long count;", """if (count == 0) return Option.none();
+        count--;
+        return Option.some(element);""", back=True, note=CLONE),
+    Source("repeat_with", "RepeatWith", "<T> RepeatWith<T> repeatWith(Supplier<T> repeater)", "new RepeatWith<>(repeater)",
+           "private final Supplier<T> repeater;", "return Option.some(repeater.get());", back=False),
+    Source("from_fn", "FromFn", "<T> FromFn<T> fromFn(Supplier<Option<T>> f)", "new FromFn<>(f)",
+           "private final Supplier<Option<T>> f;", "return f.get();"),
+    # Rust takes the next item first and computes the one after from it.
+    Source("successors", "Successors", "<T> Successors<T> successors(Option<T> first, Function<T, Option<T>> succ)",
+           "new Successors<>(first, succ)", "private Option<T> following;\n    private final Function<T, Option<T>> succ;",
+           """if (following.isNone()) return following;
+        T item = following.unwrap();
+        following = succ.apply(item);
+        return Option.some(item);"""),
+]
+
+
+def source_class(source):
+    interface = "DoubleEndedIterator" if source.back else "Iterator"
+    # The private constructor takes every field, in order.
+    fields = [field[:-1] for field in re.findall(r"private (?:final )?([^;]*;)", source.fields)]
+    parameters = ", ".join(fields)
+    constructor = "".join(f"\n        this.{field.split()[-1]} = {field.split()[-1]};" for field in fields)
+    back = f"""
+    /**
+     * {{@code {DOUBLE_ENDED}::next_back}} for {{@code {source.rust}}}.
+     */
+    @Rust(value = "{DOUBLE_ENDED}::next_back", part = "{source.name}")
+    @Override public Option<T> nextBack() {{
+        return next();
+    }}
+""" if source.back else ""
+    tag = f'@Rust(value = "core::iter::{source.function}", adapted = "{source.note}")' if source.note else f'@Rust("core::iter::{source.function}")'
+    creation = source.creation
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+{IMPORTS}
+/**
+ * Rust's {{@code {source.rust}}}, which {{@code core::iter::{source.function}}} returns.
+ */
+@Rust(value = "{source.rust}", adapted = "{ITEM}")
+public final class {source.name}<T> implements {interface}<T, {source.name}<T>> {{
+    {source.fields}
+
+    private {source.name}({parameters}) {{{constructor}
+    }}
+
+    /**
+     * {{@code core::iter::{source.function}}}.
+     */
+    {tag}
+    public static {source.declaration} {{
+        return {creation};
+    }}
+
+    /**
+     * {{@code {ITERATOR}::next}} for {{@code {source.rust}}}.
+     */
+    @Rust(value = "{ITERATOR}::next", part = "{source.name}")
+    @Override public Option<T> next() {{
+        {source.next_body}
+    }}
+{back}}}
 """
 
 
@@ -270,7 +438,8 @@ def iterator_interface(items):
     for name in list(CONSUMERS) + [adapter.function for adapter in ADAPTERS] + ["next"]:
         if not families.usable(items, f"{ITERATOR}::{name}"):
             raise ValueError(f"{ITERATOR}::{name} has a rule but is not a stable function on every packaged target")
-    methods = [method(f"{ITERATOR}::{name}", declaration, body) for name, (declaration, body) in CONSUMERS.items()]
+    methods = [method(f"{ITERATOR}::{name}", declaration, body, CONSUMER_NOTES.get(name, ""))
+               for name, (declaration, body) in CONSUMERS.items()]
     methods += [method(f"{ITERATOR}::{adapter.function}", adapter.declaration, f"return {adapter.creation};",
                        MOVED + (f"; {adapter.panics}" if adapter.panics else "")) for adapter in ADAPTERS]
     return f"""{families.HEADER}package dev.rjc.rust;
@@ -461,8 +630,30 @@ STEPS = [
     ("inspect", ".inspect(|v| SEEN.with(|seen| seen.set(seen.get().wrapping_mul(7).wrapping_add(v.val()))))",
      ".inspect(v -> seen = seen * 7 + val(v))", None, None),
     ("peekable", ".peekable()", ".peekable()", None, None),
+    ("cloned", ".cloned()", ".cloned()", "element", "other"),
+    # Each item gives 0, 1 or 2 items of OTHER, so the inner iterators end at different places.
+    ("flatmap", ".flat_map(|v| OTHER.iter().take(v.val().rem_euclid(3) as usize))",
+     ".flatMap(v -> other().take(Math.floorMod(val(v), 3L)))", None, "element"),
 ]
-KINDS = ["skip2", "take2", "step2", "chain", "zip", "enumerate", "map", "filter", "rev", "takewhile", "skipwhile", "filtermap", "peekable"]
+KINDS = ["skip2", "take2", "step2", "chain", "zip", "enumerate", "map", "filter", "rev", "takewhile", "skipwhile", "filtermap", "peekable",
+         "flatmap"]
+# Iterators that no other feeds: (name, Rust, Java, item, double-ended in Java). Each is read from
+# data, so that the five sources give five different iterators.
+STARTS = [
+    ("empty", "core::iter::empty::<i32>()", "Empty.<Integer>empty()", "other", True),
+    ("once", "core::iter::once(data.len() as i32)", "Once.once(data.length)", "other", True),
+    ("oncewith", "core::iter::once_with(|| data.len() as i32 * 2)", "OnceWith.onceWith(() -> data.length * 2)", "other", True),
+    ("repeat", "core::iter::repeat(data.len() as i32).take(3)", "Repeat.repeat(data.length).take(3L)", "other", False),
+    ("repeatn", "core::iter::repeat_n(5i32, data.len())", "RepeatN.repeatN(5, (long) data.length)", "other", True),
+    ("repeatwith", "{ let mut n = 0i32; core::iter::repeat_with(move || { n += 2; n }).take(data.len()) }",
+     "RepeatWith.repeatWith(counter()).take((long) data.length)", "other", False),
+    ("fromfn", "{ let mut i = 0usize; core::iter::from_fn(move || { i += 1; data.get(i - 1).map(|v| v * 2) }) }",
+     "FromFn.fromFn(doubled(data))", "other", False),
+    ("successors", "core::iter::successors(data.first().copied(), |v: &i32| if v.abs() < 40 { Some(v * 2 + 1) } else { None })",
+     "Successors.successors(first(data), v -> Math.abs(v) < 40 ? Option.some(v * 2 + 1) : Option.<Integer>none())", "other", False),
+    ("chainfn", "core::iter::chain(data.iter(), OTHER.iter())", "Chain.chain(source(data), other())", "element", False),
+    ("zipfn", "core::iter::zip(data.iter(), OTHER.iter())", "Zip.zip(source(data), other())", "other", False),
+]
 # (name, Rust expression on PIPE, Java expression on PIPE)
 ENDS = [
     ("count", "format!(\"{:?}\", PIPE.count())", "show(PIPE.count())"),
@@ -489,6 +680,12 @@ ENDS = [
               "out.join(\";\") }", "drain(PIPE)"),
     # What inspect saw while the chain was read to its end; 0 for a chain without inspect.
     ("seen", "{ SEEN.with(|seen| seen.set(0)); let _ = PIPE.count(); format!(\"{:?}\", SEEN.with(|seen| seen.get())) }", "seen(PIPE)"),
+    ("eq", "format!(\"{:?} {:?} {:?}\", PIPE.eq(PIPE), PIPE.eq(PIPE.skip(1)), PIPE.ne(PIPE.take(2)))",
+     "show(PIPE.eq(PIPE)) + \" \" + show(PIPE.eq(PIPE.skip(1L))) + \" \" + show(PIPE.ne(PIPE.take(2L)))"),
+    ("by_ref", "{ let mut it = PIPE; let first: Vec<i64> = it.by_ref().take(2).map(|v| v.val()).collect(); "
+               "format!(\"{:?} {:?}\", first, it.count()) }", "byRef(PIPE)"),
+    ("is_sorted_by", "format!(\"{:?}\", PIPE.is_sorted_by(|a, b| a.val() <= b.val()))", "show(PIPE.isSortedBy((a, b) -> val(a) <= val(b)))"),
+    ("is_sorted_by_key", "format!(\"{:?}\", PIPE.is_sorted_by_key(|v| v.val() % 4))", "show(PIPE.isSortedByKey(v -> val(v) % 4))"),
 ]
 # Ends that need something of the chain: (name, Rust, Java, "ends" or the last step's name).
 SPECIAL_ENDS = [
@@ -510,9 +707,13 @@ def pipelines():
     """(name, Rust text, Java text): every step alone and every ordered pair of two kinds of step."""
     by_name = {step[0]: step for step in STEPS}
     chains = [[step] for step in STEPS] + [[by_name[first], by_name[second]] for first in KINDS for second in KINDS]
+    slice = ("", "data.iter()", "source(data)", "element", True)
+    # The slice with every chain; each other source alone and with one step of each kind.
+    started = [(slice, chain) for chain in chains] + [(start, []) for start in STARTS] \
+        + [(start, [by_name[kind]]) for start in STARTS for kind in KINDS]
     result = []
-    for chain in chains:
-        item, ends, rust, java = "element", True, "data.iter()", "source(data)"
+    for (prefix, rust, java, item, ends), chain in started:
+        # A double-ended source stays so only until a step other than rev.
         for name, rust_call, java_call, needs, after in chain:
             if needs == "element" and item != "element" or needs == "ends" and not ends:
                 break
@@ -520,7 +721,8 @@ def pipelines():
             item = after or item
             ends = ends and name == "rev"
         else:
-            result.append(("_".join(step[0] for step in chain), rust, java, (["ends"] if ends else []) + [chain[-1][0]]))
+            name = "_".join([prefix] * bool(prefix) + [step[0] for step in chain])
+            result.append((name, rust, java, (["ends"] if ends else []) + [chain[-1][0] if chain else prefix]))
     return result
 
 
@@ -685,6 +887,29 @@ class RustIterTest {{
         iterator.forEach(item -> out.add(val(item)));
         return out.toString();
     }}
+
+    /** Two items through by_ref, then what is left: Rust's it.by_ref().take(2) then it.count(). */
+    private static <T, S extends Iterator<T, S>> String byRef(Iterator<T, S> iterator) {{
+        var first = new ArrayList<Long>();
+        iterator.byRef().take(2L).forEach(item -> first.add(val(item)));
+        return first + " " + iterator.count();
+    }}
+
+    /** 2, 4, 6, ...: the closure of the Rust program's repeat_with. */
+    private static java.util.function.Supplier<Integer> counter() {{
+        int[] n = {{0}};
+        return () -> n[0] += 2;
+    }}
+
+    /** Each element times two, then None forever: the closure of the Rust program's from_fn. */
+    private static java.util.function.Supplier<Option<Integer>> doubled(int[] data) {{
+        int[] i = {{0}};
+        return () -> i[0]++ < data.length ? Option.some(data[i[0] - 1] * 2) : Option.none();
+    }}
+
+    private static Option<Integer> first(int[] data) {{
+        return data.length == 0 ? Option.none() : Option.some(data[0]);
+    }}
 {methods}}}
 """
 
@@ -786,6 +1011,19 @@ NATIVE_ITERATOR.update({
     "fuse": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Fuse<I>", "a0.fuse()"),
     "peekable": (0, True, ["I: Iterator"], ["a0: I"], "core::iter::Peekable<I>", "a0.peekable()"),
 })
+# Items compare by their Java values, as RustItems compares them on the JVM.
+JAVA_EQ = "Iterator<Item: RjcItem<Java: PartialEq>>"
+NATIVE_ITERATOR.update({
+    "eq": (1, True, [f"I: {JAVA_EQ}", f"U: IntoIterator<Item: RjcItem<Java = {JAVA_ITEM}>>"], ["a0: I", "a1: U"], "bool",
+           "a0.map(|item| RjcItem::java(item)).eq(a1.into_iter().map(|item| RjcItem::java(item)))"),
+    "ne": (1, True, [f"I: {JAVA_EQ}", f"U: IntoIterator<Item: RjcItem<Java = {JAVA_ITEM}>>"], ["a0: I", "a1: U"], "bool",
+           "a0.map(|item| RjcItem::java(item)).ne(a1.into_iter().map(|item| RjcItem::java(item)))"),
+    "isSortedBy": (1, True, [f"I: {COPIED}", f"F: FnMut({JAVA_ITEM}, {JAVA_ITEM}) -> bool"], ["a0: I", "mut a1: F"], "bool",
+                   "a0.is_sorted_by(|left, right| a1(RjcItem::java(*left), RjcItem::java(*right)))"),
+    "isSortedByKey": (1, True, [f"I: {ITEMS_OF}", "K: PartialOrd", f"F: FnMut({JAVA_ITEM}) -> K"], ["a0: I", "mut a1: F"], "bool",
+                      "a0.is_sorted_by_key(|item| a1(RjcItem::java(item)))"),
+    "cloned": (0, True, ["'a", "T: Clone + 'a", "I: Iterator<Item = &'a T>"], ["a0: I"], "core::iter::Cloned<I>", "a0.cloned()"),
+})
 # The functions an adapter class has of its own.
 NATIVE_OWN = {
     "Peekable": {
@@ -797,6 +1035,7 @@ NATIVE_OWN = {
 NATIVE_TYPES.update({
     "Fuse": ("core::iter::Fuse<{1}>", "Iterator::fuse({1})"),
     "Peekable": ("core::iter::Peekable<{1}>", "Iterator::peekable({1})"),
+    "Cloned": ("core::iter::Cloned<{1}>", "Iterator::cloned({1})"),
 })
 # The closure's type has no name: rustc infers that part of the type of a local.
 NATIVE_TYPES.update({
@@ -879,8 +1118,20 @@ class Generated:
                 if not families.usable(items, f"{adapter.rust}::{name}"):
                     raise ValueError(f"{adapter.rust}::{name} has a rule but is not a stable function on every packaged target")
         own = sum(adapter.extra.count("@Rust(") for adapter in ADAPTERS)
+        for adapter in ADAPTERS:
+            for path in re.findall(r'@Rust\("(core::iter::\w+)"\)', adapter.extra):
+                if not families.usable(items, path):
+                    raise ValueError(f"{path} has a rule but is not a stable function on every packaged target")
+        # The sources: the function that makes each, its next, and next_back where Rust has one.
+        for source in SOURCES_ITER:
+            for path in (source.rust, f"core::iter::{source.function}"):
+                if not families.usable(items, path):
+                    raise ValueError(f"{path} has a rule but is not stable on every packaged target")
+            self.files[JAVA / f"{source.name}.java"] = source_class(source)
+            self.rust_types[source.name] = source.rust
+        sourced = sum(2 + source.back for source in SOURCES_ITER)
         # ... and into_iter, of the trait and of every iterator.
-        self.rules = len(CONSUMERS) + len(ADAPTERS) + 5 + len(ADAPTERS) + 2 + own + 2
+        self.rules = len(CONSUMERS) + len(ADAPTERS) + 5 + len(ADAPTERS) + 2 + own + 2 + sourced
         self.count = self.rules + 1         # next of Iterator itself
         self.classes = len(self.rust_types)
         self.rows, self.types = native_rows(slice_iterators), native_types()

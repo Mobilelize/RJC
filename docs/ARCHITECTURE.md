@@ -455,6 +455,49 @@ in `tools/generate_vec.py`.
 Totals: 5,013 functions, 5,015 members callable natively, 447,440
 rustc cases.
 
+### D-2026-12-09-12 — Iterator batch: shared consumers and source iterators
+
+Implemented 2026-12-09. Work is now ranked by how many Rust items one rule
+unlocks (`rjc_dev.py ports --reach`), not by plan order. This batch is in
+`tools/generate_iter.py` and `tools/generate_sources.py`; 34 Rust items,
+336 Java functions, 10 classes.
+
+- **Consumers written once in `Iterator`** (every iterator class has
+  them): `eq`, `ne`, `is_sorted_by`, `is_sorted_by_key`, `by_ref`. Items
+  compare by Rust's rules through `dev.rjc.runtime.RustItems` (support
+  code, not a port): NaN equals nothing, `-0.0 == 0.0`, tuples by
+  component, a NaN key is unordered.
+- **Adapters:** `cloned` (`Cloned`), `flat_map` (`FlatMap`).
+- **Sources and free functions:** `empty`, `once`, `once_with`,
+  `repeat`, `repeat_n`, `repeat_with`, `from_fn`, `successors`, each a
+  class with its function as a static method; `chain` and `zip` as
+  static methods of `Chain` and `Zip`. `Empty`, `Once`, `OnceWith`,
+  `Repeat` and `RepeatN` are double-ended, as in Rust.
+- **Item ordering on element-typed classes** (`generate_sources.order_members`):
+  `partial_cmp`, `cmp` (not for floats, which are not `Ord`), `lt`,
+  `le`, `gt`, `ge` and `is_sorted` on every slice `Iter*`, `IntoIter*`,
+  `Range*` and `RangeInclusive*` class: 304 functions from one rule.
+  They are not in `Iterator`: an unsigned item is carried by a signed
+  Java box, so a generic order would be wrong for `u32` items. The
+  comparison follows Rust's `iter_compare` (the other's `next` after
+  this one's, once more after this one ends). Verified on every element
+  type, including `[255, 0, 1, 255]` for `u8`, NaN (`None`) and
+  `-0.0 == 0.0`; 1,170 more rustc cases (470,175 in all).
+- **Adapted:** `repeat`, `repeat_n` and `cloned` yield the same Java
+  value each time (Java has no `Clone`); for a mutable Java class every
+  item is one object. `by_ref` returns the iterator itself.
+- **Verified.** The differential test now also starts from each of the
+  ten sources, alone and with one step of each kind, and ends every
+  chain with the new consumers. That adds 21,565 rustc cases (469,005
+  in all; `rust-iter.tsv` has 37,405), all equal on the JVM. Native
+  rows: `eq`, `ne`, `isSortedBy`, `isSortedByKey`, `cloned` (5,022
+  members callable natively).
+- **Still open in `core::iter`** (29): `size_hint`,
+  `try_fold`/`try_for_each` (`Try`), `collect`/`partition`/`unzip`
+  (`FromIterator`/`Extend` targets), `cycle` (needs `Clone` of the
+  iterator), `scan`, `flatten`, `rposition`, and the `Peekable`
+  extras.
+
 ### D-2026-12-09-11 — `String` results of native methods
 
 Implemented 2026-12-09. An exported native method may return

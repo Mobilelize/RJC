@@ -1,0 +1,78 @@
+package dev.rjc.runtime;
+
+import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.primitive.Tuple3;
+import dev.rjc.rust.primitive.Tuple4;
+import java.util.Objects;
+
+/**
+ * Rust's {@code PartialEq} and {@code PartialOrd} on the Java value of an item, for the functions of
+ * {@code Iterator} that are written once for every item type ({@code eq}, {@code is_sorted_by_key}).
+ *
+ * <p>A float compares as Rust compares it, not as {@link Float#equals}: NaN equals nothing and has no
+ * order, and {@code -0.0} equals {@code 0.0}. A tuple compares component by component. Any other
+ * value compares by {@link Object#equals} and {@link Comparable#compareTo}. An unsigned integer is
+ * carried by a signed Java type, whose order is not Rust's: the functions that order items are
+ * therefore on the classes that know their element type, and only keys a caller computes reach
+ * {@link #partialCompare}.
+ */
+public final class RustItems {
+    private RustItems() {}
+
+    /** What {@link #partialCompare} returns for two values without an order: Rust's {@code None}. */
+    public static final int UNORDERED = 2;
+
+    /** Rust's {@code ==} on two item values. */
+    public static boolean equal(Object left, Object right) {
+        if (left instanceof Float && right instanceof Float) return (Float) left == ((Float) right).floatValue();
+        if (left instanceof Double && right instanceof Double) return (Double) left == ((Double) right).doubleValue();
+        if (left instanceof Tuple2 && right instanceof Tuple2) {
+            Tuple2<?, ?> a = (Tuple2<?, ?>) left, b = (Tuple2<?, ?>) right;
+            return equal(a._0(), b._0()) && equal(a._1(), b._1());
+        }
+        if (left instanceof Tuple3 && right instanceof Tuple3) {
+            Tuple3<?, ?, ?> a = (Tuple3<?, ?, ?>) left, b = (Tuple3<?, ?, ?>) right;
+            return equal(a._0(), b._0()) && equal(a._1(), b._1()) && equal(a._2(), b._2());
+        }
+        if (left instanceof Tuple4 && right instanceof Tuple4) {
+            Tuple4<?, ?, ?, ?> a = (Tuple4<?, ?, ?, ?>) left, b = (Tuple4<?, ?, ?, ?>) right;
+            return equal(a._0(), b._0()) && equal(a._1(), b._1()) && equal(a._2(), b._2()) && equal(a._3(), b._3());
+        }
+        return Objects.equals(left, right);
+    }
+
+    /** Rust's {@code partial_cmp} on two values: -1, 0 or 1, or {@link #UNORDERED}. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static int partialCompare(Object left, Object right) {
+        if (left instanceof Float && right instanceof Float) {
+            float a = (Float) left, b = (Float) right;
+            return a < b ? -1 : a > b ? 1 : a == b ? 0 : UNORDERED;
+        }
+        if (left instanceof Double && right instanceof Double) {
+            double a = (Double) left, b = (Double) right;
+            return a < b ? -1 : a > b ? 1 : a == b ? 0 : UNORDERED;
+        }
+        if (left instanceof Tuple2 && right instanceof Tuple2) {
+            Tuple2<?, ?> a = (Tuple2<?, ?>) left, b = (Tuple2<?, ?>) right;
+            return lexicographic(new Object[] {a._0(), a._1()}, new Object[] {b._0(), b._1()});
+        }
+        if (left instanceof Tuple3 && right instanceof Tuple3) {
+            Tuple3<?, ?, ?> a = (Tuple3<?, ?, ?>) left, b = (Tuple3<?, ?, ?>) right;
+            return lexicographic(new Object[] {a._0(), a._1(), a._2()}, new Object[] {b._0(), b._1(), b._2()});
+        }
+        if (left instanceof Tuple4 && right instanceof Tuple4) {
+            Tuple4<?, ?, ?, ?> a = (Tuple4<?, ?, ?, ?>) left, b = (Tuple4<?, ?, ?, ?>) right;
+            return lexicographic(new Object[] {a._0(), a._1(), a._2(), a._3()}, new Object[] {b._0(), b._1(), b._2(), b._3()});
+        }
+        if (left instanceof Comparable) return Integer.signum(((Comparable) left).compareTo(right));
+        throw new IllegalArgumentException("no order for " + (left == null ? "null" : left.getClass().getName()));
+    }
+
+    private static int lexicographic(Object[] left, Object[] right) {
+        for (int index = 0; index < left.length; index++) {
+            int order = partialCompare(left[index], right[index]);
+            if (order != 0) return order;
+        }
+        return 0;
+    }
+}

@@ -3104,852 +3104,994 @@ i8|steps	0
 i8|collect	0	[]
 i8|sum	0	0
 i8|product	0	1
+i8|order	0	Some(Equal) Equal false true true
 i8|to_drain	0	-128
 i8|to_rev	0	-128
 i8|to_steps	0	
 i8|to_collect	0	[-128]
 i8|to_sum	0	-128
 i8|to_product	0	-128
+i8|to_order	0	Some(Equal) Greater false true true
 i8|drain	1	-128
 i8|rev	1	-128
 i8|steps	1	
 i8|collect	1	[-128]
 i8|sum	1	-128
 i8|product	1	-128
+i8|order	1	Some(Equal) Greater false true true
 i8|to_drain	1	-128;-127
 i8|to_rev	1	-127;-128
 i8|to_steps	1	-127
 i8|to_collect	1	[-128, -127]
 i8|to_sum	1	panic
 i8|to_product	1	panic
+i8|to_order	1	Some(Less) Greater true false true
 i8|drain	2	
 i8|rev	2	
 i8|steps	2	
 i8|collect	2	[]
 i8|sum	2	0
 i8|product	2	1
+i8|order	2	Some(Equal) Equal false true true
 i8|to_drain	2	
 i8|to_rev	2	
 i8|to_steps	2	
 i8|to_collect	2	[]
 i8|to_sum	2	0
 i8|to_product	2	1
+i8|to_order	2	Some(Equal) Equal false true true
 i8|drain	3	
 i8|rev	3	
 i8|steps	3	
 i8|collect	3	[]
 i8|sum	3	0
 i8|product	3	1
+i8|order	3	Some(Equal) Equal false true true
 i8|to_drain	3	-127
 i8|to_rev	3	-127
 i8|to_steps	3	
 i8|to_collect	3	[-127]
 i8|to_sum	3	-127
 i8|to_product	3	-127
+i8|to_order	3	Some(Equal) Greater false true true
 i8|drain	4	
 i8|rev	4	
 i8|steps	4	
 i8|collect	4	[]
 i8|sum	4	0
 i8|product	4	1
+i8|order	4	Some(Equal) Equal false true true
 i8|to_drain	4	
 i8|to_rev	4	
 i8|to_steps	4	
 i8|to_collect	4	[]
 i8|to_sum	4	0
 i8|to_product	4	1
+i8|to_order	4	Some(Equal) Equal false true true
 i8|drain	5	
 i8|rev	5	
 i8|steps	5	
 i8|collect	5	[]
 i8|sum	5	0
 i8|product	5	1
+i8|order	5	Some(Equal) Equal false true true
 i8|to_drain	5	
 i8|to_rev	5	
 i8|to_steps	5	
 i8|to_collect	5	[]
 i8|to_sum	5	0
 i8|to_product	5	1
+i8|to_order	5	Some(Equal) Equal false true true
 i8|drain	6	
 i8|rev	6	
 i8|steps	6	
 i8|collect	6	[]
 i8|sum	6	0
 i8|product	6	1
+i8|order	6	Some(Equal) Equal false true true
 i8|to_drain	6	-3
 i8|to_rev	6	-3
 i8|to_steps	6	
 i8|to_collect	6	[-3]
 i8|to_sum	6	-3
 i8|to_product	6	-3
+i8|to_order	6	Some(Equal) Greater false true true
 i8|drain	7	-3;-2
 i8|rev	7	-2;-3
 i8|steps	7	-2
 i8|collect	7	[-3, -2]
 i8|sum	7	-5
 i8|product	7	6
+i8|order	7	Some(Less) Greater true false true
 i8|to_drain	7	-3;-2;-1
 i8|to_rev	7	-1;-2;-3
 i8|to_steps	7	-2
 i8|to_collect	7	[-3, -2, -1]
 i8|to_sum	7	-6
 i8|to_product	7	-6
+i8|to_order	7	Some(Less) Less true false true
 i8|drain	8	-3;-2;-1
 i8|rev	8	-1;-2;-3
 i8|steps	8	-2
 i8|collect	8	[-3, -2, -1]
 i8|sum	8	-6
 i8|product	8	-6
+i8|order	8	Some(Less) Less true false true
 i8|to_drain	8	-3;-2;-1;0
 i8|to_rev	8	0;-1;-2;-3
 i8|to_steps	8	-2;0
 i8|to_collect	8	[-3, -2, -1, 0]
 i8|to_sum	8	-6
 i8|to_product	8	0
+i8|to_order	8	Some(Less) Less true false true
 i8|drain	9	-3;-2;-1;0
 i8|rev	9	0;-1;-2;-3
 i8|steps	9	-2;0
 i8|collect	9	[-3, -2, -1, 0]
 i8|sum	9	-6
 i8|product	9	0
+i8|order	9	Some(Less) Less true false true
 i8|to_drain	9	-3;-2;-1;0;1
 i8|to_rev	9	1;0;-1;-2;-3
 i8|to_steps	9	-2;0
 i8|to_collect	9	[-3, -2, -1, 0, 1]
 i8|to_sum	9	-5
 i8|to_product	9	0
+i8|to_order	9	Some(Less) Less true false true
 i8|drain	10	-3;-2;-1;0;1;2
 i8|rev	10	2;1;0;-1;-2;-3
 i8|steps	10	-2;0;2
 i8|collect	10	[-3, -2, -1, 0, 1, 2]
 i8|sum	10	-3
 i8|product	10	0
+i8|order	10	Some(Less) Less true false true
 i8|to_drain	10	-3;-2;-1;0;1;2;3
 i8|to_rev	10	3;2;1;0;-1;-2;-3
 i8|to_steps	10	-2;0;2
 i8|to_collect	10	[-3, -2, -1, 0, 1, 2, 3]
 i8|to_sum	10	0
 i8|to_product	10	0
+i8|to_order	10	Some(Less) Less true false true
 i8|drain	11	
 i8|rev	11	
 i8|steps	11	
 i8|collect	11	[]
 i8|sum	11	0
 i8|product	11	1
+i8|order	11	Some(Equal) Equal false true true
 i8|to_drain	11	
 i8|to_rev	11	
 i8|to_steps	11	
 i8|to_collect	11	[]
 i8|to_sum	11	0
 i8|to_product	11	1
+i8|to_order	11	Some(Equal) Equal false true true
 i8|drain	12	
 i8|rev	12	
 i8|steps	12	
 i8|collect	12	[]
 i8|sum	12	0
 i8|product	12	1
+i8|order	12	Some(Equal) Equal false true true
 i8|to_drain	12	
 i8|to_rev	12	
 i8|to_steps	12	
 i8|to_collect	12	[]
 i8|to_sum	12	0
 i8|to_product	12	1
+i8|to_order	12	Some(Equal) Equal false true true
 i8|drain	13	
 i8|rev	13	
 i8|steps	13	
 i8|collect	13	[]
 i8|sum	13	0
 i8|product	13	1
+i8|order	13	Some(Equal) Equal false true true
 i8|to_drain	13	
 i8|to_rev	13	
 i8|to_steps	13	
 i8|to_collect	13	[]
 i8|to_sum	13	0
 i8|to_product	13	1
+i8|to_order	13	Some(Equal) Equal false true true
 i8|drain	14	
 i8|rev	14	
 i8|steps	14	
 i8|collect	14	[]
 i8|sum	14	0
 i8|product	14	1
+i8|order	14	Some(Equal) Equal false true true
 i8|to_drain	14	-1
 i8|to_rev	14	-1
 i8|to_steps	14	
 i8|to_collect	14	[-1]
 i8|to_sum	14	-1
 i8|to_product	14	-1
+i8|to_order	14	Some(Equal) Greater false true true
 i8|drain	15	-1
 i8|rev	15	-1
 i8|steps	15	
 i8|collect	15	[-1]
 i8|sum	15	-1
 i8|product	15	-1
+i8|order	15	Some(Equal) Greater false true true
 i8|to_drain	15	-1;0
 i8|to_rev	15	0;-1
 i8|to_steps	15	0
 i8|to_collect	15	[-1, 0]
 i8|to_sum	15	-1
 i8|to_product	15	0
+i8|to_order	15	Some(Less) Greater true false true
 i8|drain	16	-1;0
 i8|rev	16	0;-1
 i8|steps	16	0
 i8|collect	16	[-1, 0]
 i8|sum	16	-1
 i8|product	16	0
+i8|order	16	Some(Less) Greater true false true
 i8|to_drain	16	-1;0;1
 i8|to_rev	16	1;0;-1
 i8|to_steps	16	0
 i8|to_collect	16	[-1, 0, 1]
 i8|to_sum	16	0
 i8|to_product	16	0
+i8|to_order	16	Some(Less) Less true false true
 i8|drain	17	-1;0;1;2
 i8|rev	17	2;1;0;-1
 i8|steps	17	0;2
 i8|collect	17	[-1, 0, 1, 2]
 i8|sum	17	2
 i8|product	17	0
+i8|order	17	Some(Less) Less true false true
 i8|to_drain	17	-1;0;1;2;3
 i8|to_rev	17	3;2;1;0;-1
 i8|to_steps	17	0;2
 i8|to_collect	17	[-1, 0, 1, 2, 3]
 i8|to_sum	17	5
 i8|to_product	17	0
+i8|to_order	17	Some(Less) Less true false true
 i8|drain	18	-1;0;1;2;3;4;5;6;7;8;9
 i8|rev	18	9;8;7;6;5;4;3;2;1;0;-1
 i8|steps	18	0;2;4;6;8
 i8|collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 i8|sum	18	44
 i8|product	18	0
+i8|order	18	Some(Less) Less true false true
 i8|to_drain	18	-1;0;1;2;3;4;5;6;7;8;9;10
 i8|to_rev	18	10;9;8;7;6;5;4;3;2;1;0;-1
 i8|to_steps	18	0;2;4;6;8;10
 i8|to_collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i8|to_sum	18	54
 i8|to_product	18	0
+i8|to_order	18	Some(Less) Less true false true
 i8|drain	19	
 i8|rev	19	
 i8|steps	19	
 i8|collect	19	[]
 i8|sum	19	0
 i8|product	19	1
+i8|order	19	Some(Equal) Equal false true true
 i8|to_drain	19	
 i8|to_rev	19	
 i8|to_steps	19	
 i8|to_collect	19	[]
 i8|to_sum	19	0
 i8|to_product	19	1
+i8|to_order	19	Some(Equal) Equal false true true
 i8|drain	20	
 i8|rev	20	
 i8|steps	20	
 i8|collect	20	[]
 i8|sum	20	0
 i8|product	20	1
+i8|order	20	Some(Equal) Equal false true true
 i8|to_drain	20	
 i8|to_rev	20	
 i8|to_steps	20	
 i8|to_collect	20	[]
 i8|to_sum	20	0
 i8|to_product	20	1
+i8|to_order	20	Some(Equal) Equal false true true
 i8|drain	21	
 i8|rev	21	
 i8|steps	21	
 i8|collect	21	[]
 i8|sum	21	0
 i8|product	21	1
+i8|order	21	Some(Equal) Equal false true true
 i8|to_drain	21	
 i8|to_rev	21	
 i8|to_steps	21	
 i8|to_collect	21	[]
 i8|to_sum	21	0
 i8|to_product	21	1
+i8|to_order	21	Some(Equal) Equal false true true
 i8|drain	22	
 i8|rev	22	
 i8|steps	22	
 i8|collect	22	[]
 i8|sum	22	0
 i8|product	22	1
+i8|order	22	Some(Equal) Equal false true true
 i8|to_drain	22	
 i8|to_rev	22	
 i8|to_steps	22	
 i8|to_collect	22	[]
 i8|to_sum	22	0
 i8|to_product	22	1
+i8|to_order	22	Some(Equal) Equal false true true
 i8|drain	23	
 i8|rev	23	
 i8|steps	23	
 i8|collect	23	[]
 i8|sum	23	0
 i8|product	23	1
+i8|order	23	Some(Equal) Equal false true true
 i8|to_drain	23	0
 i8|to_rev	23	0
 i8|to_steps	23	
 i8|to_collect	23	[0]
 i8|to_sum	23	0
 i8|to_product	23	0
+i8|to_order	23	Some(Equal) Greater false true true
 i8|drain	24	0
 i8|rev	24	0
 i8|steps	24	
 i8|collect	24	[0]
 i8|sum	24	0
 i8|product	24	0
+i8|order	24	Some(Equal) Greater false true true
 i8|to_drain	24	0;1
 i8|to_rev	24	1;0
 i8|to_steps	24	1
 i8|to_collect	24	[0, 1]
 i8|to_sum	24	1
 i8|to_product	24	0
+i8|to_order	24	Some(Less) Greater true false true
 i8|drain	25	0;1;2
 i8|rev	25	2;1;0
 i8|steps	25	1
 i8|collect	25	[0, 1, 2]
 i8|sum	25	3
 i8|product	25	0
+i8|order	25	Some(Less) Less true false true
 i8|to_drain	25	0;1;2;3
 i8|to_rev	25	3;2;1;0
 i8|to_steps	25	1;3
 i8|to_collect	25	[0, 1, 2, 3]
 i8|to_sum	25	6
 i8|to_product	25	0
+i8|to_order	25	Some(Less) Less true false true
 i8|drain	26	0;1;2;3;4;5;6;7;8;9
 i8|rev	26	9;8;7;6;5;4;3;2;1;0
 i8|steps	26	1;3;5;7;9
 i8|collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 i8|sum	26	45
 i8|product	26	0
+i8|order	26	Some(Less) Less true false true
 i8|to_drain	26	0;1;2;3;4;5;6;7;8;9;10
 i8|to_rev	26	10;9;8;7;6;5;4;3;2;1;0
 i8|to_steps	26	1;3;5;7;9
 i8|to_collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i8|to_sum	26	55
 i8|to_product	26	0
+i8|to_order	26	Some(Less) Less true false true
 i8|drain	27	
 i8|rev	27	
 i8|steps	27	
 i8|collect	27	[]
 i8|sum	27	0
 i8|product	27	1
+i8|order	27	Some(Equal) Equal false true true
 i8|to_drain	27	
 i8|to_rev	27	
 i8|to_steps	27	
 i8|to_collect	27	[]
 i8|to_sum	27	0
 i8|to_product	27	1
+i8|to_order	27	Some(Equal) Equal false true true
 i8|drain	28	
 i8|rev	28	
 i8|steps	28	
 i8|collect	28	[]
 i8|sum	28	0
 i8|product	28	1
+i8|order	28	Some(Equal) Equal false true true
 i8|to_drain	28	
 i8|to_rev	28	
 i8|to_steps	28	
 i8|to_collect	28	[]
 i8|to_sum	28	0
 i8|to_product	28	1
+i8|to_order	28	Some(Equal) Equal false true true
 i8|drain	29	
 i8|rev	29	
 i8|steps	29	
 i8|collect	29	[]
 i8|sum	29	0
 i8|product	29	1
+i8|order	29	Some(Equal) Equal false true true
 i8|to_drain	29	
 i8|to_rev	29	
 i8|to_steps	29	
 i8|to_collect	29	[]
 i8|to_sum	29	0
 i8|to_product	29	1
+i8|to_order	29	Some(Equal) Equal false true true
 i8|drain	30	
 i8|rev	30	
 i8|steps	30	
 i8|collect	30	[]
 i8|sum	30	0
 i8|product	30	1
+i8|order	30	Some(Equal) Equal false true true
 i8|to_drain	30	
 i8|to_rev	30	
 i8|to_steps	30	
 i8|to_collect	30	[]
 i8|to_sum	30	0
 i8|to_product	30	1
+i8|to_order	30	Some(Equal) Equal false true true
 i8|drain	31	
 i8|rev	31	
 i8|steps	31	
 i8|collect	31	[]
 i8|sum	31	0
 i8|product	31	1
+i8|order	31	Some(Equal) Equal false true true
 i8|to_drain	31	
 i8|to_rev	31	
 i8|to_steps	31	
 i8|to_collect	31	[]
 i8|to_sum	31	0
 i8|to_product	31	1
+i8|to_order	31	Some(Equal) Equal false true true
 i8|drain	32	
 i8|rev	32	
 i8|steps	32	
 i8|collect	32	[]
 i8|sum	32	0
 i8|product	32	1
+i8|order	32	Some(Equal) Equal false true true
 i8|to_drain	32	1
 i8|to_rev	32	1
 i8|to_steps	32	
 i8|to_collect	32	[1]
 i8|to_sum	32	1
 i8|to_product	32	1
+i8|to_order	32	Some(Equal) Greater false true true
 i8|drain	33	1;2
 i8|rev	33	2;1
 i8|steps	33	2
 i8|collect	33	[1, 2]
 i8|sum	33	3
 i8|product	33	2
+i8|order	33	Some(Less) Greater true false true
 i8|to_drain	33	1;2;3
 i8|to_rev	33	3;2;1
 i8|to_steps	33	2
 i8|to_collect	33	[1, 2, 3]
 i8|to_sum	33	6
 i8|to_product	33	6
+i8|to_order	33	Some(Less) Less true false true
 i8|drain	34	1;2;3;4;5;6;7;8;9
 i8|rev	34	9;8;7;6;5;4;3;2;1
 i8|steps	34	2;4;6;8
 i8|collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 i8|sum	34	45
 i8|product	34	panic
+i8|order	34	Some(Less) Less true false true
 i8|to_drain	34	1;2;3;4;5;6;7;8;9;10
 i8|to_rev	34	10;9;8;7;6;5;4;3;2;1
 i8|to_steps	34	2;4;6;8;10
 i8|to_collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i8|to_sum	34	55
 i8|to_product	34	panic
+i8|to_order	34	Some(Less) Less true false true
 i8|drain	35	
 i8|rev	35	
 i8|steps	35	
 i8|collect	35	[]
 i8|sum	35	0
 i8|product	35	1
+i8|order	35	Some(Equal) Equal false true true
 i8|to_drain	35	
 i8|to_rev	35	
 i8|to_steps	35	
 i8|to_collect	35	[]
 i8|to_sum	35	0
 i8|to_product	35	1
+i8|to_order	35	Some(Equal) Equal false true true
 i8|drain	36	
 i8|rev	36	
 i8|steps	36	
 i8|collect	36	[]
 i8|sum	36	0
 i8|product	36	1
+i8|order	36	Some(Equal) Equal false true true
 i8|to_drain	36	
 i8|to_rev	36	
 i8|to_steps	36	
 i8|to_collect	36	[]
 i8|to_sum	36	0
 i8|to_product	36	1
+i8|to_order	36	Some(Equal) Equal false true true
 i8|drain	37	
 i8|rev	37	
 i8|steps	37	
 i8|collect	37	[]
 i8|sum	37	0
 i8|product	37	1
+i8|order	37	Some(Equal) Equal false true true
 i8|to_drain	37	
 i8|to_rev	37	
 i8|to_steps	37	
 i8|to_collect	37	[]
 i8|to_sum	37	0
 i8|to_product	37	1
+i8|to_order	37	Some(Equal) Equal false true true
 i8|drain	38	
 i8|rev	38	
 i8|steps	38	
 i8|collect	38	[]
 i8|sum	38	0
 i8|product	38	1
+i8|order	38	Some(Equal) Equal false true true
 i8|to_drain	38	
 i8|to_rev	38	
 i8|to_steps	38	
 i8|to_collect	38	[]
 i8|to_sum	38	0
 i8|to_product	38	1
+i8|to_order	38	Some(Equal) Equal false true true
 i8|drain	39	
 i8|rev	39	
 i8|steps	39	
 i8|collect	39	[]
 i8|sum	39	0
 i8|product	39	1
+i8|order	39	Some(Equal) Equal false true true
 i8|to_drain	39	
 i8|to_rev	39	
 i8|to_steps	39	
 i8|to_collect	39	[]
 i8|to_sum	39	0
 i8|to_product	39	1
+i8|to_order	39	Some(Equal) Equal false true true
 i8|drain	40	
 i8|rev	40	
 i8|steps	40	
 i8|collect	40	[]
 i8|sum	40	0
 i8|product	40	1
+i8|order	40	Some(Equal) Equal false true true
 i8|to_drain	40	
 i8|to_rev	40	
 i8|to_steps	40	
 i8|to_collect	40	[]
 i8|to_sum	40	0
 i8|to_product	40	1
+i8|to_order	40	Some(Equal) Equal false true true
 i8|drain	41	
 i8|rev	41	
 i8|steps	41	
 i8|collect	41	[]
 i8|sum	41	0
 i8|product	41	1
+i8|order	41	Some(Equal) Equal false true true
 i8|to_drain	41	3
 i8|to_rev	41	3
 i8|to_steps	41	
 i8|to_collect	41	[3]
 i8|to_sum	41	3
 i8|to_product	41	3
+i8|to_order	41	Some(Equal) Greater false true true
 i8|drain	42	3;4;5;6;7;8;9
 i8|rev	42	9;8;7;6;5;4;3
 i8|steps	42	4;6;8
 i8|collect	42	[3, 4, 5, 6, 7, 8, 9]
 i8|sum	42	42
 i8|product	42	panic
+i8|order	42	Some(Less) Less true false true
 i8|to_drain	42	3;4;5;6;7;8;9;10
 i8|to_rev	42	10;9;8;7;6;5;4;3
 i8|to_steps	42	4;6;8;10
 i8|to_collect	42	[3, 4, 5, 6, 7, 8, 9, 10]
 i8|to_sum	42	52
 i8|to_product	42	panic
+i8|to_order	42	Some(Less) Less true false true
 i8|drain	43	
 i8|rev	43	
 i8|steps	43	
 i8|collect	43	[]
 i8|sum	43	0
 i8|product	43	1
+i8|order	43	Some(Equal) Equal false true true
 i8|to_drain	43	
 i8|to_rev	43	
 i8|to_steps	43	
 i8|to_collect	43	[]
 i8|to_sum	43	0
 i8|to_product	43	1
+i8|to_order	43	Some(Equal) Equal false true true
 i8|drain	44	
 i8|rev	44	
 i8|steps	44	
 i8|collect	44	[]
 i8|sum	44	0
 i8|product	44	1
+i8|order	44	Some(Equal) Equal false true true
 i8|to_drain	44	
 i8|to_rev	44	
 i8|to_steps	44	
 i8|to_collect	44	[]
 i8|to_sum	44	0
 i8|to_product	44	1
+i8|to_order	44	Some(Equal) Equal false true true
 i8|drain	45	
 i8|rev	45	
 i8|steps	45	
 i8|collect	45	[]
 i8|sum	45	0
 i8|product	45	1
+i8|order	45	Some(Equal) Equal false true true
 i8|to_drain	45	
 i8|to_rev	45	
 i8|to_steps	45	
 i8|to_collect	45	[]
 i8|to_sum	45	0
 i8|to_product	45	1
+i8|to_order	45	Some(Equal) Equal false true true
 i8|drain	46	
 i8|rev	46	
 i8|steps	46	
 i8|collect	46	[]
 i8|sum	46	0
 i8|product	46	1
+i8|order	46	Some(Equal) Equal false true true
 i8|to_drain	46	
 i8|to_rev	46	
 i8|to_steps	46	
 i8|to_collect	46	[]
 i8|to_sum	46	0
 i8|to_product	46	1
+i8|to_order	46	Some(Equal) Equal false true true
 i8|drain	47	
 i8|rev	47	
 i8|steps	47	
 i8|collect	47	[]
 i8|sum	47	0
 i8|product	47	1
+i8|order	47	Some(Equal) Equal false true true
 i8|to_drain	47	
 i8|to_rev	47	
 i8|to_steps	47	
 i8|to_collect	47	[]
 i8|to_sum	47	0
 i8|to_product	47	1
+i8|to_order	47	Some(Equal) Equal false true true
 i8|drain	48	
 i8|rev	48	
 i8|steps	48	
 i8|collect	48	[]
 i8|sum	48	0
 i8|product	48	1
+i8|order	48	Some(Equal) Equal false true true
 i8|to_drain	48	
 i8|to_rev	48	
 i8|to_steps	48	
 i8|to_collect	48	[]
 i8|to_sum	48	0
 i8|to_product	48	1
+i8|to_order	48	Some(Equal) Equal false true true
 i8|drain	49	
 i8|rev	49	
 i8|steps	49	
 i8|collect	49	[]
 i8|sum	49	0
 i8|product	49	1
+i8|order	49	Some(Equal) Equal false true true
 i8|to_drain	49	
 i8|to_rev	49	
 i8|to_steps	49	
 i8|to_collect	49	[]
 i8|to_sum	49	0
 i8|to_product	49	1
+i8|to_order	49	Some(Equal) Equal false true true
 i8|drain	50	
 i8|rev	50	
 i8|steps	50	
 i8|collect	50	[]
 i8|sum	50	0
 i8|product	50	1
+i8|order	50	Some(Equal) Equal false true true
 i8|to_drain	50	10
 i8|to_rev	50	10
 i8|to_steps	50	
 i8|to_collect	50	[10]
 i8|to_sum	50	10
 i8|to_product	50	10
+i8|to_order	50	Some(Equal) Greater false true true
 i8|drain	51	
 i8|rev	51	
 i8|steps	51	
 i8|collect	51	[]
 i8|sum	51	0
 i8|product	51	1
+i8|order	51	Some(Equal) Equal false true true
 i8|to_drain	51	
 i8|to_rev	51	
 i8|to_steps	51	
 i8|to_collect	51	[]
 i8|to_sum	51	0
 i8|to_product	51	1
+i8|to_order	51	Some(Equal) Equal false true true
 i8|drain	52	
 i8|rev	52	
 i8|steps	52	
 i8|collect	52	[]
 i8|sum	52	0
 i8|product	52	1
+i8|order	52	Some(Equal) Equal false true true
 i8|to_drain	52	
 i8|to_rev	52	
 i8|to_steps	52	
 i8|to_collect	52	[]
 i8|to_sum	52	0
 i8|to_product	52	1
+i8|to_order	52	Some(Equal) Equal false true true
 i8|drain	53	
 i8|rev	53	
 i8|steps	53	
 i8|collect	53	[]
 i8|sum	53	0
 i8|product	53	1
+i8|order	53	Some(Equal) Equal false true true
 i8|to_drain	53	
 i8|to_rev	53	
 i8|to_steps	53	
 i8|to_collect	53	[]
 i8|to_sum	53	0
 i8|to_product	53	1
+i8|to_order	53	Some(Equal) Equal false true true
 i8|drain	54	
 i8|rev	54	
 i8|steps	54	
 i8|collect	54	[]
 i8|sum	54	0
 i8|product	54	1
+i8|order	54	Some(Equal) Equal false true true
 i8|to_drain	54	
 i8|to_rev	54	
 i8|to_steps	54	
 i8|to_collect	54	[]
 i8|to_sum	54	0
 i8|to_product	54	1
+i8|to_order	54	Some(Equal) Equal false true true
 i8|drain	55	
 i8|rev	55	
 i8|steps	55	
 i8|collect	55	[]
 i8|sum	55	0
 i8|product	55	1
+i8|order	55	Some(Equal) Equal false true true
 i8|to_drain	55	
 i8|to_rev	55	
 i8|to_steps	55	
 i8|to_collect	55	[]
 i8|to_sum	55	0
 i8|to_product	55	1
+i8|to_order	55	Some(Equal) Equal false true true
 i8|drain	56	
 i8|rev	56	
 i8|steps	56	
 i8|collect	56	[]
 i8|sum	56	0
 i8|product	56	1
+i8|order	56	Some(Equal) Equal false true true
 i8|to_drain	56	
 i8|to_rev	56	
 i8|to_steps	56	
 i8|to_collect	56	[]
 i8|to_sum	56	0
 i8|to_product	56	1
+i8|to_order	56	Some(Equal) Equal false true true
 i8|drain	57	
 i8|rev	57	
 i8|steps	57	
 i8|collect	57	[]
 i8|sum	57	0
 i8|product	57	1
+i8|order	57	Some(Equal) Equal false true true
 i8|to_drain	57	
 i8|to_rev	57	
 i8|to_steps	57	
 i8|to_collect	57	[]
 i8|to_sum	57	0
 i8|to_product	57	1
+i8|to_order	57	Some(Equal) Equal false true true
 i8|drain	58	
 i8|rev	58	
 i8|steps	58	
 i8|collect	58	[]
 i8|sum	58	0
 i8|product	58	1
+i8|order	58	Some(Equal) Equal false true true
 i8|to_drain	58	
 i8|to_rev	58	
 i8|to_steps	58	
 i8|to_collect	58	[]
 i8|to_sum	58	0
 i8|to_product	58	1
+i8|to_order	58	Some(Equal) Equal false true true
 i8|drain	59	
 i8|rev	59	
 i8|steps	59	
 i8|collect	59	[]
 i8|sum	59	0
 i8|product	59	1
+i8|order	59	Some(Equal) Equal false true true
 i8|to_drain	59	126
 i8|to_rev	59	126
 i8|to_steps	59	
 i8|to_collect	59	[126]
 i8|to_sum	59	126
 i8|to_product	59	126
+i8|to_order	59	Some(Equal) Greater false true true
 i8|drain	60	126
 i8|rev	60	126
 i8|steps	60	
 i8|collect	60	[126]
 i8|sum	60	126
 i8|product	60	126
+i8|order	60	Some(Equal) Greater false true true
 i8|to_drain	60	126;127
 i8|to_rev	60	127;126
 i8|to_steps	60	127
 i8|to_collect	60	[126, 127]
 i8|to_sum	60	panic
 i8|to_product	60	panic
+i8|to_order	60	Some(Less) Greater true false true
 i8|drain	61	
 i8|rev	61	
 i8|steps	61	
 i8|collect	61	[]
 i8|sum	61	0
 i8|product	61	1
+i8|order	61	Some(Equal) Equal false true true
 i8|to_drain	61	
 i8|to_rev	61	
 i8|to_steps	61	
 i8|to_collect	61	[]
 i8|to_sum	61	0
 i8|to_product	61	1
+i8|to_order	61	Some(Equal) Equal false true true
 i8|drain	62	
 i8|rev	62	
 i8|steps	62	
 i8|collect	62	[]
 i8|sum	62	0
 i8|product	62	1
+i8|order	62	Some(Equal) Equal false true true
 i8|to_drain	62	
 i8|to_rev	62	
 i8|to_steps	62	
 i8|to_collect	62	[]
 i8|to_sum	62	0
 i8|to_product	62	1
+i8|to_order	62	Some(Equal) Equal false true true
 i8|drain	63	
 i8|rev	63	
 i8|steps	63	
 i8|collect	63	[]
 i8|sum	63	0
 i8|product	63	1
+i8|order	63	Some(Equal) Equal false true true
 i8|to_drain	63	
 i8|to_rev	63	
 i8|to_steps	63	
 i8|to_collect	63	[]
 i8|to_sum	63	0
 i8|to_product	63	1
+i8|to_order	63	Some(Equal) Equal false true true
 i8|drain	64	
 i8|rev	64	
 i8|steps	64	
 i8|collect	64	[]
 i8|sum	64	0
 i8|product	64	1
+i8|order	64	Some(Equal) Equal false true true
 i8|to_drain	64	
 i8|to_rev	64	
 i8|to_steps	64	
 i8|to_collect	64	[]
 i8|to_sum	64	0
 i8|to_product	64	1
+i8|to_order	64	Some(Equal) Equal false true true
 i8|drain	65	
 i8|rev	65	
 i8|steps	65	
 i8|collect	65	[]
 i8|sum	65	0
 i8|product	65	1
+i8|order	65	Some(Equal) Equal false true true
 i8|to_drain	65	
 i8|to_rev	65	
 i8|to_steps	65	
 i8|to_collect	65	[]
 i8|to_sum	65	0
 i8|to_product	65	1
+i8|to_order	65	Some(Equal) Equal false true true
 i8|drain	66	
 i8|rev	66	
 i8|steps	66	
 i8|collect	66	[]
 i8|sum	66	0
 i8|product	66	1
+i8|order	66	Some(Equal) Equal false true true
 i8|to_drain	66	
 i8|to_rev	66	
 i8|to_steps	66	
 i8|to_collect	66	[]
 i8|to_sum	66	0
 i8|to_product	66	1
+i8|to_order	66	Some(Equal) Equal false true true
 i8|drain	67	
 i8|rev	67	
 i8|steps	67	
 i8|collect	67	[]
 i8|sum	67	0
 i8|product	67	1
+i8|order	67	Some(Equal) Equal false true true
 i8|to_drain	67	
 i8|to_rev	67	
 i8|to_steps	67	
 i8|to_collect	67	[]
 i8|to_sum	67	0
 i8|to_product	67	1
+i8|to_order	67	Some(Equal) Equal false true true
 i8|drain	68	
 i8|rev	68	
 i8|steps	68	
 i8|collect	68	[]
 i8|sum	68	0
 i8|product	68	1
+i8|order	68	Some(Equal) Equal false true true
 i8|to_drain	68	
 i8|to_rev	68	
 i8|to_steps	68	
 i8|to_collect	68	[]
 i8|to_sum	68	0
 i8|to_product	68	1
+i8|to_order	68	Some(Equal) Equal false true true
 i8|drain	69	
 i8|rev	69	
 i8|steps	69	
 i8|collect	69	[]
 i8|sum	69	0
 i8|product	69	1
+i8|order	69	Some(Equal) Equal false true true
 i8|to_drain	69	
 i8|to_rev	69	
 i8|to_steps	69	
 i8|to_collect	69	[]
 i8|to_sum	69	0
 i8|to_product	69	1
+i8|to_order	69	Some(Equal) Equal false true true
 i8|drain	70	
 i8|rev	70	
 i8|steps	70	
 i8|collect	70	[]
 i8|sum	70	0
 i8|product	70	1
+i8|order	70	Some(Equal) Equal false true true
 i8|to_drain	70	127
 i8|to_rev	70	127
 i8|to_steps	70	
 i8|to_collect	70	[127]
 i8|to_sum	70	127
 i8|to_product	70	127
+i8|to_order	70	Some(Equal) Greater false true true
 i8|into	0	
 i8|intorev	0	
 i8|intomax	0	None
@@ -3966,6 +4108,10 @@ i8|fromfilter	0	[]
 i8|fromvec	0	[]
 i8|chainvec	0	
 i8|zipslice	0	
+i8|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+i8|slicecmpord	0	Equal Equal
+i8|intocmp	0	Some(Equal) true true
+i8|intocmpord	0	Equal
 i8|extendslice	0	[1, 2] 2
 i8|extend	0	[1, 2] 2
 i8|into	1	5
@@ -3984,6 +4130,10 @@ i8|fromfilter	1	[]
 i8|fromvec	1	[5]
 i8|chainvec	1	5;5
 i8|zipslice	1	0
+i8|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+i8|slicecmpord	1	Equal Greater
+i8|intocmp	1	Some(Equal) true true
+i8|intocmpord	1	Equal
 i8|extendslice	1	[1, 2, 5, 5] 4
 i8|extend	1	[1, 2, 5, 5] 4
 i8|into	2	3;1;2;2
@@ -4002,6 +4152,10 @@ i8|fromfilter	2	[2, 2]
 i8|fromvec	2	[3, 1, 2, 2]
 i8|chainvec	2	3;1;2;2;3;1;2;2
 i8|zipslice	2	0;0;0;0
+i8|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+i8|slicecmpord	2	Greater Greater
+i8|intocmp	2	Some(Greater) true false
+i8|intocmpord	2	Greater
 i8|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 i8|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 i8|into	3	127;-128;1;127
@@ -4020,6 +4174,10 @@ i8|fromfilter	3	[-128]
 i8|fromvec	3	[127, -128, 1, 127]
 i8|chainvec	3	127;-128;1;127;127;-128;1;127
 i8|zipslice	3	0;0;0;0
+i8|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+i8|slicecmpord	3	Less Greater
+i8|intocmp	3	Some(Less) true false
+i8|intocmpord	3	Less
 i8|extendslice	3	[1, 2, 127, -128, 1, 127, 127, -128, 1, 127] 10
 i8|extend	3	[1, 2, 127, -128, 1, 127, 127, 1] 8
 i16|ends	0	None None None -32768..-32768
@@ -7128,852 +7286,994 @@ i16|steps	0
 i16|collect	0	[]
 i16|sum	0	0
 i16|product	0	1
+i16|order	0	Some(Equal) Equal false true true
 i16|to_drain	0	-32768
 i16|to_rev	0	-32768
 i16|to_steps	0	
 i16|to_collect	0	[-32768]
 i16|to_sum	0	-32768
 i16|to_product	0	-32768
+i16|to_order	0	Some(Equal) Greater false true true
 i16|drain	1	-32768
 i16|rev	1	-32768
 i16|steps	1	
 i16|collect	1	[-32768]
 i16|sum	1	-32768
 i16|product	1	-32768
+i16|order	1	Some(Equal) Greater false true true
 i16|to_drain	1	-32768;-32767
 i16|to_rev	1	-32767;-32768
 i16|to_steps	1	-32767
 i16|to_collect	1	[-32768, -32767]
 i16|to_sum	1	panic
 i16|to_product	1	panic
+i16|to_order	1	Some(Less) Greater true false true
 i16|drain	2	
 i16|rev	2	
 i16|steps	2	
 i16|collect	2	[]
 i16|sum	2	0
 i16|product	2	1
+i16|order	2	Some(Equal) Equal false true true
 i16|to_drain	2	
 i16|to_rev	2	
 i16|to_steps	2	
 i16|to_collect	2	[]
 i16|to_sum	2	0
 i16|to_product	2	1
+i16|to_order	2	Some(Equal) Equal false true true
 i16|drain	3	
 i16|rev	3	
 i16|steps	3	
 i16|collect	3	[]
 i16|sum	3	0
 i16|product	3	1
+i16|order	3	Some(Equal) Equal false true true
 i16|to_drain	3	-32767
 i16|to_rev	3	-32767
 i16|to_steps	3	
 i16|to_collect	3	[-32767]
 i16|to_sum	3	-32767
 i16|to_product	3	-32767
+i16|to_order	3	Some(Equal) Greater false true true
 i16|drain	4	
 i16|rev	4	
 i16|steps	4	
 i16|collect	4	[]
 i16|sum	4	0
 i16|product	4	1
+i16|order	4	Some(Equal) Equal false true true
 i16|to_drain	4	
 i16|to_rev	4	
 i16|to_steps	4	
 i16|to_collect	4	[]
 i16|to_sum	4	0
 i16|to_product	4	1
+i16|to_order	4	Some(Equal) Equal false true true
 i16|drain	5	
 i16|rev	5	
 i16|steps	5	
 i16|collect	5	[]
 i16|sum	5	0
 i16|product	5	1
+i16|order	5	Some(Equal) Equal false true true
 i16|to_drain	5	
 i16|to_rev	5	
 i16|to_steps	5	
 i16|to_collect	5	[]
 i16|to_sum	5	0
 i16|to_product	5	1
+i16|to_order	5	Some(Equal) Equal false true true
 i16|drain	6	
 i16|rev	6	
 i16|steps	6	
 i16|collect	6	[]
 i16|sum	6	0
 i16|product	6	1
+i16|order	6	Some(Equal) Equal false true true
 i16|to_drain	6	-3
 i16|to_rev	6	-3
 i16|to_steps	6	
 i16|to_collect	6	[-3]
 i16|to_sum	6	-3
 i16|to_product	6	-3
+i16|to_order	6	Some(Equal) Greater false true true
 i16|drain	7	-3;-2
 i16|rev	7	-2;-3
 i16|steps	7	-2
 i16|collect	7	[-3, -2]
 i16|sum	7	-5
 i16|product	7	6
+i16|order	7	Some(Less) Greater true false true
 i16|to_drain	7	-3;-2;-1
 i16|to_rev	7	-1;-2;-3
 i16|to_steps	7	-2
 i16|to_collect	7	[-3, -2, -1]
 i16|to_sum	7	-6
 i16|to_product	7	-6
+i16|to_order	7	Some(Less) Less true false true
 i16|drain	8	-3;-2;-1
 i16|rev	8	-1;-2;-3
 i16|steps	8	-2
 i16|collect	8	[-3, -2, -1]
 i16|sum	8	-6
 i16|product	8	-6
+i16|order	8	Some(Less) Less true false true
 i16|to_drain	8	-3;-2;-1;0
 i16|to_rev	8	0;-1;-2;-3
 i16|to_steps	8	-2;0
 i16|to_collect	8	[-3, -2, -1, 0]
 i16|to_sum	8	-6
 i16|to_product	8	0
+i16|to_order	8	Some(Less) Less true false true
 i16|drain	9	-3;-2;-1;0
 i16|rev	9	0;-1;-2;-3
 i16|steps	9	-2;0
 i16|collect	9	[-3, -2, -1, 0]
 i16|sum	9	-6
 i16|product	9	0
+i16|order	9	Some(Less) Less true false true
 i16|to_drain	9	-3;-2;-1;0;1
 i16|to_rev	9	1;0;-1;-2;-3
 i16|to_steps	9	-2;0
 i16|to_collect	9	[-3, -2, -1, 0, 1]
 i16|to_sum	9	-5
 i16|to_product	9	0
+i16|to_order	9	Some(Less) Less true false true
 i16|drain	10	-3;-2;-1;0;1;2
 i16|rev	10	2;1;0;-1;-2;-3
 i16|steps	10	-2;0;2
 i16|collect	10	[-3, -2, -1, 0, 1, 2]
 i16|sum	10	-3
 i16|product	10	0
+i16|order	10	Some(Less) Less true false true
 i16|to_drain	10	-3;-2;-1;0;1;2;3
 i16|to_rev	10	3;2;1;0;-1;-2;-3
 i16|to_steps	10	-2;0;2
 i16|to_collect	10	[-3, -2, -1, 0, 1, 2, 3]
 i16|to_sum	10	0
 i16|to_product	10	0
+i16|to_order	10	Some(Less) Less true false true
 i16|drain	11	
 i16|rev	11	
 i16|steps	11	
 i16|collect	11	[]
 i16|sum	11	0
 i16|product	11	1
+i16|order	11	Some(Equal) Equal false true true
 i16|to_drain	11	
 i16|to_rev	11	
 i16|to_steps	11	
 i16|to_collect	11	[]
 i16|to_sum	11	0
 i16|to_product	11	1
+i16|to_order	11	Some(Equal) Equal false true true
 i16|drain	12	
 i16|rev	12	
 i16|steps	12	
 i16|collect	12	[]
 i16|sum	12	0
 i16|product	12	1
+i16|order	12	Some(Equal) Equal false true true
 i16|to_drain	12	
 i16|to_rev	12	
 i16|to_steps	12	
 i16|to_collect	12	[]
 i16|to_sum	12	0
 i16|to_product	12	1
+i16|to_order	12	Some(Equal) Equal false true true
 i16|drain	13	
 i16|rev	13	
 i16|steps	13	
 i16|collect	13	[]
 i16|sum	13	0
 i16|product	13	1
+i16|order	13	Some(Equal) Equal false true true
 i16|to_drain	13	
 i16|to_rev	13	
 i16|to_steps	13	
 i16|to_collect	13	[]
 i16|to_sum	13	0
 i16|to_product	13	1
+i16|to_order	13	Some(Equal) Equal false true true
 i16|drain	14	
 i16|rev	14	
 i16|steps	14	
 i16|collect	14	[]
 i16|sum	14	0
 i16|product	14	1
+i16|order	14	Some(Equal) Equal false true true
 i16|to_drain	14	-1
 i16|to_rev	14	-1
 i16|to_steps	14	
 i16|to_collect	14	[-1]
 i16|to_sum	14	-1
 i16|to_product	14	-1
+i16|to_order	14	Some(Equal) Greater false true true
 i16|drain	15	-1
 i16|rev	15	-1
 i16|steps	15	
 i16|collect	15	[-1]
 i16|sum	15	-1
 i16|product	15	-1
+i16|order	15	Some(Equal) Greater false true true
 i16|to_drain	15	-1;0
 i16|to_rev	15	0;-1
 i16|to_steps	15	0
 i16|to_collect	15	[-1, 0]
 i16|to_sum	15	-1
 i16|to_product	15	0
+i16|to_order	15	Some(Less) Greater true false true
 i16|drain	16	-1;0
 i16|rev	16	0;-1
 i16|steps	16	0
 i16|collect	16	[-1, 0]
 i16|sum	16	-1
 i16|product	16	0
+i16|order	16	Some(Less) Greater true false true
 i16|to_drain	16	-1;0;1
 i16|to_rev	16	1;0;-1
 i16|to_steps	16	0
 i16|to_collect	16	[-1, 0, 1]
 i16|to_sum	16	0
 i16|to_product	16	0
+i16|to_order	16	Some(Less) Less true false true
 i16|drain	17	-1;0;1;2
 i16|rev	17	2;1;0;-1
 i16|steps	17	0;2
 i16|collect	17	[-1, 0, 1, 2]
 i16|sum	17	2
 i16|product	17	0
+i16|order	17	Some(Less) Less true false true
 i16|to_drain	17	-1;0;1;2;3
 i16|to_rev	17	3;2;1;0;-1
 i16|to_steps	17	0;2
 i16|to_collect	17	[-1, 0, 1, 2, 3]
 i16|to_sum	17	5
 i16|to_product	17	0
+i16|to_order	17	Some(Less) Less true false true
 i16|drain	18	-1;0;1;2;3;4;5;6;7;8;9
 i16|rev	18	9;8;7;6;5;4;3;2;1;0;-1
 i16|steps	18	0;2;4;6;8
 i16|collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 i16|sum	18	44
 i16|product	18	0
+i16|order	18	Some(Less) Less true false true
 i16|to_drain	18	-1;0;1;2;3;4;5;6;7;8;9;10
 i16|to_rev	18	10;9;8;7;6;5;4;3;2;1;0;-1
 i16|to_steps	18	0;2;4;6;8;10
 i16|to_collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i16|to_sum	18	54
 i16|to_product	18	0
+i16|to_order	18	Some(Less) Less true false true
 i16|drain	19	
 i16|rev	19	
 i16|steps	19	
 i16|collect	19	[]
 i16|sum	19	0
 i16|product	19	1
+i16|order	19	Some(Equal) Equal false true true
 i16|to_drain	19	
 i16|to_rev	19	
 i16|to_steps	19	
 i16|to_collect	19	[]
 i16|to_sum	19	0
 i16|to_product	19	1
+i16|to_order	19	Some(Equal) Equal false true true
 i16|drain	20	
 i16|rev	20	
 i16|steps	20	
 i16|collect	20	[]
 i16|sum	20	0
 i16|product	20	1
+i16|order	20	Some(Equal) Equal false true true
 i16|to_drain	20	
 i16|to_rev	20	
 i16|to_steps	20	
 i16|to_collect	20	[]
 i16|to_sum	20	0
 i16|to_product	20	1
+i16|to_order	20	Some(Equal) Equal false true true
 i16|drain	21	
 i16|rev	21	
 i16|steps	21	
 i16|collect	21	[]
 i16|sum	21	0
 i16|product	21	1
+i16|order	21	Some(Equal) Equal false true true
 i16|to_drain	21	
 i16|to_rev	21	
 i16|to_steps	21	
 i16|to_collect	21	[]
 i16|to_sum	21	0
 i16|to_product	21	1
+i16|to_order	21	Some(Equal) Equal false true true
 i16|drain	22	
 i16|rev	22	
 i16|steps	22	
 i16|collect	22	[]
 i16|sum	22	0
 i16|product	22	1
+i16|order	22	Some(Equal) Equal false true true
 i16|to_drain	22	
 i16|to_rev	22	
 i16|to_steps	22	
 i16|to_collect	22	[]
 i16|to_sum	22	0
 i16|to_product	22	1
+i16|to_order	22	Some(Equal) Equal false true true
 i16|drain	23	
 i16|rev	23	
 i16|steps	23	
 i16|collect	23	[]
 i16|sum	23	0
 i16|product	23	1
+i16|order	23	Some(Equal) Equal false true true
 i16|to_drain	23	0
 i16|to_rev	23	0
 i16|to_steps	23	
 i16|to_collect	23	[0]
 i16|to_sum	23	0
 i16|to_product	23	0
+i16|to_order	23	Some(Equal) Greater false true true
 i16|drain	24	0
 i16|rev	24	0
 i16|steps	24	
 i16|collect	24	[0]
 i16|sum	24	0
 i16|product	24	0
+i16|order	24	Some(Equal) Greater false true true
 i16|to_drain	24	0;1
 i16|to_rev	24	1;0
 i16|to_steps	24	1
 i16|to_collect	24	[0, 1]
 i16|to_sum	24	1
 i16|to_product	24	0
+i16|to_order	24	Some(Less) Greater true false true
 i16|drain	25	0;1;2
 i16|rev	25	2;1;0
 i16|steps	25	1
 i16|collect	25	[0, 1, 2]
 i16|sum	25	3
 i16|product	25	0
+i16|order	25	Some(Less) Less true false true
 i16|to_drain	25	0;1;2;3
 i16|to_rev	25	3;2;1;0
 i16|to_steps	25	1;3
 i16|to_collect	25	[0, 1, 2, 3]
 i16|to_sum	25	6
 i16|to_product	25	0
+i16|to_order	25	Some(Less) Less true false true
 i16|drain	26	0;1;2;3;4;5;6;7;8;9
 i16|rev	26	9;8;7;6;5;4;3;2;1;0
 i16|steps	26	1;3;5;7;9
 i16|collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 i16|sum	26	45
 i16|product	26	0
+i16|order	26	Some(Less) Less true false true
 i16|to_drain	26	0;1;2;3;4;5;6;7;8;9;10
 i16|to_rev	26	10;9;8;7;6;5;4;3;2;1;0
 i16|to_steps	26	1;3;5;7;9
 i16|to_collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i16|to_sum	26	55
 i16|to_product	26	0
+i16|to_order	26	Some(Less) Less true false true
 i16|drain	27	
 i16|rev	27	
 i16|steps	27	
 i16|collect	27	[]
 i16|sum	27	0
 i16|product	27	1
+i16|order	27	Some(Equal) Equal false true true
 i16|to_drain	27	
 i16|to_rev	27	
 i16|to_steps	27	
 i16|to_collect	27	[]
 i16|to_sum	27	0
 i16|to_product	27	1
+i16|to_order	27	Some(Equal) Equal false true true
 i16|drain	28	
 i16|rev	28	
 i16|steps	28	
 i16|collect	28	[]
 i16|sum	28	0
 i16|product	28	1
+i16|order	28	Some(Equal) Equal false true true
 i16|to_drain	28	
 i16|to_rev	28	
 i16|to_steps	28	
 i16|to_collect	28	[]
 i16|to_sum	28	0
 i16|to_product	28	1
+i16|to_order	28	Some(Equal) Equal false true true
 i16|drain	29	
 i16|rev	29	
 i16|steps	29	
 i16|collect	29	[]
 i16|sum	29	0
 i16|product	29	1
+i16|order	29	Some(Equal) Equal false true true
 i16|to_drain	29	
 i16|to_rev	29	
 i16|to_steps	29	
 i16|to_collect	29	[]
 i16|to_sum	29	0
 i16|to_product	29	1
+i16|to_order	29	Some(Equal) Equal false true true
 i16|drain	30	
 i16|rev	30	
 i16|steps	30	
 i16|collect	30	[]
 i16|sum	30	0
 i16|product	30	1
+i16|order	30	Some(Equal) Equal false true true
 i16|to_drain	30	
 i16|to_rev	30	
 i16|to_steps	30	
 i16|to_collect	30	[]
 i16|to_sum	30	0
 i16|to_product	30	1
+i16|to_order	30	Some(Equal) Equal false true true
 i16|drain	31	
 i16|rev	31	
 i16|steps	31	
 i16|collect	31	[]
 i16|sum	31	0
 i16|product	31	1
+i16|order	31	Some(Equal) Equal false true true
 i16|to_drain	31	
 i16|to_rev	31	
 i16|to_steps	31	
 i16|to_collect	31	[]
 i16|to_sum	31	0
 i16|to_product	31	1
+i16|to_order	31	Some(Equal) Equal false true true
 i16|drain	32	
 i16|rev	32	
 i16|steps	32	
 i16|collect	32	[]
 i16|sum	32	0
 i16|product	32	1
+i16|order	32	Some(Equal) Equal false true true
 i16|to_drain	32	1
 i16|to_rev	32	1
 i16|to_steps	32	
 i16|to_collect	32	[1]
 i16|to_sum	32	1
 i16|to_product	32	1
+i16|to_order	32	Some(Equal) Greater false true true
 i16|drain	33	1;2
 i16|rev	33	2;1
 i16|steps	33	2
 i16|collect	33	[1, 2]
 i16|sum	33	3
 i16|product	33	2
+i16|order	33	Some(Less) Greater true false true
 i16|to_drain	33	1;2;3
 i16|to_rev	33	3;2;1
 i16|to_steps	33	2
 i16|to_collect	33	[1, 2, 3]
 i16|to_sum	33	6
 i16|to_product	33	6
+i16|to_order	33	Some(Less) Less true false true
 i16|drain	34	1;2;3;4;5;6;7;8;9
 i16|rev	34	9;8;7;6;5;4;3;2;1
 i16|steps	34	2;4;6;8
 i16|collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 i16|sum	34	45
 i16|product	34	panic
+i16|order	34	Some(Less) Less true false true
 i16|to_drain	34	1;2;3;4;5;6;7;8;9;10
 i16|to_rev	34	10;9;8;7;6;5;4;3;2;1
 i16|to_steps	34	2;4;6;8;10
 i16|to_collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i16|to_sum	34	55
 i16|to_product	34	panic
+i16|to_order	34	Some(Less) Less true false true
 i16|drain	35	
 i16|rev	35	
 i16|steps	35	
 i16|collect	35	[]
 i16|sum	35	0
 i16|product	35	1
+i16|order	35	Some(Equal) Equal false true true
 i16|to_drain	35	
 i16|to_rev	35	
 i16|to_steps	35	
 i16|to_collect	35	[]
 i16|to_sum	35	0
 i16|to_product	35	1
+i16|to_order	35	Some(Equal) Equal false true true
 i16|drain	36	
 i16|rev	36	
 i16|steps	36	
 i16|collect	36	[]
 i16|sum	36	0
 i16|product	36	1
+i16|order	36	Some(Equal) Equal false true true
 i16|to_drain	36	
 i16|to_rev	36	
 i16|to_steps	36	
 i16|to_collect	36	[]
 i16|to_sum	36	0
 i16|to_product	36	1
+i16|to_order	36	Some(Equal) Equal false true true
 i16|drain	37	
 i16|rev	37	
 i16|steps	37	
 i16|collect	37	[]
 i16|sum	37	0
 i16|product	37	1
+i16|order	37	Some(Equal) Equal false true true
 i16|to_drain	37	
 i16|to_rev	37	
 i16|to_steps	37	
 i16|to_collect	37	[]
 i16|to_sum	37	0
 i16|to_product	37	1
+i16|to_order	37	Some(Equal) Equal false true true
 i16|drain	38	
 i16|rev	38	
 i16|steps	38	
 i16|collect	38	[]
 i16|sum	38	0
 i16|product	38	1
+i16|order	38	Some(Equal) Equal false true true
 i16|to_drain	38	
 i16|to_rev	38	
 i16|to_steps	38	
 i16|to_collect	38	[]
 i16|to_sum	38	0
 i16|to_product	38	1
+i16|to_order	38	Some(Equal) Equal false true true
 i16|drain	39	
 i16|rev	39	
 i16|steps	39	
 i16|collect	39	[]
 i16|sum	39	0
 i16|product	39	1
+i16|order	39	Some(Equal) Equal false true true
 i16|to_drain	39	
 i16|to_rev	39	
 i16|to_steps	39	
 i16|to_collect	39	[]
 i16|to_sum	39	0
 i16|to_product	39	1
+i16|to_order	39	Some(Equal) Equal false true true
 i16|drain	40	
 i16|rev	40	
 i16|steps	40	
 i16|collect	40	[]
 i16|sum	40	0
 i16|product	40	1
+i16|order	40	Some(Equal) Equal false true true
 i16|to_drain	40	
 i16|to_rev	40	
 i16|to_steps	40	
 i16|to_collect	40	[]
 i16|to_sum	40	0
 i16|to_product	40	1
+i16|to_order	40	Some(Equal) Equal false true true
 i16|drain	41	
 i16|rev	41	
 i16|steps	41	
 i16|collect	41	[]
 i16|sum	41	0
 i16|product	41	1
+i16|order	41	Some(Equal) Equal false true true
 i16|to_drain	41	3
 i16|to_rev	41	3
 i16|to_steps	41	
 i16|to_collect	41	[3]
 i16|to_sum	41	3
 i16|to_product	41	3
+i16|to_order	41	Some(Equal) Greater false true true
 i16|drain	42	3;4;5;6;7;8;9
 i16|rev	42	9;8;7;6;5;4;3
 i16|steps	42	4;6;8
 i16|collect	42	[3, 4, 5, 6, 7, 8, 9]
 i16|sum	42	42
 i16|product	42	panic
+i16|order	42	Some(Less) Less true false true
 i16|to_drain	42	3;4;5;6;7;8;9;10
 i16|to_rev	42	10;9;8;7;6;5;4;3
 i16|to_steps	42	4;6;8;10
 i16|to_collect	42	[3, 4, 5, 6, 7, 8, 9, 10]
 i16|to_sum	42	52
 i16|to_product	42	panic
+i16|to_order	42	Some(Less) Less true false true
 i16|drain	43	
 i16|rev	43	
 i16|steps	43	
 i16|collect	43	[]
 i16|sum	43	0
 i16|product	43	1
+i16|order	43	Some(Equal) Equal false true true
 i16|to_drain	43	
 i16|to_rev	43	
 i16|to_steps	43	
 i16|to_collect	43	[]
 i16|to_sum	43	0
 i16|to_product	43	1
+i16|to_order	43	Some(Equal) Equal false true true
 i16|drain	44	
 i16|rev	44	
 i16|steps	44	
 i16|collect	44	[]
 i16|sum	44	0
 i16|product	44	1
+i16|order	44	Some(Equal) Equal false true true
 i16|to_drain	44	
 i16|to_rev	44	
 i16|to_steps	44	
 i16|to_collect	44	[]
 i16|to_sum	44	0
 i16|to_product	44	1
+i16|to_order	44	Some(Equal) Equal false true true
 i16|drain	45	
 i16|rev	45	
 i16|steps	45	
 i16|collect	45	[]
 i16|sum	45	0
 i16|product	45	1
+i16|order	45	Some(Equal) Equal false true true
 i16|to_drain	45	
 i16|to_rev	45	
 i16|to_steps	45	
 i16|to_collect	45	[]
 i16|to_sum	45	0
 i16|to_product	45	1
+i16|to_order	45	Some(Equal) Equal false true true
 i16|drain	46	
 i16|rev	46	
 i16|steps	46	
 i16|collect	46	[]
 i16|sum	46	0
 i16|product	46	1
+i16|order	46	Some(Equal) Equal false true true
 i16|to_drain	46	
 i16|to_rev	46	
 i16|to_steps	46	
 i16|to_collect	46	[]
 i16|to_sum	46	0
 i16|to_product	46	1
+i16|to_order	46	Some(Equal) Equal false true true
 i16|drain	47	
 i16|rev	47	
 i16|steps	47	
 i16|collect	47	[]
 i16|sum	47	0
 i16|product	47	1
+i16|order	47	Some(Equal) Equal false true true
 i16|to_drain	47	
 i16|to_rev	47	
 i16|to_steps	47	
 i16|to_collect	47	[]
 i16|to_sum	47	0
 i16|to_product	47	1
+i16|to_order	47	Some(Equal) Equal false true true
 i16|drain	48	
 i16|rev	48	
 i16|steps	48	
 i16|collect	48	[]
 i16|sum	48	0
 i16|product	48	1
+i16|order	48	Some(Equal) Equal false true true
 i16|to_drain	48	
 i16|to_rev	48	
 i16|to_steps	48	
 i16|to_collect	48	[]
 i16|to_sum	48	0
 i16|to_product	48	1
+i16|to_order	48	Some(Equal) Equal false true true
 i16|drain	49	
 i16|rev	49	
 i16|steps	49	
 i16|collect	49	[]
 i16|sum	49	0
 i16|product	49	1
+i16|order	49	Some(Equal) Equal false true true
 i16|to_drain	49	
 i16|to_rev	49	
 i16|to_steps	49	
 i16|to_collect	49	[]
 i16|to_sum	49	0
 i16|to_product	49	1
+i16|to_order	49	Some(Equal) Equal false true true
 i16|drain	50	
 i16|rev	50	
 i16|steps	50	
 i16|collect	50	[]
 i16|sum	50	0
 i16|product	50	1
+i16|order	50	Some(Equal) Equal false true true
 i16|to_drain	50	10
 i16|to_rev	50	10
 i16|to_steps	50	
 i16|to_collect	50	[10]
 i16|to_sum	50	10
 i16|to_product	50	10
+i16|to_order	50	Some(Equal) Greater false true true
 i16|drain	51	
 i16|rev	51	
 i16|steps	51	
 i16|collect	51	[]
 i16|sum	51	0
 i16|product	51	1
+i16|order	51	Some(Equal) Equal false true true
 i16|to_drain	51	
 i16|to_rev	51	
 i16|to_steps	51	
 i16|to_collect	51	[]
 i16|to_sum	51	0
 i16|to_product	51	1
+i16|to_order	51	Some(Equal) Equal false true true
 i16|drain	52	
 i16|rev	52	
 i16|steps	52	
 i16|collect	52	[]
 i16|sum	52	0
 i16|product	52	1
+i16|order	52	Some(Equal) Equal false true true
 i16|to_drain	52	
 i16|to_rev	52	
 i16|to_steps	52	
 i16|to_collect	52	[]
 i16|to_sum	52	0
 i16|to_product	52	1
+i16|to_order	52	Some(Equal) Equal false true true
 i16|drain	53	
 i16|rev	53	
 i16|steps	53	
 i16|collect	53	[]
 i16|sum	53	0
 i16|product	53	1
+i16|order	53	Some(Equal) Equal false true true
 i16|to_drain	53	
 i16|to_rev	53	
 i16|to_steps	53	
 i16|to_collect	53	[]
 i16|to_sum	53	0
 i16|to_product	53	1
+i16|to_order	53	Some(Equal) Equal false true true
 i16|drain	54	
 i16|rev	54	
 i16|steps	54	
 i16|collect	54	[]
 i16|sum	54	0
 i16|product	54	1
+i16|order	54	Some(Equal) Equal false true true
 i16|to_drain	54	
 i16|to_rev	54	
 i16|to_steps	54	
 i16|to_collect	54	[]
 i16|to_sum	54	0
 i16|to_product	54	1
+i16|to_order	54	Some(Equal) Equal false true true
 i16|drain	55	
 i16|rev	55	
 i16|steps	55	
 i16|collect	55	[]
 i16|sum	55	0
 i16|product	55	1
+i16|order	55	Some(Equal) Equal false true true
 i16|to_drain	55	
 i16|to_rev	55	
 i16|to_steps	55	
 i16|to_collect	55	[]
 i16|to_sum	55	0
 i16|to_product	55	1
+i16|to_order	55	Some(Equal) Equal false true true
 i16|drain	56	
 i16|rev	56	
 i16|steps	56	
 i16|collect	56	[]
 i16|sum	56	0
 i16|product	56	1
+i16|order	56	Some(Equal) Equal false true true
 i16|to_drain	56	
 i16|to_rev	56	
 i16|to_steps	56	
 i16|to_collect	56	[]
 i16|to_sum	56	0
 i16|to_product	56	1
+i16|to_order	56	Some(Equal) Equal false true true
 i16|drain	57	
 i16|rev	57	
 i16|steps	57	
 i16|collect	57	[]
 i16|sum	57	0
 i16|product	57	1
+i16|order	57	Some(Equal) Equal false true true
 i16|to_drain	57	
 i16|to_rev	57	
 i16|to_steps	57	
 i16|to_collect	57	[]
 i16|to_sum	57	0
 i16|to_product	57	1
+i16|to_order	57	Some(Equal) Equal false true true
 i16|drain	58	
 i16|rev	58	
 i16|steps	58	
 i16|collect	58	[]
 i16|sum	58	0
 i16|product	58	1
+i16|order	58	Some(Equal) Equal false true true
 i16|to_drain	58	
 i16|to_rev	58	
 i16|to_steps	58	
 i16|to_collect	58	[]
 i16|to_sum	58	0
 i16|to_product	58	1
+i16|to_order	58	Some(Equal) Equal false true true
 i16|drain	59	
 i16|rev	59	
 i16|steps	59	
 i16|collect	59	[]
 i16|sum	59	0
 i16|product	59	1
+i16|order	59	Some(Equal) Equal false true true
 i16|to_drain	59	32766
 i16|to_rev	59	32766
 i16|to_steps	59	
 i16|to_collect	59	[32766]
 i16|to_sum	59	32766
 i16|to_product	59	32766
+i16|to_order	59	Some(Equal) Greater false true true
 i16|drain	60	32766
 i16|rev	60	32766
 i16|steps	60	
 i16|collect	60	[32766]
 i16|sum	60	32766
 i16|product	60	32766
+i16|order	60	Some(Equal) Greater false true true
 i16|to_drain	60	32766;32767
 i16|to_rev	60	32767;32766
 i16|to_steps	60	32767
 i16|to_collect	60	[32766, 32767]
 i16|to_sum	60	panic
 i16|to_product	60	panic
+i16|to_order	60	Some(Less) Greater true false true
 i16|drain	61	
 i16|rev	61	
 i16|steps	61	
 i16|collect	61	[]
 i16|sum	61	0
 i16|product	61	1
+i16|order	61	Some(Equal) Equal false true true
 i16|to_drain	61	
 i16|to_rev	61	
 i16|to_steps	61	
 i16|to_collect	61	[]
 i16|to_sum	61	0
 i16|to_product	61	1
+i16|to_order	61	Some(Equal) Equal false true true
 i16|drain	62	
 i16|rev	62	
 i16|steps	62	
 i16|collect	62	[]
 i16|sum	62	0
 i16|product	62	1
+i16|order	62	Some(Equal) Equal false true true
 i16|to_drain	62	
 i16|to_rev	62	
 i16|to_steps	62	
 i16|to_collect	62	[]
 i16|to_sum	62	0
 i16|to_product	62	1
+i16|to_order	62	Some(Equal) Equal false true true
 i16|drain	63	
 i16|rev	63	
 i16|steps	63	
 i16|collect	63	[]
 i16|sum	63	0
 i16|product	63	1
+i16|order	63	Some(Equal) Equal false true true
 i16|to_drain	63	
 i16|to_rev	63	
 i16|to_steps	63	
 i16|to_collect	63	[]
 i16|to_sum	63	0
 i16|to_product	63	1
+i16|to_order	63	Some(Equal) Equal false true true
 i16|drain	64	
 i16|rev	64	
 i16|steps	64	
 i16|collect	64	[]
 i16|sum	64	0
 i16|product	64	1
+i16|order	64	Some(Equal) Equal false true true
 i16|to_drain	64	
 i16|to_rev	64	
 i16|to_steps	64	
 i16|to_collect	64	[]
 i16|to_sum	64	0
 i16|to_product	64	1
+i16|to_order	64	Some(Equal) Equal false true true
 i16|drain	65	
 i16|rev	65	
 i16|steps	65	
 i16|collect	65	[]
 i16|sum	65	0
 i16|product	65	1
+i16|order	65	Some(Equal) Equal false true true
 i16|to_drain	65	
 i16|to_rev	65	
 i16|to_steps	65	
 i16|to_collect	65	[]
 i16|to_sum	65	0
 i16|to_product	65	1
+i16|to_order	65	Some(Equal) Equal false true true
 i16|drain	66	
 i16|rev	66	
 i16|steps	66	
 i16|collect	66	[]
 i16|sum	66	0
 i16|product	66	1
+i16|order	66	Some(Equal) Equal false true true
 i16|to_drain	66	
 i16|to_rev	66	
 i16|to_steps	66	
 i16|to_collect	66	[]
 i16|to_sum	66	0
 i16|to_product	66	1
+i16|to_order	66	Some(Equal) Equal false true true
 i16|drain	67	
 i16|rev	67	
 i16|steps	67	
 i16|collect	67	[]
 i16|sum	67	0
 i16|product	67	1
+i16|order	67	Some(Equal) Equal false true true
 i16|to_drain	67	
 i16|to_rev	67	
 i16|to_steps	67	
 i16|to_collect	67	[]
 i16|to_sum	67	0
 i16|to_product	67	1
+i16|to_order	67	Some(Equal) Equal false true true
 i16|drain	68	
 i16|rev	68	
 i16|steps	68	
 i16|collect	68	[]
 i16|sum	68	0
 i16|product	68	1
+i16|order	68	Some(Equal) Equal false true true
 i16|to_drain	68	
 i16|to_rev	68	
 i16|to_steps	68	
 i16|to_collect	68	[]
 i16|to_sum	68	0
 i16|to_product	68	1
+i16|to_order	68	Some(Equal) Equal false true true
 i16|drain	69	
 i16|rev	69	
 i16|steps	69	
 i16|collect	69	[]
 i16|sum	69	0
 i16|product	69	1
+i16|order	69	Some(Equal) Equal false true true
 i16|to_drain	69	
 i16|to_rev	69	
 i16|to_steps	69	
 i16|to_collect	69	[]
 i16|to_sum	69	0
 i16|to_product	69	1
+i16|to_order	69	Some(Equal) Equal false true true
 i16|drain	70	
 i16|rev	70	
 i16|steps	70	
 i16|collect	70	[]
 i16|sum	70	0
 i16|product	70	1
+i16|order	70	Some(Equal) Equal false true true
 i16|to_drain	70	32767
 i16|to_rev	70	32767
 i16|to_steps	70	
 i16|to_collect	70	[32767]
 i16|to_sum	70	32767
 i16|to_product	70	32767
+i16|to_order	70	Some(Equal) Greater false true true
 i16|into	0	
 i16|intorev	0	
 i16|intomax	0	None
@@ -7990,6 +8290,10 @@ i16|fromfilter	0	[]
 i16|fromvec	0	[]
 i16|chainvec	0	
 i16|zipslice	0	
+i16|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+i16|slicecmpord	0	Equal Equal
+i16|intocmp	0	Some(Equal) true true
+i16|intocmpord	0	Equal
 i16|extendslice	0	[1, 2] 2
 i16|extend	0	[1, 2] 2
 i16|into	1	5
@@ -8008,6 +8312,10 @@ i16|fromfilter	1	[]
 i16|fromvec	1	[5]
 i16|chainvec	1	5;5
 i16|zipslice	1	0
+i16|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+i16|slicecmpord	1	Equal Greater
+i16|intocmp	1	Some(Equal) true true
+i16|intocmpord	1	Equal
 i16|extendslice	1	[1, 2, 5, 5] 4
 i16|extend	1	[1, 2, 5, 5] 4
 i16|into	2	3;1;2;2
@@ -8026,6 +8334,10 @@ i16|fromfilter	2	[2, 2]
 i16|fromvec	2	[3, 1, 2, 2]
 i16|chainvec	2	3;1;2;2;3;1;2;2
 i16|zipslice	2	0;0;0;0
+i16|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+i16|slicecmpord	2	Greater Greater
+i16|intocmp	2	Some(Greater) true false
+i16|intocmpord	2	Greater
 i16|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 i16|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 i16|into	3	32767;-32768;1;32767
@@ -8044,6 +8356,10 @@ i16|fromfilter	3	[-32768]
 i16|fromvec	3	[32767, -32768, 1, 32767]
 i16|chainvec	3	32767;-32768;1;32767;32767;-32768;1;32767
 i16|zipslice	3	0;0;0;0
+i16|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+i16|slicecmpord	3	Less Greater
+i16|intocmp	3	Some(Less) true false
+i16|intocmpord	3	Less
 i16|extendslice	3	[1, 2, 32767, -32768, 1, 32767, 32767, -32768, 1, 32767] 10
 i16|extend	3	[1, 2, 32767, -32768, 1, 32767, 32767, 1] 8
 i32|ends	0	None None None -2147483648..-2147483648
@@ -11052,852 +11368,994 @@ i32|steps	0
 i32|collect	0	[]
 i32|sum	0	0
 i32|product	0	1
+i32|order	0	Some(Equal) Equal false true true
 i32|to_drain	0	-2147483648
 i32|to_rev	0	-2147483648
 i32|to_steps	0	
 i32|to_collect	0	[-2147483648]
 i32|to_sum	0	-2147483648
 i32|to_product	0	-2147483648
+i32|to_order	0	Some(Equal) Greater false true true
 i32|drain	1	-2147483648
 i32|rev	1	-2147483648
 i32|steps	1	
 i32|collect	1	[-2147483648]
 i32|sum	1	-2147483648
 i32|product	1	-2147483648
+i32|order	1	Some(Equal) Greater false true true
 i32|to_drain	1	-2147483648;-2147483647
 i32|to_rev	1	-2147483647;-2147483648
 i32|to_steps	1	-2147483647
 i32|to_collect	1	[-2147483648, -2147483647]
 i32|to_sum	1	panic
 i32|to_product	1	panic
+i32|to_order	1	Some(Less) Greater true false true
 i32|drain	2	
 i32|rev	2	
 i32|steps	2	
 i32|collect	2	[]
 i32|sum	2	0
 i32|product	2	1
+i32|order	2	Some(Equal) Equal false true true
 i32|to_drain	2	
 i32|to_rev	2	
 i32|to_steps	2	
 i32|to_collect	2	[]
 i32|to_sum	2	0
 i32|to_product	2	1
+i32|to_order	2	Some(Equal) Equal false true true
 i32|drain	3	
 i32|rev	3	
 i32|steps	3	
 i32|collect	3	[]
 i32|sum	3	0
 i32|product	3	1
+i32|order	3	Some(Equal) Equal false true true
 i32|to_drain	3	-2147483647
 i32|to_rev	3	-2147483647
 i32|to_steps	3	
 i32|to_collect	3	[-2147483647]
 i32|to_sum	3	-2147483647
 i32|to_product	3	-2147483647
+i32|to_order	3	Some(Equal) Greater false true true
 i32|drain	4	
 i32|rev	4	
 i32|steps	4	
 i32|collect	4	[]
 i32|sum	4	0
 i32|product	4	1
+i32|order	4	Some(Equal) Equal false true true
 i32|to_drain	4	
 i32|to_rev	4	
 i32|to_steps	4	
 i32|to_collect	4	[]
 i32|to_sum	4	0
 i32|to_product	4	1
+i32|to_order	4	Some(Equal) Equal false true true
 i32|drain	5	
 i32|rev	5	
 i32|steps	5	
 i32|collect	5	[]
 i32|sum	5	0
 i32|product	5	1
+i32|order	5	Some(Equal) Equal false true true
 i32|to_drain	5	
 i32|to_rev	5	
 i32|to_steps	5	
 i32|to_collect	5	[]
 i32|to_sum	5	0
 i32|to_product	5	1
+i32|to_order	5	Some(Equal) Equal false true true
 i32|drain	6	
 i32|rev	6	
 i32|steps	6	
 i32|collect	6	[]
 i32|sum	6	0
 i32|product	6	1
+i32|order	6	Some(Equal) Equal false true true
 i32|to_drain	6	-3
 i32|to_rev	6	-3
 i32|to_steps	6	
 i32|to_collect	6	[-3]
 i32|to_sum	6	-3
 i32|to_product	6	-3
+i32|to_order	6	Some(Equal) Greater false true true
 i32|drain	7	-3;-2
 i32|rev	7	-2;-3
 i32|steps	7	-2
 i32|collect	7	[-3, -2]
 i32|sum	7	-5
 i32|product	7	6
+i32|order	7	Some(Less) Greater true false true
 i32|to_drain	7	-3;-2;-1
 i32|to_rev	7	-1;-2;-3
 i32|to_steps	7	-2
 i32|to_collect	7	[-3, -2, -1]
 i32|to_sum	7	-6
 i32|to_product	7	-6
+i32|to_order	7	Some(Less) Less true false true
 i32|drain	8	-3;-2;-1
 i32|rev	8	-1;-2;-3
 i32|steps	8	-2
 i32|collect	8	[-3, -2, -1]
 i32|sum	8	-6
 i32|product	8	-6
+i32|order	8	Some(Less) Less true false true
 i32|to_drain	8	-3;-2;-1;0
 i32|to_rev	8	0;-1;-2;-3
 i32|to_steps	8	-2;0
 i32|to_collect	8	[-3, -2, -1, 0]
 i32|to_sum	8	-6
 i32|to_product	8	0
+i32|to_order	8	Some(Less) Less true false true
 i32|drain	9	-3;-2;-1;0
 i32|rev	9	0;-1;-2;-3
 i32|steps	9	-2;0
 i32|collect	9	[-3, -2, -1, 0]
 i32|sum	9	-6
 i32|product	9	0
+i32|order	9	Some(Less) Less true false true
 i32|to_drain	9	-3;-2;-1;0;1
 i32|to_rev	9	1;0;-1;-2;-3
 i32|to_steps	9	-2;0
 i32|to_collect	9	[-3, -2, -1, 0, 1]
 i32|to_sum	9	-5
 i32|to_product	9	0
+i32|to_order	9	Some(Less) Less true false true
 i32|drain	10	-3;-2;-1;0;1;2
 i32|rev	10	2;1;0;-1;-2;-3
 i32|steps	10	-2;0;2
 i32|collect	10	[-3, -2, -1, 0, 1, 2]
 i32|sum	10	-3
 i32|product	10	0
+i32|order	10	Some(Less) Less true false true
 i32|to_drain	10	-3;-2;-1;0;1;2;3
 i32|to_rev	10	3;2;1;0;-1;-2;-3
 i32|to_steps	10	-2;0;2
 i32|to_collect	10	[-3, -2, -1, 0, 1, 2, 3]
 i32|to_sum	10	0
 i32|to_product	10	0
+i32|to_order	10	Some(Less) Less true false true
 i32|drain	11	
 i32|rev	11	
 i32|steps	11	
 i32|collect	11	[]
 i32|sum	11	0
 i32|product	11	1
+i32|order	11	Some(Equal) Equal false true true
 i32|to_drain	11	
 i32|to_rev	11	
 i32|to_steps	11	
 i32|to_collect	11	[]
 i32|to_sum	11	0
 i32|to_product	11	1
+i32|to_order	11	Some(Equal) Equal false true true
 i32|drain	12	
 i32|rev	12	
 i32|steps	12	
 i32|collect	12	[]
 i32|sum	12	0
 i32|product	12	1
+i32|order	12	Some(Equal) Equal false true true
 i32|to_drain	12	
 i32|to_rev	12	
 i32|to_steps	12	
 i32|to_collect	12	[]
 i32|to_sum	12	0
 i32|to_product	12	1
+i32|to_order	12	Some(Equal) Equal false true true
 i32|drain	13	
 i32|rev	13	
 i32|steps	13	
 i32|collect	13	[]
 i32|sum	13	0
 i32|product	13	1
+i32|order	13	Some(Equal) Equal false true true
 i32|to_drain	13	
 i32|to_rev	13	
 i32|to_steps	13	
 i32|to_collect	13	[]
 i32|to_sum	13	0
 i32|to_product	13	1
+i32|to_order	13	Some(Equal) Equal false true true
 i32|drain	14	
 i32|rev	14	
 i32|steps	14	
 i32|collect	14	[]
 i32|sum	14	0
 i32|product	14	1
+i32|order	14	Some(Equal) Equal false true true
 i32|to_drain	14	-1
 i32|to_rev	14	-1
 i32|to_steps	14	
 i32|to_collect	14	[-1]
 i32|to_sum	14	-1
 i32|to_product	14	-1
+i32|to_order	14	Some(Equal) Greater false true true
 i32|drain	15	-1
 i32|rev	15	-1
 i32|steps	15	
 i32|collect	15	[-1]
 i32|sum	15	-1
 i32|product	15	-1
+i32|order	15	Some(Equal) Greater false true true
 i32|to_drain	15	-1;0
 i32|to_rev	15	0;-1
 i32|to_steps	15	0
 i32|to_collect	15	[-1, 0]
 i32|to_sum	15	-1
 i32|to_product	15	0
+i32|to_order	15	Some(Less) Greater true false true
 i32|drain	16	-1;0
 i32|rev	16	0;-1
 i32|steps	16	0
 i32|collect	16	[-1, 0]
 i32|sum	16	-1
 i32|product	16	0
+i32|order	16	Some(Less) Greater true false true
 i32|to_drain	16	-1;0;1
 i32|to_rev	16	1;0;-1
 i32|to_steps	16	0
 i32|to_collect	16	[-1, 0, 1]
 i32|to_sum	16	0
 i32|to_product	16	0
+i32|to_order	16	Some(Less) Less true false true
 i32|drain	17	-1;0;1;2
 i32|rev	17	2;1;0;-1
 i32|steps	17	0;2
 i32|collect	17	[-1, 0, 1, 2]
 i32|sum	17	2
 i32|product	17	0
+i32|order	17	Some(Less) Less true false true
 i32|to_drain	17	-1;0;1;2;3
 i32|to_rev	17	3;2;1;0;-1
 i32|to_steps	17	0;2
 i32|to_collect	17	[-1, 0, 1, 2, 3]
 i32|to_sum	17	5
 i32|to_product	17	0
+i32|to_order	17	Some(Less) Less true false true
 i32|drain	18	-1;0;1;2;3;4;5;6;7;8;9
 i32|rev	18	9;8;7;6;5;4;3;2;1;0;-1
 i32|steps	18	0;2;4;6;8
 i32|collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 i32|sum	18	44
 i32|product	18	0
+i32|order	18	Some(Less) Less true false true
 i32|to_drain	18	-1;0;1;2;3;4;5;6;7;8;9;10
 i32|to_rev	18	10;9;8;7;6;5;4;3;2;1;0;-1
 i32|to_steps	18	0;2;4;6;8;10
 i32|to_collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i32|to_sum	18	54
 i32|to_product	18	0
+i32|to_order	18	Some(Less) Less true false true
 i32|drain	19	
 i32|rev	19	
 i32|steps	19	
 i32|collect	19	[]
 i32|sum	19	0
 i32|product	19	1
+i32|order	19	Some(Equal) Equal false true true
 i32|to_drain	19	
 i32|to_rev	19	
 i32|to_steps	19	
 i32|to_collect	19	[]
 i32|to_sum	19	0
 i32|to_product	19	1
+i32|to_order	19	Some(Equal) Equal false true true
 i32|drain	20	
 i32|rev	20	
 i32|steps	20	
 i32|collect	20	[]
 i32|sum	20	0
 i32|product	20	1
+i32|order	20	Some(Equal) Equal false true true
 i32|to_drain	20	
 i32|to_rev	20	
 i32|to_steps	20	
 i32|to_collect	20	[]
 i32|to_sum	20	0
 i32|to_product	20	1
+i32|to_order	20	Some(Equal) Equal false true true
 i32|drain	21	
 i32|rev	21	
 i32|steps	21	
 i32|collect	21	[]
 i32|sum	21	0
 i32|product	21	1
+i32|order	21	Some(Equal) Equal false true true
 i32|to_drain	21	
 i32|to_rev	21	
 i32|to_steps	21	
 i32|to_collect	21	[]
 i32|to_sum	21	0
 i32|to_product	21	1
+i32|to_order	21	Some(Equal) Equal false true true
 i32|drain	22	
 i32|rev	22	
 i32|steps	22	
 i32|collect	22	[]
 i32|sum	22	0
 i32|product	22	1
+i32|order	22	Some(Equal) Equal false true true
 i32|to_drain	22	
 i32|to_rev	22	
 i32|to_steps	22	
 i32|to_collect	22	[]
 i32|to_sum	22	0
 i32|to_product	22	1
+i32|to_order	22	Some(Equal) Equal false true true
 i32|drain	23	
 i32|rev	23	
 i32|steps	23	
 i32|collect	23	[]
 i32|sum	23	0
 i32|product	23	1
+i32|order	23	Some(Equal) Equal false true true
 i32|to_drain	23	0
 i32|to_rev	23	0
 i32|to_steps	23	
 i32|to_collect	23	[0]
 i32|to_sum	23	0
 i32|to_product	23	0
+i32|to_order	23	Some(Equal) Greater false true true
 i32|drain	24	0
 i32|rev	24	0
 i32|steps	24	
 i32|collect	24	[0]
 i32|sum	24	0
 i32|product	24	0
+i32|order	24	Some(Equal) Greater false true true
 i32|to_drain	24	0;1
 i32|to_rev	24	1;0
 i32|to_steps	24	1
 i32|to_collect	24	[0, 1]
 i32|to_sum	24	1
 i32|to_product	24	0
+i32|to_order	24	Some(Less) Greater true false true
 i32|drain	25	0;1;2
 i32|rev	25	2;1;0
 i32|steps	25	1
 i32|collect	25	[0, 1, 2]
 i32|sum	25	3
 i32|product	25	0
+i32|order	25	Some(Less) Less true false true
 i32|to_drain	25	0;1;2;3
 i32|to_rev	25	3;2;1;0
 i32|to_steps	25	1;3
 i32|to_collect	25	[0, 1, 2, 3]
 i32|to_sum	25	6
 i32|to_product	25	0
+i32|to_order	25	Some(Less) Less true false true
 i32|drain	26	0;1;2;3;4;5;6;7;8;9
 i32|rev	26	9;8;7;6;5;4;3;2;1;0
 i32|steps	26	1;3;5;7;9
 i32|collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 i32|sum	26	45
 i32|product	26	0
+i32|order	26	Some(Less) Less true false true
 i32|to_drain	26	0;1;2;3;4;5;6;7;8;9;10
 i32|to_rev	26	10;9;8;7;6;5;4;3;2;1;0
 i32|to_steps	26	1;3;5;7;9
 i32|to_collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i32|to_sum	26	55
 i32|to_product	26	0
+i32|to_order	26	Some(Less) Less true false true
 i32|drain	27	
 i32|rev	27	
 i32|steps	27	
 i32|collect	27	[]
 i32|sum	27	0
 i32|product	27	1
+i32|order	27	Some(Equal) Equal false true true
 i32|to_drain	27	
 i32|to_rev	27	
 i32|to_steps	27	
 i32|to_collect	27	[]
 i32|to_sum	27	0
 i32|to_product	27	1
+i32|to_order	27	Some(Equal) Equal false true true
 i32|drain	28	
 i32|rev	28	
 i32|steps	28	
 i32|collect	28	[]
 i32|sum	28	0
 i32|product	28	1
+i32|order	28	Some(Equal) Equal false true true
 i32|to_drain	28	
 i32|to_rev	28	
 i32|to_steps	28	
 i32|to_collect	28	[]
 i32|to_sum	28	0
 i32|to_product	28	1
+i32|to_order	28	Some(Equal) Equal false true true
 i32|drain	29	
 i32|rev	29	
 i32|steps	29	
 i32|collect	29	[]
 i32|sum	29	0
 i32|product	29	1
+i32|order	29	Some(Equal) Equal false true true
 i32|to_drain	29	
 i32|to_rev	29	
 i32|to_steps	29	
 i32|to_collect	29	[]
 i32|to_sum	29	0
 i32|to_product	29	1
+i32|to_order	29	Some(Equal) Equal false true true
 i32|drain	30	
 i32|rev	30	
 i32|steps	30	
 i32|collect	30	[]
 i32|sum	30	0
 i32|product	30	1
+i32|order	30	Some(Equal) Equal false true true
 i32|to_drain	30	
 i32|to_rev	30	
 i32|to_steps	30	
 i32|to_collect	30	[]
 i32|to_sum	30	0
 i32|to_product	30	1
+i32|to_order	30	Some(Equal) Equal false true true
 i32|drain	31	
 i32|rev	31	
 i32|steps	31	
 i32|collect	31	[]
 i32|sum	31	0
 i32|product	31	1
+i32|order	31	Some(Equal) Equal false true true
 i32|to_drain	31	
 i32|to_rev	31	
 i32|to_steps	31	
 i32|to_collect	31	[]
 i32|to_sum	31	0
 i32|to_product	31	1
+i32|to_order	31	Some(Equal) Equal false true true
 i32|drain	32	
 i32|rev	32	
 i32|steps	32	
 i32|collect	32	[]
 i32|sum	32	0
 i32|product	32	1
+i32|order	32	Some(Equal) Equal false true true
 i32|to_drain	32	1
 i32|to_rev	32	1
 i32|to_steps	32	
 i32|to_collect	32	[1]
 i32|to_sum	32	1
 i32|to_product	32	1
+i32|to_order	32	Some(Equal) Greater false true true
 i32|drain	33	1;2
 i32|rev	33	2;1
 i32|steps	33	2
 i32|collect	33	[1, 2]
 i32|sum	33	3
 i32|product	33	2
+i32|order	33	Some(Less) Greater true false true
 i32|to_drain	33	1;2;3
 i32|to_rev	33	3;2;1
 i32|to_steps	33	2
 i32|to_collect	33	[1, 2, 3]
 i32|to_sum	33	6
 i32|to_product	33	6
+i32|to_order	33	Some(Less) Less true false true
 i32|drain	34	1;2;3;4;5;6;7;8;9
 i32|rev	34	9;8;7;6;5;4;3;2;1
 i32|steps	34	2;4;6;8
 i32|collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 i32|sum	34	45
 i32|product	34	362880
+i32|order	34	Some(Less) Less true false true
 i32|to_drain	34	1;2;3;4;5;6;7;8;9;10
 i32|to_rev	34	10;9;8;7;6;5;4;3;2;1
 i32|to_steps	34	2;4;6;8;10
 i32|to_collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i32|to_sum	34	55
 i32|to_product	34	3628800
+i32|to_order	34	Some(Less) Less true false true
 i32|drain	35	
 i32|rev	35	
 i32|steps	35	
 i32|collect	35	[]
 i32|sum	35	0
 i32|product	35	1
+i32|order	35	Some(Equal) Equal false true true
 i32|to_drain	35	
 i32|to_rev	35	
 i32|to_steps	35	
 i32|to_collect	35	[]
 i32|to_sum	35	0
 i32|to_product	35	1
+i32|to_order	35	Some(Equal) Equal false true true
 i32|drain	36	
 i32|rev	36	
 i32|steps	36	
 i32|collect	36	[]
 i32|sum	36	0
 i32|product	36	1
+i32|order	36	Some(Equal) Equal false true true
 i32|to_drain	36	
 i32|to_rev	36	
 i32|to_steps	36	
 i32|to_collect	36	[]
 i32|to_sum	36	0
 i32|to_product	36	1
+i32|to_order	36	Some(Equal) Equal false true true
 i32|drain	37	
 i32|rev	37	
 i32|steps	37	
 i32|collect	37	[]
 i32|sum	37	0
 i32|product	37	1
+i32|order	37	Some(Equal) Equal false true true
 i32|to_drain	37	
 i32|to_rev	37	
 i32|to_steps	37	
 i32|to_collect	37	[]
 i32|to_sum	37	0
 i32|to_product	37	1
+i32|to_order	37	Some(Equal) Equal false true true
 i32|drain	38	
 i32|rev	38	
 i32|steps	38	
 i32|collect	38	[]
 i32|sum	38	0
 i32|product	38	1
+i32|order	38	Some(Equal) Equal false true true
 i32|to_drain	38	
 i32|to_rev	38	
 i32|to_steps	38	
 i32|to_collect	38	[]
 i32|to_sum	38	0
 i32|to_product	38	1
+i32|to_order	38	Some(Equal) Equal false true true
 i32|drain	39	
 i32|rev	39	
 i32|steps	39	
 i32|collect	39	[]
 i32|sum	39	0
 i32|product	39	1
+i32|order	39	Some(Equal) Equal false true true
 i32|to_drain	39	
 i32|to_rev	39	
 i32|to_steps	39	
 i32|to_collect	39	[]
 i32|to_sum	39	0
 i32|to_product	39	1
+i32|to_order	39	Some(Equal) Equal false true true
 i32|drain	40	
 i32|rev	40	
 i32|steps	40	
 i32|collect	40	[]
 i32|sum	40	0
 i32|product	40	1
+i32|order	40	Some(Equal) Equal false true true
 i32|to_drain	40	
 i32|to_rev	40	
 i32|to_steps	40	
 i32|to_collect	40	[]
 i32|to_sum	40	0
 i32|to_product	40	1
+i32|to_order	40	Some(Equal) Equal false true true
 i32|drain	41	
 i32|rev	41	
 i32|steps	41	
 i32|collect	41	[]
 i32|sum	41	0
 i32|product	41	1
+i32|order	41	Some(Equal) Equal false true true
 i32|to_drain	41	3
 i32|to_rev	41	3
 i32|to_steps	41	
 i32|to_collect	41	[3]
 i32|to_sum	41	3
 i32|to_product	41	3
+i32|to_order	41	Some(Equal) Greater false true true
 i32|drain	42	3;4;5;6;7;8;9
 i32|rev	42	9;8;7;6;5;4;3
 i32|steps	42	4;6;8
 i32|collect	42	[3, 4, 5, 6, 7, 8, 9]
 i32|sum	42	42
 i32|product	42	181440
+i32|order	42	Some(Less) Less true false true
 i32|to_drain	42	3;4;5;6;7;8;9;10
 i32|to_rev	42	10;9;8;7;6;5;4;3
 i32|to_steps	42	4;6;8;10
 i32|to_collect	42	[3, 4, 5, 6, 7, 8, 9, 10]
 i32|to_sum	42	52
 i32|to_product	42	1814400
+i32|to_order	42	Some(Less) Less true false true
 i32|drain	43	
 i32|rev	43	
 i32|steps	43	
 i32|collect	43	[]
 i32|sum	43	0
 i32|product	43	1
+i32|order	43	Some(Equal) Equal false true true
 i32|to_drain	43	
 i32|to_rev	43	
 i32|to_steps	43	
 i32|to_collect	43	[]
 i32|to_sum	43	0
 i32|to_product	43	1
+i32|to_order	43	Some(Equal) Equal false true true
 i32|drain	44	
 i32|rev	44	
 i32|steps	44	
 i32|collect	44	[]
 i32|sum	44	0
 i32|product	44	1
+i32|order	44	Some(Equal) Equal false true true
 i32|to_drain	44	
 i32|to_rev	44	
 i32|to_steps	44	
 i32|to_collect	44	[]
 i32|to_sum	44	0
 i32|to_product	44	1
+i32|to_order	44	Some(Equal) Equal false true true
 i32|drain	45	
 i32|rev	45	
 i32|steps	45	
 i32|collect	45	[]
 i32|sum	45	0
 i32|product	45	1
+i32|order	45	Some(Equal) Equal false true true
 i32|to_drain	45	
 i32|to_rev	45	
 i32|to_steps	45	
 i32|to_collect	45	[]
 i32|to_sum	45	0
 i32|to_product	45	1
+i32|to_order	45	Some(Equal) Equal false true true
 i32|drain	46	
 i32|rev	46	
 i32|steps	46	
 i32|collect	46	[]
 i32|sum	46	0
 i32|product	46	1
+i32|order	46	Some(Equal) Equal false true true
 i32|to_drain	46	
 i32|to_rev	46	
 i32|to_steps	46	
 i32|to_collect	46	[]
 i32|to_sum	46	0
 i32|to_product	46	1
+i32|to_order	46	Some(Equal) Equal false true true
 i32|drain	47	
 i32|rev	47	
 i32|steps	47	
 i32|collect	47	[]
 i32|sum	47	0
 i32|product	47	1
+i32|order	47	Some(Equal) Equal false true true
 i32|to_drain	47	
 i32|to_rev	47	
 i32|to_steps	47	
 i32|to_collect	47	[]
 i32|to_sum	47	0
 i32|to_product	47	1
+i32|to_order	47	Some(Equal) Equal false true true
 i32|drain	48	
 i32|rev	48	
 i32|steps	48	
 i32|collect	48	[]
 i32|sum	48	0
 i32|product	48	1
+i32|order	48	Some(Equal) Equal false true true
 i32|to_drain	48	
 i32|to_rev	48	
 i32|to_steps	48	
 i32|to_collect	48	[]
 i32|to_sum	48	0
 i32|to_product	48	1
+i32|to_order	48	Some(Equal) Equal false true true
 i32|drain	49	
 i32|rev	49	
 i32|steps	49	
 i32|collect	49	[]
 i32|sum	49	0
 i32|product	49	1
+i32|order	49	Some(Equal) Equal false true true
 i32|to_drain	49	
 i32|to_rev	49	
 i32|to_steps	49	
 i32|to_collect	49	[]
 i32|to_sum	49	0
 i32|to_product	49	1
+i32|to_order	49	Some(Equal) Equal false true true
 i32|drain	50	
 i32|rev	50	
 i32|steps	50	
 i32|collect	50	[]
 i32|sum	50	0
 i32|product	50	1
+i32|order	50	Some(Equal) Equal false true true
 i32|to_drain	50	10
 i32|to_rev	50	10
 i32|to_steps	50	
 i32|to_collect	50	[10]
 i32|to_sum	50	10
 i32|to_product	50	10
+i32|to_order	50	Some(Equal) Greater false true true
 i32|drain	51	
 i32|rev	51	
 i32|steps	51	
 i32|collect	51	[]
 i32|sum	51	0
 i32|product	51	1
+i32|order	51	Some(Equal) Equal false true true
 i32|to_drain	51	
 i32|to_rev	51	
 i32|to_steps	51	
 i32|to_collect	51	[]
 i32|to_sum	51	0
 i32|to_product	51	1
+i32|to_order	51	Some(Equal) Equal false true true
 i32|drain	52	
 i32|rev	52	
 i32|steps	52	
 i32|collect	52	[]
 i32|sum	52	0
 i32|product	52	1
+i32|order	52	Some(Equal) Equal false true true
 i32|to_drain	52	
 i32|to_rev	52	
 i32|to_steps	52	
 i32|to_collect	52	[]
 i32|to_sum	52	0
 i32|to_product	52	1
+i32|to_order	52	Some(Equal) Equal false true true
 i32|drain	53	
 i32|rev	53	
 i32|steps	53	
 i32|collect	53	[]
 i32|sum	53	0
 i32|product	53	1
+i32|order	53	Some(Equal) Equal false true true
 i32|to_drain	53	
 i32|to_rev	53	
 i32|to_steps	53	
 i32|to_collect	53	[]
 i32|to_sum	53	0
 i32|to_product	53	1
+i32|to_order	53	Some(Equal) Equal false true true
 i32|drain	54	
 i32|rev	54	
 i32|steps	54	
 i32|collect	54	[]
 i32|sum	54	0
 i32|product	54	1
+i32|order	54	Some(Equal) Equal false true true
 i32|to_drain	54	
 i32|to_rev	54	
 i32|to_steps	54	
 i32|to_collect	54	[]
 i32|to_sum	54	0
 i32|to_product	54	1
+i32|to_order	54	Some(Equal) Equal false true true
 i32|drain	55	
 i32|rev	55	
 i32|steps	55	
 i32|collect	55	[]
 i32|sum	55	0
 i32|product	55	1
+i32|order	55	Some(Equal) Equal false true true
 i32|to_drain	55	
 i32|to_rev	55	
 i32|to_steps	55	
 i32|to_collect	55	[]
 i32|to_sum	55	0
 i32|to_product	55	1
+i32|to_order	55	Some(Equal) Equal false true true
 i32|drain	56	
 i32|rev	56	
 i32|steps	56	
 i32|collect	56	[]
 i32|sum	56	0
 i32|product	56	1
+i32|order	56	Some(Equal) Equal false true true
 i32|to_drain	56	
 i32|to_rev	56	
 i32|to_steps	56	
 i32|to_collect	56	[]
 i32|to_sum	56	0
 i32|to_product	56	1
+i32|to_order	56	Some(Equal) Equal false true true
 i32|drain	57	
 i32|rev	57	
 i32|steps	57	
 i32|collect	57	[]
 i32|sum	57	0
 i32|product	57	1
+i32|order	57	Some(Equal) Equal false true true
 i32|to_drain	57	
 i32|to_rev	57	
 i32|to_steps	57	
 i32|to_collect	57	[]
 i32|to_sum	57	0
 i32|to_product	57	1
+i32|to_order	57	Some(Equal) Equal false true true
 i32|drain	58	
 i32|rev	58	
 i32|steps	58	
 i32|collect	58	[]
 i32|sum	58	0
 i32|product	58	1
+i32|order	58	Some(Equal) Equal false true true
 i32|to_drain	58	
 i32|to_rev	58	
 i32|to_steps	58	
 i32|to_collect	58	[]
 i32|to_sum	58	0
 i32|to_product	58	1
+i32|to_order	58	Some(Equal) Equal false true true
 i32|drain	59	
 i32|rev	59	
 i32|steps	59	
 i32|collect	59	[]
 i32|sum	59	0
 i32|product	59	1
+i32|order	59	Some(Equal) Equal false true true
 i32|to_drain	59	2147483646
 i32|to_rev	59	2147483646
 i32|to_steps	59	
 i32|to_collect	59	[2147483646]
 i32|to_sum	59	2147483646
 i32|to_product	59	2147483646
+i32|to_order	59	Some(Equal) Greater false true true
 i32|drain	60	2147483646
 i32|rev	60	2147483646
 i32|steps	60	
 i32|collect	60	[2147483646]
 i32|sum	60	2147483646
 i32|product	60	2147483646
+i32|order	60	Some(Equal) Greater false true true
 i32|to_drain	60	2147483646;2147483647
 i32|to_rev	60	2147483647;2147483646
 i32|to_steps	60	2147483647
 i32|to_collect	60	[2147483646, 2147483647]
 i32|to_sum	60	panic
 i32|to_product	60	panic
+i32|to_order	60	Some(Less) Greater true false true
 i32|drain	61	
 i32|rev	61	
 i32|steps	61	
 i32|collect	61	[]
 i32|sum	61	0
 i32|product	61	1
+i32|order	61	Some(Equal) Equal false true true
 i32|to_drain	61	
 i32|to_rev	61	
 i32|to_steps	61	
 i32|to_collect	61	[]
 i32|to_sum	61	0
 i32|to_product	61	1
+i32|to_order	61	Some(Equal) Equal false true true
 i32|drain	62	
 i32|rev	62	
 i32|steps	62	
 i32|collect	62	[]
 i32|sum	62	0
 i32|product	62	1
+i32|order	62	Some(Equal) Equal false true true
 i32|to_drain	62	
 i32|to_rev	62	
 i32|to_steps	62	
 i32|to_collect	62	[]
 i32|to_sum	62	0
 i32|to_product	62	1
+i32|to_order	62	Some(Equal) Equal false true true
 i32|drain	63	
 i32|rev	63	
 i32|steps	63	
 i32|collect	63	[]
 i32|sum	63	0
 i32|product	63	1
+i32|order	63	Some(Equal) Equal false true true
 i32|to_drain	63	
 i32|to_rev	63	
 i32|to_steps	63	
 i32|to_collect	63	[]
 i32|to_sum	63	0
 i32|to_product	63	1
+i32|to_order	63	Some(Equal) Equal false true true
 i32|drain	64	
 i32|rev	64	
 i32|steps	64	
 i32|collect	64	[]
 i32|sum	64	0
 i32|product	64	1
+i32|order	64	Some(Equal) Equal false true true
 i32|to_drain	64	
 i32|to_rev	64	
 i32|to_steps	64	
 i32|to_collect	64	[]
 i32|to_sum	64	0
 i32|to_product	64	1
+i32|to_order	64	Some(Equal) Equal false true true
 i32|drain	65	
 i32|rev	65	
 i32|steps	65	
 i32|collect	65	[]
 i32|sum	65	0
 i32|product	65	1
+i32|order	65	Some(Equal) Equal false true true
 i32|to_drain	65	
 i32|to_rev	65	
 i32|to_steps	65	
 i32|to_collect	65	[]
 i32|to_sum	65	0
 i32|to_product	65	1
+i32|to_order	65	Some(Equal) Equal false true true
 i32|drain	66	
 i32|rev	66	
 i32|steps	66	
 i32|collect	66	[]
 i32|sum	66	0
 i32|product	66	1
+i32|order	66	Some(Equal) Equal false true true
 i32|to_drain	66	
 i32|to_rev	66	
 i32|to_steps	66	
 i32|to_collect	66	[]
 i32|to_sum	66	0
 i32|to_product	66	1
+i32|to_order	66	Some(Equal) Equal false true true
 i32|drain	67	
 i32|rev	67	
 i32|steps	67	
 i32|collect	67	[]
 i32|sum	67	0
 i32|product	67	1
+i32|order	67	Some(Equal) Equal false true true
 i32|to_drain	67	
 i32|to_rev	67	
 i32|to_steps	67	
 i32|to_collect	67	[]
 i32|to_sum	67	0
 i32|to_product	67	1
+i32|to_order	67	Some(Equal) Equal false true true
 i32|drain	68	
 i32|rev	68	
 i32|steps	68	
 i32|collect	68	[]
 i32|sum	68	0
 i32|product	68	1
+i32|order	68	Some(Equal) Equal false true true
 i32|to_drain	68	
 i32|to_rev	68	
 i32|to_steps	68	
 i32|to_collect	68	[]
 i32|to_sum	68	0
 i32|to_product	68	1
+i32|to_order	68	Some(Equal) Equal false true true
 i32|drain	69	
 i32|rev	69	
 i32|steps	69	
 i32|collect	69	[]
 i32|sum	69	0
 i32|product	69	1
+i32|order	69	Some(Equal) Equal false true true
 i32|to_drain	69	
 i32|to_rev	69	
 i32|to_steps	69	
 i32|to_collect	69	[]
 i32|to_sum	69	0
 i32|to_product	69	1
+i32|to_order	69	Some(Equal) Equal false true true
 i32|drain	70	
 i32|rev	70	
 i32|steps	70	
 i32|collect	70	[]
 i32|sum	70	0
 i32|product	70	1
+i32|order	70	Some(Equal) Equal false true true
 i32|to_drain	70	2147483647
 i32|to_rev	70	2147483647
 i32|to_steps	70	
 i32|to_collect	70	[2147483647]
 i32|to_sum	70	2147483647
 i32|to_product	70	2147483647
+i32|to_order	70	Some(Equal) Greater false true true
 i32|into	0	
 i32|intorev	0	
 i32|intomax	0	None
@@ -11914,6 +12372,10 @@ i32|fromfilter	0	[]
 i32|fromvec	0	[]
 i32|chainvec	0	
 i32|zipslice	0	
+i32|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+i32|slicecmpord	0	Equal Equal
+i32|intocmp	0	Some(Equal) true true
+i32|intocmpord	0	Equal
 i32|extendslice	0	[1, 2] 2
 i32|extend	0	[1, 2] 2
 i32|into	1	5
@@ -11932,6 +12394,10 @@ i32|fromfilter	1	[]
 i32|fromvec	1	[5]
 i32|chainvec	1	5;5
 i32|zipslice	1	0
+i32|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+i32|slicecmpord	1	Equal Greater
+i32|intocmp	1	Some(Equal) true true
+i32|intocmpord	1	Equal
 i32|extendslice	1	[1, 2, 5, 5] 4
 i32|extend	1	[1, 2, 5, 5] 4
 i32|into	2	3;1;2;2
@@ -11950,6 +12416,10 @@ i32|fromfilter	2	[2, 2]
 i32|fromvec	2	[3, 1, 2, 2]
 i32|chainvec	2	3;1;2;2;3;1;2;2
 i32|zipslice	2	0;0;0;0
+i32|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+i32|slicecmpord	2	Greater Greater
+i32|intocmp	2	Some(Greater) true false
+i32|intocmpord	2	Greater
 i32|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 i32|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 i32|into	3	2147483647;-2147483648;1;2147483647
@@ -11968,6 +12438,10 @@ i32|fromfilter	3	[-2147483648]
 i32|fromvec	3	[2147483647, -2147483648, 1, 2147483647]
 i32|chainvec	3	2147483647;-2147483648;1;2147483647;2147483647;-2147483648;1;2147483647
 i32|zipslice	3	0;0;0;0
+i32|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+i32|slicecmpord	3	Less Greater
+i32|intocmp	3	Some(Less) true false
+i32|intocmpord	3	Less
 i32|extendslice	3	[1, 2, 2147483647, -2147483648, 1, 2147483647, 2147483647, -2147483648, 1, 2147483647] 10
 i32|extend	3	[1, 2, 2147483647, -2147483648, 1, 2147483647, 2147483647, 1] 8
 i64|ends	0	None None None -9223372036854775808..-9223372036854775808
@@ -14876,852 +15350,994 @@ i64|steps	0
 i64|collect	0	[]
 i64|sum	0	0
 i64|product	0	1
+i64|order	0	Some(Equal) Equal false true true
 i64|to_drain	0	-9223372036854775808
 i64|to_rev	0	-9223372036854775808
 i64|to_steps	0	
 i64|to_collect	0	[-9223372036854775808]
 i64|to_sum	0	-9223372036854775808
 i64|to_product	0	-9223372036854775808
+i64|to_order	0	Some(Equal) Greater false true true
 i64|drain	1	-9223372036854775808
 i64|rev	1	-9223372036854775808
 i64|steps	1	
 i64|collect	1	[-9223372036854775808]
 i64|sum	1	-9223372036854775808
 i64|product	1	-9223372036854775808
+i64|order	1	Some(Equal) Greater false true true
 i64|to_drain	1	-9223372036854775808;-9223372036854775807
 i64|to_rev	1	-9223372036854775807;-9223372036854775808
 i64|to_steps	1	-9223372036854775807
 i64|to_collect	1	[-9223372036854775808, -9223372036854775807]
 i64|to_sum	1	panic
 i64|to_product	1	panic
+i64|to_order	1	Some(Less) Greater true false true
 i64|drain	2	
 i64|rev	2	
 i64|steps	2	
 i64|collect	2	[]
 i64|sum	2	0
 i64|product	2	1
+i64|order	2	Some(Equal) Equal false true true
 i64|to_drain	2	
 i64|to_rev	2	
 i64|to_steps	2	
 i64|to_collect	2	[]
 i64|to_sum	2	0
 i64|to_product	2	1
+i64|to_order	2	Some(Equal) Equal false true true
 i64|drain	3	
 i64|rev	3	
 i64|steps	3	
 i64|collect	3	[]
 i64|sum	3	0
 i64|product	3	1
+i64|order	3	Some(Equal) Equal false true true
 i64|to_drain	3	-9223372036854775807
 i64|to_rev	3	-9223372036854775807
 i64|to_steps	3	
 i64|to_collect	3	[-9223372036854775807]
 i64|to_sum	3	-9223372036854775807
 i64|to_product	3	-9223372036854775807
+i64|to_order	3	Some(Equal) Greater false true true
 i64|drain	4	
 i64|rev	4	
 i64|steps	4	
 i64|collect	4	[]
 i64|sum	4	0
 i64|product	4	1
+i64|order	4	Some(Equal) Equal false true true
 i64|to_drain	4	
 i64|to_rev	4	
 i64|to_steps	4	
 i64|to_collect	4	[]
 i64|to_sum	4	0
 i64|to_product	4	1
+i64|to_order	4	Some(Equal) Equal false true true
 i64|drain	5	
 i64|rev	5	
 i64|steps	5	
 i64|collect	5	[]
 i64|sum	5	0
 i64|product	5	1
+i64|order	5	Some(Equal) Equal false true true
 i64|to_drain	5	
 i64|to_rev	5	
 i64|to_steps	5	
 i64|to_collect	5	[]
 i64|to_sum	5	0
 i64|to_product	5	1
+i64|to_order	5	Some(Equal) Equal false true true
 i64|drain	6	
 i64|rev	6	
 i64|steps	6	
 i64|collect	6	[]
 i64|sum	6	0
 i64|product	6	1
+i64|order	6	Some(Equal) Equal false true true
 i64|to_drain	6	-3
 i64|to_rev	6	-3
 i64|to_steps	6	
 i64|to_collect	6	[-3]
 i64|to_sum	6	-3
 i64|to_product	6	-3
+i64|to_order	6	Some(Equal) Greater false true true
 i64|drain	7	-3;-2
 i64|rev	7	-2;-3
 i64|steps	7	-2
 i64|collect	7	[-3, -2]
 i64|sum	7	-5
 i64|product	7	6
+i64|order	7	Some(Less) Greater true false true
 i64|to_drain	7	-3;-2;-1
 i64|to_rev	7	-1;-2;-3
 i64|to_steps	7	-2
 i64|to_collect	7	[-3, -2, -1]
 i64|to_sum	7	-6
 i64|to_product	7	-6
+i64|to_order	7	Some(Less) Less true false true
 i64|drain	8	-3;-2;-1
 i64|rev	8	-1;-2;-3
 i64|steps	8	-2
 i64|collect	8	[-3, -2, -1]
 i64|sum	8	-6
 i64|product	8	-6
+i64|order	8	Some(Less) Less true false true
 i64|to_drain	8	-3;-2;-1;0
 i64|to_rev	8	0;-1;-2;-3
 i64|to_steps	8	-2;0
 i64|to_collect	8	[-3, -2, -1, 0]
 i64|to_sum	8	-6
 i64|to_product	8	0
+i64|to_order	8	Some(Less) Less true false true
 i64|drain	9	-3;-2;-1;0
 i64|rev	9	0;-1;-2;-3
 i64|steps	9	-2;0
 i64|collect	9	[-3, -2, -1, 0]
 i64|sum	9	-6
 i64|product	9	0
+i64|order	9	Some(Less) Less true false true
 i64|to_drain	9	-3;-2;-1;0;1
 i64|to_rev	9	1;0;-1;-2;-3
 i64|to_steps	9	-2;0
 i64|to_collect	9	[-3, -2, -1, 0, 1]
 i64|to_sum	9	-5
 i64|to_product	9	0
+i64|to_order	9	Some(Less) Less true false true
 i64|drain	10	-3;-2;-1;0;1;2
 i64|rev	10	2;1;0;-1;-2;-3
 i64|steps	10	-2;0;2
 i64|collect	10	[-3, -2, -1, 0, 1, 2]
 i64|sum	10	-3
 i64|product	10	0
+i64|order	10	Some(Less) Less true false true
 i64|to_drain	10	-3;-2;-1;0;1;2;3
 i64|to_rev	10	3;2;1;0;-1;-2;-3
 i64|to_steps	10	-2;0;2
 i64|to_collect	10	[-3, -2, -1, 0, 1, 2, 3]
 i64|to_sum	10	0
 i64|to_product	10	0
+i64|to_order	10	Some(Less) Less true false true
 i64|drain	11	
 i64|rev	11	
 i64|steps	11	
 i64|collect	11	[]
 i64|sum	11	0
 i64|product	11	1
+i64|order	11	Some(Equal) Equal false true true
 i64|to_drain	11	
 i64|to_rev	11	
 i64|to_steps	11	
 i64|to_collect	11	[]
 i64|to_sum	11	0
 i64|to_product	11	1
+i64|to_order	11	Some(Equal) Equal false true true
 i64|drain	12	
 i64|rev	12	
 i64|steps	12	
 i64|collect	12	[]
 i64|sum	12	0
 i64|product	12	1
+i64|order	12	Some(Equal) Equal false true true
 i64|to_drain	12	
 i64|to_rev	12	
 i64|to_steps	12	
 i64|to_collect	12	[]
 i64|to_sum	12	0
 i64|to_product	12	1
+i64|to_order	12	Some(Equal) Equal false true true
 i64|drain	13	
 i64|rev	13	
 i64|steps	13	
 i64|collect	13	[]
 i64|sum	13	0
 i64|product	13	1
+i64|order	13	Some(Equal) Equal false true true
 i64|to_drain	13	
 i64|to_rev	13	
 i64|to_steps	13	
 i64|to_collect	13	[]
 i64|to_sum	13	0
 i64|to_product	13	1
+i64|to_order	13	Some(Equal) Equal false true true
 i64|drain	14	
 i64|rev	14	
 i64|steps	14	
 i64|collect	14	[]
 i64|sum	14	0
 i64|product	14	1
+i64|order	14	Some(Equal) Equal false true true
 i64|to_drain	14	-1
 i64|to_rev	14	-1
 i64|to_steps	14	
 i64|to_collect	14	[-1]
 i64|to_sum	14	-1
 i64|to_product	14	-1
+i64|to_order	14	Some(Equal) Greater false true true
 i64|drain	15	-1
 i64|rev	15	-1
 i64|steps	15	
 i64|collect	15	[-1]
 i64|sum	15	-1
 i64|product	15	-1
+i64|order	15	Some(Equal) Greater false true true
 i64|to_drain	15	-1;0
 i64|to_rev	15	0;-1
 i64|to_steps	15	0
 i64|to_collect	15	[-1, 0]
 i64|to_sum	15	-1
 i64|to_product	15	0
+i64|to_order	15	Some(Less) Greater true false true
 i64|drain	16	-1;0
 i64|rev	16	0;-1
 i64|steps	16	0
 i64|collect	16	[-1, 0]
 i64|sum	16	-1
 i64|product	16	0
+i64|order	16	Some(Less) Greater true false true
 i64|to_drain	16	-1;0;1
 i64|to_rev	16	1;0;-1
 i64|to_steps	16	0
 i64|to_collect	16	[-1, 0, 1]
 i64|to_sum	16	0
 i64|to_product	16	0
+i64|to_order	16	Some(Less) Less true false true
 i64|drain	17	-1;0;1;2
 i64|rev	17	2;1;0;-1
 i64|steps	17	0;2
 i64|collect	17	[-1, 0, 1, 2]
 i64|sum	17	2
 i64|product	17	0
+i64|order	17	Some(Less) Less true false true
 i64|to_drain	17	-1;0;1;2;3
 i64|to_rev	17	3;2;1;0;-1
 i64|to_steps	17	0;2
 i64|to_collect	17	[-1, 0, 1, 2, 3]
 i64|to_sum	17	5
 i64|to_product	17	0
+i64|to_order	17	Some(Less) Less true false true
 i64|drain	18	-1;0;1;2;3;4;5;6;7;8;9
 i64|rev	18	9;8;7;6;5;4;3;2;1;0;-1
 i64|steps	18	0;2;4;6;8
 i64|collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 i64|sum	18	44
 i64|product	18	0
+i64|order	18	Some(Less) Less true false true
 i64|to_drain	18	-1;0;1;2;3;4;5;6;7;8;9;10
 i64|to_rev	18	10;9;8;7;6;5;4;3;2;1;0;-1
 i64|to_steps	18	0;2;4;6;8;10
 i64|to_collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i64|to_sum	18	54
 i64|to_product	18	0
+i64|to_order	18	Some(Less) Less true false true
 i64|drain	19	
 i64|rev	19	
 i64|steps	19	
 i64|collect	19	[]
 i64|sum	19	0
 i64|product	19	1
+i64|order	19	Some(Equal) Equal false true true
 i64|to_drain	19	
 i64|to_rev	19	
 i64|to_steps	19	
 i64|to_collect	19	[]
 i64|to_sum	19	0
 i64|to_product	19	1
+i64|to_order	19	Some(Equal) Equal false true true
 i64|drain	20	
 i64|rev	20	
 i64|steps	20	
 i64|collect	20	[]
 i64|sum	20	0
 i64|product	20	1
+i64|order	20	Some(Equal) Equal false true true
 i64|to_drain	20	
 i64|to_rev	20	
 i64|to_steps	20	
 i64|to_collect	20	[]
 i64|to_sum	20	0
 i64|to_product	20	1
+i64|to_order	20	Some(Equal) Equal false true true
 i64|drain	21	
 i64|rev	21	
 i64|steps	21	
 i64|collect	21	[]
 i64|sum	21	0
 i64|product	21	1
+i64|order	21	Some(Equal) Equal false true true
 i64|to_drain	21	
 i64|to_rev	21	
 i64|to_steps	21	
 i64|to_collect	21	[]
 i64|to_sum	21	0
 i64|to_product	21	1
+i64|to_order	21	Some(Equal) Equal false true true
 i64|drain	22	
 i64|rev	22	
 i64|steps	22	
 i64|collect	22	[]
 i64|sum	22	0
 i64|product	22	1
+i64|order	22	Some(Equal) Equal false true true
 i64|to_drain	22	
 i64|to_rev	22	
 i64|to_steps	22	
 i64|to_collect	22	[]
 i64|to_sum	22	0
 i64|to_product	22	1
+i64|to_order	22	Some(Equal) Equal false true true
 i64|drain	23	
 i64|rev	23	
 i64|steps	23	
 i64|collect	23	[]
 i64|sum	23	0
 i64|product	23	1
+i64|order	23	Some(Equal) Equal false true true
 i64|to_drain	23	0
 i64|to_rev	23	0
 i64|to_steps	23	
 i64|to_collect	23	[0]
 i64|to_sum	23	0
 i64|to_product	23	0
+i64|to_order	23	Some(Equal) Greater false true true
 i64|drain	24	0
 i64|rev	24	0
 i64|steps	24	
 i64|collect	24	[0]
 i64|sum	24	0
 i64|product	24	0
+i64|order	24	Some(Equal) Greater false true true
 i64|to_drain	24	0;1
 i64|to_rev	24	1;0
 i64|to_steps	24	1
 i64|to_collect	24	[0, 1]
 i64|to_sum	24	1
 i64|to_product	24	0
+i64|to_order	24	Some(Less) Greater true false true
 i64|drain	25	0;1;2
 i64|rev	25	2;1;0
 i64|steps	25	1
 i64|collect	25	[0, 1, 2]
 i64|sum	25	3
 i64|product	25	0
+i64|order	25	Some(Less) Less true false true
 i64|to_drain	25	0;1;2;3
 i64|to_rev	25	3;2;1;0
 i64|to_steps	25	1;3
 i64|to_collect	25	[0, 1, 2, 3]
 i64|to_sum	25	6
 i64|to_product	25	0
+i64|to_order	25	Some(Less) Less true false true
 i64|drain	26	0;1;2;3;4;5;6;7;8;9
 i64|rev	26	9;8;7;6;5;4;3;2;1;0
 i64|steps	26	1;3;5;7;9
 i64|collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 i64|sum	26	45
 i64|product	26	0
+i64|order	26	Some(Less) Less true false true
 i64|to_drain	26	0;1;2;3;4;5;6;7;8;9;10
 i64|to_rev	26	10;9;8;7;6;5;4;3;2;1;0
 i64|to_steps	26	1;3;5;7;9
 i64|to_collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i64|to_sum	26	55
 i64|to_product	26	0
+i64|to_order	26	Some(Less) Less true false true
 i64|drain	27	
 i64|rev	27	
 i64|steps	27	
 i64|collect	27	[]
 i64|sum	27	0
 i64|product	27	1
+i64|order	27	Some(Equal) Equal false true true
 i64|to_drain	27	
 i64|to_rev	27	
 i64|to_steps	27	
 i64|to_collect	27	[]
 i64|to_sum	27	0
 i64|to_product	27	1
+i64|to_order	27	Some(Equal) Equal false true true
 i64|drain	28	
 i64|rev	28	
 i64|steps	28	
 i64|collect	28	[]
 i64|sum	28	0
 i64|product	28	1
+i64|order	28	Some(Equal) Equal false true true
 i64|to_drain	28	
 i64|to_rev	28	
 i64|to_steps	28	
 i64|to_collect	28	[]
 i64|to_sum	28	0
 i64|to_product	28	1
+i64|to_order	28	Some(Equal) Equal false true true
 i64|drain	29	
 i64|rev	29	
 i64|steps	29	
 i64|collect	29	[]
 i64|sum	29	0
 i64|product	29	1
+i64|order	29	Some(Equal) Equal false true true
 i64|to_drain	29	
 i64|to_rev	29	
 i64|to_steps	29	
 i64|to_collect	29	[]
 i64|to_sum	29	0
 i64|to_product	29	1
+i64|to_order	29	Some(Equal) Equal false true true
 i64|drain	30	
 i64|rev	30	
 i64|steps	30	
 i64|collect	30	[]
 i64|sum	30	0
 i64|product	30	1
+i64|order	30	Some(Equal) Equal false true true
 i64|to_drain	30	
 i64|to_rev	30	
 i64|to_steps	30	
 i64|to_collect	30	[]
 i64|to_sum	30	0
 i64|to_product	30	1
+i64|to_order	30	Some(Equal) Equal false true true
 i64|drain	31	
 i64|rev	31	
 i64|steps	31	
 i64|collect	31	[]
 i64|sum	31	0
 i64|product	31	1
+i64|order	31	Some(Equal) Equal false true true
 i64|to_drain	31	
 i64|to_rev	31	
 i64|to_steps	31	
 i64|to_collect	31	[]
 i64|to_sum	31	0
 i64|to_product	31	1
+i64|to_order	31	Some(Equal) Equal false true true
 i64|drain	32	
 i64|rev	32	
 i64|steps	32	
 i64|collect	32	[]
 i64|sum	32	0
 i64|product	32	1
+i64|order	32	Some(Equal) Equal false true true
 i64|to_drain	32	1
 i64|to_rev	32	1
 i64|to_steps	32	
 i64|to_collect	32	[1]
 i64|to_sum	32	1
 i64|to_product	32	1
+i64|to_order	32	Some(Equal) Greater false true true
 i64|drain	33	1;2
 i64|rev	33	2;1
 i64|steps	33	2
 i64|collect	33	[1, 2]
 i64|sum	33	3
 i64|product	33	2
+i64|order	33	Some(Less) Greater true false true
 i64|to_drain	33	1;2;3
 i64|to_rev	33	3;2;1
 i64|to_steps	33	2
 i64|to_collect	33	[1, 2, 3]
 i64|to_sum	33	6
 i64|to_product	33	6
+i64|to_order	33	Some(Less) Less true false true
 i64|drain	34	1;2;3;4;5;6;7;8;9
 i64|rev	34	9;8;7;6;5;4;3;2;1
 i64|steps	34	2;4;6;8
 i64|collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 i64|sum	34	45
 i64|product	34	362880
+i64|order	34	Some(Less) Less true false true
 i64|to_drain	34	1;2;3;4;5;6;7;8;9;10
 i64|to_rev	34	10;9;8;7;6;5;4;3;2;1
 i64|to_steps	34	2;4;6;8;10
 i64|to_collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 i64|to_sum	34	55
 i64|to_product	34	3628800
+i64|to_order	34	Some(Less) Less true false true
 i64|drain	35	
 i64|rev	35	
 i64|steps	35	
 i64|collect	35	[]
 i64|sum	35	0
 i64|product	35	1
+i64|order	35	Some(Equal) Equal false true true
 i64|to_drain	35	
 i64|to_rev	35	
 i64|to_steps	35	
 i64|to_collect	35	[]
 i64|to_sum	35	0
 i64|to_product	35	1
+i64|to_order	35	Some(Equal) Equal false true true
 i64|drain	36	
 i64|rev	36	
 i64|steps	36	
 i64|collect	36	[]
 i64|sum	36	0
 i64|product	36	1
+i64|order	36	Some(Equal) Equal false true true
 i64|to_drain	36	
 i64|to_rev	36	
 i64|to_steps	36	
 i64|to_collect	36	[]
 i64|to_sum	36	0
 i64|to_product	36	1
+i64|to_order	36	Some(Equal) Equal false true true
 i64|drain	37	
 i64|rev	37	
 i64|steps	37	
 i64|collect	37	[]
 i64|sum	37	0
 i64|product	37	1
+i64|order	37	Some(Equal) Equal false true true
 i64|to_drain	37	
 i64|to_rev	37	
 i64|to_steps	37	
 i64|to_collect	37	[]
 i64|to_sum	37	0
 i64|to_product	37	1
+i64|to_order	37	Some(Equal) Equal false true true
 i64|drain	38	
 i64|rev	38	
 i64|steps	38	
 i64|collect	38	[]
 i64|sum	38	0
 i64|product	38	1
+i64|order	38	Some(Equal) Equal false true true
 i64|to_drain	38	
 i64|to_rev	38	
 i64|to_steps	38	
 i64|to_collect	38	[]
 i64|to_sum	38	0
 i64|to_product	38	1
+i64|to_order	38	Some(Equal) Equal false true true
 i64|drain	39	
 i64|rev	39	
 i64|steps	39	
 i64|collect	39	[]
 i64|sum	39	0
 i64|product	39	1
+i64|order	39	Some(Equal) Equal false true true
 i64|to_drain	39	
 i64|to_rev	39	
 i64|to_steps	39	
 i64|to_collect	39	[]
 i64|to_sum	39	0
 i64|to_product	39	1
+i64|to_order	39	Some(Equal) Equal false true true
 i64|drain	40	
 i64|rev	40	
 i64|steps	40	
 i64|collect	40	[]
 i64|sum	40	0
 i64|product	40	1
+i64|order	40	Some(Equal) Equal false true true
 i64|to_drain	40	
 i64|to_rev	40	
 i64|to_steps	40	
 i64|to_collect	40	[]
 i64|to_sum	40	0
 i64|to_product	40	1
+i64|to_order	40	Some(Equal) Equal false true true
 i64|drain	41	
 i64|rev	41	
 i64|steps	41	
 i64|collect	41	[]
 i64|sum	41	0
 i64|product	41	1
+i64|order	41	Some(Equal) Equal false true true
 i64|to_drain	41	3
 i64|to_rev	41	3
 i64|to_steps	41	
 i64|to_collect	41	[3]
 i64|to_sum	41	3
 i64|to_product	41	3
+i64|to_order	41	Some(Equal) Greater false true true
 i64|drain	42	3;4;5;6;7;8;9
 i64|rev	42	9;8;7;6;5;4;3
 i64|steps	42	4;6;8
 i64|collect	42	[3, 4, 5, 6, 7, 8, 9]
 i64|sum	42	42
 i64|product	42	181440
+i64|order	42	Some(Less) Less true false true
 i64|to_drain	42	3;4;5;6;7;8;9;10
 i64|to_rev	42	10;9;8;7;6;5;4;3
 i64|to_steps	42	4;6;8;10
 i64|to_collect	42	[3, 4, 5, 6, 7, 8, 9, 10]
 i64|to_sum	42	52
 i64|to_product	42	1814400
+i64|to_order	42	Some(Less) Less true false true
 i64|drain	43	
 i64|rev	43	
 i64|steps	43	
 i64|collect	43	[]
 i64|sum	43	0
 i64|product	43	1
+i64|order	43	Some(Equal) Equal false true true
 i64|to_drain	43	
 i64|to_rev	43	
 i64|to_steps	43	
 i64|to_collect	43	[]
 i64|to_sum	43	0
 i64|to_product	43	1
+i64|to_order	43	Some(Equal) Equal false true true
 i64|drain	44	
 i64|rev	44	
 i64|steps	44	
 i64|collect	44	[]
 i64|sum	44	0
 i64|product	44	1
+i64|order	44	Some(Equal) Equal false true true
 i64|to_drain	44	
 i64|to_rev	44	
 i64|to_steps	44	
 i64|to_collect	44	[]
 i64|to_sum	44	0
 i64|to_product	44	1
+i64|to_order	44	Some(Equal) Equal false true true
 i64|drain	45	
 i64|rev	45	
 i64|steps	45	
 i64|collect	45	[]
 i64|sum	45	0
 i64|product	45	1
+i64|order	45	Some(Equal) Equal false true true
 i64|to_drain	45	
 i64|to_rev	45	
 i64|to_steps	45	
 i64|to_collect	45	[]
 i64|to_sum	45	0
 i64|to_product	45	1
+i64|to_order	45	Some(Equal) Equal false true true
 i64|drain	46	
 i64|rev	46	
 i64|steps	46	
 i64|collect	46	[]
 i64|sum	46	0
 i64|product	46	1
+i64|order	46	Some(Equal) Equal false true true
 i64|to_drain	46	
 i64|to_rev	46	
 i64|to_steps	46	
 i64|to_collect	46	[]
 i64|to_sum	46	0
 i64|to_product	46	1
+i64|to_order	46	Some(Equal) Equal false true true
 i64|drain	47	
 i64|rev	47	
 i64|steps	47	
 i64|collect	47	[]
 i64|sum	47	0
 i64|product	47	1
+i64|order	47	Some(Equal) Equal false true true
 i64|to_drain	47	
 i64|to_rev	47	
 i64|to_steps	47	
 i64|to_collect	47	[]
 i64|to_sum	47	0
 i64|to_product	47	1
+i64|to_order	47	Some(Equal) Equal false true true
 i64|drain	48	
 i64|rev	48	
 i64|steps	48	
 i64|collect	48	[]
 i64|sum	48	0
 i64|product	48	1
+i64|order	48	Some(Equal) Equal false true true
 i64|to_drain	48	
 i64|to_rev	48	
 i64|to_steps	48	
 i64|to_collect	48	[]
 i64|to_sum	48	0
 i64|to_product	48	1
+i64|to_order	48	Some(Equal) Equal false true true
 i64|drain	49	
 i64|rev	49	
 i64|steps	49	
 i64|collect	49	[]
 i64|sum	49	0
 i64|product	49	1
+i64|order	49	Some(Equal) Equal false true true
 i64|to_drain	49	
 i64|to_rev	49	
 i64|to_steps	49	
 i64|to_collect	49	[]
 i64|to_sum	49	0
 i64|to_product	49	1
+i64|to_order	49	Some(Equal) Equal false true true
 i64|drain	50	
 i64|rev	50	
 i64|steps	50	
 i64|collect	50	[]
 i64|sum	50	0
 i64|product	50	1
+i64|order	50	Some(Equal) Equal false true true
 i64|to_drain	50	10
 i64|to_rev	50	10
 i64|to_steps	50	
 i64|to_collect	50	[10]
 i64|to_sum	50	10
 i64|to_product	50	10
+i64|to_order	50	Some(Equal) Greater false true true
 i64|drain	51	
 i64|rev	51	
 i64|steps	51	
 i64|collect	51	[]
 i64|sum	51	0
 i64|product	51	1
+i64|order	51	Some(Equal) Equal false true true
 i64|to_drain	51	
 i64|to_rev	51	
 i64|to_steps	51	
 i64|to_collect	51	[]
 i64|to_sum	51	0
 i64|to_product	51	1
+i64|to_order	51	Some(Equal) Equal false true true
 i64|drain	52	
 i64|rev	52	
 i64|steps	52	
 i64|collect	52	[]
 i64|sum	52	0
 i64|product	52	1
+i64|order	52	Some(Equal) Equal false true true
 i64|to_drain	52	
 i64|to_rev	52	
 i64|to_steps	52	
 i64|to_collect	52	[]
 i64|to_sum	52	0
 i64|to_product	52	1
+i64|to_order	52	Some(Equal) Equal false true true
 i64|drain	53	
 i64|rev	53	
 i64|steps	53	
 i64|collect	53	[]
 i64|sum	53	0
 i64|product	53	1
+i64|order	53	Some(Equal) Equal false true true
 i64|to_drain	53	
 i64|to_rev	53	
 i64|to_steps	53	
 i64|to_collect	53	[]
 i64|to_sum	53	0
 i64|to_product	53	1
+i64|to_order	53	Some(Equal) Equal false true true
 i64|drain	54	
 i64|rev	54	
 i64|steps	54	
 i64|collect	54	[]
 i64|sum	54	0
 i64|product	54	1
+i64|order	54	Some(Equal) Equal false true true
 i64|to_drain	54	
 i64|to_rev	54	
 i64|to_steps	54	
 i64|to_collect	54	[]
 i64|to_sum	54	0
 i64|to_product	54	1
+i64|to_order	54	Some(Equal) Equal false true true
 i64|drain	55	
 i64|rev	55	
 i64|steps	55	
 i64|collect	55	[]
 i64|sum	55	0
 i64|product	55	1
+i64|order	55	Some(Equal) Equal false true true
 i64|to_drain	55	
 i64|to_rev	55	
 i64|to_steps	55	
 i64|to_collect	55	[]
 i64|to_sum	55	0
 i64|to_product	55	1
+i64|to_order	55	Some(Equal) Equal false true true
 i64|drain	56	
 i64|rev	56	
 i64|steps	56	
 i64|collect	56	[]
 i64|sum	56	0
 i64|product	56	1
+i64|order	56	Some(Equal) Equal false true true
 i64|to_drain	56	
 i64|to_rev	56	
 i64|to_steps	56	
 i64|to_collect	56	[]
 i64|to_sum	56	0
 i64|to_product	56	1
+i64|to_order	56	Some(Equal) Equal false true true
 i64|drain	57	
 i64|rev	57	
 i64|steps	57	
 i64|collect	57	[]
 i64|sum	57	0
 i64|product	57	1
+i64|order	57	Some(Equal) Equal false true true
 i64|to_drain	57	
 i64|to_rev	57	
 i64|to_steps	57	
 i64|to_collect	57	[]
 i64|to_sum	57	0
 i64|to_product	57	1
+i64|to_order	57	Some(Equal) Equal false true true
 i64|drain	58	
 i64|rev	58	
 i64|steps	58	
 i64|collect	58	[]
 i64|sum	58	0
 i64|product	58	1
+i64|order	58	Some(Equal) Equal false true true
 i64|to_drain	58	
 i64|to_rev	58	
 i64|to_steps	58	
 i64|to_collect	58	[]
 i64|to_sum	58	0
 i64|to_product	58	1
+i64|to_order	58	Some(Equal) Equal false true true
 i64|drain	59	
 i64|rev	59	
 i64|steps	59	
 i64|collect	59	[]
 i64|sum	59	0
 i64|product	59	1
+i64|order	59	Some(Equal) Equal false true true
 i64|to_drain	59	9223372036854775806
 i64|to_rev	59	9223372036854775806
 i64|to_steps	59	
 i64|to_collect	59	[9223372036854775806]
 i64|to_sum	59	9223372036854775806
 i64|to_product	59	9223372036854775806
+i64|to_order	59	Some(Equal) Greater false true true
 i64|drain	60	9223372036854775806
 i64|rev	60	9223372036854775806
 i64|steps	60	
 i64|collect	60	[9223372036854775806]
 i64|sum	60	9223372036854775806
 i64|product	60	9223372036854775806
+i64|order	60	Some(Equal) Greater false true true
 i64|to_drain	60	9223372036854775806;9223372036854775807
 i64|to_rev	60	9223372036854775807;9223372036854775806
 i64|to_steps	60	9223372036854775807
 i64|to_collect	60	[9223372036854775806, 9223372036854775807]
 i64|to_sum	60	panic
 i64|to_product	60	panic
+i64|to_order	60	Some(Less) Greater true false true
 i64|drain	61	
 i64|rev	61	
 i64|steps	61	
 i64|collect	61	[]
 i64|sum	61	0
 i64|product	61	1
+i64|order	61	Some(Equal) Equal false true true
 i64|to_drain	61	
 i64|to_rev	61	
 i64|to_steps	61	
 i64|to_collect	61	[]
 i64|to_sum	61	0
 i64|to_product	61	1
+i64|to_order	61	Some(Equal) Equal false true true
 i64|drain	62	
 i64|rev	62	
 i64|steps	62	
 i64|collect	62	[]
 i64|sum	62	0
 i64|product	62	1
+i64|order	62	Some(Equal) Equal false true true
 i64|to_drain	62	
 i64|to_rev	62	
 i64|to_steps	62	
 i64|to_collect	62	[]
 i64|to_sum	62	0
 i64|to_product	62	1
+i64|to_order	62	Some(Equal) Equal false true true
 i64|drain	63	
 i64|rev	63	
 i64|steps	63	
 i64|collect	63	[]
 i64|sum	63	0
 i64|product	63	1
+i64|order	63	Some(Equal) Equal false true true
 i64|to_drain	63	
 i64|to_rev	63	
 i64|to_steps	63	
 i64|to_collect	63	[]
 i64|to_sum	63	0
 i64|to_product	63	1
+i64|to_order	63	Some(Equal) Equal false true true
 i64|drain	64	
 i64|rev	64	
 i64|steps	64	
 i64|collect	64	[]
 i64|sum	64	0
 i64|product	64	1
+i64|order	64	Some(Equal) Equal false true true
 i64|to_drain	64	
 i64|to_rev	64	
 i64|to_steps	64	
 i64|to_collect	64	[]
 i64|to_sum	64	0
 i64|to_product	64	1
+i64|to_order	64	Some(Equal) Equal false true true
 i64|drain	65	
 i64|rev	65	
 i64|steps	65	
 i64|collect	65	[]
 i64|sum	65	0
 i64|product	65	1
+i64|order	65	Some(Equal) Equal false true true
 i64|to_drain	65	
 i64|to_rev	65	
 i64|to_steps	65	
 i64|to_collect	65	[]
 i64|to_sum	65	0
 i64|to_product	65	1
+i64|to_order	65	Some(Equal) Equal false true true
 i64|drain	66	
 i64|rev	66	
 i64|steps	66	
 i64|collect	66	[]
 i64|sum	66	0
 i64|product	66	1
+i64|order	66	Some(Equal) Equal false true true
 i64|to_drain	66	
 i64|to_rev	66	
 i64|to_steps	66	
 i64|to_collect	66	[]
 i64|to_sum	66	0
 i64|to_product	66	1
+i64|to_order	66	Some(Equal) Equal false true true
 i64|drain	67	
 i64|rev	67	
 i64|steps	67	
 i64|collect	67	[]
 i64|sum	67	0
 i64|product	67	1
+i64|order	67	Some(Equal) Equal false true true
 i64|to_drain	67	
 i64|to_rev	67	
 i64|to_steps	67	
 i64|to_collect	67	[]
 i64|to_sum	67	0
 i64|to_product	67	1
+i64|to_order	67	Some(Equal) Equal false true true
 i64|drain	68	
 i64|rev	68	
 i64|steps	68	
 i64|collect	68	[]
 i64|sum	68	0
 i64|product	68	1
+i64|order	68	Some(Equal) Equal false true true
 i64|to_drain	68	
 i64|to_rev	68	
 i64|to_steps	68	
 i64|to_collect	68	[]
 i64|to_sum	68	0
 i64|to_product	68	1
+i64|to_order	68	Some(Equal) Equal false true true
 i64|drain	69	
 i64|rev	69	
 i64|steps	69	
 i64|collect	69	[]
 i64|sum	69	0
 i64|product	69	1
+i64|order	69	Some(Equal) Equal false true true
 i64|to_drain	69	
 i64|to_rev	69	
 i64|to_steps	69	
 i64|to_collect	69	[]
 i64|to_sum	69	0
 i64|to_product	69	1
+i64|to_order	69	Some(Equal) Equal false true true
 i64|drain	70	
 i64|rev	70	
 i64|steps	70	
 i64|collect	70	[]
 i64|sum	70	0
 i64|product	70	1
+i64|order	70	Some(Equal) Equal false true true
 i64|to_drain	70	9223372036854775807
 i64|to_rev	70	9223372036854775807
 i64|to_steps	70	
 i64|to_collect	70	[9223372036854775807]
 i64|to_sum	70	9223372036854775807
 i64|to_product	70	9223372036854775807
+i64|to_order	70	Some(Equal) Greater false true true
 i64|into	0	
 i64|intorev	0	
 i64|intomax	0	None
@@ -15738,6 +16354,10 @@ i64|fromfilter	0	[]
 i64|fromvec	0	[]
 i64|chainvec	0	
 i64|zipslice	0	
+i64|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+i64|slicecmpord	0	Equal Equal
+i64|intocmp	0	Some(Equal) true true
+i64|intocmpord	0	Equal
 i64|extendslice	0	[1, 2] 2
 i64|extend	0	[1, 2] 2
 i64|into	1	5
@@ -15756,6 +16376,10 @@ i64|fromfilter	1	[]
 i64|fromvec	1	[5]
 i64|chainvec	1	5;5
 i64|zipslice	1	0
+i64|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+i64|slicecmpord	1	Equal Greater
+i64|intocmp	1	Some(Equal) true true
+i64|intocmpord	1	Equal
 i64|extendslice	1	[1, 2, 5, 5] 4
 i64|extend	1	[1, 2, 5, 5] 4
 i64|into	2	3;1;2;2
@@ -15774,6 +16398,10 @@ i64|fromfilter	2	[2, 2]
 i64|fromvec	2	[3, 1, 2, 2]
 i64|chainvec	2	3;1;2;2;3;1;2;2
 i64|zipslice	2	0;0;0;0
+i64|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+i64|slicecmpord	2	Greater Greater
+i64|intocmp	2	Some(Greater) true false
+i64|intocmpord	2	Greater
 i64|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 i64|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 i64|into	3	9223372036854775807;-9223372036854775808;1;9223372036854775807
@@ -15792,6 +16420,10 @@ i64|fromfilter	3	[-9223372036854775808]
 i64|fromvec	3	[9223372036854775807, -9223372036854775808, 1, 9223372036854775807]
 i64|chainvec	3	9223372036854775807;-9223372036854775808;1;9223372036854775807;9223372036854775807;-9223372036854775808;1;9223372036854775807
 i64|zipslice	3	0;0;0;0
+i64|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+i64|slicecmpord	3	Less Greater
+i64|intocmp	3	Some(Less) true false
+i64|intocmpord	3	Less
 i64|extendslice	3	[1, 2, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807] 10
 i64|extend	3	[1, 2, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, 1] 8
 isize|ends	0	None None None -9223372036854775808..-9223372036854775808
@@ -18800,852 +19432,994 @@ isize|steps	0
 isize|collect	0	[]
 isize|sum	0	0
 isize|product	0	1
+isize|order	0	Some(Equal) Equal false true true
 isize|to_drain	0	-9223372036854775808
 isize|to_rev	0	-9223372036854775808
 isize|to_steps	0	
 isize|to_collect	0	[-9223372036854775808]
 isize|to_sum	0	-9223372036854775808
 isize|to_product	0	-9223372036854775808
+isize|to_order	0	Some(Equal) Greater false true true
 isize|drain	1	-9223372036854775808
 isize|rev	1	-9223372036854775808
 isize|steps	1	
 isize|collect	1	[-9223372036854775808]
 isize|sum	1	-9223372036854775808
 isize|product	1	-9223372036854775808
+isize|order	1	Some(Equal) Greater false true true
 isize|to_drain	1	-9223372036854775808;-9223372036854775807
 isize|to_rev	1	-9223372036854775807;-9223372036854775808
 isize|to_steps	1	-9223372036854775807
 isize|to_collect	1	[-9223372036854775808, -9223372036854775807]
 isize|to_sum	1	panic
 isize|to_product	1	panic
+isize|to_order	1	Some(Less) Greater true false true
 isize|drain	2	
 isize|rev	2	
 isize|steps	2	
 isize|collect	2	[]
 isize|sum	2	0
 isize|product	2	1
+isize|order	2	Some(Equal) Equal false true true
 isize|to_drain	2	
 isize|to_rev	2	
 isize|to_steps	2	
 isize|to_collect	2	[]
 isize|to_sum	2	0
 isize|to_product	2	1
+isize|to_order	2	Some(Equal) Equal false true true
 isize|drain	3	
 isize|rev	3	
 isize|steps	3	
 isize|collect	3	[]
 isize|sum	3	0
 isize|product	3	1
+isize|order	3	Some(Equal) Equal false true true
 isize|to_drain	3	-9223372036854775807
 isize|to_rev	3	-9223372036854775807
 isize|to_steps	3	
 isize|to_collect	3	[-9223372036854775807]
 isize|to_sum	3	-9223372036854775807
 isize|to_product	3	-9223372036854775807
+isize|to_order	3	Some(Equal) Greater false true true
 isize|drain	4	
 isize|rev	4	
 isize|steps	4	
 isize|collect	4	[]
 isize|sum	4	0
 isize|product	4	1
+isize|order	4	Some(Equal) Equal false true true
 isize|to_drain	4	
 isize|to_rev	4	
 isize|to_steps	4	
 isize|to_collect	4	[]
 isize|to_sum	4	0
 isize|to_product	4	1
+isize|to_order	4	Some(Equal) Equal false true true
 isize|drain	5	
 isize|rev	5	
 isize|steps	5	
 isize|collect	5	[]
 isize|sum	5	0
 isize|product	5	1
+isize|order	5	Some(Equal) Equal false true true
 isize|to_drain	5	
 isize|to_rev	5	
 isize|to_steps	5	
 isize|to_collect	5	[]
 isize|to_sum	5	0
 isize|to_product	5	1
+isize|to_order	5	Some(Equal) Equal false true true
 isize|drain	6	
 isize|rev	6	
 isize|steps	6	
 isize|collect	6	[]
 isize|sum	6	0
 isize|product	6	1
+isize|order	6	Some(Equal) Equal false true true
 isize|to_drain	6	-3
 isize|to_rev	6	-3
 isize|to_steps	6	
 isize|to_collect	6	[-3]
 isize|to_sum	6	-3
 isize|to_product	6	-3
+isize|to_order	6	Some(Equal) Greater false true true
 isize|drain	7	-3;-2
 isize|rev	7	-2;-3
 isize|steps	7	-2
 isize|collect	7	[-3, -2]
 isize|sum	7	-5
 isize|product	7	6
+isize|order	7	Some(Less) Greater true false true
 isize|to_drain	7	-3;-2;-1
 isize|to_rev	7	-1;-2;-3
 isize|to_steps	7	-2
 isize|to_collect	7	[-3, -2, -1]
 isize|to_sum	7	-6
 isize|to_product	7	-6
+isize|to_order	7	Some(Less) Less true false true
 isize|drain	8	-3;-2;-1
 isize|rev	8	-1;-2;-3
 isize|steps	8	-2
 isize|collect	8	[-3, -2, -1]
 isize|sum	8	-6
 isize|product	8	-6
+isize|order	8	Some(Less) Less true false true
 isize|to_drain	8	-3;-2;-1;0
 isize|to_rev	8	0;-1;-2;-3
 isize|to_steps	8	-2;0
 isize|to_collect	8	[-3, -2, -1, 0]
 isize|to_sum	8	-6
 isize|to_product	8	0
+isize|to_order	8	Some(Less) Less true false true
 isize|drain	9	-3;-2;-1;0
 isize|rev	9	0;-1;-2;-3
 isize|steps	9	-2;0
 isize|collect	9	[-3, -2, -1, 0]
 isize|sum	9	-6
 isize|product	9	0
+isize|order	9	Some(Less) Less true false true
 isize|to_drain	9	-3;-2;-1;0;1
 isize|to_rev	9	1;0;-1;-2;-3
 isize|to_steps	9	-2;0
 isize|to_collect	9	[-3, -2, -1, 0, 1]
 isize|to_sum	9	-5
 isize|to_product	9	0
+isize|to_order	9	Some(Less) Less true false true
 isize|drain	10	-3;-2;-1;0;1;2
 isize|rev	10	2;1;0;-1;-2;-3
 isize|steps	10	-2;0;2
 isize|collect	10	[-3, -2, -1, 0, 1, 2]
 isize|sum	10	-3
 isize|product	10	0
+isize|order	10	Some(Less) Less true false true
 isize|to_drain	10	-3;-2;-1;0;1;2;3
 isize|to_rev	10	3;2;1;0;-1;-2;-3
 isize|to_steps	10	-2;0;2
 isize|to_collect	10	[-3, -2, -1, 0, 1, 2, 3]
 isize|to_sum	10	0
 isize|to_product	10	0
+isize|to_order	10	Some(Less) Less true false true
 isize|drain	11	
 isize|rev	11	
 isize|steps	11	
 isize|collect	11	[]
 isize|sum	11	0
 isize|product	11	1
+isize|order	11	Some(Equal) Equal false true true
 isize|to_drain	11	
 isize|to_rev	11	
 isize|to_steps	11	
 isize|to_collect	11	[]
 isize|to_sum	11	0
 isize|to_product	11	1
+isize|to_order	11	Some(Equal) Equal false true true
 isize|drain	12	
 isize|rev	12	
 isize|steps	12	
 isize|collect	12	[]
 isize|sum	12	0
 isize|product	12	1
+isize|order	12	Some(Equal) Equal false true true
 isize|to_drain	12	
 isize|to_rev	12	
 isize|to_steps	12	
 isize|to_collect	12	[]
 isize|to_sum	12	0
 isize|to_product	12	1
+isize|to_order	12	Some(Equal) Equal false true true
 isize|drain	13	
 isize|rev	13	
 isize|steps	13	
 isize|collect	13	[]
 isize|sum	13	0
 isize|product	13	1
+isize|order	13	Some(Equal) Equal false true true
 isize|to_drain	13	
 isize|to_rev	13	
 isize|to_steps	13	
 isize|to_collect	13	[]
 isize|to_sum	13	0
 isize|to_product	13	1
+isize|to_order	13	Some(Equal) Equal false true true
 isize|drain	14	
 isize|rev	14	
 isize|steps	14	
 isize|collect	14	[]
 isize|sum	14	0
 isize|product	14	1
+isize|order	14	Some(Equal) Equal false true true
 isize|to_drain	14	-1
 isize|to_rev	14	-1
 isize|to_steps	14	
 isize|to_collect	14	[-1]
 isize|to_sum	14	-1
 isize|to_product	14	-1
+isize|to_order	14	Some(Equal) Greater false true true
 isize|drain	15	-1
 isize|rev	15	-1
 isize|steps	15	
 isize|collect	15	[-1]
 isize|sum	15	-1
 isize|product	15	-1
+isize|order	15	Some(Equal) Greater false true true
 isize|to_drain	15	-1;0
 isize|to_rev	15	0;-1
 isize|to_steps	15	0
 isize|to_collect	15	[-1, 0]
 isize|to_sum	15	-1
 isize|to_product	15	0
+isize|to_order	15	Some(Less) Greater true false true
 isize|drain	16	-1;0
 isize|rev	16	0;-1
 isize|steps	16	0
 isize|collect	16	[-1, 0]
 isize|sum	16	-1
 isize|product	16	0
+isize|order	16	Some(Less) Greater true false true
 isize|to_drain	16	-1;0;1
 isize|to_rev	16	1;0;-1
 isize|to_steps	16	0
 isize|to_collect	16	[-1, 0, 1]
 isize|to_sum	16	0
 isize|to_product	16	0
+isize|to_order	16	Some(Less) Less true false true
 isize|drain	17	-1;0;1;2
 isize|rev	17	2;1;0;-1
 isize|steps	17	0;2
 isize|collect	17	[-1, 0, 1, 2]
 isize|sum	17	2
 isize|product	17	0
+isize|order	17	Some(Less) Less true false true
 isize|to_drain	17	-1;0;1;2;3
 isize|to_rev	17	3;2;1;0;-1
 isize|to_steps	17	0;2
 isize|to_collect	17	[-1, 0, 1, 2, 3]
 isize|to_sum	17	5
 isize|to_product	17	0
+isize|to_order	17	Some(Less) Less true false true
 isize|drain	18	-1;0;1;2;3;4;5;6;7;8;9
 isize|rev	18	9;8;7;6;5;4;3;2;1;0;-1
 isize|steps	18	0;2;4;6;8
 isize|collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 isize|sum	18	44
 isize|product	18	0
+isize|order	18	Some(Less) Less true false true
 isize|to_drain	18	-1;0;1;2;3;4;5;6;7;8;9;10
 isize|to_rev	18	10;9;8;7;6;5;4;3;2;1;0;-1
 isize|to_steps	18	0;2;4;6;8;10
 isize|to_collect	18	[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 isize|to_sum	18	54
 isize|to_product	18	0
+isize|to_order	18	Some(Less) Less true false true
 isize|drain	19	
 isize|rev	19	
 isize|steps	19	
 isize|collect	19	[]
 isize|sum	19	0
 isize|product	19	1
+isize|order	19	Some(Equal) Equal false true true
 isize|to_drain	19	
 isize|to_rev	19	
 isize|to_steps	19	
 isize|to_collect	19	[]
 isize|to_sum	19	0
 isize|to_product	19	1
+isize|to_order	19	Some(Equal) Equal false true true
 isize|drain	20	
 isize|rev	20	
 isize|steps	20	
 isize|collect	20	[]
 isize|sum	20	0
 isize|product	20	1
+isize|order	20	Some(Equal) Equal false true true
 isize|to_drain	20	
 isize|to_rev	20	
 isize|to_steps	20	
 isize|to_collect	20	[]
 isize|to_sum	20	0
 isize|to_product	20	1
+isize|to_order	20	Some(Equal) Equal false true true
 isize|drain	21	
 isize|rev	21	
 isize|steps	21	
 isize|collect	21	[]
 isize|sum	21	0
 isize|product	21	1
+isize|order	21	Some(Equal) Equal false true true
 isize|to_drain	21	
 isize|to_rev	21	
 isize|to_steps	21	
 isize|to_collect	21	[]
 isize|to_sum	21	0
 isize|to_product	21	1
+isize|to_order	21	Some(Equal) Equal false true true
 isize|drain	22	
 isize|rev	22	
 isize|steps	22	
 isize|collect	22	[]
 isize|sum	22	0
 isize|product	22	1
+isize|order	22	Some(Equal) Equal false true true
 isize|to_drain	22	
 isize|to_rev	22	
 isize|to_steps	22	
 isize|to_collect	22	[]
 isize|to_sum	22	0
 isize|to_product	22	1
+isize|to_order	22	Some(Equal) Equal false true true
 isize|drain	23	
 isize|rev	23	
 isize|steps	23	
 isize|collect	23	[]
 isize|sum	23	0
 isize|product	23	1
+isize|order	23	Some(Equal) Equal false true true
 isize|to_drain	23	0
 isize|to_rev	23	0
 isize|to_steps	23	
 isize|to_collect	23	[0]
 isize|to_sum	23	0
 isize|to_product	23	0
+isize|to_order	23	Some(Equal) Greater false true true
 isize|drain	24	0
 isize|rev	24	0
 isize|steps	24	
 isize|collect	24	[0]
 isize|sum	24	0
 isize|product	24	0
+isize|order	24	Some(Equal) Greater false true true
 isize|to_drain	24	0;1
 isize|to_rev	24	1;0
 isize|to_steps	24	1
 isize|to_collect	24	[0, 1]
 isize|to_sum	24	1
 isize|to_product	24	0
+isize|to_order	24	Some(Less) Greater true false true
 isize|drain	25	0;1;2
 isize|rev	25	2;1;0
 isize|steps	25	1
 isize|collect	25	[0, 1, 2]
 isize|sum	25	3
 isize|product	25	0
+isize|order	25	Some(Less) Less true false true
 isize|to_drain	25	0;1;2;3
 isize|to_rev	25	3;2;1;0
 isize|to_steps	25	1;3
 isize|to_collect	25	[0, 1, 2, 3]
 isize|to_sum	25	6
 isize|to_product	25	0
+isize|to_order	25	Some(Less) Less true false true
 isize|drain	26	0;1;2;3;4;5;6;7;8;9
 isize|rev	26	9;8;7;6;5;4;3;2;1;0
 isize|steps	26	1;3;5;7;9
 isize|collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 isize|sum	26	45
 isize|product	26	0
+isize|order	26	Some(Less) Less true false true
 isize|to_drain	26	0;1;2;3;4;5;6;7;8;9;10
 isize|to_rev	26	10;9;8;7;6;5;4;3;2;1;0
 isize|to_steps	26	1;3;5;7;9
 isize|to_collect	26	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 isize|to_sum	26	55
 isize|to_product	26	0
+isize|to_order	26	Some(Less) Less true false true
 isize|drain	27	
 isize|rev	27	
 isize|steps	27	
 isize|collect	27	[]
 isize|sum	27	0
 isize|product	27	1
+isize|order	27	Some(Equal) Equal false true true
 isize|to_drain	27	
 isize|to_rev	27	
 isize|to_steps	27	
 isize|to_collect	27	[]
 isize|to_sum	27	0
 isize|to_product	27	1
+isize|to_order	27	Some(Equal) Equal false true true
 isize|drain	28	
 isize|rev	28	
 isize|steps	28	
 isize|collect	28	[]
 isize|sum	28	0
 isize|product	28	1
+isize|order	28	Some(Equal) Equal false true true
 isize|to_drain	28	
 isize|to_rev	28	
 isize|to_steps	28	
 isize|to_collect	28	[]
 isize|to_sum	28	0
 isize|to_product	28	1
+isize|to_order	28	Some(Equal) Equal false true true
 isize|drain	29	
 isize|rev	29	
 isize|steps	29	
 isize|collect	29	[]
 isize|sum	29	0
 isize|product	29	1
+isize|order	29	Some(Equal) Equal false true true
 isize|to_drain	29	
 isize|to_rev	29	
 isize|to_steps	29	
 isize|to_collect	29	[]
 isize|to_sum	29	0
 isize|to_product	29	1
+isize|to_order	29	Some(Equal) Equal false true true
 isize|drain	30	
 isize|rev	30	
 isize|steps	30	
 isize|collect	30	[]
 isize|sum	30	0
 isize|product	30	1
+isize|order	30	Some(Equal) Equal false true true
 isize|to_drain	30	
 isize|to_rev	30	
 isize|to_steps	30	
 isize|to_collect	30	[]
 isize|to_sum	30	0
 isize|to_product	30	1
+isize|to_order	30	Some(Equal) Equal false true true
 isize|drain	31	
 isize|rev	31	
 isize|steps	31	
 isize|collect	31	[]
 isize|sum	31	0
 isize|product	31	1
+isize|order	31	Some(Equal) Equal false true true
 isize|to_drain	31	
 isize|to_rev	31	
 isize|to_steps	31	
 isize|to_collect	31	[]
 isize|to_sum	31	0
 isize|to_product	31	1
+isize|to_order	31	Some(Equal) Equal false true true
 isize|drain	32	
 isize|rev	32	
 isize|steps	32	
 isize|collect	32	[]
 isize|sum	32	0
 isize|product	32	1
+isize|order	32	Some(Equal) Equal false true true
 isize|to_drain	32	1
 isize|to_rev	32	1
 isize|to_steps	32	
 isize|to_collect	32	[1]
 isize|to_sum	32	1
 isize|to_product	32	1
+isize|to_order	32	Some(Equal) Greater false true true
 isize|drain	33	1;2
 isize|rev	33	2;1
 isize|steps	33	2
 isize|collect	33	[1, 2]
 isize|sum	33	3
 isize|product	33	2
+isize|order	33	Some(Less) Greater true false true
 isize|to_drain	33	1;2;3
 isize|to_rev	33	3;2;1
 isize|to_steps	33	2
 isize|to_collect	33	[1, 2, 3]
 isize|to_sum	33	6
 isize|to_product	33	6
+isize|to_order	33	Some(Less) Less true false true
 isize|drain	34	1;2;3;4;5;6;7;8;9
 isize|rev	34	9;8;7;6;5;4;3;2;1
 isize|steps	34	2;4;6;8
 isize|collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 isize|sum	34	45
 isize|product	34	362880
+isize|order	34	Some(Less) Less true false true
 isize|to_drain	34	1;2;3;4;5;6;7;8;9;10
 isize|to_rev	34	10;9;8;7;6;5;4;3;2;1
 isize|to_steps	34	2;4;6;8;10
 isize|to_collect	34	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 isize|to_sum	34	55
 isize|to_product	34	3628800
+isize|to_order	34	Some(Less) Less true false true
 isize|drain	35	
 isize|rev	35	
 isize|steps	35	
 isize|collect	35	[]
 isize|sum	35	0
 isize|product	35	1
+isize|order	35	Some(Equal) Equal false true true
 isize|to_drain	35	
 isize|to_rev	35	
 isize|to_steps	35	
 isize|to_collect	35	[]
 isize|to_sum	35	0
 isize|to_product	35	1
+isize|to_order	35	Some(Equal) Equal false true true
 isize|drain	36	
 isize|rev	36	
 isize|steps	36	
 isize|collect	36	[]
 isize|sum	36	0
 isize|product	36	1
+isize|order	36	Some(Equal) Equal false true true
 isize|to_drain	36	
 isize|to_rev	36	
 isize|to_steps	36	
 isize|to_collect	36	[]
 isize|to_sum	36	0
 isize|to_product	36	1
+isize|to_order	36	Some(Equal) Equal false true true
 isize|drain	37	
 isize|rev	37	
 isize|steps	37	
 isize|collect	37	[]
 isize|sum	37	0
 isize|product	37	1
+isize|order	37	Some(Equal) Equal false true true
 isize|to_drain	37	
 isize|to_rev	37	
 isize|to_steps	37	
 isize|to_collect	37	[]
 isize|to_sum	37	0
 isize|to_product	37	1
+isize|to_order	37	Some(Equal) Equal false true true
 isize|drain	38	
 isize|rev	38	
 isize|steps	38	
 isize|collect	38	[]
 isize|sum	38	0
 isize|product	38	1
+isize|order	38	Some(Equal) Equal false true true
 isize|to_drain	38	
 isize|to_rev	38	
 isize|to_steps	38	
 isize|to_collect	38	[]
 isize|to_sum	38	0
 isize|to_product	38	1
+isize|to_order	38	Some(Equal) Equal false true true
 isize|drain	39	
 isize|rev	39	
 isize|steps	39	
 isize|collect	39	[]
 isize|sum	39	0
 isize|product	39	1
+isize|order	39	Some(Equal) Equal false true true
 isize|to_drain	39	
 isize|to_rev	39	
 isize|to_steps	39	
 isize|to_collect	39	[]
 isize|to_sum	39	0
 isize|to_product	39	1
+isize|to_order	39	Some(Equal) Equal false true true
 isize|drain	40	
 isize|rev	40	
 isize|steps	40	
 isize|collect	40	[]
 isize|sum	40	0
 isize|product	40	1
+isize|order	40	Some(Equal) Equal false true true
 isize|to_drain	40	
 isize|to_rev	40	
 isize|to_steps	40	
 isize|to_collect	40	[]
 isize|to_sum	40	0
 isize|to_product	40	1
+isize|to_order	40	Some(Equal) Equal false true true
 isize|drain	41	
 isize|rev	41	
 isize|steps	41	
 isize|collect	41	[]
 isize|sum	41	0
 isize|product	41	1
+isize|order	41	Some(Equal) Equal false true true
 isize|to_drain	41	3
 isize|to_rev	41	3
 isize|to_steps	41	
 isize|to_collect	41	[3]
 isize|to_sum	41	3
 isize|to_product	41	3
+isize|to_order	41	Some(Equal) Greater false true true
 isize|drain	42	3;4;5;6;7;8;9
 isize|rev	42	9;8;7;6;5;4;3
 isize|steps	42	4;6;8
 isize|collect	42	[3, 4, 5, 6, 7, 8, 9]
 isize|sum	42	42
 isize|product	42	181440
+isize|order	42	Some(Less) Less true false true
 isize|to_drain	42	3;4;5;6;7;8;9;10
 isize|to_rev	42	10;9;8;7;6;5;4;3
 isize|to_steps	42	4;6;8;10
 isize|to_collect	42	[3, 4, 5, 6, 7, 8, 9, 10]
 isize|to_sum	42	52
 isize|to_product	42	1814400
+isize|to_order	42	Some(Less) Less true false true
 isize|drain	43	
 isize|rev	43	
 isize|steps	43	
 isize|collect	43	[]
 isize|sum	43	0
 isize|product	43	1
+isize|order	43	Some(Equal) Equal false true true
 isize|to_drain	43	
 isize|to_rev	43	
 isize|to_steps	43	
 isize|to_collect	43	[]
 isize|to_sum	43	0
 isize|to_product	43	1
+isize|to_order	43	Some(Equal) Equal false true true
 isize|drain	44	
 isize|rev	44	
 isize|steps	44	
 isize|collect	44	[]
 isize|sum	44	0
 isize|product	44	1
+isize|order	44	Some(Equal) Equal false true true
 isize|to_drain	44	
 isize|to_rev	44	
 isize|to_steps	44	
 isize|to_collect	44	[]
 isize|to_sum	44	0
 isize|to_product	44	1
+isize|to_order	44	Some(Equal) Equal false true true
 isize|drain	45	
 isize|rev	45	
 isize|steps	45	
 isize|collect	45	[]
 isize|sum	45	0
 isize|product	45	1
+isize|order	45	Some(Equal) Equal false true true
 isize|to_drain	45	
 isize|to_rev	45	
 isize|to_steps	45	
 isize|to_collect	45	[]
 isize|to_sum	45	0
 isize|to_product	45	1
+isize|to_order	45	Some(Equal) Equal false true true
 isize|drain	46	
 isize|rev	46	
 isize|steps	46	
 isize|collect	46	[]
 isize|sum	46	0
 isize|product	46	1
+isize|order	46	Some(Equal) Equal false true true
 isize|to_drain	46	
 isize|to_rev	46	
 isize|to_steps	46	
 isize|to_collect	46	[]
 isize|to_sum	46	0
 isize|to_product	46	1
+isize|to_order	46	Some(Equal) Equal false true true
 isize|drain	47	
 isize|rev	47	
 isize|steps	47	
 isize|collect	47	[]
 isize|sum	47	0
 isize|product	47	1
+isize|order	47	Some(Equal) Equal false true true
 isize|to_drain	47	
 isize|to_rev	47	
 isize|to_steps	47	
 isize|to_collect	47	[]
 isize|to_sum	47	0
 isize|to_product	47	1
+isize|to_order	47	Some(Equal) Equal false true true
 isize|drain	48	
 isize|rev	48	
 isize|steps	48	
 isize|collect	48	[]
 isize|sum	48	0
 isize|product	48	1
+isize|order	48	Some(Equal) Equal false true true
 isize|to_drain	48	
 isize|to_rev	48	
 isize|to_steps	48	
 isize|to_collect	48	[]
 isize|to_sum	48	0
 isize|to_product	48	1
+isize|to_order	48	Some(Equal) Equal false true true
 isize|drain	49	
 isize|rev	49	
 isize|steps	49	
 isize|collect	49	[]
 isize|sum	49	0
 isize|product	49	1
+isize|order	49	Some(Equal) Equal false true true
 isize|to_drain	49	
 isize|to_rev	49	
 isize|to_steps	49	
 isize|to_collect	49	[]
 isize|to_sum	49	0
 isize|to_product	49	1
+isize|to_order	49	Some(Equal) Equal false true true
 isize|drain	50	
 isize|rev	50	
 isize|steps	50	
 isize|collect	50	[]
 isize|sum	50	0
 isize|product	50	1
+isize|order	50	Some(Equal) Equal false true true
 isize|to_drain	50	10
 isize|to_rev	50	10
 isize|to_steps	50	
 isize|to_collect	50	[10]
 isize|to_sum	50	10
 isize|to_product	50	10
+isize|to_order	50	Some(Equal) Greater false true true
 isize|drain	51	
 isize|rev	51	
 isize|steps	51	
 isize|collect	51	[]
 isize|sum	51	0
 isize|product	51	1
+isize|order	51	Some(Equal) Equal false true true
 isize|to_drain	51	
 isize|to_rev	51	
 isize|to_steps	51	
 isize|to_collect	51	[]
 isize|to_sum	51	0
 isize|to_product	51	1
+isize|to_order	51	Some(Equal) Equal false true true
 isize|drain	52	
 isize|rev	52	
 isize|steps	52	
 isize|collect	52	[]
 isize|sum	52	0
 isize|product	52	1
+isize|order	52	Some(Equal) Equal false true true
 isize|to_drain	52	
 isize|to_rev	52	
 isize|to_steps	52	
 isize|to_collect	52	[]
 isize|to_sum	52	0
 isize|to_product	52	1
+isize|to_order	52	Some(Equal) Equal false true true
 isize|drain	53	
 isize|rev	53	
 isize|steps	53	
 isize|collect	53	[]
 isize|sum	53	0
 isize|product	53	1
+isize|order	53	Some(Equal) Equal false true true
 isize|to_drain	53	
 isize|to_rev	53	
 isize|to_steps	53	
 isize|to_collect	53	[]
 isize|to_sum	53	0
 isize|to_product	53	1
+isize|to_order	53	Some(Equal) Equal false true true
 isize|drain	54	
 isize|rev	54	
 isize|steps	54	
 isize|collect	54	[]
 isize|sum	54	0
 isize|product	54	1
+isize|order	54	Some(Equal) Equal false true true
 isize|to_drain	54	
 isize|to_rev	54	
 isize|to_steps	54	
 isize|to_collect	54	[]
 isize|to_sum	54	0
 isize|to_product	54	1
+isize|to_order	54	Some(Equal) Equal false true true
 isize|drain	55	
 isize|rev	55	
 isize|steps	55	
 isize|collect	55	[]
 isize|sum	55	0
 isize|product	55	1
+isize|order	55	Some(Equal) Equal false true true
 isize|to_drain	55	
 isize|to_rev	55	
 isize|to_steps	55	
 isize|to_collect	55	[]
 isize|to_sum	55	0
 isize|to_product	55	1
+isize|to_order	55	Some(Equal) Equal false true true
 isize|drain	56	
 isize|rev	56	
 isize|steps	56	
 isize|collect	56	[]
 isize|sum	56	0
 isize|product	56	1
+isize|order	56	Some(Equal) Equal false true true
 isize|to_drain	56	
 isize|to_rev	56	
 isize|to_steps	56	
 isize|to_collect	56	[]
 isize|to_sum	56	0
 isize|to_product	56	1
+isize|to_order	56	Some(Equal) Equal false true true
 isize|drain	57	
 isize|rev	57	
 isize|steps	57	
 isize|collect	57	[]
 isize|sum	57	0
 isize|product	57	1
+isize|order	57	Some(Equal) Equal false true true
 isize|to_drain	57	
 isize|to_rev	57	
 isize|to_steps	57	
 isize|to_collect	57	[]
 isize|to_sum	57	0
 isize|to_product	57	1
+isize|to_order	57	Some(Equal) Equal false true true
 isize|drain	58	
 isize|rev	58	
 isize|steps	58	
 isize|collect	58	[]
 isize|sum	58	0
 isize|product	58	1
+isize|order	58	Some(Equal) Equal false true true
 isize|to_drain	58	
 isize|to_rev	58	
 isize|to_steps	58	
 isize|to_collect	58	[]
 isize|to_sum	58	0
 isize|to_product	58	1
+isize|to_order	58	Some(Equal) Equal false true true
 isize|drain	59	
 isize|rev	59	
 isize|steps	59	
 isize|collect	59	[]
 isize|sum	59	0
 isize|product	59	1
+isize|order	59	Some(Equal) Equal false true true
 isize|to_drain	59	9223372036854775806
 isize|to_rev	59	9223372036854775806
 isize|to_steps	59	
 isize|to_collect	59	[9223372036854775806]
 isize|to_sum	59	9223372036854775806
 isize|to_product	59	9223372036854775806
+isize|to_order	59	Some(Equal) Greater false true true
 isize|drain	60	9223372036854775806
 isize|rev	60	9223372036854775806
 isize|steps	60	
 isize|collect	60	[9223372036854775806]
 isize|sum	60	9223372036854775806
 isize|product	60	9223372036854775806
+isize|order	60	Some(Equal) Greater false true true
 isize|to_drain	60	9223372036854775806;9223372036854775807
 isize|to_rev	60	9223372036854775807;9223372036854775806
 isize|to_steps	60	9223372036854775807
 isize|to_collect	60	[9223372036854775806, 9223372036854775807]
 isize|to_sum	60	panic
 isize|to_product	60	panic
+isize|to_order	60	Some(Less) Greater true false true
 isize|drain	61	
 isize|rev	61	
 isize|steps	61	
 isize|collect	61	[]
 isize|sum	61	0
 isize|product	61	1
+isize|order	61	Some(Equal) Equal false true true
 isize|to_drain	61	
 isize|to_rev	61	
 isize|to_steps	61	
 isize|to_collect	61	[]
 isize|to_sum	61	0
 isize|to_product	61	1
+isize|to_order	61	Some(Equal) Equal false true true
 isize|drain	62	
 isize|rev	62	
 isize|steps	62	
 isize|collect	62	[]
 isize|sum	62	0
 isize|product	62	1
+isize|order	62	Some(Equal) Equal false true true
 isize|to_drain	62	
 isize|to_rev	62	
 isize|to_steps	62	
 isize|to_collect	62	[]
 isize|to_sum	62	0
 isize|to_product	62	1
+isize|to_order	62	Some(Equal) Equal false true true
 isize|drain	63	
 isize|rev	63	
 isize|steps	63	
 isize|collect	63	[]
 isize|sum	63	0
 isize|product	63	1
+isize|order	63	Some(Equal) Equal false true true
 isize|to_drain	63	
 isize|to_rev	63	
 isize|to_steps	63	
 isize|to_collect	63	[]
 isize|to_sum	63	0
 isize|to_product	63	1
+isize|to_order	63	Some(Equal) Equal false true true
 isize|drain	64	
 isize|rev	64	
 isize|steps	64	
 isize|collect	64	[]
 isize|sum	64	0
 isize|product	64	1
+isize|order	64	Some(Equal) Equal false true true
 isize|to_drain	64	
 isize|to_rev	64	
 isize|to_steps	64	
 isize|to_collect	64	[]
 isize|to_sum	64	0
 isize|to_product	64	1
+isize|to_order	64	Some(Equal) Equal false true true
 isize|drain	65	
 isize|rev	65	
 isize|steps	65	
 isize|collect	65	[]
 isize|sum	65	0
 isize|product	65	1
+isize|order	65	Some(Equal) Equal false true true
 isize|to_drain	65	
 isize|to_rev	65	
 isize|to_steps	65	
 isize|to_collect	65	[]
 isize|to_sum	65	0
 isize|to_product	65	1
+isize|to_order	65	Some(Equal) Equal false true true
 isize|drain	66	
 isize|rev	66	
 isize|steps	66	
 isize|collect	66	[]
 isize|sum	66	0
 isize|product	66	1
+isize|order	66	Some(Equal) Equal false true true
 isize|to_drain	66	
 isize|to_rev	66	
 isize|to_steps	66	
 isize|to_collect	66	[]
 isize|to_sum	66	0
 isize|to_product	66	1
+isize|to_order	66	Some(Equal) Equal false true true
 isize|drain	67	
 isize|rev	67	
 isize|steps	67	
 isize|collect	67	[]
 isize|sum	67	0
 isize|product	67	1
+isize|order	67	Some(Equal) Equal false true true
 isize|to_drain	67	
 isize|to_rev	67	
 isize|to_steps	67	
 isize|to_collect	67	[]
 isize|to_sum	67	0
 isize|to_product	67	1
+isize|to_order	67	Some(Equal) Equal false true true
 isize|drain	68	
 isize|rev	68	
 isize|steps	68	
 isize|collect	68	[]
 isize|sum	68	0
 isize|product	68	1
+isize|order	68	Some(Equal) Equal false true true
 isize|to_drain	68	
 isize|to_rev	68	
 isize|to_steps	68	
 isize|to_collect	68	[]
 isize|to_sum	68	0
 isize|to_product	68	1
+isize|to_order	68	Some(Equal) Equal false true true
 isize|drain	69	
 isize|rev	69	
 isize|steps	69	
 isize|collect	69	[]
 isize|sum	69	0
 isize|product	69	1
+isize|order	69	Some(Equal) Equal false true true
 isize|to_drain	69	
 isize|to_rev	69	
 isize|to_steps	69	
 isize|to_collect	69	[]
 isize|to_sum	69	0
 isize|to_product	69	1
+isize|to_order	69	Some(Equal) Equal false true true
 isize|drain	70	
 isize|rev	70	
 isize|steps	70	
 isize|collect	70	[]
 isize|sum	70	0
 isize|product	70	1
+isize|order	70	Some(Equal) Equal false true true
 isize|to_drain	70	9223372036854775807
 isize|to_rev	70	9223372036854775807
 isize|to_steps	70	
 isize|to_collect	70	[9223372036854775807]
 isize|to_sum	70	9223372036854775807
 isize|to_product	70	9223372036854775807
+isize|to_order	70	Some(Equal) Greater false true true
 isize|into	0	
 isize|intorev	0	
 isize|intomax	0	None
@@ -19662,6 +20436,10 @@ isize|fromfilter	0	[]
 isize|fromvec	0	[]
 isize|chainvec	0	
 isize|zipslice	0	
+isize|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+isize|slicecmpord	0	Equal Equal
+isize|intocmp	0	Some(Equal) true true
+isize|intocmpord	0	Equal
 isize|extendslice	0	[1, 2] 2
 isize|extend	0	[1, 2] 2
 isize|into	1	5
@@ -19680,6 +20458,10 @@ isize|fromfilter	1	[]
 isize|fromvec	1	[5]
 isize|chainvec	1	5;5
 isize|zipslice	1	0
+isize|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+isize|slicecmpord	1	Equal Greater
+isize|intocmp	1	Some(Equal) true true
+isize|intocmpord	1	Equal
 isize|extendslice	1	[1, 2, 5, 5] 4
 isize|extend	1	[1, 2, 5, 5] 4
 isize|into	2	3;1;2;2
@@ -19698,6 +20480,10 @@ isize|fromfilter	2	[2, 2]
 isize|fromvec	2	[3, 1, 2, 2]
 isize|chainvec	2	3;1;2;2;3;1;2;2
 isize|zipslice	2	0;0;0;0
+isize|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+isize|slicecmpord	2	Greater Greater
+isize|intocmp	2	Some(Greater) true false
+isize|intocmpord	2	Greater
 isize|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 isize|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 isize|into	3	9223372036854775807;-9223372036854775808;1;9223372036854775807
@@ -19716,6 +20502,10 @@ isize|fromfilter	3	[-9223372036854775808]
 isize|fromvec	3	[9223372036854775807, -9223372036854775808, 1, 9223372036854775807]
 isize|chainvec	3	9223372036854775807;-9223372036854775808;1;9223372036854775807;9223372036854775807;-9223372036854775808;1;9223372036854775807
 isize|zipslice	3	0;0;0;0
+isize|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+isize|slicecmpord	3	Less Greater
+isize|intocmp	3	Some(Less) true false
+isize|intocmpord	3	Less
 isize|extendslice	3	[1, 2, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807] 10
 isize|extend	3	[1, 2, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, 1] 8
 u8|ends	0	None None None 0..0
@@ -20840,336 +21630,392 @@ u8|steps	0
 u8|collect	0	[]
 u8|sum	0	0
 u8|product	0	1
+u8|order	0	Some(Equal) Equal false true true
 u8|to_drain	0	0
 u8|to_rev	0	0
 u8|to_steps	0	
 u8|to_collect	0	[0]
 u8|to_sum	0	0
 u8|to_product	0	0
+u8|to_order	0	Some(Equal) Greater false true true
 u8|drain	1	0
 u8|rev	1	0
 u8|steps	1	
 u8|collect	1	[0]
 u8|sum	1	0
 u8|product	1	0
+u8|order	1	Some(Equal) Greater false true true
 u8|to_drain	1	0;1
 u8|to_rev	1	1;0
 u8|to_steps	1	1
 u8|to_collect	1	[0, 1]
 u8|to_sum	1	1
 u8|to_product	1	0
+u8|to_order	1	Some(Less) Greater true false true
 u8|drain	2	0;1;2
 u8|rev	2	2;1;0
 u8|steps	2	1
 u8|collect	2	[0, 1, 2]
 u8|sum	2	3
 u8|product	2	0
+u8|order	2	Some(Less) Less true false true
 u8|to_drain	2	0;1;2;3
 u8|to_rev	2	3;2;1;0
 u8|to_steps	2	1;3
 u8|to_collect	2	[0, 1, 2, 3]
 u8|to_sum	2	6
 u8|to_product	2	0
+u8|to_order	2	Some(Less) Less true false true
 u8|drain	3	0;1;2;3;4;5;6;7;8;9
 u8|rev	3	9;8;7;6;5;4;3;2;1;0
 u8|steps	3	1;3;5;7;9
 u8|collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 u8|sum	3	45
 u8|product	3	0
+u8|order	3	Some(Less) Less true false true
 u8|to_drain	3	0;1;2;3;4;5;6;7;8;9;10
 u8|to_rev	3	10;9;8;7;6;5;4;3;2;1;0
 u8|to_steps	3	1;3;5;7;9
 u8|to_collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 u8|to_sum	3	55
 u8|to_product	3	0
+u8|to_order	3	Some(Less) Less true false true
 u8|drain	4	
 u8|rev	4	
 u8|steps	4	
 u8|collect	4	[]
 u8|sum	4	0
 u8|product	4	1
+u8|order	4	Some(Equal) Equal false true true
 u8|to_drain	4	
 u8|to_rev	4	
 u8|to_steps	4	
 u8|to_collect	4	[]
 u8|to_sum	4	0
 u8|to_product	4	1
+u8|to_order	4	Some(Equal) Equal false true true
 u8|drain	5	
 u8|rev	5	
 u8|steps	5	
 u8|collect	5	[]
 u8|sum	5	0
 u8|product	5	1
+u8|order	5	Some(Equal) Equal false true true
 u8|to_drain	5	1
 u8|to_rev	5	1
 u8|to_steps	5	
 u8|to_collect	5	[1]
 u8|to_sum	5	1
 u8|to_product	5	1
+u8|to_order	5	Some(Equal) Greater false true true
 u8|drain	6	1;2
 u8|rev	6	2;1
 u8|steps	6	2
 u8|collect	6	[1, 2]
 u8|sum	6	3
 u8|product	6	2
+u8|order	6	Some(Less) Greater true false true
 u8|to_drain	6	1;2;3
 u8|to_rev	6	3;2;1
 u8|to_steps	6	2
 u8|to_collect	6	[1, 2, 3]
 u8|to_sum	6	6
 u8|to_product	6	6
+u8|to_order	6	Some(Less) Less true false true
 u8|drain	7	1;2;3;4;5;6;7;8;9
 u8|rev	7	9;8;7;6;5;4;3;2;1
 u8|steps	7	2;4;6;8
 u8|collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 u8|sum	7	45
 u8|product	7	panic
+u8|order	7	Some(Less) Less true false true
 u8|to_drain	7	1;2;3;4;5;6;7;8;9;10
 u8|to_rev	7	10;9;8;7;6;5;4;3;2;1
 u8|to_steps	7	2;4;6;8;10
 u8|to_collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 u8|to_sum	7	55
 u8|to_product	7	panic
+u8|to_order	7	Some(Less) Less true false true
 u8|drain	8	
 u8|rev	8	
 u8|steps	8	
 u8|collect	8	[]
 u8|sum	8	0
 u8|product	8	1
+u8|order	8	Some(Equal) Equal false true true
 u8|to_drain	8	
 u8|to_rev	8	
 u8|to_steps	8	
 u8|to_collect	8	[]
 u8|to_sum	8	0
 u8|to_product	8	1
+u8|to_order	8	Some(Equal) Equal false true true
 u8|drain	9	
 u8|rev	9	
 u8|steps	9	
 u8|collect	9	[]
 u8|sum	9	0
 u8|product	9	1
+u8|order	9	Some(Equal) Equal false true true
 u8|to_drain	9	
 u8|to_rev	9	
 u8|to_steps	9	
 u8|to_collect	9	[]
 u8|to_sum	9	0
 u8|to_product	9	1
+u8|to_order	9	Some(Equal) Equal false true true
 u8|drain	10	
 u8|rev	10	
 u8|steps	10	
 u8|collect	10	[]
 u8|sum	10	0
 u8|product	10	1
+u8|order	10	Some(Equal) Equal false true true
 u8|to_drain	10	3
 u8|to_rev	10	3
 u8|to_steps	10	
 u8|to_collect	10	[3]
 u8|to_sum	10	3
 u8|to_product	10	3
+u8|to_order	10	Some(Equal) Greater false true true
 u8|drain	11	3;4;5;6;7;8;9
 u8|rev	11	9;8;7;6;5;4;3
 u8|steps	11	4;6;8
 u8|collect	11	[3, 4, 5, 6, 7, 8, 9]
 u8|sum	11	42
 u8|product	11	panic
+u8|order	11	Some(Less) Less true false true
 u8|to_drain	11	3;4;5;6;7;8;9;10
 u8|to_rev	11	10;9;8;7;6;5;4;3
 u8|to_steps	11	4;6;8;10
 u8|to_collect	11	[3, 4, 5, 6, 7, 8, 9, 10]
 u8|to_sum	11	52
 u8|to_product	11	panic
+u8|to_order	11	Some(Less) Less true false true
 u8|drain	12	
 u8|rev	12	
 u8|steps	12	
 u8|collect	12	[]
 u8|sum	12	0
 u8|product	12	1
+u8|order	12	Some(Equal) Equal false true true
 u8|to_drain	12	
 u8|to_rev	12	
 u8|to_steps	12	
 u8|to_collect	12	[]
 u8|to_sum	12	0
 u8|to_product	12	1
+u8|to_order	12	Some(Equal) Equal false true true
 u8|drain	13	
 u8|rev	13	
 u8|steps	13	
 u8|collect	13	[]
 u8|sum	13	0
 u8|product	13	1
+u8|order	13	Some(Equal) Equal false true true
 u8|to_drain	13	
 u8|to_rev	13	
 u8|to_steps	13	
 u8|to_collect	13	[]
 u8|to_sum	13	0
 u8|to_product	13	1
+u8|to_order	13	Some(Equal) Equal false true true
 u8|drain	14	
 u8|rev	14	
 u8|steps	14	
 u8|collect	14	[]
 u8|sum	14	0
 u8|product	14	1
+u8|order	14	Some(Equal) Equal false true true
 u8|to_drain	14	
 u8|to_rev	14	
 u8|to_steps	14	
 u8|to_collect	14	[]
 u8|to_sum	14	0
 u8|to_product	14	1
+u8|to_order	14	Some(Equal) Equal false true true
 u8|drain	15	
 u8|rev	15	
 u8|steps	15	
 u8|collect	15	[]
 u8|sum	15	0
 u8|product	15	1
+u8|order	15	Some(Equal) Equal false true true
 u8|to_drain	15	10
 u8|to_rev	15	10
 u8|to_steps	15	
 u8|to_collect	15	[10]
 u8|to_sum	15	10
 u8|to_product	15	10
+u8|to_order	15	Some(Equal) Greater false true true
 u8|drain	16	
 u8|rev	16	
 u8|steps	16	
 u8|collect	16	[]
 u8|sum	16	0
 u8|product	16	1
+u8|order	16	Some(Equal) Equal false true true
 u8|to_drain	16	
 u8|to_rev	16	
 u8|to_steps	16	
 u8|to_collect	16	[]
 u8|to_sum	16	0
 u8|to_product	16	1
+u8|to_order	16	Some(Equal) Equal false true true
 u8|drain	17	
 u8|rev	17	
 u8|steps	17	
 u8|collect	17	[]
 u8|sum	17	0
 u8|product	17	1
+u8|order	17	Some(Equal) Equal false true true
 u8|to_drain	17	
 u8|to_rev	17	
 u8|to_steps	17	
 u8|to_collect	17	[]
 u8|to_sum	17	0
 u8|to_product	17	1
+u8|to_order	17	Some(Equal) Equal false true true
 u8|drain	18	
 u8|rev	18	
 u8|steps	18	
 u8|collect	18	[]
 u8|sum	18	0
 u8|product	18	1
+u8|order	18	Some(Equal) Equal false true true
 u8|to_drain	18	
 u8|to_rev	18	
 u8|to_steps	18	
 u8|to_collect	18	[]
 u8|to_sum	18	0
 u8|to_product	18	1
+u8|to_order	18	Some(Equal) Equal false true true
 u8|drain	19	
 u8|rev	19	
 u8|steps	19	
 u8|collect	19	[]
 u8|sum	19	0
 u8|product	19	1
+u8|order	19	Some(Equal) Equal false true true
 u8|to_drain	19	
 u8|to_rev	19	
 u8|to_steps	19	
 u8|to_collect	19	[]
 u8|to_sum	19	0
 u8|to_product	19	1
+u8|to_order	19	Some(Equal) Equal false true true
 u8|drain	20	
 u8|rev	20	
 u8|steps	20	
 u8|collect	20	[]
 u8|sum	20	0
 u8|product	20	1
+u8|order	20	Some(Equal) Equal false true true
 u8|to_drain	20	254
 u8|to_rev	20	254
 u8|to_steps	20	
 u8|to_collect	20	[254]
 u8|to_sum	20	254
 u8|to_product	20	254
+u8|to_order	20	Some(Equal) Greater false true true
 u8|drain	21	254
 u8|rev	21	254
 u8|steps	21	
 u8|collect	21	[254]
 u8|sum	21	254
 u8|product	21	254
+u8|order	21	Some(Equal) Greater false true true
 u8|to_drain	21	254;255
 u8|to_rev	21	255;254
 u8|to_steps	21	255
 u8|to_collect	21	[254, 255]
 u8|to_sum	21	panic
 u8|to_product	21	panic
+u8|to_order	21	Some(Less) Greater true false true
 u8|drain	22	
 u8|rev	22	
 u8|steps	22	
 u8|collect	22	[]
 u8|sum	22	0
 u8|product	22	1
+u8|order	22	Some(Equal) Equal false true true
 u8|to_drain	22	
 u8|to_rev	22	
 u8|to_steps	22	
 u8|to_collect	22	[]
 u8|to_sum	22	0
 u8|to_product	22	1
+u8|to_order	22	Some(Equal) Equal false true true
 u8|drain	23	
 u8|rev	23	
 u8|steps	23	
 u8|collect	23	[]
 u8|sum	23	0
 u8|product	23	1
+u8|order	23	Some(Equal) Equal false true true
 u8|to_drain	23	
 u8|to_rev	23	
 u8|to_steps	23	
 u8|to_collect	23	[]
 u8|to_sum	23	0
 u8|to_product	23	1
+u8|to_order	23	Some(Equal) Equal false true true
 u8|drain	24	
 u8|rev	24	
 u8|steps	24	
 u8|collect	24	[]
 u8|sum	24	0
 u8|product	24	1
+u8|order	24	Some(Equal) Equal false true true
 u8|to_drain	24	
 u8|to_rev	24	
 u8|to_steps	24	
 u8|to_collect	24	[]
 u8|to_sum	24	0
 u8|to_product	24	1
+u8|to_order	24	Some(Equal) Equal false true true
 u8|drain	25	
 u8|rev	25	
 u8|steps	25	
 u8|collect	25	[]
 u8|sum	25	0
 u8|product	25	1
+u8|order	25	Some(Equal) Equal false true true
 u8|to_drain	25	
 u8|to_rev	25	
 u8|to_steps	25	
 u8|to_collect	25	[]
 u8|to_sum	25	0
 u8|to_product	25	1
+u8|to_order	25	Some(Equal) Equal false true true
 u8|drain	26	
 u8|rev	26	
 u8|steps	26	
 u8|collect	26	[]
 u8|sum	26	0
 u8|product	26	1
+u8|order	26	Some(Equal) Equal false true true
 u8|to_drain	26	
 u8|to_rev	26	
 u8|to_steps	26	
 u8|to_collect	26	[]
 u8|to_sum	26	0
 u8|to_product	26	1
+u8|to_order	26	Some(Equal) Equal false true true
 u8|drain	27	
 u8|rev	27	
 u8|steps	27	
 u8|collect	27	[]
 u8|sum	27	0
 u8|product	27	1
+u8|order	27	Some(Equal) Equal false true true
 u8|to_drain	27	255
 u8|to_rev	27	255
 u8|to_steps	27	
 u8|to_collect	27	[255]
 u8|to_sum	27	255
 u8|to_product	27	255
+u8|to_order	27	Some(Equal) Greater false true true
 u8|into	0	
 u8|intorev	0	
 u8|intomax	0	None
@@ -21186,6 +22032,10 @@ u8|fromfilter	0	[]
 u8|fromvec	0	[]
 u8|chainvec	0	
 u8|zipslice	0	
+u8|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+u8|slicecmpord	0	Equal Equal
+u8|intocmp	0	Some(Equal) true true
+u8|intocmpord	0	Equal
 u8|extendslice	0	[1, 2] 2
 u8|extend	0	[1, 2] 2
 u8|into	1	5
@@ -21204,6 +22054,10 @@ u8|fromfilter	1	[]
 u8|fromvec	1	[5]
 u8|chainvec	1	5;5
 u8|zipslice	1	0
+u8|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+u8|slicecmpord	1	Equal Greater
+u8|intocmp	1	Some(Equal) true true
+u8|intocmpord	1	Equal
 u8|extendslice	1	[1, 2, 5, 5] 4
 u8|extend	1	[1, 2, 5, 5] 4
 u8|into	2	3;1;2;2
@@ -21222,6 +22076,10 @@ u8|fromfilter	2	[2, 2]
 u8|fromvec	2	[3, 1, 2, 2]
 u8|chainvec	2	3;1;2;2;3;1;2;2
 u8|zipslice	2	0;0;0;0
+u8|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+u8|slicecmpord	2	Greater Greater
+u8|intocmp	2	Some(Greater) true false
+u8|intocmpord	2	Greater
 u8|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 u8|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 u8|into	3	255;0;1;255
@@ -21240,6 +22098,10 @@ u8|fromfilter	3	[0]
 u8|fromvec	3	[255, 0, 1, 255]
 u8|chainvec	3	255;0;1;255;255;0;1;255
 u8|zipslice	3	0;0;0;0
+u8|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+u8|slicecmpord	3	Less Greater
+u8|intocmp	3	Some(Less) true false
+u8|intocmpord	3	Less
 u8|extendslice	3	[1, 2, 255, 0, 1, 255, 255, 0, 1, 255] 10
 u8|extend	3	[1, 2, 255, 0, 1, 255, 255, 1] 8
 u16|ends	0	None None None 0..0
@@ -22364,336 +23226,392 @@ u16|steps	0
 u16|collect	0	[]
 u16|sum	0	0
 u16|product	0	1
+u16|order	0	Some(Equal) Equal false true true
 u16|to_drain	0	0
 u16|to_rev	0	0
 u16|to_steps	0	
 u16|to_collect	0	[0]
 u16|to_sum	0	0
 u16|to_product	0	0
+u16|to_order	0	Some(Equal) Greater false true true
 u16|drain	1	0
 u16|rev	1	0
 u16|steps	1	
 u16|collect	1	[0]
 u16|sum	1	0
 u16|product	1	0
+u16|order	1	Some(Equal) Greater false true true
 u16|to_drain	1	0;1
 u16|to_rev	1	1;0
 u16|to_steps	1	1
 u16|to_collect	1	[0, 1]
 u16|to_sum	1	1
 u16|to_product	1	0
+u16|to_order	1	Some(Less) Greater true false true
 u16|drain	2	0;1;2
 u16|rev	2	2;1;0
 u16|steps	2	1
 u16|collect	2	[0, 1, 2]
 u16|sum	2	3
 u16|product	2	0
+u16|order	2	Some(Less) Less true false true
 u16|to_drain	2	0;1;2;3
 u16|to_rev	2	3;2;1;0
 u16|to_steps	2	1;3
 u16|to_collect	2	[0, 1, 2, 3]
 u16|to_sum	2	6
 u16|to_product	2	0
+u16|to_order	2	Some(Less) Less true false true
 u16|drain	3	0;1;2;3;4;5;6;7;8;9
 u16|rev	3	9;8;7;6;5;4;3;2;1;0
 u16|steps	3	1;3;5;7;9
 u16|collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 u16|sum	3	45
 u16|product	3	0
+u16|order	3	Some(Less) Less true false true
 u16|to_drain	3	0;1;2;3;4;5;6;7;8;9;10
 u16|to_rev	3	10;9;8;7;6;5;4;3;2;1;0
 u16|to_steps	3	1;3;5;7;9
 u16|to_collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 u16|to_sum	3	55
 u16|to_product	3	0
+u16|to_order	3	Some(Less) Less true false true
 u16|drain	4	
 u16|rev	4	
 u16|steps	4	
 u16|collect	4	[]
 u16|sum	4	0
 u16|product	4	1
+u16|order	4	Some(Equal) Equal false true true
 u16|to_drain	4	
 u16|to_rev	4	
 u16|to_steps	4	
 u16|to_collect	4	[]
 u16|to_sum	4	0
 u16|to_product	4	1
+u16|to_order	4	Some(Equal) Equal false true true
 u16|drain	5	
 u16|rev	5	
 u16|steps	5	
 u16|collect	5	[]
 u16|sum	5	0
 u16|product	5	1
+u16|order	5	Some(Equal) Equal false true true
 u16|to_drain	5	1
 u16|to_rev	5	1
 u16|to_steps	5	
 u16|to_collect	5	[1]
 u16|to_sum	5	1
 u16|to_product	5	1
+u16|to_order	5	Some(Equal) Greater false true true
 u16|drain	6	1;2
 u16|rev	6	2;1
 u16|steps	6	2
 u16|collect	6	[1, 2]
 u16|sum	6	3
 u16|product	6	2
+u16|order	6	Some(Less) Greater true false true
 u16|to_drain	6	1;2;3
 u16|to_rev	6	3;2;1
 u16|to_steps	6	2
 u16|to_collect	6	[1, 2, 3]
 u16|to_sum	6	6
 u16|to_product	6	6
+u16|to_order	6	Some(Less) Less true false true
 u16|drain	7	1;2;3;4;5;6;7;8;9
 u16|rev	7	9;8;7;6;5;4;3;2;1
 u16|steps	7	2;4;6;8
 u16|collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 u16|sum	7	45
 u16|product	7	panic
+u16|order	7	Some(Less) Less true false true
 u16|to_drain	7	1;2;3;4;5;6;7;8;9;10
 u16|to_rev	7	10;9;8;7;6;5;4;3;2;1
 u16|to_steps	7	2;4;6;8;10
 u16|to_collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 u16|to_sum	7	55
 u16|to_product	7	panic
+u16|to_order	7	Some(Less) Less true false true
 u16|drain	8	
 u16|rev	8	
 u16|steps	8	
 u16|collect	8	[]
 u16|sum	8	0
 u16|product	8	1
+u16|order	8	Some(Equal) Equal false true true
 u16|to_drain	8	
 u16|to_rev	8	
 u16|to_steps	8	
 u16|to_collect	8	[]
 u16|to_sum	8	0
 u16|to_product	8	1
+u16|to_order	8	Some(Equal) Equal false true true
 u16|drain	9	
 u16|rev	9	
 u16|steps	9	
 u16|collect	9	[]
 u16|sum	9	0
 u16|product	9	1
+u16|order	9	Some(Equal) Equal false true true
 u16|to_drain	9	
 u16|to_rev	9	
 u16|to_steps	9	
 u16|to_collect	9	[]
 u16|to_sum	9	0
 u16|to_product	9	1
+u16|to_order	9	Some(Equal) Equal false true true
 u16|drain	10	
 u16|rev	10	
 u16|steps	10	
 u16|collect	10	[]
 u16|sum	10	0
 u16|product	10	1
+u16|order	10	Some(Equal) Equal false true true
 u16|to_drain	10	3
 u16|to_rev	10	3
 u16|to_steps	10	
 u16|to_collect	10	[3]
 u16|to_sum	10	3
 u16|to_product	10	3
+u16|to_order	10	Some(Equal) Greater false true true
 u16|drain	11	3;4;5;6;7;8;9
 u16|rev	11	9;8;7;6;5;4;3
 u16|steps	11	4;6;8
 u16|collect	11	[3, 4, 5, 6, 7, 8, 9]
 u16|sum	11	42
 u16|product	11	panic
+u16|order	11	Some(Less) Less true false true
 u16|to_drain	11	3;4;5;6;7;8;9;10
 u16|to_rev	11	10;9;8;7;6;5;4;3
 u16|to_steps	11	4;6;8;10
 u16|to_collect	11	[3, 4, 5, 6, 7, 8, 9, 10]
 u16|to_sum	11	52
 u16|to_product	11	panic
+u16|to_order	11	Some(Less) Less true false true
 u16|drain	12	
 u16|rev	12	
 u16|steps	12	
 u16|collect	12	[]
 u16|sum	12	0
 u16|product	12	1
+u16|order	12	Some(Equal) Equal false true true
 u16|to_drain	12	
 u16|to_rev	12	
 u16|to_steps	12	
 u16|to_collect	12	[]
 u16|to_sum	12	0
 u16|to_product	12	1
+u16|to_order	12	Some(Equal) Equal false true true
 u16|drain	13	
 u16|rev	13	
 u16|steps	13	
 u16|collect	13	[]
 u16|sum	13	0
 u16|product	13	1
+u16|order	13	Some(Equal) Equal false true true
 u16|to_drain	13	
 u16|to_rev	13	
 u16|to_steps	13	
 u16|to_collect	13	[]
 u16|to_sum	13	0
 u16|to_product	13	1
+u16|to_order	13	Some(Equal) Equal false true true
 u16|drain	14	
 u16|rev	14	
 u16|steps	14	
 u16|collect	14	[]
 u16|sum	14	0
 u16|product	14	1
+u16|order	14	Some(Equal) Equal false true true
 u16|to_drain	14	
 u16|to_rev	14	
 u16|to_steps	14	
 u16|to_collect	14	[]
 u16|to_sum	14	0
 u16|to_product	14	1
+u16|to_order	14	Some(Equal) Equal false true true
 u16|drain	15	
 u16|rev	15	
 u16|steps	15	
 u16|collect	15	[]
 u16|sum	15	0
 u16|product	15	1
+u16|order	15	Some(Equal) Equal false true true
 u16|to_drain	15	10
 u16|to_rev	15	10
 u16|to_steps	15	
 u16|to_collect	15	[10]
 u16|to_sum	15	10
 u16|to_product	15	10
+u16|to_order	15	Some(Equal) Greater false true true
 u16|drain	16	
 u16|rev	16	
 u16|steps	16	
 u16|collect	16	[]
 u16|sum	16	0
 u16|product	16	1
+u16|order	16	Some(Equal) Equal false true true
 u16|to_drain	16	
 u16|to_rev	16	
 u16|to_steps	16	
 u16|to_collect	16	[]
 u16|to_sum	16	0
 u16|to_product	16	1
+u16|to_order	16	Some(Equal) Equal false true true
 u16|drain	17	
 u16|rev	17	
 u16|steps	17	
 u16|collect	17	[]
 u16|sum	17	0
 u16|product	17	1
+u16|order	17	Some(Equal) Equal false true true
 u16|to_drain	17	
 u16|to_rev	17	
 u16|to_steps	17	
 u16|to_collect	17	[]
 u16|to_sum	17	0
 u16|to_product	17	1
+u16|to_order	17	Some(Equal) Equal false true true
 u16|drain	18	
 u16|rev	18	
 u16|steps	18	
 u16|collect	18	[]
 u16|sum	18	0
 u16|product	18	1
+u16|order	18	Some(Equal) Equal false true true
 u16|to_drain	18	
 u16|to_rev	18	
 u16|to_steps	18	
 u16|to_collect	18	[]
 u16|to_sum	18	0
 u16|to_product	18	1
+u16|to_order	18	Some(Equal) Equal false true true
 u16|drain	19	
 u16|rev	19	
 u16|steps	19	
 u16|collect	19	[]
 u16|sum	19	0
 u16|product	19	1
+u16|order	19	Some(Equal) Equal false true true
 u16|to_drain	19	
 u16|to_rev	19	
 u16|to_steps	19	
 u16|to_collect	19	[]
 u16|to_sum	19	0
 u16|to_product	19	1
+u16|to_order	19	Some(Equal) Equal false true true
 u16|drain	20	
 u16|rev	20	
 u16|steps	20	
 u16|collect	20	[]
 u16|sum	20	0
 u16|product	20	1
+u16|order	20	Some(Equal) Equal false true true
 u16|to_drain	20	65534
 u16|to_rev	20	65534
 u16|to_steps	20	
 u16|to_collect	20	[65534]
 u16|to_sum	20	65534
 u16|to_product	20	65534
+u16|to_order	20	Some(Equal) Greater false true true
 u16|drain	21	65534
 u16|rev	21	65534
 u16|steps	21	
 u16|collect	21	[65534]
 u16|sum	21	65534
 u16|product	21	65534
+u16|order	21	Some(Equal) Greater false true true
 u16|to_drain	21	65534;65535
 u16|to_rev	21	65535;65534
 u16|to_steps	21	65535
 u16|to_collect	21	[65534, 65535]
 u16|to_sum	21	panic
 u16|to_product	21	panic
+u16|to_order	21	Some(Less) Greater true false true
 u16|drain	22	
 u16|rev	22	
 u16|steps	22	
 u16|collect	22	[]
 u16|sum	22	0
 u16|product	22	1
+u16|order	22	Some(Equal) Equal false true true
 u16|to_drain	22	
 u16|to_rev	22	
 u16|to_steps	22	
 u16|to_collect	22	[]
 u16|to_sum	22	0
 u16|to_product	22	1
+u16|to_order	22	Some(Equal) Equal false true true
 u16|drain	23	
 u16|rev	23	
 u16|steps	23	
 u16|collect	23	[]
 u16|sum	23	0
 u16|product	23	1
+u16|order	23	Some(Equal) Equal false true true
 u16|to_drain	23	
 u16|to_rev	23	
 u16|to_steps	23	
 u16|to_collect	23	[]
 u16|to_sum	23	0
 u16|to_product	23	1
+u16|to_order	23	Some(Equal) Equal false true true
 u16|drain	24	
 u16|rev	24	
 u16|steps	24	
 u16|collect	24	[]
 u16|sum	24	0
 u16|product	24	1
+u16|order	24	Some(Equal) Equal false true true
 u16|to_drain	24	
 u16|to_rev	24	
 u16|to_steps	24	
 u16|to_collect	24	[]
 u16|to_sum	24	0
 u16|to_product	24	1
+u16|to_order	24	Some(Equal) Equal false true true
 u16|drain	25	
 u16|rev	25	
 u16|steps	25	
 u16|collect	25	[]
 u16|sum	25	0
 u16|product	25	1
+u16|order	25	Some(Equal) Equal false true true
 u16|to_drain	25	
 u16|to_rev	25	
 u16|to_steps	25	
 u16|to_collect	25	[]
 u16|to_sum	25	0
 u16|to_product	25	1
+u16|to_order	25	Some(Equal) Equal false true true
 u16|drain	26	
 u16|rev	26	
 u16|steps	26	
 u16|collect	26	[]
 u16|sum	26	0
 u16|product	26	1
+u16|order	26	Some(Equal) Equal false true true
 u16|to_drain	26	
 u16|to_rev	26	
 u16|to_steps	26	
 u16|to_collect	26	[]
 u16|to_sum	26	0
 u16|to_product	26	1
+u16|to_order	26	Some(Equal) Equal false true true
 u16|drain	27	
 u16|rev	27	
 u16|steps	27	
 u16|collect	27	[]
 u16|sum	27	0
 u16|product	27	1
+u16|order	27	Some(Equal) Equal false true true
 u16|to_drain	27	65535
 u16|to_rev	27	65535
 u16|to_steps	27	
 u16|to_collect	27	[65535]
 u16|to_sum	27	65535
 u16|to_product	27	65535
+u16|to_order	27	Some(Equal) Greater false true true
 u16|into	0	
 u16|intorev	0	
 u16|intomax	0	None
@@ -22710,6 +23628,10 @@ u16|fromfilter	0	[]
 u16|fromvec	0	[]
 u16|chainvec	0	
 u16|zipslice	0	
+u16|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+u16|slicecmpord	0	Equal Equal
+u16|intocmp	0	Some(Equal) true true
+u16|intocmpord	0	Equal
 u16|extendslice	0	[1, 2] 2
 u16|extend	0	[1, 2] 2
 u16|into	1	5
@@ -22728,6 +23650,10 @@ u16|fromfilter	1	[]
 u16|fromvec	1	[5]
 u16|chainvec	1	5;5
 u16|zipslice	1	0
+u16|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+u16|slicecmpord	1	Equal Greater
+u16|intocmp	1	Some(Equal) true true
+u16|intocmpord	1	Equal
 u16|extendslice	1	[1, 2, 5, 5] 4
 u16|extend	1	[1, 2, 5, 5] 4
 u16|into	2	3;1;2;2
@@ -22746,6 +23672,10 @@ u16|fromfilter	2	[2, 2]
 u16|fromvec	2	[3, 1, 2, 2]
 u16|chainvec	2	3;1;2;2;3;1;2;2
 u16|zipslice	2	0;0;0;0
+u16|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+u16|slicecmpord	2	Greater Greater
+u16|intocmp	2	Some(Greater) true false
+u16|intocmpord	2	Greater
 u16|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 u16|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 u16|into	3	65535;0;1;65535
@@ -22764,6 +23694,10 @@ u16|fromfilter	3	[0]
 u16|fromvec	3	[65535, 0, 1, 65535]
 u16|chainvec	3	65535;0;1;65535;65535;0;1;65535
 u16|zipslice	3	0;0;0;0
+u16|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+u16|slicecmpord	3	Less Greater
+u16|intocmp	3	Some(Less) true false
+u16|intocmpord	3	Less
 u16|extendslice	3	[1, 2, 65535, 0, 1, 65535, 65535, 0, 1, 65535] 10
 u16|extend	3	[1, 2, 65535, 0, 1, 65535, 65535, 1] 8
 u32|ends	0	None None None 0..0
@@ -23852,336 +24786,392 @@ u32|steps	0
 u32|collect	0	[]
 u32|sum	0	0
 u32|product	0	1
+u32|order	0	Some(Equal) Equal false true true
 u32|to_drain	0	0
 u32|to_rev	0	0
 u32|to_steps	0	
 u32|to_collect	0	[0]
 u32|to_sum	0	0
 u32|to_product	0	0
+u32|to_order	0	Some(Equal) Greater false true true
 u32|drain	1	0
 u32|rev	1	0
 u32|steps	1	
 u32|collect	1	[0]
 u32|sum	1	0
 u32|product	1	0
+u32|order	1	Some(Equal) Greater false true true
 u32|to_drain	1	0;1
 u32|to_rev	1	1;0
 u32|to_steps	1	1
 u32|to_collect	1	[0, 1]
 u32|to_sum	1	1
 u32|to_product	1	0
+u32|to_order	1	Some(Less) Greater true false true
 u32|drain	2	0;1;2
 u32|rev	2	2;1;0
 u32|steps	2	1
 u32|collect	2	[0, 1, 2]
 u32|sum	2	3
 u32|product	2	0
+u32|order	2	Some(Less) Less true false true
 u32|to_drain	2	0;1;2;3
 u32|to_rev	2	3;2;1;0
 u32|to_steps	2	1;3
 u32|to_collect	2	[0, 1, 2, 3]
 u32|to_sum	2	6
 u32|to_product	2	0
+u32|to_order	2	Some(Less) Less true false true
 u32|drain	3	0;1;2;3;4;5;6;7;8;9
 u32|rev	3	9;8;7;6;5;4;3;2;1;0
 u32|steps	3	1;3;5;7;9
 u32|collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 u32|sum	3	45
 u32|product	3	0
+u32|order	3	Some(Less) Less true false true
 u32|to_drain	3	0;1;2;3;4;5;6;7;8;9;10
 u32|to_rev	3	10;9;8;7;6;5;4;3;2;1;0
 u32|to_steps	3	1;3;5;7;9
 u32|to_collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 u32|to_sum	3	55
 u32|to_product	3	0
+u32|to_order	3	Some(Less) Less true false true
 u32|drain	4	
 u32|rev	4	
 u32|steps	4	
 u32|collect	4	[]
 u32|sum	4	0
 u32|product	4	1
+u32|order	4	Some(Equal) Equal false true true
 u32|to_drain	4	
 u32|to_rev	4	
 u32|to_steps	4	
 u32|to_collect	4	[]
 u32|to_sum	4	0
 u32|to_product	4	1
+u32|to_order	4	Some(Equal) Equal false true true
 u32|drain	5	
 u32|rev	5	
 u32|steps	5	
 u32|collect	5	[]
 u32|sum	5	0
 u32|product	5	1
+u32|order	5	Some(Equal) Equal false true true
 u32|to_drain	5	1
 u32|to_rev	5	1
 u32|to_steps	5	
 u32|to_collect	5	[1]
 u32|to_sum	5	1
 u32|to_product	5	1
+u32|to_order	5	Some(Equal) Greater false true true
 u32|drain	6	1;2
 u32|rev	6	2;1
 u32|steps	6	2
 u32|collect	6	[1, 2]
 u32|sum	6	3
 u32|product	6	2
+u32|order	6	Some(Less) Greater true false true
 u32|to_drain	6	1;2;3
 u32|to_rev	6	3;2;1
 u32|to_steps	6	2
 u32|to_collect	6	[1, 2, 3]
 u32|to_sum	6	6
 u32|to_product	6	6
+u32|to_order	6	Some(Less) Less true false true
 u32|drain	7	1;2;3;4;5;6;7;8;9
 u32|rev	7	9;8;7;6;5;4;3;2;1
 u32|steps	7	2;4;6;8
 u32|collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 u32|sum	7	45
 u32|product	7	362880
+u32|order	7	Some(Less) Less true false true
 u32|to_drain	7	1;2;3;4;5;6;7;8;9;10
 u32|to_rev	7	10;9;8;7;6;5;4;3;2;1
 u32|to_steps	7	2;4;6;8;10
 u32|to_collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 u32|to_sum	7	55
 u32|to_product	7	3628800
+u32|to_order	7	Some(Less) Less true false true
 u32|drain	8	
 u32|rev	8	
 u32|steps	8	
 u32|collect	8	[]
 u32|sum	8	0
 u32|product	8	1
+u32|order	8	Some(Equal) Equal false true true
 u32|to_drain	8	
 u32|to_rev	8	
 u32|to_steps	8	
 u32|to_collect	8	[]
 u32|to_sum	8	0
 u32|to_product	8	1
+u32|to_order	8	Some(Equal) Equal false true true
 u32|drain	9	
 u32|rev	9	
 u32|steps	9	
 u32|collect	9	[]
 u32|sum	9	0
 u32|product	9	1
+u32|order	9	Some(Equal) Equal false true true
 u32|to_drain	9	
 u32|to_rev	9	
 u32|to_steps	9	
 u32|to_collect	9	[]
 u32|to_sum	9	0
 u32|to_product	9	1
+u32|to_order	9	Some(Equal) Equal false true true
 u32|drain	10	
 u32|rev	10	
 u32|steps	10	
 u32|collect	10	[]
 u32|sum	10	0
 u32|product	10	1
+u32|order	10	Some(Equal) Equal false true true
 u32|to_drain	10	3
 u32|to_rev	10	3
 u32|to_steps	10	
 u32|to_collect	10	[3]
 u32|to_sum	10	3
 u32|to_product	10	3
+u32|to_order	10	Some(Equal) Greater false true true
 u32|drain	11	3;4;5;6;7;8;9
 u32|rev	11	9;8;7;6;5;4;3
 u32|steps	11	4;6;8
 u32|collect	11	[3, 4, 5, 6, 7, 8, 9]
 u32|sum	11	42
 u32|product	11	181440
+u32|order	11	Some(Less) Less true false true
 u32|to_drain	11	3;4;5;6;7;8;9;10
 u32|to_rev	11	10;9;8;7;6;5;4;3
 u32|to_steps	11	4;6;8;10
 u32|to_collect	11	[3, 4, 5, 6, 7, 8, 9, 10]
 u32|to_sum	11	52
 u32|to_product	11	1814400
+u32|to_order	11	Some(Less) Less true false true
 u32|drain	12	
 u32|rev	12	
 u32|steps	12	
 u32|collect	12	[]
 u32|sum	12	0
 u32|product	12	1
+u32|order	12	Some(Equal) Equal false true true
 u32|to_drain	12	
 u32|to_rev	12	
 u32|to_steps	12	
 u32|to_collect	12	[]
 u32|to_sum	12	0
 u32|to_product	12	1
+u32|to_order	12	Some(Equal) Equal false true true
 u32|drain	13	
 u32|rev	13	
 u32|steps	13	
 u32|collect	13	[]
 u32|sum	13	0
 u32|product	13	1
+u32|order	13	Some(Equal) Equal false true true
 u32|to_drain	13	
 u32|to_rev	13	
 u32|to_steps	13	
 u32|to_collect	13	[]
 u32|to_sum	13	0
 u32|to_product	13	1
+u32|to_order	13	Some(Equal) Equal false true true
 u32|drain	14	
 u32|rev	14	
 u32|steps	14	
 u32|collect	14	[]
 u32|sum	14	0
 u32|product	14	1
+u32|order	14	Some(Equal) Equal false true true
 u32|to_drain	14	
 u32|to_rev	14	
 u32|to_steps	14	
 u32|to_collect	14	[]
 u32|to_sum	14	0
 u32|to_product	14	1
+u32|to_order	14	Some(Equal) Equal false true true
 u32|drain	15	
 u32|rev	15	
 u32|steps	15	
 u32|collect	15	[]
 u32|sum	15	0
 u32|product	15	1
+u32|order	15	Some(Equal) Equal false true true
 u32|to_drain	15	10
 u32|to_rev	15	10
 u32|to_steps	15	
 u32|to_collect	15	[10]
 u32|to_sum	15	10
 u32|to_product	15	10
+u32|to_order	15	Some(Equal) Greater false true true
 u32|drain	16	
 u32|rev	16	
 u32|steps	16	
 u32|collect	16	[]
 u32|sum	16	0
 u32|product	16	1
+u32|order	16	Some(Equal) Equal false true true
 u32|to_drain	16	
 u32|to_rev	16	
 u32|to_steps	16	
 u32|to_collect	16	[]
 u32|to_sum	16	0
 u32|to_product	16	1
+u32|to_order	16	Some(Equal) Equal false true true
 u32|drain	17	
 u32|rev	17	
 u32|steps	17	
 u32|collect	17	[]
 u32|sum	17	0
 u32|product	17	1
+u32|order	17	Some(Equal) Equal false true true
 u32|to_drain	17	
 u32|to_rev	17	
 u32|to_steps	17	
 u32|to_collect	17	[]
 u32|to_sum	17	0
 u32|to_product	17	1
+u32|to_order	17	Some(Equal) Equal false true true
 u32|drain	18	
 u32|rev	18	
 u32|steps	18	
 u32|collect	18	[]
 u32|sum	18	0
 u32|product	18	1
+u32|order	18	Some(Equal) Equal false true true
 u32|to_drain	18	
 u32|to_rev	18	
 u32|to_steps	18	
 u32|to_collect	18	[]
 u32|to_sum	18	0
 u32|to_product	18	1
+u32|to_order	18	Some(Equal) Equal false true true
 u32|drain	19	
 u32|rev	19	
 u32|steps	19	
 u32|collect	19	[]
 u32|sum	19	0
 u32|product	19	1
+u32|order	19	Some(Equal) Equal false true true
 u32|to_drain	19	
 u32|to_rev	19	
 u32|to_steps	19	
 u32|to_collect	19	[]
 u32|to_sum	19	0
 u32|to_product	19	1
+u32|to_order	19	Some(Equal) Equal false true true
 u32|drain	20	
 u32|rev	20	
 u32|steps	20	
 u32|collect	20	[]
 u32|sum	20	0
 u32|product	20	1
+u32|order	20	Some(Equal) Equal false true true
 u32|to_drain	20	4294967294
 u32|to_rev	20	4294967294
 u32|to_steps	20	
 u32|to_collect	20	[4294967294]
 u32|to_sum	20	4294967294
 u32|to_product	20	4294967294
+u32|to_order	20	Some(Equal) Greater false true true
 u32|drain	21	4294967294
 u32|rev	21	4294967294
 u32|steps	21	
 u32|collect	21	[4294967294]
 u32|sum	21	4294967294
 u32|product	21	4294967294
+u32|order	21	Some(Equal) Greater false true true
 u32|to_drain	21	4294967294;4294967295
 u32|to_rev	21	4294967295;4294967294
 u32|to_steps	21	4294967295
 u32|to_collect	21	[4294967294, 4294967295]
 u32|to_sum	21	panic
 u32|to_product	21	panic
+u32|to_order	21	Some(Less) Greater true false true
 u32|drain	22	
 u32|rev	22	
 u32|steps	22	
 u32|collect	22	[]
 u32|sum	22	0
 u32|product	22	1
+u32|order	22	Some(Equal) Equal false true true
 u32|to_drain	22	
 u32|to_rev	22	
 u32|to_steps	22	
 u32|to_collect	22	[]
 u32|to_sum	22	0
 u32|to_product	22	1
+u32|to_order	22	Some(Equal) Equal false true true
 u32|drain	23	
 u32|rev	23	
 u32|steps	23	
 u32|collect	23	[]
 u32|sum	23	0
 u32|product	23	1
+u32|order	23	Some(Equal) Equal false true true
 u32|to_drain	23	
 u32|to_rev	23	
 u32|to_steps	23	
 u32|to_collect	23	[]
 u32|to_sum	23	0
 u32|to_product	23	1
+u32|to_order	23	Some(Equal) Equal false true true
 u32|drain	24	
 u32|rev	24	
 u32|steps	24	
 u32|collect	24	[]
 u32|sum	24	0
 u32|product	24	1
+u32|order	24	Some(Equal) Equal false true true
 u32|to_drain	24	
 u32|to_rev	24	
 u32|to_steps	24	
 u32|to_collect	24	[]
 u32|to_sum	24	0
 u32|to_product	24	1
+u32|to_order	24	Some(Equal) Equal false true true
 u32|drain	25	
 u32|rev	25	
 u32|steps	25	
 u32|collect	25	[]
 u32|sum	25	0
 u32|product	25	1
+u32|order	25	Some(Equal) Equal false true true
 u32|to_drain	25	
 u32|to_rev	25	
 u32|to_steps	25	
 u32|to_collect	25	[]
 u32|to_sum	25	0
 u32|to_product	25	1
+u32|to_order	25	Some(Equal) Equal false true true
 u32|drain	26	
 u32|rev	26	
 u32|steps	26	
 u32|collect	26	[]
 u32|sum	26	0
 u32|product	26	1
+u32|order	26	Some(Equal) Equal false true true
 u32|to_drain	26	
 u32|to_rev	26	
 u32|to_steps	26	
 u32|to_collect	26	[]
 u32|to_sum	26	0
 u32|to_product	26	1
+u32|to_order	26	Some(Equal) Equal false true true
 u32|drain	27	
 u32|rev	27	
 u32|steps	27	
 u32|collect	27	[]
 u32|sum	27	0
 u32|product	27	1
+u32|order	27	Some(Equal) Equal false true true
 u32|to_drain	27	4294967295
 u32|to_rev	27	4294967295
 u32|to_steps	27	
 u32|to_collect	27	[4294967295]
 u32|to_sum	27	4294967295
 u32|to_product	27	4294967295
+u32|to_order	27	Some(Equal) Greater false true true
 u32|into	0	
 u32|intorev	0	
 u32|intomax	0	None
@@ -24198,6 +25188,10 @@ u32|fromfilter	0	[]
 u32|fromvec	0	[]
 u32|chainvec	0	
 u32|zipslice	0	
+u32|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+u32|slicecmpord	0	Equal Equal
+u32|intocmp	0	Some(Equal) true true
+u32|intocmpord	0	Equal
 u32|extendslice	0	[1, 2] 2
 u32|extend	0	[1, 2] 2
 u32|into	1	5
@@ -24216,6 +25210,10 @@ u32|fromfilter	1	[]
 u32|fromvec	1	[5]
 u32|chainvec	1	5;5
 u32|zipslice	1	0
+u32|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+u32|slicecmpord	1	Equal Greater
+u32|intocmp	1	Some(Equal) true true
+u32|intocmpord	1	Equal
 u32|extendslice	1	[1, 2, 5, 5] 4
 u32|extend	1	[1, 2, 5, 5] 4
 u32|into	2	3;1;2;2
@@ -24234,6 +25232,10 @@ u32|fromfilter	2	[2, 2]
 u32|fromvec	2	[3, 1, 2, 2]
 u32|chainvec	2	3;1;2;2;3;1;2;2
 u32|zipslice	2	0;0;0;0
+u32|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+u32|slicecmpord	2	Greater Greater
+u32|intocmp	2	Some(Greater) true false
+u32|intocmpord	2	Greater
 u32|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 u32|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 u32|into	3	4294967295;0;1;4294967295
@@ -24252,6 +25254,10 @@ u32|fromfilter	3	[0]
 u32|fromvec	3	[4294967295, 0, 1, 4294967295]
 u32|chainvec	3	4294967295;0;1;4294967295;4294967295;0;1;4294967295
 u32|zipslice	3	0;0;0;0
+u32|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+u32|slicecmpord	3	Less Greater
+u32|intocmp	3	Some(Less) true false
+u32|intocmpord	3	Less
 u32|extendslice	3	[1, 2, 4294967295, 0, 1, 4294967295, 4294967295, 0, 1, 4294967295] 10
 u32|extend	3	[1, 2, 4294967295, 0, 1, 4294967295, 4294967295, 1] 8
 u64|ends	0	None None None 0..0
@@ -25304,336 +26310,392 @@ u64|steps	0
 u64|collect	0	[]
 u64|sum	0	0
 u64|product	0	1
+u64|order	0	Some(Equal) Equal false true true
 u64|to_drain	0	0
 u64|to_rev	0	0
 u64|to_steps	0	
 u64|to_collect	0	[0]
 u64|to_sum	0	0
 u64|to_product	0	0
+u64|to_order	0	Some(Equal) Greater false true true
 u64|drain	1	0
 u64|rev	1	0
 u64|steps	1	
 u64|collect	1	[0]
 u64|sum	1	0
 u64|product	1	0
+u64|order	1	Some(Equal) Greater false true true
 u64|to_drain	1	0;1
 u64|to_rev	1	1;0
 u64|to_steps	1	1
 u64|to_collect	1	[0, 1]
 u64|to_sum	1	1
 u64|to_product	1	0
+u64|to_order	1	Some(Less) Greater true false true
 u64|drain	2	0;1;2
 u64|rev	2	2;1;0
 u64|steps	2	1
 u64|collect	2	[0, 1, 2]
 u64|sum	2	3
 u64|product	2	0
+u64|order	2	Some(Less) Less true false true
 u64|to_drain	2	0;1;2;3
 u64|to_rev	2	3;2;1;0
 u64|to_steps	2	1;3
 u64|to_collect	2	[0, 1, 2, 3]
 u64|to_sum	2	6
 u64|to_product	2	0
+u64|to_order	2	Some(Less) Less true false true
 u64|drain	3	0;1;2;3;4;5;6;7;8;9
 u64|rev	3	9;8;7;6;5;4;3;2;1;0
 u64|steps	3	1;3;5;7;9
 u64|collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 u64|sum	3	45
 u64|product	3	0
+u64|order	3	Some(Less) Less true false true
 u64|to_drain	3	0;1;2;3;4;5;6;7;8;9;10
 u64|to_rev	3	10;9;8;7;6;5;4;3;2;1;0
 u64|to_steps	3	1;3;5;7;9
 u64|to_collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 u64|to_sum	3	55
 u64|to_product	3	0
+u64|to_order	3	Some(Less) Less true false true
 u64|drain	4	
 u64|rev	4	
 u64|steps	4	
 u64|collect	4	[]
 u64|sum	4	0
 u64|product	4	1
+u64|order	4	Some(Equal) Equal false true true
 u64|to_drain	4	
 u64|to_rev	4	
 u64|to_steps	4	
 u64|to_collect	4	[]
 u64|to_sum	4	0
 u64|to_product	4	1
+u64|to_order	4	Some(Equal) Equal false true true
 u64|drain	5	
 u64|rev	5	
 u64|steps	5	
 u64|collect	5	[]
 u64|sum	5	0
 u64|product	5	1
+u64|order	5	Some(Equal) Equal false true true
 u64|to_drain	5	1
 u64|to_rev	5	1
 u64|to_steps	5	
 u64|to_collect	5	[1]
 u64|to_sum	5	1
 u64|to_product	5	1
+u64|to_order	5	Some(Equal) Greater false true true
 u64|drain	6	1;2
 u64|rev	6	2;1
 u64|steps	6	2
 u64|collect	6	[1, 2]
 u64|sum	6	3
 u64|product	6	2
+u64|order	6	Some(Less) Greater true false true
 u64|to_drain	6	1;2;3
 u64|to_rev	6	3;2;1
 u64|to_steps	6	2
 u64|to_collect	6	[1, 2, 3]
 u64|to_sum	6	6
 u64|to_product	6	6
+u64|to_order	6	Some(Less) Less true false true
 u64|drain	7	1;2;3;4;5;6;7;8;9
 u64|rev	7	9;8;7;6;5;4;3;2;1
 u64|steps	7	2;4;6;8
 u64|collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 u64|sum	7	45
 u64|product	7	362880
+u64|order	7	Some(Less) Less true false true
 u64|to_drain	7	1;2;3;4;5;6;7;8;9;10
 u64|to_rev	7	10;9;8;7;6;5;4;3;2;1
 u64|to_steps	7	2;4;6;8;10
 u64|to_collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 u64|to_sum	7	55
 u64|to_product	7	3628800
+u64|to_order	7	Some(Less) Less true false true
 u64|drain	8	
 u64|rev	8	
 u64|steps	8	
 u64|collect	8	[]
 u64|sum	8	0
 u64|product	8	1
+u64|order	8	Some(Equal) Equal false true true
 u64|to_drain	8	
 u64|to_rev	8	
 u64|to_steps	8	
 u64|to_collect	8	[]
 u64|to_sum	8	0
 u64|to_product	8	1
+u64|to_order	8	Some(Equal) Equal false true true
 u64|drain	9	
 u64|rev	9	
 u64|steps	9	
 u64|collect	9	[]
 u64|sum	9	0
 u64|product	9	1
+u64|order	9	Some(Equal) Equal false true true
 u64|to_drain	9	
 u64|to_rev	9	
 u64|to_steps	9	
 u64|to_collect	9	[]
 u64|to_sum	9	0
 u64|to_product	9	1
+u64|to_order	9	Some(Equal) Equal false true true
 u64|drain	10	
 u64|rev	10	
 u64|steps	10	
 u64|collect	10	[]
 u64|sum	10	0
 u64|product	10	1
+u64|order	10	Some(Equal) Equal false true true
 u64|to_drain	10	3
 u64|to_rev	10	3
 u64|to_steps	10	
 u64|to_collect	10	[3]
 u64|to_sum	10	3
 u64|to_product	10	3
+u64|to_order	10	Some(Equal) Greater false true true
 u64|drain	11	3;4;5;6;7;8;9
 u64|rev	11	9;8;7;6;5;4;3
 u64|steps	11	4;6;8
 u64|collect	11	[3, 4, 5, 6, 7, 8, 9]
 u64|sum	11	42
 u64|product	11	181440
+u64|order	11	Some(Less) Less true false true
 u64|to_drain	11	3;4;5;6;7;8;9;10
 u64|to_rev	11	10;9;8;7;6;5;4;3
 u64|to_steps	11	4;6;8;10
 u64|to_collect	11	[3, 4, 5, 6, 7, 8, 9, 10]
 u64|to_sum	11	52
 u64|to_product	11	1814400
+u64|to_order	11	Some(Less) Less true false true
 u64|drain	12	
 u64|rev	12	
 u64|steps	12	
 u64|collect	12	[]
 u64|sum	12	0
 u64|product	12	1
+u64|order	12	Some(Equal) Equal false true true
 u64|to_drain	12	
 u64|to_rev	12	
 u64|to_steps	12	
 u64|to_collect	12	[]
 u64|to_sum	12	0
 u64|to_product	12	1
+u64|to_order	12	Some(Equal) Equal false true true
 u64|drain	13	
 u64|rev	13	
 u64|steps	13	
 u64|collect	13	[]
 u64|sum	13	0
 u64|product	13	1
+u64|order	13	Some(Equal) Equal false true true
 u64|to_drain	13	
 u64|to_rev	13	
 u64|to_steps	13	
 u64|to_collect	13	[]
 u64|to_sum	13	0
 u64|to_product	13	1
+u64|to_order	13	Some(Equal) Equal false true true
 u64|drain	14	
 u64|rev	14	
 u64|steps	14	
 u64|collect	14	[]
 u64|sum	14	0
 u64|product	14	1
+u64|order	14	Some(Equal) Equal false true true
 u64|to_drain	14	
 u64|to_rev	14	
 u64|to_steps	14	
 u64|to_collect	14	[]
 u64|to_sum	14	0
 u64|to_product	14	1
+u64|to_order	14	Some(Equal) Equal false true true
 u64|drain	15	
 u64|rev	15	
 u64|steps	15	
 u64|collect	15	[]
 u64|sum	15	0
 u64|product	15	1
+u64|order	15	Some(Equal) Equal false true true
 u64|to_drain	15	10
 u64|to_rev	15	10
 u64|to_steps	15	
 u64|to_collect	15	[10]
 u64|to_sum	15	10
 u64|to_product	15	10
+u64|to_order	15	Some(Equal) Greater false true true
 u64|drain	16	
 u64|rev	16	
 u64|steps	16	
 u64|collect	16	[]
 u64|sum	16	0
 u64|product	16	1
+u64|order	16	Some(Equal) Equal false true true
 u64|to_drain	16	
 u64|to_rev	16	
 u64|to_steps	16	
 u64|to_collect	16	[]
 u64|to_sum	16	0
 u64|to_product	16	1
+u64|to_order	16	Some(Equal) Equal false true true
 u64|drain	17	
 u64|rev	17	
 u64|steps	17	
 u64|collect	17	[]
 u64|sum	17	0
 u64|product	17	1
+u64|order	17	Some(Equal) Equal false true true
 u64|to_drain	17	
 u64|to_rev	17	
 u64|to_steps	17	
 u64|to_collect	17	[]
 u64|to_sum	17	0
 u64|to_product	17	1
+u64|to_order	17	Some(Equal) Equal false true true
 u64|drain	18	
 u64|rev	18	
 u64|steps	18	
 u64|collect	18	[]
 u64|sum	18	0
 u64|product	18	1
+u64|order	18	Some(Equal) Equal false true true
 u64|to_drain	18	
 u64|to_rev	18	
 u64|to_steps	18	
 u64|to_collect	18	[]
 u64|to_sum	18	0
 u64|to_product	18	1
+u64|to_order	18	Some(Equal) Equal false true true
 u64|drain	19	
 u64|rev	19	
 u64|steps	19	
 u64|collect	19	[]
 u64|sum	19	0
 u64|product	19	1
+u64|order	19	Some(Equal) Equal false true true
 u64|to_drain	19	
 u64|to_rev	19	
 u64|to_steps	19	
 u64|to_collect	19	[]
 u64|to_sum	19	0
 u64|to_product	19	1
+u64|to_order	19	Some(Equal) Equal false true true
 u64|drain	20	
 u64|rev	20	
 u64|steps	20	
 u64|collect	20	[]
 u64|sum	20	0
 u64|product	20	1
+u64|order	20	Some(Equal) Equal false true true
 u64|to_drain	20	18446744073709551614
 u64|to_rev	20	18446744073709551614
 u64|to_steps	20	
 u64|to_collect	20	[18446744073709551614]
 u64|to_sum	20	18446744073709551614
 u64|to_product	20	18446744073709551614
+u64|to_order	20	Some(Equal) Greater false true true
 u64|drain	21	18446744073709551614
 u64|rev	21	18446744073709551614
 u64|steps	21	
 u64|collect	21	[18446744073709551614]
 u64|sum	21	18446744073709551614
 u64|product	21	18446744073709551614
+u64|order	21	Some(Equal) Greater false true true
 u64|to_drain	21	18446744073709551614;18446744073709551615
 u64|to_rev	21	18446744073709551615;18446744073709551614
 u64|to_steps	21	18446744073709551615
 u64|to_collect	21	[18446744073709551614, 18446744073709551615]
 u64|to_sum	21	panic
 u64|to_product	21	panic
+u64|to_order	21	Some(Less) Greater true false true
 u64|drain	22	
 u64|rev	22	
 u64|steps	22	
 u64|collect	22	[]
 u64|sum	22	0
 u64|product	22	1
+u64|order	22	Some(Equal) Equal false true true
 u64|to_drain	22	
 u64|to_rev	22	
 u64|to_steps	22	
 u64|to_collect	22	[]
 u64|to_sum	22	0
 u64|to_product	22	1
+u64|to_order	22	Some(Equal) Equal false true true
 u64|drain	23	
 u64|rev	23	
 u64|steps	23	
 u64|collect	23	[]
 u64|sum	23	0
 u64|product	23	1
+u64|order	23	Some(Equal) Equal false true true
 u64|to_drain	23	
 u64|to_rev	23	
 u64|to_steps	23	
 u64|to_collect	23	[]
 u64|to_sum	23	0
 u64|to_product	23	1
+u64|to_order	23	Some(Equal) Equal false true true
 u64|drain	24	
 u64|rev	24	
 u64|steps	24	
 u64|collect	24	[]
 u64|sum	24	0
 u64|product	24	1
+u64|order	24	Some(Equal) Equal false true true
 u64|to_drain	24	
 u64|to_rev	24	
 u64|to_steps	24	
 u64|to_collect	24	[]
 u64|to_sum	24	0
 u64|to_product	24	1
+u64|to_order	24	Some(Equal) Equal false true true
 u64|drain	25	
 u64|rev	25	
 u64|steps	25	
 u64|collect	25	[]
 u64|sum	25	0
 u64|product	25	1
+u64|order	25	Some(Equal) Equal false true true
 u64|to_drain	25	
 u64|to_rev	25	
 u64|to_steps	25	
 u64|to_collect	25	[]
 u64|to_sum	25	0
 u64|to_product	25	1
+u64|to_order	25	Some(Equal) Equal false true true
 u64|drain	26	
 u64|rev	26	
 u64|steps	26	
 u64|collect	26	[]
 u64|sum	26	0
 u64|product	26	1
+u64|order	26	Some(Equal) Equal false true true
 u64|to_drain	26	
 u64|to_rev	26	
 u64|to_steps	26	
 u64|to_collect	26	[]
 u64|to_sum	26	0
 u64|to_product	26	1
+u64|to_order	26	Some(Equal) Equal false true true
 u64|drain	27	
 u64|rev	27	
 u64|steps	27	
 u64|collect	27	[]
 u64|sum	27	0
 u64|product	27	1
+u64|order	27	Some(Equal) Equal false true true
 u64|to_drain	27	18446744073709551615
 u64|to_rev	27	18446744073709551615
 u64|to_steps	27	
 u64|to_collect	27	[18446744073709551615]
 u64|to_sum	27	18446744073709551615
 u64|to_product	27	18446744073709551615
+u64|to_order	27	Some(Equal) Greater false true true
 u64|into	0	
 u64|intorev	0	
 u64|intomax	0	None
@@ -25650,6 +26712,10 @@ u64|fromfilter	0	[]
 u64|fromvec	0	[]
 u64|chainvec	0	
 u64|zipslice	0	
+u64|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+u64|slicecmpord	0	Equal Equal
+u64|intocmp	0	Some(Equal) true true
+u64|intocmpord	0	Equal
 u64|extendslice	0	[1, 2] 2
 u64|extend	0	[1, 2] 2
 u64|into	1	5
@@ -25668,6 +26734,10 @@ u64|fromfilter	1	[]
 u64|fromvec	1	[5]
 u64|chainvec	1	5;5
 u64|zipslice	1	0
+u64|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+u64|slicecmpord	1	Equal Greater
+u64|intocmp	1	Some(Equal) true true
+u64|intocmpord	1	Equal
 u64|extendslice	1	[1, 2, 5, 5] 4
 u64|extend	1	[1, 2, 5, 5] 4
 u64|into	2	3;1;2;2
@@ -25686,6 +26756,10 @@ u64|fromfilter	2	[2, 2]
 u64|fromvec	2	[3, 1, 2, 2]
 u64|chainvec	2	3;1;2;2;3;1;2;2
 u64|zipslice	2	0;0;0;0
+u64|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+u64|slicecmpord	2	Greater Greater
+u64|intocmp	2	Some(Greater) true false
+u64|intocmpord	2	Greater
 u64|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 u64|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 u64|into	3	18446744073709551615;0;1;18446744073709551615
@@ -25704,6 +26778,10 @@ u64|fromfilter	3	[0]
 u64|fromvec	3	[18446744073709551615, 0, 1, 18446744073709551615]
 u64|chainvec	3	18446744073709551615;0;1;18446744073709551615;18446744073709551615;0;1;18446744073709551615
 u64|zipslice	3	0;0;0;0
+u64|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+u64|slicecmpord	3	Less Greater
+u64|intocmp	3	Some(Less) true false
+u64|intocmpord	3	Less
 u64|extendslice	3	[1, 2, 18446744073709551615, 0, 1, 18446744073709551615, 18446744073709551615, 0, 1, 18446744073709551615] 10
 u64|extend	3	[1, 2, 18446744073709551615, 0, 1, 18446744073709551615, 18446744073709551615, 1] 8
 usize|ends	0	None None None 0..0
@@ -26792,336 +27870,392 @@ usize|steps	0
 usize|collect	0	[]
 usize|sum	0	0
 usize|product	0	1
+usize|order	0	Some(Equal) Equal false true true
 usize|to_drain	0	0
 usize|to_rev	0	0
 usize|to_steps	0	
 usize|to_collect	0	[0]
 usize|to_sum	0	0
 usize|to_product	0	0
+usize|to_order	0	Some(Equal) Greater false true true
 usize|drain	1	0
 usize|rev	1	0
 usize|steps	1	
 usize|collect	1	[0]
 usize|sum	1	0
 usize|product	1	0
+usize|order	1	Some(Equal) Greater false true true
 usize|to_drain	1	0;1
 usize|to_rev	1	1;0
 usize|to_steps	1	1
 usize|to_collect	1	[0, 1]
 usize|to_sum	1	1
 usize|to_product	1	0
+usize|to_order	1	Some(Less) Greater true false true
 usize|drain	2	0;1;2
 usize|rev	2	2;1;0
 usize|steps	2	1
 usize|collect	2	[0, 1, 2]
 usize|sum	2	3
 usize|product	2	0
+usize|order	2	Some(Less) Less true false true
 usize|to_drain	2	0;1;2;3
 usize|to_rev	2	3;2;1;0
 usize|to_steps	2	1;3
 usize|to_collect	2	[0, 1, 2, 3]
 usize|to_sum	2	6
 usize|to_product	2	0
+usize|to_order	2	Some(Less) Less true false true
 usize|drain	3	0;1;2;3;4;5;6;7;8;9
 usize|rev	3	9;8;7;6;5;4;3;2;1;0
 usize|steps	3	1;3;5;7;9
 usize|collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 usize|sum	3	45
 usize|product	3	0
+usize|order	3	Some(Less) Less true false true
 usize|to_drain	3	0;1;2;3;4;5;6;7;8;9;10
 usize|to_rev	3	10;9;8;7;6;5;4;3;2;1;0
 usize|to_steps	3	1;3;5;7;9
 usize|to_collect	3	[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 usize|to_sum	3	55
 usize|to_product	3	0
+usize|to_order	3	Some(Less) Less true false true
 usize|drain	4	
 usize|rev	4	
 usize|steps	4	
 usize|collect	4	[]
 usize|sum	4	0
 usize|product	4	1
+usize|order	4	Some(Equal) Equal false true true
 usize|to_drain	4	
 usize|to_rev	4	
 usize|to_steps	4	
 usize|to_collect	4	[]
 usize|to_sum	4	0
 usize|to_product	4	1
+usize|to_order	4	Some(Equal) Equal false true true
 usize|drain	5	
 usize|rev	5	
 usize|steps	5	
 usize|collect	5	[]
 usize|sum	5	0
 usize|product	5	1
+usize|order	5	Some(Equal) Equal false true true
 usize|to_drain	5	1
 usize|to_rev	5	1
 usize|to_steps	5	
 usize|to_collect	5	[1]
 usize|to_sum	5	1
 usize|to_product	5	1
+usize|to_order	5	Some(Equal) Greater false true true
 usize|drain	6	1;2
 usize|rev	6	2;1
 usize|steps	6	2
 usize|collect	6	[1, 2]
 usize|sum	6	3
 usize|product	6	2
+usize|order	6	Some(Less) Greater true false true
 usize|to_drain	6	1;2;3
 usize|to_rev	6	3;2;1
 usize|to_steps	6	2
 usize|to_collect	6	[1, 2, 3]
 usize|to_sum	6	6
 usize|to_product	6	6
+usize|to_order	6	Some(Less) Less true false true
 usize|drain	7	1;2;3;4;5;6;7;8;9
 usize|rev	7	9;8;7;6;5;4;3;2;1
 usize|steps	7	2;4;6;8
 usize|collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9]
 usize|sum	7	45
 usize|product	7	362880
+usize|order	7	Some(Less) Less true false true
 usize|to_drain	7	1;2;3;4;5;6;7;8;9;10
 usize|to_rev	7	10;9;8;7;6;5;4;3;2;1
 usize|to_steps	7	2;4;6;8;10
 usize|to_collect	7	[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 usize|to_sum	7	55
 usize|to_product	7	3628800
+usize|to_order	7	Some(Less) Less true false true
 usize|drain	8	
 usize|rev	8	
 usize|steps	8	
 usize|collect	8	[]
 usize|sum	8	0
 usize|product	8	1
+usize|order	8	Some(Equal) Equal false true true
 usize|to_drain	8	
 usize|to_rev	8	
 usize|to_steps	8	
 usize|to_collect	8	[]
 usize|to_sum	8	0
 usize|to_product	8	1
+usize|to_order	8	Some(Equal) Equal false true true
 usize|drain	9	
 usize|rev	9	
 usize|steps	9	
 usize|collect	9	[]
 usize|sum	9	0
 usize|product	9	1
+usize|order	9	Some(Equal) Equal false true true
 usize|to_drain	9	
 usize|to_rev	9	
 usize|to_steps	9	
 usize|to_collect	9	[]
 usize|to_sum	9	0
 usize|to_product	9	1
+usize|to_order	9	Some(Equal) Equal false true true
 usize|drain	10	
 usize|rev	10	
 usize|steps	10	
 usize|collect	10	[]
 usize|sum	10	0
 usize|product	10	1
+usize|order	10	Some(Equal) Equal false true true
 usize|to_drain	10	3
 usize|to_rev	10	3
 usize|to_steps	10	
 usize|to_collect	10	[3]
 usize|to_sum	10	3
 usize|to_product	10	3
+usize|to_order	10	Some(Equal) Greater false true true
 usize|drain	11	3;4;5;6;7;8;9
 usize|rev	11	9;8;7;6;5;4;3
 usize|steps	11	4;6;8
 usize|collect	11	[3, 4, 5, 6, 7, 8, 9]
 usize|sum	11	42
 usize|product	11	181440
+usize|order	11	Some(Less) Less true false true
 usize|to_drain	11	3;4;5;6;7;8;9;10
 usize|to_rev	11	10;9;8;7;6;5;4;3
 usize|to_steps	11	4;6;8;10
 usize|to_collect	11	[3, 4, 5, 6, 7, 8, 9, 10]
 usize|to_sum	11	52
 usize|to_product	11	1814400
+usize|to_order	11	Some(Less) Less true false true
 usize|drain	12	
 usize|rev	12	
 usize|steps	12	
 usize|collect	12	[]
 usize|sum	12	0
 usize|product	12	1
+usize|order	12	Some(Equal) Equal false true true
 usize|to_drain	12	
 usize|to_rev	12	
 usize|to_steps	12	
 usize|to_collect	12	[]
 usize|to_sum	12	0
 usize|to_product	12	1
+usize|to_order	12	Some(Equal) Equal false true true
 usize|drain	13	
 usize|rev	13	
 usize|steps	13	
 usize|collect	13	[]
 usize|sum	13	0
 usize|product	13	1
+usize|order	13	Some(Equal) Equal false true true
 usize|to_drain	13	
 usize|to_rev	13	
 usize|to_steps	13	
 usize|to_collect	13	[]
 usize|to_sum	13	0
 usize|to_product	13	1
+usize|to_order	13	Some(Equal) Equal false true true
 usize|drain	14	
 usize|rev	14	
 usize|steps	14	
 usize|collect	14	[]
 usize|sum	14	0
 usize|product	14	1
+usize|order	14	Some(Equal) Equal false true true
 usize|to_drain	14	
 usize|to_rev	14	
 usize|to_steps	14	
 usize|to_collect	14	[]
 usize|to_sum	14	0
 usize|to_product	14	1
+usize|to_order	14	Some(Equal) Equal false true true
 usize|drain	15	
 usize|rev	15	
 usize|steps	15	
 usize|collect	15	[]
 usize|sum	15	0
 usize|product	15	1
+usize|order	15	Some(Equal) Equal false true true
 usize|to_drain	15	10
 usize|to_rev	15	10
 usize|to_steps	15	
 usize|to_collect	15	[10]
 usize|to_sum	15	10
 usize|to_product	15	10
+usize|to_order	15	Some(Equal) Greater false true true
 usize|drain	16	
 usize|rev	16	
 usize|steps	16	
 usize|collect	16	[]
 usize|sum	16	0
 usize|product	16	1
+usize|order	16	Some(Equal) Equal false true true
 usize|to_drain	16	
 usize|to_rev	16	
 usize|to_steps	16	
 usize|to_collect	16	[]
 usize|to_sum	16	0
 usize|to_product	16	1
+usize|to_order	16	Some(Equal) Equal false true true
 usize|drain	17	
 usize|rev	17	
 usize|steps	17	
 usize|collect	17	[]
 usize|sum	17	0
 usize|product	17	1
+usize|order	17	Some(Equal) Equal false true true
 usize|to_drain	17	
 usize|to_rev	17	
 usize|to_steps	17	
 usize|to_collect	17	[]
 usize|to_sum	17	0
 usize|to_product	17	1
+usize|to_order	17	Some(Equal) Equal false true true
 usize|drain	18	
 usize|rev	18	
 usize|steps	18	
 usize|collect	18	[]
 usize|sum	18	0
 usize|product	18	1
+usize|order	18	Some(Equal) Equal false true true
 usize|to_drain	18	
 usize|to_rev	18	
 usize|to_steps	18	
 usize|to_collect	18	[]
 usize|to_sum	18	0
 usize|to_product	18	1
+usize|to_order	18	Some(Equal) Equal false true true
 usize|drain	19	
 usize|rev	19	
 usize|steps	19	
 usize|collect	19	[]
 usize|sum	19	0
 usize|product	19	1
+usize|order	19	Some(Equal) Equal false true true
 usize|to_drain	19	
 usize|to_rev	19	
 usize|to_steps	19	
 usize|to_collect	19	[]
 usize|to_sum	19	0
 usize|to_product	19	1
+usize|to_order	19	Some(Equal) Equal false true true
 usize|drain	20	
 usize|rev	20	
 usize|steps	20	
 usize|collect	20	[]
 usize|sum	20	0
 usize|product	20	1
+usize|order	20	Some(Equal) Equal false true true
 usize|to_drain	20	18446744073709551614
 usize|to_rev	20	18446744073709551614
 usize|to_steps	20	
 usize|to_collect	20	[18446744073709551614]
 usize|to_sum	20	18446744073709551614
 usize|to_product	20	18446744073709551614
+usize|to_order	20	Some(Equal) Greater false true true
 usize|drain	21	18446744073709551614
 usize|rev	21	18446744073709551614
 usize|steps	21	
 usize|collect	21	[18446744073709551614]
 usize|sum	21	18446744073709551614
 usize|product	21	18446744073709551614
+usize|order	21	Some(Equal) Greater false true true
 usize|to_drain	21	18446744073709551614;18446744073709551615
 usize|to_rev	21	18446744073709551615;18446744073709551614
 usize|to_steps	21	18446744073709551615
 usize|to_collect	21	[18446744073709551614, 18446744073709551615]
 usize|to_sum	21	panic
 usize|to_product	21	panic
+usize|to_order	21	Some(Less) Greater true false true
 usize|drain	22	
 usize|rev	22	
 usize|steps	22	
 usize|collect	22	[]
 usize|sum	22	0
 usize|product	22	1
+usize|order	22	Some(Equal) Equal false true true
 usize|to_drain	22	
 usize|to_rev	22	
 usize|to_steps	22	
 usize|to_collect	22	[]
 usize|to_sum	22	0
 usize|to_product	22	1
+usize|to_order	22	Some(Equal) Equal false true true
 usize|drain	23	
 usize|rev	23	
 usize|steps	23	
 usize|collect	23	[]
 usize|sum	23	0
 usize|product	23	1
+usize|order	23	Some(Equal) Equal false true true
 usize|to_drain	23	
 usize|to_rev	23	
 usize|to_steps	23	
 usize|to_collect	23	[]
 usize|to_sum	23	0
 usize|to_product	23	1
+usize|to_order	23	Some(Equal) Equal false true true
 usize|drain	24	
 usize|rev	24	
 usize|steps	24	
 usize|collect	24	[]
 usize|sum	24	0
 usize|product	24	1
+usize|order	24	Some(Equal) Equal false true true
 usize|to_drain	24	
 usize|to_rev	24	
 usize|to_steps	24	
 usize|to_collect	24	[]
 usize|to_sum	24	0
 usize|to_product	24	1
+usize|to_order	24	Some(Equal) Equal false true true
 usize|drain	25	
 usize|rev	25	
 usize|steps	25	
 usize|collect	25	[]
 usize|sum	25	0
 usize|product	25	1
+usize|order	25	Some(Equal) Equal false true true
 usize|to_drain	25	
 usize|to_rev	25	
 usize|to_steps	25	
 usize|to_collect	25	[]
 usize|to_sum	25	0
 usize|to_product	25	1
+usize|to_order	25	Some(Equal) Equal false true true
 usize|drain	26	
 usize|rev	26	
 usize|steps	26	
 usize|collect	26	[]
 usize|sum	26	0
 usize|product	26	1
+usize|order	26	Some(Equal) Equal false true true
 usize|to_drain	26	
 usize|to_rev	26	
 usize|to_steps	26	
 usize|to_collect	26	[]
 usize|to_sum	26	0
 usize|to_product	26	1
+usize|to_order	26	Some(Equal) Equal false true true
 usize|drain	27	
 usize|rev	27	
 usize|steps	27	
 usize|collect	27	[]
 usize|sum	27	0
 usize|product	27	1
+usize|order	27	Some(Equal) Equal false true true
 usize|to_drain	27	18446744073709551615
 usize|to_rev	27	18446744073709551615
 usize|to_steps	27	
 usize|to_collect	27	[18446744073709551615]
 usize|to_sum	27	18446744073709551615
 usize|to_product	27	18446744073709551615
+usize|to_order	27	Some(Equal) Greater false true true
 usize|into	0	
 usize|intorev	0	
 usize|intomax	0	None
@@ -27138,6 +28272,10 @@ usize|fromfilter	0	[]
 usize|fromvec	0	[]
 usize|chainvec	0	
 usize|zipslice	0	
+usize|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+usize|slicecmpord	0	Equal Equal
+usize|intocmp	0	Some(Equal) true true
+usize|intocmpord	0	Equal
 usize|extendslice	0	[1, 2] 2
 usize|extend	0	[1, 2] 2
 usize|into	1	5
@@ -27156,6 +28294,10 @@ usize|fromfilter	1	[]
 usize|fromvec	1	[5]
 usize|chainvec	1	5;5
 usize|zipslice	1	0
+usize|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+usize|slicecmpord	1	Equal Greater
+usize|intocmp	1	Some(Equal) true true
+usize|intocmpord	1	Equal
 usize|extendslice	1	[1, 2, 5, 5] 4
 usize|extend	1	[1, 2, 5, 5] 4
 usize|into	2	3;1;2;2
@@ -27174,6 +28316,10 @@ usize|fromfilter	2	[2, 2]
 usize|fromvec	2	[3, 1, 2, 2]
 usize|chainvec	2	3;1;2;2;3;1;2;2
 usize|zipslice	2	0;0;0;0
+usize|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+usize|slicecmpord	2	Greater Greater
+usize|intocmp	2	Some(Greater) true false
+usize|intocmpord	2	Greater
 usize|extendslice	2	[1, 2, 3, 1, 2, 2, 3, 1, 2, 2] 10
 usize|extend	2	[1, 2, 3, 1, 2, 2, 2, 2] 8
 usize|into	3	18446744073709551615;0;1;18446744073709551615
@@ -27192,6 +28338,10 @@ usize|fromfilter	3	[0]
 usize|fromvec	3	[18446744073709551615, 0, 1, 18446744073709551615]
 usize|chainvec	3	18446744073709551615;0;1;18446744073709551615;18446744073709551615;0;1;18446744073709551615
 usize|zipslice	3	0;0;0;0
+usize|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
+usize|slicecmpord	3	Less Greater
+usize|intocmp	3	Some(Less) true false
+usize|intocmpord	3	Less
 usize|extendslice	3	[1, 2, 18446744073709551615, 0, 1, 18446744073709551615, 18446744073709551615, 0, 1, 18446744073709551615] 10
 usize|extend	3	[1, 2, 18446744073709551615, 0, 1, 18446744073709551615, 18446744073709551615, 1] 8
 f32|into	0	
@@ -27206,6 +28356,8 @@ f32|vecdefault	0	[] 0
 f32|fromslice	0	[]
 f32|fromvec	0	[]
 f32|chainvec	0	
+f32|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+f32|intocmp	0	Some(Equal) true true
 f32|extendslice	0	[1.0, 2.0] 2
 f32|extend	0	[1.0, 2.0] 2
 f32|into	1	5.0
@@ -27220,6 +28372,8 @@ f32|vecdefault	1	[] 0
 f32|fromslice	1	[5.0]
 f32|fromvec	1	[5.0]
 f32|chainvec	1	5.0;5.0
+f32|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+f32|intocmp	1	Some(Equal) true true
 f32|extendslice	1	[1.0, 2.0, 5.0, 5.0] 4
 f32|extend	1	[1.0, 2.0, 5.0, 5.0] 4
 f32|into	2	3.0;1.0;2.0;2.0
@@ -27234,6 +28388,8 @@ f32|vecdefault	2	[] 0
 f32|fromslice	2	[3.0, 1.0, 2.0, 2.0]
 f32|fromvec	2	[3.0, 1.0, 2.0, 2.0]
 f32|chainvec	2	3.0;1.0;2.0;2.0;3.0;1.0;2.0;2.0
+f32|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+f32|intocmp	2	Some(Greater) true false
 f32|extendslice	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0] 10
 f32|extend	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 2.0, 2.0] 8
 f32|into	3	1.5;NaN;-0.0;2.5
@@ -27248,6 +28404,8 @@ f32|vecdefault	3	[] 0
 f32|fromslice	3	[1.5, NaN, -0.0, 2.5]
 f32|fromvec	3	[1.5, NaN, -0.0, 2.5]
 f32|chainvec	3	1.5;NaN;-0.0;2.5;1.5;NaN;-0.0;2.5
+f32|slicecmp	3	None None Some(Less) true false false false false
+f32|intocmp	3	Some(Less) false false
 f32|extendslice	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5] 10
 f32|extend	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, 2.5, -0.0] 8
 f32|into	4	-0.0;0.0
@@ -27262,6 +28420,8 @@ f32|vecdefault	4	[] 0
 f32|fromslice	4	[-0.0, 0.0]
 f32|fromvec	4	[-0.0, 0.0]
 f32|chainvec	4	-0.0;0.0;-0.0;0.0
+f32|slicecmp	4	Some(Equal) Some(Greater) Some(Equal) false false false true true
+f32|intocmp	4	Some(Equal) true true
 f32|extendslice	4	[1.0, 2.0, -0.0, 0.0, -0.0, 0.0] 6
 f32|extend	4	[1.0, 2.0, -0.0, 0.0, 0.0, -0.0] 6
 f64|into	0	
@@ -27276,6 +28436,8 @@ f64|vecdefault	0	[] 0
 f64|fromslice	0	[]
 f64|fromvec	0	[]
 f64|chainvec	0	
+f64|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
+f64|intocmp	0	Some(Equal) true true
 f64|extendslice	0	[1.0, 2.0] 2
 f64|extend	0	[1.0, 2.0] 2
 f64|into	1	5.0
@@ -27290,6 +28452,8 @@ f64|vecdefault	1	[] 0
 f64|fromslice	1	[5.0]
 f64|fromvec	1	[5.0]
 f64|chainvec	1	5.0;5.0
+f64|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
+f64|intocmp	1	Some(Equal) true true
 f64|extendslice	1	[1.0, 2.0, 5.0, 5.0] 4
 f64|extend	1	[1.0, 2.0, 5.0, 5.0] 4
 f64|into	2	3.0;1.0;2.0;2.0
@@ -27304,6 +28468,8 @@ f64|vecdefault	2	[] 0
 f64|fromslice	2	[3.0, 1.0, 2.0, 2.0]
 f64|fromvec	2	[3.0, 1.0, 2.0, 2.0]
 f64|chainvec	2	3.0;1.0;2.0;2.0;3.0;1.0;2.0;2.0
+f64|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
+f64|intocmp	2	Some(Greater) true false
 f64|extendslice	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0] 10
 f64|extend	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 2.0, 2.0] 8
 f64|into	3	1.5;NaN;-0.0;2.5
@@ -27318,6 +28484,8 @@ f64|vecdefault	3	[] 0
 f64|fromslice	3	[1.5, NaN, -0.0, 2.5]
 f64|fromvec	3	[1.5, NaN, -0.0, 2.5]
 f64|chainvec	3	1.5;NaN;-0.0;2.5;1.5;NaN;-0.0;2.5
+f64|slicecmp	3	None None Some(Less) true false false false false
+f64|intocmp	3	Some(Less) false false
 f64|extendslice	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5] 10
 f64|extend	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, 2.5, -0.0] 8
 f64|into	4	-0.0;0.0
@@ -27332,5 +28500,7 @@ f64|vecdefault	4	[] 0
 f64|fromslice	4	[-0.0, 0.0]
 f64|fromvec	4	[-0.0, 0.0]
 f64|chainvec	4	-0.0;0.0;-0.0;0.0
+f64|slicecmp	4	Some(Equal) Some(Greater) Some(Equal) false false false true true
+f64|intocmp	4	Some(Equal) true true
 f64|extendslice	4	[1.0, 2.0, -0.0, 0.0, -0.0, 0.0] 6
 f64|extend	4	[1.0, 2.0, -0.0, 0.0, 0.0, -0.0] 6

@@ -3,11 +3,14 @@ package dev.rjc.rust.core.iter;
 
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.RustItems;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Rust's {@code core::iter::Zip}, which {@code Iterator::zip} returns.
@@ -33,5 +36,13 @@ public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>>
         Option<U> right = b.next();
         if (right.isNone()) return Option.none();
         return Option.some(new Tuple2<>(left.unwrap(), right.unwrap()));
+    }
+
+    /**
+     * {@code core::iter::zip}: pairs of the items of a and b, until either ends.
+     */
+    @Rust("core::iter::zip")
+    public static <T, U, A extends Iterator<T, A>, B extends Iterator<U, B>> Zip<T, U, A, B> zip(IntoIterator<T, A> a, IntoIterator<U, B> b) {
+        return new Zip<>(a.intoIter(), b.intoIter());
     }
 }
