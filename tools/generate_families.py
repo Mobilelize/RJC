@@ -369,6 +369,12 @@ DURATION_RULES = {
     "checked_div": "rhs == 0 ? Option.none() : Option.some(divided(rhs))",
     # try_from_secs! (time.rs 1560 to 1634): negative, NaN and 2^64 or more are refused; otherwise the
     # nanoseconds are the exact value rounded to the nearest, a tie to the even one.
+    "as_nanos": "U128.fromBigInteger(big(secs).multiply(java.math.BigInteger.valueOf(1_000_000_000)).add(java.math.BigInteger.valueOf(nanos)))",
+    "as_micros": "U128.fromBigInteger(big(secs).multiply(java.math.BigInteger.valueOf(1_000_000)).add(java.math.BigInteger.valueOf(nanos / 1000)))",
+    "as_millis": "U128.fromBigInteger(big(secs).multiply(java.math.BigInteger.valueOf(1000)).add(java.math.BigInteger.valueOf(nanos / 1_000_000)))",
+    "from_nanos_u128": ("java.math.BigInteger[] parts = nanos.toBigInteger().divideAndRemainder(java.math.BigInteger.valueOf(1_000_000_000)); "
+                        'if (parts[0].bitLength() > 64) throw new Panic("overflow in `Duration::from_nanos_u128`"); '
+                        "return new Duration(parts[0].longValue(), parts[1].intValue());"),
     "from_secs_f64": "seconds(secs)",
     "from_secs_f32": "seconds(secs)",
     "mul_f64": "seconds(rhs * asSecsF64())",
@@ -409,6 +415,11 @@ CONSTANTS
 
     @Override public int hashCode() {
         return Long.hashCode(secs) * 31 + nanos;
+    }
+
+    /** A u64 as a number that is not negative. */
+    private static java.math.BigInteger big(long unsigned) {
+        return java.math.BigInteger.valueOf(unsigned).and(java.math.BigInteger.ONE.shiftLeft(64).subtract(java.math.BigInteger.ONE));
     }
 
     /** A u64 as the nearest double: Java converts a long as signed. */
@@ -1170,6 +1181,259 @@ FLOAT_TRAIT_RULES = {
     "core::ops::Rem": {"rem": lambda t: "self % rhs"}, "core::ops::Neg": {"neg": lambda t: "-self"},
 }
 
+# ---- u128 and i128: an object of two longs ---------------------------------------------------
+# Java has no 128-bit primitive. The bodies compute the exact result with java.math.BigInteger and
+# apply Rust's overflow mode to it, so one rule per operation gives every mode. Functions that
+# only move bits work on the two longs.
+@dataclass(frozen=True)
+class Wide:
+    rust: str
+    java_class: str
+    signed: bool
+
+    def values(self):
+        if self.signed:
+            low, high = -(1 << 127), (1 << 127) - 1
+            return [low, low + 1, -(1 << 64), -1, 0, 1, 3, (1 << 64) - 1, 1 << 64, high - 1, high, 0x0123456789abcdef0fedcba987654321]
+        return [0, 1, 2, 3, (1 << 64) - 1, 1 << 64, (1 << 127) - 1, 1 << 127, (1 << 128) - 2, (1 << 128) - 1,
+                0x9abcdef0123456780fedcba987654321]
+
+
+WIDES = [Wide("u128", "U128", False), Wide("i128", "I128", True)]
+BY_WIDE = {wide.rust: wide for wide in WIDES}
+BIG = "java.math.BigInteger"
+
+
+def is_wide(kind):
+    return kind in BY_WIDE
+
+
+def wide_modes(operation, exact, verb, zero=None, overflow=None, plain=True):
+    """The rules of one operation in every overflow mode. `zero` is the panic for a zero divisor;
+    `overflow` is the expression that must fit where it is not the result itself (a remainder
+    overflows when its division does)."""
+    panic = f'if (rhs.big().signum() == 0) throw new Panic("{zero}"); ' if zero else ""
+    none = "if (rhs.big().signum() == 0) return Option.none(); " if zero else ""
+    over = f"!fits({overflow})" if overflow else "!fits(exact)"
+    strict = panic + f'{BIG} exact = {exact}; if ({over}) throw new Panic("attempt to {verb} with overflow"); return wrap(exact);'
+    rules = {
+        f"wrapping_{operation}": panic + f"return wrap({exact});",
+        f"checked_{operation}": none + f"{BIG} exact = {exact}; return {over} ? Option.none() : Option.some(wrap(exact));",
+        f"overflowing_{operation}": panic + f"{BIG} exact = {exact}; return new Tuple2<>(wrap(exact), {over});",
+        f"saturating_{operation}": panic + f"{BIG} exact = {exact}; return !({over}) ? wrap(exact) : exact.signum() < 0 ? MIN : MAX;",
+        f"strict_{operation}": strict,
+    }
+    if plain:       # the function without a mode follows the build: strict, as RJC builds with overflow checks
+        rules[operation] = strict
+    return rules
+
+
+def wide_rules(t):
+    c = t.java_class
+    count = "Integer.compareUnsigned(rhs, 128) < 0"
+    shifted = lambda left: f"self.big().shift{'Left' if left else 'Right'}(rhs & 127)"
+    rules = {}
+    rules.update(wide_modes("add", "self.big().add(rhs.big())", "add", plain=False))
+    rules.update(wide_modes("sub", "self.big().subtract(rhs.big())", "subtract", plain=False))
+    rules.update(wide_modes("mul", "self.big().multiply(rhs.big())", "multiply", plain=False))
+    rules.update(wide_modes("neg", "self.big().negate()", "negate", plain=False))
+    rules.update(wide_modes("div", "self.big().divide(rhs.big())", "divide", zero="attempt to divide by zero", plain=False))
+    rules.update(wide_modes("rem", "self.big().remainder(rhs.big())", "calculate the remainder",
+                            zero="attempt to calculate the remainder with a divisor of zero", overflow="self.big().divide(rhs.big())", plain=False))
+    euclid = "self.big().subtract(self.big().mod(rhs.big().abs())).divide(rhs.big())"
+    rules.update(wide_modes("div_euclid", euclid, "divide", zero="attempt to divide by zero"))
+    rules.update(wide_modes("rem_euclid", "self.big().mod(rhs.big().abs())", "calculate the remainder",
+                            zero="attempt to calculate the remainder with a divisor of zero", overflow=euclid))
+    rules.update(wide_modes("pow", "power(self.big(), exp)", "multiply"))
+    modular = f"wrap(self.big().modPow({BIG}.valueOf(Integer.toUnsignedLong(exp)), MODULUS))"
+    rules["wrapping_pow"] = f"return {modular};"
+    rules["overflowing_pow"] = f"return new Tuple2<>({modular}, !fits(power(self.big(), exp)));"
+    for left, name in ((True, "shl"), (False, "shr")):
+        rules[f"wrapping_{name}"] = f"return wrap({shifted(left)});"
+        rules[f"checked_{name}"] = f"return {count} ? Option.some(wrap({shifted(left)})) : Option.none();"
+        rules[f"overflowing_{name}"] = f"return new Tuple2<>(wrap({shifted(left)}), !({count}));"
+        beyond = "ZERO" if left or not t.signed else "self.high < 0 ? wrap(java.math.BigInteger.ONE.negate()) : ZERO"
+        rules[f"unbounded_{name}"] = f"return {count} ? wrap({shifted(left)}) : {beyond};"
+    rules.update({
+        "count_ones": "Long.bitCount(self.high) + Long.bitCount(self.low)",
+        "count_zeros": "128 - Long.bitCount(self.high) - Long.bitCount(self.low)",
+        "leading_zeros": "self.high != 0 ? Long.numberOfLeadingZeros(self.high) : 64 + Long.numberOfLeadingZeros(self.low)",
+        "trailing_zeros": "self.low != 0 ? Long.numberOfTrailingZeros(self.low) : 64 + Long.numberOfTrailingZeros(self.high)",
+        "leading_ones": "self.high != -1 ? Long.numberOfLeadingZeros(~self.high) : 64 + Long.numberOfLeadingZeros(~self.low)",
+        "trailing_ones": "self.low != -1 ? Long.numberOfTrailingZeros(~self.low) : 64 + Long.numberOfTrailingZeros(~self.high)",
+        "swap_bytes": f"new {c}(Long.reverseBytes(self.low), Long.reverseBytes(self.high))",
+        "reverse_bits": f"new {c}(Long.reverse(self.low), Long.reverse(self.high))",
+        "rotate_left": "return wrap(self.bits().shiftLeft(n & 127).or(self.bits().shiftRight(128 - (n & 127))));",
+        "rotate_right": "return wrap(self.bits().shiftRight(n & 127).or(self.bits().shiftLeft(128 - (n & 127))));",
+        "abs_diff": "U128.fromBigInteger(self.big().subtract(other.big()).abs())",
+    })
+    if t.signed:
+        rules.update(wide_modes("abs", "self.big().abs()", "negate"))
+        rules.update({
+            "unsigned_abs": "U128.fromBigInteger(self.big().abs())",
+            "signum": f"wrap({BIG}.valueOf(self.big().signum()))",
+            "is_negative": "self.high < 0",
+            "is_positive": "self.high > 0 || self.high == 0 && self.low != 0",
+        })
+    else:
+        rules["is_power_of_two"] = "Long.bitCount(self.high) + Long.bitCount(self.low) == 1"
+    return rules
+
+
+def wide_trait_rules(t):
+    c = t.java_class
+    rules = wide_rules(t)
+    traits = {
+        PARTIAL_EQ: {"eq": "self.high == other.high && self.low == other.low", "ne": "self.high != other.high || self.low != other.low"},
+        PARTIAL_ORD: {"partial_cmp": f"int order = self.big().compareTo(other.big()); return Option.some({ORDER});",
+                      **{name: f"self.big().compareTo(other.big()) {symbol} 0" for name, symbol in COMPARISONS.items()}},
+        ORD: {"cmp": f"int order = self.big().compareTo(other.big()); return {ORDER};",
+              "max": "self.big().compareTo(other.big()) > 0 ? self : other",
+              "min": "self.big().compareTo(other.big()) <= 0 ? self : other",
+              "clamp": ('if (min.big().compareTo(max.big()) > 0) throw new Panic("assertion failed: min <= max"); '
+                        "return self.big().compareTo(min.big()) < 0 ? min : self.big().compareTo(max.big()) > 0 ? max : self;")},
+        CLONE: {"clone": "self"},
+        DEFAULT: {"default": "ZERO"},
+        # The operators: an overflow panics, as RJC builds native code with overflow checks.
+        "core::ops::Add": {"add": rules["strict_add"]}, "core::ops::Sub": {"sub": rules["strict_sub"]},
+        "core::ops::Mul": {"mul": rules["strict_mul"]}, "core::ops::Div": {"div": rules["strict_div"]},
+        "core::ops::Rem": {"rem": rules["strict_rem"]},
+        "core::ops::Not": {"not": f"new {c}(~self.high, ~self.low)"},
+        "core::ops::BitAnd": {"bitand": f"new {c}(self.high & rhs.high, self.low & rhs.low)"},
+        "core::ops::BitOr": {"bitor": f"new {c}(self.high | rhs.high, self.low | rhs.low)"},
+        "core::ops::BitXor": {"bitxor": f"new {c}(self.high ^ rhs.high, self.low ^ rhs.low)"},
+    }
+    if t.signed:
+        traits["core::ops::Neg"] = {"neg": rules["strict_neg"]}
+    return traits
+
+
+WIDE_CONSTANTS = ("MIN", "MAX", "BITS")
+WIDE_CLASS = """package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.math.BigInteger;
+
+/**
+ * Rust's {@code RUST}. Java has no 128-bit primitive, so a value is an object of two longs, the
+ * high and the low 64 bits, that does not change. As for the other integers, each Rust method is
+ * a static method that takes the receiver first. In native code a value is a Rust {@code RUST}.
+ *
+ * <p>The bodies below compute the exact result with {@link BigInteger} and apply Rust's overflow
+ * mode to it. Where Rust panics, the method throws {@link Panic}.
+ */
+@Rust("RUST")
+public final class CLASS {
+    private static final BigInteger MODULUS = BigInteger.ONE.shiftLeft(128);
+    private static final BigInteger LOWEST = LOWEST_VALUE;
+    private static final BigInteger HIGHEST = HIGHEST_VALUE;
+    private static final BigInteger LOW_MASK = BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE);
+    private static final CLASS ZERO = new CLASS(0, 0);
+
+    /** {@code RUST::MIN}. */
+    @Rust("#MIN")
+    public static final CLASS MIN = wrap(LOWEST);
+
+    /** {@code RUST::MAX}. */
+    @Rust("#MAX")
+    public static final CLASS MAX = wrap(HIGHEST);
+
+    /** {@code RUST::BITS}. */
+    @Rust("#BITS")
+    public static final int BITS = 128;
+
+    private final long high;
+    private final long low;
+
+    private CLASS(long high, long low) {
+        this.high = high;
+        this.low = low;
+    }
+
+    /** The value with these high and low 64 bits. Not a Rust function: Rust writes {@code ((high as RUST) << 64) | low}. */
+    public static CLASS ofParts(long high, long low) {
+        return new CLASS(high, low);
+    }
+
+    /** The high 64 bits. Not a Rust function: Rust writes {@code (value >> 64) as i64}. */
+    public long high() {
+        return high;
+    }
+
+    /** The low 64 bits. Not a Rust function: Rust writes {@code value as i64}. */
+    public long low() {
+        return low;
+    }
+
+    /** The value as a BigInteger. Not a Rust function. */
+    public BigInteger toBigInteger() {
+        return big();
+    }
+
+    /** The value of a BigInteger in the range of the type. Not a Rust function. */
+    public static CLASS fromBigInteger(BigInteger value) {
+        if (!fits(value)) throw new IllegalArgumentException(value + " is not a RUST");
+        return wrap(value);
+    }
+
+    private BigInteger big() {
+        return HIGH_PART.shiftLeft(64).or(BigInteger.valueOf(low).and(LOW_MASK));
+    }
+
+    /** The 128 bits as a number that is not negative. */
+    private BigInteger bits() {
+        return BigInteger.valueOf(high).and(LOW_MASK).shiftLeft(64).or(BigInteger.valueOf(low).and(LOW_MASK));
+    }
+
+    private static boolean fits(BigInteger value) {
+        return value.compareTo(LOWEST) >= 0 && value.compareTo(HIGHEST) <= 0;
+    }
+
+    /** The low 128 bits of a number. */
+    private static CLASS wrap(BigInteger value) {
+        return new CLASS(value.shiftRight(64).longValue(), value.longValue());
+    }
+
+    /**
+     * A power with a u32 exponent: exact where it fits, otherwise some number outside the range
+     * with the sign of the power. A power of two or more above 128 never fits, so it is not computed.
+     */
+    private static BigInteger power(BigInteger base, int exp) {
+        long count = Integer.toUnsignedLong(exp);
+        if (base.abs().compareTo(BigInteger.ONE) <= 0) {
+            return count == 0 ? BigInteger.ONE : base.signum() < 0 && (count & 1) == 0 ? BigInteger.ONE : base;
+        }
+        if (count > 128) return base.signum() < 0 && (count & 1) != 0 ? LOWEST.subtract(BigInteger.ONE) : HIGHEST.add(BigInteger.ONE);
+        return base.pow((int) count);
+    }
+
+    @Override public boolean equals(Object other) {
+        return other instanceof CLASS && ((CLASS) other).high == high && ((CLASS) other).low == low;
+    }
+
+    @Override public int hashCode() {
+        return Long.hashCode(high) * 31 + Long.hashCode(low);
+    }
+
+    /** The value in decimal, as Rust's {@code Display} prints it. */
+    @Override public String toString() {
+        return big().toString();
+    }
+
+MEMBERS}
+"""
+
+
+def wide_class(t, group):
+    low = "BigInteger.ONE.shiftLeft(127).negate()" if t.signed else "BigInteger.ZERO"
+    high = "BigInteger.ONE.shiftLeft(127).subtract(BigInteger.ONE)" if t.signed else "MODULUS.subtract(BigInteger.ONE)"
+    part = "BigInteger.valueOf(high)" if t.signed else "BigInteger.valueOf(high).and(LOW_MASK)"
+    text = WIDE_CLASS.replace("LOWEST_VALUE", low).replace("HIGHEST_VALUE", high).replace("HIGH_PART", part)
+    return HEADER + text.replace("RUST", t.rust).replace("CLASS", t.java_class) \
+        .replace("MEMBERS", chr(10).join(member.java() for member in group))
+
+
 # Duration's operators panic where the checked function returns None (time.rs, impl Add and the others).
 def duration_operator(helper, message):
     return f'Duration result = {helper}; if (result == null) throw new Panic("{message}"); return result;'
@@ -1315,6 +1579,8 @@ def rust_values(kind):
         return [f"'\\u{{{value:x}}}'" for value in CHAR_VALUES]
     if is_duration(kind):
         return [f"Duration::new({secs}u64, {nanos}u32)" for secs, nanos in DURATION_VALUES]
+    if is_wide(kind):
+        return [f"({value}{kind})" for value in BY_WIDE[kind].values()]
     array = re.fullmatch(r"\[u8; (\d+)\]", kind)
     if array:
         count = int(array.group(1))
@@ -1348,6 +1614,8 @@ def rust_text(expression, kind):
         return f"({expression}).to_string()"
     if kind.kind == "primitive" and kind.name == CHAR:
         return f"(({expression}) as u32).to_string()"
+    if kind.kind == "primitive" and is_wide(kind.name):
+        return f"({expression}).to_string()"
     if kind.kind == "path" and is_duration(kind.text):
         return f'{{ let duration: Duration = {expression}; format!("{{}}:{{}}", duration.as_secs() as i64, duration.subsec_nanos()) }}'
     if kind.kind == "array" and kind.arguments[0].text == "u8":
@@ -1402,6 +1670,8 @@ def java_value(kind, text):
         return f"Integer.parseInt({text})"
     if is_duration(kind):
         return f"duration({text})"
+    if is_wide(kind):
+        return f"{BY_WIDE[kind].java_class}.fromBigInteger(new java.math.BigInteger({text}))"
     if re.fullmatch(r"\[u8; \d+\]", kind):
         return f"bytes({text})"
     if struct_type(kind):
@@ -1713,10 +1983,19 @@ class Member:
             return None
         if self.owner in BY_FLOAT and not self.trait and self.name in FLOAT_EITHER_ZERO | FLOAT_NEAR:
             return None         # the JVM body and the Rust function may differ: no line for line comparison
-        if any(bound or kind not in SCALARS and kind not in (ORDERING, CHAR) and not is_duration(kind)
+        if any(bound or kind not in SCALARS and kind not in (ORDERING, CHAR) and not is_duration(kind) and not is_wide(kind)
                for kind, _, bound in self.inputs(self.self_test)):
             return None
         result = self.translation.result
+        for wide in WIDES:
+            c = wide.java_class
+            if result == c:
+                return [("High", "long", ".high()"), ("Low", "long", ".low()")]
+            if result == f"Option<{c}>":
+                return [("IsSome", "boolean", ".isSome()"), ("High", "long", f".unwrapOr({c}.MIN).high()"),
+                        ("Low", "long", f".unwrapOr({c}.MIN).low()")]
+            if result == f"Tuple2<{c}, Boolean>":
+                return [("High", "long", "._0().high()"), ("Low", "long", "._0().low()"), ("1", "boolean", "._1()")]
         if result == "Duration":
             return [("Secs", "long", ".asSecs()"), ("Nanos", "int", ".subsecNanos()")]
         if result == "Option<Duration>":
@@ -1748,6 +2027,9 @@ class Member:
             if is_duration(kind):
                 entries.append(("long", f"{name}s, int {name}n", f"Duration.new_({name}s, {name}n)"))
                 continue
+            if is_wide(kind):
+                entries.append(("long", f"{name}h, long {name}l", f"{BY_WIDE[kind].java_class}.ofParts({name}h, {name}l)"))
+                continue
             entries.append(("int", name, f"I32.cmp({name}, 0)") if kind == ORDERING else ("int", name, name) if kind == CHAR
                            else (SCALARS[kind].carrier, name, name))
         return entries
@@ -1765,8 +2047,12 @@ class Member:
         parameters = self.entry_parameters()
         for index, ((carrier, _, _), (kind, _, _)) in enumerate(zip(parameters, self.inputs(self.self_test))):
             name = f"a{index}"
-            passed.append(f"DURATION_SECS[{name}], DURATION_NANOS[{name}]" if is_duration(kind) else name)
-            if is_duration(kind):
+            passed.append(f"DURATION_SECS[{name}], DURATION_NANOS[{name}]" if is_duration(kind)
+                          else f"{kind.upper()}_HIGH[{name}], {kind.upper()}_LOW[{name}]" if is_wide(kind) else name)
+            if is_wide(kind):
+                code += f"        for (int {name} : {kind.upper()}_INDEXES)\n"
+                shown.append(f"{kind.upper()}_TEXT[{name}]")
+            elif is_duration(kind):
                 code += f"        for (int {name} : DURATION_INDEXES)\n"
                 shown.append(f'text(DURATION_SECS[{name}]) + ":" + text(DURATION_NANOS[{name}])')
             elif kind == ORDERING:
@@ -1780,7 +2066,14 @@ class Member:
         arguments = ", ".join(passed)
         calls = [f"RustIntegers.{self.entry_name(suffix)}({arguments})" for suffix, _, _ in self.probes()]
         result = self.translation.result
-        if result == "Duration":
+        wide = next((wide.java_class for wide in WIDES if wide.java_class in re.findall(r"\w+", result)), None)
+        if wide and result == wide:
+            value = f"String.valueOf({wide}.ofParts({calls[0]}, {calls[1]}))"
+        elif wide and result.startswith("Option"):
+            value = f'{calls[0]} ? String.valueOf({wide}.ofParts({calls[1]}, {calls[2]})) : "none"'
+        elif wide and result.startswith("Tuple2"):
+            value = f'{wide}.ofParts({calls[0]}, {calls[1]}) + "|" + text({calls[2]})'
+        elif result == "Duration":
             value = f'text({calls[0]}) + ":" + text({calls[1]})'
         elif result == "Option<Duration>":
             value = f'{calls[0]} ? text({calls[1]}) + ":" + text({calls[2]}) : "none"'
@@ -2057,6 +2350,18 @@ def build(items, facts):
         if not usable(items, f"{CHAR}::{name}"):
             raise ValueError(f"{CHAR}::{name} has a rule but is not a stable function on every packaged target")
     groups[CHAR] = [Member(CHAR, "Char", name, body, items, rules, facts) for name, body in CHAR_RULES.items()]
+    for wide in WIDES:
+        groups[wide.rust] = []
+        for name, body in wide_rules(wide).items():
+            if usable(items, f"{wide.rust}::{name}"):        # a mode Rust does not define for an operation has no row
+                groups[wide.rust].append(Member(wide.rust, wide.java_class, name, body, items, rules, facts))
+        for trait, trait_rules in wide_trait_rules(wide).items():
+            if f"impl {trait} for {wide.rust}" not in items:
+                raise ValueError(f"{wide.rust} does not implement {trait} in the snapshot")
+            for name, body in trait_rules.items():
+                if not usable(items, f"{trait}::{name}"):
+                    raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
+                groups[wide.rust].append(Member(wide.rust, wide.java_class, name, body, items, rules, facts, trait))
     for name in list(DURATION_RULES) + list(DURATION_CONSTANTS):
         if not usable(items, f"{DURATION}::{name}"):
             raise ValueError(f"{DURATION}::{name} has a rule but is not a stable function on every packaged target")
@@ -2349,6 +2654,17 @@ def extra_rows(items):
             rust = f"__rjc_{java_class.lower()}_{name.lower()}"
             rows.append(Row(f"dev.rjc.rust.{java_class}", name, -1, False, False, rust,
                             wrapper(rust, [], [], identifier, f"{identifier}::{name}", False)))
+    for wide in WIDES:
+        java, low = f"dev.rjc.rust.{wide.java_class}", wide.rust
+        for name in ("MIN", "MAX"):
+            rust = f"__rjc_{low}_const_{name.lower()}"
+            rows.append(Row(java, name, -1, False, False, rust, wrapper(rust, [], [], low, f"{low}::{name}", False)))
+        # The two halves, which Rust writes with casts and shifts and not with functions.
+        parts = "(((a0 as u64 as u128) << 64) | (a1 as u64 as u128))"
+        rows.append(Row(java, "ofParts", 2, False, False, f"__rjc_{low}_of_parts",
+                        wrapper(f"__rjc_{low}_of_parts", [], ["a0: i64", "a1: i64"], low, parts if not wide.signed else f"({parts} as i128)", False)))
+        rows.append(Row(java, "high", 0, True, False, f"__rjc_{low}_high", wrapper(f"__rjc_{low}_high", [], [f"a0: {low}"], "i64", "((a0 >> 64) as i64)", False)))
+        rows.append(Row(java, "low", 0, True, False, f"__rjc_{low}_low", wrapper(f"__rjc_{low}_low", [], [f"a0: {low}"], "i64", "(a0 as i64)", False)))
     for name in DURATION_CONSTANTS:
         rust = f"__rjc_duration_const_{name.lower()}"      # not the name of Ord::max
         rows.append(Row("dev.rjc.rust.Duration", name, -1, False, False, rust, wrapper(rust, [], [], DURATION, f"{DURATION}::{name}", False)))
@@ -2378,6 +2694,7 @@ NATIVE_TYPES = {
     "dev.rjc.runtime.Result": (f"{RESULT}<{{0}}, {{1}}>", f"{RESULT}::Ok({{0}})", "copy"),
 }
 NATIVE_TYPES["dev.rjc.rust.Duration"] = (DURATION, f"{DURATION}::ZERO", "copy")
+NATIVE_TYPES.update({f"dev.rjc.rust.{wide.java_class}": (wide.rust, f"0{wide.rust}", "copy") for wide in WIDES})
 NATIVE_TYPES.update({f"dev.rjc.rust.Tuple{length}": ((f"({', '.join(f'{{{index}}}' for index in range(length))})",) * 2 + ("copy",))
                      for length in TUPLES})
 
@@ -2518,6 +2835,9 @@ def test_class(groups, items):
         if identifier in SCALARS:
             constants = "".join(f'            case "{identifier}::{constant}" -> show({SCALARS[identifier].java_class}.{constant});\n'
                                 for constant in (INTEGER_CONSTANTS if identifier in BY_RUST else FLOAT_CONSTANTS))
+        if identifier in BY_WIDE:
+            constants = "".join(f'            case "{identifier}::{constant}" -> show({BY_WIDE[identifier].java_class}.{constant});\n'
+                                for constant in WIDE_CONSTANTS)
         if identifier == DURATION:
             constants = "".join(f'            case "{DURATION}::{constant}" -> show(Duration.{constant});\n' for constant in DURATION_CONSTANTS)
             # More cases of two functions, under a name of their own: the native example prints the plain cases only.
@@ -2535,7 +2855,7 @@ def test_class(groups, items):
     }}
 """
     count = sum(len(group) for group in groups.values()) + len(INTEGERS) * len(INTEGER_CONSTANTS) \
-        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES) + len(DURATION_CONSTANTS) + 2
+        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES) + len(DURATION_CONSTANTS) + 2 + len(WIDES) * len(WIDE_CONSTANTS)
     either_zero = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_EITHER_ZERO))
     near = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_NEAR))
     return f"""{HEADER}package dev.rjc.rust;
@@ -2743,6 +3063,22 @@ public final class RustIntegers {{
 """
 
 
+def wide_arrays():
+    """The test values of the 128-bit types for the example: the two halves and the decimal text."""
+    lines = ""
+    for wide in WIDES:
+        values = wide.values()
+        signed = lambda bits: bits - (1 << 64) if bits >= 1 << 63 else bits
+        name = wide.rust.upper()
+        lines += (f"    private static final long[] {name}_HIGH = {{{', '.join(str(signed((value >> 64) & ((1 << 64) - 1))) + 'L' for value in values)}}};\n"
+                  f"    private static final long[] {name}_LOW = {{{', '.join(str(signed(value & ((1 << 64) - 1))) + 'L' for value in values)}}};\n"
+                  f"    private static final String[] {name}_TEXT = {{{', '.join(chr(34) + str(value) + chr(34) for value in values)}}};\n")
+    for wide in WIDES:
+        lines += (f"    private static final int[] {wide.rust.upper()}_INDEXES = "
+                  f"{{{', '.join(str(index) for index in range(len(wide.values())))}}};\n")
+    return lines
+
+
 def example_app(probed):
     owners = list(dict.fromkeys(member.owner for member in probed))
     name = lambda owner: rust_signature.java_name(owner.rsplit("::", 1)[-1].lower())      # char is char_
@@ -2750,7 +3086,9 @@ def example_app(probed):
                       f"{''.join(member.loops() for member in probed if member.owner == owner)}    }}\n" for owner in owners)
     return f"""{HEADER}package demo.nativejar;
 
+import dev.rjc.rust.I128;
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.U128;
 import java.util.function.Supplier;
 
 /** Prints every case of every probed native Rust function, in the format of rust-families.tsv. */
@@ -2777,7 +3115,7 @@ public final class RustIntegersApp {{
     }}
 
     private static final long[] DURATION_SECS = {{{", ".join(str(BY_RUST["u64"].carried(secs)) + "L" for secs, _ in DURATION_VALUES)}}};
-    private static final int[] DURATION_INDEXES = {{{", ".join(str(index) for index in range(len(DURATION_VALUES)))}}};
+{wide_arrays()}    private static final int[] DURATION_INDEXES = {{{", ".join(str(index) for index in range(len(DURATION_VALUES)))}}};
     private static final int[] DURATION_NANOS = {{{", ".join(str(nanos) for _, nanos in DURATION_VALUES)}}};
 
     private static String text(long value) {{ return String.valueOf(value); }}
@@ -2815,6 +3153,10 @@ def rust_program(groups, items):
     for constant in CHAR_CONSTANTS:
         kind = rust_signature.parse_type(concrete(items[f"{CHAR}::{constant}"]["signature"], CHAR, ()))
         lines += f'    println!("char::{constant}\\t\\t{{}}", {rust_text(f"char::{constant}", kind)});\n'
+    for wide in WIDES:
+        for constant in WIDE_CONSTANTS:
+            kind = rust_signature.parse_type(concrete(items[f"{wide.rust}::{constant}"]["signature"], wide.rust, ()))
+            lines += f'    println!("{wide.rust}::{constant}\\t\\t{{}}", {rust_text(f"{wide.rust}::{constant}", kind)});\n'
     for constant in DURATION_CONSTANTS:
         lines += (f'    println!("{DURATION}::{constant}\\t\\t{{}}", '
                   f'{rust_text(f"Duration::{constant}", rust_signature.parse_type("Duration"))});\n')
@@ -2965,6 +3307,8 @@ def main():
         expected[JAVA / "Char.java"] = char_class(groups[CHAR], items)
         expected[UNICODE] = unicode
         expected[JAVA / "Duration.java"] = duration_class(groups[DURATION])
+        for wide in WIDES:
+            expected[JAVA / f"{wide.java_class}.java"] = wide_class(wide, groups[wide.rust])
         for identifier, java_class in ENUMS.items():
             expected[JAVA / f"{java_class}.java"] = enum_class(identifier, java_class, groups[identifier], items)
         for sum_type in SUMS:
@@ -2981,6 +3325,7 @@ def main():
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types["Char"] = CHAR
         types["Duration"] = DURATION
+        types.update({wide.java_class: wide.rust for wide in WIDES})
         types.update({java_class: identifier for identifier, java_class in ENUMS.items()})
         types.update({sum_type.java_class: sum_type.rust for sum_type in SUMS})
         types.update({f"Tuple{length}": "tuple" for length in TUPLES})
@@ -3025,6 +3370,7 @@ def main():
                 path.write_text(expected[path], encoding="utf-8", newline="\n")
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) + sum(len(rules) for rules in DURATION_TRAIT_RULES.values()) \
+            + sum(len(wide_rules(wide)) + sum(len(rules) for rules in wide_trait_rules(wide).values()) for wide in WIDES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
             + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules
         cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS)) if args.rustc else 0

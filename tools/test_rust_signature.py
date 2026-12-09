@@ -72,7 +72,7 @@ class TranslateTest(unittest.TestCase):
         self.assertIn("unsigned meaning", unsigned.notes[0])
         reasons = {
             "i32::overflowing_add": "no TupleN record of this length",
-            "i128::wrapping_add": "no 128-bit integer carrier",
+            "core::arch::aarch64::vabdh_f16": "no 16-bit float carrier",
             "alloc::vec::Vec::set_len": "unsafe fn",
             "alloc::vec::Vec::as_ptr": "raw pointer",
             "alloc::vec::Vec::drain": "no Java class is tagged for this Rust type",

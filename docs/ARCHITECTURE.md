@@ -381,6 +381,55 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-08-17 — `u128` and `i128`: an object of two longs
+
+Implemented 2026-12-08. Classes `dev.rjc.rust.primitive.U128` and
+`I128`, generated: 187 functions and `MIN`, `MAX`, `BITS` for each.
+This replaces "no 128-bit integer carrier" in the signature rules.
+
+- **Value.** Java has no 128-bit primitive. A value is a final object
+  of two longs, the high and the low 64 bits. As for the other
+  integers, each Rust method is a static method with the receiver
+  first. In native code the value is a Rust `u128` or `i128`.
+- **One rule per operation.** The JVM body computes the exact result
+  with `java.math.BigInteger` and applies Rust's overflow mode to it
+  (`wrapping`, `checked`, `overflowing`, `saturating`, `strict`), so
+  `add`, `sub`, `mul`, `neg`, `div`, `rem`, `div_euclid`,
+  `rem_euclid`, `pow` and `abs` each have one rule for all modes. A
+  remainder overflows where its division does (`MIN % -1`). A power
+  above 128 of a base of two or more is not computed: it cannot fit.
+  Shifts, rotations, bit counts, byte and bit reversal, `abs_diff`,
+  `unsigned_abs`, `signum`, the comparisons and the operator traits
+  complete the slice. The operators are the strict forms
+  (D-2026-12-08-04).
+- **Not Rust functions**, marked so: `ofParts(high, low)`, `high()`,
+  `low()`, which Rust writes with casts and shifts, and
+  `toBigInteger`, `fromBigInteger`. The first three are in the
+  compiler's table, so native code can make and take apart a value.
+- **`Duration`** gains `as_millis`, `as_micros`, `as_nanos` and
+  `from_nanos_u128`.
+
+Verified: 24,213 rustc cases for the two types on 11 and 12 values
+(the edges, both sides of 2^64, a bit pattern); the functions with
+values the example can pass run as native code through both
+boundaries, a value crossing as its two halves. On Java 8, 11, 17
+and 22.
+
+Limits:
+
+- Speed. Every arithmetic function allocates `BigInteger` values on
+  the JVM. Correct first; a two-long form of `add`, `sub`, the
+  comparisons and the shifts is the obvious next step. Not measured.
+- A value is an object on the JVM (16 bytes of fields and a header)
+  where Rust has 16 bytes.
+- Not provided yet: `From` and `TryFrom` between the integers and
+  these, the shift operators (`Shl`, `Shr`), `midpoint`, `isqrt`,
+  `ilog*`, `next_power_of_two`, the `carrying_*` and `widening_*`
+  forms, `from_str_radix`, the byte-array functions, and
+  `Saturating`, `Wrapping`, `NonZero` of these types.
+- Mixed-sign functions (`checked_add_unsigned` and the like) are not
+  provided.
+
 ### D-2026-12-08-16 — `core::time::Duration`
 
 Implemented 2026-12-08. Class `dev.rjc.rust.core.time.Duration`,

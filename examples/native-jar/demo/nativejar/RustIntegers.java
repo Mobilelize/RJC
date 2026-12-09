@@ -5,12 +5,14 @@ import dev.rjc.rust.primitive.Char;
 import dev.rjc.rust.core.time.Duration;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
+import dev.rjc.rust.primitive.I128;
 import dev.rjc.rust.primitive.I16;
 import dev.rjc.rust.primitive.I32;
 import dev.rjc.rust.primitive.I64;
 import dev.rjc.rust.primitive.I8;
 import dev.rjc.rust.primitive.ISize;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.primitive.U128;
 import dev.rjc.rust.primitive.U16;
 import dev.rjc.rust.primitive.U32;
 import dev.rjc.rust.primitive.U64;
@@ -7005,6 +7007,1530 @@ public final class RustIntegers {
         return Char.isControl(a0);
     }
 
+    public static long u128WrappingAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128WrappingAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean u128CheckedAddIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long u128CheckedAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long u128OverflowingAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean u128OverflowingAdd1(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long u128SaturatingAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.saturatingAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128SaturatingAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.saturatingAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128StrictAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128StrictAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictAdd(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128WrappingSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128WrappingSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean u128CheckedSubIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long u128CheckedSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long u128OverflowingSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean u128OverflowingSub1(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long u128SaturatingSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.saturatingSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128SaturatingSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.saturatingSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128StrictSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128StrictSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictSub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128WrappingMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128WrappingMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean u128CheckedMulIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long u128CheckedMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long u128OverflowingMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean u128OverflowingMul1(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long u128SaturatingMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.saturatingMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128SaturatingMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.saturatingMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128StrictMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128StrictMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictMul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128WrappingNegHigh(long a0h, long a0l) {
+        return U128.wrappingNeg(U128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long u128WrappingNegLow(long a0h, long a0l) {
+        return U128.wrappingNeg(U128.ofParts(a0h, a0l)).low();
+    }
+
+    public static boolean u128CheckedNegIsSome(long a0h, long a0l) {
+        return U128.checkedNeg(U128.ofParts(a0h, a0l)).isSome();
+    }
+
+    public static long u128CheckedNegHigh(long a0h, long a0l) {
+        return U128.checkedNeg(U128.ofParts(a0h, a0l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedNegLow(long a0h, long a0l) {
+        return U128.checkedNeg(U128.ofParts(a0h, a0l)).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingNegHigh(long a0h, long a0l) {
+        return U128.overflowingNeg(U128.ofParts(a0h, a0l))._0().high();
+    }
+
+    public static long u128OverflowingNegLow(long a0h, long a0l) {
+        return U128.overflowingNeg(U128.ofParts(a0h, a0l))._0().low();
+    }
+
+    public static boolean u128OverflowingNeg1(long a0h, long a0l) {
+        return U128.overflowingNeg(U128.ofParts(a0h, a0l))._1();
+    }
+
+    public static long u128StrictNegHigh(long a0h, long a0l) {
+        return U128.strictNeg(U128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long u128StrictNegLow(long a0h, long a0l) {
+        return U128.strictNeg(U128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long u128WrappingDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128WrappingDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean u128CheckedDivIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long u128CheckedDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long u128OverflowingDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean u128OverflowingDiv1(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long u128SaturatingDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.saturatingDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128SaturatingDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.saturatingDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128StrictDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128StrictDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictDiv(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128WrappingRemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128WrappingRemLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean u128CheckedRemIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long u128CheckedRemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedRemLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingRemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long u128OverflowingRemLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean u128OverflowingRem1(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long u128StrictRemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128StrictRemLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictRem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128WrappingDivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128WrappingDivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean u128CheckedDivEuclidIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long u128CheckedDivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedDivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingDivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long u128OverflowingDivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean u128OverflowingDivEuclid1(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long u128StrictDivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128StrictDivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictDivEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128DivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.divEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128DivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.divEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128WrappingRemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128WrappingRemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.wrappingRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean u128CheckedRemEuclidIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long u128CheckedRemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedRemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.checkedRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingRemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long u128OverflowingRemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean u128OverflowingRemEuclid1(long a0h, long a0l, long a1h, long a1l) {
+        return U128.overflowingRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long u128StrictRemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128StrictRemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.strictRemEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128RemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.remEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128RemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.remEuclid(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128WrappingPowHigh(long a0h, long a0l, int a1) {
+        return U128.wrappingPow(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128WrappingPowLow(long a0h, long a0l, int a1) {
+        return U128.wrappingPow(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static boolean u128CheckedPowIsSome(long a0h, long a0l, int a1) {
+        return U128.checkedPow(U128.ofParts(a0h, a0l), a1).isSome();
+    }
+
+    public static long u128CheckedPowHigh(long a0h, long a0l, int a1) {
+        return U128.checkedPow(U128.ofParts(a0h, a0l), a1).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedPowLow(long a0h, long a0l, int a1) {
+        return U128.checkedPow(U128.ofParts(a0h, a0l), a1).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingPowHigh(long a0h, long a0l, int a1) {
+        return U128.overflowingPow(U128.ofParts(a0h, a0l), a1)._0().high();
+    }
+
+    public static long u128OverflowingPowLow(long a0h, long a0l, int a1) {
+        return U128.overflowingPow(U128.ofParts(a0h, a0l), a1)._0().low();
+    }
+
+    public static boolean u128OverflowingPow1(long a0h, long a0l, int a1) {
+        return U128.overflowingPow(U128.ofParts(a0h, a0l), a1)._1();
+    }
+
+    public static long u128SaturatingPowHigh(long a0h, long a0l, int a1) {
+        return U128.saturatingPow(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128SaturatingPowLow(long a0h, long a0l, int a1) {
+        return U128.saturatingPow(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128StrictPowHigh(long a0h, long a0l, int a1) {
+        return U128.strictPow(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128StrictPowLow(long a0h, long a0l, int a1) {
+        return U128.strictPow(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128PowHigh(long a0h, long a0l, int a1) {
+        return U128.pow(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128PowLow(long a0h, long a0l, int a1) {
+        return U128.pow(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128WrappingShlHigh(long a0h, long a0l, int a1) {
+        return U128.wrappingShl(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128WrappingShlLow(long a0h, long a0l, int a1) {
+        return U128.wrappingShl(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static boolean u128CheckedShlIsSome(long a0h, long a0l, int a1) {
+        return U128.checkedShl(U128.ofParts(a0h, a0l), a1).isSome();
+    }
+
+    public static long u128CheckedShlHigh(long a0h, long a0l, int a1) {
+        return U128.checkedShl(U128.ofParts(a0h, a0l), a1).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedShlLow(long a0h, long a0l, int a1) {
+        return U128.checkedShl(U128.ofParts(a0h, a0l), a1).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingShlHigh(long a0h, long a0l, int a1) {
+        return U128.overflowingShl(U128.ofParts(a0h, a0l), a1)._0().high();
+    }
+
+    public static long u128OverflowingShlLow(long a0h, long a0l, int a1) {
+        return U128.overflowingShl(U128.ofParts(a0h, a0l), a1)._0().low();
+    }
+
+    public static boolean u128OverflowingShl1(long a0h, long a0l, int a1) {
+        return U128.overflowingShl(U128.ofParts(a0h, a0l), a1)._1();
+    }
+
+    public static long u128UnboundedShlHigh(long a0h, long a0l, int a1) {
+        return U128.unboundedShl(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128UnboundedShlLow(long a0h, long a0l, int a1) {
+        return U128.unboundedShl(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128WrappingShrHigh(long a0h, long a0l, int a1) {
+        return U128.wrappingShr(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128WrappingShrLow(long a0h, long a0l, int a1) {
+        return U128.wrappingShr(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static boolean u128CheckedShrIsSome(long a0h, long a0l, int a1) {
+        return U128.checkedShr(U128.ofParts(a0h, a0l), a1).isSome();
+    }
+
+    public static long u128CheckedShrHigh(long a0h, long a0l, int a1) {
+        return U128.checkedShr(U128.ofParts(a0h, a0l), a1).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128CheckedShrLow(long a0h, long a0l, int a1) {
+        return U128.checkedShr(U128.ofParts(a0h, a0l), a1).unwrapOr(U128.MIN).low();
+    }
+
+    public static long u128OverflowingShrHigh(long a0h, long a0l, int a1) {
+        return U128.overflowingShr(U128.ofParts(a0h, a0l), a1)._0().high();
+    }
+
+    public static long u128OverflowingShrLow(long a0h, long a0l, int a1) {
+        return U128.overflowingShr(U128.ofParts(a0h, a0l), a1)._0().low();
+    }
+
+    public static boolean u128OverflowingShr1(long a0h, long a0l, int a1) {
+        return U128.overflowingShr(U128.ofParts(a0h, a0l), a1)._1();
+    }
+
+    public static long u128UnboundedShrHigh(long a0h, long a0l, int a1) {
+        return U128.unboundedShr(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128UnboundedShrLow(long a0h, long a0l, int a1) {
+        return U128.unboundedShr(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static int u128CountOnes(long a0h, long a0l) {
+        return U128.countOnes(U128.ofParts(a0h, a0l));
+    }
+
+    public static int u128CountZeros(long a0h, long a0l) {
+        return U128.countZeros(U128.ofParts(a0h, a0l));
+    }
+
+    public static int u128LeadingZeros(long a0h, long a0l) {
+        return U128.leadingZeros(U128.ofParts(a0h, a0l));
+    }
+
+    public static int u128TrailingZeros(long a0h, long a0l) {
+        return U128.trailingZeros(U128.ofParts(a0h, a0l));
+    }
+
+    public static int u128LeadingOnes(long a0h, long a0l) {
+        return U128.leadingOnes(U128.ofParts(a0h, a0l));
+    }
+
+    public static int u128TrailingOnes(long a0h, long a0l) {
+        return U128.trailingOnes(U128.ofParts(a0h, a0l));
+    }
+
+    public static long u128SwapBytesHigh(long a0h, long a0l) {
+        return U128.swapBytes(U128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long u128SwapBytesLow(long a0h, long a0l) {
+        return U128.swapBytes(U128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long u128ReverseBitsHigh(long a0h, long a0l) {
+        return U128.reverseBits(U128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long u128ReverseBitsLow(long a0h, long a0l) {
+        return U128.reverseBits(U128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long u128RotateLeftHigh(long a0h, long a0l, int a1) {
+        return U128.rotateLeft(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128RotateLeftLow(long a0h, long a0l, int a1) {
+        return U128.rotateLeft(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128RotateRightHigh(long a0h, long a0l, int a1) {
+        return U128.rotateRight(U128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long u128RotateRightLow(long a0h, long a0l, int a1) {
+        return U128.rotateRight(U128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long u128AbsDiffHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.absDiff(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128AbsDiffLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.absDiff(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean u128IsPowerOfTwo(long a0h, long a0l) {
+        return U128.isPowerOfTwo(U128.ofParts(a0h, a0l));
+    }
+
+    public static boolean u128Eq(long a0h, long a0l, long a1h, long a1l) {
+        return U128.eq(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l));
+    }
+
+    public static boolean u128Ne(long a0h, long a0l, long a1h, long a1l) {
+        return U128.ne(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l));
+    }
+
+    public static boolean u128Lt(long a0h, long a0l, long a1h, long a1l) {
+        return U128.lt(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l));
+    }
+
+    public static boolean u128Le(long a0h, long a0l, long a1h, long a1l) {
+        return U128.le(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l));
+    }
+
+    public static boolean u128Gt(long a0h, long a0l, long a1h, long a1l) {
+        return U128.gt(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l));
+    }
+
+    public static boolean u128Ge(long a0h, long a0l, long a1h, long a1l) {
+        return U128.ge(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l));
+    }
+
+    public static boolean u128CmpIsLt(long a0h, long a0l, long a1h, long a1l) {
+        return U128.cmp(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isLt();
+    }
+
+    public static boolean u128CmpIsGt(long a0h, long a0l, long a1h, long a1l) {
+        return U128.cmp(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).isGt();
+    }
+
+    public static long u128MaxHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.max(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128MaxLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.max(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128MinHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.min(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128MinLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.min(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128ClampHigh(long a0h, long a0l, long a1h, long a1l, long a2h, long a2l) {
+        return U128.clamp(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l), U128.ofParts(a2h, a2l)).high();
+    }
+
+    public static long u128ClampLow(long a0h, long a0l, long a1h, long a1l, long a2h, long a2l) {
+        return U128.clamp(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l), U128.ofParts(a2h, a2l)).low();
+    }
+
+    public static long u128CloneHigh(long a0h, long a0l) {
+        return U128.clone(U128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long u128CloneLow(long a0h, long a0l) {
+        return U128.clone(U128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long u128DefaultHigh() {
+        return U128.default_().high();
+    }
+
+    public static long u128DefaultLow() {
+        return U128.default_().low();
+    }
+
+    public static long u128AddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.add(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128AddLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.add(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128SubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.sub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128SubLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.sub(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128MulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.mul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128MulLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.mul(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128DivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.div(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128DivLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.div(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128RemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.rem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128RemLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.rem(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128NotHigh(long a0h, long a0l) {
+        return U128.not(U128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long u128NotLow(long a0h, long a0l) {
+        return U128.not(U128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long u128BitandHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.bitand(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128BitandLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.bitand(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128BitorHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.bitor(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128BitorLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.bitor(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long u128BitxorHigh(long a0h, long a0l, long a1h, long a1l) {
+        return U128.bitxor(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long u128BitxorLow(long a0h, long a0l, long a1h, long a1l) {
+        return U128.bitxor(U128.ofParts(a0h, a0l), U128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128WrappingAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean i128CheckedAddIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long i128CheckedAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long i128OverflowingAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean i128OverflowingAdd1(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long i128SaturatingAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.saturatingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128SaturatingAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.saturatingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128StrictAddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128StrictAddLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128WrappingSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean i128CheckedSubIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long i128CheckedSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long i128OverflowingSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean i128OverflowingSub1(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long i128SaturatingSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.saturatingSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128SaturatingSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.saturatingSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128StrictSubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128StrictSubLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictSub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128WrappingMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean i128CheckedMulIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long i128CheckedMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long i128OverflowingMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean i128OverflowingMul1(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long i128SaturatingMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.saturatingMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128SaturatingMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.saturatingMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128StrictMulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128StrictMulLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictMul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingNegHigh(long a0h, long a0l) {
+        return I128.wrappingNeg(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128WrappingNegLow(long a0h, long a0l) {
+        return I128.wrappingNeg(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static boolean i128CheckedNegIsSome(long a0h, long a0l) {
+        return I128.checkedNeg(I128.ofParts(a0h, a0l)).isSome();
+    }
+
+    public static long i128CheckedNegHigh(long a0h, long a0l) {
+        return I128.checkedNeg(I128.ofParts(a0h, a0l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedNegLow(long a0h, long a0l) {
+        return I128.checkedNeg(I128.ofParts(a0h, a0l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingNegHigh(long a0h, long a0l) {
+        return I128.overflowingNeg(I128.ofParts(a0h, a0l))._0().high();
+    }
+
+    public static long i128OverflowingNegLow(long a0h, long a0l) {
+        return I128.overflowingNeg(I128.ofParts(a0h, a0l))._0().low();
+    }
+
+    public static boolean i128OverflowingNeg1(long a0h, long a0l) {
+        return I128.overflowingNeg(I128.ofParts(a0h, a0l))._1();
+    }
+
+    public static long i128SaturatingNegHigh(long a0h, long a0l) {
+        return I128.saturatingNeg(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128SaturatingNegLow(long a0h, long a0l) {
+        return I128.saturatingNeg(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128StrictNegHigh(long a0h, long a0l) {
+        return I128.strictNeg(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128StrictNegLow(long a0h, long a0l) {
+        return I128.strictNeg(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128WrappingDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128WrappingDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean i128CheckedDivIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long i128CheckedDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long i128OverflowingDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean i128OverflowingDiv1(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long i128SaturatingDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.saturatingDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128SaturatingDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.saturatingDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128StrictDivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128StrictDivLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictDiv(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingRemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128WrappingRemLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean i128CheckedRemIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long i128CheckedRemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedRemLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingRemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long i128OverflowingRemLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean i128OverflowingRem1(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long i128StrictRemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128StrictRemLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictRem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingDivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128WrappingDivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean i128CheckedDivEuclidIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long i128CheckedDivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedDivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingDivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long i128OverflowingDivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean i128OverflowingDivEuclid1(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long i128StrictDivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128StrictDivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictDivEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128DivEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.divEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128DivEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.divEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingRemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128WrappingRemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.wrappingRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static boolean i128CheckedRemEuclidIsSome(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isSome();
+    }
+
+    public static long i128CheckedRemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedRemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.checkedRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingRemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().high();
+    }
+
+    public static long i128OverflowingRemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._0().low();
+    }
+
+    public static boolean i128OverflowingRemEuclid1(long a0h, long a0l, long a1h, long a1l) {
+        return I128.overflowingRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l))._1();
+    }
+
+    public static long i128StrictRemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128StrictRemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.strictRemEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128RemEuclidHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.remEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128RemEuclidLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.remEuclid(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingPowHigh(long a0h, long a0l, int a1) {
+        return I128.wrappingPow(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128WrappingPowLow(long a0h, long a0l, int a1) {
+        return I128.wrappingPow(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static boolean i128CheckedPowIsSome(long a0h, long a0l, int a1) {
+        return I128.checkedPow(I128.ofParts(a0h, a0l), a1).isSome();
+    }
+
+    public static long i128CheckedPowHigh(long a0h, long a0l, int a1) {
+        return I128.checkedPow(I128.ofParts(a0h, a0l), a1).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedPowLow(long a0h, long a0l, int a1) {
+        return I128.checkedPow(I128.ofParts(a0h, a0l), a1).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingPowHigh(long a0h, long a0l, int a1) {
+        return I128.overflowingPow(I128.ofParts(a0h, a0l), a1)._0().high();
+    }
+
+    public static long i128OverflowingPowLow(long a0h, long a0l, int a1) {
+        return I128.overflowingPow(I128.ofParts(a0h, a0l), a1)._0().low();
+    }
+
+    public static boolean i128OverflowingPow1(long a0h, long a0l, int a1) {
+        return I128.overflowingPow(I128.ofParts(a0h, a0l), a1)._1();
+    }
+
+    public static long i128SaturatingPowHigh(long a0h, long a0l, int a1) {
+        return I128.saturatingPow(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128SaturatingPowLow(long a0h, long a0l, int a1) {
+        return I128.saturatingPow(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128StrictPowHigh(long a0h, long a0l, int a1) {
+        return I128.strictPow(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128StrictPowLow(long a0h, long a0l, int a1) {
+        return I128.strictPow(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128PowHigh(long a0h, long a0l, int a1) {
+        return I128.pow(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128PowLow(long a0h, long a0l, int a1) {
+        return I128.pow(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128WrappingShlHigh(long a0h, long a0l, int a1) {
+        return I128.wrappingShl(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128WrappingShlLow(long a0h, long a0l, int a1) {
+        return I128.wrappingShl(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static boolean i128CheckedShlIsSome(long a0h, long a0l, int a1) {
+        return I128.checkedShl(I128.ofParts(a0h, a0l), a1).isSome();
+    }
+
+    public static long i128CheckedShlHigh(long a0h, long a0l, int a1) {
+        return I128.checkedShl(I128.ofParts(a0h, a0l), a1).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedShlLow(long a0h, long a0l, int a1) {
+        return I128.checkedShl(I128.ofParts(a0h, a0l), a1).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingShlHigh(long a0h, long a0l, int a1) {
+        return I128.overflowingShl(I128.ofParts(a0h, a0l), a1)._0().high();
+    }
+
+    public static long i128OverflowingShlLow(long a0h, long a0l, int a1) {
+        return I128.overflowingShl(I128.ofParts(a0h, a0l), a1)._0().low();
+    }
+
+    public static boolean i128OverflowingShl1(long a0h, long a0l, int a1) {
+        return I128.overflowingShl(I128.ofParts(a0h, a0l), a1)._1();
+    }
+
+    public static long i128UnboundedShlHigh(long a0h, long a0l, int a1) {
+        return I128.unboundedShl(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128UnboundedShlLow(long a0h, long a0l, int a1) {
+        return I128.unboundedShl(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128WrappingShrHigh(long a0h, long a0l, int a1) {
+        return I128.wrappingShr(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128WrappingShrLow(long a0h, long a0l, int a1) {
+        return I128.wrappingShr(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static boolean i128CheckedShrIsSome(long a0h, long a0l, int a1) {
+        return I128.checkedShr(I128.ofParts(a0h, a0l), a1).isSome();
+    }
+
+    public static long i128CheckedShrHigh(long a0h, long a0l, int a1) {
+        return I128.checkedShr(I128.ofParts(a0h, a0l), a1).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedShrLow(long a0h, long a0l, int a1) {
+        return I128.checkedShr(I128.ofParts(a0h, a0l), a1).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingShrHigh(long a0h, long a0l, int a1) {
+        return I128.overflowingShr(I128.ofParts(a0h, a0l), a1)._0().high();
+    }
+
+    public static long i128OverflowingShrLow(long a0h, long a0l, int a1) {
+        return I128.overflowingShr(I128.ofParts(a0h, a0l), a1)._0().low();
+    }
+
+    public static boolean i128OverflowingShr1(long a0h, long a0l, int a1) {
+        return I128.overflowingShr(I128.ofParts(a0h, a0l), a1)._1();
+    }
+
+    public static long i128UnboundedShrHigh(long a0h, long a0l, int a1) {
+        return I128.unboundedShr(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128UnboundedShrLow(long a0h, long a0l, int a1) {
+        return I128.unboundedShr(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static int i128CountOnes(long a0h, long a0l) {
+        return I128.countOnes(I128.ofParts(a0h, a0l));
+    }
+
+    public static int i128CountZeros(long a0h, long a0l) {
+        return I128.countZeros(I128.ofParts(a0h, a0l));
+    }
+
+    public static int i128LeadingZeros(long a0h, long a0l) {
+        return I128.leadingZeros(I128.ofParts(a0h, a0l));
+    }
+
+    public static int i128TrailingZeros(long a0h, long a0l) {
+        return I128.trailingZeros(I128.ofParts(a0h, a0l));
+    }
+
+    public static int i128LeadingOnes(long a0h, long a0l) {
+        return I128.leadingOnes(I128.ofParts(a0h, a0l));
+    }
+
+    public static int i128TrailingOnes(long a0h, long a0l) {
+        return I128.trailingOnes(I128.ofParts(a0h, a0l));
+    }
+
+    public static long i128SwapBytesHigh(long a0h, long a0l) {
+        return I128.swapBytes(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128SwapBytesLow(long a0h, long a0l) {
+        return I128.swapBytes(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128ReverseBitsHigh(long a0h, long a0l) {
+        return I128.reverseBits(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128ReverseBitsLow(long a0h, long a0l) {
+        return I128.reverseBits(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128RotateLeftHigh(long a0h, long a0l, int a1) {
+        return I128.rotateLeft(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128RotateLeftLow(long a0h, long a0l, int a1) {
+        return I128.rotateLeft(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128RotateRightHigh(long a0h, long a0l, int a1) {
+        return I128.rotateRight(I128.ofParts(a0h, a0l), a1).high();
+    }
+
+    public static long i128RotateRightLow(long a0h, long a0l, int a1) {
+        return I128.rotateRight(I128.ofParts(a0h, a0l), a1).low();
+    }
+
+    public static long i128AbsDiffHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.absDiff(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128AbsDiffLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.absDiff(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128WrappingAbsHigh(long a0h, long a0l) {
+        return I128.wrappingAbs(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128WrappingAbsLow(long a0h, long a0l) {
+        return I128.wrappingAbs(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static boolean i128CheckedAbsIsSome(long a0h, long a0l) {
+        return I128.checkedAbs(I128.ofParts(a0h, a0l)).isSome();
+    }
+
+    public static long i128CheckedAbsHigh(long a0h, long a0l) {
+        return I128.checkedAbs(I128.ofParts(a0h, a0l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128CheckedAbsLow(long a0h, long a0l) {
+        return I128.checkedAbs(I128.ofParts(a0h, a0l)).unwrapOr(I128.MIN).low();
+    }
+
+    public static long i128OverflowingAbsHigh(long a0h, long a0l) {
+        return I128.overflowingAbs(I128.ofParts(a0h, a0l))._0().high();
+    }
+
+    public static long i128OverflowingAbsLow(long a0h, long a0l) {
+        return I128.overflowingAbs(I128.ofParts(a0h, a0l))._0().low();
+    }
+
+    public static boolean i128OverflowingAbs1(long a0h, long a0l) {
+        return I128.overflowingAbs(I128.ofParts(a0h, a0l))._1();
+    }
+
+    public static long i128SaturatingAbsHigh(long a0h, long a0l) {
+        return I128.saturatingAbs(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128SaturatingAbsLow(long a0h, long a0l) {
+        return I128.saturatingAbs(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128StrictAbsHigh(long a0h, long a0l) {
+        return I128.strictAbs(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128StrictAbsLow(long a0h, long a0l) {
+        return I128.strictAbs(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128AbsHigh(long a0h, long a0l) {
+        return I128.abs(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128AbsLow(long a0h, long a0l) {
+        return I128.abs(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128UnsignedAbsHigh(long a0h, long a0l) {
+        return I128.unsignedAbs(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128UnsignedAbsLow(long a0h, long a0l) {
+        return I128.unsignedAbs(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128SignumHigh(long a0h, long a0l) {
+        return I128.signum(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128SignumLow(long a0h, long a0l) {
+        return I128.signum(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static boolean i128IsNegative(long a0h, long a0l) {
+        return I128.isNegative(I128.ofParts(a0h, a0l));
+    }
+
+    public static boolean i128IsPositive(long a0h, long a0l) {
+        return I128.isPositive(I128.ofParts(a0h, a0l));
+    }
+
+    public static boolean i128Eq(long a0h, long a0l, long a1h, long a1l) {
+        return I128.eq(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l));
+    }
+
+    public static boolean i128Ne(long a0h, long a0l, long a1h, long a1l) {
+        return I128.ne(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l));
+    }
+
+    public static boolean i128Lt(long a0h, long a0l, long a1h, long a1l) {
+        return I128.lt(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l));
+    }
+
+    public static boolean i128Le(long a0h, long a0l, long a1h, long a1l) {
+        return I128.le(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l));
+    }
+
+    public static boolean i128Gt(long a0h, long a0l, long a1h, long a1l) {
+        return I128.gt(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l));
+    }
+
+    public static boolean i128Ge(long a0h, long a0l, long a1h, long a1l) {
+        return I128.ge(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l));
+    }
+
+    public static boolean i128CmpIsLt(long a0h, long a0l, long a1h, long a1l) {
+        return I128.cmp(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isLt();
+    }
+
+    public static boolean i128CmpIsGt(long a0h, long a0l, long a1h, long a1l) {
+        return I128.cmp(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).isGt();
+    }
+
+    public static long i128MaxHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.max(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128MaxLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.max(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128MinHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.min(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128MinLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.min(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128ClampHigh(long a0h, long a0l, long a1h, long a1l, long a2h, long a2l) {
+        return I128.clamp(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l), I128.ofParts(a2h, a2l)).high();
+    }
+
+    public static long i128ClampLow(long a0h, long a0l, long a1h, long a1l, long a2h, long a2l) {
+        return I128.clamp(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l), I128.ofParts(a2h, a2l)).low();
+    }
+
+    public static long i128CloneHigh(long a0h, long a0l) {
+        return I128.clone(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128CloneLow(long a0h, long a0l) {
+        return I128.clone(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128DefaultHigh() {
+        return I128.default_().high();
+    }
+
+    public static long i128DefaultLow() {
+        return I128.default_().low();
+    }
+
+    public static long i128AddHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.add(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128AddLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.add(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128SubHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.sub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128SubLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.sub(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128MulHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.mul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128MulLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.mul(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128DivHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.div(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128DivLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.div(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128RemHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.rem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128RemLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.rem(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128NotHigh(long a0h, long a0l) {
+        return I128.not(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128NotLow(long a0h, long a0l) {
+        return I128.not(I128.ofParts(a0h, a0l)).low();
+    }
+
+    public static long i128BitandHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.bitand(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128BitandLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.bitand(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128BitorHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.bitor(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128BitorLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.bitor(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128BitxorHigh(long a0h, long a0l, long a1h, long a1l) {
+        return I128.bitxor(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
+    }
+
+    public static long i128BitxorLow(long a0h, long a0l, long a1h, long a1l) {
+        return I128.bitxor(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).low();
+    }
+
+    public static long i128NegHigh(long a0h, long a0l) {
+        return I128.neg(I128.ofParts(a0h, a0l)).high();
+    }
+
+    public static long i128NegLow(long a0h, long a0l) {
+        return I128.neg(I128.ofParts(a0h, a0l)).low();
+    }
+
     public static long durationNewSecs(long a0, int a1) {
         return Duration.new_(a0, a1).asSecs();
     }
@@ -7167,6 +8693,38 @@ public final class RustIntegers {
 
     public static int durationCheckedDivNanos(long a0s, int a0n, int a1) {
         return Duration.new_(a0s, a0n).checkedDiv(a1).unwrapOr(Duration.ZERO).subsecNanos();
+    }
+
+    public static long durationAsNanosHigh(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asNanos().high();
+    }
+
+    public static long durationAsNanosLow(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asNanos().low();
+    }
+
+    public static long durationAsMicrosHigh(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asMicros().high();
+    }
+
+    public static long durationAsMicrosLow(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asMicros().low();
+    }
+
+    public static long durationAsMillisHigh(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asMillis().high();
+    }
+
+    public static long durationAsMillisLow(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).asMillis().low();
+    }
+
+    public static long durationFromNanosU128Secs(long a0h, long a0l) {
+        return Duration.fromNanosU128(U128.ofParts(a0h, a0l)).asSecs();
+    }
+
+    public static int durationFromNanosU128Nanos(long a0h, long a0l) {
+        return Duration.fromNanosU128(U128.ofParts(a0h, a0l)).subsecNanos();
     }
 
     public static long durationFromSecsF64Secs(double a0) {

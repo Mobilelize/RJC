@@ -21,9 +21,11 @@ JAVA_PRIMITIVES = {
     "isize": ("long", "Long", "isize is 64 bits on every packaged target"),
     "usize": ("long", "Long", "usize is carried in long: 64 bits on every packaged target, unsigned meaning"),
     "char": ("int", "Integer", "a Rust char is a Unicode scalar value, carried as an int code point"),
+    # Java has no 128-bit primitive: the value is an object of two longs.
+    "u128": ("U128", "U128", "u128 is an object of two longs: Java has no 128-bit primitive"),
+    "i128": ("I128", "I128", "i128 is an object of two longs: Java has no 128-bit primitive"),
 }
-UNSUPPORTED_PRIMITIVES = {"i128": "no 128-bit integer carrier", "u128": "no 128-bit integer carrier",
-                          "f16": "no 16-bit float carrier", "f128": "no 128-bit float carrier"}
+UNSUPPORTED_PRIMITIVES = {"f16": "no 16-bit float carrier", "f128": "no 128-bit float carrier"}
 OTHER_PRIMITIVES = {"slice", "array", "tuple", "pointer", "reference", "fn", "unit", "never"}
 JAVA_KEYWORDS = {"abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const", "continue",
                  "default", "do", "double", "else", "enum", "extends", "final", "finally", "float", "for", "goto", "if",

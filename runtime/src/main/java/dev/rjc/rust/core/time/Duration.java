@@ -3,6 +3,7 @@ package dev.rjc.rust.core.time;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.primitive.U128;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -37,6 +38,11 @@ public final class Duration {
 
     @Override public int hashCode() {
         return Long.hashCode(secs) * 31 + nanos;
+    }
+
+    /** A u64 as a number that is not negative. */
+    private static java.math.BigInteger big(long unsigned) {
+        return java.math.BigInteger.valueOf(unsigned).and(java.math.BigInteger.ONE.shiftLeft(64).subtract(java.math.BigInteger.ONE));
     }
 
     /** A u64 as the nearest double: Java converts a long as signed. */
@@ -308,6 +314,42 @@ public final class Duration {
     @Rust("#checked_div")
     public Option<Duration> checkedDiv(int rhs) {
         return rhs == 0 ? Option.none() : Option.some(divided(rhs));
+    }
+
+    /**
+     * {@code core::time::Duration::as_nanos}: {@code const fn(&self) -> u128}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#as_nanos")
+    public U128 asNanos() {
+        return U128.fromBigInteger(big(secs).multiply(java.math.BigInteger.valueOf(1_000_000_000)).add(java.math.BigInteger.valueOf(nanos)));
+    }
+
+    /**
+     * {@code core::time::Duration::as_micros}: {@code const fn(&self) -> u128}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#as_micros")
+    public U128 asMicros() {
+        return U128.fromBigInteger(big(secs).multiply(java.math.BigInteger.valueOf(1_000_000)).add(java.math.BigInteger.valueOf(nanos / 1000)));
+    }
+
+    /**
+     * {@code core::time::Duration::as_millis}: {@code const fn(&self) -> u128}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#as_millis")
+    public U128 asMillis() {
+        return U128.fromBigInteger(big(secs).multiply(java.math.BigInteger.valueOf(1000)).add(java.math.BigInteger.valueOf(nanos / 1_000_000)));
+    }
+
+    /**
+     * {@code core::time::Duration::from_nanos_u128}: {@code const fn(nanos: u128) -> Duration}.
+     * <p>u128 is an object of two longs: Java has no 128-bit primitive.
+     */
+    @Rust("#from_nanos_u128")
+    public static Duration fromNanosU128(U128 nanos) {
+        java.math.BigInteger[] parts = nanos.toBigInteger().divideAndRemainder(java.math.BigInteger.valueOf(1_000_000_000)); if (parts[0].bitLength() > 64) throw new Panic("overflow in `Duration::from_nanos_u128`"); return new Duration(parts[0].longValue(), parts[1].intValue());
     }
 
     /**
