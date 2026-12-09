@@ -11,13 +11,43 @@ import dev.rjc.rust.primitive.I32;
 import dev.rjc.rust.primitive.I64;
 import dev.rjc.rust.primitive.I8;
 import dev.rjc.rust.primitive.ISize;
+import dev.rjc.rust.core.num.NonZeroI16;
+import dev.rjc.rust.core.num.NonZeroI32;
+import dev.rjc.rust.core.num.NonZeroI64;
+import dev.rjc.rust.core.num.NonZeroI8;
+import dev.rjc.rust.core.num.NonZeroISize;
+import dev.rjc.rust.core.num.NonZeroU16;
+import dev.rjc.rust.core.num.NonZeroU32;
+import dev.rjc.rust.core.num.NonZeroU64;
+import dev.rjc.rust.core.num.NonZeroU8;
+import dev.rjc.rust.core.num.NonZeroUSize;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.num.SaturatingI16;
+import dev.rjc.rust.core.num.SaturatingI32;
+import dev.rjc.rust.core.num.SaturatingI64;
+import dev.rjc.rust.core.num.SaturatingI8;
+import dev.rjc.rust.core.num.SaturatingISize;
+import dev.rjc.rust.core.num.SaturatingU16;
+import dev.rjc.rust.core.num.SaturatingU32;
+import dev.rjc.rust.core.num.SaturatingU64;
+import dev.rjc.rust.core.num.SaturatingU8;
+import dev.rjc.rust.core.num.SaturatingUSize;
 import dev.rjc.rust.primitive.U128;
 import dev.rjc.rust.primitive.U16;
 import dev.rjc.rust.primitive.U32;
 import dev.rjc.rust.primitive.U64;
 import dev.rjc.rust.primitive.U8;
 import dev.rjc.rust.primitive.USize;
+import dev.rjc.rust.core.num.WrappingI16;
+import dev.rjc.rust.core.num.WrappingI32;
+import dev.rjc.rust.core.num.WrappingI64;
+import dev.rjc.rust.core.num.WrappingI8;
+import dev.rjc.rust.core.num.WrappingISize;
+import dev.rjc.rust.core.num.WrappingU16;
+import dev.rjc.rust.core.num.WrappingU32;
+import dev.rjc.rust.core.num.WrappingU64;
+import dev.rjc.rust.core.num.WrappingU8;
+import dev.rjc.rust.core.num.WrappingUSize;
 
 /**
  * Native methods that call the generated Rust functions. A result that is not a primitive is
@@ -663,6 +693,94 @@ public final class RustIntegers {
         return I8.not(a0);
     }
 
+    public static boolean i8TryFromI16IsOk(short a0) {
+        return I8.tryFromI16(a0).isOk();
+    }
+
+    public static byte i8TryFromI16UnwrapOr(short a0) {
+        return I8.tryFromI16(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromI32IsOk(int a0) {
+        return I8.tryFromI32(a0).isOk();
+    }
+
+    public static byte i8TryFromI32UnwrapOr(int a0) {
+        return I8.tryFromI32(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromI64IsOk(long a0) {
+        return I8.tryFromI64(a0).isOk();
+    }
+
+    public static byte i8TryFromI64UnwrapOr(long a0) {
+        return I8.tryFromI64(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromIsizeIsOk(long a0) {
+        return I8.tryFromIsize(a0).isOk();
+    }
+
+    public static byte i8TryFromIsizeUnwrapOr(long a0) {
+        return I8.tryFromIsize(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromU8IsOk(byte a0) {
+        return I8.tryFromU8(a0).isOk();
+    }
+
+    public static byte i8TryFromU8UnwrapOr(byte a0) {
+        return I8.tryFromU8(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromU16IsOk(char a0) {
+        return I8.tryFromU16(a0).isOk();
+    }
+
+    public static byte i8TryFromU16UnwrapOr(char a0) {
+        return I8.tryFromU16(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromU32IsOk(int a0) {
+        return I8.tryFromU32(a0).isOk();
+    }
+
+    public static byte i8TryFromU32UnwrapOr(int a0) {
+        return I8.tryFromU32(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromU64IsOk(long a0) {
+        return I8.tryFromU64(a0).isOk();
+    }
+
+    public static byte i8TryFromU64UnwrapOr(long a0) {
+        return I8.tryFromU64(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromUsizeIsOk(long a0) {
+        return I8.tryFromUsize(a0).isOk();
+    }
+
+    public static byte i8TryFromUsizeUnwrapOr(long a0) {
+        return I8.tryFromUsize(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromU128IsOk(long a0h, long a0l) {
+        return I8.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static byte i8TryFromU128UnwrapOr(long a0h, long a0l) {
+        return I8.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((byte) 0);
+    }
+
+    public static boolean i8TryFromI128IsOk(long a0h, long a0l) {
+        return I8.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static byte i8TryFromI128UnwrapOr(long a0h, long a0l) {
+        return I8.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((byte) 0);
+    }
+
     public static short i16WrappingAdd(short a0, short a1) {
         return I16.wrappingAdd(a0, a1);
     }
@@ -1305,6 +1423,78 @@ public final class RustIntegers {
 
     public static short i16FromU8(byte a0) {
         return I16.fromU8(a0);
+    }
+
+    public static boolean i16TryFromI32IsOk(int a0) {
+        return I16.tryFromI32(a0).isOk();
+    }
+
+    public static short i16TryFromI32UnwrapOr(int a0) {
+        return I16.tryFromI32(a0).unwrapOr((short) 0);
+    }
+
+    public static boolean i16TryFromI64IsOk(long a0) {
+        return I16.tryFromI64(a0).isOk();
+    }
+
+    public static short i16TryFromI64UnwrapOr(long a0) {
+        return I16.tryFromI64(a0).unwrapOr((short) 0);
+    }
+
+    public static boolean i16TryFromIsizeIsOk(long a0) {
+        return I16.tryFromIsize(a0).isOk();
+    }
+
+    public static short i16TryFromIsizeUnwrapOr(long a0) {
+        return I16.tryFromIsize(a0).unwrapOr((short) 0);
+    }
+
+    public static boolean i16TryFromU16IsOk(char a0) {
+        return I16.tryFromU16(a0).isOk();
+    }
+
+    public static short i16TryFromU16UnwrapOr(char a0) {
+        return I16.tryFromU16(a0).unwrapOr((short) 0);
+    }
+
+    public static boolean i16TryFromU32IsOk(int a0) {
+        return I16.tryFromU32(a0).isOk();
+    }
+
+    public static short i16TryFromU32UnwrapOr(int a0) {
+        return I16.tryFromU32(a0).unwrapOr((short) 0);
+    }
+
+    public static boolean i16TryFromU64IsOk(long a0) {
+        return I16.tryFromU64(a0).isOk();
+    }
+
+    public static short i16TryFromU64UnwrapOr(long a0) {
+        return I16.tryFromU64(a0).unwrapOr((short) 0);
+    }
+
+    public static boolean i16TryFromUsizeIsOk(long a0) {
+        return I16.tryFromUsize(a0).isOk();
+    }
+
+    public static short i16TryFromUsizeUnwrapOr(long a0) {
+        return I16.tryFromUsize(a0).unwrapOr((short) 0);
+    }
+
+    public static boolean i16TryFromU128IsOk(long a0h, long a0l) {
+        return I16.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static short i16TryFromU128UnwrapOr(long a0h, long a0l) {
+        return I16.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((short) 0);
+    }
+
+    public static boolean i16TryFromI128IsOk(long a0h, long a0l) {
+        return I16.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static short i16TryFromI128UnwrapOr(long a0h, long a0l) {
+        return I16.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((short) 0);
     }
 
     public static int i32WrappingAdd(int a0, int a1) {
@@ -1957,6 +2147,62 @@ public final class RustIntegers {
 
     public static int i32FromU16(char a0) {
         return I32.fromU16(a0);
+    }
+
+    public static boolean i32TryFromI64IsOk(long a0) {
+        return I32.tryFromI64(a0).isOk();
+    }
+
+    public static int i32TryFromI64UnwrapOr(long a0) {
+        return I32.tryFromI64(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean i32TryFromIsizeIsOk(long a0) {
+        return I32.tryFromIsize(a0).isOk();
+    }
+
+    public static int i32TryFromIsizeUnwrapOr(long a0) {
+        return I32.tryFromIsize(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean i32TryFromU32IsOk(int a0) {
+        return I32.tryFromU32(a0).isOk();
+    }
+
+    public static int i32TryFromU32UnwrapOr(int a0) {
+        return I32.tryFromU32(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean i32TryFromU64IsOk(long a0) {
+        return I32.tryFromU64(a0).isOk();
+    }
+
+    public static int i32TryFromU64UnwrapOr(long a0) {
+        return I32.tryFromU64(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean i32TryFromUsizeIsOk(long a0) {
+        return I32.tryFromUsize(a0).isOk();
+    }
+
+    public static int i32TryFromUsizeUnwrapOr(long a0) {
+        return I32.tryFromUsize(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean i32TryFromU128IsOk(long a0h, long a0l) {
+        return I32.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static int i32TryFromU128UnwrapOr(long a0h, long a0l) {
+        return I32.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((int) 0);
+    }
+
+    public static boolean i32TryFromI128IsOk(long a0h, long a0l) {
+        return I32.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static int i32TryFromI128UnwrapOr(long a0h, long a0l) {
+        return I32.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((int) 0);
     }
 
     public static long i64WrappingAdd(long a0, long a1) {
@@ -2619,6 +2865,46 @@ public final class RustIntegers {
         return I64.fromU32(a0);
     }
 
+    public static boolean i64TryFromIsizeIsOk(long a0) {
+        return I64.tryFromIsize(a0).isOk();
+    }
+
+    public static long i64TryFromIsizeUnwrapOr(long a0) {
+        return I64.tryFromIsize(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean i64TryFromU64IsOk(long a0) {
+        return I64.tryFromU64(a0).isOk();
+    }
+
+    public static long i64TryFromU64UnwrapOr(long a0) {
+        return I64.tryFromU64(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean i64TryFromUsizeIsOk(long a0) {
+        return I64.tryFromUsize(a0).isOk();
+    }
+
+    public static long i64TryFromUsizeUnwrapOr(long a0) {
+        return I64.tryFromUsize(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean i64TryFromU128IsOk(long a0h, long a0l) {
+        return I64.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long i64TryFromU128UnwrapOr(long a0h, long a0l) {
+        return I64.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
+    public static boolean i64TryFromI128IsOk(long a0h, long a0l) {
+        return I64.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long i64TryFromI128UnwrapOr(long a0h, long a0l) {
+        return I64.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
     public static long isizeWrappingAdd(long a0, long a1) {
         return ISize.wrappingAdd(a0, a1);
     }
@@ -3265,6 +3551,70 @@ public final class RustIntegers {
 
     public static long isizeFromU8(byte a0) {
         return ISize.fromU8(a0);
+    }
+
+    public static boolean isizeTryFromI32IsOk(int a0) {
+        return ISize.tryFromI32(a0).isOk();
+    }
+
+    public static long isizeTryFromI32UnwrapOr(int a0) {
+        return ISize.tryFromI32(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean isizeTryFromI64IsOk(long a0) {
+        return ISize.tryFromI64(a0).isOk();
+    }
+
+    public static long isizeTryFromI64UnwrapOr(long a0) {
+        return ISize.tryFromI64(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean isizeTryFromU16IsOk(char a0) {
+        return ISize.tryFromU16(a0).isOk();
+    }
+
+    public static long isizeTryFromU16UnwrapOr(char a0) {
+        return ISize.tryFromU16(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean isizeTryFromU32IsOk(int a0) {
+        return ISize.tryFromU32(a0).isOk();
+    }
+
+    public static long isizeTryFromU32UnwrapOr(int a0) {
+        return ISize.tryFromU32(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean isizeTryFromU64IsOk(long a0) {
+        return ISize.tryFromU64(a0).isOk();
+    }
+
+    public static long isizeTryFromU64UnwrapOr(long a0) {
+        return ISize.tryFromU64(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean isizeTryFromUsizeIsOk(long a0) {
+        return ISize.tryFromUsize(a0).isOk();
+    }
+
+    public static long isizeTryFromUsizeUnwrapOr(long a0) {
+        return ISize.tryFromUsize(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean isizeTryFromU128IsOk(long a0h, long a0l) {
+        return ISize.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long isizeTryFromU128UnwrapOr(long a0h, long a0l) {
+        return ISize.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
+    public static boolean isizeTryFromI128IsOk(long a0h, long a0l) {
+        return ISize.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long isizeTryFromI128UnwrapOr(long a0h, long a0l) {
+        return ISize.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((long) 0);
     }
 
     public static byte u8WrappingAdd(byte a0, byte a1) {
@@ -3931,6 +4281,14 @@ public final class RustIntegers {
         return U8.rem(a0, a1);
     }
 
+    public static byte u8DivNonZero(byte a0, byte a1) {
+        return U8.divNonZero(a0, NonZeroU8.new_(a1).unwrap());
+    }
+
+    public static byte u8RemNonZero(byte a0, byte a1) {
+        return U8.remNonZero(a0, NonZeroU8.new_(a1).unwrap());
+    }
+
     public static byte u8Bitand(byte a0, byte a1) {
         return U8.bitand(a0, a1);
     }
@@ -3945,6 +4303,94 @@ public final class RustIntegers {
 
     public static byte u8Not(byte a0) {
         return U8.not(a0);
+    }
+
+    public static boolean u8TryFromI8IsOk(byte a0) {
+        return U8.tryFromI8(a0).isOk();
+    }
+
+    public static byte u8TryFromI8UnwrapOr(byte a0) {
+        return U8.tryFromI8(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromI16IsOk(short a0) {
+        return U8.tryFromI16(a0).isOk();
+    }
+
+    public static byte u8TryFromI16UnwrapOr(short a0) {
+        return U8.tryFromI16(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromI32IsOk(int a0) {
+        return U8.tryFromI32(a0).isOk();
+    }
+
+    public static byte u8TryFromI32UnwrapOr(int a0) {
+        return U8.tryFromI32(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromI64IsOk(long a0) {
+        return U8.tryFromI64(a0).isOk();
+    }
+
+    public static byte u8TryFromI64UnwrapOr(long a0) {
+        return U8.tryFromI64(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromIsizeIsOk(long a0) {
+        return U8.tryFromIsize(a0).isOk();
+    }
+
+    public static byte u8TryFromIsizeUnwrapOr(long a0) {
+        return U8.tryFromIsize(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromU16IsOk(char a0) {
+        return U8.tryFromU16(a0).isOk();
+    }
+
+    public static byte u8TryFromU16UnwrapOr(char a0) {
+        return U8.tryFromU16(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromU32IsOk(int a0) {
+        return U8.tryFromU32(a0).isOk();
+    }
+
+    public static byte u8TryFromU32UnwrapOr(int a0) {
+        return U8.tryFromU32(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromU64IsOk(long a0) {
+        return U8.tryFromU64(a0).isOk();
+    }
+
+    public static byte u8TryFromU64UnwrapOr(long a0) {
+        return U8.tryFromU64(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromUsizeIsOk(long a0) {
+        return U8.tryFromUsize(a0).isOk();
+    }
+
+    public static byte u8TryFromUsizeUnwrapOr(long a0) {
+        return U8.tryFromUsize(a0).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromU128IsOk(long a0h, long a0l) {
+        return U8.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static byte u8TryFromU128UnwrapOr(long a0h, long a0l) {
+        return U8.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((byte) 0);
+    }
+
+    public static boolean u8TryFromI128IsOk(long a0h, long a0l) {
+        return U8.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static byte u8TryFromI128UnwrapOr(long a0h, long a0l) {
+        return U8.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((byte) 0);
     }
 
     public static char u16WrappingAdd(char a0, char a1) {
@@ -4555,6 +5001,14 @@ public final class RustIntegers {
         return U16.rem(a0, a1);
     }
 
+    public static char u16DivNonZero(char a0, char a1) {
+        return U16.divNonZero(a0, NonZeroU16.new_(a1).unwrap());
+    }
+
+    public static char u16RemNonZero(char a0, char a1) {
+        return U16.remNonZero(a0, NonZeroU16.new_(a1).unwrap());
+    }
+
     public static char u16Bitand(char a0, char a1) {
         return U16.bitand(a0, a1);
     }
@@ -4573,6 +5027,86 @@ public final class RustIntegers {
 
     public static char u16FromU8(byte a0) {
         return U16.fromU8(a0);
+    }
+
+    public static boolean u16TryFromI8IsOk(byte a0) {
+        return U16.tryFromI8(a0).isOk();
+    }
+
+    public static char u16TryFromI8UnwrapOr(byte a0) {
+        return U16.tryFromI8(a0).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromI16IsOk(short a0) {
+        return U16.tryFromI16(a0).isOk();
+    }
+
+    public static char u16TryFromI16UnwrapOr(short a0) {
+        return U16.tryFromI16(a0).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromI32IsOk(int a0) {
+        return U16.tryFromI32(a0).isOk();
+    }
+
+    public static char u16TryFromI32UnwrapOr(int a0) {
+        return U16.tryFromI32(a0).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromI64IsOk(long a0) {
+        return U16.tryFromI64(a0).isOk();
+    }
+
+    public static char u16TryFromI64UnwrapOr(long a0) {
+        return U16.tryFromI64(a0).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromIsizeIsOk(long a0) {
+        return U16.tryFromIsize(a0).isOk();
+    }
+
+    public static char u16TryFromIsizeUnwrapOr(long a0) {
+        return U16.tryFromIsize(a0).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromU32IsOk(int a0) {
+        return U16.tryFromU32(a0).isOk();
+    }
+
+    public static char u16TryFromU32UnwrapOr(int a0) {
+        return U16.tryFromU32(a0).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromU64IsOk(long a0) {
+        return U16.tryFromU64(a0).isOk();
+    }
+
+    public static char u16TryFromU64UnwrapOr(long a0) {
+        return U16.tryFromU64(a0).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromUsizeIsOk(long a0) {
+        return U16.tryFromUsize(a0).isOk();
+    }
+
+    public static char u16TryFromUsizeUnwrapOr(long a0) {
+        return U16.tryFromUsize(a0).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromU128IsOk(long a0h, long a0l) {
+        return U16.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static char u16TryFromU128UnwrapOr(long a0h, long a0l) {
+        return U16.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((char) 0);
+    }
+
+    public static boolean u16TryFromI128IsOk(long a0h, long a0l) {
+        return U16.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static char u16TryFromI128UnwrapOr(long a0h, long a0l) {
+        return U16.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((char) 0);
     }
 
     public static int u32WrappingAdd(int a0, int a1) {
@@ -5183,6 +5717,14 @@ public final class RustIntegers {
         return U32.rem(a0, a1);
     }
 
+    public static int u32DivNonZero(int a0, int a1) {
+        return U32.divNonZero(a0, NonZeroU32.new_(a1).unwrap());
+    }
+
+    public static int u32RemNonZero(int a0, int a1) {
+        return U32.remNonZero(a0, NonZeroU32.new_(a1).unwrap());
+    }
+
     public static int u32Bitand(int a0, int a1) {
         return U32.bitand(a0, a1);
     }
@@ -5205,6 +5747,78 @@ public final class RustIntegers {
 
     public static int u32FromU16(char a0) {
         return U32.fromU16(a0);
+    }
+
+    public static boolean u32TryFromI8IsOk(byte a0) {
+        return U32.tryFromI8(a0).isOk();
+    }
+
+    public static int u32TryFromI8UnwrapOr(byte a0) {
+        return U32.tryFromI8(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean u32TryFromI16IsOk(short a0) {
+        return U32.tryFromI16(a0).isOk();
+    }
+
+    public static int u32TryFromI16UnwrapOr(short a0) {
+        return U32.tryFromI16(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean u32TryFromI32IsOk(int a0) {
+        return U32.tryFromI32(a0).isOk();
+    }
+
+    public static int u32TryFromI32UnwrapOr(int a0) {
+        return U32.tryFromI32(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean u32TryFromI64IsOk(long a0) {
+        return U32.tryFromI64(a0).isOk();
+    }
+
+    public static int u32TryFromI64UnwrapOr(long a0) {
+        return U32.tryFromI64(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean u32TryFromIsizeIsOk(long a0) {
+        return U32.tryFromIsize(a0).isOk();
+    }
+
+    public static int u32TryFromIsizeUnwrapOr(long a0) {
+        return U32.tryFromIsize(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean u32TryFromU64IsOk(long a0) {
+        return U32.tryFromU64(a0).isOk();
+    }
+
+    public static int u32TryFromU64UnwrapOr(long a0) {
+        return U32.tryFromU64(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean u32TryFromUsizeIsOk(long a0) {
+        return U32.tryFromUsize(a0).isOk();
+    }
+
+    public static int u32TryFromUsizeUnwrapOr(long a0) {
+        return U32.tryFromUsize(a0).unwrapOr((int) 0);
+    }
+
+    public static boolean u32TryFromU128IsOk(long a0h, long a0l) {
+        return U32.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static int u32TryFromU128UnwrapOr(long a0h, long a0l) {
+        return U32.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((int) 0);
+    }
+
+    public static boolean u32TryFromI128IsOk(long a0h, long a0l) {
+        return U32.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static int u32TryFromI128UnwrapOr(long a0h, long a0l) {
+        return U32.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((int) 0);
     }
 
     public static long u64WrappingAdd(long a0, long a1) {
@@ -5815,6 +6429,14 @@ public final class RustIntegers {
         return U64.rem(a0, a1);
     }
 
+    public static long u64DivNonZero(long a0, long a1) {
+        return U64.divNonZero(a0, NonZeroU64.new_(a1).unwrap());
+    }
+
+    public static long u64RemNonZero(long a0, long a1) {
+        return U64.remNonZero(a0, NonZeroU64.new_(a1).unwrap());
+    }
+
     public static long u64Bitand(long a0, long a1) {
         return U64.bitand(a0, a1);
     }
@@ -5841,6 +6463,70 @@ public final class RustIntegers {
 
     public static long u64FromU32(int a0) {
         return U64.fromU32(a0);
+    }
+
+    public static boolean u64TryFromI8IsOk(byte a0) {
+        return U64.tryFromI8(a0).isOk();
+    }
+
+    public static long u64TryFromI8UnwrapOr(byte a0) {
+        return U64.tryFromI8(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean u64TryFromI16IsOk(short a0) {
+        return U64.tryFromI16(a0).isOk();
+    }
+
+    public static long u64TryFromI16UnwrapOr(short a0) {
+        return U64.tryFromI16(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean u64TryFromI32IsOk(int a0) {
+        return U64.tryFromI32(a0).isOk();
+    }
+
+    public static long u64TryFromI32UnwrapOr(int a0) {
+        return U64.tryFromI32(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean u64TryFromI64IsOk(long a0) {
+        return U64.tryFromI64(a0).isOk();
+    }
+
+    public static long u64TryFromI64UnwrapOr(long a0) {
+        return U64.tryFromI64(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean u64TryFromIsizeIsOk(long a0) {
+        return U64.tryFromIsize(a0).isOk();
+    }
+
+    public static long u64TryFromIsizeUnwrapOr(long a0) {
+        return U64.tryFromIsize(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean u64TryFromUsizeIsOk(long a0) {
+        return U64.tryFromUsize(a0).isOk();
+    }
+
+    public static long u64TryFromUsizeUnwrapOr(long a0) {
+        return U64.tryFromUsize(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean u64TryFromU128IsOk(long a0h, long a0l) {
+        return U64.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long u64TryFromU128UnwrapOr(long a0h, long a0l) {
+        return U64.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
+    public static boolean u64TryFromI128IsOk(long a0h, long a0l) {
+        return U64.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long u64TryFromI128UnwrapOr(long a0h, long a0l) {
+        return U64.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((long) 0);
     }
 
     public static long usizeWrappingAdd(long a0, long a1) {
@@ -6451,6 +7137,14 @@ public final class RustIntegers {
         return USize.rem(a0, a1);
     }
 
+    public static long usizeDivNonZero(long a0, long a1) {
+        return USize.divNonZero(a0, NonZeroUSize.new_(a1).unwrap());
+    }
+
+    public static long usizeRemNonZero(long a0, long a1) {
+        return USize.remNonZero(a0, NonZeroUSize.new_(a1).unwrap());
+    }
+
     public static long usizeBitand(long a0, long a1) {
         return USize.bitand(a0, a1);
     }
@@ -6473,6 +7167,78 @@ public final class RustIntegers {
 
     public static long usizeFromU16(char a0) {
         return USize.fromU16(a0);
+    }
+
+    public static boolean usizeTryFromI8IsOk(byte a0) {
+        return USize.tryFromI8(a0).isOk();
+    }
+
+    public static long usizeTryFromI8UnwrapOr(byte a0) {
+        return USize.tryFromI8(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeTryFromI16IsOk(short a0) {
+        return USize.tryFromI16(a0).isOk();
+    }
+
+    public static long usizeTryFromI16UnwrapOr(short a0) {
+        return USize.tryFromI16(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeTryFromI32IsOk(int a0) {
+        return USize.tryFromI32(a0).isOk();
+    }
+
+    public static long usizeTryFromI32UnwrapOr(int a0) {
+        return USize.tryFromI32(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeTryFromI64IsOk(long a0) {
+        return USize.tryFromI64(a0).isOk();
+    }
+
+    public static long usizeTryFromI64UnwrapOr(long a0) {
+        return USize.tryFromI64(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeTryFromIsizeIsOk(long a0) {
+        return USize.tryFromIsize(a0).isOk();
+    }
+
+    public static long usizeTryFromIsizeUnwrapOr(long a0) {
+        return USize.tryFromIsize(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeTryFromU32IsOk(int a0) {
+        return USize.tryFromU32(a0).isOk();
+    }
+
+    public static long usizeTryFromU32UnwrapOr(int a0) {
+        return USize.tryFromU32(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeTryFromU64IsOk(long a0) {
+        return USize.tryFromU64(a0).isOk();
+    }
+
+    public static long usizeTryFromU64UnwrapOr(long a0) {
+        return USize.tryFromU64(a0).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeTryFromU128IsOk(long a0h, long a0l) {
+        return USize.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long usizeTryFromU128UnwrapOr(long a0h, long a0l) {
+        return USize.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr((long) 0);
+    }
+
+    public static boolean usizeTryFromI128IsOk(long a0h, long a0l) {
+        return USize.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long usizeTryFromI128UnwrapOr(long a0h, long a0l) {
+        return USize.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr((long) 0);
     }
 
     public static float f32Abs(float a0) {
@@ -8047,6 +8813,90 @@ public final class RustIntegers {
         return U128.fromU64(a0).low();
     }
 
+    public static boolean u128TryFromI8IsOk(byte a0) {
+        return U128.tryFromI8(a0).isOk();
+    }
+
+    public static long u128TryFromI8High(byte a0) {
+        return U128.tryFromI8(a0).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128TryFromI8Low(byte a0) {
+        return U128.tryFromI8(a0).unwrapOr(U128.MIN).low();
+    }
+
+    public static boolean u128TryFromI16IsOk(short a0) {
+        return U128.tryFromI16(a0).isOk();
+    }
+
+    public static long u128TryFromI16High(short a0) {
+        return U128.tryFromI16(a0).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128TryFromI16Low(short a0) {
+        return U128.tryFromI16(a0).unwrapOr(U128.MIN).low();
+    }
+
+    public static boolean u128TryFromI32IsOk(int a0) {
+        return U128.tryFromI32(a0).isOk();
+    }
+
+    public static long u128TryFromI32High(int a0) {
+        return U128.tryFromI32(a0).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128TryFromI32Low(int a0) {
+        return U128.tryFromI32(a0).unwrapOr(U128.MIN).low();
+    }
+
+    public static boolean u128TryFromI64IsOk(long a0) {
+        return U128.tryFromI64(a0).isOk();
+    }
+
+    public static long u128TryFromI64High(long a0) {
+        return U128.tryFromI64(a0).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128TryFromI64Low(long a0) {
+        return U128.tryFromI64(a0).unwrapOr(U128.MIN).low();
+    }
+
+    public static boolean u128TryFromIsizeIsOk(long a0) {
+        return U128.tryFromIsize(a0).isOk();
+    }
+
+    public static long u128TryFromIsizeHigh(long a0) {
+        return U128.tryFromIsize(a0).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128TryFromIsizeLow(long a0) {
+        return U128.tryFromIsize(a0).unwrapOr(U128.MIN).low();
+    }
+
+    public static boolean u128TryFromUsizeIsOk(long a0) {
+        return U128.tryFromUsize(a0).isOk();
+    }
+
+    public static long u128TryFromUsizeHigh(long a0) {
+        return U128.tryFromUsize(a0).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128TryFromUsizeLow(long a0) {
+        return U128.tryFromUsize(a0).unwrapOr(U128.MIN).low();
+    }
+
+    public static boolean u128TryFromI128IsOk(long a0h, long a0l) {
+        return U128.tryFromI128(I128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long u128TryFromI128High(long a0h, long a0l) {
+        return U128.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr(U128.MIN).high();
+    }
+
+    public static long u128TryFromI128Low(long a0h, long a0l) {
+        return U128.tryFromI128(I128.ofParts(a0h, a0l)).unwrapOr(U128.MIN).low();
+    }
+
     public static long i128WrappingAddHigh(long a0h, long a0l, long a1h, long a1l) {
         return I128.wrappingAdd(I128.ofParts(a0h, a0l), I128.ofParts(a1h, a1l)).high();
     }
@@ -9151,6 +10001,42 @@ public final class RustIntegers {
         return I128.fromU64(a0).low();
     }
 
+    public static boolean i128TryFromIsizeIsOk(long a0) {
+        return I128.tryFromIsize(a0).isOk();
+    }
+
+    public static long i128TryFromIsizeHigh(long a0) {
+        return I128.tryFromIsize(a0).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128TryFromIsizeLow(long a0) {
+        return I128.tryFromIsize(a0).unwrapOr(I128.MIN).low();
+    }
+
+    public static boolean i128TryFromUsizeIsOk(long a0) {
+        return I128.tryFromUsize(a0).isOk();
+    }
+
+    public static long i128TryFromUsizeHigh(long a0) {
+        return I128.tryFromUsize(a0).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128TryFromUsizeLow(long a0) {
+        return I128.tryFromUsize(a0).unwrapOr(I128.MIN).low();
+    }
+
+    public static boolean i128TryFromU128IsOk(long a0h, long a0l) {
+        return I128.tryFromU128(U128.ofParts(a0h, a0l)).isOk();
+    }
+
+    public static long i128TryFromU128High(long a0h, long a0l) {
+        return I128.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr(I128.MIN).high();
+    }
+
+    public static long i128TryFromU128Low(long a0h, long a0l) {
+        return I128.tryFromU128(U128.ofParts(a0h, a0l)).unwrapOr(I128.MIN).low();
+    }
+
     public static long durationNewSecs(long a0, int a1) {
         return Duration.new_(a0, a1).asSecs();
     }
@@ -9601,5 +10487,3697 @@ public final class RustIntegers {
 
     public static boolean orderingClampIsGt(int a0, int a1, int a2) {
         return I32.cmp(a0, 0).clamp(I32.cmp(a1, 0), I32.cmp(a2, 0)).isGt();
+    }
+
+    public static int saturatingi8CountOnes(byte a0) {
+        return new SaturatingI8(a0).countOnes();
+    }
+
+    public static int saturatingi8CountZeros(byte a0) {
+        return new SaturatingI8(a0).countZeros();
+    }
+
+    public static int saturatingi8LeadingZeros(byte a0) {
+        return new SaturatingI8(a0).leadingZeros();
+    }
+
+    public static int saturatingi8TrailingZeros(byte a0) {
+        return new SaturatingI8(a0).trailingZeros();
+    }
+
+    public static boolean saturatingi8IsNegative(byte a0) {
+        return new SaturatingI8(a0).isNegative();
+    }
+
+    public static boolean saturatingi8IsPositive(byte a0) {
+        return new SaturatingI8(a0).isPositive();
+    }
+
+    public static byte saturatingi8Signum(byte a0) {
+        return new SaturatingI8(a0).signum()._0();
+    }
+
+    public static byte saturatingi8ReverseBits(byte a0) {
+        return new SaturatingI8(a0).reverseBits()._0();
+    }
+
+    public static byte saturatingi8RotateLeft(byte a0, int a1) {
+        return new SaturatingI8(a0).rotateLeft(a1)._0();
+    }
+
+    public static byte saturatingi8RotateRight(byte a0, int a1) {
+        return new SaturatingI8(a0).rotateRight(a1)._0();
+    }
+
+    public static byte saturatingi8SwapBytes(byte a0) {
+        return new SaturatingI8(a0).swapBytes()._0();
+    }
+
+    public static byte saturatingi8ToBe(byte a0) {
+        return new SaturatingI8(a0).toBe()._0();
+    }
+
+    public static byte saturatingi8ToLe(byte a0) {
+        return new SaturatingI8(a0).toLe()._0();
+    }
+
+    public static byte saturatingi8FromBe(byte a0) {
+        return SaturatingI8.fromBe(new SaturatingI8(a0))._0();
+    }
+
+    public static byte saturatingi8FromLe(byte a0) {
+        return SaturatingI8.fromLe(new SaturatingI8(a0))._0();
+    }
+
+    public static byte saturatingi8Abs(byte a0) {
+        return new SaturatingI8(a0).abs()._0();
+    }
+
+    public static byte saturatingi8Pow(byte a0, int a1) {
+        return new SaturatingI8(a0).pow(a1)._0();
+    }
+
+    public static byte saturatingi8Add(byte a0, byte a1) {
+        return new SaturatingI8(a0).add(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Sub(byte a0, byte a1) {
+        return new SaturatingI8(a0).sub(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Mul(byte a0, byte a1) {
+        return new SaturatingI8(a0).mul(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Div(byte a0, byte a1) {
+        return new SaturatingI8(a0).div(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Rem(byte a0, byte a1) {
+        return new SaturatingI8(a0).rem(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Neg(byte a0) {
+        return new SaturatingI8(a0).neg()._0();
+    }
+
+    public static byte saturatingi8Not(byte a0) {
+        return new SaturatingI8(a0).not()._0();
+    }
+
+    public static byte saturatingi8Bitand(byte a0, byte a1) {
+        return new SaturatingI8(a0).bitand(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Bitor(byte a0, byte a1) {
+        return new SaturatingI8(a0).bitor(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Bitxor(byte a0, byte a1) {
+        return new SaturatingI8(a0).bitxor(new SaturatingI8(a1))._0();
+    }
+
+    public static boolean saturatingi8Eq(byte a0, byte a1) {
+        return new SaturatingI8(a0).eq(new SaturatingI8(a1));
+    }
+
+    public static boolean saturatingi8Ne(byte a0, byte a1) {
+        return new SaturatingI8(a0).ne(new SaturatingI8(a1));
+    }
+
+    public static boolean saturatingi8Lt(byte a0, byte a1) {
+        return new SaturatingI8(a0).lt(new SaturatingI8(a1));
+    }
+
+    public static boolean saturatingi8Le(byte a0, byte a1) {
+        return new SaturatingI8(a0).le(new SaturatingI8(a1));
+    }
+
+    public static boolean saturatingi8Gt(byte a0, byte a1) {
+        return new SaturatingI8(a0).gt(new SaturatingI8(a1));
+    }
+
+    public static boolean saturatingi8Ge(byte a0, byte a1) {
+        return new SaturatingI8(a0).ge(new SaturatingI8(a1));
+    }
+
+    public static boolean saturatingi8CmpIsLt(byte a0, byte a1) {
+        return new SaturatingI8(a0).cmp(new SaturatingI8(a1)).isLt();
+    }
+
+    public static boolean saturatingi8CmpIsGt(byte a0, byte a1) {
+        return new SaturatingI8(a0).cmp(new SaturatingI8(a1)).isGt();
+    }
+
+    public static byte saturatingi8Max(byte a0, byte a1) {
+        return new SaturatingI8(a0).max(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Min(byte a0, byte a1) {
+        return new SaturatingI8(a0).min(new SaturatingI8(a1))._0();
+    }
+
+    public static byte saturatingi8Clamp(byte a0, byte a1, byte a2) {
+        return new SaturatingI8(a0).clamp(new SaturatingI8(a1), new SaturatingI8(a2))._0();
+    }
+
+    public static byte saturatingi8Clone(byte a0) {
+        return new SaturatingI8(a0).clone()._0();
+    }
+
+    public static byte saturatingi8Default() {
+        return SaturatingI8.default_()._0();
+    }
+
+    public static int saturatingi16CountOnes(short a0) {
+        return new SaturatingI16(a0).countOnes();
+    }
+
+    public static int saturatingi16CountZeros(short a0) {
+        return new SaturatingI16(a0).countZeros();
+    }
+
+    public static int saturatingi16LeadingZeros(short a0) {
+        return new SaturatingI16(a0).leadingZeros();
+    }
+
+    public static int saturatingi16TrailingZeros(short a0) {
+        return new SaturatingI16(a0).trailingZeros();
+    }
+
+    public static boolean saturatingi16IsNegative(short a0) {
+        return new SaturatingI16(a0).isNegative();
+    }
+
+    public static boolean saturatingi16IsPositive(short a0) {
+        return new SaturatingI16(a0).isPositive();
+    }
+
+    public static short saturatingi16Signum(short a0) {
+        return new SaturatingI16(a0).signum()._0();
+    }
+
+    public static short saturatingi16ReverseBits(short a0) {
+        return new SaturatingI16(a0).reverseBits()._0();
+    }
+
+    public static short saturatingi16RotateLeft(short a0, int a1) {
+        return new SaturatingI16(a0).rotateLeft(a1)._0();
+    }
+
+    public static short saturatingi16RotateRight(short a0, int a1) {
+        return new SaturatingI16(a0).rotateRight(a1)._0();
+    }
+
+    public static short saturatingi16SwapBytes(short a0) {
+        return new SaturatingI16(a0).swapBytes()._0();
+    }
+
+    public static short saturatingi16ToBe(short a0) {
+        return new SaturatingI16(a0).toBe()._0();
+    }
+
+    public static short saturatingi16ToLe(short a0) {
+        return new SaturatingI16(a0).toLe()._0();
+    }
+
+    public static short saturatingi16FromBe(short a0) {
+        return SaturatingI16.fromBe(new SaturatingI16(a0))._0();
+    }
+
+    public static short saturatingi16FromLe(short a0) {
+        return SaturatingI16.fromLe(new SaturatingI16(a0))._0();
+    }
+
+    public static short saturatingi16Abs(short a0) {
+        return new SaturatingI16(a0).abs()._0();
+    }
+
+    public static short saturatingi16Pow(short a0, int a1) {
+        return new SaturatingI16(a0).pow(a1)._0();
+    }
+
+    public static short saturatingi16Add(short a0, short a1) {
+        return new SaturatingI16(a0).add(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Sub(short a0, short a1) {
+        return new SaturatingI16(a0).sub(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Mul(short a0, short a1) {
+        return new SaturatingI16(a0).mul(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Div(short a0, short a1) {
+        return new SaturatingI16(a0).div(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Rem(short a0, short a1) {
+        return new SaturatingI16(a0).rem(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Neg(short a0) {
+        return new SaturatingI16(a0).neg()._0();
+    }
+
+    public static short saturatingi16Not(short a0) {
+        return new SaturatingI16(a0).not()._0();
+    }
+
+    public static short saturatingi16Bitand(short a0, short a1) {
+        return new SaturatingI16(a0).bitand(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Bitor(short a0, short a1) {
+        return new SaturatingI16(a0).bitor(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Bitxor(short a0, short a1) {
+        return new SaturatingI16(a0).bitxor(new SaturatingI16(a1))._0();
+    }
+
+    public static boolean saturatingi16Eq(short a0, short a1) {
+        return new SaturatingI16(a0).eq(new SaturatingI16(a1));
+    }
+
+    public static boolean saturatingi16Ne(short a0, short a1) {
+        return new SaturatingI16(a0).ne(new SaturatingI16(a1));
+    }
+
+    public static boolean saturatingi16Lt(short a0, short a1) {
+        return new SaturatingI16(a0).lt(new SaturatingI16(a1));
+    }
+
+    public static boolean saturatingi16Le(short a0, short a1) {
+        return new SaturatingI16(a0).le(new SaturatingI16(a1));
+    }
+
+    public static boolean saturatingi16Gt(short a0, short a1) {
+        return new SaturatingI16(a0).gt(new SaturatingI16(a1));
+    }
+
+    public static boolean saturatingi16Ge(short a0, short a1) {
+        return new SaturatingI16(a0).ge(new SaturatingI16(a1));
+    }
+
+    public static boolean saturatingi16CmpIsLt(short a0, short a1) {
+        return new SaturatingI16(a0).cmp(new SaturatingI16(a1)).isLt();
+    }
+
+    public static boolean saturatingi16CmpIsGt(short a0, short a1) {
+        return new SaturatingI16(a0).cmp(new SaturatingI16(a1)).isGt();
+    }
+
+    public static short saturatingi16Max(short a0, short a1) {
+        return new SaturatingI16(a0).max(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Min(short a0, short a1) {
+        return new SaturatingI16(a0).min(new SaturatingI16(a1))._0();
+    }
+
+    public static short saturatingi16Clamp(short a0, short a1, short a2) {
+        return new SaturatingI16(a0).clamp(new SaturatingI16(a1), new SaturatingI16(a2))._0();
+    }
+
+    public static short saturatingi16Clone(short a0) {
+        return new SaturatingI16(a0).clone()._0();
+    }
+
+    public static short saturatingi16Default() {
+        return SaturatingI16.default_()._0();
+    }
+
+    public static int saturatingi32CountOnes(int a0) {
+        return new SaturatingI32(a0).countOnes();
+    }
+
+    public static int saturatingi32CountZeros(int a0) {
+        return new SaturatingI32(a0).countZeros();
+    }
+
+    public static int saturatingi32LeadingZeros(int a0) {
+        return new SaturatingI32(a0).leadingZeros();
+    }
+
+    public static int saturatingi32TrailingZeros(int a0) {
+        return new SaturatingI32(a0).trailingZeros();
+    }
+
+    public static boolean saturatingi32IsNegative(int a0) {
+        return new SaturatingI32(a0).isNegative();
+    }
+
+    public static boolean saturatingi32IsPositive(int a0) {
+        return new SaturatingI32(a0).isPositive();
+    }
+
+    public static int saturatingi32Signum(int a0) {
+        return new SaturatingI32(a0).signum()._0();
+    }
+
+    public static int saturatingi32ReverseBits(int a0) {
+        return new SaturatingI32(a0).reverseBits()._0();
+    }
+
+    public static int saturatingi32RotateLeft(int a0, int a1) {
+        return new SaturatingI32(a0).rotateLeft(a1)._0();
+    }
+
+    public static int saturatingi32RotateRight(int a0, int a1) {
+        return new SaturatingI32(a0).rotateRight(a1)._0();
+    }
+
+    public static int saturatingi32SwapBytes(int a0) {
+        return new SaturatingI32(a0).swapBytes()._0();
+    }
+
+    public static int saturatingi32ToBe(int a0) {
+        return new SaturatingI32(a0).toBe()._0();
+    }
+
+    public static int saturatingi32ToLe(int a0) {
+        return new SaturatingI32(a0).toLe()._0();
+    }
+
+    public static int saturatingi32FromBe(int a0) {
+        return SaturatingI32.fromBe(new SaturatingI32(a0))._0();
+    }
+
+    public static int saturatingi32FromLe(int a0) {
+        return SaturatingI32.fromLe(new SaturatingI32(a0))._0();
+    }
+
+    public static int saturatingi32Abs(int a0) {
+        return new SaturatingI32(a0).abs()._0();
+    }
+
+    public static int saturatingi32Pow(int a0, int a1) {
+        return new SaturatingI32(a0).pow(a1)._0();
+    }
+
+    public static int saturatingi32Add(int a0, int a1) {
+        return new SaturatingI32(a0).add(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Sub(int a0, int a1) {
+        return new SaturatingI32(a0).sub(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Mul(int a0, int a1) {
+        return new SaturatingI32(a0).mul(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Div(int a0, int a1) {
+        return new SaturatingI32(a0).div(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Rem(int a0, int a1) {
+        return new SaturatingI32(a0).rem(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Neg(int a0) {
+        return new SaturatingI32(a0).neg()._0();
+    }
+
+    public static int saturatingi32Not(int a0) {
+        return new SaturatingI32(a0).not()._0();
+    }
+
+    public static int saturatingi32Bitand(int a0, int a1) {
+        return new SaturatingI32(a0).bitand(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Bitor(int a0, int a1) {
+        return new SaturatingI32(a0).bitor(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Bitxor(int a0, int a1) {
+        return new SaturatingI32(a0).bitxor(new SaturatingI32(a1))._0();
+    }
+
+    public static boolean saturatingi32Eq(int a0, int a1) {
+        return new SaturatingI32(a0).eq(new SaturatingI32(a1));
+    }
+
+    public static boolean saturatingi32Ne(int a0, int a1) {
+        return new SaturatingI32(a0).ne(new SaturatingI32(a1));
+    }
+
+    public static boolean saturatingi32Lt(int a0, int a1) {
+        return new SaturatingI32(a0).lt(new SaturatingI32(a1));
+    }
+
+    public static boolean saturatingi32Le(int a0, int a1) {
+        return new SaturatingI32(a0).le(new SaturatingI32(a1));
+    }
+
+    public static boolean saturatingi32Gt(int a0, int a1) {
+        return new SaturatingI32(a0).gt(new SaturatingI32(a1));
+    }
+
+    public static boolean saturatingi32Ge(int a0, int a1) {
+        return new SaturatingI32(a0).ge(new SaturatingI32(a1));
+    }
+
+    public static boolean saturatingi32CmpIsLt(int a0, int a1) {
+        return new SaturatingI32(a0).cmp(new SaturatingI32(a1)).isLt();
+    }
+
+    public static boolean saturatingi32CmpIsGt(int a0, int a1) {
+        return new SaturatingI32(a0).cmp(new SaturatingI32(a1)).isGt();
+    }
+
+    public static int saturatingi32Max(int a0, int a1) {
+        return new SaturatingI32(a0).max(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Min(int a0, int a1) {
+        return new SaturatingI32(a0).min(new SaturatingI32(a1))._0();
+    }
+
+    public static int saturatingi32Clamp(int a0, int a1, int a2) {
+        return new SaturatingI32(a0).clamp(new SaturatingI32(a1), new SaturatingI32(a2))._0();
+    }
+
+    public static int saturatingi32Clone(int a0) {
+        return new SaturatingI32(a0).clone()._0();
+    }
+
+    public static int saturatingi32Default() {
+        return SaturatingI32.default_()._0();
+    }
+
+    public static int saturatingi64CountOnes(long a0) {
+        return new SaturatingI64(a0).countOnes();
+    }
+
+    public static int saturatingi64CountZeros(long a0) {
+        return new SaturatingI64(a0).countZeros();
+    }
+
+    public static int saturatingi64LeadingZeros(long a0) {
+        return new SaturatingI64(a0).leadingZeros();
+    }
+
+    public static int saturatingi64TrailingZeros(long a0) {
+        return new SaturatingI64(a0).trailingZeros();
+    }
+
+    public static boolean saturatingi64IsNegative(long a0) {
+        return new SaturatingI64(a0).isNegative();
+    }
+
+    public static boolean saturatingi64IsPositive(long a0) {
+        return new SaturatingI64(a0).isPositive();
+    }
+
+    public static long saturatingi64Signum(long a0) {
+        return new SaturatingI64(a0).signum()._0();
+    }
+
+    public static long saturatingi64ReverseBits(long a0) {
+        return new SaturatingI64(a0).reverseBits()._0();
+    }
+
+    public static long saturatingi64RotateLeft(long a0, int a1) {
+        return new SaturatingI64(a0).rotateLeft(a1)._0();
+    }
+
+    public static long saturatingi64RotateRight(long a0, int a1) {
+        return new SaturatingI64(a0).rotateRight(a1)._0();
+    }
+
+    public static long saturatingi64SwapBytes(long a0) {
+        return new SaturatingI64(a0).swapBytes()._0();
+    }
+
+    public static long saturatingi64ToBe(long a0) {
+        return new SaturatingI64(a0).toBe()._0();
+    }
+
+    public static long saturatingi64ToLe(long a0) {
+        return new SaturatingI64(a0).toLe()._0();
+    }
+
+    public static long saturatingi64FromBe(long a0) {
+        return SaturatingI64.fromBe(new SaturatingI64(a0))._0();
+    }
+
+    public static long saturatingi64FromLe(long a0) {
+        return SaturatingI64.fromLe(new SaturatingI64(a0))._0();
+    }
+
+    public static long saturatingi64Abs(long a0) {
+        return new SaturatingI64(a0).abs()._0();
+    }
+
+    public static long saturatingi64Pow(long a0, int a1) {
+        return new SaturatingI64(a0).pow(a1)._0();
+    }
+
+    public static long saturatingi64Add(long a0, long a1) {
+        return new SaturatingI64(a0).add(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Sub(long a0, long a1) {
+        return new SaturatingI64(a0).sub(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Mul(long a0, long a1) {
+        return new SaturatingI64(a0).mul(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Div(long a0, long a1) {
+        return new SaturatingI64(a0).div(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Rem(long a0, long a1) {
+        return new SaturatingI64(a0).rem(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Neg(long a0) {
+        return new SaturatingI64(a0).neg()._0();
+    }
+
+    public static long saturatingi64Not(long a0) {
+        return new SaturatingI64(a0).not()._0();
+    }
+
+    public static long saturatingi64Bitand(long a0, long a1) {
+        return new SaturatingI64(a0).bitand(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Bitor(long a0, long a1) {
+        return new SaturatingI64(a0).bitor(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Bitxor(long a0, long a1) {
+        return new SaturatingI64(a0).bitxor(new SaturatingI64(a1))._0();
+    }
+
+    public static boolean saturatingi64Eq(long a0, long a1) {
+        return new SaturatingI64(a0).eq(new SaturatingI64(a1));
+    }
+
+    public static boolean saturatingi64Ne(long a0, long a1) {
+        return new SaturatingI64(a0).ne(new SaturatingI64(a1));
+    }
+
+    public static boolean saturatingi64Lt(long a0, long a1) {
+        return new SaturatingI64(a0).lt(new SaturatingI64(a1));
+    }
+
+    public static boolean saturatingi64Le(long a0, long a1) {
+        return new SaturatingI64(a0).le(new SaturatingI64(a1));
+    }
+
+    public static boolean saturatingi64Gt(long a0, long a1) {
+        return new SaturatingI64(a0).gt(new SaturatingI64(a1));
+    }
+
+    public static boolean saturatingi64Ge(long a0, long a1) {
+        return new SaturatingI64(a0).ge(new SaturatingI64(a1));
+    }
+
+    public static boolean saturatingi64CmpIsLt(long a0, long a1) {
+        return new SaturatingI64(a0).cmp(new SaturatingI64(a1)).isLt();
+    }
+
+    public static boolean saturatingi64CmpIsGt(long a0, long a1) {
+        return new SaturatingI64(a0).cmp(new SaturatingI64(a1)).isGt();
+    }
+
+    public static long saturatingi64Max(long a0, long a1) {
+        return new SaturatingI64(a0).max(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Min(long a0, long a1) {
+        return new SaturatingI64(a0).min(new SaturatingI64(a1))._0();
+    }
+
+    public static long saturatingi64Clamp(long a0, long a1, long a2) {
+        return new SaturatingI64(a0).clamp(new SaturatingI64(a1), new SaturatingI64(a2))._0();
+    }
+
+    public static long saturatingi64Clone(long a0) {
+        return new SaturatingI64(a0).clone()._0();
+    }
+
+    public static long saturatingi64Default() {
+        return SaturatingI64.default_()._0();
+    }
+
+    public static int saturatingisizeCountOnes(long a0) {
+        return new SaturatingISize(a0).countOnes();
+    }
+
+    public static int saturatingisizeCountZeros(long a0) {
+        return new SaturatingISize(a0).countZeros();
+    }
+
+    public static int saturatingisizeLeadingZeros(long a0) {
+        return new SaturatingISize(a0).leadingZeros();
+    }
+
+    public static int saturatingisizeTrailingZeros(long a0) {
+        return new SaturatingISize(a0).trailingZeros();
+    }
+
+    public static boolean saturatingisizeIsNegative(long a0) {
+        return new SaturatingISize(a0).isNegative();
+    }
+
+    public static boolean saturatingisizeIsPositive(long a0) {
+        return new SaturatingISize(a0).isPositive();
+    }
+
+    public static long saturatingisizeSignum(long a0) {
+        return new SaturatingISize(a0).signum()._0();
+    }
+
+    public static long saturatingisizeReverseBits(long a0) {
+        return new SaturatingISize(a0).reverseBits()._0();
+    }
+
+    public static long saturatingisizeRotateLeft(long a0, int a1) {
+        return new SaturatingISize(a0).rotateLeft(a1)._0();
+    }
+
+    public static long saturatingisizeRotateRight(long a0, int a1) {
+        return new SaturatingISize(a0).rotateRight(a1)._0();
+    }
+
+    public static long saturatingisizeSwapBytes(long a0) {
+        return new SaturatingISize(a0).swapBytes()._0();
+    }
+
+    public static long saturatingisizeToBe(long a0) {
+        return new SaturatingISize(a0).toBe()._0();
+    }
+
+    public static long saturatingisizeToLe(long a0) {
+        return new SaturatingISize(a0).toLe()._0();
+    }
+
+    public static long saturatingisizeFromBe(long a0) {
+        return SaturatingISize.fromBe(new SaturatingISize(a0))._0();
+    }
+
+    public static long saturatingisizeFromLe(long a0) {
+        return SaturatingISize.fromLe(new SaturatingISize(a0))._0();
+    }
+
+    public static long saturatingisizeAbs(long a0) {
+        return new SaturatingISize(a0).abs()._0();
+    }
+
+    public static long saturatingisizePow(long a0, int a1) {
+        return new SaturatingISize(a0).pow(a1)._0();
+    }
+
+    public static long saturatingisizeAdd(long a0, long a1) {
+        return new SaturatingISize(a0).add(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeSub(long a0, long a1) {
+        return new SaturatingISize(a0).sub(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeMul(long a0, long a1) {
+        return new SaturatingISize(a0).mul(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeDiv(long a0, long a1) {
+        return new SaturatingISize(a0).div(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeRem(long a0, long a1) {
+        return new SaturatingISize(a0).rem(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeNeg(long a0) {
+        return new SaturatingISize(a0).neg()._0();
+    }
+
+    public static long saturatingisizeNot(long a0) {
+        return new SaturatingISize(a0).not()._0();
+    }
+
+    public static long saturatingisizeBitand(long a0, long a1) {
+        return new SaturatingISize(a0).bitand(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeBitor(long a0, long a1) {
+        return new SaturatingISize(a0).bitor(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeBitxor(long a0, long a1) {
+        return new SaturatingISize(a0).bitxor(new SaturatingISize(a1))._0();
+    }
+
+    public static boolean saturatingisizeEq(long a0, long a1) {
+        return new SaturatingISize(a0).eq(new SaturatingISize(a1));
+    }
+
+    public static boolean saturatingisizeNe(long a0, long a1) {
+        return new SaturatingISize(a0).ne(new SaturatingISize(a1));
+    }
+
+    public static boolean saturatingisizeLt(long a0, long a1) {
+        return new SaturatingISize(a0).lt(new SaturatingISize(a1));
+    }
+
+    public static boolean saturatingisizeLe(long a0, long a1) {
+        return new SaturatingISize(a0).le(new SaturatingISize(a1));
+    }
+
+    public static boolean saturatingisizeGt(long a0, long a1) {
+        return new SaturatingISize(a0).gt(new SaturatingISize(a1));
+    }
+
+    public static boolean saturatingisizeGe(long a0, long a1) {
+        return new SaturatingISize(a0).ge(new SaturatingISize(a1));
+    }
+
+    public static boolean saturatingisizeCmpIsLt(long a0, long a1) {
+        return new SaturatingISize(a0).cmp(new SaturatingISize(a1)).isLt();
+    }
+
+    public static boolean saturatingisizeCmpIsGt(long a0, long a1) {
+        return new SaturatingISize(a0).cmp(new SaturatingISize(a1)).isGt();
+    }
+
+    public static long saturatingisizeMax(long a0, long a1) {
+        return new SaturatingISize(a0).max(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeMin(long a0, long a1) {
+        return new SaturatingISize(a0).min(new SaturatingISize(a1))._0();
+    }
+
+    public static long saturatingisizeClamp(long a0, long a1, long a2) {
+        return new SaturatingISize(a0).clamp(new SaturatingISize(a1), new SaturatingISize(a2))._0();
+    }
+
+    public static long saturatingisizeClone(long a0) {
+        return new SaturatingISize(a0).clone()._0();
+    }
+
+    public static long saturatingisizeDefault() {
+        return SaturatingISize.default_()._0();
+    }
+
+    public static int saturatingu8CountOnes(byte a0) {
+        return new SaturatingU8(a0).countOnes();
+    }
+
+    public static int saturatingu8CountZeros(byte a0) {
+        return new SaturatingU8(a0).countZeros();
+    }
+
+    public static int saturatingu8LeadingZeros(byte a0) {
+        return new SaturatingU8(a0).leadingZeros();
+    }
+
+    public static int saturatingu8TrailingZeros(byte a0) {
+        return new SaturatingU8(a0).trailingZeros();
+    }
+
+    public static byte saturatingu8ReverseBits(byte a0) {
+        return new SaturatingU8(a0).reverseBits()._0();
+    }
+
+    public static byte saturatingu8RotateLeft(byte a0, int a1) {
+        return new SaturatingU8(a0).rotateLeft(a1)._0();
+    }
+
+    public static byte saturatingu8RotateRight(byte a0, int a1) {
+        return new SaturatingU8(a0).rotateRight(a1)._0();
+    }
+
+    public static byte saturatingu8SwapBytes(byte a0) {
+        return new SaturatingU8(a0).swapBytes()._0();
+    }
+
+    public static byte saturatingu8ToBe(byte a0) {
+        return new SaturatingU8(a0).toBe()._0();
+    }
+
+    public static byte saturatingu8ToLe(byte a0) {
+        return new SaturatingU8(a0).toLe()._0();
+    }
+
+    public static byte saturatingu8FromBe(byte a0) {
+        return SaturatingU8.fromBe(new SaturatingU8(a0))._0();
+    }
+
+    public static byte saturatingu8FromLe(byte a0) {
+        return SaturatingU8.fromLe(new SaturatingU8(a0))._0();
+    }
+
+    public static byte saturatingu8Pow(byte a0, int a1) {
+        return new SaturatingU8(a0).pow(a1)._0();
+    }
+
+    public static byte saturatingu8Add(byte a0, byte a1) {
+        return new SaturatingU8(a0).add(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Sub(byte a0, byte a1) {
+        return new SaturatingU8(a0).sub(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Mul(byte a0, byte a1) {
+        return new SaturatingU8(a0).mul(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Div(byte a0, byte a1) {
+        return new SaturatingU8(a0).div(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Rem(byte a0, byte a1) {
+        return new SaturatingU8(a0).rem(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Not(byte a0) {
+        return new SaturatingU8(a0).not()._0();
+    }
+
+    public static byte saturatingu8Bitand(byte a0, byte a1) {
+        return new SaturatingU8(a0).bitand(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Bitor(byte a0, byte a1) {
+        return new SaturatingU8(a0).bitor(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Bitxor(byte a0, byte a1) {
+        return new SaturatingU8(a0).bitxor(new SaturatingU8(a1))._0();
+    }
+
+    public static boolean saturatingu8Eq(byte a0, byte a1) {
+        return new SaturatingU8(a0).eq(new SaturatingU8(a1));
+    }
+
+    public static boolean saturatingu8Ne(byte a0, byte a1) {
+        return new SaturatingU8(a0).ne(new SaturatingU8(a1));
+    }
+
+    public static boolean saturatingu8Lt(byte a0, byte a1) {
+        return new SaturatingU8(a0).lt(new SaturatingU8(a1));
+    }
+
+    public static boolean saturatingu8Le(byte a0, byte a1) {
+        return new SaturatingU8(a0).le(new SaturatingU8(a1));
+    }
+
+    public static boolean saturatingu8Gt(byte a0, byte a1) {
+        return new SaturatingU8(a0).gt(new SaturatingU8(a1));
+    }
+
+    public static boolean saturatingu8Ge(byte a0, byte a1) {
+        return new SaturatingU8(a0).ge(new SaturatingU8(a1));
+    }
+
+    public static boolean saturatingu8CmpIsLt(byte a0, byte a1) {
+        return new SaturatingU8(a0).cmp(new SaturatingU8(a1)).isLt();
+    }
+
+    public static boolean saturatingu8CmpIsGt(byte a0, byte a1) {
+        return new SaturatingU8(a0).cmp(new SaturatingU8(a1)).isGt();
+    }
+
+    public static byte saturatingu8Max(byte a0, byte a1) {
+        return new SaturatingU8(a0).max(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Min(byte a0, byte a1) {
+        return new SaturatingU8(a0).min(new SaturatingU8(a1))._0();
+    }
+
+    public static byte saturatingu8Clamp(byte a0, byte a1, byte a2) {
+        return new SaturatingU8(a0).clamp(new SaturatingU8(a1), new SaturatingU8(a2))._0();
+    }
+
+    public static byte saturatingu8Clone(byte a0) {
+        return new SaturatingU8(a0).clone()._0();
+    }
+
+    public static byte saturatingu8Default() {
+        return SaturatingU8.default_()._0();
+    }
+
+    public static int saturatingu16CountOnes(char a0) {
+        return new SaturatingU16(a0).countOnes();
+    }
+
+    public static int saturatingu16CountZeros(char a0) {
+        return new SaturatingU16(a0).countZeros();
+    }
+
+    public static int saturatingu16LeadingZeros(char a0) {
+        return new SaturatingU16(a0).leadingZeros();
+    }
+
+    public static int saturatingu16TrailingZeros(char a0) {
+        return new SaturatingU16(a0).trailingZeros();
+    }
+
+    public static char saturatingu16ReverseBits(char a0) {
+        return new SaturatingU16(a0).reverseBits()._0();
+    }
+
+    public static char saturatingu16RotateLeft(char a0, int a1) {
+        return new SaturatingU16(a0).rotateLeft(a1)._0();
+    }
+
+    public static char saturatingu16RotateRight(char a0, int a1) {
+        return new SaturatingU16(a0).rotateRight(a1)._0();
+    }
+
+    public static char saturatingu16SwapBytes(char a0) {
+        return new SaturatingU16(a0).swapBytes()._0();
+    }
+
+    public static char saturatingu16ToBe(char a0) {
+        return new SaturatingU16(a0).toBe()._0();
+    }
+
+    public static char saturatingu16ToLe(char a0) {
+        return new SaturatingU16(a0).toLe()._0();
+    }
+
+    public static char saturatingu16FromBe(char a0) {
+        return SaturatingU16.fromBe(new SaturatingU16(a0))._0();
+    }
+
+    public static char saturatingu16FromLe(char a0) {
+        return SaturatingU16.fromLe(new SaturatingU16(a0))._0();
+    }
+
+    public static char saturatingu16Pow(char a0, int a1) {
+        return new SaturatingU16(a0).pow(a1)._0();
+    }
+
+    public static char saturatingu16Add(char a0, char a1) {
+        return new SaturatingU16(a0).add(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Sub(char a0, char a1) {
+        return new SaturatingU16(a0).sub(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Mul(char a0, char a1) {
+        return new SaturatingU16(a0).mul(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Div(char a0, char a1) {
+        return new SaturatingU16(a0).div(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Rem(char a0, char a1) {
+        return new SaturatingU16(a0).rem(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Not(char a0) {
+        return new SaturatingU16(a0).not()._0();
+    }
+
+    public static char saturatingu16Bitand(char a0, char a1) {
+        return new SaturatingU16(a0).bitand(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Bitor(char a0, char a1) {
+        return new SaturatingU16(a0).bitor(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Bitxor(char a0, char a1) {
+        return new SaturatingU16(a0).bitxor(new SaturatingU16(a1))._0();
+    }
+
+    public static boolean saturatingu16Eq(char a0, char a1) {
+        return new SaturatingU16(a0).eq(new SaturatingU16(a1));
+    }
+
+    public static boolean saturatingu16Ne(char a0, char a1) {
+        return new SaturatingU16(a0).ne(new SaturatingU16(a1));
+    }
+
+    public static boolean saturatingu16Lt(char a0, char a1) {
+        return new SaturatingU16(a0).lt(new SaturatingU16(a1));
+    }
+
+    public static boolean saturatingu16Le(char a0, char a1) {
+        return new SaturatingU16(a0).le(new SaturatingU16(a1));
+    }
+
+    public static boolean saturatingu16Gt(char a0, char a1) {
+        return new SaturatingU16(a0).gt(new SaturatingU16(a1));
+    }
+
+    public static boolean saturatingu16Ge(char a0, char a1) {
+        return new SaturatingU16(a0).ge(new SaturatingU16(a1));
+    }
+
+    public static boolean saturatingu16CmpIsLt(char a0, char a1) {
+        return new SaturatingU16(a0).cmp(new SaturatingU16(a1)).isLt();
+    }
+
+    public static boolean saturatingu16CmpIsGt(char a0, char a1) {
+        return new SaturatingU16(a0).cmp(new SaturatingU16(a1)).isGt();
+    }
+
+    public static char saturatingu16Max(char a0, char a1) {
+        return new SaturatingU16(a0).max(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Min(char a0, char a1) {
+        return new SaturatingU16(a0).min(new SaturatingU16(a1))._0();
+    }
+
+    public static char saturatingu16Clamp(char a0, char a1, char a2) {
+        return new SaturatingU16(a0).clamp(new SaturatingU16(a1), new SaturatingU16(a2))._0();
+    }
+
+    public static char saturatingu16Clone(char a0) {
+        return new SaturatingU16(a0).clone()._0();
+    }
+
+    public static char saturatingu16Default() {
+        return SaturatingU16.default_()._0();
+    }
+
+    public static int saturatingu32CountOnes(int a0) {
+        return new SaturatingU32(a0).countOnes();
+    }
+
+    public static int saturatingu32CountZeros(int a0) {
+        return new SaturatingU32(a0).countZeros();
+    }
+
+    public static int saturatingu32LeadingZeros(int a0) {
+        return new SaturatingU32(a0).leadingZeros();
+    }
+
+    public static int saturatingu32TrailingZeros(int a0) {
+        return new SaturatingU32(a0).trailingZeros();
+    }
+
+    public static int saturatingu32ReverseBits(int a0) {
+        return new SaturatingU32(a0).reverseBits()._0();
+    }
+
+    public static int saturatingu32RotateLeft(int a0, int a1) {
+        return new SaturatingU32(a0).rotateLeft(a1)._0();
+    }
+
+    public static int saturatingu32RotateRight(int a0, int a1) {
+        return new SaturatingU32(a0).rotateRight(a1)._0();
+    }
+
+    public static int saturatingu32SwapBytes(int a0) {
+        return new SaturatingU32(a0).swapBytes()._0();
+    }
+
+    public static int saturatingu32ToBe(int a0) {
+        return new SaturatingU32(a0).toBe()._0();
+    }
+
+    public static int saturatingu32ToLe(int a0) {
+        return new SaturatingU32(a0).toLe()._0();
+    }
+
+    public static int saturatingu32FromBe(int a0) {
+        return SaturatingU32.fromBe(new SaturatingU32(a0))._0();
+    }
+
+    public static int saturatingu32FromLe(int a0) {
+        return SaturatingU32.fromLe(new SaturatingU32(a0))._0();
+    }
+
+    public static int saturatingu32Pow(int a0, int a1) {
+        return new SaturatingU32(a0).pow(a1)._0();
+    }
+
+    public static int saturatingu32Add(int a0, int a1) {
+        return new SaturatingU32(a0).add(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Sub(int a0, int a1) {
+        return new SaturatingU32(a0).sub(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Mul(int a0, int a1) {
+        return new SaturatingU32(a0).mul(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Div(int a0, int a1) {
+        return new SaturatingU32(a0).div(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Rem(int a0, int a1) {
+        return new SaturatingU32(a0).rem(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Not(int a0) {
+        return new SaturatingU32(a0).not()._0();
+    }
+
+    public static int saturatingu32Bitand(int a0, int a1) {
+        return new SaturatingU32(a0).bitand(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Bitor(int a0, int a1) {
+        return new SaturatingU32(a0).bitor(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Bitxor(int a0, int a1) {
+        return new SaturatingU32(a0).bitxor(new SaturatingU32(a1))._0();
+    }
+
+    public static boolean saturatingu32Eq(int a0, int a1) {
+        return new SaturatingU32(a0).eq(new SaturatingU32(a1));
+    }
+
+    public static boolean saturatingu32Ne(int a0, int a1) {
+        return new SaturatingU32(a0).ne(new SaturatingU32(a1));
+    }
+
+    public static boolean saturatingu32Lt(int a0, int a1) {
+        return new SaturatingU32(a0).lt(new SaturatingU32(a1));
+    }
+
+    public static boolean saturatingu32Le(int a0, int a1) {
+        return new SaturatingU32(a0).le(new SaturatingU32(a1));
+    }
+
+    public static boolean saturatingu32Gt(int a0, int a1) {
+        return new SaturatingU32(a0).gt(new SaturatingU32(a1));
+    }
+
+    public static boolean saturatingu32Ge(int a0, int a1) {
+        return new SaturatingU32(a0).ge(new SaturatingU32(a1));
+    }
+
+    public static boolean saturatingu32CmpIsLt(int a0, int a1) {
+        return new SaturatingU32(a0).cmp(new SaturatingU32(a1)).isLt();
+    }
+
+    public static boolean saturatingu32CmpIsGt(int a0, int a1) {
+        return new SaturatingU32(a0).cmp(new SaturatingU32(a1)).isGt();
+    }
+
+    public static int saturatingu32Max(int a0, int a1) {
+        return new SaturatingU32(a0).max(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Min(int a0, int a1) {
+        return new SaturatingU32(a0).min(new SaturatingU32(a1))._0();
+    }
+
+    public static int saturatingu32Clamp(int a0, int a1, int a2) {
+        return new SaturatingU32(a0).clamp(new SaturatingU32(a1), new SaturatingU32(a2))._0();
+    }
+
+    public static int saturatingu32Clone(int a0) {
+        return new SaturatingU32(a0).clone()._0();
+    }
+
+    public static int saturatingu32Default() {
+        return SaturatingU32.default_()._0();
+    }
+
+    public static int saturatingu64CountOnes(long a0) {
+        return new SaturatingU64(a0).countOnes();
+    }
+
+    public static int saturatingu64CountZeros(long a0) {
+        return new SaturatingU64(a0).countZeros();
+    }
+
+    public static int saturatingu64LeadingZeros(long a0) {
+        return new SaturatingU64(a0).leadingZeros();
+    }
+
+    public static int saturatingu64TrailingZeros(long a0) {
+        return new SaturatingU64(a0).trailingZeros();
+    }
+
+    public static long saturatingu64ReverseBits(long a0) {
+        return new SaturatingU64(a0).reverseBits()._0();
+    }
+
+    public static long saturatingu64RotateLeft(long a0, int a1) {
+        return new SaturatingU64(a0).rotateLeft(a1)._0();
+    }
+
+    public static long saturatingu64RotateRight(long a0, int a1) {
+        return new SaturatingU64(a0).rotateRight(a1)._0();
+    }
+
+    public static long saturatingu64SwapBytes(long a0) {
+        return new SaturatingU64(a0).swapBytes()._0();
+    }
+
+    public static long saturatingu64ToBe(long a0) {
+        return new SaturatingU64(a0).toBe()._0();
+    }
+
+    public static long saturatingu64ToLe(long a0) {
+        return new SaturatingU64(a0).toLe()._0();
+    }
+
+    public static long saturatingu64FromBe(long a0) {
+        return SaturatingU64.fromBe(new SaturatingU64(a0))._0();
+    }
+
+    public static long saturatingu64FromLe(long a0) {
+        return SaturatingU64.fromLe(new SaturatingU64(a0))._0();
+    }
+
+    public static long saturatingu64Pow(long a0, int a1) {
+        return new SaturatingU64(a0).pow(a1)._0();
+    }
+
+    public static long saturatingu64Add(long a0, long a1) {
+        return new SaturatingU64(a0).add(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Sub(long a0, long a1) {
+        return new SaturatingU64(a0).sub(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Mul(long a0, long a1) {
+        return new SaturatingU64(a0).mul(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Div(long a0, long a1) {
+        return new SaturatingU64(a0).div(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Rem(long a0, long a1) {
+        return new SaturatingU64(a0).rem(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Not(long a0) {
+        return new SaturatingU64(a0).not()._0();
+    }
+
+    public static long saturatingu64Bitand(long a0, long a1) {
+        return new SaturatingU64(a0).bitand(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Bitor(long a0, long a1) {
+        return new SaturatingU64(a0).bitor(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Bitxor(long a0, long a1) {
+        return new SaturatingU64(a0).bitxor(new SaturatingU64(a1))._0();
+    }
+
+    public static boolean saturatingu64Eq(long a0, long a1) {
+        return new SaturatingU64(a0).eq(new SaturatingU64(a1));
+    }
+
+    public static boolean saturatingu64Ne(long a0, long a1) {
+        return new SaturatingU64(a0).ne(new SaturatingU64(a1));
+    }
+
+    public static boolean saturatingu64Lt(long a0, long a1) {
+        return new SaturatingU64(a0).lt(new SaturatingU64(a1));
+    }
+
+    public static boolean saturatingu64Le(long a0, long a1) {
+        return new SaturatingU64(a0).le(new SaturatingU64(a1));
+    }
+
+    public static boolean saturatingu64Gt(long a0, long a1) {
+        return new SaturatingU64(a0).gt(new SaturatingU64(a1));
+    }
+
+    public static boolean saturatingu64Ge(long a0, long a1) {
+        return new SaturatingU64(a0).ge(new SaturatingU64(a1));
+    }
+
+    public static boolean saturatingu64CmpIsLt(long a0, long a1) {
+        return new SaturatingU64(a0).cmp(new SaturatingU64(a1)).isLt();
+    }
+
+    public static boolean saturatingu64CmpIsGt(long a0, long a1) {
+        return new SaturatingU64(a0).cmp(new SaturatingU64(a1)).isGt();
+    }
+
+    public static long saturatingu64Max(long a0, long a1) {
+        return new SaturatingU64(a0).max(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Min(long a0, long a1) {
+        return new SaturatingU64(a0).min(new SaturatingU64(a1))._0();
+    }
+
+    public static long saturatingu64Clamp(long a0, long a1, long a2) {
+        return new SaturatingU64(a0).clamp(new SaturatingU64(a1), new SaturatingU64(a2))._0();
+    }
+
+    public static long saturatingu64Clone(long a0) {
+        return new SaturatingU64(a0).clone()._0();
+    }
+
+    public static long saturatingu64Default() {
+        return SaturatingU64.default_()._0();
+    }
+
+    public static int saturatingusizeCountOnes(long a0) {
+        return new SaturatingUSize(a0).countOnes();
+    }
+
+    public static int saturatingusizeCountZeros(long a0) {
+        return new SaturatingUSize(a0).countZeros();
+    }
+
+    public static int saturatingusizeLeadingZeros(long a0) {
+        return new SaturatingUSize(a0).leadingZeros();
+    }
+
+    public static int saturatingusizeTrailingZeros(long a0) {
+        return new SaturatingUSize(a0).trailingZeros();
+    }
+
+    public static long saturatingusizeReverseBits(long a0) {
+        return new SaturatingUSize(a0).reverseBits()._0();
+    }
+
+    public static long saturatingusizeRotateLeft(long a0, int a1) {
+        return new SaturatingUSize(a0).rotateLeft(a1)._0();
+    }
+
+    public static long saturatingusizeRotateRight(long a0, int a1) {
+        return new SaturatingUSize(a0).rotateRight(a1)._0();
+    }
+
+    public static long saturatingusizeSwapBytes(long a0) {
+        return new SaturatingUSize(a0).swapBytes()._0();
+    }
+
+    public static long saturatingusizeToBe(long a0) {
+        return new SaturatingUSize(a0).toBe()._0();
+    }
+
+    public static long saturatingusizeToLe(long a0) {
+        return new SaturatingUSize(a0).toLe()._0();
+    }
+
+    public static long saturatingusizeFromBe(long a0) {
+        return SaturatingUSize.fromBe(new SaturatingUSize(a0))._0();
+    }
+
+    public static long saturatingusizeFromLe(long a0) {
+        return SaturatingUSize.fromLe(new SaturatingUSize(a0))._0();
+    }
+
+    public static long saturatingusizePow(long a0, int a1) {
+        return new SaturatingUSize(a0).pow(a1)._0();
+    }
+
+    public static long saturatingusizeAdd(long a0, long a1) {
+        return new SaturatingUSize(a0).add(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeSub(long a0, long a1) {
+        return new SaturatingUSize(a0).sub(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeMul(long a0, long a1) {
+        return new SaturatingUSize(a0).mul(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeDiv(long a0, long a1) {
+        return new SaturatingUSize(a0).div(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeRem(long a0, long a1) {
+        return new SaturatingUSize(a0).rem(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeNot(long a0) {
+        return new SaturatingUSize(a0).not()._0();
+    }
+
+    public static long saturatingusizeBitand(long a0, long a1) {
+        return new SaturatingUSize(a0).bitand(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeBitor(long a0, long a1) {
+        return new SaturatingUSize(a0).bitor(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeBitxor(long a0, long a1) {
+        return new SaturatingUSize(a0).bitxor(new SaturatingUSize(a1))._0();
+    }
+
+    public static boolean saturatingusizeEq(long a0, long a1) {
+        return new SaturatingUSize(a0).eq(new SaturatingUSize(a1));
+    }
+
+    public static boolean saturatingusizeNe(long a0, long a1) {
+        return new SaturatingUSize(a0).ne(new SaturatingUSize(a1));
+    }
+
+    public static boolean saturatingusizeLt(long a0, long a1) {
+        return new SaturatingUSize(a0).lt(new SaturatingUSize(a1));
+    }
+
+    public static boolean saturatingusizeLe(long a0, long a1) {
+        return new SaturatingUSize(a0).le(new SaturatingUSize(a1));
+    }
+
+    public static boolean saturatingusizeGt(long a0, long a1) {
+        return new SaturatingUSize(a0).gt(new SaturatingUSize(a1));
+    }
+
+    public static boolean saturatingusizeGe(long a0, long a1) {
+        return new SaturatingUSize(a0).ge(new SaturatingUSize(a1));
+    }
+
+    public static boolean saturatingusizeCmpIsLt(long a0, long a1) {
+        return new SaturatingUSize(a0).cmp(new SaturatingUSize(a1)).isLt();
+    }
+
+    public static boolean saturatingusizeCmpIsGt(long a0, long a1) {
+        return new SaturatingUSize(a0).cmp(new SaturatingUSize(a1)).isGt();
+    }
+
+    public static long saturatingusizeMax(long a0, long a1) {
+        return new SaturatingUSize(a0).max(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeMin(long a0, long a1) {
+        return new SaturatingUSize(a0).min(new SaturatingUSize(a1))._0();
+    }
+
+    public static long saturatingusizeClamp(long a0, long a1, long a2) {
+        return new SaturatingUSize(a0).clamp(new SaturatingUSize(a1), new SaturatingUSize(a2))._0();
+    }
+
+    public static long saturatingusizeClone(long a0) {
+        return new SaturatingUSize(a0).clone()._0();
+    }
+
+    public static long saturatingusizeDefault() {
+        return SaturatingUSize.default_()._0();
+    }
+
+    public static byte wrappingi8ReverseBits(byte a0) {
+        return new WrappingI8(a0).reverseBits()._0();
+    }
+
+    public static byte wrappingi8Add(byte a0, byte a1) {
+        return new WrappingI8(a0).add(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Sub(byte a0, byte a1) {
+        return new WrappingI8(a0).sub(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Mul(byte a0, byte a1) {
+        return new WrappingI8(a0).mul(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Div(byte a0, byte a1) {
+        return new WrappingI8(a0).div(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Rem(byte a0, byte a1) {
+        return new WrappingI8(a0).rem(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Neg(byte a0) {
+        return new WrappingI8(a0).neg()._0();
+    }
+
+    public static byte wrappingi8Not(byte a0) {
+        return new WrappingI8(a0).not()._0();
+    }
+
+    public static byte wrappingi8Bitand(byte a0, byte a1) {
+        return new WrappingI8(a0).bitand(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Bitor(byte a0, byte a1) {
+        return new WrappingI8(a0).bitor(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Bitxor(byte a0, byte a1) {
+        return new WrappingI8(a0).bitxor(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Shl(byte a0, long a1) {
+        return new WrappingI8(a0).shl(a1)._0();
+    }
+
+    public static byte wrappingi8Shr(byte a0, long a1) {
+        return new WrappingI8(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingi8Eq(byte a0, byte a1) {
+        return new WrappingI8(a0).eq(new WrappingI8(a1));
+    }
+
+    public static boolean wrappingi8Ne(byte a0, byte a1) {
+        return new WrappingI8(a0).ne(new WrappingI8(a1));
+    }
+
+    public static boolean wrappingi8Lt(byte a0, byte a1) {
+        return new WrappingI8(a0).lt(new WrappingI8(a1));
+    }
+
+    public static boolean wrappingi8Le(byte a0, byte a1) {
+        return new WrappingI8(a0).le(new WrappingI8(a1));
+    }
+
+    public static boolean wrappingi8Gt(byte a0, byte a1) {
+        return new WrappingI8(a0).gt(new WrappingI8(a1));
+    }
+
+    public static boolean wrappingi8Ge(byte a0, byte a1) {
+        return new WrappingI8(a0).ge(new WrappingI8(a1));
+    }
+
+    public static boolean wrappingi8CmpIsLt(byte a0, byte a1) {
+        return new WrappingI8(a0).cmp(new WrappingI8(a1)).isLt();
+    }
+
+    public static boolean wrappingi8CmpIsGt(byte a0, byte a1) {
+        return new WrappingI8(a0).cmp(new WrappingI8(a1)).isGt();
+    }
+
+    public static byte wrappingi8Max(byte a0, byte a1) {
+        return new WrappingI8(a0).max(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Min(byte a0, byte a1) {
+        return new WrappingI8(a0).min(new WrappingI8(a1))._0();
+    }
+
+    public static byte wrappingi8Clamp(byte a0, byte a1, byte a2) {
+        return new WrappingI8(a0).clamp(new WrappingI8(a1), new WrappingI8(a2))._0();
+    }
+
+    public static byte wrappingi8Clone(byte a0) {
+        return new WrappingI8(a0).clone()._0();
+    }
+
+    public static byte wrappingi8Default() {
+        return WrappingI8.default_()._0();
+    }
+
+    public static short wrappingi16ReverseBits(short a0) {
+        return new WrappingI16(a0).reverseBits()._0();
+    }
+
+    public static short wrappingi16Add(short a0, short a1) {
+        return new WrappingI16(a0).add(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Sub(short a0, short a1) {
+        return new WrappingI16(a0).sub(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Mul(short a0, short a1) {
+        return new WrappingI16(a0).mul(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Div(short a0, short a1) {
+        return new WrappingI16(a0).div(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Rem(short a0, short a1) {
+        return new WrappingI16(a0).rem(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Neg(short a0) {
+        return new WrappingI16(a0).neg()._0();
+    }
+
+    public static short wrappingi16Not(short a0) {
+        return new WrappingI16(a0).not()._0();
+    }
+
+    public static short wrappingi16Bitand(short a0, short a1) {
+        return new WrappingI16(a0).bitand(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Bitor(short a0, short a1) {
+        return new WrappingI16(a0).bitor(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Bitxor(short a0, short a1) {
+        return new WrappingI16(a0).bitxor(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Shl(short a0, long a1) {
+        return new WrappingI16(a0).shl(a1)._0();
+    }
+
+    public static short wrappingi16Shr(short a0, long a1) {
+        return new WrappingI16(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingi16Eq(short a0, short a1) {
+        return new WrappingI16(a0).eq(new WrappingI16(a1));
+    }
+
+    public static boolean wrappingi16Ne(short a0, short a1) {
+        return new WrappingI16(a0).ne(new WrappingI16(a1));
+    }
+
+    public static boolean wrappingi16Lt(short a0, short a1) {
+        return new WrappingI16(a0).lt(new WrappingI16(a1));
+    }
+
+    public static boolean wrappingi16Le(short a0, short a1) {
+        return new WrappingI16(a0).le(new WrappingI16(a1));
+    }
+
+    public static boolean wrappingi16Gt(short a0, short a1) {
+        return new WrappingI16(a0).gt(new WrappingI16(a1));
+    }
+
+    public static boolean wrappingi16Ge(short a0, short a1) {
+        return new WrappingI16(a0).ge(new WrappingI16(a1));
+    }
+
+    public static boolean wrappingi16CmpIsLt(short a0, short a1) {
+        return new WrappingI16(a0).cmp(new WrappingI16(a1)).isLt();
+    }
+
+    public static boolean wrappingi16CmpIsGt(short a0, short a1) {
+        return new WrappingI16(a0).cmp(new WrappingI16(a1)).isGt();
+    }
+
+    public static short wrappingi16Max(short a0, short a1) {
+        return new WrappingI16(a0).max(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Min(short a0, short a1) {
+        return new WrappingI16(a0).min(new WrappingI16(a1))._0();
+    }
+
+    public static short wrappingi16Clamp(short a0, short a1, short a2) {
+        return new WrappingI16(a0).clamp(new WrappingI16(a1), new WrappingI16(a2))._0();
+    }
+
+    public static short wrappingi16Clone(short a0) {
+        return new WrappingI16(a0).clone()._0();
+    }
+
+    public static short wrappingi16Default() {
+        return WrappingI16.default_()._0();
+    }
+
+    public static int wrappingi32ReverseBits(int a0) {
+        return new WrappingI32(a0).reverseBits()._0();
+    }
+
+    public static int wrappingi32Add(int a0, int a1) {
+        return new WrappingI32(a0).add(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Sub(int a0, int a1) {
+        return new WrappingI32(a0).sub(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Mul(int a0, int a1) {
+        return new WrappingI32(a0).mul(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Div(int a0, int a1) {
+        return new WrappingI32(a0).div(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Rem(int a0, int a1) {
+        return new WrappingI32(a0).rem(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Neg(int a0) {
+        return new WrappingI32(a0).neg()._0();
+    }
+
+    public static int wrappingi32Not(int a0) {
+        return new WrappingI32(a0).not()._0();
+    }
+
+    public static int wrappingi32Bitand(int a0, int a1) {
+        return new WrappingI32(a0).bitand(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Bitor(int a0, int a1) {
+        return new WrappingI32(a0).bitor(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Bitxor(int a0, int a1) {
+        return new WrappingI32(a0).bitxor(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Shl(int a0, long a1) {
+        return new WrappingI32(a0).shl(a1)._0();
+    }
+
+    public static int wrappingi32Shr(int a0, long a1) {
+        return new WrappingI32(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingi32Eq(int a0, int a1) {
+        return new WrappingI32(a0).eq(new WrappingI32(a1));
+    }
+
+    public static boolean wrappingi32Ne(int a0, int a1) {
+        return new WrappingI32(a0).ne(new WrappingI32(a1));
+    }
+
+    public static boolean wrappingi32Lt(int a0, int a1) {
+        return new WrappingI32(a0).lt(new WrappingI32(a1));
+    }
+
+    public static boolean wrappingi32Le(int a0, int a1) {
+        return new WrappingI32(a0).le(new WrappingI32(a1));
+    }
+
+    public static boolean wrappingi32Gt(int a0, int a1) {
+        return new WrappingI32(a0).gt(new WrappingI32(a1));
+    }
+
+    public static boolean wrappingi32Ge(int a0, int a1) {
+        return new WrappingI32(a0).ge(new WrappingI32(a1));
+    }
+
+    public static boolean wrappingi32CmpIsLt(int a0, int a1) {
+        return new WrappingI32(a0).cmp(new WrappingI32(a1)).isLt();
+    }
+
+    public static boolean wrappingi32CmpIsGt(int a0, int a1) {
+        return new WrappingI32(a0).cmp(new WrappingI32(a1)).isGt();
+    }
+
+    public static int wrappingi32Max(int a0, int a1) {
+        return new WrappingI32(a0).max(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Min(int a0, int a1) {
+        return new WrappingI32(a0).min(new WrappingI32(a1))._0();
+    }
+
+    public static int wrappingi32Clamp(int a0, int a1, int a2) {
+        return new WrappingI32(a0).clamp(new WrappingI32(a1), new WrappingI32(a2))._0();
+    }
+
+    public static int wrappingi32Clone(int a0) {
+        return new WrappingI32(a0).clone()._0();
+    }
+
+    public static int wrappingi32Default() {
+        return WrappingI32.default_()._0();
+    }
+
+    public static long wrappingi64ReverseBits(long a0) {
+        return new WrappingI64(a0).reverseBits()._0();
+    }
+
+    public static long wrappingi64Add(long a0, long a1) {
+        return new WrappingI64(a0).add(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Sub(long a0, long a1) {
+        return new WrappingI64(a0).sub(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Mul(long a0, long a1) {
+        return new WrappingI64(a0).mul(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Div(long a0, long a1) {
+        return new WrappingI64(a0).div(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Rem(long a0, long a1) {
+        return new WrappingI64(a0).rem(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Neg(long a0) {
+        return new WrappingI64(a0).neg()._0();
+    }
+
+    public static long wrappingi64Not(long a0) {
+        return new WrappingI64(a0).not()._0();
+    }
+
+    public static long wrappingi64Bitand(long a0, long a1) {
+        return new WrappingI64(a0).bitand(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Bitor(long a0, long a1) {
+        return new WrappingI64(a0).bitor(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Bitxor(long a0, long a1) {
+        return new WrappingI64(a0).bitxor(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Shl(long a0, long a1) {
+        return new WrappingI64(a0).shl(a1)._0();
+    }
+
+    public static long wrappingi64Shr(long a0, long a1) {
+        return new WrappingI64(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingi64Eq(long a0, long a1) {
+        return new WrappingI64(a0).eq(new WrappingI64(a1));
+    }
+
+    public static boolean wrappingi64Ne(long a0, long a1) {
+        return new WrappingI64(a0).ne(new WrappingI64(a1));
+    }
+
+    public static boolean wrappingi64Lt(long a0, long a1) {
+        return new WrappingI64(a0).lt(new WrappingI64(a1));
+    }
+
+    public static boolean wrappingi64Le(long a0, long a1) {
+        return new WrappingI64(a0).le(new WrappingI64(a1));
+    }
+
+    public static boolean wrappingi64Gt(long a0, long a1) {
+        return new WrappingI64(a0).gt(new WrappingI64(a1));
+    }
+
+    public static boolean wrappingi64Ge(long a0, long a1) {
+        return new WrappingI64(a0).ge(new WrappingI64(a1));
+    }
+
+    public static boolean wrappingi64CmpIsLt(long a0, long a1) {
+        return new WrappingI64(a0).cmp(new WrappingI64(a1)).isLt();
+    }
+
+    public static boolean wrappingi64CmpIsGt(long a0, long a1) {
+        return new WrappingI64(a0).cmp(new WrappingI64(a1)).isGt();
+    }
+
+    public static long wrappingi64Max(long a0, long a1) {
+        return new WrappingI64(a0).max(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Min(long a0, long a1) {
+        return new WrappingI64(a0).min(new WrappingI64(a1))._0();
+    }
+
+    public static long wrappingi64Clamp(long a0, long a1, long a2) {
+        return new WrappingI64(a0).clamp(new WrappingI64(a1), new WrappingI64(a2))._0();
+    }
+
+    public static long wrappingi64Clone(long a0) {
+        return new WrappingI64(a0).clone()._0();
+    }
+
+    public static long wrappingi64Default() {
+        return WrappingI64.default_()._0();
+    }
+
+    public static long wrappingisizeReverseBits(long a0) {
+        return new WrappingISize(a0).reverseBits()._0();
+    }
+
+    public static long wrappingisizeAdd(long a0, long a1) {
+        return new WrappingISize(a0).add(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeSub(long a0, long a1) {
+        return new WrappingISize(a0).sub(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeMul(long a0, long a1) {
+        return new WrappingISize(a0).mul(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeDiv(long a0, long a1) {
+        return new WrappingISize(a0).div(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeRem(long a0, long a1) {
+        return new WrappingISize(a0).rem(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeNeg(long a0) {
+        return new WrappingISize(a0).neg()._0();
+    }
+
+    public static long wrappingisizeNot(long a0) {
+        return new WrappingISize(a0).not()._0();
+    }
+
+    public static long wrappingisizeBitand(long a0, long a1) {
+        return new WrappingISize(a0).bitand(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeBitor(long a0, long a1) {
+        return new WrappingISize(a0).bitor(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeBitxor(long a0, long a1) {
+        return new WrappingISize(a0).bitxor(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeShl(long a0, long a1) {
+        return new WrappingISize(a0).shl(a1)._0();
+    }
+
+    public static long wrappingisizeShr(long a0, long a1) {
+        return new WrappingISize(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingisizeEq(long a0, long a1) {
+        return new WrappingISize(a0).eq(new WrappingISize(a1));
+    }
+
+    public static boolean wrappingisizeNe(long a0, long a1) {
+        return new WrappingISize(a0).ne(new WrappingISize(a1));
+    }
+
+    public static boolean wrappingisizeLt(long a0, long a1) {
+        return new WrappingISize(a0).lt(new WrappingISize(a1));
+    }
+
+    public static boolean wrappingisizeLe(long a0, long a1) {
+        return new WrappingISize(a0).le(new WrappingISize(a1));
+    }
+
+    public static boolean wrappingisizeGt(long a0, long a1) {
+        return new WrappingISize(a0).gt(new WrappingISize(a1));
+    }
+
+    public static boolean wrappingisizeGe(long a0, long a1) {
+        return new WrappingISize(a0).ge(new WrappingISize(a1));
+    }
+
+    public static boolean wrappingisizeCmpIsLt(long a0, long a1) {
+        return new WrappingISize(a0).cmp(new WrappingISize(a1)).isLt();
+    }
+
+    public static boolean wrappingisizeCmpIsGt(long a0, long a1) {
+        return new WrappingISize(a0).cmp(new WrappingISize(a1)).isGt();
+    }
+
+    public static long wrappingisizeMax(long a0, long a1) {
+        return new WrappingISize(a0).max(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeMin(long a0, long a1) {
+        return new WrappingISize(a0).min(new WrappingISize(a1))._0();
+    }
+
+    public static long wrappingisizeClamp(long a0, long a1, long a2) {
+        return new WrappingISize(a0).clamp(new WrappingISize(a1), new WrappingISize(a2))._0();
+    }
+
+    public static long wrappingisizeClone(long a0) {
+        return new WrappingISize(a0).clone()._0();
+    }
+
+    public static long wrappingisizeDefault() {
+        return WrappingISize.default_()._0();
+    }
+
+    public static byte wrappingu8ReverseBits(byte a0) {
+        return new WrappingU8(a0).reverseBits()._0();
+    }
+
+    public static byte wrappingu8Add(byte a0, byte a1) {
+        return new WrappingU8(a0).add(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Sub(byte a0, byte a1) {
+        return new WrappingU8(a0).sub(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Mul(byte a0, byte a1) {
+        return new WrappingU8(a0).mul(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Div(byte a0, byte a1) {
+        return new WrappingU8(a0).div(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Rem(byte a0, byte a1) {
+        return new WrappingU8(a0).rem(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Neg(byte a0) {
+        return new WrappingU8(a0).neg()._0();
+    }
+
+    public static byte wrappingu8Not(byte a0) {
+        return new WrappingU8(a0).not()._0();
+    }
+
+    public static byte wrappingu8Bitand(byte a0, byte a1) {
+        return new WrappingU8(a0).bitand(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Bitor(byte a0, byte a1) {
+        return new WrappingU8(a0).bitor(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Bitxor(byte a0, byte a1) {
+        return new WrappingU8(a0).bitxor(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Shl(byte a0, long a1) {
+        return new WrappingU8(a0).shl(a1)._0();
+    }
+
+    public static byte wrappingu8Shr(byte a0, long a1) {
+        return new WrappingU8(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingu8Eq(byte a0, byte a1) {
+        return new WrappingU8(a0).eq(new WrappingU8(a1));
+    }
+
+    public static boolean wrappingu8Ne(byte a0, byte a1) {
+        return new WrappingU8(a0).ne(new WrappingU8(a1));
+    }
+
+    public static boolean wrappingu8Lt(byte a0, byte a1) {
+        return new WrappingU8(a0).lt(new WrappingU8(a1));
+    }
+
+    public static boolean wrappingu8Le(byte a0, byte a1) {
+        return new WrappingU8(a0).le(new WrappingU8(a1));
+    }
+
+    public static boolean wrappingu8Gt(byte a0, byte a1) {
+        return new WrappingU8(a0).gt(new WrappingU8(a1));
+    }
+
+    public static boolean wrappingu8Ge(byte a0, byte a1) {
+        return new WrappingU8(a0).ge(new WrappingU8(a1));
+    }
+
+    public static boolean wrappingu8CmpIsLt(byte a0, byte a1) {
+        return new WrappingU8(a0).cmp(new WrappingU8(a1)).isLt();
+    }
+
+    public static boolean wrappingu8CmpIsGt(byte a0, byte a1) {
+        return new WrappingU8(a0).cmp(new WrappingU8(a1)).isGt();
+    }
+
+    public static byte wrappingu8Max(byte a0, byte a1) {
+        return new WrappingU8(a0).max(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Min(byte a0, byte a1) {
+        return new WrappingU8(a0).min(new WrappingU8(a1))._0();
+    }
+
+    public static byte wrappingu8Clamp(byte a0, byte a1, byte a2) {
+        return new WrappingU8(a0).clamp(new WrappingU8(a1), new WrappingU8(a2))._0();
+    }
+
+    public static byte wrappingu8Clone(byte a0) {
+        return new WrappingU8(a0).clone()._0();
+    }
+
+    public static byte wrappingu8Default() {
+        return WrappingU8.default_()._0();
+    }
+
+    public static char wrappingu16ReverseBits(char a0) {
+        return new WrappingU16(a0).reverseBits()._0();
+    }
+
+    public static char wrappingu16Add(char a0, char a1) {
+        return new WrappingU16(a0).add(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Sub(char a0, char a1) {
+        return new WrappingU16(a0).sub(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Mul(char a0, char a1) {
+        return new WrappingU16(a0).mul(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Div(char a0, char a1) {
+        return new WrappingU16(a0).div(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Rem(char a0, char a1) {
+        return new WrappingU16(a0).rem(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Neg(char a0) {
+        return new WrappingU16(a0).neg()._0();
+    }
+
+    public static char wrappingu16Not(char a0) {
+        return new WrappingU16(a0).not()._0();
+    }
+
+    public static char wrappingu16Bitand(char a0, char a1) {
+        return new WrappingU16(a0).bitand(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Bitor(char a0, char a1) {
+        return new WrappingU16(a0).bitor(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Bitxor(char a0, char a1) {
+        return new WrappingU16(a0).bitxor(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Shl(char a0, long a1) {
+        return new WrappingU16(a0).shl(a1)._0();
+    }
+
+    public static char wrappingu16Shr(char a0, long a1) {
+        return new WrappingU16(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingu16Eq(char a0, char a1) {
+        return new WrappingU16(a0).eq(new WrappingU16(a1));
+    }
+
+    public static boolean wrappingu16Ne(char a0, char a1) {
+        return new WrappingU16(a0).ne(new WrappingU16(a1));
+    }
+
+    public static boolean wrappingu16Lt(char a0, char a1) {
+        return new WrappingU16(a0).lt(new WrappingU16(a1));
+    }
+
+    public static boolean wrappingu16Le(char a0, char a1) {
+        return new WrappingU16(a0).le(new WrappingU16(a1));
+    }
+
+    public static boolean wrappingu16Gt(char a0, char a1) {
+        return new WrappingU16(a0).gt(new WrappingU16(a1));
+    }
+
+    public static boolean wrappingu16Ge(char a0, char a1) {
+        return new WrappingU16(a0).ge(new WrappingU16(a1));
+    }
+
+    public static boolean wrappingu16CmpIsLt(char a0, char a1) {
+        return new WrappingU16(a0).cmp(new WrappingU16(a1)).isLt();
+    }
+
+    public static boolean wrappingu16CmpIsGt(char a0, char a1) {
+        return new WrappingU16(a0).cmp(new WrappingU16(a1)).isGt();
+    }
+
+    public static char wrappingu16Max(char a0, char a1) {
+        return new WrappingU16(a0).max(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Min(char a0, char a1) {
+        return new WrappingU16(a0).min(new WrappingU16(a1))._0();
+    }
+
+    public static char wrappingu16Clamp(char a0, char a1, char a2) {
+        return new WrappingU16(a0).clamp(new WrappingU16(a1), new WrappingU16(a2))._0();
+    }
+
+    public static char wrappingu16Clone(char a0) {
+        return new WrappingU16(a0).clone()._0();
+    }
+
+    public static char wrappingu16Default() {
+        return WrappingU16.default_()._0();
+    }
+
+    public static int wrappingu32ReverseBits(int a0) {
+        return new WrappingU32(a0).reverseBits()._0();
+    }
+
+    public static int wrappingu32Add(int a0, int a1) {
+        return new WrappingU32(a0).add(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Sub(int a0, int a1) {
+        return new WrappingU32(a0).sub(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Mul(int a0, int a1) {
+        return new WrappingU32(a0).mul(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Div(int a0, int a1) {
+        return new WrappingU32(a0).div(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Rem(int a0, int a1) {
+        return new WrappingU32(a0).rem(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Neg(int a0) {
+        return new WrappingU32(a0).neg()._0();
+    }
+
+    public static int wrappingu32Not(int a0) {
+        return new WrappingU32(a0).not()._0();
+    }
+
+    public static int wrappingu32Bitand(int a0, int a1) {
+        return new WrappingU32(a0).bitand(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Bitor(int a0, int a1) {
+        return new WrappingU32(a0).bitor(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Bitxor(int a0, int a1) {
+        return new WrappingU32(a0).bitxor(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Shl(int a0, long a1) {
+        return new WrappingU32(a0).shl(a1)._0();
+    }
+
+    public static int wrappingu32Shr(int a0, long a1) {
+        return new WrappingU32(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingu32Eq(int a0, int a1) {
+        return new WrappingU32(a0).eq(new WrappingU32(a1));
+    }
+
+    public static boolean wrappingu32Ne(int a0, int a1) {
+        return new WrappingU32(a0).ne(new WrappingU32(a1));
+    }
+
+    public static boolean wrappingu32Lt(int a0, int a1) {
+        return new WrappingU32(a0).lt(new WrappingU32(a1));
+    }
+
+    public static boolean wrappingu32Le(int a0, int a1) {
+        return new WrappingU32(a0).le(new WrappingU32(a1));
+    }
+
+    public static boolean wrappingu32Gt(int a0, int a1) {
+        return new WrappingU32(a0).gt(new WrappingU32(a1));
+    }
+
+    public static boolean wrappingu32Ge(int a0, int a1) {
+        return new WrappingU32(a0).ge(new WrappingU32(a1));
+    }
+
+    public static boolean wrappingu32CmpIsLt(int a0, int a1) {
+        return new WrappingU32(a0).cmp(new WrappingU32(a1)).isLt();
+    }
+
+    public static boolean wrappingu32CmpIsGt(int a0, int a1) {
+        return new WrappingU32(a0).cmp(new WrappingU32(a1)).isGt();
+    }
+
+    public static int wrappingu32Max(int a0, int a1) {
+        return new WrappingU32(a0).max(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Min(int a0, int a1) {
+        return new WrappingU32(a0).min(new WrappingU32(a1))._0();
+    }
+
+    public static int wrappingu32Clamp(int a0, int a1, int a2) {
+        return new WrappingU32(a0).clamp(new WrappingU32(a1), new WrappingU32(a2))._0();
+    }
+
+    public static int wrappingu32Clone(int a0) {
+        return new WrappingU32(a0).clone()._0();
+    }
+
+    public static int wrappingu32Default() {
+        return WrappingU32.default_()._0();
+    }
+
+    public static long wrappingu64ReverseBits(long a0) {
+        return new WrappingU64(a0).reverseBits()._0();
+    }
+
+    public static long wrappingu64Add(long a0, long a1) {
+        return new WrappingU64(a0).add(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Sub(long a0, long a1) {
+        return new WrappingU64(a0).sub(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Mul(long a0, long a1) {
+        return new WrappingU64(a0).mul(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Div(long a0, long a1) {
+        return new WrappingU64(a0).div(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Rem(long a0, long a1) {
+        return new WrappingU64(a0).rem(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Neg(long a0) {
+        return new WrappingU64(a0).neg()._0();
+    }
+
+    public static long wrappingu64Not(long a0) {
+        return new WrappingU64(a0).not()._0();
+    }
+
+    public static long wrappingu64Bitand(long a0, long a1) {
+        return new WrappingU64(a0).bitand(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Bitor(long a0, long a1) {
+        return new WrappingU64(a0).bitor(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Bitxor(long a0, long a1) {
+        return new WrappingU64(a0).bitxor(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Shl(long a0, long a1) {
+        return new WrappingU64(a0).shl(a1)._0();
+    }
+
+    public static long wrappingu64Shr(long a0, long a1) {
+        return new WrappingU64(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingu64Eq(long a0, long a1) {
+        return new WrappingU64(a0).eq(new WrappingU64(a1));
+    }
+
+    public static boolean wrappingu64Ne(long a0, long a1) {
+        return new WrappingU64(a0).ne(new WrappingU64(a1));
+    }
+
+    public static boolean wrappingu64Lt(long a0, long a1) {
+        return new WrappingU64(a0).lt(new WrappingU64(a1));
+    }
+
+    public static boolean wrappingu64Le(long a0, long a1) {
+        return new WrappingU64(a0).le(new WrappingU64(a1));
+    }
+
+    public static boolean wrappingu64Gt(long a0, long a1) {
+        return new WrappingU64(a0).gt(new WrappingU64(a1));
+    }
+
+    public static boolean wrappingu64Ge(long a0, long a1) {
+        return new WrappingU64(a0).ge(new WrappingU64(a1));
+    }
+
+    public static boolean wrappingu64CmpIsLt(long a0, long a1) {
+        return new WrappingU64(a0).cmp(new WrappingU64(a1)).isLt();
+    }
+
+    public static boolean wrappingu64CmpIsGt(long a0, long a1) {
+        return new WrappingU64(a0).cmp(new WrappingU64(a1)).isGt();
+    }
+
+    public static long wrappingu64Max(long a0, long a1) {
+        return new WrappingU64(a0).max(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Min(long a0, long a1) {
+        return new WrappingU64(a0).min(new WrappingU64(a1))._0();
+    }
+
+    public static long wrappingu64Clamp(long a0, long a1, long a2) {
+        return new WrappingU64(a0).clamp(new WrappingU64(a1), new WrappingU64(a2))._0();
+    }
+
+    public static long wrappingu64Clone(long a0) {
+        return new WrappingU64(a0).clone()._0();
+    }
+
+    public static long wrappingu64Default() {
+        return WrappingU64.default_()._0();
+    }
+
+    public static long wrappingusizeReverseBits(long a0) {
+        return new WrappingUSize(a0).reverseBits()._0();
+    }
+
+    public static long wrappingusizeAdd(long a0, long a1) {
+        return new WrappingUSize(a0).add(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeSub(long a0, long a1) {
+        return new WrappingUSize(a0).sub(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeMul(long a0, long a1) {
+        return new WrappingUSize(a0).mul(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeDiv(long a0, long a1) {
+        return new WrappingUSize(a0).div(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeRem(long a0, long a1) {
+        return new WrappingUSize(a0).rem(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeNeg(long a0) {
+        return new WrappingUSize(a0).neg()._0();
+    }
+
+    public static long wrappingusizeNot(long a0) {
+        return new WrappingUSize(a0).not()._0();
+    }
+
+    public static long wrappingusizeBitand(long a0, long a1) {
+        return new WrappingUSize(a0).bitand(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeBitor(long a0, long a1) {
+        return new WrappingUSize(a0).bitor(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeBitxor(long a0, long a1) {
+        return new WrappingUSize(a0).bitxor(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeShl(long a0, long a1) {
+        return new WrappingUSize(a0).shl(a1)._0();
+    }
+
+    public static long wrappingusizeShr(long a0, long a1) {
+        return new WrappingUSize(a0).shr(a1)._0();
+    }
+
+    public static boolean wrappingusizeEq(long a0, long a1) {
+        return new WrappingUSize(a0).eq(new WrappingUSize(a1));
+    }
+
+    public static boolean wrappingusizeNe(long a0, long a1) {
+        return new WrappingUSize(a0).ne(new WrappingUSize(a1));
+    }
+
+    public static boolean wrappingusizeLt(long a0, long a1) {
+        return new WrappingUSize(a0).lt(new WrappingUSize(a1));
+    }
+
+    public static boolean wrappingusizeLe(long a0, long a1) {
+        return new WrappingUSize(a0).le(new WrappingUSize(a1));
+    }
+
+    public static boolean wrappingusizeGt(long a0, long a1) {
+        return new WrappingUSize(a0).gt(new WrappingUSize(a1));
+    }
+
+    public static boolean wrappingusizeGe(long a0, long a1) {
+        return new WrappingUSize(a0).ge(new WrappingUSize(a1));
+    }
+
+    public static boolean wrappingusizeCmpIsLt(long a0, long a1) {
+        return new WrappingUSize(a0).cmp(new WrappingUSize(a1)).isLt();
+    }
+
+    public static boolean wrappingusizeCmpIsGt(long a0, long a1) {
+        return new WrappingUSize(a0).cmp(new WrappingUSize(a1)).isGt();
+    }
+
+    public static long wrappingusizeMax(long a0, long a1) {
+        return new WrappingUSize(a0).max(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeMin(long a0, long a1) {
+        return new WrappingUSize(a0).min(new WrappingUSize(a1))._0();
+    }
+
+    public static long wrappingusizeClamp(long a0, long a1, long a2) {
+        return new WrappingUSize(a0).clamp(new WrappingUSize(a1), new WrappingUSize(a2))._0();
+    }
+
+    public static long wrappingusizeClone(long a0) {
+        return new WrappingUSize(a0).clone()._0();
+    }
+
+    public static long wrappingusizeDefault() {
+        return WrappingUSize.default_()._0();
+    }
+
+    public static byte nonzeroi8Get(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().get();
+    }
+
+    public static byte nonzeroi8SaturatingAbs(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().saturatingAbs().get();
+    }
+
+    public static byte nonzeroi8SaturatingMul(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().saturatingMul(NonZeroI8.new_(a1).unwrap()).get();
+    }
+
+    public static byte nonzeroi8SaturatingNeg(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().saturatingNeg().get();
+    }
+
+    public static byte nonzeroi8SaturatingPow(byte a0, int a1) {
+        return NonZeroI8.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static byte nonzeroi8WrappingAbs(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().wrappingAbs().get();
+    }
+
+    public static byte nonzeroi8WrappingNeg(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().wrappingNeg().get();
+    }
+
+    public static byte nonzeroi8UnsignedAbs(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().unsignedAbs().get();
+    }
+
+    public static byte nonzeroi8CastUnsigned(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().castUnsigned().get();
+    }
+
+    public static int nonzeroi8CountOnes(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzeroi8LeadingZeros(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzeroi8TrailingZeros(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzeroi8IsNegative(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().isNegative();
+    }
+
+    public static boolean nonzeroi8IsPositive(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().isPositive();
+    }
+
+    public static boolean nonzeroi8Eq(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().eq(NonZeroI8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi8Ne(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().ne(NonZeroI8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi8Lt(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().lt(NonZeroI8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi8Le(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().le(NonZeroI8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi8Gt(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().gt(NonZeroI8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi8Ge(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().ge(NonZeroI8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi8CmpIsLt(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().cmp(NonZeroI8.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzeroi8CmpIsGt(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().cmp(NonZeroI8.new_(a1).unwrap()).isGt();
+    }
+
+    public static byte nonzeroi8Max(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().max(NonZeroI8.new_(a1).unwrap()).get();
+    }
+
+    public static byte nonzeroi8Min(byte a0, byte a1) {
+        return NonZeroI8.new_(a0).unwrap().min(NonZeroI8.new_(a1).unwrap()).get();
+    }
+
+    public static byte nonzeroi8Clamp(byte a0, byte a1, byte a2) {
+        return NonZeroI8.new_(a0).unwrap().clamp(NonZeroI8.new_(a1).unwrap(), NonZeroI8.new_(a2).unwrap()).get();
+    }
+
+    public static byte nonzeroi8Clone(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().clone().get();
+    }
+
+    public static byte nonzeroi8Neg(byte a0) {
+        return NonZeroI8.new_(a0).unwrap().neg().get();
+    }
+
+    public static short nonzeroi16Get(short a0) {
+        return NonZeroI16.new_(a0).unwrap().get();
+    }
+
+    public static short nonzeroi16SaturatingAbs(short a0) {
+        return NonZeroI16.new_(a0).unwrap().saturatingAbs().get();
+    }
+
+    public static short nonzeroi16SaturatingMul(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().saturatingMul(NonZeroI16.new_(a1).unwrap()).get();
+    }
+
+    public static short nonzeroi16SaturatingNeg(short a0) {
+        return NonZeroI16.new_(a0).unwrap().saturatingNeg().get();
+    }
+
+    public static short nonzeroi16SaturatingPow(short a0, int a1) {
+        return NonZeroI16.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static short nonzeroi16WrappingAbs(short a0) {
+        return NonZeroI16.new_(a0).unwrap().wrappingAbs().get();
+    }
+
+    public static short nonzeroi16WrappingNeg(short a0) {
+        return NonZeroI16.new_(a0).unwrap().wrappingNeg().get();
+    }
+
+    public static char nonzeroi16UnsignedAbs(short a0) {
+        return NonZeroI16.new_(a0).unwrap().unsignedAbs().get();
+    }
+
+    public static char nonzeroi16CastUnsigned(short a0) {
+        return NonZeroI16.new_(a0).unwrap().castUnsigned().get();
+    }
+
+    public static int nonzeroi16CountOnes(short a0) {
+        return NonZeroI16.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzeroi16LeadingZeros(short a0) {
+        return NonZeroI16.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzeroi16TrailingZeros(short a0) {
+        return NonZeroI16.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzeroi16IsNegative(short a0) {
+        return NonZeroI16.new_(a0).unwrap().isNegative();
+    }
+
+    public static boolean nonzeroi16IsPositive(short a0) {
+        return NonZeroI16.new_(a0).unwrap().isPositive();
+    }
+
+    public static boolean nonzeroi16Eq(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().eq(NonZeroI16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi16Ne(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().ne(NonZeroI16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi16Lt(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().lt(NonZeroI16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi16Le(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().le(NonZeroI16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi16Gt(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().gt(NonZeroI16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi16Ge(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().ge(NonZeroI16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi16CmpIsLt(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().cmp(NonZeroI16.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzeroi16CmpIsGt(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().cmp(NonZeroI16.new_(a1).unwrap()).isGt();
+    }
+
+    public static short nonzeroi16Max(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().max(NonZeroI16.new_(a1).unwrap()).get();
+    }
+
+    public static short nonzeroi16Min(short a0, short a1) {
+        return NonZeroI16.new_(a0).unwrap().min(NonZeroI16.new_(a1).unwrap()).get();
+    }
+
+    public static short nonzeroi16Clamp(short a0, short a1, short a2) {
+        return NonZeroI16.new_(a0).unwrap().clamp(NonZeroI16.new_(a1).unwrap(), NonZeroI16.new_(a2).unwrap()).get();
+    }
+
+    public static short nonzeroi16Clone(short a0) {
+        return NonZeroI16.new_(a0).unwrap().clone().get();
+    }
+
+    public static short nonzeroi16Neg(short a0) {
+        return NonZeroI16.new_(a0).unwrap().neg().get();
+    }
+
+    public static short nonzeroi16FromI8(byte a0) {
+        return NonZeroI16.fromI8(NonZeroI8.new_(a0).unwrap()).get();
+    }
+
+    public static short nonzeroi16FromU8(byte a0) {
+        return NonZeroI16.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+    }
+
+    public static int nonzeroi32Get(int a0) {
+        return NonZeroI32.new_(a0).unwrap().get();
+    }
+
+    public static int nonzeroi32SaturatingAbs(int a0) {
+        return NonZeroI32.new_(a0).unwrap().saturatingAbs().get();
+    }
+
+    public static int nonzeroi32SaturatingMul(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().saturatingMul(NonZeroI32.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzeroi32SaturatingNeg(int a0) {
+        return NonZeroI32.new_(a0).unwrap().saturatingNeg().get();
+    }
+
+    public static int nonzeroi32SaturatingPow(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static int nonzeroi32WrappingAbs(int a0) {
+        return NonZeroI32.new_(a0).unwrap().wrappingAbs().get();
+    }
+
+    public static int nonzeroi32WrappingNeg(int a0) {
+        return NonZeroI32.new_(a0).unwrap().wrappingNeg().get();
+    }
+
+    public static int nonzeroi32UnsignedAbs(int a0) {
+        return NonZeroI32.new_(a0).unwrap().unsignedAbs().get();
+    }
+
+    public static int nonzeroi32CastUnsigned(int a0) {
+        return NonZeroI32.new_(a0).unwrap().castUnsigned().get();
+    }
+
+    public static int nonzeroi32CountOnes(int a0) {
+        return NonZeroI32.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzeroi32LeadingZeros(int a0) {
+        return NonZeroI32.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzeroi32TrailingZeros(int a0) {
+        return NonZeroI32.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzeroi32IsNegative(int a0) {
+        return NonZeroI32.new_(a0).unwrap().isNegative();
+    }
+
+    public static boolean nonzeroi32IsPositive(int a0) {
+        return NonZeroI32.new_(a0).unwrap().isPositive();
+    }
+
+    public static boolean nonzeroi32Eq(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().eq(NonZeroI32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi32Ne(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().ne(NonZeroI32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi32Lt(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().lt(NonZeroI32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi32Le(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().le(NonZeroI32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi32Gt(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().gt(NonZeroI32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi32Ge(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().ge(NonZeroI32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi32CmpIsLt(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().cmp(NonZeroI32.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzeroi32CmpIsGt(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().cmp(NonZeroI32.new_(a1).unwrap()).isGt();
+    }
+
+    public static int nonzeroi32Max(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().max(NonZeroI32.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzeroi32Min(int a0, int a1) {
+        return NonZeroI32.new_(a0).unwrap().min(NonZeroI32.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzeroi32Clamp(int a0, int a1, int a2) {
+        return NonZeroI32.new_(a0).unwrap().clamp(NonZeroI32.new_(a1).unwrap(), NonZeroI32.new_(a2).unwrap()).get();
+    }
+
+    public static int nonzeroi32Clone(int a0) {
+        return NonZeroI32.new_(a0).unwrap().clone().get();
+    }
+
+    public static int nonzeroi32Neg(int a0) {
+        return NonZeroI32.new_(a0).unwrap().neg().get();
+    }
+
+    public static int nonzeroi32FromI8(byte a0) {
+        return NonZeroI32.fromI8(NonZeroI8.new_(a0).unwrap()).get();
+    }
+
+    public static int nonzeroi32FromI16(short a0) {
+        return NonZeroI32.fromI16(NonZeroI16.new_(a0).unwrap()).get();
+    }
+
+    public static int nonzeroi32FromU8(byte a0) {
+        return NonZeroI32.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+    }
+
+    public static int nonzeroi32FromU16(char a0) {
+        return NonZeroI32.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroi64Get(long a0) {
+        return NonZeroI64.new_(a0).unwrap().get();
+    }
+
+    public static long nonzeroi64SaturatingAbs(long a0) {
+        return NonZeroI64.new_(a0).unwrap().saturatingAbs().get();
+    }
+
+    public static long nonzeroi64SaturatingMul(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().saturatingMul(NonZeroI64.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzeroi64SaturatingNeg(long a0) {
+        return NonZeroI64.new_(a0).unwrap().saturatingNeg().get();
+    }
+
+    public static long nonzeroi64SaturatingPow(long a0, int a1) {
+        return NonZeroI64.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static long nonzeroi64WrappingAbs(long a0) {
+        return NonZeroI64.new_(a0).unwrap().wrappingAbs().get();
+    }
+
+    public static long nonzeroi64WrappingNeg(long a0) {
+        return NonZeroI64.new_(a0).unwrap().wrappingNeg().get();
+    }
+
+    public static long nonzeroi64UnsignedAbs(long a0) {
+        return NonZeroI64.new_(a0).unwrap().unsignedAbs().get();
+    }
+
+    public static long nonzeroi64CastUnsigned(long a0) {
+        return NonZeroI64.new_(a0).unwrap().castUnsigned().get();
+    }
+
+    public static int nonzeroi64CountOnes(long a0) {
+        return NonZeroI64.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzeroi64LeadingZeros(long a0) {
+        return NonZeroI64.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzeroi64TrailingZeros(long a0) {
+        return NonZeroI64.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzeroi64IsNegative(long a0) {
+        return NonZeroI64.new_(a0).unwrap().isNegative();
+    }
+
+    public static boolean nonzeroi64IsPositive(long a0) {
+        return NonZeroI64.new_(a0).unwrap().isPositive();
+    }
+
+    public static boolean nonzeroi64Eq(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().eq(NonZeroI64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi64Ne(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().ne(NonZeroI64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi64Lt(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().lt(NonZeroI64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi64Le(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().le(NonZeroI64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi64Gt(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().gt(NonZeroI64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi64Ge(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().ge(NonZeroI64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroi64CmpIsLt(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().cmp(NonZeroI64.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzeroi64CmpIsGt(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().cmp(NonZeroI64.new_(a1).unwrap()).isGt();
+    }
+
+    public static long nonzeroi64Max(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().max(NonZeroI64.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzeroi64Min(long a0, long a1) {
+        return NonZeroI64.new_(a0).unwrap().min(NonZeroI64.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzeroi64Clamp(long a0, long a1, long a2) {
+        return NonZeroI64.new_(a0).unwrap().clamp(NonZeroI64.new_(a1).unwrap(), NonZeroI64.new_(a2).unwrap()).get();
+    }
+
+    public static long nonzeroi64Clone(long a0) {
+        return NonZeroI64.new_(a0).unwrap().clone().get();
+    }
+
+    public static long nonzeroi64Neg(long a0) {
+        return NonZeroI64.new_(a0).unwrap().neg().get();
+    }
+
+    public static long nonzeroi64FromI8(byte a0) {
+        return NonZeroI64.fromI8(NonZeroI8.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroi64FromI16(short a0) {
+        return NonZeroI64.fromI16(NonZeroI16.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroi64FromI32(int a0) {
+        return NonZeroI64.fromI32(NonZeroI32.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroi64FromU8(byte a0) {
+        return NonZeroI64.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroi64FromU16(char a0) {
+        return NonZeroI64.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroi64FromU32(int a0) {
+        return NonZeroI64.fromU32(NonZeroU32.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroisizeGet(long a0) {
+        return NonZeroISize.new_(a0).unwrap().get();
+    }
+
+    public static long nonzeroisizeSaturatingAbs(long a0) {
+        return NonZeroISize.new_(a0).unwrap().saturatingAbs().get();
+    }
+
+    public static long nonzeroisizeSaturatingMul(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().saturatingMul(NonZeroISize.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzeroisizeSaturatingNeg(long a0) {
+        return NonZeroISize.new_(a0).unwrap().saturatingNeg().get();
+    }
+
+    public static long nonzeroisizeSaturatingPow(long a0, int a1) {
+        return NonZeroISize.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static long nonzeroisizeWrappingAbs(long a0) {
+        return NonZeroISize.new_(a0).unwrap().wrappingAbs().get();
+    }
+
+    public static long nonzeroisizeWrappingNeg(long a0) {
+        return NonZeroISize.new_(a0).unwrap().wrappingNeg().get();
+    }
+
+    public static long nonzeroisizeUnsignedAbs(long a0) {
+        return NonZeroISize.new_(a0).unwrap().unsignedAbs().get();
+    }
+
+    public static long nonzeroisizeCastUnsigned(long a0) {
+        return NonZeroISize.new_(a0).unwrap().castUnsigned().get();
+    }
+
+    public static int nonzeroisizeCountOnes(long a0) {
+        return NonZeroISize.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzeroisizeLeadingZeros(long a0) {
+        return NonZeroISize.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzeroisizeTrailingZeros(long a0) {
+        return NonZeroISize.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzeroisizeIsNegative(long a0) {
+        return NonZeroISize.new_(a0).unwrap().isNegative();
+    }
+
+    public static boolean nonzeroisizeIsPositive(long a0) {
+        return NonZeroISize.new_(a0).unwrap().isPositive();
+    }
+
+    public static boolean nonzeroisizeEq(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().eq(NonZeroISize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroisizeNe(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().ne(NonZeroISize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroisizeLt(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().lt(NonZeroISize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroisizeLe(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().le(NonZeroISize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroisizeGt(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().gt(NonZeroISize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroisizeGe(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().ge(NonZeroISize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzeroisizeCmpIsLt(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().cmp(NonZeroISize.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzeroisizeCmpIsGt(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().cmp(NonZeroISize.new_(a1).unwrap()).isGt();
+    }
+
+    public static long nonzeroisizeMax(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().max(NonZeroISize.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzeroisizeMin(long a0, long a1) {
+        return NonZeroISize.new_(a0).unwrap().min(NonZeroISize.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzeroisizeClamp(long a0, long a1, long a2) {
+        return NonZeroISize.new_(a0).unwrap().clamp(NonZeroISize.new_(a1).unwrap(), NonZeroISize.new_(a2).unwrap()).get();
+    }
+
+    public static long nonzeroisizeClone(long a0) {
+        return NonZeroISize.new_(a0).unwrap().clone().get();
+    }
+
+    public static long nonzeroisizeNeg(long a0) {
+        return NonZeroISize.new_(a0).unwrap().neg().get();
+    }
+
+    public static long nonzeroisizeFromI8(byte a0) {
+        return NonZeroISize.fromI8(NonZeroI8.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroisizeFromI16(short a0) {
+        return NonZeroISize.fromI16(NonZeroI16.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzeroisizeFromU8(byte a0) {
+        return NonZeroISize.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+    }
+
+    public static byte nonzerou8Get(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().get();
+    }
+
+    public static byte nonzerou8SaturatingMul(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().saturatingMul(NonZeroU8.new_(a1).unwrap()).get();
+    }
+
+    public static byte nonzerou8SaturatingPow(byte a0, int a1) {
+        return NonZeroU8.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static byte nonzerou8SaturatingAdd(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().saturatingAdd(a1).get();
+    }
+
+    public static byte nonzerou8CastSigned(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().castSigned().get();
+    }
+
+    public static int nonzerou8CountOnes(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzerou8LeadingZeros(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzerou8TrailingZeros(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzerou8IsPowerOfTwo(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().isPowerOfTwo();
+    }
+
+    public static byte nonzerou8DivCeil(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().divCeil(NonZeroU8.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzerou8Ilog2(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().ilog2();
+    }
+
+    public static int nonzerou8Ilog10(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().ilog10();
+    }
+
+    public static byte nonzerou8Isqrt(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().isqrt().get();
+    }
+
+    public static byte nonzerou8Midpoint(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().midpoint(NonZeroU8.new_(a1).unwrap()).get();
+    }
+
+    public static boolean nonzerou8Eq(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().eq(NonZeroU8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou8Ne(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().ne(NonZeroU8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou8Lt(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().lt(NonZeroU8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou8Le(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().le(NonZeroU8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou8Gt(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().gt(NonZeroU8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou8Ge(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().ge(NonZeroU8.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou8CmpIsLt(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().cmp(NonZeroU8.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzerou8CmpIsGt(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().cmp(NonZeroU8.new_(a1).unwrap()).isGt();
+    }
+
+    public static byte nonzerou8Max(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().max(NonZeroU8.new_(a1).unwrap()).get();
+    }
+
+    public static byte nonzerou8Min(byte a0, byte a1) {
+        return NonZeroU8.new_(a0).unwrap().min(NonZeroU8.new_(a1).unwrap()).get();
+    }
+
+    public static byte nonzerou8Clamp(byte a0, byte a1, byte a2) {
+        return NonZeroU8.new_(a0).unwrap().clamp(NonZeroU8.new_(a1).unwrap(), NonZeroU8.new_(a2).unwrap()).get();
+    }
+
+    public static byte nonzerou8Clone(byte a0) {
+        return NonZeroU8.new_(a0).unwrap().clone().get();
+    }
+
+    public static char nonzerou16Get(char a0) {
+        return NonZeroU16.new_(a0).unwrap().get();
+    }
+
+    public static char nonzerou16SaturatingMul(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().saturatingMul(NonZeroU16.new_(a1).unwrap()).get();
+    }
+
+    public static char nonzerou16SaturatingPow(char a0, int a1) {
+        return NonZeroU16.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static char nonzerou16SaturatingAdd(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().saturatingAdd(a1).get();
+    }
+
+    public static short nonzerou16CastSigned(char a0) {
+        return NonZeroU16.new_(a0).unwrap().castSigned().get();
+    }
+
+    public static int nonzerou16CountOnes(char a0) {
+        return NonZeroU16.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzerou16LeadingZeros(char a0) {
+        return NonZeroU16.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzerou16TrailingZeros(char a0) {
+        return NonZeroU16.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzerou16IsPowerOfTwo(char a0) {
+        return NonZeroU16.new_(a0).unwrap().isPowerOfTwo();
+    }
+
+    public static char nonzerou16DivCeil(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().divCeil(NonZeroU16.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzerou16Ilog2(char a0) {
+        return NonZeroU16.new_(a0).unwrap().ilog2();
+    }
+
+    public static int nonzerou16Ilog10(char a0) {
+        return NonZeroU16.new_(a0).unwrap().ilog10();
+    }
+
+    public static char nonzerou16Isqrt(char a0) {
+        return NonZeroU16.new_(a0).unwrap().isqrt().get();
+    }
+
+    public static char nonzerou16Midpoint(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().midpoint(NonZeroU16.new_(a1).unwrap()).get();
+    }
+
+    public static boolean nonzerou16Eq(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().eq(NonZeroU16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou16Ne(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().ne(NonZeroU16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou16Lt(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().lt(NonZeroU16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou16Le(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().le(NonZeroU16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou16Gt(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().gt(NonZeroU16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou16Ge(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().ge(NonZeroU16.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou16CmpIsLt(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().cmp(NonZeroU16.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzerou16CmpIsGt(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().cmp(NonZeroU16.new_(a1).unwrap()).isGt();
+    }
+
+    public static char nonzerou16Max(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().max(NonZeroU16.new_(a1).unwrap()).get();
+    }
+
+    public static char nonzerou16Min(char a0, char a1) {
+        return NonZeroU16.new_(a0).unwrap().min(NonZeroU16.new_(a1).unwrap()).get();
+    }
+
+    public static char nonzerou16Clamp(char a0, char a1, char a2) {
+        return NonZeroU16.new_(a0).unwrap().clamp(NonZeroU16.new_(a1).unwrap(), NonZeroU16.new_(a2).unwrap()).get();
+    }
+
+    public static char nonzerou16Clone(char a0) {
+        return NonZeroU16.new_(a0).unwrap().clone().get();
+    }
+
+    public static char nonzerou16FromU8(byte a0) {
+        return NonZeroU16.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+    }
+
+    public static int nonzerou32Get(int a0) {
+        return NonZeroU32.new_(a0).unwrap().get();
+    }
+
+    public static int nonzerou32SaturatingMul(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().saturatingMul(NonZeroU32.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzerou32SaturatingPow(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static int nonzerou32SaturatingAdd(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().saturatingAdd(a1).get();
+    }
+
+    public static int nonzerou32CastSigned(int a0) {
+        return NonZeroU32.new_(a0).unwrap().castSigned().get();
+    }
+
+    public static int nonzerou32CountOnes(int a0) {
+        return NonZeroU32.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzerou32LeadingZeros(int a0) {
+        return NonZeroU32.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzerou32TrailingZeros(int a0) {
+        return NonZeroU32.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzerou32IsPowerOfTwo(int a0) {
+        return NonZeroU32.new_(a0).unwrap().isPowerOfTwo();
+    }
+
+    public static int nonzerou32DivCeil(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().divCeil(NonZeroU32.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzerou32Ilog2(int a0) {
+        return NonZeroU32.new_(a0).unwrap().ilog2();
+    }
+
+    public static int nonzerou32Ilog10(int a0) {
+        return NonZeroU32.new_(a0).unwrap().ilog10();
+    }
+
+    public static int nonzerou32Isqrt(int a0) {
+        return NonZeroU32.new_(a0).unwrap().isqrt().get();
+    }
+
+    public static int nonzerou32Midpoint(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().midpoint(NonZeroU32.new_(a1).unwrap()).get();
+    }
+
+    public static boolean nonzerou32Eq(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().eq(NonZeroU32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou32Ne(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().ne(NonZeroU32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou32Lt(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().lt(NonZeroU32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou32Le(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().le(NonZeroU32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou32Gt(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().gt(NonZeroU32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou32Ge(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().ge(NonZeroU32.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou32CmpIsLt(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().cmp(NonZeroU32.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzerou32CmpIsGt(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().cmp(NonZeroU32.new_(a1).unwrap()).isGt();
+    }
+
+    public static int nonzerou32Max(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().max(NonZeroU32.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzerou32Min(int a0, int a1) {
+        return NonZeroU32.new_(a0).unwrap().min(NonZeroU32.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzerou32Clamp(int a0, int a1, int a2) {
+        return NonZeroU32.new_(a0).unwrap().clamp(NonZeroU32.new_(a1).unwrap(), NonZeroU32.new_(a2).unwrap()).get();
+    }
+
+    public static int nonzerou32Clone(int a0) {
+        return NonZeroU32.new_(a0).unwrap().clone().get();
+    }
+
+    public static int nonzerou32FromU8(byte a0) {
+        return NonZeroU32.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+    }
+
+    public static int nonzerou32FromU16(char a0) {
+        return NonZeroU32.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzerou64Get(long a0) {
+        return NonZeroU64.new_(a0).unwrap().get();
+    }
+
+    public static long nonzerou64SaturatingMul(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().saturatingMul(NonZeroU64.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzerou64SaturatingPow(long a0, int a1) {
+        return NonZeroU64.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static long nonzerou64SaturatingAdd(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().saturatingAdd(a1).get();
+    }
+
+    public static long nonzerou64CastSigned(long a0) {
+        return NonZeroU64.new_(a0).unwrap().castSigned().get();
+    }
+
+    public static int nonzerou64CountOnes(long a0) {
+        return NonZeroU64.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzerou64LeadingZeros(long a0) {
+        return NonZeroU64.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzerou64TrailingZeros(long a0) {
+        return NonZeroU64.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzerou64IsPowerOfTwo(long a0) {
+        return NonZeroU64.new_(a0).unwrap().isPowerOfTwo();
+    }
+
+    public static long nonzerou64DivCeil(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().divCeil(NonZeroU64.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzerou64Ilog2(long a0) {
+        return NonZeroU64.new_(a0).unwrap().ilog2();
+    }
+
+    public static int nonzerou64Ilog10(long a0) {
+        return NonZeroU64.new_(a0).unwrap().ilog10();
+    }
+
+    public static long nonzerou64Isqrt(long a0) {
+        return NonZeroU64.new_(a0).unwrap().isqrt().get();
+    }
+
+    public static long nonzerou64Midpoint(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().midpoint(NonZeroU64.new_(a1).unwrap()).get();
+    }
+
+    public static boolean nonzerou64Eq(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().eq(NonZeroU64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou64Ne(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().ne(NonZeroU64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou64Lt(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().lt(NonZeroU64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou64Le(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().le(NonZeroU64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou64Gt(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().gt(NonZeroU64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou64Ge(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().ge(NonZeroU64.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerou64CmpIsLt(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().cmp(NonZeroU64.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzerou64CmpIsGt(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().cmp(NonZeroU64.new_(a1).unwrap()).isGt();
+    }
+
+    public static long nonzerou64Max(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().max(NonZeroU64.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzerou64Min(long a0, long a1) {
+        return NonZeroU64.new_(a0).unwrap().min(NonZeroU64.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzerou64Clamp(long a0, long a1, long a2) {
+        return NonZeroU64.new_(a0).unwrap().clamp(NonZeroU64.new_(a1).unwrap(), NonZeroU64.new_(a2).unwrap()).get();
+    }
+
+    public static long nonzerou64Clone(long a0) {
+        return NonZeroU64.new_(a0).unwrap().clone().get();
+    }
+
+    public static long nonzerou64FromU8(byte a0) {
+        return NonZeroU64.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzerou64FromU16(char a0) {
+        return NonZeroU64.fromU16(NonZeroU16.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzerou64FromU32(int a0) {
+        return NonZeroU64.fromU32(NonZeroU32.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzerousizeGet(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().get();
+    }
+
+    public static long nonzerousizeSaturatingMul(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().saturatingMul(NonZeroUSize.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzerousizeSaturatingPow(long a0, int a1) {
+        return NonZeroUSize.new_(a0).unwrap().saturatingPow(a1).get();
+    }
+
+    public static long nonzerousizeSaturatingAdd(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().saturatingAdd(a1).get();
+    }
+
+    public static long nonzerousizeCastSigned(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().castSigned().get();
+    }
+
+    public static int nonzerousizeCountOnes(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().countOnes().get();
+    }
+
+    public static int nonzerousizeLeadingZeros(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().leadingZeros();
+    }
+
+    public static int nonzerousizeTrailingZeros(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().trailingZeros();
+    }
+
+    public static boolean nonzerousizeIsPowerOfTwo(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().isPowerOfTwo();
+    }
+
+    public static long nonzerousizeDivCeil(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().divCeil(NonZeroUSize.new_(a1).unwrap()).get();
+    }
+
+    public static int nonzerousizeIlog2(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().ilog2();
+    }
+
+    public static int nonzerousizeIlog10(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().ilog10();
+    }
+
+    public static long nonzerousizeIsqrt(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().isqrt().get();
+    }
+
+    public static long nonzerousizeMidpoint(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().midpoint(NonZeroUSize.new_(a1).unwrap()).get();
+    }
+
+    public static boolean nonzerousizeEq(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().eq(NonZeroUSize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerousizeNe(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().ne(NonZeroUSize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerousizeLt(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().lt(NonZeroUSize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerousizeLe(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().le(NonZeroUSize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerousizeGt(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().gt(NonZeroUSize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerousizeGe(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().ge(NonZeroUSize.new_(a1).unwrap());
+    }
+
+    public static boolean nonzerousizeCmpIsLt(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().cmp(NonZeroUSize.new_(a1).unwrap()).isLt();
+    }
+
+    public static boolean nonzerousizeCmpIsGt(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().cmp(NonZeroUSize.new_(a1).unwrap()).isGt();
+    }
+
+    public static long nonzerousizeMax(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().max(NonZeroUSize.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzerousizeMin(long a0, long a1) {
+        return NonZeroUSize.new_(a0).unwrap().min(NonZeroUSize.new_(a1).unwrap()).get();
+    }
+
+    public static long nonzerousizeClamp(long a0, long a1, long a2) {
+        return NonZeroUSize.new_(a0).unwrap().clamp(NonZeroUSize.new_(a1).unwrap(), NonZeroUSize.new_(a2).unwrap()).get();
+    }
+
+    public static long nonzerousizeClone(long a0) {
+        return NonZeroUSize.new_(a0).unwrap().clone().get();
+    }
+
+    public static long nonzerousizeFromU8(byte a0) {
+        return NonZeroUSize.fromU8(NonZeroU8.new_(a0).unwrap()).get();
+    }
+
+    public static long nonzerousizeFromU16(char a0) {
+        return NonZeroUSize.fromU16(NonZeroU16.new_(a0).unwrap()).get();
     }
 }

@@ -381,6 +381,31 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-02 — The native example runs structs and `Result`
+
+Implemented 2026-12-09. The generated native example
+(`RustIntegers.java`, `RustIntegersApp.java`) now also runs:
+
+- every function of `Saturating`, `Wrapping` and `NonZero` of a
+  primitive integer whose inputs and result the example can pass: a
+  struct crosses as the integer inside (`new SaturatingI8(a)`,
+  `NonZeroI8.new_(a).unwrap()` in native code, `._0()` or `.get()`
+  back). 903 functions.
+- every function that returns `Result<T, TryFromIntError>` with `T` a
+  scalar or a 128-bit class: two entries, `isOk()` and the value.
+  The 97 `try_from` functions.
+
+So 2729 of the 4670 functions in the compiler's table run as native
+code through the FFM and JNI boundaries and agree line for line with
+rustc's own output.
+
+Limits:
+
+- Structs of the 128-bit types and functions that return an
+  `Option` of a struct are not run yet.
+- The example roughly doubled: `rjcVerifyLocal` took about 8 minutes
+  in the last run, against about 4 before. Not split yet.
+
 ### D-2026-12-09-01 — `TryFrom` between the integers, `TryFromIntError`
 
 Implemented 2026-12-09. The 97 `TryFrom<source> for target` of the
@@ -407,8 +432,7 @@ converting the exact value). On Java 8, 11, 17 and 22.
 
 Limits:
 
-- The example does not run a function that returns `Result` as
-  native code, so the native wrappers are compiled, not run.
+- The functions run as native code since D-2026-12-09-02.
 - `TryFrom` of the `NonZero` types, `TryFrom<u32> for char`
   (`CharTryFromError`) and the float conversions are not provided.
 
@@ -519,7 +543,7 @@ Limits:
   where Rust has 16 bytes.
 - The structs of the 128-bit types have rustc cases and are in the
   compiler's table; the example does not run them as native code
-  yet, as it runs no function that takes a struct.
+  yet (D-2026-12-09-02 runs the structs of the primitive integers).
 - Not provided yet: the shift operators (`Shl`, `Shr`). `TryFrom`
   came with D-2026-12-09-01. The `unchecked_*` functions are `unsafe fn` and stay
   out. The byte-array functions are JVM only, as for the other

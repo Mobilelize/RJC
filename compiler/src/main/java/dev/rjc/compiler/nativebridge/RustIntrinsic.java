@@ -182,7 +182,7 @@ final class RustIntrinsic {
         Map.entry("dev.rjc.rust.core.num.NonZeroI128", new String[] {"core::num::NonZero<i128>", "<core::num::NonZero<i128>>::MIN", "copy"}));
 
     /** How many Rust functions the generated native example runs and compares with rustc. */
-    static final int EXAMPLE_FUNCTIONS = 1729;
+    static final int EXAMPLE_FUNCTIONS = 2729;
 
     final String javaOwner;
     final String javaName;

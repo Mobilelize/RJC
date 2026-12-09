@@ -2314,9 +2314,13 @@ class Member:
         if self.owner in BY_FLOAT and not self.trait and self.name in FLOAT_EITHER_ZERO | FLOAT_NEAR:
             return None         # the JVM body and the Rust function may differ: no line for line comparison
         if any(bound or kind not in SCALARS and kind not in (ORDERING, CHAR) and not is_duration(kind) and not is_wide(kind)
-               for kind, _, bound in self.inputs(self.self_test)):
+               and not example_struct(kind) for kind, _, bound in self.inputs(self.self_test)):
             return None
         result = self.translation.result
+        # A struct around a primitive integer crosses as the integer inside.
+        if result in STRUCT_CLASSES and not is_wide(STRUCT_CLASSES[result][1].rust):
+            struct, integer = STRUCT_CLASSES[result]
+            return [("", integer.carrier, "._0()" if struct.public else ".get()")]
         for wide in WIDES:
             c = wide.java_class
             if result == c:
@@ -2326,6 +2330,9 @@ class Member:
                         ("Low", "long", f".unwrapOr({c}.MIN).low()")]
             if result == f"Tuple2<{c}, Boolean>":
                 return [("High", "long", "._0().high()"), ("Low", "long", "._0().low()"), ("1", "boolean", "._1()")]
+            if result == f"Result<{c}, TryFromIntError>":
+                return [("IsOk", "boolean", ".isOk()"), ("High", "long", f".unwrapOr({c}.MIN).high()"),
+                        ("Low", "long", f".unwrapOr({c}.MIN).low()")]
         if result == "Duration":
             return [("Secs", "long", ".asSecs()"), ("Nanos", "int", ".subsecNanos()")]
         if result == "Option<Duration>":
@@ -2340,6 +2347,12 @@ class Member:
             carrier = next(name for name, (_, boxed) in CARRIER.items() if boxed == option.group(1))
             zero = "false" if carrier == "boolean" else f"({carrier}) 0"
             return [("IsSome", "boolean", ".isSome()"), ("UnwrapOr", carrier, f".unwrapOr({zero})")]
+        # A Result whose error holds nothing: whether it is Ok, and the value.
+        outcome = re.fullmatch(r"Result<(\w+), TryFromIntError>", result)
+        if outcome and outcome.group(1) in BOXED:
+            carrier = next(name for name, (_, boxed) in CARRIER.items() if boxed == outcome.group(1))
+            zero = "false" if carrier == "boolean" else f"({carrier}) 0"
+            return [("IsOk", "boolean", ".isOk()"), ("UnwrapOr", carrier, f".unwrapOr({zero})")]
         pair = re.fullmatch(r"Tuple2<(\w+), (\w+)>", result)
         if pair and set(pair.groups()) <= BOXED:
             carriers = [next(name for name, (_, boxed) in CARRIER.items() if boxed == part) for part in pair.groups()]
@@ -2347,7 +2360,8 @@ class Member:
         return None
 
     def entry_name(self, suffix):
-        return rust_signature.java_name(f"{self.owner.rsplit('::', 1)[-1].lower()}_{self.name}" + (f"_{self.suffix}" if self.suffix else "")) + suffix
+        owner = self.java_class if self.wrapped else self.owner.rsplit('::', 1)[-1]        # SaturatingI8, not Saturating<i8>
+        return rust_signature.java_name(f"{owner.lower()}_{self.name}" + (f"_{self.suffix}" if self.suffix else "")) + suffix
 
     def entry_parameters(self):
         """(Java type, name, expression passed on) per input; an Ordering is made from the sign of an int."""
@@ -2359,6 +2373,11 @@ class Member:
                 continue
             if is_wide(kind):
                 entries.append(("long", f"{name}h, long {name}l", f"{BY_WIDE[kind].java_class}.ofParts({name}h, {name}l)"))
+                continue
+            if example_struct(kind):
+                struct, integer = example_struct(kind)
+                made = f"new {struct.class_name(integer)}({name})" if struct.public else f"{struct.class_name(integer)}.new_({name}).unwrap()"
+                entries.append((integer.carrier, name, made))
                 continue
             entries.append(("int", name, f"I32.cmp({name}, 0)") if kind == ORDERING else ("int", name, name) if kind == CHAR
                            else (SCALARS[kind].carrier, name, name))
@@ -2385,6 +2404,11 @@ class Member:
             elif is_duration(kind):
                 code += f"        for (int {name} : DURATION_INDEXES)\n"
                 shown.append(f'text(DURATION_SECS[{name}]) + ":" + text(DURATION_NANOS[{name}])')
+            elif example_struct(kind):
+                struct, integer = example_struct(kind)
+                literals = ", ".join(java_literal(integer, value) for value in integer.values() if struct.public or value)
+                code += f"        for ({carrier} {name} : new {carrier}[] {{{literals}}})\n"
+                shown.append(f"text({name})")
             elif kind == ORDERING:
                 code += f"        for (int {name} : new int[] {{-1, 0, 1}})\n"
                 shown.append(f"ordering({name} < 0, {name} > 0)")
@@ -2397,7 +2421,10 @@ class Member:
         calls = [f"RustIntegers.{self.entry_name(suffix)}({arguments})" for suffix, _, _ in self.probes()]
         result = self.translation.result
         wide = next((wide.java_class for wide in WIDES if wide.java_class in re.findall(r"\w+", result)), None)
-        if wide and result == wide:
+        if result.startswith("Result"):
+            shown_ok = f"{wide}.ofParts({calls[1]}, {calls[2]})" if wide else f"text({calls[1]})"
+            value = f'{calls[0]} ? "ok:" + {shown_ok} : "err:TryFromIntError"'
+        elif wide and result == wide:
             value = f"String.valueOf({wide}.ofParts({calls[0]}, {calls[1]}))"
         elif wide and result.startswith("Option"):
             value = f'{calls[0]} ? String.valueOf({wide}.ofParts({calls[1]}, {calls[2]})) : "none"'
@@ -2420,6 +2447,12 @@ class Member:
 
 
 SCALARS = {**BY_RUST, **BY_FLOAT}
+
+
+def example_struct(kind):
+    """(struct, integer) for a struct around a primitive integer, which the example passes as the integer inside."""
+    found = struct_type(kind)
+    return found if found and not is_wide(found[1].rust) else None
 
 
 # ---- structs around one integer: Saturating<T>, NonZero<T> ---------------------------------------
@@ -2515,6 +2548,7 @@ STRUCTS = [
 STRUCT_INTEGERS = [*INTEGERS, *WIDES]
 # instance (full path) -> (struct, integer)
 WRAPPED = {struct.instance(integer): (struct, integer) for struct in STRUCTS for integer in STRUCT_INTEGERS}
+STRUCT_CLASSES = {struct.class_name(integer): (struct, integer) for struct in STRUCTS for integer in STRUCT_INTEGERS}
 STRUCT_CLASS = re.compile("^(" + "|".join(struct.java for struct in STRUCTS) + r")[IU]\w+$")
 
 
@@ -3452,7 +3486,8 @@ def wide_arrays():
 
 def example_app(probed):
     owners = list(dict.fromkeys(member.owner for member in probed))
-    name = lambda owner: rust_signature.java_name(owner.rsplit("::", 1)[-1].lower())      # char is char_
+    # char is char_; Saturating<i8> is saturating_i8
+    name = lambda owner: rust_signature.java_name(re.sub(r"\W+", "_", owner.rsplit("::", 1)[-1].lower()).strip("_"))
     methods = "".join(f"\n    private static void {name(owner)}() {{\n"
                       f"{''.join(member.loops() for member in probed if member.owner == owner)}    }}\n" for owner in owners)
     return f"""{HEADER}package demo.nativejar;
