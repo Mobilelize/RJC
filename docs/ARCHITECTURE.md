@@ -401,6 +401,11 @@ in `tools/generate_vec.py`.
     `@Rust`. The structure check requires it.
 - **JVM side.** A `byte[]` of UTF-8 with the growth rule of
   `Vec<u8>` (double, at least 8), so capacities agree with Rust.
+  The fields and growth helpers come from one generator function
+  (`owned_buffer`), which every `Vec` class also uses. The capacity
+  functions (`len`, `capacity`, `is_empty`, `clear`, `reserve*`,
+  `shrink*`) are `Vec`'s own rules, so the two cannot drift apart.
+  The `Vec` classes regenerate byte for byte the same.
   - Indexes are byte offsets, and Rust's `is_char_boundary` decides
     every `insert`, `remove`, `truncate` and `split_off`.
   - A char is an `int` code point; one that is not a Unicode scalar

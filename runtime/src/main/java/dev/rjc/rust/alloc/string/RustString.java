@@ -21,6 +21,9 @@ import java.util.function.Predicate;
  */
 @Rust("alloc::string::String")
 public final class RustString {
+    /** Rust's smallest non-zero capacity for an element of this size. */
+    private static final int MIN_CAPACITY = 8;
+
     private byte[] data;
     private int length;
 
@@ -38,9 +41,9 @@ public final class RustString {
         return length + additional;
     }
 
-    /** Rust's amortized growth: at least double, at least 8 bytes. */
+    /** Rust's amortized growth: at least double, at least the smallest non-zero capacity. */
     private void grow(long required) {
-        data = Arrays.copyOf(data, checked(Math.max(Math.max(data.length * 2L, required), 8)));
+        data = Arrays.copyOf(data, checked(Math.max(Math.max(data.length * 2L, required), MIN_CAPACITY)));
     }
 
     /** Inserts bytes at a boundary, growing as Rust's reserve does. */

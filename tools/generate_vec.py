@@ -353,27 +353,11 @@ def build(items):
     return groups
 
 
-def vec_class(integer, group):
-    name, carrier = class_name(integer), integer.carrier
-    return f"""{families.HEADER}package dev.rjc.rust;
-
-import dev.rjc.runtime.Option;
-import dev.rjc.upstream.Rust;
-import java.util.Arrays;
-import java.util.function.Predicate;
-
-/**
- * Rust's {{@code Vec<{integer.rust}>}}: a growable array of {{@code {carrier}}}. Java generics cannot hold a
- * primitive, so each element type has its own class.
- *
- * <p>A length or index is a {{@code long}} because Rust's is a {{@code usize}}; a Java array holds at most
- * {{@code Integer.MAX_VALUE - 8}} elements, and asking for more panics with "capacity overflow". Where
- * Rust panics, these methods throw {{@link Panic}}. The capacity grows by Rust's rule.
- */
-@Rust(value = "{VEC}", instance = "Vec<{integer.rust}>", part = "Vec<{integer.rust}>")
-public final class {name} implements IntoIterator<{integer.wrapper}, IntoIter{integer.java_class}> {{
-    /** Rust's smallest non-zero capacity for an element of this size. */
-    private static final int MIN_CAPACITY = {8 if integer.width == 8 else 4};
+def owned_buffer(name, carrier, min_capacity):
+    """The fields and growth of a class that owns a growable array: every Vec class, and RustString,
+    which is a Vec<u8> in Rust. One definition, so their capacities follow one rule."""
+    return f"""    /** Rust's smallest non-zero capacity for an element of this size. */
+    private static final int MIN_CAPACITY = {min_capacity};
 
     private {carrier}[] data;
     private int length;
@@ -396,7 +380,29 @@ public final class {name} implements IntoIterator<{integer.wrapper}, IntoIter{in
     private void grow(long required) {{
         data = Arrays.copyOf(data, checked(Math.max(Math.max(data.length * 2L, required), MIN_CAPACITY)));
     }}
+"""
 
+
+def vec_class(integer, group):
+    name, carrier = class_name(integer), integer.carrier
+    return f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.upstream.Rust;
+import java.util.Arrays;
+import java.util.function.Predicate;
+
+/**
+ * Rust's {{@code Vec<{integer.rust}>}}: a growable array of {{@code {carrier}}}. Java generics cannot hold a
+ * primitive, so each element type has its own class.
+ *
+ * <p>A length or index is a {{@code long}} because Rust's is a {{@code usize}}; a Java array holds at most
+ * {{@code Integer.MAX_VALUE - 8}} elements, and asking for more panics with "capacity overflow". Where
+ * Rust panics, these methods throw {{@link Panic}}. The capacity grows by Rust's rule.
+ */
+@Rust(value = "{VEC}", instance = "Vec<{integer.rust}>", part = "Vec<{integer.rust}>")
+public final class {name} implements IntoIterator<{integer.wrapper}, IntoIter{integer.java_class}> {{
+{owned_buffer(name, carrier, 8 if integer.width == 8 else 4)}
     /** The elements as Rust's {{@code Debug}} prints them. */
     @Override public String toString() {{
         var text = new StringBuilder("[");
@@ -594,14 +600,8 @@ NOT_BOUNDARY = 'throw new Panic("assertion failed: self.is_char_boundary(idx)")'
 STRING_RULES = {
     "new": "return new RustString(0);",
     "with_capacity": "return new RustString(checked(capacity));",
-    "len": "return length;",
-    "capacity": "return data.length;",
-    "is_empty": "return length == 0;",
-    "clear": "length = 0;",
-    "reserve": "if (Long.compareUnsigned(additional, data.length - length) > 0) grow(required(additional));",
-    "reserve_exact": "if (Long.compareUnsigned(additional, data.length - length) > 0) data = Arrays.copyOf(data, checked(required(additional)));",
-    "shrink_to_fit": "if (data.length > length) data = Arrays.copyOf(data, length);",
-    "shrink_to": "if (Long.compareUnsigned(data.length, minCapacity) > 0) data = Arrays.copyOf(data, (int) Math.max(length, minCapacity));",
+    # The bytes of a String are a Vec<u8>: these are the Vec rules.
+    **{name: RULES[name] for name in ("len", "capacity", "is_empty", "clear", "reserve", "reserve_exact", "shrink_to_fit", "shrink_to")},
     "push": "append(length, utf8(ch));",
     "push_str": "append(length, utf8(string));",
     "insert": f"if (!boundary(idx)) {NOT_BOUNDARY};\n        append((int) idx, utf8(ch));",
@@ -883,28 +883,7 @@ import java.util.function.Predicate;
  */
 @Rust("{STRING}")
 public final class {STRING_CLASS} {{
-    private byte[] data;
-    private int length;
-
-    private {STRING_CLASS}(int capacity) {{
-        data = new byte[capacity];
-    }}
-
-    private static int checked(long capacity) {{
-        if (capacity < 0 || capacity > Integer.MAX_VALUE - 8) throw new Panic("capacity overflow");
-        return (int) capacity;
-    }}
-
-    private long required(long additional) {{
-        if (additional < 0) throw new Panic("capacity overflow");
-        return length + additional;
-    }}
-
-    /** Rust's amortized growth: at least double, at least 8 bytes. */
-    private void grow(long required) {{
-        data = Arrays.copyOf(data, checked(Math.max(Math.max(data.length * 2L, required), 8)));
-    }}
-
+{owned_buffer(STRING_CLASS, "byte", 8)}
     /** Inserts bytes at a boundary, growing as Rust's reserve does. */
     private void append(int at, byte[] bytes) {{
         reserve(bytes.length);
