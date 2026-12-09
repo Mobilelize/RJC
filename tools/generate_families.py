@@ -366,10 +366,15 @@ DURATION_RULES = {
     "saturating_add": "Duration sum = plus(rhs); return sum == null ? MAX : sum;",
     "saturating_sub": "Duration rest = minus(rhs); return rest == null ? ZERO : rest;",
     "saturating_mul": "Duration product = times(rhs); return product == null ? MAX : product;",
-    "checked_div": ("if (rhs == 0) return Option.none(); long divisor = Integer.toUnsignedLong(rhs); "
-                    "long extraSecs = Long.remainderUnsigned(secs, divisor); "
-                    f"long part = nanos / divisor + (extraSecs * {NANOS} + nanos % divisor) / divisor; "
-                    "return Option.some(new Duration(Long.divideUnsigned(secs, divisor), (int) part));"),
+    "checked_div": "rhs == 0 ? Option.none() : Option.some(divided(rhs))",
+    # try_from_secs! (time.rs 1560 to 1634): negative, NaN and 2^64 or more are refused; otherwise the
+    # nanoseconds are the exact value rounded to the nearest, a tie to the even one.
+    "from_secs_f64": "seconds(secs)",
+    "from_secs_f32": "seconds(secs)",
+    "mul_f64": "seconds(rhs * asSecsF64())",
+    "mul_f32": "seconds(rhs * asSecsF32())",
+    "div_f64": "seconds(asSecsF64() / rhs)",
+    "div_f32": "seconds(asSecsF32() / rhs)",
     "abs_diff": "Duration rest = minus(other); return rest != null ? rest : other.minus(this);",
 }
 DURATION_CONSTANTS = {"ZERO": "new Duration(0, 0)", "MAX": "new Duration(-1L, 999_999_999)"}
@@ -439,6 +444,32 @@ CONSTANTS
             left += 1_000_000_000;
         }
         return new Duration(rest, left);
+    }
+
+    /** The quotient by a u32 that is not zero (time.rs, checked_div). */
+    private Duration divided(int rhs) {
+        long divisor = Integer.toUnsignedLong(rhs);
+        long extraSecs = Long.remainderUnsigned(secs, divisor);
+        long part = nanos / divisor + (extraSecs * 1_000_000_000 + nanos % divisor) / divisor;
+        return new Duration(Long.divideUnsigned(secs, divisor), (int) part);
+    }
+
+    /** As Integer.compare: by the seconds as unsigned, then by the nanoseconds. */
+    private int order(Duration other) {
+        int seconds = Long.compareUnsigned(secs, other.secs);
+        return seconds != 0 ? seconds : Integer.compare(nanos, other.nanos);
+    }
+
+    /** Seconds as a float to a Duration: exact, then rounded to the nearest nanosecond, a tie to the even one. */
+    private static Duration seconds(double secs) {
+        if (secs < 0.0) throw new Panic("cannot convert float seconds to Duration: value is negative");
+        if (!(secs < 18446744073709551616.0)) {
+            throw new Panic("cannot convert float seconds to Duration: value is either too big or NaN");
+        }
+        java.math.BigInteger total = new java.math.BigDecimal(secs).movePointRight(9)
+                .setScale(0, java.math.RoundingMode.HALF_EVEN).toBigIntegerExact();
+        java.math.BigInteger[] parts = total.divideAndRemainder(java.math.BigInteger.valueOf(1_000_000_000));
+        return new Duration(parts[0].longValue(), parts[1].intValue());
     }
 
     /** The product with a u32, or null where it does not fit. */
@@ -1137,6 +1168,28 @@ FLOAT_TRAIT_RULES = {
     "core::ops::Add": {"add": lambda t: "self + rhs"}, "core::ops::Sub": {"sub": lambda t: "self - rhs"},
     "core::ops::Mul": {"mul": lambda t: "self * rhs"}, "core::ops::Div": {"div": lambda t: "self / rhs"},
     "core::ops::Rem": {"rem": lambda t: "self % rhs"}, "core::ops::Neg": {"neg": lambda t: "-self"},
+}
+
+# Duration's operators panic where the checked function returns None (time.rs, impl Add and the others).
+def duration_operator(helper, message):
+    return f'Duration result = {helper}; if (result == null) throw new Panic("{message}"); return result;'
+
+
+DURATION_TRAIT_RULES = {
+    PARTIAL_EQ: {"eq": "order(other) == 0", "ne": "order(other) != 0"},
+    PARTIAL_ORD: {"partial_cmp": f"int order = order(other); return Option.some({ORDER});",
+                  **{name: f"order(other) {symbol} 0" for name, symbol in COMPARISONS.items()}},
+    ORD: {"cmp": f"int order = order(other); return {ORDER};",
+          "max": "order(other) > 0 ? this : other", "min": "order(other) <= 0 ? this : other",
+          "clamp": ('if (min.order(max) > 0) throw new Panic("assertion failed: min <= max"); '
+                    "return order(min) < 0 ? min : order(max) > 0 ? max : this;")},
+    CLONE: {"clone": "this"},
+    DEFAULT: {"default": "ZERO"},
+    "core::ops::Add": {"add": duration_operator("plus(rhs)", "overflow when adding durations")},
+    "core::ops::Sub": {"sub": duration_operator("minus(rhs)", "overflow when subtracting durations")},
+    "core::ops::Mul<u32>": {"mul": duration_operator("times(rhs)", "overflow when multiplying duration by scalar")},
+    "core::ops::Div<u32>": {"div": ('if (rhs == 0) throw new Panic("divide by zero error when dividing duration by scalar"); '
+                                    "return divided(rhs);")},
 }
 
 # ---- enum rules --------------------------------------------------------------------------------
@@ -2008,6 +2061,13 @@ def build(items, facts):
         if not usable(items, f"{DURATION}::{name}"):
             raise ValueError(f"{DURATION}::{name} has a rule but is not a stable function on every packaged target")
     groups[DURATION] = [Member(DURATION, "Duration", name, body, items, rules, facts) for name, body in DURATION_RULES.items()]
+    for trait, trait_rules in DURATION_TRAIT_RULES.items():
+        if f"impl {trait} for {DURATION}" not in items:
+            raise ValueError(f"{DURATION} does not implement {trait} in the snapshot")
+        for name, body in trait_rules.items():
+            if not usable(items, f"{trait.split('<')[0]}::{name}"):
+                raise ValueError(f"{trait}::{name} has a rule but is not a stable function on every packaged target")
+            groups[DURATION].append(Member(DURATION, "Duration", name, body, items, rules, facts, trait))
     groups[ORDERING] = [Member(ORDERING, "Ordering", name, body, items, rules, facts) for name, body in ORDERING_RULES.items()]
     for trait, trait_rules in ORDERING_TRAIT_RULES.items():
         if f"impl {trait} for {ORDERING}" not in items:
@@ -2290,7 +2350,7 @@ def extra_rows(items):
             rows.append(Row(f"dev.rjc.rust.{java_class}", name, -1, False, False, rust,
                             wrapper(rust, [], [], identifier, f"{identifier}::{name}", False)))
     for name in DURATION_CONSTANTS:
-        rust = f"__rjc_duration_{name.lower()}"
+        rust = f"__rjc_duration_const_{name.lower()}"      # not the name of Ord::max
         rows.append(Row("dev.rjc.rust.Duration", name, -1, False, False, rust, wrapper(rust, [], [], DURATION, f"{DURATION}::{name}", False)))
     for sum_type in SUMS:
         for name, fields, _ in variants(sum_type.rust, items):
@@ -2460,6 +2520,9 @@ def test_class(groups, items):
                                 for constant in (INTEGER_CONSTANTS if identifier in BY_RUST else FLOAT_CONSTANTS))
         if identifier == DURATION:
             constants = "".join(f'            case "{DURATION}::{constant}" -> show(Duration.{constant});\n' for constant in DURATION_CONSTANTS)
+            # More cases of two functions, under a name of their own: the native example prints the plain cases only.
+            constants += "".join(f'            case "{DURATION}::from_secs_{name}#rounding" -> guard(() -> show(Duration.fromSecs{name.upper()}({name}(a[0]))));\n'
+                                 for name in ("f32", "f64"))
         if identifier == CHAR:
             constants = "".join(f'            case "char::{constant}" -> show(Char.{constant});\n' for constant in CHAR_CONSTANTS)
             constants += "".join(f'            case "char::{name}#all" -> all(Char::{rust_signature.java_name(name)});\n'
@@ -2472,7 +2535,7 @@ def test_class(groups, items):
     }}
 """
     count = sum(len(group) for group in groups.values()) + len(INTEGERS) * len(INTEGER_CONSTANTS) \
-        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES) + len(DURATION_CONSTANTS)
+        + len(FLOATS) * len(FLOAT_CONSTANTS) + len(CHAR_CONSTANTS) + len(UNICODE_PROPERTIES) + len(DURATION_CONSTANTS) + 2
     either_zero = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_EITHER_ZERO))
     near = ", ".join(f'"{float_type.rust}::{name}"' for float_type in FLOATS for name in sorted(FLOAT_NEAR))
     return f"""{HEADER}package dev.rjc.rust;
@@ -2759,6 +2822,17 @@ def rust_program(groups, items):
         lines += (f'    {{ let mut count = 0u64; let mut sum = 0u64; for value in 0..=0x10FFFFu32 {{ '
                   f'if char::from_u32(value).map_or(false, char::{name}) {{ count += 1; sum += value as u64; }} }} '
                   f'println!("char::{name}#all\\t\\t{{}}|{{}}", count, sum); }}\n')
+    ties = ["f32::from_bits(0x3A80_0000)", "f32::from_bits(0x3B40_0000)", "f32::from_bits(0x3F80_2000)", "f32::from_bits(0x3F80_6000)",
+            "0.999e-9f32", "4.2e-7f32", "2.7f32", "3e10f32", "1e-20f32", "2e19f32"]
+    extra = {"f32": ties, "f64": [f"f64::from({value})" for value in ties] + [
+        "0.999e-9f64", "0.5e-9f64", "2.7f64", "f64::from_bits(0x3FEF_FFFF_FFFF_FFFF)", "18446744073709549568.0f64", "18446744073709551616.0f64"]}
+    for float_type in FLOATS:
+        text = rust_text("a0", rust_signature.parse_type(float_type.rust))
+        result = rust_text("result", rust_signature.parse_type("Duration"))
+        lines += (f"    for &a0 in &[{', '.join(extra[float_type.rust])}] {{\n"
+                  f"        let out = catch_unwind(AssertUnwindSafe(|| {{ let result = Duration::from_secs_{float_type.rust}(a0); {result} }}))\n"
+                  f"            .unwrap_or_else(|_| String::from(\"panic\"));\n"
+                  f"        println!(\"{DURATION}::from_secs_{float_type.rust}#rounding\\t{{}}\\t{{}}\", {text}, out);\n    }}\n")
     # One Rust function per member: rustc's time grows faster than the size of a single function.
     members = [member for group in groups.values() for member in group]
     lines += "".join(f"    cases_{index}();\n" for index in range(len(members))) + "}\n"
@@ -2950,7 +3024,7 @@ def main():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(expected[path], encoding="utf-8", newline="\n")
         rule_count = len(OPERATIONS) + len(ALL_MODES) + len(INTEGER_RULES) - len(OPERATIONS) * len(ALL_MODES) \
-            + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) \
+            + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) + sum(len(rules) for rules in DURATION_TRAIT_RULES.values()) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) \
             + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules
         cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS)) if args.rustc else 0

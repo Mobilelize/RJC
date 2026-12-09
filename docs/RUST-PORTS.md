@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 1897 | provided | has a Java counterpart (@Rust) |
+| 1903 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 155 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9201 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3826 | open | stable, safe, on every target, no Java counterpart yet |
+| 3820 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -60,7 +60,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::option::Option` | 17 of 49 | 17 of 56 |
 | `core::result::Result` | 12 of 39 | 12 of 42 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
-| `core::time::Duration` | 26 of 38 | 26 of 48 |
+| `core::time::Duration` | 32 of 38 | 32 of 48 |
 | `f32` | 80 of 81 | 80 of 93 |
 | `f64` | 80 of 81 | 80 of 93 |
 | `i16` | 111 of 118 | 111 of 142 |
@@ -489,6 +489,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU64.clone` | part: Wrapping<u64> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingU8.clone` | part: Wrapping<u8> |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.WrappingUSize.clone` | part: Wrapping<usize> |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | part: core::time::Duration |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | part: f32 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F64.clone` | part: f64 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I16.clone` | part: i16 |
@@ -532,6 +533,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU8.clamp` | part: Wrapping<u8> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingUSize.clamp` | part: Wrapping<usize> |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.cmp.Ordering.clamp` | part: core::cmp::Ordering |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.time.Duration.clamp` | part: core::time::Duration |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I16.clamp` | part: i16 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I32.clamp` | part: i32 |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I64.clamp` | part: i64 |
@@ -573,6 +575,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU8.cmp` | part: Wrapping<u8> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingUSize.cmp` | part: Wrapping<usize> |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.cmp.Ordering.cmp` | part: core::cmp::Ordering |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.time.Duration.cmp` | part: core::time::Duration |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I16.cmp` | part: i16 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I32.cmp` | part: i32 |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I64.cmp` | part: i64 |
@@ -614,6 +617,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU8.max` | part: Wrapping<u8> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingUSize.max` | part: Wrapping<usize> |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.cmp.Ordering.max` | part: core::cmp::Ordering |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.time.Duration.max` | part: core::time::Duration |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I16.max` | part: i16 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I32.max` | part: i32 |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I64.max` | part: i64 |
@@ -655,6 +659,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU8.min` | part: Wrapping<u8> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingUSize.min` | part: Wrapping<usize> |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.cmp.Ordering.min` | part: core::cmp::Ordering |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.time.Duration.min` | part: core::time::Duration |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I16.min` | part: i16 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I32.min` | part: i32 |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I64.min` | part: i64 |
@@ -741,6 +746,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingU8.eq` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.WrappingUSize.eq` | part: Wrapping<usize> |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | part: core::cmp::Ordering |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | part: core::time::Duration |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F32.eq` | part: f32 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F64.eq` | part: f64 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I16.eq` | part: i16 |
@@ -816,6 +822,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingU8.ne` | part: Wrapping<u8> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.WrappingUSize.ne` | part: Wrapping<usize> |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | part: core::cmp::Ordering |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.Duration.ne` | part: core::time::Duration |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F32.ne` | part: f32 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F64.ne` | part: f64 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I16.ne` | part: i16 |
@@ -859,6 +866,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU8.ge` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingUSize.ge` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.cmp.Ordering.ge` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.time.Duration.ge` | part: core::time::Duration |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F32.ge` | part: f32 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F64.ge` | part: f64 |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.I16.ge` | part: i16 |
@@ -902,6 +910,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU8.gt` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingUSize.gt` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.cmp.Ordering.gt` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.time.Duration.gt` | part: core::time::Duration |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F32.gt` | part: f32 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F64.gt` | part: f64 |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.I16.gt` | part: i16 |
@@ -945,6 +954,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU8.le` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingUSize.le` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.cmp.Ordering.le` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.time.Duration.le` | part: core::time::Duration |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F32.le` | part: f32 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F64.le` | part: f64 |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.I16.le` | part: i16 |
@@ -988,6 +998,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU8.lt` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingUSize.lt` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.cmp.Ordering.lt` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.time.Duration.lt` | part: core::time::Duration |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F32.lt` | part: f32 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F64.lt` | part: f64 |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.I16.lt` | part: i16 |
@@ -1031,6 +1042,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU8.partialCmp` | part: Wrapping<u8> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingUSize.partialCmp` | part: Wrapping<usize> |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.cmp.Ordering.partialCmp` | part: core::cmp::Ordering |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.time.Duration.partialCmp` | part: core::time::Duration |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F32.partialCmp` | part: f32 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F64.partialCmp` | part: f64 |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.I16.partialCmp` | part: i16 |
@@ -1154,6 +1166,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU64.default_` | part: Wrapping<u64> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingU8.default_` | part: Wrapping<u8> |
 | `core::default::Default::default` | `dev.rjc.rust.core.num.WrappingUSize.default_` | part: Wrapping<usize> |
+| `core::default::Default::default` | `dev.rjc.rust.core.time.Duration.default_` | part: core::time::Duration |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.F32.default_` | part: f32 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.F64.default_` | part: f64 |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.I16.default_` | part: i16 |
@@ -2153,6 +2166,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU64.add` | part: Wrapping<u64> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU8.add` | part: Wrapping<u8> |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingUSize.add` | part: Wrapping<usize> |
+| `core::ops::Add::add` | `dev.rjc.rust.core.time.Duration.add` | part: core::time::Duration |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.F32.add` | part: f32 |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.F64.add` | part: f64 |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.I16.add` | part: i16 |
@@ -2275,6 +2289,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU64.div` | part: Wrapping<u64> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU8.div` | part: Wrapping<u8> |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingUSize.div` | part: Wrapping<usize> |
+| `core::ops::Div::div` | `dev.rjc.rust.core.time.Duration.div` | part: core::time::Duration |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.F32.div` | part: f32 |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.F64.div` | part: f64 |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.I16.div` | part: i16 |
@@ -2348,6 +2363,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU64.mul` | part: Wrapping<u64> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU8.mul` | part: Wrapping<u8> |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingUSize.mul` | part: Wrapping<usize> |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.time.Duration.mul` | part: core::time::Duration |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.F32.mul` | part: f32 |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.F64.mul` | part: f64 |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.I16.mul` | part: i16 |
@@ -2584,6 +2600,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU64.sub` | part: Wrapping<u64> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU8.sub` | part: Wrapping<u8> |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingUSize.sub` | part: Wrapping<usize> |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.time.Duration.sub` | part: core::time::Duration |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.F32.sub` | part: f32 |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.F64.sub` | part: f64 |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.I16.sub` | part: i16 |
@@ -2664,13 +2681,19 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::time::Duration::checked_sub` | `dev.rjc.rust.core.time.Duration.checkedSub` |  |
 | `core::time::Duration::div_duration_f32` | `dev.rjc.rust.core.time.Duration.divDurationF32` |  |
 | `core::time::Duration::div_duration_f64` | `dev.rjc.rust.core.time.Duration.divDurationF64` |  |
+| `core::time::Duration::div_f32` | `dev.rjc.rust.core.time.Duration.divF32` |  |
+| `core::time::Duration::div_f64` | `dev.rjc.rust.core.time.Duration.divF64` |  |
 | `core::time::Duration::from_hours` | `dev.rjc.rust.core.time.Duration.fromHours` |  |
 | `core::time::Duration::from_micros` | `dev.rjc.rust.core.time.Duration.fromMicros` |  |
 | `core::time::Duration::from_millis` | `dev.rjc.rust.core.time.Duration.fromMillis` |  |
 | `core::time::Duration::from_mins` | `dev.rjc.rust.core.time.Duration.fromMins` |  |
 | `core::time::Duration::from_nanos` | `dev.rjc.rust.core.time.Duration.fromNanos` |  |
 | `core::time::Duration::from_secs` | `dev.rjc.rust.core.time.Duration.fromSecs` |  |
+| `core::time::Duration::from_secs_f32` | `dev.rjc.rust.core.time.Duration.fromSecsF32` |  |
+| `core::time::Duration::from_secs_f64` | `dev.rjc.rust.core.time.Duration.fromSecsF64` |  |
 | `core::time::Duration::is_zero` | `dev.rjc.rust.core.time.Duration.isZero` |  |
+| `core::time::Duration::mul_f32` | `dev.rjc.rust.core.time.Duration.mulF32` |  |
+| `core::time::Duration::mul_f64` | `dev.rjc.rust.core.time.Duration.mulF64` |  |
 | `core::time::Duration::new` | `dev.rjc.rust.core.time.Duration.new_` |  |
 | `core::time::Duration::saturating_add` | `dev.rjc.rust.core.time.Duration.saturatingAdd` |  |
 | `core::time::Duration::saturating_mul` | `dev.rjc.rust.core.time.Duration.saturatingMul` |  |
@@ -4782,6 +4805,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.RangeU64.clone` | `RangeU64()` | `RangeU64()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.RangeU8.clone` | `RangeU8()` | `RangeU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.RangeUSize.clone` | `RangeUSize()` | `RangeUSize()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | `Duration()` | `Duration()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | `float(float)` | `float(float)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F64.clone` | `double(double)` | `double(double)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.I16.clone` | `short(short)` | `short(short)` | same |
@@ -4825,6 +4849,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU64.clamp` | `WrappingU64(WrappingU64, WrappingU64)` | `WrappingU64(WrappingU64, WrappingU64)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingU8.clamp` | `WrappingU8(WrappingU8, WrappingU8)` | `WrappingU8(WrappingU8, WrappingU8)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.core.num.WrappingUSize.clamp` | `WrappingUSize(WrappingUSize, WrappingUSize)` | `WrappingUSize(WrappingUSize, WrappingUSize)` | same |
+| `core::cmp::Ord::clamp` | `dev.rjc.rust.core.time.Duration.clamp` | `Duration(Duration, Duration)` | `Duration(Duration, Duration)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I16.clamp` | `short(short, short, short)` | `short(short, short, short)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I32.clamp` | `int(int, int, int)` | `int(int, int, int)` | same |
 | `core::cmp::Ord::clamp` | `dev.rjc.rust.primitive.I64.clamp` | `long(long, long, long)` | `long(long, long, long)` | same |
@@ -4866,6 +4891,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU64.cmp` | `Ordering(WrappingU64)` | `Ordering(WrappingU64)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingU8.cmp` | `Ordering(WrappingU8)` | `Ordering(WrappingU8)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.core.num.WrappingUSize.cmp` | `Ordering(WrappingUSize)` | `Ordering(WrappingUSize)` | same |
+| `core::cmp::Ord::cmp` | `dev.rjc.rust.core.time.Duration.cmp` | `Ordering(Duration)` | `Ordering(Duration)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I16.cmp` | `Ordering(short, short)` | `Ordering(short, short)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I32.cmp` | `Ordering(int, int)` | `Ordering(int, int)` | same |
 | `core::cmp::Ord::cmp` | `dev.rjc.rust.primitive.I64.cmp` | `Ordering(long, long)` | `Ordering(long, long)` | same |
@@ -4907,6 +4933,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU64.max` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingU8.max` | `WrappingU8(WrappingU8)` | `WrappingU8(WrappingU8)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.core.num.WrappingUSize.max` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
+| `core::cmp::Ord::max` | `dev.rjc.rust.core.time.Duration.max` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I16.max` | `short(short, short)` | `short(short, short)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I32.max` | `int(int, int)` | `int(int, int)` | same |
 | `core::cmp::Ord::max` | `dev.rjc.rust.primitive.I64.max` | `long(long, long)` | `long(long, long)` | same |
@@ -4948,6 +4975,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU64.min` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingU8.min` | `WrappingU8(WrappingU8)` | `WrappingU8(WrappingU8)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.core.num.WrappingUSize.min` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
+| `core::cmp::Ord::min` | `dev.rjc.rust.core.time.Duration.min` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I16.min` | `short(short, short)` | `short(short, short)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I32.min` | `int(int, int)` | `int(int, int)` | same |
 | `core::cmp::Ord::min` | `dev.rjc.rust.primitive.I64.min` | `long(long, long)` | `long(long, long)` | same |
@@ -5030,6 +5058,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.RangeU64.eq` | `boolean(RangeU64)` | `boolean(RangeU64)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.RangeU8.eq` | `boolean(RangeU8)` | `boolean(RangeU8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.RangeUSize.eq` | `boolean(RangeUSize)` | `boolean(RangeUSize)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F32.eq` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F64.eq` | `boolean(double, double)` | `boolean(double, double)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.I16.eq` | `boolean(short, short)` | `boolean(short, short)` | same |
@@ -5105,6 +5134,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.RangeU64.ne` | `boolean(RangeU64)` | `boolean(RangeU64)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.RangeU8.ne` | `boolean(RangeU8)` | `boolean(RangeU8)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.RangeUSize.ne` | `boolean(RangeUSize)` | `boolean(RangeUSize)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.Duration.ne` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F32.ne` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F64.ne` | `boolean(double, double)` | `boolean(double, double)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.I16.ne` | `boolean(short, short)` | `boolean(short, short)` | same |
@@ -5148,6 +5178,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU64.ge` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingU8.ge` | `boolean(WrappingU8)` | `boolean(WrappingU8)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.num.WrappingUSize.ge` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::ge` | `dev.rjc.rust.core.time.Duration.ge` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F32.ge` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.F64.ge` | `boolean(double, double)` | `boolean(double, double)` | same |
 | `core::cmp::PartialOrd::ge` | `dev.rjc.rust.primitive.I16.ge` | `boolean(short, short)` | `boolean(short, short)` | same |
@@ -5191,6 +5222,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU64.gt` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingU8.gt` | `boolean(WrappingU8)` | `boolean(WrappingU8)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.num.WrappingUSize.gt` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::gt` | `dev.rjc.rust.core.time.Duration.gt` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F32.gt` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.F64.gt` | `boolean(double, double)` | `boolean(double, double)` | same |
 | `core::cmp::PartialOrd::gt` | `dev.rjc.rust.primitive.I16.gt` | `boolean(short, short)` | `boolean(short, short)` | same |
@@ -5234,6 +5266,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU64.le` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingU8.le` | `boolean(WrappingU8)` | `boolean(WrappingU8)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.num.WrappingUSize.le` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::le` | `dev.rjc.rust.core.time.Duration.le` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F32.le` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.F64.le` | `boolean(double, double)` | `boolean(double, double)` | same |
 | `core::cmp::PartialOrd::le` | `dev.rjc.rust.primitive.I16.le` | `boolean(short, short)` | `boolean(short, short)` | same |
@@ -5277,6 +5310,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU64.lt` | `boolean(WrappingU64)` | `boolean(WrappingU64)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingU8.lt` | `boolean(WrappingU8)` | `boolean(WrappingU8)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.num.WrappingUSize.lt` | `boolean(WrappingUSize)` | `boolean(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::lt` | `dev.rjc.rust.core.time.Duration.lt` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F32.lt` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.F64.lt` | `boolean(double, double)` | `boolean(double, double)` | same |
 | `core::cmp::PartialOrd::lt` | `dev.rjc.rust.primitive.I16.lt` | `boolean(short, short)` | `boolean(short, short)` | same |
@@ -5320,6 +5354,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU64.partialCmp` | `Option<Ordering>(WrappingU64)` | `Option<Ordering>(WrappingU64)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingU8.partialCmp` | `Option<Ordering>(WrappingU8)` | `Option<Ordering>(WrappingU8)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.num.WrappingUSize.partialCmp` | `Option<Ordering>(WrappingUSize)` | `Option<Ordering>(WrappingUSize)` | same |
+| `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.core.time.Duration.partialCmp` | `Option<Ordering>(Duration)` | `Option<Ordering>(Duration)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F32.partialCmp` | `Option<Ordering>(float, float)` | `Option<Ordering>(float, float)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.F64.partialCmp` | `Option<Ordering>(double, double)` | `Option<Ordering>(double, double)` | same |
 | `core::cmp::PartialOrd::partial_cmp` | `dev.rjc.rust.primitive.I16.partialCmp` | `Option<Ordering>(short, short)` | `Option<Ordering>(short, short)` | same |
@@ -5443,6 +5478,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeU64.default_` | `RangeU64()` | `RangeU64()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeU8.default_` | `RangeU8()` | `RangeU8()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.core.ops.RangeUSize.default_` | `RangeUSize()` | `RangeUSize()` | same |
+| `core::default::Default::default` | `dev.rjc.rust.core.time.Duration.default_` | `Duration()` | `Duration()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.F32.default_` | `float()` | `float()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.F64.default_` | `double()` | `double()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.I16.default_` | `short()` | `short()` | same |
@@ -6333,6 +6369,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU64.add` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingU8.add` | `WrappingU8(WrappingU8)` | `WrappingU8(WrappingU8)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.core.num.WrappingUSize.add` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
+| `core::ops::Add::add` | `dev.rjc.rust.core.time.Duration.add` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.F32.add` | `float(float, float)` | `float(float, float)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.F64.add` | `double(double, double)` | `double(double, double)` | same |
 | `core::ops::Add::add` | `dev.rjc.rust.primitive.I16.add` | `short(short, short)` | `short(short, short)` | same |
@@ -6455,6 +6492,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU64.div` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingU8.div` | `WrappingU8(WrappingU8)` | `WrappingU8(WrappingU8)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.core.num.WrappingUSize.div` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
+| `core::ops::Div::div` | `dev.rjc.rust.core.time.Duration.div` | `Duration(int)` | `Duration(int)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.F32.div` | `float(float, float)` | `float(float, float)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.F64.div` | `double(double, double)` | `double(double, double)` | same |
 | `core::ops::Div::div` | `dev.rjc.rust.primitive.I16.div` | `short(short, short)` | `short(short, short)` | same |
@@ -6528,6 +6566,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU64.mul` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingU8.mul` | `WrappingU8(WrappingU8)` | `WrappingU8(WrappingU8)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.core.num.WrappingUSize.mul` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
+| `core::ops::Mul::mul` | `dev.rjc.rust.core.time.Duration.mul` | `Duration(int)` | `Duration(int)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.F32.mul` | `float(float, float)` | `float(float, float)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.F64.mul` | `double(double, double)` | `double(double, double)` | same |
 | `core::ops::Mul::mul` | `dev.rjc.rust.primitive.I16.mul` | `short(short, short)` | `short(short, short)` | same |
@@ -6744,6 +6783,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU64.sub` | `WrappingU64(WrappingU64)` | `WrappingU64(WrappingU64)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingU8.sub` | `WrappingU8(WrappingU8)` | `WrappingU8(WrappingU8)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.core.num.WrappingUSize.sub` | `WrappingUSize(WrappingUSize)` | `WrappingUSize(WrappingUSize)` | same |
+| `core::ops::Sub::sub` | `dev.rjc.rust.core.time.Duration.sub` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.F32.sub` | `float(float, float)` | `float(float, float)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.F64.sub` | `double(double, double)` | `double(double, double)` | same |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.I16.sub` | `short(short, short)` | `short(short, short)` | same |
@@ -6798,13 +6838,19 @@ the method or its class; an unstated difference fails the gate.
 | `core::time::Duration::checked_sub` | `dev.rjc.rust.core.time.Duration.checkedSub` | `Option<Duration>(Duration)` | `Option<Duration>(Duration)` | same |
 | `core::time::Duration::div_duration_f32` | `dev.rjc.rust.core.time.Duration.divDurationF32` | `float(Duration)` | `float(Duration)` | same |
 | `core::time::Duration::div_duration_f64` | `dev.rjc.rust.core.time.Duration.divDurationF64` | `double(Duration)` | `double(Duration)` | same |
+| `core::time::Duration::div_f32` | `dev.rjc.rust.core.time.Duration.divF32` | `Duration(float)` | `Duration(float)` | same |
+| `core::time::Duration::div_f64` | `dev.rjc.rust.core.time.Duration.divF64` | `Duration(double)` | `Duration(double)` | same |
 | `core::time::Duration::from_hours` | `dev.rjc.rust.core.time.Duration.fromHours` | `Duration(long)` | `Duration(long)` | same |
 | `core::time::Duration::from_micros` | `dev.rjc.rust.core.time.Duration.fromMicros` | `Duration(long)` | `Duration(long)` | same |
 | `core::time::Duration::from_millis` | `dev.rjc.rust.core.time.Duration.fromMillis` | `Duration(long)` | `Duration(long)` | same |
 | `core::time::Duration::from_mins` | `dev.rjc.rust.core.time.Duration.fromMins` | `Duration(long)` | `Duration(long)` | same |
 | `core::time::Duration::from_nanos` | `dev.rjc.rust.core.time.Duration.fromNanos` | `Duration(long)` | `Duration(long)` | same |
 | `core::time::Duration::from_secs` | `dev.rjc.rust.core.time.Duration.fromSecs` | `Duration(long)` | `Duration(long)` | same |
+| `core::time::Duration::from_secs_f32` | `dev.rjc.rust.core.time.Duration.fromSecsF32` | `Duration(float)` | `Duration(float)` | same |
+| `core::time::Duration::from_secs_f64` | `dev.rjc.rust.core.time.Duration.fromSecsF64` | `Duration(double)` | `Duration(double)` | same |
 | `core::time::Duration::is_zero` | `dev.rjc.rust.core.time.Duration.isZero` | `boolean()` | `boolean()` | same |
+| `core::time::Duration::mul_f32` | `dev.rjc.rust.core.time.Duration.mulF32` | `Duration(float)` | `Duration(float)` | same |
+| `core::time::Duration::mul_f64` | `dev.rjc.rust.core.time.Duration.mulF64` | `Duration(double)` | `Duration(double)` | same |
 | `core::time::Duration::new` | `dev.rjc.rust.core.time.Duration.new_` | `Duration(long, int)` | `Duration(long, int)` | same |
 | `core::time::Duration::saturating_add` | `dev.rjc.rust.core.time.Duration.saturatingAdd` | `Duration(Duration)` | `Duration(Duration)` | same |
 | `core::time::Duration::saturating_mul` | `dev.rjc.rust.core.time.Duration.saturatingMul` | `Duration(int)` | `Duration(int)` | same |

@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.time;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -71,6 +72,32 @@ public final class Duration {
             left += 1_000_000_000;
         }
         return new Duration(rest, left);
+    }
+
+    /** The quotient by a u32 that is not zero (time.rs, checked_div). */
+    private Duration divided(int rhs) {
+        long divisor = Integer.toUnsignedLong(rhs);
+        long extraSecs = Long.remainderUnsigned(secs, divisor);
+        long part = nanos / divisor + (extraSecs * 1_000_000_000 + nanos % divisor) / divisor;
+        return new Duration(Long.divideUnsigned(secs, divisor), (int) part);
+    }
+
+    /** As Integer.compare: by the seconds as unsigned, then by the nanoseconds. */
+    private int order(Duration other) {
+        int seconds = Long.compareUnsigned(secs, other.secs);
+        return seconds != 0 ? seconds : Integer.compare(nanos, other.nanos);
+    }
+
+    /** Seconds as a float to a Duration: exact, then rounded to the nearest nanosecond, a tie to the even one. */
+    private static Duration seconds(double secs) {
+        if (secs < 0.0) throw new Panic("cannot convert float seconds to Duration: value is negative");
+        if (!(secs < 18446744073709551616.0)) {
+            throw new Panic("cannot convert float seconds to Duration: value is either too big or NaN");
+        }
+        java.math.BigInteger total = new java.math.BigDecimal(secs).movePointRight(9)
+                .setScale(0, java.math.RoundingMode.HALF_EVEN).toBigIntegerExact();
+        java.math.BigInteger[] parts = total.divideAndRemainder(java.math.BigInteger.valueOf(1_000_000_000));
+        return new Duration(parts[0].longValue(), parts[1].intValue());
     }
 
     /** The product with a u32, or null where it does not fit. */
@@ -280,7 +307,55 @@ public final class Duration {
      */
     @Rust("#checked_div")
     public Option<Duration> checkedDiv(int rhs) {
-        if (rhs == 0) return Option.none(); long divisor = Integer.toUnsignedLong(rhs); long extraSecs = Long.remainderUnsigned(secs, divisor); long part = nanos / divisor + (extraSecs * 1_000_000_000 + nanos % divisor) / divisor; return Option.some(new Duration(Long.divideUnsigned(secs, divisor), (int) part));
+        return rhs == 0 ? Option.none() : Option.some(divided(rhs));
+    }
+
+    /**
+     * {@code core::time::Duration::from_secs_f64}: {@code fn(secs: f64) -> Duration}.
+     */
+    @Rust("#from_secs_f64")
+    public static Duration fromSecsF64(double secs) {
+        return seconds(secs);
+    }
+
+    /**
+     * {@code core::time::Duration::from_secs_f32}: {@code fn(secs: f32) -> Duration}.
+     */
+    @Rust("#from_secs_f32")
+    public static Duration fromSecsF32(float secs) {
+        return seconds(secs);
+    }
+
+    /**
+     * {@code core::time::Duration::mul_f64}: {@code fn(self, rhs: f64) -> Duration}.
+     */
+    @Rust("#mul_f64")
+    public Duration mulF64(double rhs) {
+        return seconds(rhs * asSecsF64());
+    }
+
+    /**
+     * {@code core::time::Duration::mul_f32}: {@code fn(self, rhs: f32) -> Duration}.
+     */
+    @Rust("#mul_f32")
+    public Duration mulF32(float rhs) {
+        return seconds(rhs * asSecsF32());
+    }
+
+    /**
+     * {@code core::time::Duration::div_f64}: {@code fn(self, rhs: f64) -> Duration}.
+     */
+    @Rust("#div_f64")
+    public Duration divF64(double rhs) {
+        return seconds(asSecsF64() / rhs);
+    }
+
+    /**
+     * {@code core::time::Duration::div_f32}: {@code fn(self, rhs: f32) -> Duration}.
+     */
+    @Rust("#div_f32")
+    public Duration divF32(float rhs) {
+        return seconds(asSecsF32() / rhs);
     }
 
     /**
@@ -289,5 +364,143 @@ public final class Duration {
     @Rust("#abs_diff")
     public Duration absDiff(Duration other) {
         Duration rest = minus(other); return rest != null ? rest : other.minus(this);
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::eq}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::eq", part = "core::time::Duration")
+    public boolean eq(Duration other) {
+        return order(other) == 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialEq::ne}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialEq::ne", part = "core::time::Duration")
+    public boolean ne(Duration other) {
+        return order(other) != 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::partial_cmp}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> Option<core::cmp::Ordering>}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::partial_cmp", part = "core::time::Duration")
+    public Option<Ordering> partialCmp(Duration other) {
+        int order = order(other); return Option.some(order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal);
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::lt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::lt", part = "core::time::Duration")
+    public boolean lt(Duration other) {
+        return order(other) < 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::le}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::le", part = "core::time::Duration")
+    public boolean le(Duration other) {
+        return order(other) <= 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::gt}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::gt", part = "core::time::Duration")
+    public boolean gt(Duration other) {
+        return order(other) > 0;
+    }
+
+    /**
+     * {@code core::cmp::PartialOrd::ge}: {@code impl<Rhs: PointeeSized> fn(&self, other: &Rhs) -> bool}.
+     */
+    @Rust(value = "core::cmp::PartialOrd::ge", part = "core::time::Duration")
+    public boolean ge(Duration other) {
+        return order(other) >= 0;
+    }
+
+    /**
+     * {@code core::cmp::Ord::cmp}: {@code fn(&self, other: &Self) -> core::cmp::Ordering}.
+     */
+    @Rust(value = "core::cmp::Ord::cmp", part = "core::time::Duration")
+    public Ordering cmp(Duration other) {
+        int order = order(other); return order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal;
+    }
+
+    /**
+     * {@code core::cmp::Ord::max}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::max", part = "core::time::Duration")
+    public Duration max(Duration other) {
+        return order(other) > 0 ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::min}: {@code fn(self, other: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::min", part = "core::time::Duration")
+    public Duration min(Duration other) {
+        return order(other) <= 0 ? this : other;
+    }
+
+    /**
+     * {@code core::cmp::Ord::clamp}: {@code fn(self, min: Self, max: Self) -> Self where Self: Sized}.
+     */
+    @Rust(value = "core::cmp::Ord::clamp", part = "core::time::Duration")
+    public Duration clamp(Duration min, Duration max) {
+        if (min.order(max) > 0) throw new Panic("assertion failed: min <= max"); return order(min) < 0 ? min : order(max) > 0 ? max : this;
+    }
+
+    /**
+     * {@code core::clone::Clone::clone}: {@code fn(&self) -> Self}.
+     */
+    @Rust(value = "core::clone::Clone::clone", part = "core::time::Duration")
+    public Duration clone() {
+        return this;
+    }
+
+    /**
+     * {@code core::default::Default::default}: {@code fn() -> Self}.
+     */
+    @Rust(value = "core::default::Default::default", part = "core::time::Duration")
+    public static Duration default_() {
+        return ZERO;
+    }
+
+    /**
+     * {@code core::ops::Add::add}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Add::add", part = "core::time::Duration")
+    public Duration add(Duration rhs) {
+        Duration result = plus(rhs); if (result == null) throw new Panic("overflow when adding durations"); return result;
+    }
+
+    /**
+     * {@code core::ops::Sub::sub}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     */
+    @Rust(value = "core::ops::Sub::sub", part = "core::time::Duration")
+    public Duration sub(Duration rhs) {
+        Duration result = minus(rhs); if (result == null) throw new Panic("overflow when subtracting durations"); return result;
+    }
+
+    /**
+     * {@code core::ops::Mul::mul}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Mul::mul", part = "core::time::Duration", instance = "Mul<u32>")
+    public Duration mul(int rhs) {
+        Duration result = times(rhs); if (result == null) throw new Panic("overflow when multiplying duration by scalar"); return result;
+    }
+
+    /**
+     * {@code core::ops::Div::div}: {@code impl<Rhs> fn(self, rhs: Rhs) -> Self::Output}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "core::ops::Div::div", part = "core::time::Duration", instance = "Div<u32>")
+    public Duration div(int rhs) {
+        if (rhs == 0) throw new Panic("divide by zero error when dividing duration by scalar"); return divided(rhs);
     }
 }

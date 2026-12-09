@@ -7169,12 +7169,164 @@ public final class RustIntegers {
         return Duration.new_(a0s, a0n).checkedDiv(a1).unwrapOr(Duration.ZERO).subsecNanos();
     }
 
+    public static long durationFromSecsF64Secs(double a0) {
+        return Duration.fromSecsF64(a0).asSecs();
+    }
+
+    public static int durationFromSecsF64Nanos(double a0) {
+        return Duration.fromSecsF64(a0).subsecNanos();
+    }
+
+    public static long durationFromSecsF32Secs(float a0) {
+        return Duration.fromSecsF32(a0).asSecs();
+    }
+
+    public static int durationFromSecsF32Nanos(float a0) {
+        return Duration.fromSecsF32(a0).subsecNanos();
+    }
+
+    public static long durationMulF64Secs(long a0s, int a0n, double a1) {
+        return Duration.new_(a0s, a0n).mulF64(a1).asSecs();
+    }
+
+    public static int durationMulF64Nanos(long a0s, int a0n, double a1) {
+        return Duration.new_(a0s, a0n).mulF64(a1).subsecNanos();
+    }
+
+    public static long durationMulF32Secs(long a0s, int a0n, float a1) {
+        return Duration.new_(a0s, a0n).mulF32(a1).asSecs();
+    }
+
+    public static int durationMulF32Nanos(long a0s, int a0n, float a1) {
+        return Duration.new_(a0s, a0n).mulF32(a1).subsecNanos();
+    }
+
+    public static long durationDivF64Secs(long a0s, int a0n, double a1) {
+        return Duration.new_(a0s, a0n).divF64(a1).asSecs();
+    }
+
+    public static int durationDivF64Nanos(long a0s, int a0n, double a1) {
+        return Duration.new_(a0s, a0n).divF64(a1).subsecNanos();
+    }
+
+    public static long durationDivF32Secs(long a0s, int a0n, float a1) {
+        return Duration.new_(a0s, a0n).divF32(a1).asSecs();
+    }
+
+    public static int durationDivF32Nanos(long a0s, int a0n, float a1) {
+        return Duration.new_(a0s, a0n).divF32(a1).subsecNanos();
+    }
+
     public static long durationAbsDiffSecs(long a0s, int a0n, long a1s, int a1n) {
         return Duration.new_(a0s, a0n).absDiff(Duration.new_(a1s, a1n)).asSecs();
     }
 
     public static int durationAbsDiffNanos(long a0s, int a0n, long a1s, int a1n) {
         return Duration.new_(a0s, a0n).absDiff(Duration.new_(a1s, a1n)).subsecNanos();
+    }
+
+    public static boolean durationEq(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).eq(Duration.new_(a1s, a1n));
+    }
+
+    public static boolean durationNe(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).ne(Duration.new_(a1s, a1n));
+    }
+
+    public static boolean durationLt(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).lt(Duration.new_(a1s, a1n));
+    }
+
+    public static boolean durationLe(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).le(Duration.new_(a1s, a1n));
+    }
+
+    public static boolean durationGt(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).gt(Duration.new_(a1s, a1n));
+    }
+
+    public static boolean durationGe(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).ge(Duration.new_(a1s, a1n));
+    }
+
+    public static boolean durationCmpIsLt(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).cmp(Duration.new_(a1s, a1n)).isLt();
+    }
+
+    public static boolean durationCmpIsGt(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).cmp(Duration.new_(a1s, a1n)).isGt();
+    }
+
+    public static long durationMaxSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).max(Duration.new_(a1s, a1n)).asSecs();
+    }
+
+    public static int durationMaxNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).max(Duration.new_(a1s, a1n)).subsecNanos();
+    }
+
+    public static long durationMinSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).min(Duration.new_(a1s, a1n)).asSecs();
+    }
+
+    public static int durationMinNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).min(Duration.new_(a1s, a1n)).subsecNanos();
+    }
+
+    public static long durationClampSecs(long a0s, int a0n, long a1s, int a1n, long a2s, int a2n) {
+        return Duration.new_(a0s, a0n).clamp(Duration.new_(a1s, a1n), Duration.new_(a2s, a2n)).asSecs();
+    }
+
+    public static int durationClampNanos(long a0s, int a0n, long a1s, int a1n, long a2s, int a2n) {
+        return Duration.new_(a0s, a0n).clamp(Duration.new_(a1s, a1n), Duration.new_(a2s, a2n)).subsecNanos();
+    }
+
+    public static long durationCloneSecs(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).clone().asSecs();
+    }
+
+    public static int durationCloneNanos(long a0s, int a0n) {
+        return Duration.new_(a0s, a0n).clone().subsecNanos();
+    }
+
+    public static long durationDefaultSecs() {
+        return Duration.default_().asSecs();
+    }
+
+    public static int durationDefaultNanos() {
+        return Duration.default_().subsecNanos();
+    }
+
+    public static long durationAddSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).add(Duration.new_(a1s, a1n)).asSecs();
+    }
+
+    public static int durationAddNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).add(Duration.new_(a1s, a1n)).subsecNanos();
+    }
+
+    public static long durationSubSecs(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).sub(Duration.new_(a1s, a1n)).asSecs();
+    }
+
+    public static int durationSubNanos(long a0s, int a0n, long a1s, int a1n) {
+        return Duration.new_(a0s, a0n).sub(Duration.new_(a1s, a1n)).subsecNanos();
+    }
+
+    public static long durationMulSecs(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).mul(a1).asSecs();
+    }
+
+    public static int durationMulNanos(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).mul(a1).subsecNanos();
+    }
+
+    public static long durationDivSecs(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).div(a1).asSecs();
+    }
+
+    public static int durationDivNanos(long a0s, int a0n, int a1) {
+        return Duration.new_(a0s, a0n).div(a1).subsecNanos();
     }
 
     public static boolean orderingIsEq(int a0) {

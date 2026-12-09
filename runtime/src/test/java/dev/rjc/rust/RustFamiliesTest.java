@@ -65,7 +65,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 2703;
+    static final int FUNCTIONS = 2728;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -2039,6 +2039,8 @@ class RustFamiliesTest {
         return switch (function) {
             case "core::time::Duration::ZERO" -> show(Duration.ZERO);
             case "core::time::Duration::MAX" -> show(Duration.MAX);
+            case "core::time::Duration::from_secs_f32#rounding" -> guard(() -> show(Duration.fromSecsF32(f32(a[0]))));
+            case "core::time::Duration::from_secs_f64#rounding" -> guard(() -> show(Duration.fromSecsF64(f64(a[0]))));
             case "core::time::Duration::new" -> guard(() -> show(Duration.new_(Long.parseLong(a[0]), (int) Long.parseLong(a[1]))));
             case "core::time::Duration::from_secs" -> guard(() -> show(Duration.fromSecs(Long.parseLong(a[0]))));
             case "core::time::Duration::from_millis" -> guard(() -> show(Duration.fromMillis(Long.parseLong(a[0]))));
@@ -2062,7 +2064,30 @@ class RustFamiliesTest {
             case "core::time::Duration::saturating_sub" -> guard(() -> show(duration(a[0]).saturatingSub(duration(a[1]))));
             case "core::time::Duration::saturating_mul" -> guard(() -> show(duration(a[0]).saturatingMul((int) Long.parseLong(a[1]))));
             case "core::time::Duration::checked_div" -> guard(() -> show(duration(a[0]).checkedDiv((int) Long.parseLong(a[1]))));
+            case "core::time::Duration::from_secs_f64" -> guard(() -> show(Duration.fromSecsF64(f64(a[0]))));
+            case "core::time::Duration::from_secs_f32" -> guard(() -> show(Duration.fromSecsF32(f32(a[0]))));
+            case "core::time::Duration::mul_f64" -> guard(() -> show(duration(a[0]).mulF64(f64(a[1]))));
+            case "core::time::Duration::mul_f32" -> guard(() -> show(duration(a[0]).mulF32(f32(a[1]))));
+            case "core::time::Duration::div_f64" -> guard(() -> show(duration(a[0]).divF64(f64(a[1]))));
+            case "core::time::Duration::div_f32" -> guard(() -> show(duration(a[0]).divF32(f32(a[1]))));
             case "core::time::Duration::abs_diff" -> guard(() -> show(duration(a[0]).absDiff(duration(a[1]))));
+            case "core::time::Duration::eq" -> guard(() -> show(duration(a[0]).eq(duration(a[1]))));
+            case "core::time::Duration::ne" -> guard(() -> show(duration(a[0]).ne(duration(a[1]))));
+            case "core::time::Duration::partial_cmp" -> guard(() -> show(duration(a[0]).partialCmp(duration(a[1]))));
+            case "core::time::Duration::lt" -> guard(() -> show(duration(a[0]).lt(duration(a[1]))));
+            case "core::time::Duration::le" -> guard(() -> show(duration(a[0]).le(duration(a[1]))));
+            case "core::time::Duration::gt" -> guard(() -> show(duration(a[0]).gt(duration(a[1]))));
+            case "core::time::Duration::ge" -> guard(() -> show(duration(a[0]).ge(duration(a[1]))));
+            case "core::time::Duration::cmp" -> guard(() -> show(duration(a[0]).cmp(duration(a[1]))));
+            case "core::time::Duration::max" -> guard(() -> show(duration(a[0]).max(duration(a[1]))));
+            case "core::time::Duration::min" -> guard(() -> show(duration(a[0]).min(duration(a[1]))));
+            case "core::time::Duration::clamp" -> guard(() -> show(duration(a[0]).clamp(duration(a[1]), duration(a[2]))));
+            case "core::time::Duration::clone" -> guard(() -> show(duration(a[0]).clone()));
+            case "core::time::Duration::default" -> guard(() -> show(Duration.default_()));
+            case "core::time::Duration::add" -> guard(() -> show(duration(a[0]).add(duration(a[1]))));
+            case "core::time::Duration::sub" -> guard(() -> show(duration(a[0]).sub(duration(a[1]))));
+            case "core::time::Duration::mul<u32>" -> guard(() -> show(duration(a[0]).mul((int) Long.parseLong(a[1]))));
+            case "core::time::Duration::div<u32>" -> guard(() -> show(duration(a[0]).div((int) Long.parseLong(a[1]))));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

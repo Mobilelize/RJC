@@ -384,7 +384,9 @@ compiler relies on rustc for definite assignment of these locals.
 ### D-2026-12-08-16 — `core::time::Duration`
 
 Implemented 2026-12-08. Class `dev.rjc.rust.core.time.Duration`,
-generated: 24 functions and the constants `ZERO` and `MAX`.
+generated: 47 functions (30 of its own, 17 of the traits `Add`,
+`Sub`, `Mul<u32>`, `Div<u32>`, `PartialEq`, `PartialOrd`, `Ord`,
+`Clone`, `Default`) and the constants `ZERO` and `MAX`.
 
 - **Value.** Seconds as a `u64` in a `long` with the same bits, and
   nanoseconds below 1,000,000,000. The class is final and its
@@ -402,14 +404,21 @@ generated: 24 functions and the constants `ZERO` and `MAX`.
   nine values (zero, single steps, carries, the largest values)
   through both boundaries and equals the JVM and rustc's cases.
 
+- **Seconds as a float** (`from_secs_f32/f64`, and `mul_f*`, `div_f*`
+  through them). Rust's `try_from_secs!` (time.rs 1560 to 1634)
+  refuses a negative value, a NaN and 2^64 or more, and otherwise
+  gives the exact value rounded to the nearest nanosecond, a tie to
+  the even one. The JVM body computes that with exact decimal
+  arithmetic. Besides the usual float values, rustc printed 26 more
+  cases for it: the examples of Rust's own documentation, ties, the
+  carry into the seconds (`1 - 2^-53`) and both sides of 2^64.
+
 Limits: no `Debug` text (`toString` is Java's default); not provided
-are `from_secs_f32/f64`, `mul_f32/f64`, `div_f32/f64` (the rounding
-of `try_from_secs!`, lines 1560 on, is not yet read),
-`try_from_secs_*` (needs `TryFromFloatSecsError`), `as_millis`,
-`as_micros`, `as_nanos`, `from_nanos_u128` (no 128-bit carrier), and
-the operator traits (`Add`, `Sub`, `Mul<u32>`, `Div<u32>`, the
-comparisons). A `Duration` is one more object on the JVM where Rust
-has two words; not measured.
+are `try_from_secs_*` (needs `TryFromFloatSecsError`), `as_millis`,
+`as_micros`, `as_nanos`, `from_nanos_u128` (no 128-bit carrier), the
+assigning operators and `Sum`. The float constructors use
+`BigDecimal` on the JVM: correct, slow, not measured. A `Duration` is
+one more object on the JVM where Rust has two words; not measured.
 
 **Proposed, not implemented: a fixed-length array as a native
 value.** The byte-array functions of D-2026-12-08-15 need it. A Java
