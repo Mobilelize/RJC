@@ -381,6 +381,77 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-10 — Owned `String` (`RustString`)
+
+Implemented 2026-12-09. Rust's `alloc::string::String` is
+`dev.rjc.rust.alloc.string.RustString`, with 22 functions generated
+in `tools/generate_vec.py`.
+
+- **Why a new class.** Rust's `String` owns mutable UTF-8; Java's is
+  immutable UTF-16. The signature translator keeps
+  `java.lang.String` for a borrowed `&str` and for a `String` that
+  other functions return. A Java class named `String` would shadow
+  `java.lang.String` in every file that imports it, hence the name
+  `RustString`.
+  - The translator maps `String` to the owned class only when the
+    caller names one (`instances["String"]`). Only `String`'s own
+    methods do.
+  - The three functions that return an owned `String` (`new`,
+    `with_capacity`, `split_off`) state this with `adapted` on
+    `@Rust`. The structure check requires it.
+- **JVM side.** A `byte[]` of UTF-8 with the growth rule of
+  `Vec<u8>` (double, at least 8), so capacities agree with Rust.
+  - Indexes are byte offsets, and Rust's `is_char_boundary` decides
+    every `insert`, `remove`, `truncate` and `split_off`.
+  - A char is an `int` code point; one that is not a Unicode scalar
+    value panics.
+  - A `&str` argument must hold no unpaired surrogate
+    (`NativeText.scalarValues`).
+  - The functions: `new`, `with_capacity`, `len`, `capacity`,
+    `is_empty`, `clear`, `reserve`, `reserve_exact`,
+    `shrink_to_fit`, `shrink_to`, `push`, `push_str`, `insert`,
+    `insert_str`, `pop`, `remove`, `truncate`, `split_off`,
+    `retain`, `as_str`, `as_bytes` and `into_bytes`.
+  - `into_bytes` leaves the receiver empty, as `VecU8.intoIter`
+    does, because Java cannot move the receiver.
+- **Verified.** 363 rustc cases, from four starting strings with
+  one-, two- and four-byte chars (`"h\u00e9llo"`, `"a\U0001F600b"`).
+  Each case compares the result, the text and the capacity,
+  including every panic at a non-boundary index.
+- **Native code.** A `RustString` local is a real Rust `String`,
+  owned like `Vec`: one local, freed by Rust when the method
+  returns.
+  - 17 functions have native forms.
+  - Each function that may allocate first reserves with
+    `try_reserve`, using the same growth rule
+    (`__rjc_reserve_string`). A failed allocation is then
+    `OutOfMemoryError`, not a process abort.
+  - `insert` and `insert_str` reserve only at a char boundary, as
+    Rust does, so a panicking call leaves the capacity unchanged.
+  - `split_off` reserves the tail exactly, as `Vec::split_off`
+    allocates it.
+  - A char argument is checked inside the catch.
+- **Not native, each with a recorded reason:** `as_str` (returns a
+  borrowed str), `into_bytes` (consumes the receiver), `retain`
+  (closure), `shrink_to_fit` and `shrink_to` (reallocate inside std).
+- **Example.** `RustVectors.text` uses `push`, `push_str`, `insert`,
+  `insert_str`, `as_bytes`, `remove`, `pop`, `truncate`, `split_off`,
+  `is_empty`, `clear` and `reserve` with a Java `String` argument
+  (ASCII, `\u00e9`, an emoji). Over 128 calls the output is the same
+  as plain Java through FFM (Java 22) and JNI (Java 8). The gate runs
+  it on every boundary.
+- **Not provided:**
+  - a `String` result of a native method
+  - `from_utf8` and `from_utf16` (their error types)
+  - `from_utf16_lossy` (its capacity comes from collecting an
+    iterator; not matched yet)
+  - `drain`, `extend_from_within`, `replace_range` (`RangeBounds`)
+  - `as_mut_str`, `try_reserve*` (`TryReserveError`)
+  - `leak`, `into_boxed_str`, and the raw-parts functions (unsafe)
+
+Totals: 5,013 functions, 5,015 members callable natively, 447,440
+rustc cases.
+
 ### D-2026-12-09-09 — Shifts by every integer type
 
 Implemented 2026-12-09. Rust implements `Shl<U>` and `Shr<U>` for

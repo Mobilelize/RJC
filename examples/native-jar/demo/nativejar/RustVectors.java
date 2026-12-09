@@ -7,6 +7,7 @@ import dev.rjc.rust.primitive.SliceMutI32;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.alloc.vec.VecU8;
+import dev.rjc.rust.alloc.string.RustString;
 
 /**
  * Native methods that use Rust's Vec. In native code a VecI32 is a real {@code Vec<i32>}: it has
@@ -122,5 +123,29 @@ public final class RustVectors {
         Option<Integer> largest = rest.max();
         return total + back.unwrapOr(-1) * 7L + third.unwrapOr(-2) * 11L + left * 13 + tail * 17
                 + largest.unwrapOr(-3) * 19L + rest.count() * 23;
+    }
+
+    /**
+     * Rust's String: lengths and indexes count UTF-8 bytes, a char is an int code point, and the
+     * Java String argument is a borrowed &str. An index inside a char panics, in Rust and here.
+     */
+    public static long text(int count, long at, String piece) {
+        RustString text = RustString.withCapacity(3);
+        for (int index = 0; index < count; index++) {
+            text.push(index % 2 == 0 ? 0x61 + index : 0x1F600);
+            text.pushStr(piece);
+        }
+        text.insert(at, 0xE9);
+        text.insertStr(0, piece);
+        long bytes = text.asBytes().len();
+        int removed = text.remove(0);
+        long popped = text.pop().unwrapOr(-1);
+        text.truncate(at + 2);
+        RustString tail = text.splitOff(at / 2);
+        boolean empty = tail.isEmpty();
+        tail.clear();
+        tail.reserve(at);
+        return removed * 1000003L + popped * 1009L + bytes * 13 + text.len() * 101 + text.capacity() * 100000L
+                + tail.capacity() * 7 + (empty ? 1 : 0);
     }
 }

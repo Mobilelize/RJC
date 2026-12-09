@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2227 | provided | has a Java counterpart (@Rust) |
+| 2250 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 3501 | open | stable, safe, on every target, no Java counterpart yet |
+| 3478 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -27,6 +27,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 
 | Rust type | Stable members provided | All members provided |
 |---|---|---|
+| `alloc::string::String` | 22 of 38 | 22 of 48 |
 | `alloc::vec::IntoIter` | 0 of 2 | 0 of 3 |
 | `alloc::vec::Vec` | 24 of 44 | 24 of 66 |
 | `bool` | 1 of 2 | 1 of 4 |
@@ -91,6 +92,29 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 
 | Rust item | Java | Notes |
 |---|---|---|
+| `alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
+| `alloc::string::String::as_bytes` | `dev.rjc.rust.alloc.string.RustString.asBytes` |  |
+| `alloc::string::String::as_str` | `dev.rjc.rust.alloc.string.RustString.asStr` |  |
+| `alloc::string::String::capacity` | `dev.rjc.rust.alloc.string.RustString.capacity` |  |
+| `alloc::string::String::clear` | `dev.rjc.rust.alloc.string.RustString.clear` |  |
+| `alloc::string::String::insert` | `dev.rjc.rust.alloc.string.RustString.insert` |  |
+| `alloc::string::String::insert_str` | `dev.rjc.rust.alloc.string.RustString.insertStr` |  |
+| `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` |  |
+| `alloc::string::String::is_empty` | `dev.rjc.rust.alloc.string.RustString.isEmpty` |  |
+| `alloc::string::String::len` | `dev.rjc.rust.alloc.string.RustString.len` |  |
+| `alloc::string::String::new` | `dev.rjc.rust.alloc.string.RustString.new_` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
+| `alloc::string::String::pop` | `dev.rjc.rust.alloc.string.RustString.pop` |  |
+| `alloc::string::String::push` | `dev.rjc.rust.alloc.string.RustString.push` |  |
+| `alloc::string::String::push_str` | `dev.rjc.rust.alloc.string.RustString.pushStr` |  |
+| `alloc::string::String::remove` | `dev.rjc.rust.alloc.string.RustString.remove` |  |
+| `alloc::string::String::reserve` | `dev.rjc.rust.alloc.string.RustString.reserve` |  |
+| `alloc::string::String::reserve_exact` | `dev.rjc.rust.alloc.string.RustString.reserveExact` |  |
+| `alloc::string::String::retain` | `dev.rjc.rust.alloc.string.RustString.retain` |  |
+| `alloc::string::String::shrink_to` | `dev.rjc.rust.alloc.string.RustString.shrinkTo` |  |
+| `alloc::string::String::shrink_to_fit` | `dev.rjc.rust.alloc.string.RustString.shrinkToFit` |  |
+| `alloc::string::String::split_off` | `dev.rjc.rust.alloc.string.RustString.splitOff` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
+| `alloc::string::String::truncate` | `dev.rjc.rust.alloc.string.RustString.truncate` |  |
+| `alloc::string::String::with_capacity` | `dev.rjc.rust.alloc.string.RustString.withCapacity` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterF32` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterF64` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterI16` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
@@ -5363,6 +5387,28 @@ the method or its class; an unstated difference fails the gate.
 
 | Rust item | Java | Translated | Declared | Verdict |
 |---|---|---|---|---|
+| `alloc::string::String::as_bytes` | `dev.rjc.rust.alloc.string.RustString.asBytes` | `SliceU8()` | `SliceU8()` | same |
+| `alloc::string::String::as_str` | `dev.rjc.rust.alloc.string.RustString.asStr` | `String()` | `String()` | same |
+| `alloc::string::String::capacity` | `dev.rjc.rust.alloc.string.RustString.capacity` | `long()` | `long()` | same |
+| `alloc::string::String::clear` | `dev.rjc.rust.alloc.string.RustString.clear` | `void()` | `void()` | same |
+| `alloc::string::String::insert` | `dev.rjc.rust.alloc.string.RustString.insert` | `void(long, int)` | `void(long, int)` | same |
+| `alloc::string::String::insert_str` | `dev.rjc.rust.alloc.string.RustString.insertStr` | `void(long, String)` | `void(long, String)` | same |
+| `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` | `VecU8()` | `VecU8()` | same |
+| `alloc::string::String::is_empty` | `dev.rjc.rust.alloc.string.RustString.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::string::String::len` | `dev.rjc.rust.alloc.string.RustString.len` | `long()` | `long()` | same |
+| `alloc::string::String::new` | `dev.rjc.rust.alloc.string.RustString.new_` | `String()` | `RustString()` | differs, stated |
+| `alloc::string::String::pop` | `dev.rjc.rust.alloc.string.RustString.pop` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::string::String::push` | `dev.rjc.rust.alloc.string.RustString.push` | `void(int)` | `void(int)` | same |
+| `alloc::string::String::push_str` | `dev.rjc.rust.alloc.string.RustString.pushStr` | `void(String)` | `void(String)` | same |
+| `alloc::string::String::remove` | `dev.rjc.rust.alloc.string.RustString.remove` | `int(long)` | `int(long)` | same |
+| `alloc::string::String::reserve` | `dev.rjc.rust.alloc.string.RustString.reserve` | `void(long)` | `void(long)` | same |
+| `alloc::string::String::reserve_exact` | `dev.rjc.rust.alloc.string.RustString.reserveExact` | `void(long)` | `void(long)` | same |
+| `alloc::string::String::retain` | `dev.rjc.rust.alloc.string.RustString.retain` | `void(Predicate<Integer>)` | `void(Predicate<Integer>)` | same |
+| `alloc::string::String::shrink_to` | `dev.rjc.rust.alloc.string.RustString.shrinkTo` | `void(long)` | `void(long)` | same |
+| `alloc::string::String::shrink_to_fit` | `dev.rjc.rust.alloc.string.RustString.shrinkToFit` | `void()` | `void()` | same |
+| `alloc::string::String::split_off` | `dev.rjc.rust.alloc.string.RustString.splitOff` | `String(long)` | `RustString(long)` | differs, stated |
+| `alloc::string::String::truncate` | `dev.rjc.rust.alloc.string.RustString.truncate` | `void(long)` | `void(long)` | same |
+| `alloc::string::String::with_capacity` | `dev.rjc.rust.alloc.string.RustString.withCapacity` | `String(long)` | `RustString(long)` | differs, stated |
 | `alloc::vec::Vec::append` | `dev.rjc.rust.alloc.vec.VecF32.append` | `void(VecF32)` | `void(VecF32)` | same |
 | `alloc::vec::Vec::append` | `dev.rjc.rust.alloc.vec.VecF64.append` | `void(VecF64)` | `void(VecF64)` | same |
 | `alloc::vec::Vec::append` | `dev.rjc.rust.alloc.vec.VecI16.append` | `void(VecI16)` | `void(VecI16)` | same |

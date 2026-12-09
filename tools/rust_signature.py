@@ -383,7 +383,8 @@ class Translator:
             return self.java(element, out, generics) + "[]"
         if kind.kind == "path":
             if kind.name == "String" and not kind.arguments:
-                return "String"
+                # A Java String, unless the caller has a class for the owned Rust String (its own methods).
+                return (self.instances or {}).get("String", "String")
             if kind.name in self.bindings:      # an associated type the caller fixed, such as I::Output
                 return self.java(self.bindings[kind.name], out, generics, boxed)
             if kind.arguments and self.instances:

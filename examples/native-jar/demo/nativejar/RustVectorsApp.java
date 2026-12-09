@@ -19,6 +19,14 @@ public final class RustVectorsApp {
             }
         }
         text.append(RustVectors.bytes((byte) -1, (byte) 2)).append('\n');
+        for (int count : new int[] {0, 1, 2, 5}) {
+            for (long at : new long[] {0, 1, 2, 3, 4, 7, 40, -1}) {
+                for (String piece : new String[] {"", "xy", "é", "😀"}) {
+                    text.append(guard(() -> RustVectors.text(count, at, piece))).append(' ');
+                }
+                text.append('\n');
+            }
+        }
         System.out.print(text);
     }
 

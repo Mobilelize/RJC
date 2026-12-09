@@ -88,6 +88,16 @@ final class RustRegionSource {
                 })
             }
 
+            /** The same for a String, whose bytes grow as a Vec<u8>. */
+            #[allow(dead_code)]
+            fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
+                let result = if exact { string.try_reserve_exact(additional) } else { string.try_reserve(additional) };
+                result.map_err(|_| match string.len().checked_add(additional) {
+                    Some(bytes) if bytes <= isize::MAX as usize => JavaFault::OutOfMemory(bytes as i64),
+                    _ => JavaFault::Panic,
+                })
+            }
+
             #[repr(C)]
             #[derive(Clone, Copy, Debug, PartialEq, Eq)]
             pub struct RjcResult {

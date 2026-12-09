@@ -3971,6 +3971,10 @@ fn __rjc_reserve<T>(vector: &mut Vec<T>, additional: usize, exact: bool) -> Resu
     let result = if exact { vector.try_reserve_exact(additional) } else { vector.try_reserve(additional) };
     result.map_err(|_| JavaFault::Panic)
 }
+fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
+    let result = if exact { string.try_reserve_exact(additional) } else { string.try_reserve(additional) };
+    result.map_err(|_| JavaFault::Panic)
+}
 """
 
 
