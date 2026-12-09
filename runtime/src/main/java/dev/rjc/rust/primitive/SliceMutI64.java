@@ -2,11 +2,39 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.core.slice.ChunkBy;
+import dev.rjc.rust.core.slice.ChunkByMut;
+import dev.rjc.rust.core.slice.Chunks;
+import dev.rjc.rust.core.slice.ChunksExact;
+import dev.rjc.rust.core.slice.ChunksExactMut;
+import dev.rjc.rust.core.slice.ChunksMut;
 import dev.rjc.rust.core.slice.IterI64;
+import dev.rjc.rust.core.slice.RChunks;
+import dev.rjc.rust.core.slice.RChunksExact;
+import dev.rjc.rust.core.slice.RChunksExactMut;
+import dev.rjc.rust.core.slice.RChunksMut;
+import dev.rjc.rust.core.slice.RSplit;
+import dev.rjc.rust.core.slice.RSplitMut;
+import dev.rjc.rust.core.slice.RSplitN;
+import dev.rjc.rust.core.slice.RSplitNMut;
+import dev.rjc.rust.core.slice.Split;
+import dev.rjc.rust.core.slice.SplitInclusive;
+import dev.rjc.rust.core.slice.SplitInclusiveMut;
+import dev.rjc.rust.core.slice.SplitMut;
+import dev.rjc.rust.core.slice.SplitN;
+import dev.rjc.rust.core.slice.SplitNMut;
+import dev.rjc.rust.core.slice.Windows;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.SubSlice;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Rust's {@code &mut [i64]}: a mutable view of a range of {@code long} values. It does not own them.
@@ -194,6 +222,134 @@ public final class SliceMutI64 {
     }
 
     /**
+     * {@code slice::binary_search_by}: {@code impl<T> fn<F: FnMut(&'a T) -> core::cmp::Ordering>(self: &'a Self, f: F) -> core::result::Result<usize, usize>}.
+     */
+    @Rust(value = "#binary_search_by", part = "&mut [i64]")
+    public Result<Long, Long> binarySearchBy(Function<Long, Ordering> f) {
+        return shared().binarySearchBy(f);
+    }
+
+    /**
+     * {@code slice::binary_search_by_key}: {@code impl<T> fn<B: Ord, F: FnMut(&'a T) -> B>(self: &'a Self, b: &B, f: F) -> core::result::Result<usize, usize>}.
+     */
+    @Rust(value = "#binary_search_by_key", part = "&mut [i64]")
+    public <B extends Comparable<? super B>> Result<Long, Long> binarySearchByKey(B b, Function<Long, B> f) {
+        return shared().binarySearchByKey(b, f);
+    }
+
+    /**
+     * {@code slice::partition_point}: {@code impl<T> fn<P: FnMut(&T) -> bool>(&self, pred: P) -> usize}.
+     */
+    @Rust(value = "#partition_point", part = "&mut [i64]")
+    public long partitionPoint(Predicate<Long> pred) {
+        return shared().partitionPoint(pred);
+    }
+
+    /**
+     * {@code slice::is_sorted_by}: {@code impl<T> fn<F: FnMut(&'a T, &'a T) -> bool>(self: &'a Self, compare: F) -> bool}.
+     */
+    @Rust(value = "#is_sorted_by", part = "&mut [i64]")
+    public boolean isSortedBy(BiPredicate<Long, Long> compare) {
+        return shared().isSortedBy(compare);
+    }
+
+    /**
+     * {@code slice::is_sorted_by_key}: {@code impl<T> fn<F: FnMut(&'a T) -> K, K: PartialOrd>(self: &'a Self, f: F) -> bool}.
+     */
+    @Rust(value = "#is_sorted_by_key", part = "&mut [i64]")
+    public <K extends Comparable<? super K>> boolean isSortedByKey(Function<Long, K> f) {
+        return shared().isSortedByKey(f);
+    }
+
+    /**
+     * {@code slice::chunks}: {@code impl<T> const fn(&self, chunk_size: usize) -> Chunks<'_, T>}.
+     */
+    @Rust(value = "#chunks", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public Chunks<SliceI64> chunks(long chunkSize) {
+        return shared().chunks(chunkSize);
+    }
+
+    /**
+     * {@code slice::rchunks}: {@code impl<T> const fn(&self, chunk_size: usize) -> RChunks<'_, T>}.
+     */
+    @Rust(value = "#rchunks", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RChunks<SliceI64> rchunks(long chunkSize) {
+        return shared().rchunks(chunkSize);
+    }
+
+    /**
+     * {@code slice::chunks_exact}: {@code impl<T> const fn(&self, chunk_size: usize) -> ChunksExact<'_, T>}.
+     */
+    @Rust(value = "#chunks_exact", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public ChunksExact<SliceI64> chunksExact(long chunkSize) {
+        return shared().chunksExact(chunkSize);
+    }
+
+    /**
+     * {@code slice::rchunks_exact}: {@code impl<T> const fn(&self, chunk_size: usize) -> RChunksExact<'_, T>}.
+     */
+    @Rust(value = "#rchunks_exact", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RChunksExact<SliceI64> rchunksExact(long chunkSize) {
+        return shared().rchunksExact(chunkSize);
+    }
+
+    /**
+     * {@code slice::windows}: {@code impl<T> const fn(&self, size: usize) -> Windows<'_, T>}.
+     */
+    @Rust(value = "#windows", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public Windows<SliceI64> windows(long size) {
+        return shared().windows(size);
+    }
+
+    /**
+     * {@code slice::split}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, pred: F) -> core::slice::Split<'_, T, F>}.
+     */
+    @Rust(value = "#split", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public Split<SliceI64> split(Predicate<Long> pred) {
+        return shared().split(pred);
+    }
+
+    /**
+     * {@code slice::rsplit}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, pred: F) -> core::slice::RSplit<'_, T, F>}.
+     */
+    @Rust(value = "#rsplit", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RSplit<SliceI64> rsplit(Predicate<Long> pred) {
+        return shared().rsplit(pred);
+    }
+
+    /**
+     * {@code slice::split_inclusive}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, pred: F) -> core::slice::SplitInclusive<'_, T, F>}.
+     */
+    @Rust(value = "#split_inclusive", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public SplitInclusive<SliceI64> splitInclusive(Predicate<Long> pred) {
+        return shared().splitInclusive(pred);
+    }
+
+    /**
+     * {@code slice::splitn}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, n: usize, pred: F) -> core::slice::SplitN<'_, T, F>}.
+     */
+    @Rust(value = "#splitn", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public SplitN<SliceI64> splitn(long n, Predicate<Long> pred) {
+        return shared().splitn(n, pred);
+    }
+
+    /**
+     * {@code slice::rsplitn}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, n: usize, pred: F) -> core::slice::RSplitN<'_, T, F>}.
+     */
+    @Rust(value = "#rsplitn", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RSplitN<SliceI64> rsplitn(long n, Predicate<Long> pred) {
+        return shared().rsplitn(n, pred);
+    }
+
+    /**
+     * {@code slice::chunk_by}: {@code impl<T> const fn<F: FnMut(&T, &T) -> bool>(&self, pred: F) -> ChunkBy<'_, T, F>}.
+     */
+    @Rust(value = "#chunk_by", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public ChunkBy<SliceI64> chunkBy(BiPredicate<Long, Long> pred) {
+        return shared().chunkBy(pred);
+    }
+
+    /**
      * {@code core::ops::IndexMut::index_mut}: {@code impl<Idx: ?Sized> fn(&mut self, index: Idx) -> &mut Self::Output}.
      */
     @Rust(value = "core::ops::IndexMut::index_mut", part = "&mut [i64]", instance = "IndexMut<usize>", adapted = "set(index, value) is slice[index] = value: Java has no assignment through a returned reference")
@@ -312,5 +468,122 @@ public final class SliceMutI64 {
     public void cloneFromSlice(SliceI64 src) {
         if (src.length != length) throw new Panic("destination and source slices have different lengths");
         System.arraycopy(src.data, src.offset, data, offset, length);
+    }
+
+    /**
+     * {@code slice::sort_unstable_by}: {@code impl<T> fn<F: FnMut(&T, &T) -> core::cmp::Ordering>(&mut self, compare: F)}.
+     */
+    @Rust(value = "#sort_unstable_by", part = "&mut [i64]")
+    public void sortUnstableBy(BiFunction<Long, Long, Ordering> compare) {
+        Long[] boxed = new Long[length];
+        for (int index = 0; index < length; index++) boxed[index] = data[offset + index];
+        Arrays.sort(boxed, (a, b) -> {
+            Ordering order = compare.apply(a, b);
+            return order == Ordering.Less ? -1 : order == Ordering.Greater ? 1 : 0;
+        });
+        for (int index = 0; index < length; index++) data[offset + index] = boxed[index];
+    }
+
+    /**
+     * {@code slice::sort_unstable_by_key}: {@code impl<T> fn<K: Ord, F: FnMut(&T) -> K>(&mut self, f: F)}.
+     */
+    @Rust(value = "#sort_unstable_by_key", part = "&mut [i64]")
+    public <K extends Comparable<? super K>> void sortUnstableByKey(Function<Long, K> f) {
+        Long[] boxed = new Long[length];
+        for (int index = 0; index < length; index++) boxed[index] = data[offset + index];
+        Arrays.sort(boxed, (a, b) -> f.apply(a).compareTo(f.apply(b)));
+        for (int index = 0; index < length; index++) data[offset + index] = boxed[index];
+    }
+
+    /**
+     * {@code slice::fill_with}: {@code impl<T> fn<F: FnMut() -> T>(&mut self, f: F)}.
+     */
+    @Rust(value = "#fill_with", part = "&mut [i64]")
+    public void fillWith(Supplier<Long> f) {
+        for (int index = offset; index < offset + length; index++) data[index] = f.get();
+    }
+
+    /**
+     * {@code slice::chunks_mut}: {@code impl<T> const fn(&mut self, chunk_size: usize) -> ChunksMut<'_, T>}.
+     */
+    @Rust(value = "#chunks_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public ChunksMut<SliceMutI64> chunksMut(long chunkSize) {
+        if (chunkSize == 0) throw new Panic("chunk size must be non-zero");
+        return new ChunksMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, SubSlice.size(chunkSize));
+    }
+
+    /**
+     * {@code slice::rchunks_mut}: {@code impl<T> const fn(&mut self, chunk_size: usize) -> RChunksMut<'_, T>}.
+     */
+    @Rust(value = "#rchunks_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RChunksMut<SliceMutI64> rchunksMut(long chunkSize) {
+        if (chunkSize == 0) throw new Panic("chunk size must be non-zero");
+        return new RChunksMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, SubSlice.size(chunkSize));
+    }
+
+    /**
+     * {@code slice::chunks_exact_mut}: {@code impl<T> const fn(&mut self, chunk_size: usize) -> ChunksExactMut<'_, T>}.
+     */
+    @Rust(value = "#chunks_exact_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public ChunksExactMut<SliceMutI64> chunksExactMut(long chunkSize) {
+        if (chunkSize == 0) throw new Panic("chunk size must be non-zero");
+        return new ChunksExactMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, SubSlice.size(chunkSize));
+    }
+
+    /**
+     * {@code slice::rchunks_exact_mut}: {@code impl<T> const fn(&mut self, chunk_size: usize) -> RChunksExactMut<'_, T>}.
+     */
+    @Rust(value = "#rchunks_exact_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RChunksExactMut<SliceMutI64> rchunksExactMut(long chunkSize) {
+        if (chunkSize == 0) throw new Panic("chunk size must be non-zero");
+        return new RChunksExactMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, SubSlice.size(chunkSize));
+    }
+
+    /**
+     * {@code slice::split_mut}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&mut self, pred: F) -> SplitMut<'_, T, F>}.
+     */
+    @Rust(value = "#split_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public SplitMut<SliceMutI64> splitMut(Predicate<Long> pred) {
+        return new SplitMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::rsplit_mut}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&mut self, pred: F) -> RSplitMut<'_, T, F>}.
+     */
+    @Rust(value = "#rsplit_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RSplitMut<SliceMutI64> rsplitMut(Predicate<Long> pred) {
+        return new RSplitMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::split_inclusive_mut}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&mut self, pred: F) -> SplitInclusiveMut<'_, T, F>}.
+     */
+    @Rust(value = "#split_inclusive_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public SplitInclusiveMut<SliceMutI64> splitInclusiveMut(Predicate<Long> pred) {
+        return new SplitInclusiveMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::splitn_mut}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&mut self, n: usize, pred: F) -> SplitNMut<'_, T, F>}.
+     */
+    @Rust(value = "#splitn_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public SplitNMut<SliceMutI64> splitnMut(long n, Predicate<Long> pred) {
+        return new SplitNMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, n, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::rsplitn_mut}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&mut self, n: usize, pred: F) -> RSplitNMut<'_, T, F>}.
+     */
+    @Rust(value = "#rsplitn_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RSplitNMut<SliceMutI64> rsplitnMut(long n, Predicate<Long> pred) {
+        return new RSplitNMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, n, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::chunk_by_mut}: {@code impl<T> const fn<F: FnMut(&T, &T) -> bool>(&mut self, pred: F) -> ChunkByMut<'_, T, F>}.
+     */
+    @Rust(value = "#chunk_by_mut", part = "&mut [i64]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public ChunkByMut<SliceMutI64> chunkByMut(BiPredicate<Long, Long> pred) {
+        return new ChunkByMut<>((from, to) -> new SliceMutI64(data, offset + from, to - from), length, index -> pred.test(data[offset + index], data[offset + index + 1]));
     }
 }

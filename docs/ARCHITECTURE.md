@@ -455,6 +455,50 @@ in `tools/generate_vec.py`.
 Totals: 5,013 functions, 5,015 members callable natively, 447,440
 rustc cases.
 
+### D-2026-12-09-15 — Slice batch, part 2: closures and part iterators
+
+Implemented 2026-12-09, as rules in `tools/generate_slice.py`. Slices
+gain 582 Java functions: 6,268 in all.
+
+- **Closure functions:** `binary_search_by`, `binary_search_by_key`,
+  `partition_point`, `is_sorted_by`, `is_sorted_by_key`,
+  `sort_unstable_by`, `sort_unstable_by_key` and `fill_with`.
+  - The searches use Rust's `binary_search_by` steps (rust-src
+    1.94.1 `core/src/slice/mod.rs` 2970, 3071, 4643).
+  - `sort_unstable_by*` sort stably. That is one of the orders Rust
+    allows for equal elements; the tests use only closures under
+    which no two elements are equal.
+- **Part iterators:** `Chunks`, `RChunks`, `ChunksExact`,
+  `RChunksExact`, `Windows`, `Split`, `RSplit`, `SplitInclusive`,
+  `SplitN`, `RSplitN` and `ChunkBy`, plus the `Mut` form of each
+  except `Windows` (21 classes in all), and
+  `remainder`/`into_remainder`.
+  - Each is one generic class over the view class it yields
+    (`Chunks<SliceI32>`), for every element type. It keeps positions;
+    the slice supplies the views (`dev.rjc.runtime.SubSlice`) and tests
+    elements by position (`IntPredicate`).
+  - The steps are Rust's (`core/src/slice/iter.rs` line ranges in the
+    generator), so parts agree from the front, the back and alternating
+    ends. Tests walk every iterator all three ways.
+  - Zero sizes panic with Rust's messages.
+- **Translator:**
+  - A receiver `self: &'a Self` reads as `&self`.
+  - A type parameter bounded by `Ord`/`PartialOrd` becomes `extends
+    Comparable<? super K>`.
+  - `cmp::Ordering` maps to `Ordering`.
+- **Test program:** one Rust function per member. A single `main` with
+  1,656 closure blocks did not finish compiling in 10 minutes; split, the
+  whole regenerate takes 75 s.
+- **Not done (recorded):**
+  - Functions whose result holds `&mut T` (`select_nth_unstable*`,
+    `first_mut`, `split_first_mut`, `iter_mut`): no write-through form.
+  - Const-generic arrays (`as_chunks`, `first_chunk`, `array_windows`).
+  - Raw pointers and `unsafe` functions.
+  - `split_off*`, `copy_within` and `get_disjoint_mut`.
+  - Native form of closures and part iterators.
+- **Verified:** 538,569 rustc cases, all equal. Ports: 2,543 provided;
+  55 slice members missing.
+
 ### D-2026-12-09-14 — Slice batch, part 1: functions without closures
 
 Implemented 2026-12-09, as rules in `tools/generate_slice.py`. That is

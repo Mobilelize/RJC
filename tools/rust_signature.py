@@ -194,7 +194,8 @@ def parse(text):
     receiver, parameters = "", []
     for position, entry in enumerate(inputs):
         if position == 0 and (entry in ("self", "&self", "&mut self") or entry.startswith("self:")):
-            receiver = entry
+            # self: &'a Self is &self with a named lifetime, which Java does not express.
+            receiver = re.sub(r"^self: &(?:'\w+ )?(mut )?Self$", lambda match: "&mut self" if match.group(1) else "&self", entry)
             continue
         name, _, kind = entry.partition(":")
         parameters.append((name.strip(), parse_type(kind, names)))
@@ -492,7 +493,10 @@ class Translator:
         if method and name == "new" and out.static and returns_self and not primitive_owner:
             out.constructor, out.static = True, False
         out.name = java_name(name)
-        out.type_parameters = [parameter for parameter in signature.generics if parameter not in self.consumed]
+        # A parameter bounded by Ord or PartialOrd compares as a Java Comparable.
+        out.type_parameters = [parameter + (f" extends Comparable<? super {parameter}>" if any(
+            re.match(r"(?:~const )?(Partial)?Ord\b", bound) for bound in signature.generics[parameter]) else "")
+                               for parameter in signature.generics if parameter not in self.consumed]
 
 
 # ---- trait implementations ---------------------------------------------------------------------

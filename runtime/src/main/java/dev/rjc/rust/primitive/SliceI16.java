@@ -2,12 +2,30 @@
 package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.core.slice.ChunkBy;
+import dev.rjc.rust.core.slice.Chunks;
+import dev.rjc.rust.core.slice.ChunksExact;
 import dev.rjc.rust.core.slice.IterI16;
+import dev.rjc.rust.core.slice.RChunks;
+import dev.rjc.rust.core.slice.RChunksExact;
+import dev.rjc.rust.core.slice.RSplit;
+import dev.rjc.rust.core.slice.RSplitN;
+import dev.rjc.rust.core.slice.Split;
+import dev.rjc.rust.core.slice.SplitInclusive;
+import dev.rjc.rust.core.slice.SplitN;
+import dev.rjc.rust.core.slice.Windows;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.SubSlice;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Rust's {@code &[i16]}: a shared view of a range of {@code short} values. It does not own them.
@@ -216,6 +234,156 @@ public final class SliceI16 implements IntoIterator<Short, IterI16> {
     public Option<SliceI16> stripSuffix(SliceI16 suffix) {
         if (!endsWith(suffix)) return Option.none();
         return Option.some(new SliceI16(data, offset, length - suffix.length));
+    }
+
+    /**
+     * {@code slice::binary_search_by}: {@code impl<T> fn<F: FnMut(&'a T) -> core::cmp::Ordering>(self: &'a Self, f: F) -> core::result::Result<usize, usize>}.
+     */
+    @Rust(value = "#binary_search_by", part = "&[i16]")
+    public Result<Long, Long> binarySearchBy(Function<Short, Ordering> f) {
+        if (length == 0) return Result.err(0L);
+        int size = length, base = 0;
+        while (size > 1) {
+            int half = size / 2;
+            int mid = base + half;
+            if (f.apply(data[offset + mid]) != Ordering.Greater) base = mid;
+            size -= half;
+        }
+        Ordering order = f.apply(data[offset + base]);
+        if (order == Ordering.Equal) return Result.ok((long) base);
+        return Result.err((long) (base + (order == Ordering.Less ? 1 : 0)));
+    }
+
+    /**
+     * {@code slice::binary_search_by_key}: {@code impl<T> fn<B: Ord, F: FnMut(&'a T) -> B>(self: &'a Self, b: &B, f: F) -> core::result::Result<usize, usize>}.
+     */
+    @Rust(value = "#binary_search_by_key", part = "&[i16]")
+    public <B extends Comparable<? super B>> Result<Long, Long> binarySearchByKey(B b, Function<Short, B> f) {
+        return binarySearchBy(k -> {
+            int order = f.apply(k).compareTo(b);
+            return order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal;
+        });
+    }
+
+    /**
+     * {@code slice::partition_point}: {@code impl<T> fn<P: FnMut(&T) -> bool>(&self, pred: P) -> usize}.
+     */
+    @Rust(value = "#partition_point", part = "&[i16]")
+    public long partitionPoint(Predicate<Short> pred) {
+        Result<Long, Long> found = binarySearchBy(x -> pred.test(x) ? Ordering.Less : Ordering.Greater);
+        return found.isOk() ? found.ok().unwrap() : found.err().unwrap();
+    }
+
+    /**
+     * {@code slice::is_sorted_by}: {@code impl<T> fn<F: FnMut(&'a T, &'a T) -> bool>(self: &'a Self, compare: F) -> bool}.
+     */
+    @Rust(value = "#is_sorted_by", part = "&[i16]")
+    public boolean isSortedBy(BiPredicate<Short, Short> compare) {
+        for (int index = 1; index < length; index++) {
+            if (!compare.test(data[offset + index - 1], data[offset + index])) return false;
+        }
+        return true;
+    }
+
+    /**
+     * {@code slice::is_sorted_by_key}: {@code impl<T> fn<F: FnMut(&'a T) -> K, K: PartialOrd>(self: &'a Self, f: F) -> bool}.
+     */
+    @Rust(value = "#is_sorted_by_key", part = "&[i16]")
+    public <K extends Comparable<? super K>> boolean isSortedByKey(Function<Short, K> f) {
+        return iter().isSortedByKey(f);
+    }
+
+    /**
+     * {@code slice::chunks}: {@code impl<T> const fn(&self, chunk_size: usize) -> Chunks<'_, T>}.
+     */
+    @Rust(value = "#chunks", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public Chunks<SliceI16> chunks(long chunkSize) {
+        if (chunkSize == 0) throw new Panic("chunk size must be non-zero");
+        return new Chunks<>((from, to) -> new SliceI16(data, offset + from, to - from), length, SubSlice.size(chunkSize));
+    }
+
+    /**
+     * {@code slice::rchunks}: {@code impl<T> const fn(&self, chunk_size: usize) -> RChunks<'_, T>}.
+     */
+    @Rust(value = "#rchunks", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RChunks<SliceI16> rchunks(long chunkSize) {
+        if (chunkSize == 0) throw new Panic("chunk size must be non-zero");
+        return new RChunks<>((from, to) -> new SliceI16(data, offset + from, to - from), length, SubSlice.size(chunkSize));
+    }
+
+    /**
+     * {@code slice::chunks_exact}: {@code impl<T> const fn(&self, chunk_size: usize) -> ChunksExact<'_, T>}.
+     */
+    @Rust(value = "#chunks_exact", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public ChunksExact<SliceI16> chunksExact(long chunkSize) {
+        if (chunkSize == 0) throw new Panic("chunk size must be non-zero");
+        return new ChunksExact<>((from, to) -> new SliceI16(data, offset + from, to - from), length, SubSlice.size(chunkSize));
+    }
+
+    /**
+     * {@code slice::rchunks_exact}: {@code impl<T> const fn(&self, chunk_size: usize) -> RChunksExact<'_, T>}.
+     */
+    @Rust(value = "#rchunks_exact", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RChunksExact<SliceI16> rchunksExact(long chunkSize) {
+        if (chunkSize == 0) throw new Panic("chunk size must be non-zero");
+        return new RChunksExact<>((from, to) -> new SliceI16(data, offset + from, to - from), length, SubSlice.size(chunkSize));
+    }
+
+    /**
+     * {@code slice::windows}: {@code impl<T> const fn(&self, size: usize) -> Windows<'_, T>}.
+     */
+    @Rust(value = "#windows", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public Windows<SliceI16> windows(long size) {
+        if (size == 0) throw new Panic("window size must be non-zero");
+        return new Windows<>((from, to) -> new SliceI16(data, offset + from, to - from), length, SubSlice.size(size));
+    }
+
+    /**
+     * {@code slice::split}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, pred: F) -> core::slice::Split<'_, T, F>}.
+     */
+    @Rust(value = "#split", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public Split<SliceI16> split(Predicate<Short> pred) {
+        return new Split<>((from, to) -> new SliceI16(data, offset + from, to - from), length, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::rsplit}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, pred: F) -> core::slice::RSplit<'_, T, F>}.
+     */
+    @Rust(value = "#rsplit", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RSplit<SliceI16> rsplit(Predicate<Short> pred) {
+        return new RSplit<>((from, to) -> new SliceI16(data, offset + from, to - from), length, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::split_inclusive}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, pred: F) -> core::slice::SplitInclusive<'_, T, F>}.
+     */
+    @Rust(value = "#split_inclusive", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public SplitInclusive<SliceI16> splitInclusive(Predicate<Short> pred) {
+        return new SplitInclusive<>((from, to) -> new SliceI16(data, offset + from, to - from), length, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::splitn}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, n: usize, pred: F) -> core::slice::SplitN<'_, T, F>}.
+     */
+    @Rust(value = "#splitn", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public SplitN<SliceI16> splitn(long n, Predicate<Short> pred) {
+        return new SplitN<>((from, to) -> new SliceI16(data, offset + from, to - from), length, n, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::rsplitn}: {@code impl<T> fn<F: FnMut(&T) -> bool>(&self, n: usize, pred: F) -> core::slice::RSplitN<'_, T, F>}.
+     */
+    @Rust(value = "#rsplitn", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public RSplitN<SliceI16> rsplitn(long n, Predicate<Short> pred) {
+        return new RSplitN<>((from, to) -> new SliceI16(data, offset + from, to - from), length, n, index -> pred.test(data[offset + index]));
+    }
+
+    /**
+     * {@code slice::chunk_by}: {@code impl<T> const fn<F: FnMut(&T, &T) -> bool>(&self, pred: F) -> ChunkBy<'_, T, F>}.
+     */
+    @Rust(value = "#chunk_by", part = "&[i16]", adapted = "the iterator is generic over the view class it yields, not the element type")
+    public ChunkBy<SliceI16> chunkBy(BiPredicate<Short, Short> pred) {
+        return new ChunkBy<>((from, to) -> new SliceI16(data, offset + from, to - from), length, index -> pred.test(data[offset + index], data[offset + index + 1]));
     }
 
     /**

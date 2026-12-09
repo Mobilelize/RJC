@@ -2540,3 +2540,18 @@ is MIT OR Apache-2.0; no implementation was copied.
   steps and agrees on every case.
 - Verified: Rust's ASCII whitespace for `trim_ascii` excludes 0x0B.
 
+### Slices part 2 (2026-12-09)
+
+- Verified from source (rust-src 1.94.1 `core/src/slice/iter.rs`):
+  - `SplitInclusive` starts finished on an empty slice (569).
+  - Its `next_back` ignores the last element (635-660).
+  - `GenericSplitN` returns the rest through `finish` when one count is
+    left (1105-1135).
+  - `Windows::nth_back` empties the slice when exhausted (1416-1430).
+  - Every walk (front, back, alternating) agrees with rustc on all
+    cases.
+- Verified: rustc compile time grows faster than the size of a single
+  function. 1,656 closure blocks in one `main` took more than 10
+  minutes; split into one function per member, the whole program
+  compiles in about 1 minute.
+
