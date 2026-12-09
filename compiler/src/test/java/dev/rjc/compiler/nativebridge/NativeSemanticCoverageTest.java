@@ -320,6 +320,9 @@ class NativeSemanticCoverageTest {
                 new Local("input", new Slice(Primitive.I32)), new Local("item", pair), new Constant(0)));
         assertThrows(IllegalArgumentException.class, () -> new OwnedRegion(new Local("size", Primitive.I32),
                 new Local("values", new OwnedArray(pair)), Zeroed.PRIMITIVES, new Constant(0)));
+        assertThrows(IllegalArgumentException.class, () -> new Text("unpaired \ud800 surrogate"));
+        assertThrows(IllegalArgumentException.class, () -> new Text("\udc00 first"));
+        assertEquals("\"a\\\"b\\\\\\u{e9}\\u{1f600}\"", RustRegionSource.text("a\"b\\\u00e9\ud83d\ude00"));
         assertThrows(IllegalArgumentException.class, () -> new ValueRecord("TooWide",
                 java.util.Collections.nCopies(1025, Primitive.I32)));
 

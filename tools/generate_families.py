@@ -1292,8 +1292,42 @@ PARSE_STRINGS = [
     "-000000000000000000000000000000000000000000000000127", "é", "٣", "1٣", "１",
 ]
 # Test values that are not the values of the type: function -> parameter index -> Rust expressions.
-CASE_VALUES = {"from_str_radix": {0: ['"' + text + '"' for text in PARSE_STRINGS],
-                                  1: [f"{radix}u32" for radix in (2, 8, 10, 16, 36, 0, 1, 37, 4294967295)]}}
+CASE_VALUES = {"from_str_radix": {0: PARSE_STRINGS, 1: [2, 8, 10, 16, 36, 0, 1, 37, 4294967295]}}
+
+
+def case_values(name, index, kind):
+    """Rust expressions for the test values of one parameter: the function's own, or the type's."""
+    values = CASE_VALUES.get(name, {}).get(index)
+    if values is None:
+        return rust_values(kind)
+    return [rust_string(value) if isinstance(value, str) else rust_literal(SCALARS[kind], value) for value in values]
+
+
+def rust_string(text):
+    return '"' + "".join(c if 0x20 <= ord(c) < 0x7f and c not in '"\\' else f"\\u{{{ord(c):x}}}" for c in text) + '"'
+
+
+def java_string(text):
+    """A Java string literal: printable ASCII as is, every other UTF-16 unit escaped.
+
+    A quote, a backslash and a control character get an ordinary or octal escape: javac reads a
+    \\u escape before the literal, so \\u0022 would end it and \\u000a would end the line.
+    """
+    units = text.encode("utf-16-le")
+    escaped = ""
+    for index in range(0, len(units), 2):
+        unit = units[index] | units[index + 1] << 8
+        if chr(unit) in '"\\':
+            escaped += "\\" + chr(unit)
+        elif unit < 0x20:
+            escaped += f"\\{unit:o}"
+        elif unit < 0x7f:
+            escaped += chr(unit)
+        else:
+            escaped += f"\\u{unit:04x}"
+    return '"' + escaped + '"'
+
+
 PARSE_ERROR_VALUES = ['&i8::from_str_radix("", 10).unwrap_err()', '&i8::from_str_radix("x", 10).unwrap_err()',
                       '&i8::from_str_radix("999", 10).unwrap_err()', '&i8::from_str_radix("-999", 10).unwrap_err()',
                       '&"0".parse::<core::num::NonZero<u8>>().unwrap_err()']
@@ -2048,12 +2082,14 @@ def carrier_type(kind):
     if kind.kind == "path" and kind.arguments:
         return f"{kind.name}<{', '.join(carrier_type(part) for part in kind.arguments)}>"
     # The snapshot writes an unambiguous name without its path; Rust's prelude does not have every such name.
-    paths = {identifier.rsplit("::", 1)[1]: identifier for identifier in list(ENUMS) + [DURATION, TRY_FROM_INT_ERROR]}
+    paths = {identifier.rsplit("::", 1)[1]: identifier for identifier in list(ENUMS) + [DURATION, TRY_FROM_INT_ERROR, PARSE_INT_ERROR]}
     return paths.get(kind.text, kind.text)
 
 
 def carried(expression, kind):
     """A Rust expression that converts a value to its carrier type. The casts keep the bits."""
+    if kind.kind == "ref" and kind.arguments[0].kind == "path" and not kind.arguments[0].arguments:
+        return carried(f"(*{expression})", kind.arguments[0])        # a reference to a Copy value: the value
     if kind.kind == "path" and struct_type(kind.text):
         return expression
     if carrier_type(kind) == kind.text or kind.kind == "path" and not kind.arguments:
@@ -2238,7 +2274,7 @@ class Member:
                 texts.append('String::from("f")')
                 continue
             name = f"a{index}"
-            values = CASE_VALUES.get(self.name, {}).get(index) or rust_values(kind)
+            values = case_values(self.name, index, kind)
             code += f"    for &{name} in &[{', '.join(values)}] {{\n"
             depth += 1
             arguments.append(("&" if by_reference else "") + name)
@@ -2262,8 +2298,6 @@ class Member:
         """Why native code cannot call this function, or None."""
         if self.closures():
             return "takes a closure"
-        if self.owner == PARSE_INT_ERROR:
-            return "the error has no native value yet"
         outer = [] if self.wrapped else list(self.signature.outer.items())        # an instance meets the struct's bound
         outer = [(name, bounds) for name, bounds in outer if name not in self.fixed]
         for name, bounds in outer + list(self.signature.generics.items()):
@@ -2272,7 +2306,7 @@ class Member:
         if any(not re.fullmatch(r"\w+: (?:~const )?(?:Destruct|fmt::Debug|Sized)", clause) for clause in self.signature.where):
             return "where clause"
         for _, kind in self.signature.parameters:
-            if (kind.arguments[0] if kind.kind == "ref" else kind).text == "str":
+            if kind.kind != "ref" and kind.text == "str":
                 return "takes a string"
         if self.signature.result.kind == "array" or any(kind.kind == "array" for _, kind in self.signature.parameters):
             return "takes or returns an array"
@@ -2288,7 +2322,7 @@ class Member:
         parameters, arguments = [], []
         for index, (kind, by_reference, _) in enumerate(self.inputs(self.self_rust, True)):
             parsed = rust_signature.parse_type(kind, names)
-            parameters.append(f"a{index}: {carrier_type(parsed)}")
+            parameters.append(f"a{index}: &str" if kind == "str" else f"a{index}: {carrier_type(parsed)}")
             value = f"a{index}" if carrier_type(parsed) == parsed.text or struct_type(kind) or is_duration(kind) \
                 else f"(a{index} as {kind})"
             if kind == CHAR:        # an int that is no char is refused, as the JVM body refuses it
@@ -2314,7 +2348,8 @@ class Member:
         if self.owner in BY_FLOAT and not self.trait and self.name in FLOAT_EITHER_ZERO | FLOAT_NEAR:
             return None         # the JVM body and the Rust function may differ: no line for line comparison
         if any(bound or kind not in SCALARS and kind not in (ORDERING, CHAR) and not is_duration(kind) and not is_wide(kind)
-               and not example_struct(kind) for kind, _, bound in self.inputs(self.self_test)):
+               and not example_struct(kind) and not (kind == "str" and self.name in CASE_VALUES)
+               for kind, _, bound in self.inputs(self.self_test)):
             return None
         result = self.translation.result
         # A struct around a primitive integer crosses as the integer inside.
@@ -2347,6 +2382,15 @@ class Member:
             carrier = next(name for name, (_, boxed) in CARRIER.items() if boxed == option.group(1))
             zero = "false" if carrier == "boolean" else f"({carrier}) 0"
             return [("IsSome", "boolean", ".isSome()"), ("UnwrapOr", carrier, f".unwrapOr({zero})")]
+        kind = '.err().unwrapOr(I32.fromStrRadix("", 10).err().unwrap()).kind().variant()'
+        for wide in WIDES:
+            if result == f"Result<{wide.java_class}, ParseIntError>":
+                return [("IsOk", "boolean", ".isOk()"), ("High", "long", f".unwrapOr({wide.java_class}.MIN).high()"),
+                        ("Low", "long", f".unwrapOr({wide.java_class}.MIN).low()"), ("Kind", "int", kind)]
+        parsed = re.fullmatch(r"Result<(\w+), ParseIntError>", result)
+        if parsed and parsed.group(1) in BOXED:
+            carrier = next(name for name, (_, boxed) in CARRIER.items() if boxed == parsed.group(1))
+            return [("IsOk", "boolean", ".isOk()"), ("UnwrapOr", carrier, f".unwrapOr(({carrier}) 0)"), ("Kind", "int", kind)]
         # A Result whose error holds nothing: whether it is Ok, and the value.
         outcome = re.fullmatch(r"Result<(\w+), TryFromIntError>", result)
         if outcome and outcome.group(1) in BOXED:
@@ -2379,6 +2423,13 @@ class Member:
                 made = f"new {struct.class_name(integer)}({name})" if struct.public else f"{struct.class_name(integer)}.new_({name}).unwrap()"
                 entries.append((integer.carrier, name, made))
                 continue
+            if kind == "str":       # the constant at an index, selected in native code
+                texts = CASE_VALUES[self.name][index]
+                chosen = java_string(texts[-1])
+                for position in range(len(texts) - 2, -1, -1):
+                    chosen = f"{name} == {position} ? {java_string(texts[position])} : {chosen}"
+                entries.append(("int", name, f"({chosen})"))
+                continue
             entries.append(("int", name, f"I32.cmp({name}, 0)") if kind == ORDERING else ("int", name, name) if kind == CHAR
                            else (SCALARS[kind].carrier, name, name))
         return entries
@@ -2404,6 +2455,9 @@ class Member:
             elif is_duration(kind):
                 code += f"        for (int {name} : DURATION_INDEXES)\n"
                 shown.append(f'text(DURATION_SECS[{name}]) + ":" + text(DURATION_NANOS[{name}])')
+            elif kind == "str":
+                code += f"        for (int {name} : {self.name.upper()}_{index}_INDEXES)\n"      # a lambda takes the variable
+                shown.append(f"{self.name.upper()}_{index}[{name}]")
             elif example_struct(kind):
                 struct, integer = example_struct(kind)
                 literals = ", ".join(java_literal(integer, value) for value in integer.values() if struct.public or value)
@@ -2413,8 +2467,9 @@ class Member:
                 code += f"        for (int {name} : new int[] {{-1, 0, 1}})\n"
                 shown.append(f"ordering({name} < 0, {name} > 0)")
             else:
+                own = CASE_VALUES.get(self.name, {}).get(index)
                 literals = ", ".join(f"{value:#x}" for value in CHAR_VALUES) if kind == CHAR \
-                    else ", ".join(java_literal(SCALARS[kind], value) for value in SCALARS[kind].values())
+                    else ", ".join(java_literal(SCALARS[kind], value) for value in (own if own is not None else SCALARS[kind].values()))
                 code += f"        for ({carrier} {name} : new {carrier}[] {{{literals}}})\n"
                 shown.append(f"text({name})")
         arguments = ", ".join(passed)
@@ -2423,7 +2478,8 @@ class Member:
         wide = next((wide.java_class for wide in WIDES if wide.java_class in re.findall(r"\w+", result)), None)
         if result.startswith("Result"):
             shown_ok = f"{wide}.ofParts({calls[1]}, {calls[2]})" if wide else f"text({calls[1]})"
-            value = f'{calls[0]} ? "ok:" + {shown_ok} : "err:TryFromIntError"'
+            error = f'"err:" + IntErrorKind.values()[{calls[-1]}].name()' if "ParseIntError" in result else '"err:TryFromIntError"'
+            value = f'{calls[0]} ? "ok:" + {shown_ok} : {error}'
         elif wide and result == wide:
             value = f"String.valueOf({wide}.ofParts({calls[0]}, {calls[1]}))"
         elif wide and result.startswith("Option"):
@@ -2987,6 +3043,11 @@ import java.util.function.Supplier;
 public enum {java_class} {{
 {constants};
 
+    /** The position of the variant in Rust's declaration, from 0. Not a Rust function: Java's ordinal. */
+    public int variant() {{
+        return ordinal();
+    }}
+
 {chr(10).join(member.java() for member in group)}}}
 """
 
@@ -3051,10 +3112,17 @@ def extra_rows(items):
     """Table rows for what is not a Rust function: enum constants, variant constructors, tuple components."""
     rows = []
     for identifier, java_class in ENUMS.items():
-        for name, _, _ in variants(identifier, items):
+        arms = ""
+        for position, (name, _, _) in enumerate(variants(identifier, items)):
             rust = f"__rjc_{java_class.lower()}_{name.lower()}"
             rows.append(Row(f"dev.rjc.rust.{java_class}", name, -1, False, False, rust,
                             wrapper(rust, [], [], identifier, f"{identifier}::{name}", False)))
+            arms += f"{identifier}::{name} => {position}, "
+        # A non-exhaustive enum of another crate needs the last arm, an exhaustive one does not.
+        rust = f"__rjc_{java_class.lower()}_variant"
+        rows.append(Row(f"dev.rjc.rust.{java_class}", "variant", 0, True, False, rust,
+                        wrapper(rust, [], [f"a0: {identifier}"], "i32",
+                                f"match a0 {{ {arms}#[allow(unreachable_patterns)] _ => -1 }}", False)))
     for wide in WIDES:
         java, low = f"dev.rjc.rust.{wide.java_class}", wide.rust
         for name in ("MIN", "MAX"):
@@ -3092,6 +3160,10 @@ NATIVE_TYPES = {
     "dev.rjc.rust.Ordering": (ORDERING, f"{ORDERING}::Equal", "copy"),
     "dev.rjc.rust.FpCategory": (FP_CATEGORY, f"{FP_CATEGORY}::Zero", "copy"),
     "dev.rjc.rust.IntErrorKind": (INT_ERROR_KIND, f"{INT_ERROR_KIND}::Empty", "copy"),
+    # A Java String in native code is a string constant: Rust's &'static str (NativeIr.Text).
+    "java.lang.String": ("&'static str", '""', "copy"),
+    # Clone but not Copy: rustc refuses a second use of a moved error, so "copy" fails closed.
+    "dev.rjc.rust.ParseIntError": (PARSE_INT_ERROR, '"".parse::<u8>().unwrap_err()', "copy"),
     "dev.rjc.rust.TryFromIntError": (TRY_FROM_INT_ERROR, "u8::try_from(-1i32).unwrap_err()", "copy"),
     "dev.rjc.runtime.Option": ("Option<{0}>", "None", "copy"),
     "dev.rjc.runtime.Result": (f"{RESULT}<{{0}}, {{1}}>", f"{RESULT}::Ok({{0}})", "copy"),
@@ -3104,7 +3176,7 @@ NATIVE_TYPES.update({f"dev.rjc.rust.Tuple{length}": ((f"({', '.join(f'{{{index}}
 
 def table(rows, classes, types, probed):
     owners = sorted({row.java_class for row in rows})
-    types = "".join(f'        Map.entry("{java}", new String[] {{"{rust}", "{initial}", "{access}"}}),\n'
+    types = "".join(f'        Map.entry("{java}", new String[] {{"{rust}", {java_string(initial)}, "{access}"}}),\n'
                     for java, (rust, initial, access) in {**NATIVE_TYPES, **dict(types)}.items())
     quoted = lambda names: ", ".join(f'"{name}"' for name in names)
     return f"""{HEADER}package dev.rjc.compiler.nativebridge;
@@ -3468,6 +3540,19 @@ public final class RustIntegers {{
 """
 
 
+def case_texts():
+    """The texts of the string parameters with their own test values, as the example prints them."""
+    lines = ""
+    for name, parameters in CASE_VALUES.items():
+        for index, values in parameters.items():
+            if all(isinstance(value, str) for value in values):
+                lines += (f"    private static final String[] {name.upper()}_{index} = "
+                          f"{{{', '.join(java_string(value) for value in values)}}};\n"
+                          f"    private static final int[] {name.upper()}_{index}_INDEXES = "
+                          f"{{{', '.join(str(position) for position in range(len(values)))}}};\n")
+    return lines
+
+
 def wide_arrays():
     """The test values of the 128-bit types for the example: the two halves and the decimal text."""
     lines = ""
@@ -3493,6 +3578,7 @@ def example_app(probed):
     return f"""{HEADER}package demo.nativejar;
 
 import dev.rjc.rust.I128;
+import dev.rjc.rust.IntErrorKind;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.U128;
 import java.util.function.Supplier;
@@ -3501,7 +3587,9 @@ import java.util.function.Supplier;
 public final class RustIntegersApp {{
     private RustIntegersApp() {{}}
 
-    public static void main(String[] args) {{
+    public static void main(String[] args) throws java.io.UnsupportedEncodingException {{
+        // rustc's lines are UTF-8; the JVM would print a text in the console's code page.
+        System.setOut(new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8"));
         if (args.length == 1 && args[0].equals("nochar")) {{
             // Ints that are no Rust char: refused on the JVM and in native code alike.
             for (int value : new int[] {{-1, 0xD800, 0xDFFF, 0x110000}}) {{
@@ -3521,7 +3609,7 @@ public final class RustIntegersApp {{
     }}
 
     private static final long[] DURATION_SECS = {{{", ".join(str(BY_RUST["u64"].carried(secs)) + "L" for secs, _ in DURATION_VALUES)}}};
-{wide_arrays()}    private static final int[] DURATION_INDEXES = {{{", ".join(str(index) for index in range(len(DURATION_VALUES)))}}};
+{wide_arrays()}{case_texts()}    private static final int[] DURATION_INDEXES = {{{", ".join(str(index) for index in range(len(DURATION_VALUES)))}}};
     private static final int[] DURATION_NANOS = {{{", ".join(str(nanos) for _, nanos in DURATION_VALUES)}}};
 
     private static String text(long value) {{ return String.valueOf(value); }}
@@ -3598,7 +3686,9 @@ def run_rust(rustc, directory, name, text):
                             "-o", str(program), str(source)], capture_output=True, text=True, check=False)
     if build.returncode:
         raise ValueError(f"rustc rejected the {name} program:\n{build.stderr[-4000:]}")
-    run = subprocess.run([str(program)], capture_output=True, text=True, check=False)
+    # A Rust program writes UTF-8 whatever the console's code page: decoded as the code page, a
+    # non-ASCII test text became other characters on both sides and the cases still agreed.
+    run = subprocess.run([str(program)], capture_output=True, encoding="utf-8", check=False)
     if run.returncode:
         raise ValueError(f"the {name} program failed:\n{run.stderr[-4000:]}")
     return run.stdout.replace("\r\n", "\n")

@@ -23,4 +23,9 @@ public enum FpCategory {
     @Rust("#Normal")
     Normal;
 
+    /** The position of the variant in Rust's declaration, from 0. Not a Rust function: Java's ordinal. */
+    public int variant() {
+        return ordinal();
+    }
+
 }

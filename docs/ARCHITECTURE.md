@@ -381,6 +381,46 @@ A type that contains a closure type (`Map<I, F>`) has no name. Such a
 local is declared without a first value and rustc infers the type. The
 compiler relies on rustc for definite assignment of these locals.
 
+### D-2026-12-09-04 — String constants in native code
+
+Implemented 2026-12-09. First slice of Java `String` in native code.
+
+- **Value.** A Java `String` in native code is a Rust `&'static str`:
+  native type `java.lang.String` in the compiler's table, a "copy"
+  value. Only string constants make one: new IR expression `Text`,
+  lowered from a Java string literal to a Rust string literal of the
+  same Unicode scalar values (printable ASCII as is, the rest as
+  `\u{..}`). A constant with an unpaired surrogate, which no Rust
+  `str` holds, fails the build. Locals, conditionals and arguments
+  of Rust library functions that take `&str` work as for any other
+  copy value.
+- **Not yet, and refused at build time:** a `String` parameter or
+  result of a native method (no boundary conversion), a string from
+  anything but a constant (concatenation, `String` methods, a
+  `static final` field), a `String` field of a native object. These
+  need a decision on the boundary (UTF-16 to UTF-8, with the same
+  refusal of unpaired surrogates) and on owned strings.
+- **Library functions.** A wrapper parameter `&str` takes the
+  constant. `from_str_radix` of every integer is now in the
+  compiler's table (with `ParseIntError` as a native value, its
+  `kind()`, and `variant()` of the enums: the position of a variant
+  in Rust's declaration, marked as not a Rust function, which native
+  code reads with a `match`). `ParseIntError` is Clone but not Copy;
+  it is a "copy" value in the table, so a second use of a moved error
+  is refused by rustc, not run.
+- **Example.** An entry takes the index of a constant and selects it
+  in native code; the 12 `from_str_radix` functions run as native
+  code on 72 texts and 9 radixes: 7,776 cases each through FFM and
+  JNI agree with rustc. The example now writes UTF-8 on every JVM.
+
+**Correction.** The generator decoded the rustc program's output
+in the console's code page, so the non-ASCII texts of
+D-2026-12-08-18 were stored double-encoded in `rust-families.tsv`
+(`é` as `Ã©`). The JVM test read the same wrong text and agreed,
+so the earlier claim that non-ASCII digits were verified was not
+true then. The generator now decodes UTF-8; the cases are correct
+and still agree on the JVM, and now in native code too.
+
 ### D-2026-12-09-03 — Two quadratic passes of the packager removed
 
 Implemented 2026-12-09. Measured with Java Flight Recorder on the
@@ -509,8 +549,7 @@ non-ASCII digits) and 5 for `kind()`. On Java 8, 11, 17 and 22.
 
 Limits:
 
-- JVM only: no function that takes a string is in the compiler's
-  table yet, and `ParseIntError` has no native value.
+- Native since D-2026-12-09-04, for string constants.
 - The parser allocates `BigInteger` values for every type. Not
   measured.
 - `FromStr` (`"7".parse::<i32>()`), `TryFromIntError` and the float

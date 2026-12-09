@@ -1242,6 +1242,13 @@ public final class RustKernelEmitter {
 
         private Expr scalar(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             if (expression instanceof ParenthesizedTree grouped) return scalar(grouped.getExpression(), names, callees);
+            if (expression instanceof LiteralTree literal && literal.getKind() == Tree.Kind.STRING_LITERAL) {
+                try {
+                    return new Text((String) literal.getValue());
+                } catch (InvalidIr invalid) {
+                    throw unsupported(expression, invalid.getMessage());
+                }
+            }
             if (expression instanceof IdentifierTree || JavaScalarControlFlow.thisField(expression)) {
                 var symbol = element(expression);
                 var local = names.get(symbol);

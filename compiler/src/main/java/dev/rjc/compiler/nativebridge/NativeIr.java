@@ -102,7 +102,7 @@ final class NativeIr {
         Local { Objects.requireNonNull(type); }
     }
 
-    sealed interface Expr permits Constant, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, Borrow, Closure {
+    sealed interface Expr permits Constant, Text, Read, ArrayLength, Binary, Unary, Convert, Select, StaticCall, Construct, Borrow, Closure {
         Type type();
     }
 
@@ -127,6 +127,31 @@ final class NativeIr {
             };
             if (!valid) throw new InvalidIr("literal does not match its primitive type");
         }
+    }
+    @IrOperation(kind = "expression",
+            invariant = "A Java string constant is a Rust &'static str literal of the same Unicode scalar values; "
+                    + "a constant with an unpaired surrogate, which no Rust str holds, is refused",
+            checks = {
+            "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
+            "NativeExecutionTest#packagedNativeRunMatchesPlainJava"})
+    record Text(String value) implements Expr {
+        /** A Java String in native code: an immutable string that lives as long as the program. */
+        static final RustValue TYPE = new RustValue("&'static str", "\"\"");
+
+        Text {
+            Objects.requireNonNull(value, "value");
+            for (int index = 0; index < value.length(); index++) {
+                char character = value.charAt(index);
+                if (Character.isHighSurrogate(character) && index + 1 < value.length()
+                        && Character.isLowSurrogate(value.charAt(index + 1))) {
+                    index++;
+                } else if (Character.isSurrogate(character)) {
+                    throw new InvalidIr("a string with an unpaired surrogate is not a Rust str");
+                }
+            }
+        }
+
+        @Override public Type type() { return TYPE; }
     }
     sealed interface Projection permits Field, Index {
         Type apply(Type input);
@@ -393,6 +418,7 @@ final class NativeIr {
                 case Borrow ignored -> false;
                 case Closure ignored -> false;
                 case Constant ignored -> false;
+                case Text ignored -> false;
                 case ArrayLength ignored -> false;
                 case Read read -> read.place().indexedPrimitiveRead();
             };

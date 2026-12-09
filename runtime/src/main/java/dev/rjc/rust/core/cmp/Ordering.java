@@ -19,6 +19,11 @@ public enum Ordering {
     @Rust("#Greater")
     Greater;
 
+    /** The position of the variant in Rust's declaration, from 0. Not a Rust function: Java's ordinal. */
+    public int variant() {
+        return ordinal();
+    }
+
     /**
      * {@code core::cmp::Ordering::is_eq}: {@code const fn(self) -> bool}.
      */

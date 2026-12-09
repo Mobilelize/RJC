@@ -339,6 +339,7 @@ final class RustRegionSource {
     private static String expression(Expr expression, Set<String> checkedCalls) {
         return switch (expression) {
             case Constant constant -> literal(constant);
+            case Text text -> text(text.value());
             case Read read -> place(read.place(), checkedCalls);
             case ArrayLength length -> "(" + length.array().name() + ".len() as i32)";
             case Borrow borrow -> "&" + expression(borrow.array(), checkedCalls);
@@ -456,6 +457,17 @@ final class RustRegionSource {
         var step = (Index) place.projections().getFirst();
         return expression(step.index(), checkedCalls);
     }
+    /** A Rust string literal of the Unicode scalar values of a Java string: printable ASCII as is, the rest escaped. */
+    static String text(String value) {
+        var text = new StringBuilder("\"");
+        value.codePoints().forEach(point -> {
+            if (point == '"' || point == '\\') text.append('\\').append((char) point);
+            else if (point >= 0x20 && point < 0x7f) text.append((char) point);
+            else text.append("\\u{").append(Integer.toHexString(point)).append('}');
+        });
+        return text.append('"').toString();
+    }
+
     private static String literal(Constant constant) {
         return switch (constant.type()) {
             case BOOL -> constant.value().toString();
