@@ -12,6 +12,37 @@ import static dev.rjc.compiler.nativebridge.NativeIr.*;
 final class RustRegionSource {
     private RustRegionSource() {}
 
+    /** The slot of a String result and its take export; appended when a method returns a String. */
+    static final String TEXT = """
+            // The UTF-8 of the String a native method returned, until the binding takes it. The export
+            // returns the length; the binding then calls rjc_text_take on the same thread, before any
+            // other native method of the library can run there.
+            thread_local! {
+                static __RJC_TEXT: core::cell::RefCell<Vec<u8>> = const { core::cell::RefCell::new(Vec::new()) };
+            }
+
+            #[allow(dead_code)]
+            fn __rjc_text_put(text: String) -> i64 {
+                let length = text.len() as i64;
+                __RJC_TEXT.with(|slot| *slot.borrow_mut() = text.into_bytes());
+                length
+            }
+
+            /**
+             * Copies the waiting UTF-8 to dest, at most len bytes, and frees it. Returns the bytes copied.
+             */
+            // Safety: the binding passes memory for len bytes that nothing else uses during the call.
+            #[no_mangle]
+            pub unsafe extern "C" fn rjc_text_take(dest: *mut u8, len: i64) -> i64 {
+                let bytes = __RJC_TEXT.with(|slot| core::mem::take(&mut *slot.borrow_mut()));
+                let count = bytes.len().min(len.max(0) as usize);
+                if count > 0 {
+                    unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), dest, count) };
+                }
+                count as i64
+            }
+            """;
+
     /**
      * A Java exception raised by native code, with the operands its message needs. The Java
      * binding constructs the exception from the status and payload; the method is not re-run.
@@ -134,7 +165,6 @@ final class RustRegionSource {
         String call = target + "(" + IntStream.range(0, arity)
                 .mapToObj(i -> fromBits((Primitive) signature.parameters().get(i), "bits" + i))
                 .collect(Collectors.joining(", ")) + ")";
-        var type = (Primitive) signature.result();
         boolean checked = abi == NativeSignature.CHECKED_SCALAR;
         String result = checked ? "RjcResult" : "i64";
         String body = checked ? """
@@ -142,7 +172,7 @@ final class RustRegionSource {
                         Ok(value) => RjcResult::ok(%s),
                         Err(fault) => RjcResult::fault(fault),
                     }
-                """.formatted(call, toBits(type, "value")) : "    " + toBits(type, call) + "\n";
+                """.formatted(call, resultBits(signature, "value")) : "    " + resultBits(signature, call) + "\n";
         return "\n#[no_mangle]\npub extern \"C\" fn " + abi.symbol(method) + "(" + arguments + ") -> "
                 + result + " {\n" + body + "}\n";
     }
@@ -202,6 +232,28 @@ final class RustRegionSource {
         }
     }
 
+    /** The result of a native method that returns a java.lang.String: an owned Rust String. */
+    static final RustValue TEXT_RESULT = new RustValue("String", "String::new()", RustValue.Access.OWNED);
+
+    /** The owned String of a returned str, or null when the value is no str. */
+    static Expr ownText(Expr value) {
+        if (!value.type().equals(NativeIr.Text.TYPE)) return null;
+        return new NativeIr.StaticCall("String::from", new Signature(TEXT_RESULT, List.of(NativeIr.Text.TYPE)), List.of(value));
+    }
+
+    static boolean textResult(Signature signature) {
+        return signature.result().equals(TEXT_RESULT);
+    }
+
+    /**
+     * The value an export returns for a result: its bits, or for a String the length of its UTF-8,
+     * whose bytes wait in the thread's slot until the binding takes them (rjc_text_take).
+     */
+    private static String resultBits(Signature signature, String value) {
+        if (textResult(signature)) return "__rjc_text_put(" + value + ")";
+        return signature.result() instanceof Primitive primitive ? toBits(primitive, value) : "{ let () = " + value + "; 0 }";
+    }
+
     static boolean hasSlices(Signature signature) {
         return signature.parameters().stream().anyMatch(type -> SliceParameter.of(type) != null);
     }
@@ -253,15 +305,15 @@ final class RustRegionSource {
             passed.add("slice" + index);
         }
         String call = target + "(" + String.join(", ", passed) + ")";
-        var result = signature.result() instanceof Primitive primitive ? primitive : null;
+        boolean unit = !(signature.result() instanceof Primitive) && !textResult(signature);
         boolean checked = abi == NativeSignature.CHECKED_SCALAR;
         String body = checked ? """
                     match __rjc_guard(|| %s) {
                         Ok(value) => RjcResult::ok(%s),
                         Err(fault) => RjcResult::fault(fault),
                     }
-                """.formatted(call, result == null ? "{ let () = value; 0 }" : toBits(result, "value"))
-                : result == null ? "    " + call + ";\n    0\n" : "    " + toBits(result, call) + "\n";
+                """.formatted(call, resultBits(signature, "value"))
+                : unit ? "    " + call + ";\n    0\n" : "    " + resultBits(signature, call) + "\n";
         return "\n" + (pointerSized ? "const _: () = assert!(core::mem::size_of::<usize>() == 8);\n" : "")
                 + """
                 // Safety: for every slice the generated binding passes memory that holds len initialized

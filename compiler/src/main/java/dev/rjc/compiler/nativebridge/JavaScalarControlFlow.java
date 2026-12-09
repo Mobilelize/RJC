@@ -200,6 +200,10 @@ final class JavaScalarControlFlow {
                 var value = expression(ret.getExpression());
                 if (resultType instanceof Primitive primitive && value.type() instanceof Primitive) {
                     value = PrimitiveSemantics.convert(value, primitive);
+                } else if (resultType.equals(RustRegionSource.TEXT_RESULT)) {
+                    var owned = RustRegionSource.ownText(value);
+                    if (owned == null) throw diagnostic.apply(statement, "a native method that returns a String returns a string");
+                    value = owned;
                 }
                 if (!resultType.equals(value.type())) throw diagnostic.apply(statement, "the returned value disagrees with the result type");
                 output.add(new Return(value));

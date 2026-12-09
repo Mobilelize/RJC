@@ -126,6 +126,11 @@ class NativeJarPackagingTest {
                 "locals require unannotated primitive or Rust library value types");
         cases.put("public static dev.rjc.rust.core.cmp.Ordering exported(int x, int y) { return dev.rjc.rust.primitive.I32.cmp(x, y); }",
                 "expected a static primitive kernel");
+        // A String result crosses the boundary from an entry; inside native code a call returns no owned String.
+        cases.put("private static String inner(String s) { return s; } public static int outer(String s) { return inner(s).length(); }",
+                "expected a static primitive kernel");
+        // A Java null is no Rust str.
+        cases.put("public static String none(int x) { return null; }", "native expression requires a primitive type without boxing");
         // JVM code may only enter native code through a binding.
         cases.put("private static int hidden(int x) { return x + 1; } @Jvm public static int leak(int x) { return hidden(x); }",
                 "JVM code calls native method Mixed.hidden");

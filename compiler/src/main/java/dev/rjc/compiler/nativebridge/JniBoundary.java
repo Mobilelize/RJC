@@ -96,7 +96,19 @@ final class JniBoundary {
                 exports.add(new Export(close, NativeSignature.SCALAR.symbol(close), 1, false, "i64"));
             }
         }
+        if (hasText(bindings)) {
+            // rjc_text_take(dest, len) has the shape of a function with one writable u8 slice.
+            exports.add(new Export(TEXT, "rjc_text_take", false, "i64",
+                    List.of(new RustRegionSource.SliceParameter("u8", 1, true))));
+        }
         return exports;
+    }
+
+    /** The native method that takes the UTF-8 of a String result. */
+    private static final String TEXT = "__rjc_text";
+
+    private static boolean hasText(List<RustKernelEmitter.Binding> bindings) {
+        return bindings.stream().anyMatch(method -> method.scalar() != null && RustRegionSource.textResult(method.scalar()));
     }
 
     /** The JNI name of a class or method name: `_` is the separator, so it is escaped. */
@@ -385,6 +397,16 @@ final class JniBoundary {
                 .append("  private static native long n_built();\n")
                 .append("  private static native long n_adopt();\n")
                 .append("  private static native long n_style(long a0);\n");
+        if (hasText(translation.bindings())) {
+            // The UTF-8 of a String result, taken by the same pinned or copied byte[] path as a slice.
+            code.append("  private static native long n_").append(TEXT).append("(long lend, java.lang.Object array0, long offset0, long len0);\n")
+                    .append("  static java.lang.String __rjc_text(long length) {\n")
+                    .append("    byte[] bytes = new byte[java.lang.Math.toIntExact(length)];\n")
+                    .append("    long copied = n_").append(TEXT).append("(").append(rules)
+                    .append(".borrows(bytes.length) ? 1L : 0L, bytes, 0L, bytes.length);\n")
+                    .append("    if (copied != length) throw new java.lang.IllegalStateException(\"RJC native string was not waiting\");\n")
+                    .append("    return new java.lang.String(bytes, java.nio.charset.StandardCharsets.UTF_8);\n  }\n");
+        }
         for (var method : translation.bindings()) {
             if (method.signature() == NativeSignature.TWO_INTS) {
                 code.append("  private static native int n_").append(method.name()).append("(int a0, int a1);\n")
@@ -413,8 +435,10 @@ final class JniBoundary {
             var parameters = method.scalar().parameters();
             var result = method.scalar().result() instanceof Primitive primitive ? primitive : null;
             boolean constructor = method.role().equals("new");
-            String returned = constructor ? "long" : result == null ? "void" : result.javaType;
-            String finish = constructor ? "return bits; " : result == null ? "" : "return " + NativeJarPackager.fromBits(result) + "; ";
+            boolean text = RustRegionSource.textResult(method.scalar());
+            String returned = constructor ? "long" : text ? "java.lang.String" : result == null ? "void" : result.javaType;
+            String finish = constructor ? "return bits; " : text || result != null
+                    ? "return " + NativeJarPackager.resultFromBits(method.scalar()) + "; " : "";
             if (RustRegionSource.hasSlices(method.scalar())) {
                 // A method of a native object has the address of the object before its own parameters.
                 int leading = parameters.size() - method.arguments().size();

@@ -318,6 +318,9 @@ public final class NativeJarPackager {
         code.append("final class ").append(name).append(" {\n")
                 .append("  private static final java.lang.foreign.SymbolLookup LIB = ").append(runtime)
                 .append(".open(").append(name).append(".class);\n");
+        if (translation.bindings().stream().anyMatch(method -> method.scalar() != null && RustRegionSource.textResult(method.scalar()))) {
+            code.append(FFM_TEXT);
+        }
         for (var method : translation.bindings()) {
             boolean scalar = method.signature() == NativeSignature.SCALAR || method.signature() == NativeSignature.CHECKED_SCALAR;
             if (!method.role().isEmpty()) {
@@ -336,7 +339,8 @@ public final class NativeJarPackager {
             if (scalar) code.append(", ").append(method.arguments().size());
             code.append(");\n");
             String result = switch (method.signature()) {
-                case SCALAR, CHECKED_SCALAR -> ((Primitive) method.scalar().result()).javaType;
+                case SCALAR, CHECKED_SCALAR -> RustRegionSource.textResult(method.scalar()) ? "java.lang.String"
+                        : ((Primitive) method.scalar().result()).javaType;
                 default -> "int";
             };
             code.append("  static ").append(result).append(" call_").append(method.name());
@@ -440,9 +444,10 @@ public final class NativeJarPackager {
         }
         boolean checked = method.signature() == NativeSignature.CHECKED_SCALAR;
         var result = method.scalar().result() instanceof Primitive primitive ? primitive : null;
+        boolean text = RustRegionSource.textResult(method.scalar());
         // A method of a native object has the address of the object before its own parameters.
         int leading = parameters.size() - method.arguments().size();
-        code.append("  static ").append(result == null ? "void" : result.javaType).append(" call_").append(name).append("(")
+        code.append("  static ").append(text ? "java.lang.String" : result == null ? "void" : result.javaType).append(" call_").append(name).append("(")
                 .append(IntStream.range(0, parameters.size()).mapToObj(i -> slices.containsKey(i) && slices.get(i).text()
                                 ? "java.lang.String text" + i : method.javaTypes().get(i) + " arg" + i)
                         .collect(Collectors.joining(", "))).append(") {\n");
@@ -492,7 +497,7 @@ public final class NativeJarPackager {
             }
             code.append("          }\n");
         }
-        code.append("        }\n      }\n      ").append(result == null ? "" : "return " + fromBits(result) + ";").append("\n")
+        code.append("        }\n      }\n      ").append(text || result != null ? "return " + resultFromBits(method.scalar()) + ";" : "").append("\n")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
                 .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC slice downcall failed\", failure); }\n")
                 .append("  }\n");
@@ -537,11 +542,33 @@ public final class NativeJarPackager {
         } else {
             code.append("    try {\n      long bits = (long) ").append(invoke).append("(").append(carriers).append(");\n");
         }
-        code.append("      return ").append(fromBits((Primitive) method.scalar().result())).append(";\n")
+        code.append("      return ").append(resultFromBits(method.scalar())).append(";\n")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
                 .append("    catch (java.lang.Throwable failure) { throw new java.lang.IllegalStateException(\"RJC scalar downcall failed\", failure); }\n")
                 .append("  }\n");
     }
+
+    /** The Java value of a result: a primitive from its bits, or a String whose UTF-8 has bits bytes. */
+    static String resultFromBits(NativeIr.Signature signature) {
+        return RustRegionSource.textResult(signature) ? "__rjc_text(bits)" : fromBits((Primitive) signature.result());
+    }
+
+    /**
+     * For a binding class with a String result: takes the UTF-8 that the export left, by a critical
+     * call that writes the new array in place, and decodes it.
+     */
+    static final String FFM_TEXT = """
+              private static final java.lang.invoke.MethodHandle handle___rjc_text = java.lang.foreign.Linker.nativeLinker()
+                  .downcallHandle(LIB.find("rjc_text_take").orElseThrow(() -> new java.lang.IllegalStateException("missing native export rjc_text_take")),
+                      java.lang.foreign.FunctionDescriptor.of(java.lang.foreign.ValueLayout.JAVA_LONG, java.lang.foreign.ValueLayout.ADDRESS,
+                          java.lang.foreign.ValueLayout.JAVA_LONG), java.lang.foreign.Linker.Option.critical(true));
+              static java.lang.String __rjc_text(long length) throws java.lang.Throwable {
+                byte[] bytes = new byte[java.lang.Math.toIntExact(length)];
+                long copied = (long) handle___rjc_text.invokeExact(java.lang.foreign.MemorySegment.ofArray(bytes), length);
+                if (copied != length) throw new java.lang.IllegalStateException("RJC native string was not waiting");
+                return new java.lang.String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+              }
+            """;
 
     static String toBits(Primitive type, String value) {
         return switch (type) {

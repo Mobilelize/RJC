@@ -436,8 +436,7 @@ in `tools/generate_vec.py`.
   - `split_off` reserves the tail exactly, as `Vec::split_off`
     allocates it.
   - A char argument is checked inside the catch.
-- **Not native, each with a recorded reason:** `as_str` (returns a
-  borrowed str), `into_bytes` (consumes the receiver), `retain`
+- **Not native, each with a recorded reason:** `into_bytes` (consumes the receiver), `retain`
   (closure), `shrink_to_fit` and `shrink_to` (reallocate inside std).
 - **Example.** `RustVectors.text` uses `push`, `push_str`, `insert`,
   `insert_str`, `as_bytes`, `remove`, `pop`, `truncate`, `split_off`,
@@ -446,7 +445,6 @@ in `tools/generate_vec.py`.
   as plain Java through FFM (Java 22) and JNI (Java 8). The gate runs
   it on every boundary.
 - **Not provided:**
-  - a `String` result of a native method
   - `from_utf8` and `from_utf16` (their error types)
   - `from_utf16_lossy` (its capacity comes from collecting an
     iterator; not matched yet)
@@ -456,6 +454,52 @@ in `tools/generate_vec.py`.
 
 Totals: 5,013 functions, 5,015 members callable natively, 447,440
 rustc cases.
+
+### D-2026-12-09-11 — `String` results of native methods
+
+Implemented 2026-12-09. An exported native method may return
+`java.lang.String`; the caller gets the same text as plain Java.
+
+- **Rust side.** The result type is an owned Rust `String`
+  (`RustRegionSource.TEXT_RESULT`). A returned `&str` (an argument,
+  a literal, `RustString.asStr()`) becomes `String::from(..)` at the
+  `return`, while the locals it borrows still live. This applies to
+  the straight-line path and the control-flow path
+  (`JavaScalarControlFlow`). Any other returned value fails the
+  build, and so does `null`.
+- **Crossing.** The export returns the UTF-8 length as its value (or a
+  fault, as for any checked result). The bytes wait in a thread-local
+  slot (`__rjc_text_put`). The binding then calls `rjc_text_take(dest,
+  len)` on the same thread, which copies them into a new `byte[]` and
+  frees the slot. Java decodes them with `new String(bytes, UTF_8)`.
+  This costs one extra downcall and one copy; no Rust memory outlives
+  the call, and Java never frees Rust memory.
+  - FFM: the take is a critical downcall that writes the heap array
+    in place.
+  - JNI: the take is an export with one writable `u8` slice, so it
+    reuses the lent/copied slice glue (pinned under the
+    `SliceRules.borrows` limit, copied above it).
+  - The slot code is emitted only when a method returns a String, so
+    other libraries keep no `unsafe` code beyond their glue.
+- **Why not a pointer and a free export.** That leaves Rust memory
+  alive across a Java frame and needs a second call on every path,
+  including exceptions. A length check (`copied != length`) catches a
+  missing slot instead of reading stale memory.
+- **Scope.** Only entry methods (bindings) return a String. A native
+  helper that returns `String` is still refused ("expected a static
+  primitive kernel"): inside native code a `&str` result would need
+  lifetimes the compiler does not prove yet.
+- `RustString.as_str` is now native (`Ok(a0.as_str())`): its `&str`
+  borrows the local `String` and is copied at the return.
+- **Verified.** `RustVectors.repeat` (a `RustString` built natively,
+  up to 2,000 pieces, so both the lent and the copied JNI paths run),
+  `echo` (the argument back) and `pick` (a literal chosen by control
+  flow) over ASCII, `é` and an emoji. The output is byte-for-byte
+  equal to plain Java on FFM (Java 22) and JNI (Java 8, 21). New
+  refusal tests cover a native helper returning String and a `null`
+  result.
+- **Not measured:** the cost of the extra take call. No speed claim is
+  made.
 
 ### D-2026-12-09-09 — Shifts by every integer type
 

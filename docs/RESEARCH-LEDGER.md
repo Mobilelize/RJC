@@ -2498,3 +2498,14 @@ is MIT OR Apache-2.0; no implementation was copied.
   that Java 8's `Character.isLetter` differs from Rust's
   `is_alphabetic`; the design does not depend on it, because the
   JVM's tables are not used.
+
+### String results across the boundary (2026-12-09)
+
+- Verified: a thread-local UTF-8 slot plus a take export returns a Rust
+  `String` to Java without Rust memory outliving the call. FFM
+  (critical downcall into a heap `byte[]`) and JNI (pinned or copied
+  `u8` slice) produce output identical to plain Java for ASCII,
+  two-byte and four-byte text (`RustVectors.repeat/echo/pick`).
+- Not measured: the cost of the second downcall. Hypothesis: for short
+  strings it dominates the transfer; a single-call form (Java passes a
+  buffer sized by a guess) is a candidate once measured.

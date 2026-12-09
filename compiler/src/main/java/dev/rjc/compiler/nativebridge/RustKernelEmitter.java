@@ -438,6 +438,7 @@ public final class RustKernelEmitter {
                         + "imports in the primary source require a @Jvm method that uses them");
             }
             if (generated.indexOf("__rjc_clear_upper();") >= 0) generated.append(RustRegionSource.CLEAR_UPPER);
+            if (generated.indexOf("__rjc_text_put(") >= 0) generated.append(RustRegionSource.TEXT);
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
                     nativeBodies.getOrDefault(unit, List.of()), helperUnits, objectEdits);
@@ -492,6 +493,13 @@ public final class RustKernelEmitter {
         String name = imported.getQualifiedIdentifier().toString();
         return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, "dev.rjc.runtime.NativeObject").contains(name)
                 || RustIntrinsic.OWNERS.contains(name));
+    }
+
+    /** Whether a method returns a java.lang.String: an entry of native code may, and returns its UTF-8. */
+    private static boolean textResult(ExecutableElement symbol) {
+        return symbol.getReturnType() instanceof javax.lang.model.type.DeclaredType declared
+                && declared.asElement() instanceof javax.lang.model.element.TypeElement type
+                && type.getQualifiedName().contentEquals("java.lang.String");
     }
 
     private static boolean asciiIdentifier(String name) {
@@ -882,7 +890,7 @@ public final class RustKernelEmitter {
                 return objectMethod(method, member, exported);
             }
             if (!(element(method) instanceof ExecutableElement symbol)
-                    || Primitive.from(symbol.getReturnType().getKind()) == null
+                    || Primitive.from(symbol.getReturnType().getKind()) == null && !(exported && textResult(symbol))
                     || !symbol.getModifiers().contains(Modifier.STATIC)
                     || !Set.of(Modifier.PUBLIC, Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL).containsAll(symbol.getModifiers())
                     || !policyAnnotationsOnly(method.getModifiers()) || !method.getTypeParameters().isEmpty()
@@ -936,18 +944,23 @@ public final class RustKernelEmitter {
             }
             var parameterLocals = List.copyOf(names.values());
             var callees = calls.get(symbol);
-            var resultType = Primitive.from(symbol.getReturnType().getKind());
+            // A String result is an owned Rust String, made from the returned &str while the locals it
+            // may borrow still live; the export hands its UTF-8 to the binding.
+            Type resultType = textResult(symbol) ? RustRegionSource.TEXT_RESULT : Primitive.from(symbol.getReturnType().getKind());
             ScalarBody body;
             if (statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
                     .allMatch(statement -> statement instanceof VariableTree local && local.getInitializer() != null)) {
                 var locals = lowerLocals(statements, names, callees);
-                var result = PrimitiveSemantics.convert(scalar(ret.getExpression(), names, callees), resultType);
+                var value = scalar(ret.getExpression(), names, callees);
+                var result = resultType instanceof Primitive primitive ? PrimitiveSemantics.convert(value, primitive)
+                        : RustRegionSource.ownText(value);
+                if (result == null) throw unsupported(ret, "a native method that returns a String returns a string");
                 var typedSignature = new Signature(resultType, parameterLocals.stream().map(Local::type).toList());
                 body = new ScalarRegion(typedSignature, parameterLocals, locals, result);
             } else {
                 body = new JavaScalarControlFlow(names, this::element,
                         (expression, bindings) -> scalar(expression, bindings, callees), this::unsupported,
-                        resultType, this::localType).lower(method.getBody());
+                        resultType, this::localType, "").lower(method.getBody());
             }
             return new Kernel(this, method, symbol, exported, null, body);
         }

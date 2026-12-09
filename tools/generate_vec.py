@@ -657,6 +657,8 @@ STRING_RESERVE = {
     "reserve": ("a1 as usize", False, ""), "reserve_exact": ("a1 as usize", True, ""),
 }
 STRING_NATIVE_BODIES = {
+    # The str borrows the String for as long as native code holds it; as_str cannot panic.
+    "as_str": "Ok(a0.as_str())",
     "with_capacity": "let mut string = String::new();\n    __rjc_reserve_string(&mut string, a0 as usize, true)?;\n    Ok(string)",
     # Vec::split_off allocates the tail inside std; here it is reserved first, with the same exact capacity.
     "split_off": ("if !a0.is_char_boundary(a1 as usize) {\n        return __rjc_catch(move || a0.split_off(a1 as usize));\n    }\n"
@@ -664,7 +666,7 @@ STRING_NATIVE_BODIES = {
                   "    __rjc_catch(move || { tail.push_str(&a0[a1 as usize..]); a0.truncate(a1 as usize); tail })"),
 }
 STRING_NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std",
-                     "retain": "takes a closure", "as_str": "returns a borrowed str", "into_bytes": "consumes the receiver"}
+                     "retain": "takes a closure", "into_bytes": "consumes the receiver"}
 
 # Test inputs. A string state is written capacity:text; the texts hold one, two and four byte chars.
 STRING_STATES = [("0:", 0, ""), ("1:a", 1, "a"), ("6:héllo", 6, "héllo"), ("12:a\U0001F600b", 12, "a\U0001F600b")]
@@ -737,8 +739,8 @@ class StringMember:
             kind, call = "i64", f"{call} as i64"
         elif result.text == "bool":
             kind = "bool"
-        elif result.text == "&[u8]":
-            kind = "&[u8]"
+        elif result.text in ("&[u8]", "&str"):
+            kind = result.text
         else:
             raise ValueError(f"{self.identifier}: no native result of type {result.text}")
         if self.name in STRING_NATIVE_BODIES:

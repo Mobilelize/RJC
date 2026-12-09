@@ -148,4 +148,30 @@ public final class RustVectors {
         return removed * 1000003L + popped * 1009L + bytes * 13 + text.len() * 101 + text.capacity() * 100000L
                 + tail.capacity() * 7 + (empty ? 1 : 0);
     }
+
+    /**
+     * A String result: native code builds a Rust String and returns a view of it; the Java caller
+     * gets a java.lang.String with the same text.
+     */
+    public static String repeat(int count, String piece) {
+        RustString text = RustString.new_();
+        for (int index = 0; index < count; index++) {
+            text.pushStr(piece);
+            text.push(0x30 + index % 10);
+        }
+        return text.asStr();
+    }
+
+    /** The argument back: a borrowed &str becomes an owned String before the call returns. */
+    public static String echo(String piece) {
+        return piece;
+    }
+
+    /** A string constant chosen by control flow. */
+    public static String pick(int which) {
+        if (which > 0) {
+            return "positive é😀";
+        }
+        return "";
+    }
 }
