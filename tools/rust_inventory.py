@@ -26,6 +26,7 @@ from pathlib import Path
 import re
 import subprocess
 
+import port_patterns
 import rust_ports
 import rust_signature
 import rust_snapshot
@@ -384,11 +385,12 @@ def inventory(rustc, scan_source=True):
             elif sources.intrinsic(path, int(line)) if path and line.isdigit() else False:
                 row["body_at"] = "compiler intrinsic (no body)"
         row["plan"] = plan_family(row)
+        row["patterns"] = " ".join(port_patterns.tag(row))
         rows.append(row)
     return header, rows
 
 
-COLUMNS = ("id", "status", "plan", "kind", "crate", "owner", "name", "receiver", "parameters", "result", "bounds",
+COLUMNS = ("id", "status", "plan", "patterns", "kind", "crate", "owner", "name", "receiver", "parameters", "result", "bounds",
            "family_size", "java", "java_rule", "java_signature", "native_missing", "native_row", "java_counterpart",
            "owner_traits", "allocates", "panics", "unsafe", "loops", "callee_allocates", "callee_panics", "calls", "delegates_to", "body_lines", "body_at", "source",
            "stability", "java_reason")
@@ -422,6 +424,10 @@ def summary(header, rows, limit, prefix=""):
         delegating = sum(1 for row in members if row["delegates_to"])
         print(f"  {len(members):5}  {plan}   [{len(scanned)} bodies scanned: {plain} with no alloc/panic/unsafe lead "
               f"in them or their callees; {delegating} one-call delegates]")
+    pending = [row for row in rows if row["status"] == "open" or row["plan"].startswith("done: Java")]
+    counts = Counter(identifier for row in pending for identifier in row["patterns"].split())
+    print("Patterns of the open functions and of those still without a native row (docs/PORT-PATTERNS.md):")
+    print("  " + ", ".join(f"{pattern.id} {pattern.name} {counts[pattern.id]}" for pattern in port_patterns.PATTERNS))
     done = Counter(plan for plan in plans if plan.startswith("done"))
     print("Provided: " + ", ".join(f"{plan[6:]} {len(plans[plan])}" for plan in sorted(done)))
 

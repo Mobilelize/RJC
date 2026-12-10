@@ -1069,7 +1069,12 @@ asserts (2082, 2086), `slice::range` (2080) and `splice` (2091);
 `String::from_utf16` shows `with_capacity` and `push` (719, 724) and, among
 its callees, `String::reserve`. Tests: `tools/test_rust_inventory.py`
 (bodies with array types in the signature, braces in strings, no body,
-macro-generated functions). Not covered yet: trait implementations, which
+macro-generated functions). Each row also carries `patterns`: the ids of
+the recurring port situations whose signal it matches, defined once in
+`tools/port_patterns.py` (signal, recipe, worked example, pitfalls), with a
+checklist for every port and a table of failures met before; the generated
+[docs/PORT-PATTERNS.md](PORT-PATTERNS.md) is checked by
+`tools/test_port_patterns.py`. Not covered yet: trait implementations, which
 `ports --reach` counts per implementation, are not rows of their own.
 
 ## Javelin reference audit
