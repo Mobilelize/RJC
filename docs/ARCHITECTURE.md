@@ -528,6 +528,48 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-09-24 — Vec extend, from_iter and splice with Rust's capacity; TrustedLen as a test
+
+Implemented 2026-12-09, in `tools/generate_iter.py`, `tools/generate_slice.py`,
+`tools/generate_sources.py`, `tools/generate_walks.py`, `tools/generate_vec_more.py`,
+`tools/generate_deque.py` and `tools/rust_signature.py`.
+
+- **TrustedLen and TrustedRandomAccess:** Rust chooses Vec's specializations by these unstable
+  traits. Java cannot implement an interface on a condition, so `Iterator` has two tests,
+  `trustedLen()` and `trustedRandomAccess()`, false by default. Each class answers as Rust's impls
+  say (research ledger, "size_hint"): an adapter by its bounds (`Skip` and `StepBy` are TrustedLen
+  over a TrustedRandomAccess iterator, `Chain` over two TrustedLen ones, kept when `a` ends), the
+  sources, ranges, slice and chunk iterators, Vec `IntoIter` and `Drain`, VecDeque and BTree
+  iterators. Neither is a Rust function.
+- **`extend`:** a TrustedLen iterator reserves its exact length once (and panics "capacity
+  overflow" without an upper bound); any other reserves `lower + 1` of size_hint each time the
+  vector is full. That is `extend_trusted` and `extend_desugared` (vec/mod.rs 3897-3953).
+- **`from_iter`:** a vec `IntoIter` gives its buffer back when it has not advanced or holds at least
+  half of it (spec_from_iter.rs). A TrustedLen iterator starts at `with_capacity(upper)`. Any other
+  starts at `max(MIN_NON_ZERO_CAP, lower + 1)` after its first item (spec_from_iter_nested.rs).
+  Then extend. **Not followed:** Rust's in-place collect of adapters over a vec `IntoIter`
+  (in_place_collect.rs), which reuses the source buffer. That is stated on the function.
+- **Native wrappers:** stable Rust cannot test TrustedLen, so native `extend` and `fromIter` now call
+  Rust's own functions. The item conversion is a `Map`, which keeps TrustedLen. `fromIter` puts an
+  empty `Chain` in front, which keeps Rust's in-place collect out, as on the JVM. The native
+  example agrees with the JVM. **Known gap:** native `fromIter` of a vec `IntoIter` gets the
+  TrustedLen capacity, not the reused buffer.
+- **`Vec::splice`:** returns `VecSplice` (double-ended, exact). The work Rust does when the Splice
+  is dropped runs in `splice` itself, so that the vector and its capacity are what Rust leaves:
+  - fill the gap; `move_tail` by size_hint's lower bound (RawVec::reserve of the whole length) and
+    fill again; then collect the rest and `move_tail` by its count (splice.rs 56-149);
+  - with no tail, `extend`.
+  The replacement is read before the drained items are walked. That order is observable only
+  through effects of the replacement, and it is stated on the function.
+- **Translator:** `I: IntoIterator<Item = X>` becomes `IntoIterator<X, I>` with
+  `I extends Iterator<X, I>`, wherever the translator knows the class `IntoIterator`.
+- **Tests:**
+  - Extend and collect cases now print the capacity. New cases cover non-TrustedLen iterators
+    (`filter`, `skip` of a vec `IntoIter`, a chain with one) and an advanced `IntoIter`.
+  - Splice is tested with five replacements: empty, exact (2 or 5 items), lower bound 0, lower
+    bound 1 of 4. Each runs on every state and range. 4,960 cases.
+  - 615,513 rustc cases in all, all equal; 2,875 items.
+
 ### D-2026-12-09-21 — LinkedList, extract_if, Vec functions with closures and ranges
 
 Implemented 2026-12-09, in `tools/generate_linked.py`, `tools/generate_vec_more.py`, the BTree and

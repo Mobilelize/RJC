@@ -13,6 +13,7 @@ import itertools
 from dataclasses import dataclass
 
 import generate_families as families
+import generate_iter
 import generate_sources
 import generate_vec
 import rust_signature
@@ -878,7 +879,7 @@ public final class {name} implements DoubleEndedIterator<{integer.wrapper}, {nam
         this.start = start;
         this.end = end;
     }}
-
+{generate_iter.trust_methods("true", "true")}
     /** The remaining elements as Rust's {{@code Debug}} prints the iterator. */
     @Override public String toString() {{
         var text = new StringBuilder("Iter([");
@@ -1056,6 +1057,8 @@ PART_HINTS = {
         return SizeHint.of(SizeHint.min(count, hint._0()), Option.some(SizeHint.min(count, hint._1().unwrap())));""",
     "chunkby": "return start == end ? SizeHint.exact(0) : SizeHint.of(1, Option.some((long) (end - start)));",
 }
+# The kinds Rust makes TrustedLen and TrustedRandomAccess (slice/iter.rs 1441-2969).
+TRUSTED_PARTS = {"chunks", "rchunks", "exact", "rexact", "windows"}
 PART_HINTS.update(rchunks=PART_HINTS["chunks"], rexact=PART_HINTS["exact"], rsplit=PART_HINTS["split"], rsplitn=PART_HINTS["splitn"])
 
 
@@ -1192,7 +1195,7 @@ public final class {part.name}<S> implements {interface}<S, {part.name}<S>> {{
     @Override public Tuple2<Long, Option<Long>> sizeHint() {{
         {PART_HINTS[part.kind]}
     }}
-{back}{extra}}}
+{generate_iter.trust_methods(*(("true", "true") if part.kind in TRUSTED_PARTS else (None, None)))}{back}{extra}}}
 """
 
 

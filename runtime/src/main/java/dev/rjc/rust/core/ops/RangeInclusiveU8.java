@@ -300,4 +300,10 @@ public final class RangeInclusiveU8 implements DoubleEndedIterator<Byte, RangeIn
         }
         return true;
     }
+
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
 }

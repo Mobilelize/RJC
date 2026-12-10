@@ -182,7 +182,8 @@ ADAPTERS = [
         return iter.nth(step - 1);""", "a step of zero panics"),
     Adapter("chain", "Chain", "A extends Iterator<T, A>, B extends Iterator<T, B>",
             "<U extends Iterator<T, U>> Chain<T, S, U> chain(IntoIterator<T, U> other)", "new Chain<>(self(), other.intoIter())",
-            "private A a;\n    private final B b;", "Chain(A a, B b) {\n        this.a = a;\n        this.b = b;\n    }",
+            "private A a;\n    private final B b;\n    private final boolean trusted;      // Rust's bound on both, kept when a ends",
+            "Chain(A a, B b) {\n        this.a = a;\n        this.b = b;\n        this.trusted = a.trustedLen() && b.trustedLen();\n    }",
             """if (a != null) {
             Option<T> item = a.next();
             if (item.isSome()) return item;
@@ -386,6 +387,37 @@ SOURCE_HINTS = {
 }
 
 
+# Rust's unstable marker traits TrustedLen and TrustedRandomAccess, by implementing type
+# (core/src/iter/adapters/*.rs and sources/*.rs, 1.94.1). Rust chooses specializations by them, as
+# Vec's extend does (alloc/src/vec/spec_extend.rs). Java cannot implement an interface on a
+# condition, so each class answers a test; an adapter's answer follows its Rust bounds.
+# (TrustedLen, TrustedRandomAccess) as Java expressions; None is false.
+TRUSTED = {
+    "Skip": ("iter.trustedRandomAccess()", "iter.trustedRandomAccess()"),
+    "Take": ("iter.trustedLen()", None),
+    "StepBy": ("iter.trustedRandomAccess()", None),
+    "Chain": ("trusted", None),
+    "Enumerate": ("iter.trustedLen()", "iter.trustedRandomAccess()"),
+    "Zip": ("a.trustedLen() && b.trustedLen()", "a.trustedRandomAccess() && b.trustedRandomAccess()"),
+    "Map": ("iter.trustedLen()", "iter.trustedRandomAccess()"),
+    "Copied": ("iter.trustedLen()", "iter.trustedRandomAccess()"),
+    "Cloned": ("iter.trustedLen()", "iter.trustedRandomAccess()"),
+    "Fuse": ("iter.trustedLen()", "iter.trustedRandomAccess()"),
+    "Peekable": ("iter.trustedLen()", None),
+}
+SOURCE_TRUSTED = {"Empty", "Once", "OnceWith", "Repeat", "RepeatN", "RepeatWith"}
+
+
+def trust_methods(trusted_len, random_access):
+    """The overrides of Iterator's two tests, for the ones that are not false."""
+    text = ""
+    for name, value, trait in (("trustedLen", trusted_len, "TrustedLen"), ("trustedRandomAccess", random_access, "TrustedRandomAccess")):
+        if value:
+            text += (f"\n    /** Whether Rust's {{@code core::iter::{trait}}} holds for this iterator. Not a Rust function. */\n"
+                     f"    @Override public boolean {name}() {{\n        return {value};\n    }}\n")
+    return text
+
+
 def hint_method(rust_type, body):
     """Rust's size_hint for one iterator type, as a method of its class."""
     return (f"\n    /**\n     * {{@code {ITERATOR}::size_hint}} for {{@code {rust_type}}}.\n     */\n"
@@ -552,7 +584,7 @@ public final class {source.name}<T> implements {interface}<T, {source.name}<T>> 
     @Override public Option<T> next() {{
         {source.next_body}
     }}
-{hint_method(source.rust, SOURCE_HINTS[source.name]) if source.name in SOURCE_HINTS else ""}{back}}}
+{hint_method(source.rust, SOURCE_HINTS[source.name]) if source.name in SOURCE_HINTS else ""}{trust_methods("true" if source.name in SOURCE_TRUSTED else None, None)}{back}}}
 """
 
 
@@ -604,6 +636,23 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
     @Rust("{ITERATOR}::size_hint")
     default Tuple2<Long, Option<Long>> sizeHint() {{
         return new Tuple2<>(0L, Option.none());
+    }}
+
+    /**
+     * Whether Rust's unstable {{@code core::iter::TrustedLen}} holds: {{@link #sizeHint}} is exact, or
+     * has no upper bound for more than {{@code usize::MAX}} items. Rust's specializations, such as
+     * Vec's extend, choose by it. Not a Rust function.
+     */
+    default boolean trustedLen() {{
+        return false;
+    }}
+
+    /**
+     * Whether Rust's unstable {{@code core::iter::TrustedRandomAccess}} holds, on which Rust makes
+     * Skip and StepBy TrustedLen. Not a Rust function.
+     */
+    default boolean trustedRandomAccess() {{
+        return false;
     }}
 
     /** This iterator as its own type. Not a Rust function. */
@@ -700,7 +749,7 @@ public final class {adapter.name}<T, {adapter.parameters}> implements Iterator<{
     @Override public Option<{item}> next() {{
         {adapter.next_body}
     }}
-{hint_method(adapter.rust, HINTS[adapter.name])}{adapter.extra}}}
+{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{adapter.extra}}}
 """
 
 
@@ -734,7 +783,7 @@ public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements Double
     @Override public Option<T> nextBack() {{
         return iter.next();
     }}
-{hint_method("core::iter::Rev", "return iter.sizeHint();")}}}
+{hint_method("core::iter::Rev", "return iter.sizeHint();")}{trust_methods("iter.trustedLen()", None)}}}
 """
 
 

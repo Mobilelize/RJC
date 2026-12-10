@@ -39,6 +39,16 @@ public final class IterU16 implements DoubleEndedIterator<Character, IterU16> {
         this.end = end;
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return true;
+    }
+
     /** The remaining elements as Rust's {@code Debug} prints the iterator. */
     @Override public String toString() {
         var text = new StringBuilder("Iter([");

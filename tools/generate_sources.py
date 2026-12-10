@@ -14,6 +14,7 @@ Run through tools/generate_families.py, which writes the files and compiles the 
 """
 
 import generate_families as families
+import generate_iter
 
 JAVA = families.JAVA
 TEST = families.TEST.with_name("RustSourcesTest.java")
@@ -31,6 +32,10 @@ VALUE = "Java has no associated type: the item is the boxed element type"
 # Rust does not say what capacity collect or extend leave. Here both grow as push does, on the JVM
 # and in native code, so that capacity() answers the same in both.
 CAPACITY = "the capacity grows as by push: Rust does not specify the capacity this leaves"
+COLLECTED = ("the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, "
+             "which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here")
+EXTENDED = ("the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; "
+            "Rust's TrustedLen is a test of the iterator here")
 USED = ("core::iter::Iterator::sum", "core::iter::Iterator::product", "core::clone::Clone::clone", "core::cmp::PartialEq::eq", "core::cmp::PartialEq::ne", "core::ops::RangeBounds::contains",
         "core::iter::ExactSizeIterator::len", "core::default::Default::default", f"{RANGE}::is_empty", f"{INCLUSIVE}::new", f"{INCLUSIVE}::is_empty", f"{ITERATOR}::next", f"{ITERATOR}::nth", f"{ITERATOR}::count", f"{ITERATOR}::last", f"{ITERATOR}::size_hint",
         f"{ITERATOR}::max", f"{ITERATOR}::min", f"{DOUBLE_ENDED}::next_back", f"{DOUBLE_ENDED}::nth_back", INTO, FROM, EXTEND,
@@ -218,7 +223,7 @@ def range_file(t):
         member(f"{ITERATOR}::last", part, f"@Override public Option<{w}> last()", "return nextBack();", MOVED),
         member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", "return nextBack();", MOVED),
         member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", "return next();", MOVED),
-    ] + trait_members(t, False) + sum_members(t, part)
+    ] + trait_members(t, False) + sum_members(t, part) + [generate_iter.trust_methods("true", "true")]
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;
@@ -310,7 +315,7 @@ def inclusive_file(t):
         member(f"{ITERATOR}::last", part, f"@Override public Option<{w}> last()", "return nextBack();", MOVED),
         member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", "return nextBack();", MOVED),
         member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", "return next();", MOVED),
-    ] + trait_members(t, True) + sum_members(t, part)
+    ] + trait_members(t, True) + sum_members(t, part) + [generate_iter.trust_methods("true", None)]
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;
@@ -373,6 +378,8 @@ def into_file(t):
         # alloc/src/vec/into_iter.rs: the elements left, exactly.
         member(f"{ITERATOR}::size_hint", part, "@Override public Tuple2<Long, Option<Long>> sizeHint()",
                "return SizeHint.exact(end - start);"),
+        # TrustedLen (vec/into_iter.rs 447); TrustedRandomAccess only in its NoCoerce form (481).
+        generate_iter.trust_methods("true", None),
     ] + ([] if families.is_float(t) else [        # a float has no total order: no max and min
         member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", best.replace("{TEST}", f"{t.compare('value', 'best')} >= 0"), MOVED),
         member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", best.replace("{TEST}", f"{t.compare('value', 'best')} < 0"), MOVED),
@@ -388,9 +395,10 @@ import dev.rjc.upstream.Rust;
  */
 @Rust(value = "{INTO_ITER}", instance = "IntoIter<{t.rust}>", adapted = "{VALUE}")
 public final class {name} implements DoubleEndedIterator<{w}, {name}> {{
-    private final {c}[] data;
-    private int start;
-    private int end;
+    // Read by Vec's from_iter, which takes the buffer back as Rust's does (package access).
+    final {c}[] data;
+    int start;
+    int end;
 
     /** The iterator over a range of a Java array. Not a Rust function. */
     public {name}({c}[] data, int start, int end) {{
@@ -425,11 +433,57 @@ def vec_members(t):
         data = new {c}[0];
         length = 0;
         return iterator;""", "Rust moves the vector into the iterator; here the vector is left empty"),
-        member(FROM, part, f"public static <S extends Iterator<{w}, S>> {name} fromIter(IntoIterator<{w}, S> iter)", f"""var vector = new {name}();
-        vector.extend(iter);
-        return vector;""", CAPACITY),
+        # Rust's SpecFromIter (alloc/src/vec/spec_from_iter.rs, spec_from_iter_nested.rs): a
+        # vec::IntoIter gives its buffer back when it has not advanced or holds at least half of it;
+        # a TrustedLen iterator starts at with_capacity(upper); any other at
+        # max(MIN_NON_ZERO_CAP, lower + 1) after its first item. Then extend. The in-place collect of
+        # adapters over a vec::IntoIter (in_place_collect.rs) is not followed.
+        member(FROM, part, f"public static <S extends Iterator<{w}, S>> {name} fromIter(IntoIterator<{w}, S> iter)", f"""S items = iter.intoIter();
+        if (items instanceof {into_class(t)}) {{
+            var into = ({into_class(t)}) items;
+            int count = into.end - into.start;
+            if (into.start == 0 || count >= into.data.length / 2) {{
+                var vector = new {name}();
+                vector.data = into.data;
+                if (into.start != 0) System.arraycopy(into.data, into.start, into.data, 0, count);
+                vector.length = count;
+                into.start = into.end;
+                return vector;
+            }}
+            var vector = new {name}();
+            vector.extend(items);
+            return vector;
+        }}
+        if (items.trustedLen()) {{
+            Option<Long> upper = items.sizeHint()._1();
+            if (upper.isNone()) throw new Panic("capacity overflow");
+            var vector = withCapacity(upper.unwrap());
+            vector.extend(items);
+            return vector;
+        }}
+        Option<{w}> first = items.next();
+        if (first.isNone()) return new {name}();
+        long wanted = SizeHint.saturatingAdd(items.sizeHint()._0(), 1);
+        var vector = withCapacity(Long.compareUnsigned(wanted, MIN_CAPACITY) < 0 ? MIN_CAPACITY : wanted);
+        vector.data[vector.length++] = first.unwrap();
+        vector.extend(items);
+        return vector;""", COLLECTED),
+        # Rust's SpecExtend (alloc/src/vec/spec_extend.rs): a TrustedLen iterator reserves its exact
+        # length once (extend_trusted, vec/mod.rs 3924-3953; vec::IntoIter and slice::Iter append
+        # their slice, which reserves the same); any other reserves lower + 1 of size_hint each time
+        # the vector is full (extend_desugared, 3897-3919).
         member(EXTEND, part, f"public <S extends Iterator<{w}, S>> void extend(IntoIterator<{w}, S> iter)", f"""S items = iter.intoIter();
-        for (Option<{w}> item = items.next(); item.isSome(); item = items.next()) push(item.unwrap());""", CAPACITY),
+        if (items.trustedLen()) {{
+            Option<Long> upper = items.sizeHint()._1();
+            if (upper.isNone()) throw new Panic("capacity overflow");
+            reserve(upper.unwrap());
+            for (Option<{w}> item = items.next(); item.isSome(); item = items.next()) data[length++] = item.unwrap();
+            return;
+        }}
+        for (Option<{w}> item = items.next(); item.isSome(); item = items.next()) {{
+            if (length == data.length) reserve(SizeHint.saturatingAdd(items.sizeHint()._0(), 1));
+            data[length++] = item.unwrap();
+        }}""", EXTENDED),
     ])
 
 
@@ -522,28 +576,19 @@ def native_rows():
         items = f"I: IntoIterator<Item: RjcItem<Java = {java}>>"
         extend, collect = f"__rjc_{vec_class(t).lower()}_extend", f"__rjc_{vec_class(t).lower()}_from_iter"
         # from_iter before extend: the compiler adds a function when the code before it names it.
+        # Both call Rust's own Vec functions, so the capacity is Rust's: Map keeps TrustedLen, and the
+        # empty chain in front keeps Rust's in-place collect (in_place_collect.rs) out, as on the JVM.
+        # A panic of the iterator, or Rust's capacity overflow, is a fault.
         rows.append(families.Row(vec, "fromIter", 1, False, True, collect, f"""#[inline]
 fn {collect}<{items}>(a0: I) -> Result<Vec<{rust}>, JavaFault> {{
-    let mut vector = Vec::new();
-    {extend}(&mut vector, a0)?;
-    Ok(vector)
+    let a0 = a0.into_iter();
+    __rjc_catch(move || Vec::from_iter(core::iter::empty().chain(a0.map(|item| RjcItem::java(item){cast}))))
 }}
 """, True))
-        # A panic of the iterator is a fault; room is reserved before each push, as for Vec::push.
         rows.append(families.Row(vec, "extend", 1, True, True, extend, f"""#[inline]
 fn {extend}<{items}>(a0: &mut Vec<{rust}>, a1: I) -> Result<(), JavaFault> {{
-    let mut a1 = a1.into_iter();
-    loop {{
-        match __rjc_catch(|| a1.next())? {{
-            None => return Ok(()),
-            Some(item) => {{
-                if a0.len() == a0.capacity() {{
-                    __rjc_reserve(a0, 1, false)?;
-                }}
-                a0.push(RjcItem::java(item){cast});
-            }}
-        }}
-    }}
+    let a1 = a1.into_iter();
+    __rjc_catch(move || a0.extend(a1.map(|item| RjcItem::java(item){cast})))
 }}
 """, "rest"))
     for t in families.ELEMENTS:
@@ -648,7 +693,7 @@ SMALL_OPS = [
     ("drain", JOINED.replace("PIPE", "r"), "DRAIN(r)"),
     ("rev", JOINED.replace("PIPE", "r.rev()"), "DRAIN(r.rev())"),
     ("steps", JOINED.replace("PIPE", "r.skip(1).step_by(2)"), "DRAIN(r.skip(1L).stepBy(2L))"),
-    ("collect", DEBUG.replace("PIPE", "Vec::from_iter(r)"), "VEC.fromIter(r).toString()"),
+    ("collect", '{ let w = Vec::from_iter(r); format!("{:?} {}", w, w.capacity()) }', 'var w = VEC.fromIter(r); yield w + " " + w.capacity();'),
     ("sum", 'format!("{:?}", r.sum::<TYPE>())', "TEXT(r.sum())"),
     ("product", 'format!("{:?}", r.product::<TYPE>())', "TEXT(r.product())"),
     ("order", '{ let a = r.clone().partial_cmp(r.clone().rev()); let b = r.clone().cmp(r.clone().skip(2)); '
@@ -673,10 +718,15 @@ DATA_OPS = [
     ("vecclone", '{ let mut c = v.clone(); c.push(1); let e = c.clone(); format!("{:?} {:?} {} {} {}", v, c, v == c, c == e, v != c) }',
      'var c = v.clone(); c.push(({c}) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c);'),
     ("vecdefault", 'format!("{:?} {}", Vec::<TYPE>::default(), Vec::<TYPE>::default().capacity())', 'VEC.default_() + " " + VEC.default_().capacity()'),
-    ("fromslice", DEBUG.replace("PIPE", "Vec::from_iter(d.iter().copied())"), "VEC.fromIter(SLICE.of(d).iter()).toString()"),
-    ("fromfilter", DEBUG.replace("PIPE", "Vec::from_iter(d.iter().copied().filter(|v| v % 2 == 0))"),
-     "VEC.fromIter(SLICE.of(d).iter().filter(x -> x % 2 == 0)).toString()"),
-    ("fromvec", DEBUG.replace("PIPE", "Vec::from_iter(v)"), "VEC.fromIter(v).toString()"),
+    ("fromslice", '{ let w = Vec::from_iter(d.iter().copied()); format!("{:?} {}", w, w.capacity()) }',
+     'var w = VEC.fromIter(SLICE.of(d).iter()); yield w + " " + w.capacity();'),
+    ("fromfilter", '{ let w = Vec::from_iter(d.iter().copied().filter(|v| v % 2 == 0)); format!("{:?} {}", w, w.capacity()) }',
+     'var w = VEC.fromIter(SLICE.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity();'),
+    ("fromvec", '{ let w = Vec::from_iter(v); format!("{:?} {}", w, w.capacity()) }', 'var w = VEC.fromIter(v); yield w + " " + w.capacity();'),
+    # A vec::IntoIter that has advanced: its buffer is kept while it holds at least half of it.
+    ("fromadvanced", '{ let mut w = v.clone(); w.reserve(6); let mut it = w.into_iter(); it.next(); let w = Vec::from_iter(it); '
+                     'format!("{:?} {}", w, w.capacity()) }',
+     'var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VEC.fromIter(it); yield x + " " + x.capacity();'),
     ("chainvec", JOINED.replace("PIPE", "d.iter().copied().chain(v)"), "DRAIN(SLICE.of(d).iter().copied().chain(v))"),
     ("zipslice", JOINED.replace("PIPE", "v.into_iter().zip(d).map(|(a, b)| a ^ *b)"),
      "DRAIN(v.intoIter().zip(SLICE.of(d)).map(pair -> ({c}) (pair._0() ^ pair._1())))"),
@@ -696,9 +746,16 @@ DATA_OPS = [
      'var w = v.clone(); String a = ordered(v.clone().intoIter().partialCmp(SLICE.of(d).iter().rev())); '
      'yield a + " " + w.intoIter().ge(SLICE.of(d).iter().skip(1L)) + " " + v.intoIter().isSorted();'),
     ("intocmpord", 'format!("{:?}", v.into_iter().cmp(d.iter().copied().rev()))', 'v.intoIter().cmp(SLICE.of(d).iter().rev()).toString()'),
-    ("extendslice", '{ let mut w = vec![1, 2]; w.extend(d); w.extend(v); format!("{:?} {}", w, w.len()) }', "extendedBoth(d, v)"),
+    ("extendslice", '{ let mut w = vec![1, 2]; w.extend(d); w.extend(v); format!("{:?} {} {}", w, w.len(), w.capacity()) }', "extendedBoth(d, v)"),
     ("extend", '{ let mut w = vec![1, 2]; w.extend(d.iter().copied()); w.extend(d.iter().rev().copied().take(2)); '
-               'format!("{:?} {}", w, w.len()) }', "extended(d)"),
+               'format!("{:?} {} {}", w, w.len(), w.capacity()) }', "extended(d)"),
+    # Not TrustedLen: filter (lower 0), skip of a vec::IntoIter (no TrustedRandomAccess), and a chain
+    # with one (lower from the rest); TrustedLen through skip of a slice iterator and zip.
+    ("extendhint", '{ let mut w = vec![1, 2]; w.extend(d.iter().copied().filter(|_| true)); let a = w.capacity(); '
+                   'w.extend(v.clone().into_iter().skip(1)); let b = w.capacity(); '
+                   'w.extend(d.iter().copied().chain(d.iter().copied().filter(|_| true))); let c = w.capacity(); '
+                   'w.extend(d.iter().skip(1).zip(d.iter()).map(|(a, _)| *a)); format!("{:?} {} {} {} {}", w, a, b, c, w.capacity()) }',
+     "extendedHint(d, v)"),
 ]
 
 
@@ -759,7 +816,7 @@ def test_class():
                     arms += (f'            case "{prefix}{name}" -> {{ {c} start = {found}_{j}[index][0], end = {found}_{j}[index][1]; '
                              f"var r = new {made}(start, end); {java if 'yield ' in java else f'yield {java};'} }}\n")
         for name, _, java in data_ops(t):
-            java = fill(java).replace("mid(", f"mid{j}(").replace("extended(", f"extended{j}(").replace("extendedBoth(", f"extendedBoth{j}(")
+            java = fill(java).replace("mid(", f"mid{j}(").replace("extended(", f"extended{j}(").replace("extendedBoth(", f"extendedBoth{j}(").replace("extendedHint(", f"extendedHint{j}(")
             java = java.replace("{c}", c)
             arms += (f'            case "{name}" -> {{ {c}[] d = DATA_{j}[index]; var v = {vec_class(t)}.fromIter(Slice{j}.of(d).iter()); '
                      f"{java if 'yield ' in java else f'yield {java};'} }}\n")
@@ -800,22 +857,38 @@ def test_class():
         return first + " " + last + " " + iterator.count();
     }}
 
-    private static String extendedBoth{j}({c}[] d, {vec_class(t)} v) {{
-        var vector = new {vec_class(t)}();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static {vec_class(t)} oneTwo{j}() {{
+        var vector = {vec_class(t)}.withCapacity(2L);
         vector.push(({c}) 1);
         vector.push(({c}) 2);
+        return vector;
+    }}
+
+    private static String extendedBoth{j}({c}[] d, {vec_class(t)} v) {{
+        var vector = oneTwo{j}();
         vector.extend(Slice{j}.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }}
 
     private static String extended{j}({c}[] d) {{
-        var vector = new {vec_class(t)}();
-        vector.push(({c}) 1);
-        vector.push(({c}) 2);
+        var vector = oneTwo{j}();
         vector.extend(Slice{j}.of(d).iter());
         vector.extend(Slice{j}.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }}
+
+    private static String extendedHint{j}({c}[] d, {vec_class(t)} v) {{
+        var vector = oneTwo{j}();
+        vector.extend(Slice{j}.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(Slice{j}.of(d).iter().chain(Slice{j}.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(Slice{j}.of(d).iter().skip(1L).zip(Slice{j}.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }}
 """
     return f"""{families.HEADER}package dev.rjc.rust;

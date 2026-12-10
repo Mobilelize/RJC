@@ -47,6 +47,11 @@ public final class Empty<T> implements DoubleEndedIterator<T, Empty<T>> {
         return SizeHint.exact(0);
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
     /**
      * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Empty}.
      */

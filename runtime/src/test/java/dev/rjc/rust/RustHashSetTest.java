@@ -16,11 +16,23 @@ import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.alloc.vec.VecUSize;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
+import dev.rjc.rust.core.iter.Empty;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
+import dev.rjc.rust.primitive.SliceI16;
+import dev.rjc.rust.primitive.SliceI32;
+import dev.rjc.rust.primitive.SliceI64;
+import dev.rjc.rust.primitive.SliceI8;
+import dev.rjc.rust.primitive.SliceISize;
+import dev.rjc.rust.primitive.SliceU16;
+import dev.rjc.rust.primitive.SliceU32;
+import dev.rjc.rust.primitive.SliceU64;
+import dev.rjc.rust.primitive.SliceU8;
+import dev.rjc.rust.primitive.SliceUSize;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.std.collections.HashSetI16;
 import dev.rjc.rust.std.collections.HashSetI32;
@@ -240,6 +252,10 @@ class RustHashSetTest {
         return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Byte, ?> replacementI8(String label) {
+        return switch (label) { case "empty" -> Empty.<Byte>empty(); case "two" -> VecI8.fromIter(SliceI8.of(new byte[] {(byte) 4, (byte) 6})).intoIter(); case "five" -> VecI8.fromIter(SliceI8.of(new byte[] {(byte) 4, (byte) 6, (byte) 8, (byte) 10, (byte) 12})).intoIter(); case "filter" -> VecI8.fromIter(SliceI8.of(new byte[] {(byte) 4, (byte) 6, (byte) 8})).intoIter().filter(x -> true); case "chain" -> VecI8.fromIter(SliceI8.of(new byte[] {(byte) 4})).intoIter().chain(VecI8.fromIter(SliceI8.of(new byte[] {(byte) 6, (byte) 8, (byte) 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysI8(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI8(ends[0]), keyBoundI8(ends[1]));
@@ -333,6 +349,10 @@ class RustHashSetTest {
 
     private static Function<dev.rjc.runtime.Place<Short>, Long> key_mutI16(String label) {
         return switch (label) { case "third" -> x -> (long) (short) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
+    private static IntoIterator<Short, ?> replacementI16(String label) {
+        return switch (label) { case "empty" -> Empty.<Short>empty(); case "two" -> VecI16.fromIter(SliceI16.of(new short[] {(short) 4, (short) 6})).intoIter(); case "five" -> VecI16.fromIter(SliceI16.of(new short[] {(short) 4, (short) 6, (short) 8, (short) 10, (short) 12})).intoIter(); case "filter" -> VecI16.fromIter(SliceI16.of(new short[] {(short) 4, (short) 6, (short) 8})).intoIter().filter(x -> true); case "chain" -> VecI16.fromIter(SliceI16.of(new short[] {(short) 4})).intoIter().chain(VecI16.fromIter(SliceI16.of(new short[] {(short) 6, (short) 8, (short) 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Short>, Bound<Short>> keysI16(String label) {
@@ -430,6 +450,10 @@ class RustHashSetTest {
         return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Integer, ?> replacementI32(String label) {
+        return switch (label) { case "empty" -> Empty.<Integer>empty(); case "two" -> VecI32.fromIter(SliceI32.of(new int[] {4, 6})).intoIter(); case "five" -> VecI32.fromIter(SliceI32.of(new int[] {4, 6, 8, 10, 12})).intoIter(); case "filter" -> VecI32.fromIter(SliceI32.of(new int[] {4, 6, 8})).intoIter().filter(x -> true); case "chain" -> VecI32.fromIter(SliceI32.of(new int[] {4})).intoIter().chain(VecI32.fromIter(SliceI32.of(new int[] {6, 8, 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysI32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI32(ends[0]), keyBoundI32(ends[1]));
@@ -523,6 +547,10 @@ class RustHashSetTest {
 
     private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutI64(String label) {
         return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
+    private static IntoIterator<Long, ?> replacementI64(String label) {
+        return switch (label) { case "empty" -> Empty.<Long>empty(); case "two" -> VecI64.fromIter(SliceI64.of(new long[] {4L, 6L})).intoIter(); case "five" -> VecI64.fromIter(SliceI64.of(new long[] {4L, 6L, 8L, 10L, 12L})).intoIter(); case "filter" -> VecI64.fromIter(SliceI64.of(new long[] {4L, 6L, 8L})).intoIter().filter(x -> true); case "chain" -> VecI64.fromIter(SliceI64.of(new long[] {4L})).intoIter().chain(VecI64.fromIter(SliceI64.of(new long[] {6L, 8L, 10L})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Long>, Bound<Long>> keysI64(String label) {
@@ -620,6 +648,10 @@ class RustHashSetTest {
         return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Long, ?> replacementISize(String label) {
+        return switch (label) { case "empty" -> Empty.<Long>empty(); case "two" -> VecISize.fromIter(SliceISize.of(new long[] {4L, 6L})).intoIter(); case "five" -> VecISize.fromIter(SliceISize.of(new long[] {4L, 6L, 8L, 10L, 12L})).intoIter(); case "filter" -> VecISize.fromIter(SliceISize.of(new long[] {4L, 6L, 8L})).intoIter().filter(x -> true); case "chain" -> VecISize.fromIter(SliceISize.of(new long[] {4L})).intoIter().chain(VecISize.fromIter(SliceISize.of(new long[] {6L, 8L, 10L})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysISize(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundISize(ends[0]), keyBoundISize(ends[1]));
@@ -713,6 +745,10 @@ class RustHashSetTest {
 
     private static Function<dev.rjc.runtime.Place<Byte>, Long> key_mutU8(String label) {
         return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
+    private static IntoIterator<Byte, ?> replacementU8(String label) {
+        return switch (label) { case "empty" -> Empty.<Byte>empty(); case "two" -> VecU8.fromIter(SliceU8.of(new byte[] {(byte) 4, (byte) 6})).intoIter(); case "five" -> VecU8.fromIter(SliceU8.of(new byte[] {(byte) 4, (byte) 6, (byte) 8, (byte) 10, (byte) 12})).intoIter(); case "filter" -> VecU8.fromIter(SliceU8.of(new byte[] {(byte) 4, (byte) 6, (byte) 8})).intoIter().filter(x -> true); case "chain" -> VecU8.fromIter(SliceU8.of(new byte[] {(byte) 4})).intoIter().chain(VecU8.fromIter(SliceU8.of(new byte[] {(byte) 6, (byte) 8, (byte) 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysU8(String label) {
@@ -810,6 +846,10 @@ class RustHashSetTest {
         return switch (label) { case "third" -> x -> (long) (char) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Character, ?> replacementU16(String label) {
+        return switch (label) { case "empty" -> Empty.<Character>empty(); case "two" -> VecU16.fromIter(SliceU16.of(new char[] {(char) 4, (char) 6})).intoIter(); case "five" -> VecU16.fromIter(SliceU16.of(new char[] {(char) 4, (char) 6, (char) 8, (char) 10, (char) 12})).intoIter(); case "filter" -> VecU16.fromIter(SliceU16.of(new char[] {(char) 4, (char) 6, (char) 8})).intoIter().filter(x -> true); case "chain" -> VecU16.fromIter(SliceU16.of(new char[] {(char) 4})).intoIter().chain(VecU16.fromIter(SliceU16.of(new char[] {(char) 6, (char) 8, (char) 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Character>, Bound<Character>> keysU16(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU16(ends[0]), keyBoundU16(ends[1]));
@@ -903,6 +943,10 @@ class RustHashSetTest {
 
     private static Function<dev.rjc.runtime.Place<Integer>, Long> key_mutU32(String label) {
         return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
+    private static IntoIterator<Integer, ?> replacementU32(String label) {
+        return switch (label) { case "empty" -> Empty.<Integer>empty(); case "two" -> VecU32.fromIter(SliceU32.of(new int[] {4, 6})).intoIter(); case "five" -> VecU32.fromIter(SliceU32.of(new int[] {4, 6, 8, 10, 12})).intoIter(); case "filter" -> VecU32.fromIter(SliceU32.of(new int[] {4, 6, 8})).intoIter().filter(x -> true); case "chain" -> VecU32.fromIter(SliceU32.of(new int[] {4})).intoIter().chain(VecU32.fromIter(SliceU32.of(new int[] {6, 8, 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysU32(String label) {
@@ -1000,6 +1044,10 @@ class RustHashSetTest {
         return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Long, ?> replacementU64(String label) {
+        return switch (label) { case "empty" -> Empty.<Long>empty(); case "two" -> VecU64.fromIter(SliceU64.of(new long[] {4L, 6L})).intoIter(); case "five" -> VecU64.fromIter(SliceU64.of(new long[] {4L, 6L, 8L, 10L, 12L})).intoIter(); case "filter" -> VecU64.fromIter(SliceU64.of(new long[] {4L, 6L, 8L})).intoIter().filter(x -> true); case "chain" -> VecU64.fromIter(SliceU64.of(new long[] {4L})).intoIter().chain(VecU64.fromIter(SliceU64.of(new long[] {6L, 8L, 10L})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysU64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU64(ends[0]), keyBoundU64(ends[1]));
@@ -1093,6 +1141,10 @@ class RustHashSetTest {
 
     private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutUSize(String label) {
         return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
+    private static IntoIterator<Long, ?> replacementUSize(String label) {
+        return switch (label) { case "empty" -> Empty.<Long>empty(); case "two" -> VecUSize.fromIter(SliceUSize.of(new long[] {4L, 6L})).intoIter(); case "five" -> VecUSize.fromIter(SliceUSize.of(new long[] {4L, 6L, 8L, 10L, 12L})).intoIter(); case "filter" -> VecUSize.fromIter(SliceUSize.of(new long[] {4L, 6L, 8L})).intoIter().filter(x -> true); case "chain" -> VecUSize.fromIter(SliceUSize.of(new long[] {4L})).intoIter().chain(VecUSize.fromIter(SliceUSize.of(new long[] {6L, 8L, 10L})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Long>, Bound<Long>> keysUSize(String label) {

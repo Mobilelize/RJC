@@ -59,4 +59,9 @@ public final class BTreeMapIterMut<K, V> implements DoubleEndedIterator<Tuple2<K
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return SizeHint.exact(ends.remaining());
     }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
 }

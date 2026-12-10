@@ -59,4 +59,14 @@ public final class VecDequeIter<T> implements DoubleEndedIterator<T, VecDequeIte
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return SizeHint.exact(ends.remaining());
     }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return true;
+    }
 }

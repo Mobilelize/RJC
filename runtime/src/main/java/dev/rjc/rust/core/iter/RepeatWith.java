@@ -47,4 +47,9 @@ public final class RepeatWith<T> implements Iterator<T, RepeatWith<T>> {
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return SizeHint.of(-1L, Option.none());
     }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
 }

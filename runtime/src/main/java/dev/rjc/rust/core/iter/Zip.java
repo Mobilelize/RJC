@@ -51,6 +51,16 @@ public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>>
         return SizeHint.of(SizeHint.min(left._0(), right._0()), upper);
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return a.trustedLen() && b.trustedLen();
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return a.trustedRandomAccess() && b.trustedRandomAccess();
+    }
+
     /**
      * {@code core::iter::zip}: pairs of the items of a and b, until either ends.
      */

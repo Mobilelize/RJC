@@ -300,4 +300,10 @@ public final class RangeInclusiveU16 implements DoubleEndedIterator<Character, R
         }
         return true;
     }
+
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
 }

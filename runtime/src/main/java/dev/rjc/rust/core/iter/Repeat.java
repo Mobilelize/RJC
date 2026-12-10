@@ -48,6 +48,11 @@ public final class Repeat<T> implements DoubleEndedIterator<T, Repeat<T>> {
         return SizeHint.of(-1L, Option.none());
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
     /**
      * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::Repeat}.
      */

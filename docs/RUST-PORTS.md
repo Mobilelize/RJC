@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2873 | provided | has a Java counterpart (@Rust) |
+| 2875 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2855 | open | stable, safe, on every target, no Java counterpart yet |
+| 2853 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -71,7 +71,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::vec::Drain` | 0 of 1 | 0 of 3 |
 | `alloc::vec::ExtractIf` | 0 of 0 | 0 of 1 |
 | `alloc::vec::IntoIter` | 0 of 2 | 0 of 3 |
-| `alloc::vec::Vec` | 34 of 44 | 34 of 66 |
+| `alloc::vec::Splice` | 0 of 0 | 0 of 0 |
+| `alloc::vec::Vec` | 35 of 44 | 35 of 66 |
 | `bool` | 1 of 2 | 1 of 4 |
 | `char` | 32 of 44 | 32 of 47 |
 | `core::char::ParseCharError` | 0 of 0 | 0 of 0 |
@@ -1987,6 +1988,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterU64` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterU8` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterUSize` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
+| `alloc::vec::Splice` | `dev.rjc.rust.alloc.vec.VecSplice` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::Vec` | `dev.rjc.rust.alloc.vec.VecF32` | part: Vec<f32> |
 | `alloc::vec::Vec` | `dev.rjc.rust.alloc.vec.VecF64` | part: Vec<f64> |
 | `alloc::vec::Vec` | `dev.rjc.rust.alloc.vec.VecI16` | part: Vec<i16> |
@@ -2335,6 +2337,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::shrink_to_fit` | `dev.rjc.rust.alloc.vec.VecU64.shrinkToFit` | part: Vec<u64> |
 | `alloc::vec::Vec::shrink_to_fit` | `dev.rjc.rust.alloc.vec.VecU8.shrinkToFit` | part: Vec<u8> |
 | `alloc::vec::Vec::shrink_to_fit` | `dev.rjc.rust.alloc.vec.VecUSize.shrinkToFit` | part: Vec<usize> |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecF32.Float` | part: Vec<f32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecF64.Double` | part: Vec<f64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
+| `alloc::vec::Vec::splice` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped |
 | `alloc::vec::Vec::split_off` | `dev.rjc.rust.alloc.vec.VecF32.splitOff` | part: Vec<f32> |
 | `alloc::vec::Vec::split_off` | `dev.rjc.rust.alloc.vec.VecF64.splitOff` | part: Vec<f64> |
 | `alloc::vec::Vec::split_off` | `dev.rjc.rust.alloc.vec.VecI16.splitOff` | part: Vec<i16> |
@@ -3522,6 +3536,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.nextBack` | part: linked_list::Iter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.nextBack` | part: linked_list::IterMut |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | part: vec::Drain |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecSplice.nextBack` | part: vec::Splice |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.nextBack` | part: vec_deque::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.nextBack` | part: vec_deque::IntoIter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.nextBack` | part: vec_deque::Iter |
@@ -3616,38 +3631,39 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.len` | part: linked_list::Iter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.len` | part: linked_list::IterMut |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecDrain.len` | part: vec::Drain |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecSplice.len` | part: vec::Splice |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.len` | part: vec_deque::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.len` | part: vec_deque::IntoIter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.len` | part: vec_deque::Iter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.len` | part: vec_deque::IterMut |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecF32.Float` | part: Vec<f32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecF64.Double` | part: Vec<f64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecF32.Float` | part: Vec<f32>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecF64.Double` | part: Vec<f64>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::Extend::extend` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here |
 | `core::iter::Filter` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FilterMap` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FlatMap` | `dev.rjc.rust.core.iter.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FromFn` | `dev.rjc.rust.core.iter.FromFn` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecF32.Float` | part: Vec<f32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecF64.Double` | part: Vec<f64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
-| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: the capacity grows as by push: Rust does not specify the capacity this leaves |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecF32.Float` | part: Vec<f32>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecF64.Double` | part: Vec<f64>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI16.Short` | part: Vec<i16>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI32.Integer` | part: Vec<i32>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI64.Long` | part: Vec<i64>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecI8.Byte` | part: Vec<i8>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecISize.Long` | part: Vec<isize>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU16.Character` | part: Vec<u16>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU32.Integer` | part: Vec<u32>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU64.Long` | part: Vec<u64>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecU8.Byte` | part: Vec<u8>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.vec.VecUSize.Long` | part: Vec<usize>; adapted: the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here |
 | `core::iter::Fuse` | `dev.rjc.rust.core.iter.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Inspect` | `dev.rjc.rust.core.iter.Inspect` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::IntoIterator` | `dev.rjc.rust.core.iter.IntoIterator` | adapted: Java has no associated type: T is Item and I is IntoIter |
@@ -4347,6 +4363,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.next` | part: linked_list::IterMut |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | part: vec::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | part: vec::ExtractIf |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecSplice.next` | part: vec::Splice |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.next` | part: vec_deque::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.next` | part: vec_deque::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.next` | part: vec_deque::Iter |
@@ -4615,6 +4632,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.Long` | part: linked_list::IterMut |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecDrain.Long` | part: vec::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecExtractIf.Long` | part: vec::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecSplice.Long` | part: vec::Splice |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.Long` | part: vec_deque::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.Long` | part: vec_deque::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.Long` | part: vec_deque::Iter |
@@ -12301,6 +12319,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecSplice.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Empty.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Once.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -12413,6 +12432,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecDrain.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecSplice.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI16.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI32.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI8.len` | `long()` | `long()` | same |
@@ -12794,6 +12814,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecSplice.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cloned.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -17021,7 +17042,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1454 exactly and 3328 with notes; 15103 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1457 exactly and 3323 with notes; 15105 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

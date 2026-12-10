@@ -107,12 +107,64 @@ RULES = {
         // size_hint is (0, Some(end - idx)), the elements of the range not yet visited (vec/extract_if.rs 101-103).
         return new VecExtractIf<>(Ends.forward(walk), () -> (long) (walk.end - walk.index));""",
 }
+# Rust's Splice does its work when dropped (vec/splice.rs 56-104, fill 110-131, move_tail 135-149;
+# Drain::drop moves the tail back, drain.rs 200-250). Here the same steps run in splice itself, so
+# the vector and its capacity are those Rust leaves once the Splice is dropped.
+RULES["splice"] = """long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        int from = (int) span[0], tailStart = (int) span[1], tailLength = length - tailStart;
+        {W}[] drained = new {W}[tailStart - from];
+        for (int index = from; index < tailStart; index++) drained[index - from] = data[index];
+        I items = replaceWith.intoIter();
+        length = from;
+        if (tailLength == 0) {
+            extend(items);
+            return new VecSplice<>(Ends.of(drained));
+        }
+        boolean filled = true;
+        FILL
+        if (filled) {
+            long additional = items.sizeHint()._0();
+            if (additional != 0) {
+                MOVE_TAIL
+                FILL
+            }
+        }
+        if (filled) {
+            var rest = new java.util.ArrayList<{W}>();
+            for (Option<{W}> item = items.next(); item.isSome(); item = items.next()) rest.add(item.unwrap());
+            if (!rest.isEmpty()) {
+                long additional = rest.size();
+                MOVE_TAIL
+                for ({W} item : rest) data[length++] = item;
+            }
+        }
+        if (tailStart != length) System.arraycopy(data, tailStart, data, length, tailLength);
+        length += tailLength;
+        return new VecSplice<>(Ends.of(drained));""".replace("MOVE_TAIL", """{
+            // Drain::move_tail: room for `additional` more before the tail, by RawVec::reserve of the
+            // whole length; then the tail moves up.
+            long whole = tailStart + (long) tailLength;
+            if (Long.compareUnsigned(additional, data.length - whole) > 0) {
+                if (Long.compareUnsigned(additional, -1L - whole) > 0) throw new Panic(\"capacity overflow\");
+                grow(whole + additional);
+            }
+            System.arraycopy(data, tailStart, data, (int) (tailStart + additional), tailLength);
+            tailStart += (int) additional;
+        }""").replace("FILL", """while (length < tailStart) {
+                Option<{W}> item = items.next();
+                if (item.isNone()) {
+                    filled = false;
+                    break;
+                }
+                data[length++] = item.unwrap();
+            }""")
 RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
 ADAPTED = {
     "try_reserve": deque.ADAPTED["try_reserve"],
     "try_reserve_exact": deque.ADAPTED["try_reserve"],
     "drain": RANGE + "; the elements leave the vector at once, as they have when Rust drops the Drain",
     "extract_if": RANGE + "; the vector is whole after every next, where Rust moves the rest when the iterator is dropped",
+    "splice": RANGE + "; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped",
     "extend_from_within": RANGE,
     "dedup_by_key": "K is compared with equals, Java's PartialEq",
 }
@@ -222,6 +274,22 @@ FLOAT_STATES = [(6, 0, ["NaN", "NaN", -0.0, 0.0, 1.5])]
 class VecMember(deque.Member):
     PATH, SHORT = VEC, "Vec"
 
+    def __init__(self, t, name, items, rules):
+        if name == "splice":    # the result names I::IntoIter, whose item is this element type
+            for key in ("alloc::vec::Splice<I::IntoIter, A>", "Splice<I::IntoIter, A>"):
+                rules.instances[key] = f"VecSplice<{t.wrapper}>"
+        super().__init__(t, name, items, rules)
+
+    def rust_cases(self):
+        """A replacement iterator of each kind has its own Rust type: one block of cases per kind."""
+        if not any(entry[0] == "replacement" for entry in self.inputs()):
+            return super().rust_cases()
+        code = ""
+        for label, rust, _ in deque.closures(self.t, "replacement"):
+            self.fixed_replacement = (label, rust)
+            code += super().rust_cases()
+        return code
+
     @staticmethod
     def class_of(t):
         return class_name(t)
@@ -304,6 +372,7 @@ class ExtractFirstCase:
 
 def translator(items):
     rules = generate_slice.translator(items)
+    rules.classes["core::iter::IntoIterator"] = "IntoIterator"
     for t in families.ELEMENTS:
         rules.instances[f"Vec<{t.rust}>"] = class_name(t)
         rules.instances[f"Vec<{t.rust}, A>"] = class_name(t)

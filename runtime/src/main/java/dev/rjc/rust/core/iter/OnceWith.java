@@ -51,6 +51,11 @@ public final class OnceWith<T> implements DoubleEndedIterator<T, OnceWith<T>> {
         return SizeHint.exact(make != null ? 1 : 0);
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
     /**
      * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::OnceWith}.
      */

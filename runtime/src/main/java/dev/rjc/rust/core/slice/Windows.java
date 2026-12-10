@@ -48,6 +48,16 @@ public final class Windows<S> implements DoubleEndedIterator<S, Windows<S>> {
         return size > end - start ? SizeHint.exact(0) : SizeHint.exact(end - start - size + 1);
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return true;
+    }
+
     /** {@code core::iter::DoubleEndedIterator::next_back} for {@code core::slice::Windows}. */
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "Windows")
     @Override public Option<S> nextBack() {

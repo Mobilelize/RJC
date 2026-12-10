@@ -48,4 +48,14 @@ public final class Skip<T, I extends Iterator<T, I>> implements Iterator<T, Skip
         var hint = iter.sizeHint();
         return SizeHint.of(SizeHint.saturatingSub(hint._0(), n), hint._1().map(upper -> SizeHint.saturatingSub(upper, n)));
     }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return iter.trustedRandomAccess();
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return iter.trustedRandomAccess();
+    }
 }

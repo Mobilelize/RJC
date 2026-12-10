@@ -18,11 +18,25 @@ import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.alloc.vec.VecUSize;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
+import dev.rjc.rust.core.iter.Empty;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
+import dev.rjc.rust.primitive.SliceF32;
+import dev.rjc.rust.primitive.SliceF64;
+import dev.rjc.rust.primitive.SliceI16;
+import dev.rjc.rust.primitive.SliceI32;
+import dev.rjc.rust.primitive.SliceI64;
+import dev.rjc.rust.primitive.SliceI8;
+import dev.rjc.rust.primitive.SliceISize;
+import dev.rjc.rust.primitive.SliceU16;
+import dev.rjc.rust.primitive.SliceU32;
+import dev.rjc.rust.primitive.SliceU64;
+import dev.rjc.rust.primitive.SliceU8;
+import dev.rjc.rust.primitive.SliceUSize;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.std.collections.hash_map.HashMapEntry;
 import dev.rjc.rust.std.collections.hash_map.HashMapOccupiedEntry;
@@ -46,7 +60,7 @@ import org.junit.jupiter.api.Test;
  * program compiled with rustc.
  */
 class RustVecMoreTest {
-    static final int FUNCTIONS = 132;
+    static final int FUNCTIONS = 144;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -234,6 +248,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Byte, ?> replacementI8(String label) {
+        return switch (label) { case "empty" -> Empty.<Byte>empty(); case "two" -> VecI8.fromIter(SliceI8.of(new byte[] {(byte) 4, (byte) 6})).intoIter(); case "five" -> VecI8.fromIter(SliceI8.of(new byte[] {(byte) 4, (byte) 6, (byte) 8, (byte) 10, (byte) 12})).intoIter(); case "filter" -> VecI8.fromIter(SliceI8.of(new byte[] {(byte) 4, (byte) 6, (byte) 8})).intoIter().filter(x -> true); case "chain" -> VecI8.fromIter(SliceI8.of(new byte[] {(byte) 4})).intoIter().chain(VecI8.fromIter(SliceI8.of(new byte[] {(byte) 6, (byte) 8, (byte) 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysI8(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI8(ends[0]), keyBoundI8(ends[1]));
@@ -257,6 +275,7 @@ class RustVecMoreTest {
             case "Vec<i8>::extend_from_within" -> guard(() -> { VecI8 v = makeI8(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<i8>::drain" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<i8>::extract_if" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI8(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<i8>::splice" -> guard(() -> { VecI8 v = makeI8(a[0]); var r = v.splice(sizes(a[1]), replacementI8(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<i8>::extract_if.first" -> guard(() -> { VecI8 v = makeI8(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutI8(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -308,6 +327,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (short) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Short, ?> replacementI16(String label) {
+        return switch (label) { case "empty" -> Empty.<Short>empty(); case "two" -> VecI16.fromIter(SliceI16.of(new short[] {(short) 4, (short) 6})).intoIter(); case "five" -> VecI16.fromIter(SliceI16.of(new short[] {(short) 4, (short) 6, (short) 8, (short) 10, (short) 12})).intoIter(); case "filter" -> VecI16.fromIter(SliceI16.of(new short[] {(short) 4, (short) 6, (short) 8})).intoIter().filter(x -> true); case "chain" -> VecI16.fromIter(SliceI16.of(new short[] {(short) 4})).intoIter().chain(VecI16.fromIter(SliceI16.of(new short[] {(short) 6, (short) 8, (short) 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Short>, Bound<Short>> keysI16(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI16(ends[0]), keyBoundI16(ends[1]));
@@ -331,6 +354,7 @@ class RustVecMoreTest {
             case "Vec<i16>::extend_from_within" -> guard(() -> { VecI16 v = makeI16(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<i16>::drain" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<i16>::extract_if" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI16(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<i16>::splice" -> guard(() -> { VecI16 v = makeI16(a[0]); var r = v.splice(sizes(a[1]), replacementI16(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<i16>::extract_if.first" -> guard(() -> { VecI16 v = makeI16(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutI16(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -382,6 +406,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Integer, ?> replacementI32(String label) {
+        return switch (label) { case "empty" -> Empty.<Integer>empty(); case "two" -> VecI32.fromIter(SliceI32.of(new int[] {4, 6})).intoIter(); case "five" -> VecI32.fromIter(SliceI32.of(new int[] {4, 6, 8, 10, 12})).intoIter(); case "filter" -> VecI32.fromIter(SliceI32.of(new int[] {4, 6, 8})).intoIter().filter(x -> true); case "chain" -> VecI32.fromIter(SliceI32.of(new int[] {4})).intoIter().chain(VecI32.fromIter(SliceI32.of(new int[] {6, 8, 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysI32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI32(ends[0]), keyBoundI32(ends[1]));
@@ -405,6 +433,7 @@ class RustVecMoreTest {
             case "Vec<i32>::extend_from_within" -> guard(() -> { VecI32 v = makeI32(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<i32>::drain" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<i32>::extract_if" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI32(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<i32>::splice" -> guard(() -> { VecI32 v = makeI32(a[0]); var r = v.splice(sizes(a[1]), replacementI32(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<i32>::extract_if.first" -> guard(() -> { VecI32 v = makeI32(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutI32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -456,6 +485,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Long, ?> replacementI64(String label) {
+        return switch (label) { case "empty" -> Empty.<Long>empty(); case "two" -> VecI64.fromIter(SliceI64.of(new long[] {4L, 6L})).intoIter(); case "five" -> VecI64.fromIter(SliceI64.of(new long[] {4L, 6L, 8L, 10L, 12L})).intoIter(); case "filter" -> VecI64.fromIter(SliceI64.of(new long[] {4L, 6L, 8L})).intoIter().filter(x -> true); case "chain" -> VecI64.fromIter(SliceI64.of(new long[] {4L})).intoIter().chain(VecI64.fromIter(SliceI64.of(new long[] {6L, 8L, 10L})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysI64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI64(ends[0]), keyBoundI64(ends[1]));
@@ -479,6 +512,7 @@ class RustVecMoreTest {
             case "Vec<i64>::extend_from_within" -> guard(() -> { VecI64 v = makeI64(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<i64>::drain" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<i64>::extract_if" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutI64(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<i64>::splice" -> guard(() -> { VecI64 v = makeI64(a[0]); var r = v.splice(sizes(a[1]), replacementI64(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<i64>::extract_if.first" -> guard(() -> { VecI64 v = makeI64(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutI64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -530,6 +564,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Long, ?> replacementISize(String label) {
+        return switch (label) { case "empty" -> Empty.<Long>empty(); case "two" -> VecISize.fromIter(SliceISize.of(new long[] {4L, 6L})).intoIter(); case "five" -> VecISize.fromIter(SliceISize.of(new long[] {4L, 6L, 8L, 10L, 12L})).intoIter(); case "filter" -> VecISize.fromIter(SliceISize.of(new long[] {4L, 6L, 8L})).intoIter().filter(x -> true); case "chain" -> VecISize.fromIter(SliceISize.of(new long[] {4L})).intoIter().chain(VecISize.fromIter(SliceISize.of(new long[] {6L, 8L, 10L})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysISize(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundISize(ends[0]), keyBoundISize(ends[1]));
@@ -553,6 +591,7 @@ class RustVecMoreTest {
             case "Vec<isize>::extend_from_within" -> guard(() -> { VecISize v = makeISize(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<isize>::drain" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<isize>::extract_if" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutISize(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<isize>::splice" -> guard(() -> { VecISize v = makeISize(a[0]); var r = v.splice(sizes(a[1]), replacementISize(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<isize>::extract_if.first" -> guard(() -> { VecISize v = makeISize(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutISize(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -604,6 +643,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Byte, ?> replacementU8(String label) {
+        return switch (label) { case "empty" -> Empty.<Byte>empty(); case "two" -> VecU8.fromIter(SliceU8.of(new byte[] {(byte) 4, (byte) 6})).intoIter(); case "five" -> VecU8.fromIter(SliceU8.of(new byte[] {(byte) 4, (byte) 6, (byte) 8, (byte) 10, (byte) 12})).intoIter(); case "filter" -> VecU8.fromIter(SliceU8.of(new byte[] {(byte) 4, (byte) 6, (byte) 8})).intoIter().filter(x -> true); case "chain" -> VecU8.fromIter(SliceU8.of(new byte[] {(byte) 4})).intoIter().chain(VecU8.fromIter(SliceU8.of(new byte[] {(byte) 6, (byte) 8, (byte) 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysU8(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU8(ends[0]), keyBoundU8(ends[1]));
@@ -627,6 +670,7 @@ class RustVecMoreTest {
             case "Vec<u8>::extend_from_within" -> guard(() -> { VecU8 v = makeU8(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<u8>::drain" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<u8>::extract_if" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU8(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<u8>::splice" -> guard(() -> { VecU8 v = makeU8(a[0]); var r = v.splice(sizes(a[1]), replacementU8(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<u8>::extract_if.first" -> guard(() -> { VecU8 v = makeU8(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutU8(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -678,6 +722,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (char) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Character, ?> replacementU16(String label) {
+        return switch (label) { case "empty" -> Empty.<Character>empty(); case "two" -> VecU16.fromIter(SliceU16.of(new char[] {(char) 4, (char) 6})).intoIter(); case "five" -> VecU16.fromIter(SliceU16.of(new char[] {(char) 4, (char) 6, (char) 8, (char) 10, (char) 12})).intoIter(); case "filter" -> VecU16.fromIter(SliceU16.of(new char[] {(char) 4, (char) 6, (char) 8})).intoIter().filter(x -> true); case "chain" -> VecU16.fromIter(SliceU16.of(new char[] {(char) 4})).intoIter().chain(VecU16.fromIter(SliceU16.of(new char[] {(char) 6, (char) 8, (char) 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Character>, Bound<Character>> keysU16(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU16(ends[0]), keyBoundU16(ends[1]));
@@ -701,6 +749,7 @@ class RustVecMoreTest {
             case "Vec<u16>::extend_from_within" -> guard(() -> { VecU16 v = makeU16(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<u16>::drain" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<u16>::extract_if" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU16(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<u16>::splice" -> guard(() -> { VecU16 v = makeU16(a[0]); var r = v.splice(sizes(a[1]), replacementU16(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<u16>::extract_if.first" -> guard(() -> { VecU16 v = makeU16(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutU16(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -752,6 +801,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Integer, ?> replacementU32(String label) {
+        return switch (label) { case "empty" -> Empty.<Integer>empty(); case "two" -> VecU32.fromIter(SliceU32.of(new int[] {4, 6})).intoIter(); case "five" -> VecU32.fromIter(SliceU32.of(new int[] {4, 6, 8, 10, 12})).intoIter(); case "filter" -> VecU32.fromIter(SliceU32.of(new int[] {4, 6, 8})).intoIter().filter(x -> true); case "chain" -> VecU32.fromIter(SliceU32.of(new int[] {4})).intoIter().chain(VecU32.fromIter(SliceU32.of(new int[] {6, 8, 10})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysU32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU32(ends[0]), keyBoundU32(ends[1]));
@@ -775,6 +828,7 @@ class RustVecMoreTest {
             case "Vec<u32>::extend_from_within" -> guard(() -> { VecU32 v = makeU32(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<u32>::drain" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<u32>::extract_if" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU32(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<u32>::splice" -> guard(() -> { VecU32 v = makeU32(a[0]); var r = v.splice(sizes(a[1]), replacementU32(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<u32>::extract_if.first" -> guard(() -> { VecU32 v = makeU32(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutU32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -826,6 +880,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Long, ?> replacementU64(String label) {
+        return switch (label) { case "empty" -> Empty.<Long>empty(); case "two" -> VecU64.fromIter(SliceU64.of(new long[] {4L, 6L})).intoIter(); case "five" -> VecU64.fromIter(SliceU64.of(new long[] {4L, 6L, 8L, 10L, 12L})).intoIter(); case "filter" -> VecU64.fromIter(SliceU64.of(new long[] {4L, 6L, 8L})).intoIter().filter(x -> true); case "chain" -> VecU64.fromIter(SliceU64.of(new long[] {4L})).intoIter().chain(VecU64.fromIter(SliceU64.of(new long[] {6L, 8L, 10L})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysU64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU64(ends[0]), keyBoundU64(ends[1]));
@@ -849,6 +907,7 @@ class RustVecMoreTest {
             case "Vec<u64>::extend_from_within" -> guard(() -> { VecU64 v = makeU64(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<u64>::drain" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<u64>::extract_if" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutU64(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<u64>::splice" -> guard(() -> { VecU64 v = makeU64(a[0]); var r = v.splice(sizes(a[1]), replacementU64(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<u64>::extract_if.first" -> guard(() -> { VecU64 v = makeU64(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutU64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -900,6 +959,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Long, ?> replacementUSize(String label) {
+        return switch (label) { case "empty" -> Empty.<Long>empty(); case "two" -> VecUSize.fromIter(SliceUSize.of(new long[] {4L, 6L})).intoIter(); case "five" -> VecUSize.fromIter(SliceUSize.of(new long[] {4L, 6L, 8L, 10L, 12L})).intoIter(); case "filter" -> VecUSize.fromIter(SliceUSize.of(new long[] {4L, 6L, 8L})).intoIter().filter(x -> true); case "chain" -> VecUSize.fromIter(SliceUSize.of(new long[] {4L})).intoIter().chain(VecUSize.fromIter(SliceUSize.of(new long[] {6L, 8L, 10L})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysUSize(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundUSize(ends[0]), keyBoundUSize(ends[1]));
@@ -923,6 +986,7 @@ class RustVecMoreTest {
             case "Vec<usize>::extend_from_within" -> guard(() -> { VecUSize v = makeUSize(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<usize>::drain" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<usize>::extract_if" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutUSize(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<usize>::splice" -> guard(() -> { VecUSize v = makeUSize(a[0]); var r = v.splice(sizes(a[1]), replacementUSize(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<usize>::extract_if.first" -> guard(() -> { VecUSize v = makeUSize(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutUSize(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -974,6 +1038,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (float) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Float, ?> replacementF32(String label) {
+        return switch (label) { case "empty" -> Empty.<Float>empty(); case "two" -> VecF32.fromIter(SliceF32.of(new float[] {4.0f, 6.0f})).intoIter(); case "five" -> VecF32.fromIter(SliceF32.of(new float[] {4.0f, 6.0f, 8.0f, 10.0f, 12.0f})).intoIter(); case "filter" -> VecF32.fromIter(SliceF32.of(new float[] {4.0f, 6.0f, 8.0f})).intoIter().filter(x -> true); case "chain" -> VecF32.fromIter(SliceF32.of(new float[] {4.0f})).intoIter().chain(VecF32.fromIter(SliceF32.of(new float[] {6.0f, 8.0f, 10.0f})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Float>, Bound<Float>> keysF32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundF32(ends[0]), keyBoundF32(ends[1]));
@@ -997,6 +1065,7 @@ class RustVecMoreTest {
             case "Vec<f32>::extend_from_within" -> guard(() -> { VecF32 v = makeF32(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<f32>::drain" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<f32>::extract_if" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutF32(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<f32>::splice" -> guard(() -> { VecF32 v = makeF32(a[0]); var r = v.splice(sizes(a[1]), replacementF32(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<f32>::extract_if.first" -> guard(() -> { VecF32 v = makeF32(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutF32(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1048,6 +1117,10 @@ class RustVecMoreTest {
         return switch (label) { case "third" -> x -> (long) (double) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
+    private static IntoIterator<Double, ?> replacementF64(String label) {
+        return switch (label) { case "empty" -> Empty.<Double>empty(); case "two" -> VecF64.fromIter(SliceF64.of(new double[] {4.0, 6.0})).intoIter(); case "five" -> VecF64.fromIter(SliceF64.of(new double[] {4.0, 6.0, 8.0, 10.0, 12.0})).intoIter(); case "filter" -> VecF64.fromIter(SliceF64.of(new double[] {4.0, 6.0, 8.0})).intoIter().filter(x -> true); case "chain" -> VecF64.fromIter(SliceF64.of(new double[] {4.0})).intoIter().chain(VecF64.fromIter(SliceF64.of(new double[] {6.0, 8.0, 10.0})).intoIter().filter(x -> true)); default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Double>, Bound<Double>> keysF64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundF64(ends[0]), keyBoundF64(ends[1]));
@@ -1071,6 +1144,7 @@ class RustVecMoreTest {
             case "Vec<f64>::extend_from_within" -> guard(() -> { VecF64 v = makeF64(a[0]); v.extendFromWithin(sizes(a[1])); return String.join("~", state(v)); });
             case "Vec<f64>::drain" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.drain(sizes(a[1])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<f64>::extract_if" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.extractIf(sizes(a[1]), pred_mutF64(a[2])); return String.join("~", (hintedFirst(r) + walkFront(r)), state(v)); });
+            case "Vec<f64>::splice" -> guard(() -> { VecF64 v = makeF64(a[0]); var r = v.splice(sizes(a[1]), replacementF64(a[2])); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "Vec<f64>::extract_if.first" -> guard(() -> { VecF64 v = makeF64(a[0]); var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mutF64(a[1])).next(); String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };

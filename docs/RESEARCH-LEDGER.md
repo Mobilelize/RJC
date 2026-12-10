@@ -2712,6 +2712,18 @@ is MIT OR Apache-2.0; no implementation was copied.
     `Skip<vec::IntoIter>` is not TrustedLen.
   - **Proposal:** an internal `trustedLen()` and `trustedRandomAccess()` test on Iterator, carried by
     each adapter as Rust's bounds say, so that Vec `extend` reserves as Rust does. Then splice.
+    **Done** (D-2026-12-09-24).
+- **Verified from rust-src 1.94.1 (extend, from_iter, splice):** spec_from_iter.rs (vec `IntoIter`:
+  buffer reused when not advanced or `len >= cap / 2`), spec_from_iter_nested.rs (TrustedLen
+  `with_capacity(upper)`; otherwise `max(MIN_NON_ZERO_CAP, lower + 1)` after the first item),
+  splice.rs Drop 56-104, `fill` 110-131, `move_tail` 135-149 (`reserve(tail_start + tail_len,
+  additional)`).
+- **Verified by differential tests:** extend and collect with capacities; splice with five
+  replacement kinds, 4,960 cases. The native example agrees with the JVM after the native wrappers
+  call Rust's own extend and from_iter.
+- **Pending:** in-place collect (in_place_collect.rs: `in_place_collectible` by size and alignment,
+  the destination capacity from the source's bytes). Native `fromIter` of a vec `IntoIter` does not
+  reuse the buffer. Other collections' extend (VecDeque, String) still grow as by push.
 
 ### Research for the next batch (2026-12-09, rust-src 1.94.1, hashbrown 0.16.1)
 

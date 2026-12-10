@@ -292,4 +292,10 @@ public final class RangeInclusiveI32 implements DoubleEndedIterator<Integer, Ran
         }
         return true;
     }
+
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
 }

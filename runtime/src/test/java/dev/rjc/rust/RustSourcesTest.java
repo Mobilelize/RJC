@@ -111,7 +111,7 @@ class RustSourcesTest {
                 cases++;
             }
         }
-        assertEquals(29916, cases);
+        assertEquals(30016, cases);
     }
 
     /** An Option of an Ordering as Rust's Debug prints it. */
@@ -161,14 +161,14 @@ class RustSourcesTest {
             case "drain" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield drainI8(r); }
             case "rev" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield drainI8(r.rev()); }
             case "steps" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield drainI8(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield VecI8.fromIter(r).toString(); }
+            case "collect" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); var w = VecI8.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield textI8(r.sum()); }
             case "product" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield textI8(r.product()); }
             case "order" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeI8(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield drainI8(r); }
             case "to_rev" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield drainI8(r.rev()); }
             case "to_steps" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield drainI8(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield VecI8.fromIter(r).toString(); }
+            case "to_collect" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); var w = VecI8.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield textI8(r.sum()); }
             case "to_product" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield textI8(r.product()); }
             case "to_order" -> { byte start = SMALL_I8[index][0], end = SMALL_I8[index][1]; var r = new RangeInclusiveI8(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -184,9 +184,10 @@ class RustSourcesTest {
             case "intoproduct" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield textI8(v.intoIter().product()); }
             case "vecclone" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); var c = v.clone(); c.push((byte) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield VecI8.default_() + " " + VecI8.default_().capacity(); }
-            case "fromslice" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield VecI8.fromIter(SliceI8.of(d).iter()).toString(); }
-            case "fromfilter" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield VecI8.fromIter(SliceI8.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield VecI8.fromIter(v).toString(); }
+            case "fromslice" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); var w = VecI8.fromIter(SliceI8.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); var w = VecI8.fromIter(SliceI8.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); var w = VecI8.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecI8.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield drainI8(SliceI8.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield drainI8(v.intoIter().zip(SliceI8.of(d)).map(pair -> (byte) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield ordered(SliceI8.of(d).iter().partialCmp(SliceI8.of(d).iter())) + " " + ordered(SliceI8.of(d).iter().partialCmp(SliceI8.of(d).iter().skip(1L))) + " " + ordered(SliceI8.of(d).iter().partialCmp(SliceI8.of(d).iter().rev())) + " " + SliceI8.of(d).iter().lt(SliceI8.of(d).iter().rev()) + " " + SliceI8.of(d).iter().le(SliceI8.of(d).iter().skip(1L)) + " " + SliceI8.of(d).iter().gt(SliceI8.of(d).iter().rev()) + " " + SliceI8.of(d).iter().ge(SliceI8.of(d).iter()) + " " + SliceI8.of(d).iter().isSorted(); }
@@ -195,6 +196,7 @@ class RustSourcesTest {
             case "intocmpord" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield v.intoIter().cmp(SliceI8.of(d).iter().rev()).toString(); }
             case "extendslice" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield extendedBothI8(d, v); }
             case "extend" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield extendedI8(d); }
+            case "extendhint" -> { byte[] d = DATA_I8[index]; var v = VecI8.fromIter(SliceI8.of(d).iter()); yield extendedHintI8(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -224,22 +226,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothI8(byte[] d, VecI8 v) {
-        var vector = new VecI8();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecI8 oneTwoI8() {
+        var vector = VecI8.withCapacity(2L);
         vector.push((byte) 1);
         vector.push((byte) 2);
+        return vector;
+    }
+
+    private static String extendedBothI8(byte[] d, VecI8 v) {
+        var vector = oneTwoI8();
         vector.extend(SliceI8.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedI8(byte[] d) {
-        var vector = new VecI8();
-        vector.push((byte) 1);
-        vector.push((byte) 2);
+        var vector = oneTwoI8();
         vector.extend(SliceI8.of(d).iter());
         vector.extend(SliceI8.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintI8(byte[] d, VecI8 v) {
+        var vector = oneTwoI8();
+        vector.extend(SliceI8.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceI8.of(d).iter().chain(SliceI8.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceI8.of(d).iter().skip(1L).zip(SliceI8.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final short[][] PAIRS_I16 = {{(short) -32768, (short) -32768}, {(short) -32768, (short) -32767}, {(short) -32768, (short) -3}, {(short) -32768, (short) -1}, {(short) -32768, (short) 0}, {(short) -32768, (short) 1}, {(short) -32768, (short) 3}, {(short) -32768, (short) 10}, {(short) -32768, (short) 32766}, {(short) -32768, (short) 32767}, {(short) -32767, (short) -32768}, {(short) -32767, (short) -32767}, {(short) -32767, (short) -3}, {(short) -32767, (short) -1}, {(short) -32767, (short) 0}, {(short) -32767, (short) 1}, {(short) -32767, (short) 3}, {(short) -32767, (short) 10}, {(short) -32767, (short) 32766}, {(short) -32767, (short) 32767}, {(short) -3, (short) -32768}, {(short) -3, (short) -32767}, {(short) -3, (short) -3}, {(short) -3, (short) -1}, {(short) -3, (short) 0}, {(short) -3, (short) 1}, {(short) -3, (short) 3}, {(short) -3, (short) 10}, {(short) -3, (short) 32766}, {(short) -3, (short) 32767}, {(short) -1, (short) -32768}, {(short) -1, (short) -32767}, {(short) -1, (short) -3}, {(short) -1, (short) -1}, {(short) -1, (short) 0}, {(short) -1, (short) 1}, {(short) -1, (short) 3}, {(short) -1, (short) 10}, {(short) -1, (short) 32766}, {(short) -1, (short) 32767}, {(short) 0, (short) -32768}, {(short) 0, (short) -32767}, {(short) 0, (short) -3}, {(short) 0, (short) -1}, {(short) 0, (short) 0}, {(short) 0, (short) 1}, {(short) 0, (short) 3}, {(short) 0, (short) 10}, {(short) 0, (short) 32766}, {(short) 0, (short) 32767}, {(short) 1, (short) -32768}, {(short) 1, (short) -32767}, {(short) 1, (short) -3}, {(short) 1, (short) -1}, {(short) 1, (short) 0}, {(short) 1, (short) 1}, {(short) 1, (short) 3}, {(short) 1, (short) 10}, {(short) 1, (short) 32766}, {(short) 1, (short) 32767}, {(short) 3, (short) -32768}, {(short) 3, (short) -32767}, {(short) 3, (short) -3}, {(short) 3, (short) -1}, {(short) 3, (short) 0}, {(short) 3, (short) 1}, {(short) 3, (short) 3}, {(short) 3, (short) 10}, {(short) 3, (short) 32766}, {(short) 3, (short) 32767}, {(short) 10, (short) -32768}, {(short) 10, (short) -32767}, {(short) 10, (short) -3}, {(short) 10, (short) -1}, {(short) 10, (short) 0}, {(short) 10, (short) 1}, {(short) 10, (short) 3}, {(short) 10, (short) 10}, {(short) 10, (short) 32766}, {(short) 10, (short) 32767}, {(short) 32766, (short) -32768}, {(short) 32766, (short) -32767}, {(short) 32766, (short) -3}, {(short) 32766, (short) -1}, {(short) 32766, (short) 0}, {(short) 32766, (short) 1}, {(short) 32766, (short) 3}, {(short) 32766, (short) 10}, {(short) 32766, (short) 32766}, {(short) 32766, (short) 32767}, {(short) 32767, (short) -32768}, {(short) 32767, (short) -32767}, {(short) 32767, (short) -3}, {(short) 32767, (short) -1}, {(short) 32767, (short) 0}, {(short) 32767, (short) 1}, {(short) 32767, (short) 3}, {(short) 32767, (short) 10}, {(short) 32767, (short) 32766}, {(short) 32767, (short) 32767}};
@@ -284,14 +302,14 @@ class RustSourcesTest {
             case "drain" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield drainI16(r); }
             case "rev" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield drainI16(r.rev()); }
             case "steps" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield drainI16(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield VecI16.fromIter(r).toString(); }
+            case "collect" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); var w = VecI16.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield textI16(r.sum()); }
             case "product" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield textI16(r.product()); }
             case "order" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeI16(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield drainI16(r); }
             case "to_rev" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield drainI16(r.rev()); }
             case "to_steps" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield drainI16(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield VecI16.fromIter(r).toString(); }
+            case "to_collect" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); var w = VecI16.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield textI16(r.sum()); }
             case "to_product" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield textI16(r.product()); }
             case "to_order" -> { short start = SMALL_I16[index][0], end = SMALL_I16[index][1]; var r = new RangeInclusiveI16(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -307,9 +325,10 @@ class RustSourcesTest {
             case "intoproduct" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield textI16(v.intoIter().product()); }
             case "vecclone" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); var c = v.clone(); c.push((short) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield VecI16.default_() + " " + VecI16.default_().capacity(); }
-            case "fromslice" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield VecI16.fromIter(SliceI16.of(d).iter()).toString(); }
-            case "fromfilter" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield VecI16.fromIter(SliceI16.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield VecI16.fromIter(v).toString(); }
+            case "fromslice" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); var w = VecI16.fromIter(SliceI16.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); var w = VecI16.fromIter(SliceI16.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); var w = VecI16.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecI16.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield drainI16(SliceI16.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield drainI16(v.intoIter().zip(SliceI16.of(d)).map(pair -> (short) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield ordered(SliceI16.of(d).iter().partialCmp(SliceI16.of(d).iter())) + " " + ordered(SliceI16.of(d).iter().partialCmp(SliceI16.of(d).iter().skip(1L))) + " " + ordered(SliceI16.of(d).iter().partialCmp(SliceI16.of(d).iter().rev())) + " " + SliceI16.of(d).iter().lt(SliceI16.of(d).iter().rev()) + " " + SliceI16.of(d).iter().le(SliceI16.of(d).iter().skip(1L)) + " " + SliceI16.of(d).iter().gt(SliceI16.of(d).iter().rev()) + " " + SliceI16.of(d).iter().ge(SliceI16.of(d).iter()) + " " + SliceI16.of(d).iter().isSorted(); }
@@ -318,6 +337,7 @@ class RustSourcesTest {
             case "intocmpord" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield v.intoIter().cmp(SliceI16.of(d).iter().rev()).toString(); }
             case "extendslice" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield extendedBothI16(d, v); }
             case "extend" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield extendedI16(d); }
+            case "extendhint" -> { short[] d = DATA_I16[index]; var v = VecI16.fromIter(SliceI16.of(d).iter()); yield extendedHintI16(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -347,22 +367,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothI16(short[] d, VecI16 v) {
-        var vector = new VecI16();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecI16 oneTwoI16() {
+        var vector = VecI16.withCapacity(2L);
         vector.push((short) 1);
         vector.push((short) 2);
+        return vector;
+    }
+
+    private static String extendedBothI16(short[] d, VecI16 v) {
+        var vector = oneTwoI16();
         vector.extend(SliceI16.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedI16(short[] d) {
-        var vector = new VecI16();
-        vector.push((short) 1);
-        vector.push((short) 2);
+        var vector = oneTwoI16();
         vector.extend(SliceI16.of(d).iter());
         vector.extend(SliceI16.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintI16(short[] d, VecI16 v) {
+        var vector = oneTwoI16();
+        vector.extend(SliceI16.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceI16.of(d).iter().chain(SliceI16.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceI16.of(d).iter().skip(1L).zip(SliceI16.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final int[][] PAIRS_I32 = {{-2147483648, -2147483648}, {-2147483648, -2147483647}, {-2147483648, -3}, {-2147483648, -1}, {-2147483648, 0}, {-2147483648, 1}, {-2147483648, 3}, {-2147483648, 10}, {-2147483648, 2147483646}, {-2147483648, 2147483647}, {-2147483647, -2147483648}, {-2147483647, -2147483647}, {-2147483647, -3}, {-2147483647, -1}, {-2147483647, 0}, {-2147483647, 1}, {-2147483647, 3}, {-2147483647, 10}, {-2147483647, 2147483646}, {-2147483647, 2147483647}, {-3, -2147483648}, {-3, -2147483647}, {-3, -3}, {-3, -1}, {-3, 0}, {-3, 1}, {-3, 3}, {-3, 10}, {-3, 2147483646}, {-3, 2147483647}, {-1, -2147483648}, {-1, -2147483647}, {-1, -3}, {-1, -1}, {-1, 0}, {-1, 1}, {-1, 3}, {-1, 10}, {-1, 2147483646}, {-1, 2147483647}, {0, -2147483648}, {0, -2147483647}, {0, -3}, {0, -1}, {0, 0}, {0, 1}, {0, 3}, {0, 10}, {0, 2147483646}, {0, 2147483647}, {1, -2147483648}, {1, -2147483647}, {1, -3}, {1, -1}, {1, 0}, {1, 1}, {1, 3}, {1, 10}, {1, 2147483646}, {1, 2147483647}, {3, -2147483648}, {3, -2147483647}, {3, -3}, {3, -1}, {3, 0}, {3, 1}, {3, 3}, {3, 10}, {3, 2147483646}, {3, 2147483647}, {10, -2147483648}, {10, -2147483647}, {10, -3}, {10, -1}, {10, 0}, {10, 1}, {10, 3}, {10, 10}, {10, 2147483646}, {10, 2147483647}, {2147483646, -2147483648}, {2147483646, -2147483647}, {2147483646, -3}, {2147483646, -1}, {2147483646, 0}, {2147483646, 1}, {2147483646, 3}, {2147483646, 10}, {2147483646, 2147483646}, {2147483646, 2147483647}, {2147483647, -2147483648}, {2147483647, -2147483647}, {2147483647, -3}, {2147483647, -1}, {2147483647, 0}, {2147483647, 1}, {2147483647, 3}, {2147483647, 10}, {2147483647, 2147483646}, {2147483647, 2147483647}};
@@ -406,14 +442,14 @@ class RustSourcesTest {
             case "drain" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r); }
             case "rev" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r.rev()); }
             case "steps" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield drainI32(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield VecI32.fromIter(r).toString(); }
+            case "collect" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); var w = VecI32.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield textI32(r.sum()); }
             case "product" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield textI32(r.product()); }
             case "order" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeI32(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield drainI32(r); }
             case "to_rev" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield drainI32(r.rev()); }
             case "to_steps" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield drainI32(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield VecI32.fromIter(r).toString(); }
+            case "to_collect" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); var w = VecI32.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield textI32(r.sum()); }
             case "to_product" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield textI32(r.product()); }
             case "to_order" -> { int start = SMALL_I32[index][0], end = SMALL_I32[index][1]; var r = new RangeInclusiveI32(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -429,9 +465,10 @@ class RustSourcesTest {
             case "intoproduct" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield textI32(v.intoIter().product()); }
             case "vecclone" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); var c = v.clone(); c.push((int) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield VecI32.default_() + " " + VecI32.default_().capacity(); }
-            case "fromslice" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield VecI32.fromIter(SliceI32.of(d).iter()).toString(); }
-            case "fromfilter" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield VecI32.fromIter(SliceI32.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield VecI32.fromIter(v).toString(); }
+            case "fromslice" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); var w = VecI32.fromIter(SliceI32.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); var w = VecI32.fromIter(SliceI32.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); var w = VecI32.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecI32.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield drainI32(SliceI32.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield drainI32(v.intoIter().zip(SliceI32.of(d)).map(pair -> (int) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield ordered(SliceI32.of(d).iter().partialCmp(SliceI32.of(d).iter())) + " " + ordered(SliceI32.of(d).iter().partialCmp(SliceI32.of(d).iter().skip(1L))) + " " + ordered(SliceI32.of(d).iter().partialCmp(SliceI32.of(d).iter().rev())) + " " + SliceI32.of(d).iter().lt(SliceI32.of(d).iter().rev()) + " " + SliceI32.of(d).iter().le(SliceI32.of(d).iter().skip(1L)) + " " + SliceI32.of(d).iter().gt(SliceI32.of(d).iter().rev()) + " " + SliceI32.of(d).iter().ge(SliceI32.of(d).iter()) + " " + SliceI32.of(d).iter().isSorted(); }
@@ -440,6 +477,7 @@ class RustSourcesTest {
             case "intocmpord" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield v.intoIter().cmp(SliceI32.of(d).iter().rev()).toString(); }
             case "extendslice" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield extendedBothI32(d, v); }
             case "extend" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield extendedI32(d); }
+            case "extendhint" -> { int[] d = DATA_I32[index]; var v = VecI32.fromIter(SliceI32.of(d).iter()); yield extendedHintI32(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -469,22 +507,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothI32(int[] d, VecI32 v) {
-        var vector = new VecI32();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecI32 oneTwoI32() {
+        var vector = VecI32.withCapacity(2L);
         vector.push((int) 1);
         vector.push((int) 2);
+        return vector;
+    }
+
+    private static String extendedBothI32(int[] d, VecI32 v) {
+        var vector = oneTwoI32();
         vector.extend(SliceI32.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedI32(int[] d) {
-        var vector = new VecI32();
-        vector.push((int) 1);
-        vector.push((int) 2);
+        var vector = oneTwoI32();
         vector.extend(SliceI32.of(d).iter());
         vector.extend(SliceI32.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintI32(int[] d, VecI32 v) {
+        var vector = oneTwoI32();
+        vector.extend(SliceI32.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceI32.of(d).iter().chain(SliceI32.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceI32.of(d).iter().skip(1L).zip(SliceI32.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final long[][] PAIRS_I64 = {{-9223372036854775808L, -9223372036854775808L}, {-9223372036854775808L, -9223372036854775807L}, {-9223372036854775808L, -3L}, {-9223372036854775808L, -1L}, {-9223372036854775808L, 0L}, {-9223372036854775808L, 1L}, {-9223372036854775808L, 3L}, {-9223372036854775808L, 10L}, {-9223372036854775808L, 9223372036854775806L}, {-9223372036854775808L, 9223372036854775807L}, {-9223372036854775807L, -9223372036854775808L}, {-9223372036854775807L, -9223372036854775807L}, {-9223372036854775807L, -3L}, {-9223372036854775807L, -1L}, {-9223372036854775807L, 0L}, {-9223372036854775807L, 1L}, {-9223372036854775807L, 3L}, {-9223372036854775807L, 10L}, {-9223372036854775807L, 9223372036854775806L}, {-9223372036854775807L, 9223372036854775807L}, {-3L, -9223372036854775808L}, {-3L, -9223372036854775807L}, {-3L, -3L}, {-3L, -1L}, {-3L, 0L}, {-3L, 1L}, {-3L, 3L}, {-3L, 10L}, {-3L, 9223372036854775806L}, {-3L, 9223372036854775807L}, {-1L, -9223372036854775808L}, {-1L, -9223372036854775807L}, {-1L, -3L}, {-1L, -1L}, {-1L, 0L}, {-1L, 1L}, {-1L, 3L}, {-1L, 10L}, {-1L, 9223372036854775806L}, {-1L, 9223372036854775807L}, {0L, -9223372036854775808L}, {0L, -9223372036854775807L}, {0L, -3L}, {0L, -1L}, {0L, 0L}, {0L, 1L}, {0L, 3L}, {0L, 10L}, {0L, 9223372036854775806L}, {0L, 9223372036854775807L}, {1L, -9223372036854775808L}, {1L, -9223372036854775807L}, {1L, -3L}, {1L, -1L}, {1L, 0L}, {1L, 1L}, {1L, 3L}, {1L, 10L}, {1L, 9223372036854775806L}, {1L, 9223372036854775807L}, {3L, -9223372036854775808L}, {3L, -9223372036854775807L}, {3L, -3L}, {3L, -1L}, {3L, 0L}, {3L, 1L}, {3L, 3L}, {3L, 10L}, {3L, 9223372036854775806L}, {3L, 9223372036854775807L}, {10L, -9223372036854775808L}, {10L, -9223372036854775807L}, {10L, -3L}, {10L, -1L}, {10L, 0L}, {10L, 1L}, {10L, 3L}, {10L, 10L}, {10L, 9223372036854775806L}, {10L, 9223372036854775807L}, {9223372036854775806L, -9223372036854775808L}, {9223372036854775806L, -9223372036854775807L}, {9223372036854775806L, -3L}, {9223372036854775806L, -1L}, {9223372036854775806L, 0L}, {9223372036854775806L, 1L}, {9223372036854775806L, 3L}, {9223372036854775806L, 10L}, {9223372036854775806L, 9223372036854775806L}, {9223372036854775806L, 9223372036854775807L}, {9223372036854775807L, -9223372036854775808L}, {9223372036854775807L, -9223372036854775807L}, {9223372036854775807L, -3L}, {9223372036854775807L, -1L}, {9223372036854775807L, 0L}, {9223372036854775807L, 1L}, {9223372036854775807L, 3L}, {9223372036854775807L, 10L}, {9223372036854775807L, 9223372036854775806L}, {9223372036854775807L, 9223372036854775807L}};
@@ -527,14 +581,14 @@ class RustSourcesTest {
             case "drain" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r); }
             case "rev" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r.rev()); }
             case "steps" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield drainI64(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield VecI64.fromIter(r).toString(); }
+            case "collect" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); var w = VecI64.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield textI64(r.sum()); }
             case "product" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield textI64(r.product()); }
             case "order" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeI64(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield drainI64(r); }
             case "to_rev" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield drainI64(r.rev()); }
             case "to_steps" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield drainI64(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield VecI64.fromIter(r).toString(); }
+            case "to_collect" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); var w = VecI64.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield textI64(r.sum()); }
             case "to_product" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield textI64(r.product()); }
             case "to_order" -> { long start = SMALL_I64[index][0], end = SMALL_I64[index][1]; var r = new RangeInclusiveI64(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -550,9 +604,10 @@ class RustSourcesTest {
             case "intoproduct" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield textI64(v.intoIter().product()); }
             case "vecclone" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); var c = v.clone(); c.push((long) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield VecI64.default_() + " " + VecI64.default_().capacity(); }
-            case "fromslice" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield VecI64.fromIter(SliceI64.of(d).iter()).toString(); }
-            case "fromfilter" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield VecI64.fromIter(SliceI64.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield VecI64.fromIter(v).toString(); }
+            case "fromslice" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); var w = VecI64.fromIter(SliceI64.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); var w = VecI64.fromIter(SliceI64.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); var w = VecI64.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecI64.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield drainI64(SliceI64.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield drainI64(v.intoIter().zip(SliceI64.of(d)).map(pair -> (long) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield ordered(SliceI64.of(d).iter().partialCmp(SliceI64.of(d).iter())) + " " + ordered(SliceI64.of(d).iter().partialCmp(SliceI64.of(d).iter().skip(1L))) + " " + ordered(SliceI64.of(d).iter().partialCmp(SliceI64.of(d).iter().rev())) + " " + SliceI64.of(d).iter().lt(SliceI64.of(d).iter().rev()) + " " + SliceI64.of(d).iter().le(SliceI64.of(d).iter().skip(1L)) + " " + SliceI64.of(d).iter().gt(SliceI64.of(d).iter().rev()) + " " + SliceI64.of(d).iter().ge(SliceI64.of(d).iter()) + " " + SliceI64.of(d).iter().isSorted(); }
@@ -561,6 +616,7 @@ class RustSourcesTest {
             case "intocmpord" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield v.intoIter().cmp(SliceI64.of(d).iter().rev()).toString(); }
             case "extendslice" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield extendedBothI64(d, v); }
             case "extend" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield extendedI64(d); }
+            case "extendhint" -> { long[] d = DATA_I64[index]; var v = VecI64.fromIter(SliceI64.of(d).iter()); yield extendedHintI64(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -590,22 +646,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothI64(long[] d, VecI64 v) {
-        var vector = new VecI64();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecI64 oneTwoI64() {
+        var vector = VecI64.withCapacity(2L);
         vector.push((long) 1);
         vector.push((long) 2);
+        return vector;
+    }
+
+    private static String extendedBothI64(long[] d, VecI64 v) {
+        var vector = oneTwoI64();
         vector.extend(SliceI64.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedI64(long[] d) {
-        var vector = new VecI64();
-        vector.push((long) 1);
-        vector.push((long) 2);
+        var vector = oneTwoI64();
         vector.extend(SliceI64.of(d).iter());
         vector.extend(SliceI64.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintI64(long[] d, VecI64 v) {
+        var vector = oneTwoI64();
+        vector.extend(SliceI64.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceI64.of(d).iter().chain(SliceI64.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceI64.of(d).iter().skip(1L).zip(SliceI64.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final long[][] PAIRS_ISize = {{-9223372036854775808L, -9223372036854775808L}, {-9223372036854775808L, -9223372036854775807L}, {-9223372036854775808L, -3L}, {-9223372036854775808L, -1L}, {-9223372036854775808L, 0L}, {-9223372036854775808L, 1L}, {-9223372036854775808L, 3L}, {-9223372036854775808L, 10L}, {-9223372036854775808L, 9223372036854775806L}, {-9223372036854775808L, 9223372036854775807L}, {-9223372036854775807L, -9223372036854775808L}, {-9223372036854775807L, -9223372036854775807L}, {-9223372036854775807L, -3L}, {-9223372036854775807L, -1L}, {-9223372036854775807L, 0L}, {-9223372036854775807L, 1L}, {-9223372036854775807L, 3L}, {-9223372036854775807L, 10L}, {-9223372036854775807L, 9223372036854775806L}, {-9223372036854775807L, 9223372036854775807L}, {-3L, -9223372036854775808L}, {-3L, -9223372036854775807L}, {-3L, -3L}, {-3L, -1L}, {-3L, 0L}, {-3L, 1L}, {-3L, 3L}, {-3L, 10L}, {-3L, 9223372036854775806L}, {-3L, 9223372036854775807L}, {-1L, -9223372036854775808L}, {-1L, -9223372036854775807L}, {-1L, -3L}, {-1L, -1L}, {-1L, 0L}, {-1L, 1L}, {-1L, 3L}, {-1L, 10L}, {-1L, 9223372036854775806L}, {-1L, 9223372036854775807L}, {0L, -9223372036854775808L}, {0L, -9223372036854775807L}, {0L, -3L}, {0L, -1L}, {0L, 0L}, {0L, 1L}, {0L, 3L}, {0L, 10L}, {0L, 9223372036854775806L}, {0L, 9223372036854775807L}, {1L, -9223372036854775808L}, {1L, -9223372036854775807L}, {1L, -3L}, {1L, -1L}, {1L, 0L}, {1L, 1L}, {1L, 3L}, {1L, 10L}, {1L, 9223372036854775806L}, {1L, 9223372036854775807L}, {3L, -9223372036854775808L}, {3L, -9223372036854775807L}, {3L, -3L}, {3L, -1L}, {3L, 0L}, {3L, 1L}, {3L, 3L}, {3L, 10L}, {3L, 9223372036854775806L}, {3L, 9223372036854775807L}, {10L, -9223372036854775808L}, {10L, -9223372036854775807L}, {10L, -3L}, {10L, -1L}, {10L, 0L}, {10L, 1L}, {10L, 3L}, {10L, 10L}, {10L, 9223372036854775806L}, {10L, 9223372036854775807L}, {9223372036854775806L, -9223372036854775808L}, {9223372036854775806L, -9223372036854775807L}, {9223372036854775806L, -3L}, {9223372036854775806L, -1L}, {9223372036854775806L, 0L}, {9223372036854775806L, 1L}, {9223372036854775806L, 3L}, {9223372036854775806L, 10L}, {9223372036854775806L, 9223372036854775806L}, {9223372036854775806L, 9223372036854775807L}, {9223372036854775807L, -9223372036854775808L}, {9223372036854775807L, -9223372036854775807L}, {9223372036854775807L, -3L}, {9223372036854775807L, -1L}, {9223372036854775807L, 0L}, {9223372036854775807L, 1L}, {9223372036854775807L, 3L}, {9223372036854775807L, 10L}, {9223372036854775807L, 9223372036854775806L}, {9223372036854775807L, 9223372036854775807L}};
@@ -649,14 +721,14 @@ class RustSourcesTest {
             case "drain" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r); }
             case "rev" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r.rev()); }
             case "steps" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield drainISize(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield VecISize.fromIter(r).toString(); }
+            case "collect" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); var w = VecISize.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield textISize(r.sum()); }
             case "product" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield textISize(r.product()); }
             case "order" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeISize(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield drainISize(r); }
             case "to_rev" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield drainISize(r.rev()); }
             case "to_steps" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield drainISize(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield VecISize.fromIter(r).toString(); }
+            case "to_collect" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); var w = VecISize.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield textISize(r.sum()); }
             case "to_product" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield textISize(r.product()); }
             case "to_order" -> { long start = SMALL_ISize[index][0], end = SMALL_ISize[index][1]; var r = new RangeInclusiveISize(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -672,9 +744,10 @@ class RustSourcesTest {
             case "intoproduct" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield textISize(v.intoIter().product()); }
             case "vecclone" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); var c = v.clone(); c.push((long) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield VecISize.default_() + " " + VecISize.default_().capacity(); }
-            case "fromslice" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield VecISize.fromIter(SliceISize.of(d).iter()).toString(); }
-            case "fromfilter" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield VecISize.fromIter(SliceISize.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield VecISize.fromIter(v).toString(); }
+            case "fromslice" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); var w = VecISize.fromIter(SliceISize.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); var w = VecISize.fromIter(SliceISize.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); var w = VecISize.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecISize.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield drainISize(SliceISize.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield drainISize(v.intoIter().zip(SliceISize.of(d)).map(pair -> (long) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield ordered(SliceISize.of(d).iter().partialCmp(SliceISize.of(d).iter())) + " " + ordered(SliceISize.of(d).iter().partialCmp(SliceISize.of(d).iter().skip(1L))) + " " + ordered(SliceISize.of(d).iter().partialCmp(SliceISize.of(d).iter().rev())) + " " + SliceISize.of(d).iter().lt(SliceISize.of(d).iter().rev()) + " " + SliceISize.of(d).iter().le(SliceISize.of(d).iter().skip(1L)) + " " + SliceISize.of(d).iter().gt(SliceISize.of(d).iter().rev()) + " " + SliceISize.of(d).iter().ge(SliceISize.of(d).iter()) + " " + SliceISize.of(d).iter().isSorted(); }
@@ -683,6 +756,7 @@ class RustSourcesTest {
             case "intocmpord" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield v.intoIter().cmp(SliceISize.of(d).iter().rev()).toString(); }
             case "extendslice" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield extendedBothISize(d, v); }
             case "extend" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield extendedISize(d); }
+            case "extendhint" -> { long[] d = DATA_ISize[index]; var v = VecISize.fromIter(SliceISize.of(d).iter()); yield extendedHintISize(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -712,22 +786,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothISize(long[] d, VecISize v) {
-        var vector = new VecISize();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecISize oneTwoISize() {
+        var vector = VecISize.withCapacity(2L);
         vector.push((long) 1);
         vector.push((long) 2);
+        return vector;
+    }
+
+    private static String extendedBothISize(long[] d, VecISize v) {
+        var vector = oneTwoISize();
         vector.extend(SliceISize.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedISize(long[] d) {
-        var vector = new VecISize();
-        vector.push((long) 1);
-        vector.push((long) 2);
+        var vector = oneTwoISize();
         vector.extend(SliceISize.of(d).iter());
         vector.extend(SliceISize.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintISize(long[] d, VecISize v) {
+        var vector = oneTwoISize();
+        vector.extend(SliceISize.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceISize.of(d).iter().chain(SliceISize.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceISize.of(d).iter().skip(1L).zip(SliceISize.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final byte[][] PAIRS_U8 = {{(byte) 0, (byte) 0}, {(byte) 0, (byte) 1}, {(byte) 0, (byte) 3}, {(byte) 0, (byte) 10}, {(byte) 0, (byte) -2}, {(byte) 0, (byte) -1}, {(byte) 1, (byte) 0}, {(byte) 1, (byte) 1}, {(byte) 1, (byte) 3}, {(byte) 1, (byte) 10}, {(byte) 1, (byte) -2}, {(byte) 1, (byte) -1}, {(byte) 3, (byte) 0}, {(byte) 3, (byte) 1}, {(byte) 3, (byte) 3}, {(byte) 3, (byte) 10}, {(byte) 3, (byte) -2}, {(byte) 3, (byte) -1}, {(byte) 10, (byte) 0}, {(byte) 10, (byte) 1}, {(byte) 10, (byte) 3}, {(byte) 10, (byte) 10}, {(byte) 10, (byte) -2}, {(byte) 10, (byte) -1}, {(byte) -2, (byte) 0}, {(byte) -2, (byte) 1}, {(byte) -2, (byte) 3}, {(byte) -2, (byte) 10}, {(byte) -2, (byte) -2}, {(byte) -2, (byte) -1}, {(byte) -1, (byte) 0}, {(byte) -1, (byte) 1}, {(byte) -1, (byte) 3}, {(byte) -1, (byte) 10}, {(byte) -1, (byte) -2}, {(byte) -1, (byte) -1}};
@@ -772,14 +862,14 @@ class RustSourcesTest {
             case "drain" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield drainU8(r); }
             case "rev" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield drainU8(r.rev()); }
             case "steps" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield drainU8(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield VecU8.fromIter(r).toString(); }
+            case "collect" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); var w = VecU8.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield textU8(r.sum()); }
             case "product" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield textU8(r.product()); }
             case "order" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeU8(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield drainU8(r); }
             case "to_rev" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield drainU8(r.rev()); }
             case "to_steps" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield drainU8(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield VecU8.fromIter(r).toString(); }
+            case "to_collect" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); var w = VecU8.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield textU8(r.sum()); }
             case "to_product" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield textU8(r.product()); }
             case "to_order" -> { byte start = SMALL_U8[index][0], end = SMALL_U8[index][1]; var r = new RangeInclusiveU8(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -795,9 +885,10 @@ class RustSourcesTest {
             case "intoproduct" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield textU8(v.intoIter().product()); }
             case "vecclone" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); var c = v.clone(); c.push((byte) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield VecU8.default_() + " " + VecU8.default_().capacity(); }
-            case "fromslice" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield VecU8.fromIter(SliceU8.of(d).iter()).toString(); }
-            case "fromfilter" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield VecU8.fromIter(SliceU8.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield VecU8.fromIter(v).toString(); }
+            case "fromslice" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); var w = VecU8.fromIter(SliceU8.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); var w = VecU8.fromIter(SliceU8.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); var w = VecU8.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecU8.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield drainU8(SliceU8.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield drainU8(v.intoIter().zip(SliceU8.of(d)).map(pair -> (byte) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield ordered(SliceU8.of(d).iter().partialCmp(SliceU8.of(d).iter())) + " " + ordered(SliceU8.of(d).iter().partialCmp(SliceU8.of(d).iter().skip(1L))) + " " + ordered(SliceU8.of(d).iter().partialCmp(SliceU8.of(d).iter().rev())) + " " + SliceU8.of(d).iter().lt(SliceU8.of(d).iter().rev()) + " " + SliceU8.of(d).iter().le(SliceU8.of(d).iter().skip(1L)) + " " + SliceU8.of(d).iter().gt(SliceU8.of(d).iter().rev()) + " " + SliceU8.of(d).iter().ge(SliceU8.of(d).iter()) + " " + SliceU8.of(d).iter().isSorted(); }
@@ -806,6 +897,7 @@ class RustSourcesTest {
             case "intocmpord" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield v.intoIter().cmp(SliceU8.of(d).iter().rev()).toString(); }
             case "extendslice" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield extendedBothU8(d, v); }
             case "extend" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield extendedU8(d); }
+            case "extendhint" -> { byte[] d = DATA_U8[index]; var v = VecU8.fromIter(SliceU8.of(d).iter()); yield extendedHintU8(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -835,22 +927,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothU8(byte[] d, VecU8 v) {
-        var vector = new VecU8();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecU8 oneTwoU8() {
+        var vector = VecU8.withCapacity(2L);
         vector.push((byte) 1);
         vector.push((byte) 2);
+        return vector;
+    }
+
+    private static String extendedBothU8(byte[] d, VecU8 v) {
+        var vector = oneTwoU8();
         vector.extend(SliceU8.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedU8(byte[] d) {
-        var vector = new VecU8();
-        vector.push((byte) 1);
-        vector.push((byte) 2);
+        var vector = oneTwoU8();
         vector.extend(SliceU8.of(d).iter());
         vector.extend(SliceU8.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintU8(byte[] d, VecU8 v) {
+        var vector = oneTwoU8();
+        vector.extend(SliceU8.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceU8.of(d).iter().chain(SliceU8.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceU8.of(d).iter().skip(1L).zip(SliceU8.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final char[][] PAIRS_U16 = {{(char) 0, (char) 0}, {(char) 0, (char) 1}, {(char) 0, (char) 3}, {(char) 0, (char) 10}, {(char) 0, (char) 65534}, {(char) 0, (char) 65535}, {(char) 1, (char) 0}, {(char) 1, (char) 1}, {(char) 1, (char) 3}, {(char) 1, (char) 10}, {(char) 1, (char) 65534}, {(char) 1, (char) 65535}, {(char) 3, (char) 0}, {(char) 3, (char) 1}, {(char) 3, (char) 3}, {(char) 3, (char) 10}, {(char) 3, (char) 65534}, {(char) 3, (char) 65535}, {(char) 10, (char) 0}, {(char) 10, (char) 1}, {(char) 10, (char) 3}, {(char) 10, (char) 10}, {(char) 10, (char) 65534}, {(char) 10, (char) 65535}, {(char) 65534, (char) 0}, {(char) 65534, (char) 1}, {(char) 65534, (char) 3}, {(char) 65534, (char) 10}, {(char) 65534, (char) 65534}, {(char) 65534, (char) 65535}, {(char) 65535, (char) 0}, {(char) 65535, (char) 1}, {(char) 65535, (char) 3}, {(char) 65535, (char) 10}, {(char) 65535, (char) 65534}, {(char) 65535, (char) 65535}};
@@ -895,14 +1003,14 @@ class RustSourcesTest {
             case "drain" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield drainU16(r); }
             case "rev" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield drainU16(r.rev()); }
             case "steps" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield drainU16(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield VecU16.fromIter(r).toString(); }
+            case "collect" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); var w = VecU16.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield textU16(r.sum()); }
             case "product" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield textU16(r.product()); }
             case "order" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeU16(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield drainU16(r); }
             case "to_rev" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield drainU16(r.rev()); }
             case "to_steps" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield drainU16(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield VecU16.fromIter(r).toString(); }
+            case "to_collect" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); var w = VecU16.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield textU16(r.sum()); }
             case "to_product" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield textU16(r.product()); }
             case "to_order" -> { char start = SMALL_U16[index][0], end = SMALL_U16[index][1]; var r = new RangeInclusiveU16(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -918,9 +1026,10 @@ class RustSourcesTest {
             case "intoproduct" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield textU16(v.intoIter().product()); }
             case "vecclone" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); var c = v.clone(); c.push((char) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield VecU16.default_() + " " + VecU16.default_().capacity(); }
-            case "fromslice" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield VecU16.fromIter(SliceU16.of(d).iter()).toString(); }
-            case "fromfilter" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield VecU16.fromIter(SliceU16.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield VecU16.fromIter(v).toString(); }
+            case "fromslice" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); var w = VecU16.fromIter(SliceU16.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); var w = VecU16.fromIter(SliceU16.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); var w = VecU16.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecU16.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield drainU16(SliceU16.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield drainU16(v.intoIter().zip(SliceU16.of(d)).map(pair -> (char) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield ordered(SliceU16.of(d).iter().partialCmp(SliceU16.of(d).iter())) + " " + ordered(SliceU16.of(d).iter().partialCmp(SliceU16.of(d).iter().skip(1L))) + " " + ordered(SliceU16.of(d).iter().partialCmp(SliceU16.of(d).iter().rev())) + " " + SliceU16.of(d).iter().lt(SliceU16.of(d).iter().rev()) + " " + SliceU16.of(d).iter().le(SliceU16.of(d).iter().skip(1L)) + " " + SliceU16.of(d).iter().gt(SliceU16.of(d).iter().rev()) + " " + SliceU16.of(d).iter().ge(SliceU16.of(d).iter()) + " " + SliceU16.of(d).iter().isSorted(); }
@@ -929,6 +1038,7 @@ class RustSourcesTest {
             case "intocmpord" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield v.intoIter().cmp(SliceU16.of(d).iter().rev()).toString(); }
             case "extendslice" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield extendedBothU16(d, v); }
             case "extend" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield extendedU16(d); }
+            case "extendhint" -> { char[] d = DATA_U16[index]; var v = VecU16.fromIter(SliceU16.of(d).iter()); yield extendedHintU16(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -958,22 +1068,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothU16(char[] d, VecU16 v) {
-        var vector = new VecU16();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecU16 oneTwoU16() {
+        var vector = VecU16.withCapacity(2L);
         vector.push((char) 1);
         vector.push((char) 2);
+        return vector;
+    }
+
+    private static String extendedBothU16(char[] d, VecU16 v) {
+        var vector = oneTwoU16();
         vector.extend(SliceU16.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedU16(char[] d) {
-        var vector = new VecU16();
-        vector.push((char) 1);
-        vector.push((char) 2);
+        var vector = oneTwoU16();
         vector.extend(SliceU16.of(d).iter());
         vector.extend(SliceU16.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintU16(char[] d, VecU16 v) {
+        var vector = oneTwoU16();
+        vector.extend(SliceU16.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceU16.of(d).iter().chain(SliceU16.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceU16.of(d).iter().skip(1L).zip(SliceU16.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final int[][] PAIRS_U32 = {{0, 0}, {0, 1}, {0, 3}, {0, 10}, {0, -2}, {0, -1}, {1, 0}, {1, 1}, {1, 3}, {1, 10}, {1, -2}, {1, -1}, {3, 0}, {3, 1}, {3, 3}, {3, 10}, {3, -2}, {3, -1}, {10, 0}, {10, 1}, {10, 3}, {10, 10}, {10, -2}, {10, -1}, {-2, 0}, {-2, 1}, {-2, 3}, {-2, 10}, {-2, -2}, {-2, -1}, {-1, 0}, {-1, 1}, {-1, 3}, {-1, 10}, {-1, -2}, {-1, -1}};
@@ -1017,14 +1143,14 @@ class RustSourcesTest {
             case "drain" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r); }
             case "rev" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r.rev()); }
             case "steps" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield drainU32(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield VecU32.fromIter(r).toString(); }
+            case "collect" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); var w = VecU32.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield textU32(r.sum()); }
             case "product" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield textU32(r.product()); }
             case "order" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeU32(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield drainU32(r); }
             case "to_rev" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield drainU32(r.rev()); }
             case "to_steps" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield drainU32(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield VecU32.fromIter(r).toString(); }
+            case "to_collect" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); var w = VecU32.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield textU32(r.sum()); }
             case "to_product" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield textU32(r.product()); }
             case "to_order" -> { int start = SMALL_U32[index][0], end = SMALL_U32[index][1]; var r = new RangeInclusiveU32(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -1040,9 +1166,10 @@ class RustSourcesTest {
             case "intoproduct" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield textU32(v.intoIter().product()); }
             case "vecclone" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); var c = v.clone(); c.push((int) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield VecU32.default_() + " " + VecU32.default_().capacity(); }
-            case "fromslice" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield VecU32.fromIter(SliceU32.of(d).iter()).toString(); }
-            case "fromfilter" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield VecU32.fromIter(SliceU32.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield VecU32.fromIter(v).toString(); }
+            case "fromslice" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); var w = VecU32.fromIter(SliceU32.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); var w = VecU32.fromIter(SliceU32.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); var w = VecU32.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecU32.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield drainU32(SliceU32.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield drainU32(v.intoIter().zip(SliceU32.of(d)).map(pair -> (int) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield ordered(SliceU32.of(d).iter().partialCmp(SliceU32.of(d).iter())) + " " + ordered(SliceU32.of(d).iter().partialCmp(SliceU32.of(d).iter().skip(1L))) + " " + ordered(SliceU32.of(d).iter().partialCmp(SliceU32.of(d).iter().rev())) + " " + SliceU32.of(d).iter().lt(SliceU32.of(d).iter().rev()) + " " + SliceU32.of(d).iter().le(SliceU32.of(d).iter().skip(1L)) + " " + SliceU32.of(d).iter().gt(SliceU32.of(d).iter().rev()) + " " + SliceU32.of(d).iter().ge(SliceU32.of(d).iter()) + " " + SliceU32.of(d).iter().isSorted(); }
@@ -1051,6 +1178,7 @@ class RustSourcesTest {
             case "intocmpord" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield v.intoIter().cmp(SliceU32.of(d).iter().rev()).toString(); }
             case "extendslice" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield extendedBothU32(d, v); }
             case "extend" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield extendedU32(d); }
+            case "extendhint" -> { int[] d = DATA_U32[index]; var v = VecU32.fromIter(SliceU32.of(d).iter()); yield extendedHintU32(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -1080,22 +1208,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothU32(int[] d, VecU32 v) {
-        var vector = new VecU32();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecU32 oneTwoU32() {
+        var vector = VecU32.withCapacity(2L);
         vector.push((int) 1);
         vector.push((int) 2);
+        return vector;
+    }
+
+    private static String extendedBothU32(int[] d, VecU32 v) {
+        var vector = oneTwoU32();
         vector.extend(SliceU32.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedU32(int[] d) {
-        var vector = new VecU32();
-        vector.push((int) 1);
-        vector.push((int) 2);
+        var vector = oneTwoU32();
         vector.extend(SliceU32.of(d).iter());
         vector.extend(SliceU32.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintU32(int[] d, VecU32 v) {
+        var vector = oneTwoU32();
+        vector.extend(SliceU32.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceU32.of(d).iter().chain(SliceU32.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceU32.of(d).iter().skip(1L).zip(SliceU32.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final long[][] PAIRS_U64 = {{0L, 0L}, {0L, 1L}, {0L, 3L}, {0L, 10L}, {0L, -2L}, {0L, -1L}, {1L, 0L}, {1L, 1L}, {1L, 3L}, {1L, 10L}, {1L, -2L}, {1L, -1L}, {3L, 0L}, {3L, 1L}, {3L, 3L}, {3L, 10L}, {3L, -2L}, {3L, -1L}, {10L, 0L}, {10L, 1L}, {10L, 3L}, {10L, 10L}, {10L, -2L}, {10L, -1L}, {-2L, 0L}, {-2L, 1L}, {-2L, 3L}, {-2L, 10L}, {-2L, -2L}, {-2L, -1L}, {-1L, 0L}, {-1L, 1L}, {-1L, 3L}, {-1L, 10L}, {-1L, -2L}, {-1L, -1L}};
@@ -1138,14 +1282,14 @@ class RustSourcesTest {
             case "drain" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r); }
             case "rev" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r.rev()); }
             case "steps" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield drainU64(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield VecU64.fromIter(r).toString(); }
+            case "collect" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); var w = VecU64.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield textU64(r.sum()); }
             case "product" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield textU64(r.product()); }
             case "order" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeU64(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield drainU64(r); }
             case "to_rev" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield drainU64(r.rev()); }
             case "to_steps" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield drainU64(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield VecU64.fromIter(r).toString(); }
+            case "to_collect" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); var w = VecU64.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield textU64(r.sum()); }
             case "to_product" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield textU64(r.product()); }
             case "to_order" -> { long start = SMALL_U64[index][0], end = SMALL_U64[index][1]; var r = new RangeInclusiveU64(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -1161,9 +1305,10 @@ class RustSourcesTest {
             case "intoproduct" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield textU64(v.intoIter().product()); }
             case "vecclone" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); var c = v.clone(); c.push((long) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield VecU64.default_() + " " + VecU64.default_().capacity(); }
-            case "fromslice" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield VecU64.fromIter(SliceU64.of(d).iter()).toString(); }
-            case "fromfilter" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield VecU64.fromIter(SliceU64.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield VecU64.fromIter(v).toString(); }
+            case "fromslice" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); var w = VecU64.fromIter(SliceU64.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); var w = VecU64.fromIter(SliceU64.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); var w = VecU64.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecU64.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield drainU64(SliceU64.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield drainU64(v.intoIter().zip(SliceU64.of(d)).map(pair -> (long) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield ordered(SliceU64.of(d).iter().partialCmp(SliceU64.of(d).iter())) + " " + ordered(SliceU64.of(d).iter().partialCmp(SliceU64.of(d).iter().skip(1L))) + " " + ordered(SliceU64.of(d).iter().partialCmp(SliceU64.of(d).iter().rev())) + " " + SliceU64.of(d).iter().lt(SliceU64.of(d).iter().rev()) + " " + SliceU64.of(d).iter().le(SliceU64.of(d).iter().skip(1L)) + " " + SliceU64.of(d).iter().gt(SliceU64.of(d).iter().rev()) + " " + SliceU64.of(d).iter().ge(SliceU64.of(d).iter()) + " " + SliceU64.of(d).iter().isSorted(); }
@@ -1172,6 +1317,7 @@ class RustSourcesTest {
             case "intocmpord" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield v.intoIter().cmp(SliceU64.of(d).iter().rev()).toString(); }
             case "extendslice" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield extendedBothU64(d, v); }
             case "extend" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield extendedU64(d); }
+            case "extendhint" -> { long[] d = DATA_U64[index]; var v = VecU64.fromIter(SliceU64.of(d).iter()); yield extendedHintU64(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -1201,22 +1347,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothU64(long[] d, VecU64 v) {
-        var vector = new VecU64();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecU64 oneTwoU64() {
+        var vector = VecU64.withCapacity(2L);
         vector.push((long) 1);
         vector.push((long) 2);
+        return vector;
+    }
+
+    private static String extendedBothU64(long[] d, VecU64 v) {
+        var vector = oneTwoU64();
         vector.extend(SliceU64.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedU64(long[] d) {
-        var vector = new VecU64();
-        vector.push((long) 1);
-        vector.push((long) 2);
+        var vector = oneTwoU64();
         vector.extend(SliceU64.of(d).iter());
         vector.extend(SliceU64.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintU64(long[] d, VecU64 v) {
+        var vector = oneTwoU64();
+        vector.extend(SliceU64.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceU64.of(d).iter().chain(SliceU64.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceU64.of(d).iter().skip(1L).zip(SliceU64.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final long[][] PAIRS_USize = {{0L, 0L}, {0L, 1L}, {0L, 3L}, {0L, 10L}, {0L, -2L}, {0L, -1L}, {1L, 0L}, {1L, 1L}, {1L, 3L}, {1L, 10L}, {1L, -2L}, {1L, -1L}, {3L, 0L}, {3L, 1L}, {3L, 3L}, {3L, 10L}, {3L, -2L}, {3L, -1L}, {10L, 0L}, {10L, 1L}, {10L, 3L}, {10L, 10L}, {10L, -2L}, {10L, -1L}, {-2L, 0L}, {-2L, 1L}, {-2L, 3L}, {-2L, 10L}, {-2L, -2L}, {-2L, -1L}, {-1L, 0L}, {-1L, 1L}, {-1L, 3L}, {-1L, 10L}, {-1L, -2L}, {-1L, -1L}};
@@ -1260,14 +1422,14 @@ class RustSourcesTest {
             case "drain" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r); }
             case "rev" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r.rev()); }
             case "steps" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield drainUSize(r.skip(1L).stepBy(2L)); }
-            case "collect" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield VecUSize.fromIter(r).toString(); }
+            case "collect" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); var w = VecUSize.fromIter(r); yield w + " " + w.capacity(); }
             case "sum" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield textUSize(r.sum()); }
             case "product" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield textUSize(r.product()); }
             case "order" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeUSize(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
             case "to_drain" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield drainUSize(r); }
             case "to_rev" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield drainUSize(r.rev()); }
             case "to_steps" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield drainUSize(r.skip(1L).stepBy(2L)); }
-            case "to_collect" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield VecUSize.fromIter(r).toString(); }
+            case "to_collect" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); var w = VecUSize.fromIter(r); yield w + " " + w.capacity(); }
             case "to_sum" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield textUSize(r.sum()); }
             case "to_product" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield textUSize(r.product()); }
             case "to_order" -> { long start = SMALL_USize[index][0], end = SMALL_USize[index][1]; var r = new RangeInclusiveUSize(start, end); yield ordered(r.clone().partialCmp(r.clone().rev())) + " " + r.clone().cmp(r.clone().skip(2L)) + " " + r.clone().lt(r.clone().skip(1L)) + " " + r.clone().ge(r.clone().rev()) + " " + r.isSorted(); }
@@ -1283,9 +1445,10 @@ class RustSourcesTest {
             case "intoproduct" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield textUSize(v.intoIter().product()); }
             case "vecclone" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); var c = v.clone(); c.push((long) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield VecUSize.default_() + " " + VecUSize.default_().capacity(); }
-            case "fromslice" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield VecUSize.fromIter(SliceUSize.of(d).iter()).toString(); }
-            case "fromfilter" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield VecUSize.fromIter(SliceUSize.of(d).iter().filter(x -> x % 2 == 0)).toString(); }
-            case "fromvec" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield VecUSize.fromIter(v).toString(); }
+            case "fromslice" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); var w = VecUSize.fromIter(SliceUSize.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromfilter" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); var w = VecUSize.fromIter(SliceUSize.of(d).iter().filter(x -> x % 2 == 0)); yield w + " " + w.capacity(); }
+            case "fromvec" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); var w = VecUSize.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecUSize.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield drainUSize(SliceUSize.of(d).iter().copied().chain(v)); }
             case "zipslice" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield drainUSize(v.intoIter().zip(SliceUSize.of(d)).map(pair -> (long) (pair._0() ^ pair._1()))); }
             case "slicecmp" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield ordered(SliceUSize.of(d).iter().partialCmp(SliceUSize.of(d).iter())) + " " + ordered(SliceUSize.of(d).iter().partialCmp(SliceUSize.of(d).iter().skip(1L))) + " " + ordered(SliceUSize.of(d).iter().partialCmp(SliceUSize.of(d).iter().rev())) + " " + SliceUSize.of(d).iter().lt(SliceUSize.of(d).iter().rev()) + " " + SliceUSize.of(d).iter().le(SliceUSize.of(d).iter().skip(1L)) + " " + SliceUSize.of(d).iter().gt(SliceUSize.of(d).iter().rev()) + " " + SliceUSize.of(d).iter().ge(SliceUSize.of(d).iter()) + " " + SliceUSize.of(d).iter().isSorted(); }
@@ -1294,6 +1457,7 @@ class RustSourcesTest {
             case "intocmpord" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield v.intoIter().cmp(SliceUSize.of(d).iter().rev()).toString(); }
             case "extendslice" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield extendedBothUSize(d, v); }
             case "extend" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield extendedUSize(d); }
+            case "extendhint" -> { long[] d = DATA_USize[index]; var v = VecUSize.fromIter(SliceUSize.of(d).iter()); yield extendedHintUSize(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -1323,22 +1487,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothUSize(long[] d, VecUSize v) {
-        var vector = new VecUSize();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecUSize oneTwoUSize() {
+        var vector = VecUSize.withCapacity(2L);
         vector.push((long) 1);
         vector.push((long) 2);
+        return vector;
+    }
+
+    private static String extendedBothUSize(long[] d, VecUSize v) {
+        var vector = oneTwoUSize();
         vector.extend(SliceUSize.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedUSize(long[] d) {
-        var vector = new VecUSize();
-        vector.push((long) 1);
-        vector.push((long) 2);
+        var vector = oneTwoUSize();
         vector.extend(SliceUSize.of(d).iter());
         vector.extend(SliceUSize.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintUSize(long[] d, VecUSize v) {
+        var vector = oneTwoUSize();
+        vector.extend(SliceUSize.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceUSize.of(d).iter().chain(SliceUSize.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceUSize.of(d).iter().skip(1L).zip(SliceUSize.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final float[][] PAIRS_F32 = {};
@@ -1357,13 +1537,15 @@ class RustSourcesTest {
             case "intoproduct" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield textF32(v.intoIter().product()); }
             case "vecclone" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); var c = v.clone(); c.push((float) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield VecF32.default_() + " " + VecF32.default_().capacity(); }
-            case "fromslice" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield VecF32.fromIter(SliceF32.of(d).iter()).toString(); }
-            case "fromvec" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield VecF32.fromIter(v).toString(); }
+            case "fromslice" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); var w = VecF32.fromIter(SliceF32.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromvec" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); var w = VecF32.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecF32.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield drainF32(SliceF32.of(d).iter().copied().chain(v)); }
             case "slicecmp" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield ordered(SliceF32.of(d).iter().partialCmp(SliceF32.of(d).iter())) + " " + ordered(SliceF32.of(d).iter().partialCmp(SliceF32.of(d).iter().skip(1L))) + " " + ordered(SliceF32.of(d).iter().partialCmp(SliceF32.of(d).iter().rev())) + " " + SliceF32.of(d).iter().lt(SliceF32.of(d).iter().rev()) + " " + SliceF32.of(d).iter().le(SliceF32.of(d).iter().skip(1L)) + " " + SliceF32.of(d).iter().gt(SliceF32.of(d).iter().rev()) + " " + SliceF32.of(d).iter().ge(SliceF32.of(d).iter()) + " " + SliceF32.of(d).iter().isSorted(); }
             case "intocmp" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); var w = v.clone(); String a = ordered(v.clone().intoIter().partialCmp(SliceF32.of(d).iter().rev())); yield a + " " + w.intoIter().ge(SliceF32.of(d).iter().skip(1L)) + " " + v.intoIter().isSorted(); }
             case "extendslice" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield extendedBothF32(d, v); }
             case "extend" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield extendedF32(d); }
+            case "extendhint" -> { float[] d = DATA_F32[index]; var v = VecF32.fromIter(SliceF32.of(d).iter()); yield extendedHintF32(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -1393,22 +1575,38 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothF32(float[] d, VecF32 v) {
-        var vector = new VecF32();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecF32 oneTwoF32() {
+        var vector = VecF32.withCapacity(2L);
         vector.push((float) 1);
         vector.push((float) 2);
+        return vector;
+    }
+
+    private static String extendedBothF32(float[] d, VecF32 v) {
+        var vector = oneTwoF32();
         vector.extend(SliceF32.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedF32(float[] d) {
-        var vector = new VecF32();
-        vector.push((float) 1);
-        vector.push((float) 2);
+        var vector = oneTwoF32();
         vector.extend(SliceF32.of(d).iter());
         vector.extend(SliceF32.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintF32(float[] d, VecF32 v) {
+        var vector = oneTwoF32();
+        vector.extend(SliceF32.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceF32.of(d).iter().chain(SliceF32.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceF32.of(d).iter().skip(1L).zip(SliceF32.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 
     private static final double[][] PAIRS_F64 = {};
@@ -1427,13 +1625,15 @@ class RustSourcesTest {
             case "intoproduct" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield textF64(v.intoIter().product()); }
             case "vecclone" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); var c = v.clone(); c.push((double) 1); var e = c.clone(); yield v + " " + c + " " + v.eq(c) + " " + c.eq(e) + " " + v.ne(c); }
             case "vecdefault" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield VecF64.default_() + " " + VecF64.default_().capacity(); }
-            case "fromslice" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield VecF64.fromIter(SliceF64.of(d).iter()).toString(); }
-            case "fromvec" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield VecF64.fromIter(v).toString(); }
+            case "fromslice" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); var w = VecF64.fromIter(SliceF64.of(d).iter()); yield w + " " + w.capacity(); }
+            case "fromvec" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); var w = VecF64.fromIter(v); yield w + " " + w.capacity(); }
+            case "fromadvanced" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VecF64.fromIter(it); yield x + " " + x.capacity(); }
             case "chainvec" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield drainF64(SliceF64.of(d).iter().copied().chain(v)); }
             case "slicecmp" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield ordered(SliceF64.of(d).iter().partialCmp(SliceF64.of(d).iter())) + " " + ordered(SliceF64.of(d).iter().partialCmp(SliceF64.of(d).iter().skip(1L))) + " " + ordered(SliceF64.of(d).iter().partialCmp(SliceF64.of(d).iter().rev())) + " " + SliceF64.of(d).iter().lt(SliceF64.of(d).iter().rev()) + " " + SliceF64.of(d).iter().le(SliceF64.of(d).iter().skip(1L)) + " " + SliceF64.of(d).iter().gt(SliceF64.of(d).iter().rev()) + " " + SliceF64.of(d).iter().ge(SliceF64.of(d).iter()) + " " + SliceF64.of(d).iter().isSorted(); }
             case "intocmp" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); var w = v.clone(); String a = ordered(v.clone().intoIter().partialCmp(SliceF64.of(d).iter().rev())); yield a + " " + w.intoIter().ge(SliceF64.of(d).iter().skip(1L)) + " " + v.intoIter().isSorted(); }
             case "extendslice" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield extendedBothF64(d, v); }
             case "extend" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield extendedF64(d); }
+            case "extendhint" -> { double[] d = DATA_F64[index]; var v = VecF64.fromIter(SliceF64.of(d).iter()); yield extendedHintF64(d, v); }
             default -> throw new AssertionError("no generated operation " + operation);
         };
     }
@@ -1463,21 +1663,37 @@ class RustSourcesTest {
         return first + " " + last + " " + iterator.count();
     }
 
-    private static String extendedBothF64(double[] d, VecF64 v) {
-        var vector = new VecF64();
+    /** Rust's vec![1, 2]: capacity 2. */
+    private static VecF64 oneTwoF64() {
+        var vector = VecF64.withCapacity(2L);
         vector.push((double) 1);
         vector.push((double) 2);
+        return vector;
+    }
+
+    private static String extendedBothF64(double[] d, VecF64 v) {
+        var vector = oneTwoF64();
         vector.extend(SliceF64.of(d));
         vector.extend(v);
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
     }
 
     private static String extendedF64(double[] d) {
-        var vector = new VecF64();
-        vector.push((double) 1);
-        vector.push((double) 2);
+        var vector = oneTwoF64();
         vector.extend(SliceF64.of(d).iter());
         vector.extend(SliceF64.of(d).iter().rev().take(2L));
-        return vector + " " + vector.len();
+        return vector + " " + vector.len() + " " + vector.capacity();
+    }
+
+    private static String extendedHintF64(double[] d, VecF64 v) {
+        var vector = oneTwoF64();
+        vector.extend(SliceF64.of(d).iter().filter(x -> true));
+        long a = vector.capacity();
+        vector.extend(v.clone().intoIter().skip(1L));
+        long b = vector.capacity();
+        vector.extend(SliceF64.of(d).iter().chain(SliceF64.of(d).iter().filter(x -> true)));
+        long c = vector.capacity();
+        vector.extend(SliceF64.of(d).iter().skip(1L).zip(SliceF64.of(d).iter()).map(pair -> pair._0()));
+        return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }
 }

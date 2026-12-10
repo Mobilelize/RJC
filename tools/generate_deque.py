@@ -334,6 +334,17 @@ def closures(t, kind):
                  "(k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }")]
     if kind == "generator":
         return [("three", f"|| {lit(3)}", f"() -> {java(3)}")]
+    if kind == "replacement":
+        # Iterators of each size_hint and TrustedLen case: exact and TrustedLen, lower 0, lower 1 of 4.
+        import generate_vec
+        vec = lambda values: f"vec![{', '.join(lit(value) for value in values)}].into_iter()"
+        jvec = lambda values: (f"{generate_vec.class_name(t)}.fromIter(Slice{t.java_class}.of(new {t.carrier}[] {{"
+                               f"{', '.join(java(value) for value in values)}}})).intoIter()")
+        return [("empty", f"core::iter::empty::<{t.rust}>()", f"Empty.<{t.wrapper}>empty()"),
+                ("two", vec([4, 6]), jvec([4, 6])),
+                ("five", vec([4, 6, 8, 10, 12]), jvec([4, 6, 8, 10, 12])),
+                ("filter", f"{vec([4, 6, 8])}.filter(|_| true)", f"{jvec([4, 6, 8])}.filter(x -> true)"),
+                ("chain", f"{vec([4])}.chain({vec([6, 8, 10])}.filter(|_| true))", f"{jvec([4])}.chain({jvec([6, 8, 10])}.filter(x -> true))")]
     c = t.carrier
     if kind == "pair_mut":
         # The current element, then the last one kept; "copy" writes the kept one and keeps both.
@@ -450,6 +461,8 @@ class Member:
                 inputs.append(("order", name))
             elif "-> B" in bounds:
                 inputs.append(("key", name))
+            elif re.fullmatch(r"IntoIterator<Item = T>", bounds):
+                inputs.append(("replacement", name))
             elif "FnMut() -> T" in text or "FnMut() -> T" in bounds:
                 inputs.append(("generator", name))
             else:
@@ -488,6 +501,10 @@ class Member:
             elif kind == "keyvalue":
                 code += f'    for &(t_{name}, {name}) in &[("2", "2"), ("7", "7")] {{\n'
                 arguments.append(f"&String::from({name})")
+            elif kind == "replacement":     # fixed for this block by the member (VecMember.rust_cases)
+                label, rust = self.fixed_replacement
+                code += f'    for &(t_{name}, _) in &[("{label}", ())] {{\n'
+                arguments.append(rust)
             elif kind in ("bounds", "keybounds"):
                 element = "usize" if kind == "bounds" else t
                 rows = ", ".join(f'("{label}", {rust})' for label, rust in walks.rust_bounds(None if kind == "bounds" else self.t))
@@ -723,7 +740,8 @@ def test_class(groups, spec):
                                 ("key", f"Function<{w}, String>"), ("generator", f"Supplier<{w}>"),
                                 ("keyvalue_pred", f"java.util.function.BiPredicate<{w}, dev.rjc.runtime.Place<Integer>>"),
                                 ("pair_mut", f"java.util.function.BiPredicate<dev.rjc.runtime.Place<{w}>, dev.rjc.runtime.Place<{w}>>"),
-                                ("key_mut", f"Function<dev.rjc.runtime.Place<{w}>, Long>")):
+                                ("key_mut", f"Function<dev.rjc.runtime.Place<{w}>, Long>"),
+                                ("replacement", f"IntoIterator<{w}, ?>")):
             arms = " ".join(f'case "{label}" -> {java};' for label, _, java in closures(t, kind))
             helpers += (f"\n    private static {kind_type} {kind}{j}(String label) {{\n"
                         f"        return switch (label) {{ {arms} default -> throw new AssertionError(label); }};\n    }}\n")

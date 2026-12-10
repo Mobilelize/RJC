@@ -283,4 +283,15 @@ public final class RangeU16 implements DoubleEndedIterator<Character, RangeU16> 
         }
         return true;
     }
+
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return true;
+    }
 }

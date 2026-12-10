@@ -46,6 +46,23 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
         return new Tuple2<>(0L, Option.none());
     }
 
+    /**
+     * Whether Rust's unstable {@code core::iter::TrustedLen} holds: {@link #sizeHint} is exact, or
+     * has no upper bound for more than {@code usize::MAX} items. Rust's specializations, such as
+     * Vec's extend, choose by it. Not a Rust function.
+     */
+    default boolean trustedLen() {
+        return false;
+    }
+
+    /**
+     * Whether Rust's unstable {@code core::iter::TrustedRandomAccess} holds, on which Rust makes
+     * Skip and StepBy TrustedLen. Not a Rust function.
+     */
+    default boolean trustedRandomAccess() {
+        return false;
+    }
+
     /** This iterator as its own type. Not a Rust function. */
     @SuppressWarnings("unchecked")
     default S self() {

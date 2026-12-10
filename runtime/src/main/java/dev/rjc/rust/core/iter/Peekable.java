@@ -48,6 +48,11 @@ public final class Peekable<T, I extends Iterator<T, I>> implements Iterator<T, 
         return SizeHint.of(SizeHint.saturatingAdd(hint._0(), 1), hint._1().isSome() ? SizeHint.checkedAdd(hint._1().unwrap(), 1) : Option.none());
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return iter.trustedLen();
+    }
+
     /**
      * {@code core::iter::Peekable::peek}: the next item, without taking it.
      *

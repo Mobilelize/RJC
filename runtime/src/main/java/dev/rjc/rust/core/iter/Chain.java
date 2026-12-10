@@ -20,11 +20,13 @@ import java.util.function.Supplier;
 public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> implements Iterator<T, Chain<T, A, B>> {
     private A a;
     private final B b;
+    private final boolean trusted;      // Rust's bound on both, kept when a ends
 
     /** Made by {@code chain}. Not a Rust function. */
     public Chain(A a, B b) {
         this.a = a;
         this.b = b;
+        this.trusted = a.trustedLen() && b.trustedLen();
     }
 
     /**
@@ -50,6 +52,11 @@ public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> 
         var right = b.sizeHint();
         Option<Long> upper = left._1().isSome() && right._1().isSome() ? SizeHint.checkedAdd(left._1().unwrap(), right._1().unwrap()) : Option.none();
         return SizeHint.of(SizeHint.saturatingAdd(left._0(), right._0()), upper);
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return trusted;
     }
 
     /**

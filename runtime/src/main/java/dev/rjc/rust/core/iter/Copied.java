@@ -39,4 +39,14 @@ public final class Copied<T, I extends Iterator<T, I>> implements Iterator<T, Co
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return iter.sizeHint();
     }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return iter.trustedLen();
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return iter.trustedRandomAccess();
+    }
 }

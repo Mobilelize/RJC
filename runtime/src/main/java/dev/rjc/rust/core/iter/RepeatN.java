@@ -52,6 +52,11 @@ public final class RepeatN<T> implements DoubleEndedIterator<T, RepeatN<T>> {
         return SizeHint.exact(count);
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
     /**
      * {@code core::iter::DoubleEndedIterator::next_back} for {@code core::iter::RepeatN}.
      */

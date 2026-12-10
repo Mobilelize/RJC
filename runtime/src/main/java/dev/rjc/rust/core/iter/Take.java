@@ -47,4 +47,9 @@ public final class Take<T, I extends Iterator<T, I>> implements Iterator<T, Take
         Option<Long> upper = hint._1();
         return SizeHint.of(SizeHint.min(hint._0(), n), Option.some(upper.isSome() && Long.compareUnsigned(upper.unwrap(), n) < 0 ? upper.unwrap() : n));
     }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return iter.trustedLen();
+    }
 }

@@ -53,4 +53,9 @@ public final class StepBy<T, I extends Iterator<T, I>> implements Iterator<T, St
             : count -> Long.divideUnsigned(count, step);
         return SizeHint.of(size.applyAsLong(hint._0()), hint._1().map(size::applyAsLong));
     }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return iter.trustedRandomAccess();
+    }
 }

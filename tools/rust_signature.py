@@ -350,6 +350,14 @@ class Translator:
             if closure:
                 self.consumed.add(kind.name)
                 return closure
+            # I: IntoIterator<Item = X> is the Java IntoIterator<X, I>, with I an Iterator<X, I>: the
+            # interfaces of tools/generate_iter.py, where the iterator's class is a type parameter.
+            for bound in bounds:
+                into = re.fullmatch(r"IntoIterator<Item = (.+)>", bound)
+                if into and self.lookup("core::iter::IntoIterator"):
+                    item = self.java(parse_type(into.group(1), generics), out, generics, boxed=True)
+                    self.iterated[kind.name] = item
+                    return f"IntoIterator<{item}, {kind.name}>"
             for bound in bounds:
                 if not re.match(r"(?:~const |\?)?(Sized|Copy|Clone|Send|Sync|Destruct|Unpin)\b", bound) \
                         and not re.match(r"(?:~const )?(Allocator)\b", bound):
@@ -476,6 +484,7 @@ class Translator:
             fixed_type = parse_type(text, generics)
             self.bindings[parameter] = self.bindings.get(fixed_type.name, fixed_type) if fixed_type.kind == "generic" else fixed_type
         self.consumed = set()
+        self.iterated = {}      # a parameter bounded by IntoIterator -> its Java item type
         primitive_owner = owner in PRIMITIVES
         if owner in OTHER_PRIMITIVES and not (owner == "slice" and self.self_class):
             out.reasons.append(f"methods of the primitive type {owner} have no rule yet")
@@ -507,7 +516,8 @@ class Translator:
             out.constructor, out.static = True, False
         out.name = java_name(name)
         # A parameter bounded by Ord or PartialOrd compares as a Java Comparable.
-        out.type_parameters = [parameter + (f" extends Comparable<? super {parameter}>" if any(
+        out.type_parameters = [parameter + (f" extends Iterator<{self.iterated[parameter]}, {parameter}>" if parameter in self.iterated
+                                            else f" extends Comparable<? super {parameter}>" if any(
             re.match(r"(?:~const )?(Partial)?Ord\b", bound) for bound in signature.generics[parameter]) else "")
                                for parameter in signature.generics if parameter not in self.consumed]
 

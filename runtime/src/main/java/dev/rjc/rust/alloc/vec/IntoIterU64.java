@@ -17,9 +17,10 @@ import dev.rjc.upstream.Rust;
  */
 @Rust(value = "alloc::vec::IntoIter", instance = "IntoIter<u64>", adapted = "Java has no associated type: the item is the boxed element type")
 public final class IntoIterU64 implements DoubleEndedIterator<Long, IntoIterU64> {
-    private final long[] data;
-    private int start;
-    private int end;
+    // Read by Vec's from_iter, which takes the buffer back as Rust's does (package access).
+    final long[] data;
+    int start;
+    int end;
 
     /** The iterator over a range of a Java array. Not a Rust function. */
     public IntoIterU64(long[] data, int start, int end) {
@@ -50,6 +51,12 @@ public final class IntoIterU64 implements DoubleEndedIterator<Long, IntoIterU64>
     @Rust(value = "core::iter::Iterator::size_hint", part = "IntoIter<u64>")
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return SizeHint.exact(end - start);
+    }
+
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
     }
 
     /**

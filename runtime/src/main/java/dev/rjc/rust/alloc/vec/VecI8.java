@@ -2,6 +2,7 @@
 package dev.rjc.rust.alloc.vec;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
@@ -355,20 +356,57 @@ public final class VecI8 implements IntoIterator<Byte, IntoIterI8> {
     /**
      * {@code core::iter::FromIterator::from_iter} for {@code Vec<i8>}.
      */
-    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<i8>", adapted = "the capacity grows as by push: Rust does not specify the capacity this leaves")
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<i8>", adapted = "the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here")
     public static <S extends Iterator<Byte, S>> VecI8 fromIter(IntoIterator<Byte, S> iter) {
-        var vector = new VecI8();
-        vector.extend(iter);
+        S items = iter.intoIter();
+        if (items instanceof IntoIterI8) {
+            var into = (IntoIterI8) items;
+            int count = into.end - into.start;
+            if (into.start == 0 || count >= into.data.length / 2) {
+                var vector = new VecI8();
+                vector.data = into.data;
+                if (into.start != 0) System.arraycopy(into.data, into.start, into.data, 0, count);
+                vector.length = count;
+                into.start = into.end;
+                return vector;
+            }
+            var vector = new VecI8();
+            vector.extend(items);
+            return vector;
+        }
+        if (items.trustedLen()) {
+            Option<Long> upper = items.sizeHint()._1();
+            if (upper.isNone()) throw new Panic("capacity overflow");
+            var vector = withCapacity(upper.unwrap());
+            vector.extend(items);
+            return vector;
+        }
+        Option<Byte> first = items.next();
+        if (first.isNone()) return new VecI8();
+        long wanted = SizeHint.saturatingAdd(items.sizeHint()._0(), 1);
+        var vector = withCapacity(Long.compareUnsigned(wanted, MIN_CAPACITY) < 0 ? MIN_CAPACITY : wanted);
+        vector.data[vector.length++] = first.unwrap();
+        vector.extend(items);
         return vector;
     }
 
     /**
      * {@code core::iter::Extend::extend} for {@code Vec<i8>}.
      */
-    @Rust(value = "core::iter::Extend::extend", part = "Vec<i8>", adapted = "the capacity grows as by push: Rust does not specify the capacity this leaves")
+    @Rust(value = "core::iter::Extend::extend", part = "Vec<i8>", adapted = "the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; Rust's TrustedLen is a test of the iterator here")
     public <S extends Iterator<Byte, S>> void extend(IntoIterator<Byte, S> iter) {
         S items = iter.intoIter();
-        for (Option<Byte> item = items.next(); item.isSome(); item = items.next()) push(item.unwrap());
+        if (items.trustedLen()) {
+            Option<Long> upper = items.sizeHint()._1();
+            if (upper.isNone()) throw new Panic("capacity overflow");
+            reserve(upper.unwrap());
+            for (Option<Byte> item = items.next(); item.isSome(); item = items.next()) data[length++] = item.unwrap();
+            return;
+        }
+        for (Option<Byte> item = items.next(); item.isSome(); item = items.next()) {
+            if (length == data.length) reserve(SizeHint.saturatingAdd(items.sizeHint()._0(), 1));
+            data[length++] = item.unwrap();
+        }
     }
 
     /**
@@ -532,5 +570,79 @@ public final class VecI8 implements IntoIterator<Byte, IntoIterI8> {
         };
         // size_hint is (0, Some(end - idx)), the elements of the range not yet visited (vec/extract_if.rs 101-103).
         return new VecExtractIf<>(Ends.forward(walk), () -> (long) (walk.end - walk.index));
+    }
+
+    /**
+     * {@code alloc::vec::Vec::splice}: {@code impl<T, A: Allocator> fn<R: RangeBounds<usize>, I: IntoIterator<Item = T>>(&mut self, range: R, replace_with: I) -> alloc::vec::Splice<'_, I::IntoIter, A>}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#splice", part = "Vec<i8>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the replacement is read and the vector is whole when splice returns, as Rust leaves them when the Splice is dropped")
+    public <I extends Iterator<Byte, I>> VecSplice<Byte> splice(Tuple2<Bound<Long>, Bound<Long>> range, IntoIterator<Byte, I> replaceWith) {
+        long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        int from = (int) span[0], tailStart = (int) span[1], tailLength = length - tailStart;
+        Byte[] drained = new Byte[tailStart - from];
+        for (int index = from; index < tailStart; index++) drained[index - from] = data[index];
+        I items = replaceWith.intoIter();
+        length = from;
+        if (tailLength == 0) {
+            extend(items);
+            return new VecSplice<>(Ends.of(drained));
+        }
+        boolean filled = true;
+        while (length < tailStart) {
+                Option<Byte> item = items.next();
+                if (item.isNone()) {
+                    filled = false;
+                    break;
+                }
+                data[length++] = item.unwrap();
+            }
+        if (filled) {
+            long additional = items.sizeHint()._0();
+            if (additional != 0) {
+                {
+            // Drain::move_tail: room for `additional` more before the tail, by RawVec::reserve of the
+            // whole length; then the tail moves up.
+            long whole = tailStart + (long) tailLength;
+            if (Long.compareUnsigned(additional, data.length - whole) > 0) {
+                if (Long.compareUnsigned(additional, -1L - whole) > 0) throw new Panic("capacity overflow");
+                grow(whole + additional);
+            }
+            System.arraycopy(data, tailStart, data, (int) (tailStart + additional), tailLength);
+            tailStart += (int) additional;
+        }
+                while (length < tailStart) {
+                Option<Byte> item = items.next();
+                if (item.isNone()) {
+                    filled = false;
+                    break;
+                }
+                data[length++] = item.unwrap();
+            }
+            }
+        }
+        if (filled) {
+            var rest = new java.util.ArrayList<Byte>();
+            for (Option<Byte> item = items.next(); item.isSome(); item = items.next()) rest.add(item.unwrap());
+            if (!rest.isEmpty()) {
+                long additional = rest.size();
+                {
+            // Drain::move_tail: room for `additional` more before the tail, by RawVec::reserve of the
+            // whole length; then the tail moves up.
+            long whole = tailStart + (long) tailLength;
+            if (Long.compareUnsigned(additional, data.length - whole) > 0) {
+                if (Long.compareUnsigned(additional, -1L - whole) > 0) throw new Panic("capacity overflow");
+                grow(whole + additional);
+            }
+            System.arraycopy(data, tailStart, data, (int) (tailStart + additional), tailLength);
+            tailStart += (int) additional;
+        }
+                for (Byte item : rest) data[length++] = item;
+            }
+        }
+        if (tailStart != length) System.arraycopy(data, tailStart, data, length, tailLength);
+        length += tailLength;
+        return new VecSplice<>(Ends.of(drained));
     }
 }

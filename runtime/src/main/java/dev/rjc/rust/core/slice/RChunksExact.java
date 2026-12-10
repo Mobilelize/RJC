@@ -50,6 +50,16 @@ public final class RChunksExact<S> implements DoubleEndedIterator<S, RChunksExac
         return SizeHint.exact((end - start) / size);
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return true;
+    }
+
     /** {@code core::iter::DoubleEndedIterator::next_back} for {@code core::slice::RChunksExact}. */
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "RChunksExact")
     @Override public Option<S> nextBack() {

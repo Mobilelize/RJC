@@ -21,6 +21,7 @@ Called by tools/generate_families.py and the collection generators; no command l
 from dataclasses import dataclass
 
 import generate_families as families
+import generate_iter
 
 JAVA = families.JAVA
 BOUND = "core::ops::Bound"
@@ -119,6 +120,7 @@ WALKS = [
     Walk(BSET, "ExtractIf", "BTreeSetExtractIf", "T", False, False, "given"),
     Walk(VEC, "Drain", "VecDrain", "T", True, True),
     Walk(VEC, "ExtractIf", "VecExtractIf", "T", False, False, "given"),
+    Walk(VEC, "Splice", "VecSplice", "T", True, True),
     Walk(BMAP, "ExtractIf", "BTreeMapExtractIf", "(K, V)", False, False, "given"),
     Walk(HSET, "ExtractIf", "HashSetExtractIf", "T", False, False, "given"),
     Walk(HMAP, "ExtractIf", "HashMapExtractIf", "(K, V)", False, False, "given"),
@@ -135,6 +137,13 @@ INTO_WALKS = {
 WALKS += INTO_WALKS.values()
 BY_PATH = {walk.path: walk for walk in WALKS}
 INTO = "core::iter::IntoIterator::into_iter"
+# The iterators Rust makes TrustedLen (vec_deque/iter.rs 222, iter_mut.rs 286, into_iter.rs 260;
+# btree/map.rs 1632-2302; btree/set.rs 1803, 1850; vec/drain.rs 250), and of them the
+# TrustedRandomAccess ones (vec_deque/iter.rs 226, iter_mut.rs 290).
+TRUSTED_LEN = {f"{DEQUE}::{name}" for name in ("Iter", "IterMut", "IntoIter")} \
+    | {f"{BMAP}::{name}" for name in ("Iter", "IterMut", "IntoIter", "Keys", "Values", "ValuesMut", "IntoKeys", "IntoValues")} \
+    | {f"{BSET}::Iter", f"{BSET}::IntoIter", f"{VEC}::Drain"}
+TRUSTED_RANDOM_ACCESS = {f"{DEQUE}::Iter", f"{DEQUE}::IterMut"}
 # How each collection gives up its elements to into_iter. {C} carrier, {X} class.
 INTO_BODIES = {
     "VecDeque": """{C}[] items = data;
@@ -249,6 +258,8 @@ def iterator_class(walk):
     if hint == "given":
         methods.append(method(f"{ITERATOR}::size_hint", "@Override public Tuple2<Long, Option<Long>> sizeHint()",
                               "return SizeHint.of(0, Option.some(upper.getAsLong()));"))
+    if walk.path in TRUSTED_LEN:
+        methods.append(generate_iter.trust_methods("true", "true" if walk.path in TRUSTED_RANDOM_ACCESS else None).lstrip("\n"))
     given = hint == "given"
     field = "\n    private final java.util.function.LongSupplier upper;" if given else ""
     parameter = ", java.util.function.LongSupplier upper" if given else ""

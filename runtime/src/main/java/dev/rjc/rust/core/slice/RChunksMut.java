@@ -49,6 +49,16 @@ public final class RChunksMut<S> implements DoubleEndedIterator<S, RChunksMut<S>
         return start == end ? SizeHint.exact(0) : SizeHint.exact((end - start) / size + ((end - start) % size != 0 ? 1 : 0));
     }
 
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return true;
+    }
+
+    /** Whether Rust's {@code core::iter::TrustedRandomAccess} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedRandomAccess() {
+        return true;
+    }
+
     /** {@code core::iter::DoubleEndedIterator::next_back} for {@code core::slice::RChunksMut}. */
     @Rust(value = "core::iter::DoubleEndedIterator::next_back", part = "RChunksMut")
     @Override public Option<S> nextBack() {

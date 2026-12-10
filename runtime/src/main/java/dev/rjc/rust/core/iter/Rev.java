@@ -47,4 +47,9 @@ public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements Double
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return iter.sizeHint();
     }
+
+    /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
+    @Override public boolean trustedLen() {
+        return iter.trustedLen();
+    }
 }
