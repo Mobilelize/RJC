@@ -3,6 +3,7 @@ package dev.rjc.rust.alloc.collections;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapExtractIf;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues;
@@ -220,6 +221,19 @@ public final class BTreeMapI16<V> implements IntoIterator<Tuple2<Short, V>, BTre
     @Rust(value = "#retain", part = "BTreeMap<i16>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
     public void retain(BiPredicate<Short, Place<V>> f) {
         map.entrySet().removeIf(entry -> !f.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)));
+    }
+
+    /**
+     * {@code alloc::collections::BTreeMap::extract_if}: {@code impl<K, V, A: Allocator + Clone> fn<F: FnMut(&K, &mut V) -> bool, R: RangeBounds<K>>(&mut self, range: R, pred: F) -> alloc::collections::btree_map::ExtractIf<'_, K, V, R, F, A> where K: Ord}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#extract_if", part = "BTreeMap<i16>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public BTreeMapExtractIf<Short, V> extractIf(Tuple2<Bound<Short>, Bound<Short>> range, BiPredicate<Short, Place<V>> pred) {
+        var from = Bound.endpoint(range._0());
+        var view = from == null ? map : map.tailMap(from, range._0() instanceof Bound.Included);
+        return new BTreeMapExtractIf<>(Ends.forward(Ends.extracting(view.entrySet().iterator(), entry -> Bound.past(range._1(), entry.getKey(), map.comparator()),
+            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), BTreeMapI16::entry, () -> { })));
     }
 
     /**

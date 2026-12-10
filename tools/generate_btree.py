@@ -51,6 +51,12 @@ RULES = {
     "pop_last": """{W} value = set.pollLast();
         return value == null ? Option.none() : Option.some(value);""",
     "retain": "set.removeIf(value -> !f.test(value));",
+    # Rust starts at the lower bound of the range's start and tests the end on each element
+    # (btree/map.rs 1476-1504, 2039-2075): no pair of bounds panics, unlike range.
+    "extract_if": """var from = Bound.endpoint(range._0());
+        var view = from == null ? set : set.tailSet(from, range._0() instanceof Bound.Included);
+        return new BTreeSetExtractIf<>(Ends.forward(Ends.extracting(view.iterator(), value -> Bound.past(range._1(), value, set.comparator()),
+            pred, value -> value, () -> { })));""",
     "append": """if (other == this) throw new IllegalArgumentException("a set cannot be appended to itself");
         set.addAll(other.set);
         other.set.clear();""",
@@ -74,7 +80,7 @@ RULES = {
     "difference": "return new BTreeSetDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, false, false)));",
     "symmetric_difference": "return new BTreeSetSymmetricDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, false)));",
 }
-NOT_PROVIDED = {"extract_if": "takes a range and a predicate and removes as it walks; not written yet"}
+NOT_PROVIDED = {}
 KEY_RANGE = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one"
 
 
@@ -113,6 +119,7 @@ SET_ADAPTED = {name: "Rust takes any borrowed form Q of the element; here the el
 SET_ADAPTED.update({name: "the other set is a BTreeSet of the same element type: this class"
                     for name in ("is_disjoint", "is_subset", "is_superset", "union", "intersection", "difference", "symmetric_difference")})
 SET_ADAPTED["range"] = KEY_RANGE
+SET_ADAPTED["extract_if"] = KEY_RANGE + "; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type"
 STATES = [(0, 0, []), (0, 0, [5]), (0, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (0, 0, [3, 1, 2, 8, 6])]
 
 
@@ -270,6 +277,10 @@ MAP_RULES = {
     "pop_first": "return pair(map.pollFirstEntry());",
     "pop_last": "return pair(map.pollLastEntry());",
     "retain": "map.entrySet().removeIf(entry -> !f.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)));",
+    "extract_if": """var from = Bound.endpoint(range._0());
+        var view = from == null ? map : map.tailMap(from, range._0() instanceof Bound.Included);
+        return new BTreeMapExtractIf<>(Ends.forward(Ends.extracting(view.entrySet().iterator(), entry -> Bound.past(range._1(), entry.getKey(), map.comparator()),
+            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), {B}::entry, () -> { })));""",
     "get_mut": "return map.containsKey(key) ? Option.some(Place.of(() -> map.get(key), value -> map.put(key, value))) : Option.none();",
     "iter_mut": "return new BTreeMapIterMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {B}::placed), Ends.mapped(map.descendingMap().entrySet().iterator(), {B}::placed), map.size()));",
     "values_mut": "return new BTreeMapValuesMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {B}::place), Ends.mapped(map.descendingMap().entrySet().iterator(), {B}::place), map.size()));",
@@ -305,9 +316,7 @@ MAP_ADAPTED = {"get_mut": BORROWED, "range_mut": KEY_RANGE,
                "append": "the other map has the same key and value types: this class with V",
                "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty",
                "range": KEY_RANGE}
-MAP_NOT_PROVIDED = {
-    "extract_if": "takes a range and a predicate and removes as it walks; not written yet",
-}
+MAP_NOT_PROVIDED = {}
 MAP_STATES = [(0, 0, []), (0, 0, [5]), (0, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (0, 0, [3, 1, 2, 8, 6])]
 
 

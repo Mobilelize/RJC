@@ -69,6 +69,8 @@ class Walk:
 DEQUE, HEAP = "alloc::collections::vec_deque", "alloc::collections::binary_heap"
 BSET, BMAP = "alloc::collections::btree_set", "alloc::collections::btree_map"
 HSET, HMAP = "std::collections::hash_set", "std::collections::hash_map"
+LIST = "alloc::collections::linked_list"
+VEC = "alloc::vec"
 WALKS = [
     Walk(DEQUE, "Iter", "VecDequeIter", "&T", True, True),
     Walk(DEQUE, "Drain", "VecDequeDrain", "T", True, True),
@@ -98,6 +100,15 @@ WALKS = [
     Walk(HMAP, "IntoKeys", "HashMapIntoKeys", "K", False, True),
     Walk(HMAP, "IntoValues", "HashMapIntoValues", "V", False, True),
     Walk(HMAP, "Drain", "HashMapDrain", "(K, V)", False, True),
+    Walk(LIST, "Iter", "LinkedListIter", "&T", True, True),
+    Walk(LIST, "IterMut", "LinkedListIterMut", "&mut T", True, True),
+    Walk(LIST, "ExtractIf", "LinkedListExtractIf", "T", False, False),
+    Walk(BSET, "ExtractIf", "BTreeSetExtractIf", "T", False, False),
+    Walk(VEC, "Drain", "VecDrain", "T", True, True),
+    Walk(VEC, "ExtractIf", "VecExtractIf", "T", False, False),
+    Walk(BMAP, "ExtractIf", "BTreeMapExtractIf", "(K, V)", False, False),
+    Walk(HSET, "ExtractIf", "HashSetExtractIf", "T", False, False),
+    Walk(HMAP, "ExtractIf", "HashMapExtractIf", "(K, V)", False, False),
 ]
 INTO_WALKS = {
     "VecDeque": Walk(DEQUE, "IntoIter", "VecDequeIntoIter", "T", True, True),
@@ -106,6 +117,7 @@ INTO_WALKS = {
     "BTreeMap": Walk(BMAP, "IntoIter", "BTreeMapIntoIter", "(K, V)", True, True),
     "HashSet": Walk(HSET, "IntoIter", "HashSetIntoIter", "T", False, True),
     "HashMap": Walk(HMAP, "IntoIter", "HashMapIntoIter", "(K, V)", False, True),
+    "LinkedList": Walk(LIST, "IntoIter", "LinkedListIntoIter", "T", True, True),
 }
 WALKS += INTO_WALKS.values()
 BY_PATH = {walk.path: walk for walk in WALKS}
@@ -136,6 +148,12 @@ INTO_BODIES = {
     "HashMap": """var taken = map;
         map = new java.util.HashMap<>();
         return new HashMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), {X}::entry), null, taken.size()));""",
+    "LinkedList": """Node first = head, last = tail;
+        long count = length;
+        head = null;
+        tail = null;
+        length = 0;
+        return new LinkedListIntoIter<>(Ends.counted(Ends.mapped(forward(first), node -> node.value), Ends.mapped(backward(last), node -> node.value), count));""",
 }
 
 
@@ -244,11 +262,13 @@ def add_instances(rules):
     import generate_entries
     generate_entries.add_instances(rules)
     for t in families.ELEMENTS:
+        # R is the pair of Bounds a range function takes, as the collection generators fix it.
+        keys = f"(core::ops::Bound<{t.rust}>, core::ops::Bound<{t.rust}>)"
         for walk in WALKS:
             base = f"{t.rust}, V" if walk.keyed else t.rust
             java = f"{walk.java}<{t.wrapper}, V>" if walk.keyed else f"{walk.java}<{t.wrapper}>"
             for name in (walk.path, walk.name):
-                for rest in ("", ", A", ", S", ", S, A"):
+                for rest in ("", ", A", ", S", ", S, A", ", F, A", f", {keys}, F, A"):
                     rules.instances.setdefault(f"{name}<{base}{rest}>", java)
     return rules
 
@@ -396,6 +416,7 @@ def bound_class():
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.upstream.Rust;
+import java.util.Comparator;
 import java.util.function.Function;
 
 /**
@@ -444,6 +465,17 @@ public sealed interface Bound<T> permits Bound.Included, Bound.Excluded, Bound.U
     static <T> T endpoint(Bound<T> bound) {{
         return bound instanceof Included<T> included ? included.value()
             : bound instanceof Excluded<T> excluded ? excluded.value() : null;
+    }}
+
+    /**
+     * Whether {{@code value}} lies after {{@code end}}, the end of a range: the test by which Rust's
+     * BTree {{@code extract_if}} stops (btree/map.rs 2050-2055). It panics for no pair of bounds. Not
+     * a Rust function.
+     */
+    static <T> boolean past(Bound<T> end, T value, Comparator<? super T> order) {{
+        if (end instanceof Included<T> included) return order.compare(value, included.value()) > 0;
+        if (end instanceof Excluded<T> excluded) return order.compare(value, excluded.value()) >= 0;
+        return false;
     }}
 
     /**

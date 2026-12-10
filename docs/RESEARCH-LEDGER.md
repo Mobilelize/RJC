@@ -2626,9 +2626,38 @@ is MIT OR Apache-2.0; no implementation was copied.
 - **Hypothesis, not measured:** a boxed `Place` per element costs allocation on `iter_mut`. A
   primitive-specialized place may be faster; it has not been benchmarked.
 
+### LinkedList, extract_if and Vec closures (2026-12-09)
+
+- **Verified from rust-src 1.94.1** (`alloc/src/collections/linked_list.rs`, `btree/map.rs`,
+  `vec/{mod,extract_if}.rs`):
+  - LinkedList `append` swaps when self is empty (481-498). `split_off` asserts with "Cannot split
+    off at a nonexistent index" (1002), returns `[at, len)` and walks from the nearer end
+    (1011-1027). `contains` is `iter().any(|e| e == x)`, PartialEq (717-722).
+  - LinkedList `ExtractIf::next` reads the next node before it calls the predicate (1971-1986). It
+    has no `Drop`.
+  - BTree `extract_if_inner` goes to `lower_bound(start)` (1483). `next` tests only the end bound
+    (2050-2055). No bound check panics.
+  - Vec `ExtractIf::new` calls `slice::range` at construction and sets the length to 0. `Drop`
+    moves the tail (extract_if.rs). `dedup_by` calls `same_bucket(&mut *current, &mut *prev)`
+    (2548). `dedup_by_key` is `dedup_by(|a, b| key(a) == key(b))` (2505). `resize_with` reserves
+    once through `extend_trusted` (3057, 3933). `pop_if` tests `last_mut` (2758).
+  - `java.util.TreeMap.deleteEntry` copies the successor's key and value into an entry with two
+    children (OpenJDK behavior relied on by ordering the item before `remove` in
+    `Ends.extracting`; not a Rust fact).
+- **Verified by differential tests:** 12,380 new rustc cases (LinkedList 2,220, extract_if on the
+  BTree and hash collections, Vec functions 5,910), all equal. That includes inverted and empty
+  BTree ranges and early drop after one `next`.
+- **Hypothesis, not measured:** Vec `extract_if` moves the tail once per removed element (O(n·k)),
+  where Rust moves it once. The node-per-element LinkedList allocates one Java object per element,
+  as Rust allocates one node.
+
 ### Research for the next batch (2026-12-09, rust-src 1.94.1, hashbrown 0.16.1)
 
 Verified from source unless marked as a proposal. Line numbers are for the pinned checkouts.
+
+Done since (D-2026-12-09-21): LinkedList and `extract_if`. Vec's `extract_if` keeps the vector
+whole after every `next` instead of the settle proposed below; the settle stays the alternative if
+the cost is measured.
 
 - **`extract_if`** (stable: Vec 1.87, LinkedList 1.87, HashMap/HashSet 1.88, BTreeMap/BTreeSet
   1.91; VecDeque is unstable `vec_deque_extract_if`, so skip it):

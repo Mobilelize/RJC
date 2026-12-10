@@ -3,6 +3,7 @@ package dev.rjc.rust.core.ops;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.upstream.Rust;
+import java.util.Comparator;
 import java.util.function.Function;
 
 /**
@@ -51,6 +52,17 @@ public sealed interface Bound<T> permits Bound.Included, Bound.Excluded, Bound.U
     static <T> T endpoint(Bound<T> bound) {
         return bound instanceof Included<T> included ? included.value()
             : bound instanceof Excluded<T> excluded ? excluded.value() : null;
+    }
+
+    /**
+     * Whether {@code value} lies after {@code end}, the end of a range: the test by which Rust's
+     * BTree {@code extract_if} stops (btree/map.rs 2050-2055). It panics for no pair of bounds. Not
+     * a Rust function.
+     */
+    static <T> boolean past(Bound<T> end, T value, Comparator<? super T> order) {
+        if (end instanceof Included<T> included) return order.compare(value, included.value()) > 0;
+        if (end instanceof Excluded<T> excluded) return order.compare(value, excluded.value()) >= 0;
+        return false;
     }
 
     /**

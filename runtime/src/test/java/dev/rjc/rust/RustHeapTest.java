@@ -219,6 +219,14 @@ class RustHeapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (byte) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Byte>, dev.rjc.runtime.Place<Byte>> pair_mutI8(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (byte) a.get() == (byte) b.get(); case "le" -> (a, b) -> Long.compare((long) (byte) a.get(), (long) (byte) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Byte>, Long> key_mutI8(String label) {
+        return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysI8(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI8(ends[0]), keyBoundI8(ends[1]));
@@ -295,6 +303,14 @@ class RustHeapTest {
 
     private static java.util.function.BiPredicate<Short, dev.rjc.runtime.Place<Integer>> keyvalue_predI16(String label) {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (short) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Short>, dev.rjc.runtime.Place<Short>> pair_mutI16(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (short) a.get() == (short) b.get(); case "le" -> (a, b) -> Long.compare((long) (short) a.get(), (long) (short) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Short>, Long> key_mutI16(String label) {
+        return switch (label) { case "third" -> x -> (long) (short) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Short>, Bound<Short>> keysI16(String label) {
@@ -375,6 +391,14 @@ class RustHeapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Integer>, dev.rjc.runtime.Place<Integer>> pair_mutI32(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (int) a.get() == (int) b.get(); case "le" -> (a, b) -> Long.compare((long) (int) a.get(), (long) (int) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Integer>, Long> key_mutI32(String label) {
+        return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysI32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI32(ends[0]), keyBoundI32(ends[1]));
@@ -451,6 +475,14 @@ class RustHeapTest {
 
     private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predI64(String label) {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutI64(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compare((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutI64(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Long>, Bound<Long>> keysI64(String label) {
@@ -531,6 +563,14 @@ class RustHeapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutISize(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compare((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutISize(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysISize(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundISize(ends[0]), keyBoundISize(ends[1]));
@@ -607,6 +647,14 @@ class RustHeapTest {
 
     private static java.util.function.BiPredicate<Byte, dev.rjc.runtime.Place<Integer>> keyvalue_predU8(String label) {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffL), ((byte) 2 & 0xffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Byte>, dev.rjc.runtime.Place<Byte>> pair_mutU8(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (byte) a.get() == (byte) b.get(); case "le" -> (a, b) -> Long.compare(((byte) a.get() & 0xffL), ((byte) b.get() & 0xffL)) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Byte>, Long> key_mutU8(String label) {
+        return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysU8(String label) {
@@ -687,6 +735,14 @@ class RustHeapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (char) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Character>, dev.rjc.runtime.Place<Character>> pair_mutU16(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (char) a.get() == (char) b.get(); case "le" -> (a, b) -> Long.compare((long) (char) a.get(), (long) (char) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Character>, Long> key_mutU16(String label) {
+        return switch (label) { case "third" -> x -> (long) (char) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Character>, Bound<Character>> keysU16(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU16(ends[0]), keyBoundU16(ends[1]));
@@ -763,6 +819,14 @@ class RustHeapTest {
 
     private static java.util.function.BiPredicate<Integer, dev.rjc.runtime.Place<Integer>> keyvalue_predU32(String label) {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Integer>, dev.rjc.runtime.Place<Integer>> pair_mutU32(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (int) a.get() == (int) b.get(); case "le" -> (a, b) -> Long.compare(((int) a.get() & 0xffffffffL), ((int) b.get() & 0xffffffffL)) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Integer>, Long> key_mutU32(String label) {
+        return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysU32(String label) {
@@ -843,6 +907,14 @@ class RustHeapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutU64(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compareUnsigned((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutU64(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysU64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU64(ends[0]), keyBoundU64(ends[1]));
@@ -919,6 +991,14 @@ class RustHeapTest {
 
     private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predUSize(String label) {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutUSize(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compareUnsigned((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutUSize(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
     }
 
     private static Tuple2<Bound<Long>, Bound<Long>> keysUSize(String label) {

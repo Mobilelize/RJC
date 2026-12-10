@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test;
  * program compiled with rustc.
  */
 class RustHashSetTest {
-    static final int FUNCTIONS = 260;
+    static final int FUNCTIONS = 270;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -222,6 +222,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (byte) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Byte>, dev.rjc.runtime.Place<Byte>> pair_mutI8(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (byte) a.get() == (byte) b.get(); case "le" -> (a, b) -> Long.compare((long) (byte) a.get(), (long) (byte) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Byte>, Long> key_mutI8(String label) {
+        return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysI8(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI8(ends[0]), keyBoundI8(ends[1]));
@@ -251,6 +259,7 @@ class RustHashSetTest {
             case "HashSet<i8>::remove" -> guard(() -> { HashSetI8 v = makeI8(a[0]); var r = v.remove((byte) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<i8>::take" -> guard(() -> { HashSetI8 v = makeI8(a[0]); var r = v.take((byte) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<i8>::retain" -> guard(() -> { HashSetI8 v = makeI8(a[0]); v.retain(predI8(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<i8>::extract_if" -> guard(() -> { HashSetI8 v = makeI8(a[0]); var r = v.extractIf(predI8(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<i8>::is_disjoint" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i8>::is_subset" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i8>::is_superset" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -307,6 +316,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (short) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Short>, dev.rjc.runtime.Place<Short>> pair_mutI16(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (short) a.get() == (short) b.get(); case "le" -> (a, b) -> Long.compare((long) (short) a.get(), (long) (short) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Short>, Long> key_mutI16(String label) {
+        return switch (label) { case "third" -> x -> (long) (short) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Short>, Bound<Short>> keysI16(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI16(ends[0]), keyBoundI16(ends[1]));
@@ -336,6 +353,7 @@ class RustHashSetTest {
             case "HashSet<i16>::remove" -> guard(() -> { HashSetI16 v = makeI16(a[0]); var r = v.remove((short) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<i16>::take" -> guard(() -> { HashSetI16 v = makeI16(a[0]); var r = v.take((short) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<i16>::retain" -> guard(() -> { HashSetI16 v = makeI16(a[0]); v.retain(predI16(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<i16>::extract_if" -> guard(() -> { HashSetI16 v = makeI16(a[0]); var r = v.extractIf(predI16(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<i16>::is_disjoint" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i16>::is_subset" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i16>::is_superset" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -392,6 +410,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Integer>, dev.rjc.runtime.Place<Integer>> pair_mutI32(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (int) a.get() == (int) b.get(); case "le" -> (a, b) -> Long.compare((long) (int) a.get(), (long) (int) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Integer>, Long> key_mutI32(String label) {
+        return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysI32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI32(ends[0]), keyBoundI32(ends[1]));
@@ -421,6 +447,7 @@ class RustHashSetTest {
             case "HashSet<i32>::remove" -> guard(() -> { HashSetI32 v = makeI32(a[0]); var r = v.remove((int) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<i32>::take" -> guard(() -> { HashSetI32 v = makeI32(a[0]); var r = v.take((int) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<i32>::retain" -> guard(() -> { HashSetI32 v = makeI32(a[0]); v.retain(predI32(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<i32>::extract_if" -> guard(() -> { HashSetI32 v = makeI32(a[0]); var r = v.extractIf(predI32(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<i32>::is_disjoint" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i32>::is_subset" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i32>::is_superset" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -477,6 +504,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutI64(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compare((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutI64(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysI64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI64(ends[0]), keyBoundI64(ends[1]));
@@ -506,6 +541,7 @@ class RustHashSetTest {
             case "HashSet<i64>::remove" -> guard(() -> { HashSetI64 v = makeI64(a[0]); var r = v.remove(Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<i64>::take" -> guard(() -> { HashSetI64 v = makeI64(a[0]); var r = v.take(Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<i64>::retain" -> guard(() -> { HashSetI64 v = makeI64(a[0]); v.retain(predI64(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<i64>::extract_if" -> guard(() -> { HashSetI64 v = makeI64(a[0]); var r = v.extractIf(predI64(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<i64>::is_disjoint" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i64>::is_subset" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i64>::is_superset" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -562,6 +598,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutISize(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compare((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutISize(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysISize(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundISize(ends[0]), keyBoundISize(ends[1]));
@@ -591,6 +635,7 @@ class RustHashSetTest {
             case "HashSet<isize>::remove" -> guard(() -> { HashSetISize v = makeISize(a[0]); var r = v.remove(Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<isize>::take" -> guard(() -> { HashSetISize v = makeISize(a[0]); var r = v.take(Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<isize>::retain" -> guard(() -> { HashSetISize v = makeISize(a[0]); v.retain(predISize(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<isize>::extract_if" -> guard(() -> { HashSetISize v = makeISize(a[0]); var r = v.extractIf(predISize(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<isize>::is_disjoint" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<isize>::is_subset" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<isize>::is_superset" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -647,6 +692,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffL), ((byte) 2 & 0xffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Byte>, dev.rjc.runtime.Place<Byte>> pair_mutU8(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (byte) a.get() == (byte) b.get(); case "le" -> (a, b) -> Long.compare(((byte) a.get() & 0xffL), ((byte) b.get() & 0xffL)) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Byte>, Long> key_mutU8(String label) {
+        return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysU8(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU8(ends[0]), keyBoundU8(ends[1]));
@@ -676,6 +729,7 @@ class RustHashSetTest {
             case "HashSet<u8>::remove" -> guard(() -> { HashSetU8 v = makeU8(a[0]); var r = v.remove((byte) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<u8>::take" -> guard(() -> { HashSetU8 v = makeU8(a[0]); var r = v.take((byte) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<u8>::retain" -> guard(() -> { HashSetU8 v = makeU8(a[0]); v.retain(predU8(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<u8>::extract_if" -> guard(() -> { HashSetU8 v = makeU8(a[0]); var r = v.extractIf(predU8(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<u8>::is_disjoint" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u8>::is_subset" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u8>::is_superset" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -732,6 +786,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (char) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Character>, dev.rjc.runtime.Place<Character>> pair_mutU16(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (char) a.get() == (char) b.get(); case "le" -> (a, b) -> Long.compare((long) (char) a.get(), (long) (char) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Character>, Long> key_mutU16(String label) {
+        return switch (label) { case "third" -> x -> (long) (char) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Character>, Bound<Character>> keysU16(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU16(ends[0]), keyBoundU16(ends[1]));
@@ -761,6 +823,7 @@ class RustHashSetTest {
             case "HashSet<u16>::remove" -> guard(() -> { HashSetU16 v = makeU16(a[0]); var r = v.remove((char) Integer.parseInt(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<u16>::take" -> guard(() -> { HashSetU16 v = makeU16(a[0]); var r = v.take((char) Integer.parseInt(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<u16>::retain" -> guard(() -> { HashSetU16 v = makeU16(a[0]); v.retain(predU16(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<u16>::extract_if" -> guard(() -> { HashSetU16 v = makeU16(a[0]); var r = v.extractIf(predU16(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<u16>::is_disjoint" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u16>::is_subset" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u16>::is_superset" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -817,6 +880,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Integer>, dev.rjc.runtime.Place<Integer>> pair_mutU32(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (int) a.get() == (int) b.get(); case "le" -> (a, b) -> Long.compare(((int) a.get() & 0xffffffffL), ((int) b.get() & 0xffffffffL)) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Integer>, Long> key_mutU32(String label) {
+        return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysU32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU32(ends[0]), keyBoundU32(ends[1]));
@@ -846,6 +917,7 @@ class RustHashSetTest {
             case "HashSet<u32>::remove" -> guard(() -> { HashSetU32 v = makeU32(a[0]); var r = v.remove((int) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<u32>::take" -> guard(() -> { HashSetU32 v = makeU32(a[0]); var r = v.take((int) Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<u32>::retain" -> guard(() -> { HashSetU32 v = makeU32(a[0]); v.retain(predU32(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<u32>::extract_if" -> guard(() -> { HashSetU32 v = makeU32(a[0]); var r = v.extractIf(predU32(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<u32>::is_disjoint" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u32>::is_subset" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u32>::is_superset" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -902,6 +974,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutU64(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compareUnsigned((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutU64(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysU64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU64(ends[0]), keyBoundU64(ends[1]));
@@ -931,6 +1011,7 @@ class RustHashSetTest {
             case "HashSet<u64>::remove" -> guard(() -> { HashSetU64 v = makeU64(a[0]); var r = v.remove(Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<u64>::take" -> guard(() -> { HashSetU64 v = makeU64(a[0]); var r = v.take(Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<u64>::retain" -> guard(() -> { HashSetU64 v = makeU64(a[0]); v.retain(predU64(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<u64>::extract_if" -> guard(() -> { HashSetU64 v = makeU64(a[0]); var r = v.extractIf(predU64(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<u64>::is_disjoint" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u64>::is_subset" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u64>::is_superset" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
@@ -987,6 +1068,14 @@ class RustHashSetTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutUSize(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compareUnsigned((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutUSize(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysUSize(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundUSize(ends[0]), keyBoundUSize(ends[1]));
@@ -1016,6 +1105,7 @@ class RustHashSetTest {
             case "HashSet<usize>::remove" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); var r = v.remove(Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<usize>::take" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); var r = v.take(Long.parseLong(a[1])); return String.join("~", show(r), contents(v)); });
             case "HashSet<usize>::retain" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); v.retain(predUSize(a[1])); return String.join("~", contents(v)); });
+            case "HashSet<usize>::extract_if" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); var r = v.extractIf(predUSize(a[1])); return String.join("~", (walkSorted(r)), contents(v)); });
             case "HashSet<usize>::is_disjoint" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<usize>::is_subset" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<usize>::is_superset" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });

@@ -5,6 +5,7 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.std.collections.hash_set.HashSetDifference;
 import dev.rjc.rust.std.collections.hash_set.HashSetDrain;
+import dev.rjc.rust.std.collections.hash_set.HashSetExtractIf;
 import dev.rjc.rust.std.collections.hash_set.HashSetIntersection;
 import dev.rjc.rust.std.collections.hash_set.HashSetIntoIter;
 import dev.rjc.rust.std.collections.hash_set.HashSetIter;
@@ -252,6 +253,15 @@ public final class HashSetISize implements IntoIterator<Long, HashSetIntoIter<Lo
         int before = set.size();
         set.removeIf(value -> !f.test(value));
         growthLeft += before - set.size();
+    }
+
+    /**
+     * {@code std::collections::HashSet::extract_if}: {@code impl<T, S, A: Allocator> fn<F: FnMut(&T) -> bool>(&mut self, pred: F) -> std::collections::hash_set::ExtractIf<'_, T, F, A>}.
+     * <p>isize is 64 bits on every packaged target.
+     */
+    @Rust(value = "#extract_if", part = "HashSet<isize>", adapted = "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type")
+    public HashSetExtractIf<Long> extractIf(Predicate<Long> pred) {
+        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));
     }
 
     /**

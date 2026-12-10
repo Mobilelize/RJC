@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2819 | provided | has a Java counterpart (@Rust) |
+| 2860 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2909 | open | stable, safe, on every target, no Java counterpart yet |
+| 2868 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -27,15 +27,17 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 
 | Rust type | Stable members provided | All members provided |
 |---|---|---|
-| `alloc::collections::BTreeMap` | 30 of 31 | 30 of 37 |
-| `alloc::collections::BTreeSet` | 26 of 27 | 26 of 35 |
+| `alloc::collections::BTreeMap` | 31 of 31 | 31 of 37 |
+| `alloc::collections::BTreeSet` | 27 of 27 | 27 of 35 |
 | `alloc::collections::BinaryHeap` | 21 of 23 | 21 of 28 |
+| `alloc::collections::LinkedList` | 18 of 18 | 18 of 27 |
 | `alloc::collections::VecDeque` | 49 of 51 | 49 of 65 |
 | `alloc::collections::binary_heap::Drain` | 0 of 0 | 0 of 1 |
 | `alloc::collections::binary_heap::IntoIter` | 0 of 0 | 0 of 1 |
 | `alloc::collections::binary_heap::Iter` | 0 of 0 | 0 of 0 |
 | `alloc::collections::binary_heap::PeekMut` | 1 of 1 | 1 of 2 |
 | `alloc::collections::btree_map::Entry` | 8 of 9 | 8 of 9 |
+| `alloc::collections::btree_map::ExtractIf` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_map::IntoIter` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_map::IntoKeys` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_map::IntoValues` | 0 of 0 | 0 of 0 |
@@ -49,19 +51,26 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::collections::btree_map::Values` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_map::ValuesMut` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_set::Difference` | 0 of 0 | 0 of 0 |
+| `alloc::collections::btree_set::ExtractIf` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_set::Intersection` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_set::IntoIter` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_set::Iter` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_set::Range` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_set::SymmetricDifference` | 0 of 0 | 0 of 0 |
 | `alloc::collections::btree_set::Union` | 0 of 0 | 0 of 0 |
+| `alloc::collections::linked_list::ExtractIf` | 0 of 0 | 0 of 0 |
+| `alloc::collections::linked_list::IntoIter` | 0 of 0 | 0 of 0 |
+| `alloc::collections::linked_list::Iter` | 0 of 0 | 0 of 0 |
+| `alloc::collections::linked_list::IterMut` | 0 of 0 | 0 of 0 |
 | `alloc::collections::vec_deque::Drain` | 0 of 0 | 0 of 0 |
 | `alloc::collections::vec_deque::IntoIter` | 0 of 0 | 0 of 0 |
 | `alloc::collections::vec_deque::Iter` | 0 of 0 | 0 of 1 |
 | `alloc::collections::vec_deque::IterMut` | 0 of 0 | 0 of 3 |
 | `alloc::string::String` | 22 of 38 | 22 of 48 |
+| `alloc::vec::Drain` | 0 of 1 | 0 of 3 |
+| `alloc::vec::ExtractIf` | 0 of 0 | 0 of 1 |
 | `alloc::vec::IntoIter` | 0 of 2 | 0 of 3 |
-| `alloc::vec::Vec` | 24 of 44 | 24 of 66 |
+| `alloc::vec::Vec` | 32 of 44 | 32 of 66 |
 | `bool` | 1 of 2 | 1 of 4 |
 | `char` | 32 of 44 | 32 of 47 |
 | `core::char::ParseCharError` | 0 of 0 | 0 of 0 |
@@ -154,10 +163,11 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `i8` | 112 of 118 | 112 of 142 |
 | `isize` | 112 of 118 | 112 of 142 |
 | `slice` | 64 of 119 | 64 of 148 |
-| `std::collections::HashMap` | 26 of 33 | 26 of 38 |
-| `std::collections::HashSet` | 25 of 30 | 25 of 37 |
+| `std::collections::HashMap` | 27 of 33 | 27 of 38 |
+| `std::collections::HashSet` | 26 of 30 | 26 of 37 |
 | `std::collections::hash_map::Drain` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_map::Entry` | 8 of 9 | 8 of 9 |
+| `std::collections::hash_map::ExtractIf` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_map::IntoIter` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_map::IntoKeys` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_map::IntoValues` | 0 of 0 | 0 of 0 |
@@ -170,6 +180,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `std::collections::hash_map::ValuesMut` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Difference` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Drain` | 0 of 0 | 0 of 0 |
+| `std::collections::hash_set::ExtractIf` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Intersection` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::IntoIter` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_set::Iter` | 0 of 0 | 0 of 0 |
@@ -239,6 +250,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.BTreeMapU64.Long` | part: BTreeMap<u64> |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.BTreeMapU8.Byte` | part: BTreeMap<u8> |
 | `alloc::collections::BTreeMap::entry` | `dev.rjc.rust.alloc.collections.BTreeMapUSize.Long` | part: BTreeMap<usize> |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapI16.Short` | part: BTreeMap<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapI32.Integer` | part: BTreeMap<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapI64.Long` | part: BTreeMap<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapI8.Byte` | part: BTreeMap<i8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapISize.Long` | part: BTreeMap<isize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapU16.Character` | part: BTreeMap<u16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapU32.Integer` | part: BTreeMap<u32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapU64.Long` | part: BTreeMap<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapU8.Byte` | part: BTreeMap<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::BTreeMap::extract_if` | `dev.rjc.rust.alloc.collections.BTreeMapUSize.Long` | part: BTreeMap<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.BTreeMapI16.Short` | part: BTreeMap<i16> |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.BTreeMapI32.Integer` | part: BTreeMap<i32> |
 | `alloc::collections::BTreeMap::first_entry` | `dev.rjc.rust.alloc.collections.BTreeMapI64.Long` | part: BTreeMap<i64> |
@@ -549,6 +570,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.BTreeSetU64.difference` | part: BTreeSet<u64>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.BTreeSetU8.difference` | part: BTreeSet<u8>; adapted: the other set is a BTreeSet of the same element type: this class |
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.BTreeSetUSize.difference` | part: BTreeSet<usize>; adapted: the other set is a BTreeSet of the same element type: this class |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetI16.extractIf` | part: BTreeSet<i16>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetI32.extractIf` | part: BTreeSet<i32>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetI64.extractIf` | part: BTreeSet<i64>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetI8.extractIf` | part: BTreeSet<i8>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetISize.extractIf` | part: BTreeSet<isize>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetU16.extractIf` | part: BTreeSet<u16>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetU32.extractIf` | part: BTreeSet<u32>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetU64.extractIf` | part: BTreeSet<u64>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetU8.extractIf` | part: BTreeSet<u8>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetUSize.extractIf` | part: BTreeSet<usize>; adapted: Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.BTreeSetI16.first` | part: BTreeSet<i16> |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.BTreeSetI32.first` | part: BTreeSet<i32> |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.BTreeSetI64.first` | part: BTreeSet<i64> |
@@ -989,6 +1020,234 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapU64.withCapacity` | part: BinaryHeap<u64> |
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapU8.withCapacity` | part: BinaryHeap<u8> |
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapUSize.withCapacity` | part: BinaryHeap<usize> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListF32` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListF64` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListI16` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListI32` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListI64` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListI8` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListISize` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListU16` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListU32` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListU64` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListU8` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList` | `dev.rjc.rust.alloc.collections.LinkedListUSize` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListF32.append` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListF64.append` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListI16.append` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListI32.append` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListI64.append` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListI8.append` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListISize.append` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListU16.append` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListU32.append` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListU64.append` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListU8.append` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListUSize.append` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListF32.back` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListF64.back` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListI16.back` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListI32.back` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListI64.back` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListI8.back` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListISize.back` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListU16.back` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListU32.back` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListU64.back` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListU8.back` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListUSize.back` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListF32.backMut` | part: LinkedList<f32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListF64.backMut` | part: LinkedList<f64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListI16.backMut` | part: LinkedList<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListI32.backMut` | part: LinkedList<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListI64.backMut` | part: LinkedList<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListI8.backMut` | part: LinkedList<i8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListISize.backMut` | part: LinkedList<isize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListU16.backMut` | part: LinkedList<u16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListU32.backMut` | part: LinkedList<u32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListU64.backMut` | part: LinkedList<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListU8.backMut` | part: LinkedList<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListUSize.backMut` | part: LinkedList<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListF32.clear` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListF64.clear` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListI16.clear` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListI32.clear` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListI64.clear` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListI8.clear` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListISize.clear` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListU16.clear` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListU32.clear` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListU64.clear` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListU8.clear` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListUSize.clear` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListF32.contains` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListF64.contains` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListI16.contains` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListI32.contains` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListI64.contains` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListI8.contains` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListISize.contains` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListU16.contains` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListU32.contains` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListU64.contains` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListU8.contains` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListUSize.contains` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListF32.extractIf` | part: LinkedList<f32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListF64.extractIf` | part: LinkedList<f64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListI16.extractIf` | part: LinkedList<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListI32.extractIf` | part: LinkedList<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListI64.extractIf` | part: LinkedList<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListI8.extractIf` | part: LinkedList<i8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListISize.extractIf` | part: LinkedList<isize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListU16.extractIf` | part: LinkedList<u16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListU32.extractIf` | part: LinkedList<u32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListU64.extractIf` | part: LinkedList<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListU8.extractIf` | part: LinkedList<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListUSize.extractIf` | part: LinkedList<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListF32.front` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListF64.front` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListI16.front` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListI32.front` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListI64.front` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListI8.front` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListISize.front` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListU16.front` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListU32.front` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListU64.front` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListU8.front` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListUSize.front` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListF32.frontMut` | part: LinkedList<f32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListF64.frontMut` | part: LinkedList<f64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListI16.frontMut` | part: LinkedList<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListI32.frontMut` | part: LinkedList<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListI64.frontMut` | part: LinkedList<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListI8.frontMut` | part: LinkedList<i8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListISize.frontMut` | part: LinkedList<isize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListU16.frontMut` | part: LinkedList<u16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListU32.frontMut` | part: LinkedList<u32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListU64.frontMut` | part: LinkedList<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListU8.frontMut` | part: LinkedList<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListUSize.frontMut` | part: LinkedList<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListF32.isEmpty` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListF64.isEmpty` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListI16.isEmpty` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListI32.isEmpty` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListI64.isEmpty` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListI8.isEmpty` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListISize.isEmpty` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListU16.isEmpty` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListU32.isEmpty` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListU64.isEmpty` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListU8.isEmpty` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListUSize.isEmpty` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListF32.iter` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListF64.iter` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListI16.iter` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListI32.iter` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListI64.iter` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListI8.iter` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListISize.iter` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListU16.iter` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListU32.iter` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListU64.iter` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListU8.iter` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListUSize.iter` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListF32.iterMut` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListF64.iterMut` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListI16.iterMut` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListI32.iterMut` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListI64.iterMut` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListI8.iterMut` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListISize.iterMut` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListU16.iterMut` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListU32.iterMut` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListU64.iterMut` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListU8.iterMut` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListUSize.iterMut` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListF32.len` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListF64.len` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListI16.len` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListI32.len` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListI64.len` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListI8.len` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListISize.len` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListU16.len` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListU32.len` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListU64.len` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListU8.len` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListUSize.len` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListF32.LinkedListF32` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListF64.LinkedListF64` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListI16.LinkedListI16` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListI32.LinkedListI32` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListI64.LinkedListI64` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListI8.LinkedListI8` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListISize.LinkedListISize` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListU16.LinkedListU16` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListU32.LinkedListU32` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListU64.LinkedListU64` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListU8.LinkedListU8` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListUSize.LinkedListUSize` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListF32.popBack` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListF64.popBack` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListI16.popBack` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListI32.popBack` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListI64.popBack` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListI8.popBack` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListISize.popBack` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListU16.popBack` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListU32.popBack` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListU64.popBack` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListU8.popBack` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListUSize.popBack` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListF32.popFront` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListF64.popFront` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListI16.popFront` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListI32.popFront` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListI64.popFront` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListI8.popFront` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListISize.popFront` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListU16.popFront` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListU32.popFront` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListU64.popFront` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListU8.popFront` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListUSize.popFront` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListF32.pushBack` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListF64.pushBack` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListI16.pushBack` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListI32.pushBack` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListI64.pushBack` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListI8.pushBack` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListISize.pushBack` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListU16.pushBack` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListU32.pushBack` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListU64.pushBack` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListU8.pushBack` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListUSize.pushBack` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListF32.pushFront` | part: LinkedList<f32> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListF64.pushFront` | part: LinkedList<f64> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListI16.pushFront` | part: LinkedList<i16> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListI32.pushFront` | part: LinkedList<i32> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListI64.pushFront` | part: LinkedList<i64> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListI8.pushFront` | part: LinkedList<i8> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListISize.pushFront` | part: LinkedList<isize> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListU16.pushFront` | part: LinkedList<u16> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListU32.pushFront` | part: LinkedList<u32> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListU64.pushFront` | part: LinkedList<u64> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListU8.pushFront` | part: LinkedList<u8> |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListUSize.pushFront` | part: LinkedList<usize> |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListF32.splitOff` | part: LinkedList<f32>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListF64.splitOff` | part: LinkedList<f64>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListI16.splitOff` | part: LinkedList<i16>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListI32.splitOff` | part: LinkedList<i32>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListI64.splitOff` | part: LinkedList<i64>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListI8.splitOff` | part: LinkedList<i8>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListISize.splitOff` | part: LinkedList<isize>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU16.splitOff` | part: LinkedList<u16>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU32.splitOff` | part: LinkedList<u32>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU64.splitOff` | part: LinkedList<u64>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU8.splitOff` | part: LinkedList<u8>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListUSize.splitOff` | part: LinkedList<usize>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
 | `alloc::collections::VecDeque` | `dev.rjc.rust.alloc.collections.VecDequeF32` | part: VecDeque<f32> |
 | `alloc::collections::VecDeque` | `dev.rjc.rust.alloc.collections.VecDequeF64` | part: VecDeque<f64> |
 | `alloc::collections::VecDeque` | `dev.rjc.rust.alloc.collections.VecDequeI16` | part: VecDeque<i16> |
@@ -1601,6 +1860,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::btree_map::Entry::or_insert` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry.orInsert` | adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::btree_map::Entry::or_insert_with` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry.orInsertWith` | adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::collections::btree_map::Entry::or_insert_with_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry.orInsertWithKey` | adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::collections::btree_map::ExtractIf` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_map::IntoIter` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_map::IntoKeys` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_map::IntoValues` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -1625,12 +1885,17 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::btree_map::Values` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_map::ValuesMut` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_set::Difference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `alloc::collections::btree_set::ExtractIf` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_set::Intersection` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_set::IntoIter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_set::Iter` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_set::Range` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_set::SymmetricDifference` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::btree_set::Union` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `alloc::collections::linked_list::ExtractIf` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `alloc::collections::linked_list::IntoIter` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `alloc::collections::linked_list::Iter` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `alloc::collections::linked_list::IterMut` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::vec_deque::Drain` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::vec_deque::IntoIter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::vec_deque::Iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -1658,6 +1923,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::string::String::split_off` | `dev.rjc.rust.alloc.string.RustString.splitOff` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
 | `alloc::string::String::truncate` | `dev.rjc.rust.alloc.string.RustString.truncate` |  |
 | `alloc::string::String::with_capacity` | `dev.rjc.rust.alloc.string.RustString.withCapacity` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
+| `alloc::vec::Drain` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `alloc::vec::ExtractIf` | `dev.rjc.rust.alloc.vec.VecExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterF32` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterF64` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
 | `alloc::vec::IntoIter` | `dev.rjc.rust.alloc.vec.IntoIterI16` | adapted: Java has no associated type: the item is the boxed element type; tagged more than once; give each a part |
@@ -1754,6 +2021,42 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::dedup` | `dev.rjc.rust.alloc.vec.VecU64.dedup` | part: Vec<u64> |
 | `alloc::vec::Vec::dedup` | `dev.rjc.rust.alloc.vec.VecU8.dedup` | part: Vec<u8> |
 | `alloc::vec::Vec::dedup` | `dev.rjc.rust.alloc.vec.VecUSize.dedup` | part: Vec<usize> |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecF32.dedupBy` | part: Vec<f32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecF64.dedupBy` | part: Vec<f64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecI16.dedupBy` | part: Vec<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecI32.dedupBy` | part: Vec<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecI64.dedupBy` | part: Vec<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecI8.dedupBy` | part: Vec<i8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecISize.dedupBy` | part: Vec<isize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecU16.dedupBy` | part: Vec<u16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecU32.dedupBy` | part: Vec<u32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecU64.dedupBy` | part: Vec<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecU8.dedupBy` | part: Vec<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecUSize.dedupBy` | part: Vec<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecF32.dedupByKey` | part: Vec<f32>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecF64.dedupByKey` | part: Vec<f64>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecI16.dedupByKey` | part: Vec<i16>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecI32.dedupByKey` | part: Vec<i32>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecI64.dedupByKey` | part: Vec<i64>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecI8.dedupByKey` | part: Vec<i8>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecISize.dedupByKey` | part: Vec<isize>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecU16.dedupByKey` | part: Vec<u16>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecU32.dedupByKey` | part: Vec<u32>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecU64.dedupByKey` | part: Vec<u64>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecU8.dedupByKey` | part: Vec<u8>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecUSize.dedupByKey` | part: Vec<usize>; adapted: K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecF32.drain` | part: Vec<f32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecF64.drain` | part: Vec<f64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecI16.drain` | part: Vec<i16>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecI32.drain` | part: Vec<i32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecI64.drain` | part: Vec<i64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecI8.drain` | part: Vec<i8>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecISize.drain` | part: Vec<isize>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecU16.drain` | part: Vec<u16>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecU32.drain` | part: Vec<u32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecU64.drain` | part: Vec<u64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecU8.drain` | part: Vec<u8>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecUSize.drain` | part: Vec<usize>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecF32.extendFromSlice` | part: Vec<f32> |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecF64.extendFromSlice` | part: Vec<f64> |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecI16.extendFromSlice` | part: Vec<i16> |
@@ -1766,6 +2069,30 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecU64.extendFromSlice` | part: Vec<u64> |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecU8.extendFromSlice` | part: Vec<u8> |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecUSize.extendFromSlice` | part: Vec<usize> |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecF32.extendFromWithin` | part: Vec<f32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecF64.extendFromWithin` | part: Vec<f64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecI16.extendFromWithin` | part: Vec<i16>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecI32.extendFromWithin` | part: Vec<i32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecI64.extendFromWithin` | part: Vec<i64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecI8.extendFromWithin` | part: Vec<i8>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecISize.extendFromWithin` | part: Vec<isize>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecU16.extendFromWithin` | part: Vec<u16>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecU32.extendFromWithin` | part: Vec<u32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecU64.extendFromWithin` | part: Vec<u64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecU8.extendFromWithin` | part: Vec<u8>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecUSize.extendFromWithin` | part: Vec<usize>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecF32.extractIf` | part: Vec<f32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecF64.extractIf` | part: Vec<f64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecI16.extractIf` | part: Vec<i16>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecI32.extractIf` | part: Vec<i32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecI64.extractIf` | part: Vec<i64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecI8.extractIf` | part: Vec<i8>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecISize.extractIf` | part: Vec<isize>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecU16.extractIf` | part: Vec<u16>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecU32.extractIf` | part: Vec<u32>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecU64.extractIf` | part: Vec<u64>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecU8.extractIf` | part: Vec<u8>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecUSize.extractIf` | part: Vec<usize>; adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::vec::Vec::insert` | `dev.rjc.rust.alloc.vec.VecF32.insert` | part: Vec<f32> |
 | `alloc::vec::Vec::insert` | `dev.rjc.rust.alloc.vec.VecF64.insert` | part: Vec<f64> |
 | `alloc::vec::Vec::insert` | `dev.rjc.rust.alloc.vec.VecI16.insert` | part: Vec<i16> |
@@ -1826,6 +2153,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::pop` | `dev.rjc.rust.alloc.vec.VecU64.pop` | part: Vec<u64> |
 | `alloc::vec::Vec::pop` | `dev.rjc.rust.alloc.vec.VecU8.pop` | part: Vec<u8> |
 | `alloc::vec::Vec::pop` | `dev.rjc.rust.alloc.vec.VecUSize.pop` | part: Vec<usize> |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecF32.popIf` | part: Vec<f32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecF64.popIf` | part: Vec<f64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecI16.popIf` | part: Vec<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecI32.popIf` | part: Vec<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecI64.popIf` | part: Vec<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecI8.popIf` | part: Vec<i8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecISize.popIf` | part: Vec<isize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecU16.popIf` | part: Vec<u16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecU32.popIf` | part: Vec<u32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecU64.popIf` | part: Vec<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecU8.popIf` | part: Vec<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecUSize.popIf` | part: Vec<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::vec::Vec::push` | `dev.rjc.rust.alloc.vec.VecF32.push` | part: Vec<f32> |
 | `alloc::vec::Vec::push` | `dev.rjc.rust.alloc.vec.VecF64.push` | part: Vec<f64> |
 | `alloc::vec::Vec::push` | `dev.rjc.rust.alloc.vec.VecI16.push` | part: Vec<i16> |
@@ -1886,6 +2225,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::resize` | `dev.rjc.rust.alloc.vec.VecU64.resize` | part: Vec<u64> |
 | `alloc::vec::Vec::resize` | `dev.rjc.rust.alloc.vec.VecU8.resize` | part: Vec<u8> |
 | `alloc::vec::Vec::resize` | `dev.rjc.rust.alloc.vec.VecUSize.resize` | part: Vec<usize> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecF32.resizeWith` | part: Vec<f32> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecF64.resizeWith` | part: Vec<f64> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecI16.resizeWith` | part: Vec<i16> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecI32.resizeWith` | part: Vec<i32> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecI64.resizeWith` | part: Vec<i64> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecI8.resizeWith` | part: Vec<i8> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecISize.resizeWith` | part: Vec<isize> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecU16.resizeWith` | part: Vec<u16> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecU32.resizeWith` | part: Vec<u32> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecU64.resizeWith` | part: Vec<u64> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecU8.resizeWith` | part: Vec<u8> |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecUSize.resizeWith` | part: Vec<usize> |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecF32.retain` | part: Vec<f32> |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecF64.retain` | part: Vec<f64> |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecI16.retain` | part: Vec<i16> |
@@ -1898,6 +2249,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecU64.retain` | part: Vec<u64> |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecU8.retain` | part: Vec<u8> |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecUSize.retain` | part: Vec<usize> |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecF32.retainMut` | part: Vec<f32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecF64.retainMut` | part: Vec<f64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecI16.retainMut` | part: Vec<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecI32.retainMut` | part: Vec<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecI64.retainMut` | part: Vec<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecI8.retainMut` | part: Vec<i8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecISize.retainMut` | part: Vec<isize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecU16.retainMut` | part: Vec<u16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecU32.retainMut` | part: Vec<u32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecU64.retainMut` | part: Vec<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecU8.retainMut` | part: Vec<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecUSize.retainMut` | part: Vec<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `alloc::vec::Vec::shrink_to` | `dev.rjc.rust.alloc.vec.VecF32.shrinkTo` | part: Vec<f32> |
 | `alloc::vec::Vec::shrink_to` | `dev.rjc.rust.alloc.vec.VecF64.shrinkTo` | part: Vec<f64> |
 | `alloc::vec::Vec::shrink_to` | `dev.rjc.rust.alloc.vec.VecI16.shrinkTo` | part: Vec<i16> |
@@ -3081,6 +3444,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU64.nextBack` | part: core::slice::Iter<u64>; adapted: the item is a &u64, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterU8.nextBack` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.IterUSize.nextBack` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.nextBack` | part: linked_list::IntoIter |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.nextBack` | part: linked_list::Iter |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.nextBack` | part: linked_list::IterMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | part: vec::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.nextBack` | part: vec_deque::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.nextBack` | part: vec_deque::IntoIter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.nextBack` | part: vec_deque::Iter |
@@ -3171,6 +3538,10 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain.len` | part: hash_set::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter.len` | part: hash_set::IntoIter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.len` | part: hash_set::Iter |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.len` | part: linked_list::IntoIter |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.len` | part: linked_list::Iter |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.len` | part: linked_list::IterMut |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecDrain.len` | part: vec::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.len` | part: vec_deque::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.len` | part: vec_deque::IntoIter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.len` | part: vec_deque::Iter |
@@ -3270,6 +3641,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.HashSetU8.intoIter` | part: HashSet<u8>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.std.collections.HashSetUSize.intoIter` | part: HashSet<usize>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.Iterator.intoIter` | part: I; adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListF32.intoIter` | part: LinkedList<f32>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListF64.intoIter` | part: LinkedList<f64>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListI16.intoIter` | part: LinkedList<i16>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListI32.intoIter` | part: LinkedList<i32>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListI64.intoIter` | part: LinkedList<i64>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListI8.intoIter` | part: LinkedList<i8>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListISize.intoIter` | part: LinkedList<isize>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU16.intoIter` | part: LinkedList<u16>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU32.intoIter` | part: LinkedList<u32>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU64.intoIter` | part: LinkedList<u64>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU8.intoIter` | part: LinkedList<u8>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListUSize.intoIter` | part: LinkedList<usize>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecF32.intoIter` | part: Vec<f32>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecF64.intoIter` | part: Vec<f64>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI16.intoIter` | part: Vec<i16>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
@@ -3835,6 +4218,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.next` | part: binary_heap::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.next` | part: binary_heap::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.next` | part: binary_heap::Iter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapExtractIf.K` | part: btree_map::ExtractIf |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter.K` | part: btree_map::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys.next` | part: btree_map::IntoKeys |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues.next` | part: btree_map::IntoValues |
@@ -3846,6 +4230,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.next` | part: btree_map::Values |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.next` | part: btree_map::ValuesMut |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference.next` | part: btree_set::Difference |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf.next` | part: btree_set::ExtractIf |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection.next` | part: btree_set::Intersection |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.next` | part: btree_set::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.next` | part: btree_set::Iter |
@@ -3865,6 +4250,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterU8.next` | part: core::slice::Iter<u8>; adapted: the item is a &u8, returned or passed by value |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.IterUSize.next` | part: core::slice::Iter<usize>; adapted: the item is a &usize, returned or passed by value |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain.K` | part: hash_map::Drain |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf.K` | part: hash_map::ExtractIf |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter.K` | part: hash_map::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys.next` | part: hash_map::IntoKeys |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoValues.next` | part: hash_map::IntoValues |
@@ -3875,11 +4261,18 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut.next` | part: hash_map::ValuesMut |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetDifference.next` | part: hash_set::Difference |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain.next` | part: hash_set::Drain |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf.next` | part: hash_set::ExtractIf |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIntersection.next` | part: hash_set::Intersection |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter.next` | part: hash_set::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.next` | part: hash_set::Iter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference.next` | part: hash_set::SymmetricDifference |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion.next` | part: hash_set::Union |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf.next` | part: linked_list::ExtractIf |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.next` | part: linked_list::IntoIter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.next` | part: linked_list::Iter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.next` | part: linked_list::IterMut |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | part: vec::Drain |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | part: vec::ExtractIf |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.next` | part: vec_deque::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.next` | part: vec_deque::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.next` | part: vec_deque::Iter |
@@ -7750,6 +8143,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.HashMapU64.Long` | part: HashMap<u64> |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.HashMapU8.Byte` | part: HashMap<u8> |
 | `std::collections::HashMap::entry` | `dev.rjc.rust.std.collections.HashMapUSize.Long` | part: HashMap<usize> |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapI16.Short` | part: HashMap<i16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapI32.Integer` | part: HashMap<i32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapI64.Long` | part: HashMap<i64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapI8.Byte` | part: HashMap<i8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapISize.Long` | part: HashMap<isize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapU16.Character` | part: HashMap<u16>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapU32.Integer` | part: HashMap<u32>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapU64.Long` | part: HashMap<u64>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapU8.Byte` | part: HashMap<u8>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::HashMap::extract_if` | `dev.rjc.rust.std.collections.HashMapUSize.Long` | part: HashMap<usize>; adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapI16.get` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapI32.get` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapI64.get` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -8020,6 +8423,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.HashSetU64.drain` | part: HashSet<u64>; adapted: the allocator is the global one: Drain has no allocator parameter here |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.HashSetU8.drain` | part: HashSet<u8>; adapted: the allocator is the global one: Drain has no allocator parameter here |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.HashSetUSize.drain` | part: HashSet<usize>; adapted: the allocator is the global one: Drain has no allocator parameter here |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetI16.extractIf` | part: HashSet<i16>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetI32.extractIf` | part: HashSet<i32>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetI64.extractIf` | part: HashSet<i64>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetI8.extractIf` | part: HashSet<i8>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetISize.extractIf` | part: HashSet<isize>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetU16.extractIf` | part: HashSet<u16>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetU32.extractIf` | part: HashSet<u32>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetU64.extractIf` | part: HashSet<u64>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetU8.extractIf` | part: HashSet<u8>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetUSize.extractIf` | part: HashSet<usize>; adapted: ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.HashSetI16.get` | part: HashSet<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.HashSetI32.get` | part: HashSet<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.HashSetI64.get` | part: HashSet<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -8230,6 +8643,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_map::Entry::or_insert` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.orInsert` | adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::hash_map::Entry::or_insert_with` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.orInsertWith` | adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
 | `std::collections::hash_map::Entry::or_insert_with_key` | `dev.rjc.rust.std.collections.hash_map.HashMapEntry.orInsertWithKey` | adapted: a &mut to a value is a Place, which reads and writes it: Java has no reference to it |
+| `std::collections::hash_map::ExtractIf` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_map::IntoIter` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_map::IntoKeys` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_map::IntoValues` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -8253,6 +8667,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_map::ValuesMut` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Difference` | `dev.rjc.rust.std.collections.hash_set.HashSetDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Drain` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `std::collections::hash_set::ExtractIf` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Intersection` | `dev.rjc.rust.std.collections.hash_set.HashSetIntersection` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::IntoIter` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Iter` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -9119,6 +9534,16 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.BTreeSetU64.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Long>(BTreeSetU64)` | differs, stated |
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.BTreeSetU8.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Byte>(BTreeSetU8)` | differs, stated |
 | `alloc::collections::BTreeSet::difference` | `dev.rjc.rust.alloc.collections.BTreeSetUSize.difference` | `no rule: BTreeSet: no Java class is tagged for this Rust type` | `BTreeSetDifference<Long>(BTreeSetUSize)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetI16.extractIf` | `BTreeSetExtractIf<Short, R, Predicate<Short>, A>(R, Predicate<Short>)` | `BTreeSetExtractIf<Short>(Tuple2<Bound<Short>,Bound<Short>>, Predicate<Short>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetI32.extractIf` | `BTreeSetExtractIf<Integer, R, Predicate<Integer>, A>(R, Predicate<Integer>)` | `BTreeSetExtractIf<Integer>(Tuple2<Bound<Integer>,Bound<Integer>>, Predicate<Integer>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetI64.extractIf` | `BTreeSetExtractIf<Long, R, Predicate<Long>, A>(R, Predicate<Long>)` | `BTreeSetExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Long>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetI8.extractIf` | `BTreeSetExtractIf<Byte, R, Predicate<Byte>, A>(R, Predicate<Byte>)` | `BTreeSetExtractIf<Byte>(Tuple2<Bound<Byte>,Bound<Byte>>, Predicate<Byte>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetISize.extractIf` | `BTreeSetExtractIf<Long, R, Predicate<Long>, A>(R, Predicate<Long>)` | `BTreeSetExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Long>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetU16.extractIf` | `BTreeSetExtractIf<Character, R, Predicate<Character>, A>(R, Predicate<Character>)` | `BTreeSetExtractIf<Character>(Tuple2<Bound<Character>,Bound<Character>>, Predicate<Character>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetU32.extractIf` | `BTreeSetExtractIf<Integer, R, Predicate<Integer>, A>(R, Predicate<Integer>)` | `BTreeSetExtractIf<Integer>(Tuple2<Bound<Integer>,Bound<Integer>>, Predicate<Integer>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetU64.extractIf` | `BTreeSetExtractIf<Long, R, Predicate<Long>, A>(R, Predicate<Long>)` | `BTreeSetExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Long>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetU8.extractIf` | `BTreeSetExtractIf<Byte, R, Predicate<Byte>, A>(R, Predicate<Byte>)` | `BTreeSetExtractIf<Byte>(Tuple2<Bound<Byte>,Bound<Byte>>, Predicate<Byte>)` | differs, stated |
+| `alloc::collections::BTreeSet::extract_if` | `dev.rjc.rust.alloc.collections.BTreeSetUSize.extractIf` | `BTreeSetExtractIf<Long, R, Predicate<Long>, A>(R, Predicate<Long>)` | `BTreeSetExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Long>)` | differs, stated |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.BTreeSetI16.first` | `Option<Short>()` | `Option<Short>()` | same |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.BTreeSetI32.first` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `alloc::collections::BTreeSet::first` | `dev.rjc.rust.alloc.collections.BTreeSetI64.first` | `Option<Long>()` | `Option<Long>()` | same |
@@ -9549,6 +9974,222 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapU64.withCapacity` | `BinaryHeapU64(long)` | `BinaryHeapU64(long)` | same |
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapU8.withCapacity` | `BinaryHeapU8(long)` | `BinaryHeapU8(long)` | same |
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapUSize.withCapacity` | `BinaryHeapUSize(long)` | `BinaryHeapUSize(long)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListF32.append` | `void(LinkedListF32)` | `void(LinkedListF32)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListF64.append` | `void(LinkedListF64)` | `void(LinkedListF64)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListI16.append` | `void(LinkedListI16)` | `void(LinkedListI16)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListI32.append` | `void(LinkedListI32)` | `void(LinkedListI32)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListI64.append` | `void(LinkedListI64)` | `void(LinkedListI64)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListI8.append` | `void(LinkedListI8)` | `void(LinkedListI8)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListISize.append` | `void(LinkedListISize)` | `void(LinkedListISize)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListU16.append` | `void(LinkedListU16)` | `void(LinkedListU16)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListU32.append` | `void(LinkedListU32)` | `void(LinkedListU32)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListU64.append` | `void(LinkedListU64)` | `void(LinkedListU64)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListU8.append` | `void(LinkedListU8)` | `void(LinkedListU8)` | same |
+| `alloc::collections::LinkedList::append` | `dev.rjc.rust.alloc.collections.LinkedListUSize.append` | `void(LinkedListUSize)` | `void(LinkedListUSize)` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListF32.back` | `Option<Float>()` | `Option<Float>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListF64.back` | `Option<Double>()` | `Option<Double>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListI16.back` | `Option<Short>()` | `Option<Short>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListI32.back` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListI64.back` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListI8.back` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListISize.back` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListU16.back` | `Option<Character>()` | `Option<Character>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListU32.back` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListU64.back` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListU8.back` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `alloc::collections::LinkedList::back` | `dev.rjc.rust.alloc.collections.LinkedListUSize.back` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListF32.backMut` | `Option<Float>()` | `Option<Place<Float>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListF64.backMut` | `Option<Double>()` | `Option<Place<Double>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListI16.backMut` | `Option<Short>()` | `Option<Place<Short>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListI32.backMut` | `Option<Integer>()` | `Option<Place<Integer>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListI64.backMut` | `Option<Long>()` | `Option<Place<Long>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListI8.backMut` | `Option<Byte>()` | `Option<Place<Byte>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListISize.backMut` | `Option<Long>()` | `Option<Place<Long>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListU16.backMut` | `Option<Character>()` | `Option<Place<Character>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListU32.backMut` | `Option<Integer>()` | `Option<Place<Integer>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListU64.backMut` | `Option<Long>()` | `Option<Place<Long>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListU8.backMut` | `Option<Byte>()` | `Option<Place<Byte>>()` | differs, stated |
+| `alloc::collections::LinkedList::back_mut` | `dev.rjc.rust.alloc.collections.LinkedListUSize.backMut` | `Option<Long>()` | `Option<Place<Long>>()` | differs, stated |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListF32.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListF64.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListI16.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListI32.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListI64.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListI8.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListISize.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListU16.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListU32.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListU64.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListU8.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::clear` | `dev.rjc.rust.alloc.collections.LinkedListUSize.clear` | `void()` | `void()` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListF32.contains` | `boolean(float)` | `boolean(float)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListF64.contains` | `boolean(double)` | `boolean(double)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListI16.contains` | `boolean(short)` | `boolean(short)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListI32.contains` | `boolean(int)` | `boolean(int)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListI64.contains` | `boolean(long)` | `boolean(long)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListI8.contains` | `boolean(byte)` | `boolean(byte)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListISize.contains` | `boolean(long)` | `boolean(long)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListU16.contains` | `boolean(char)` | `boolean(char)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListU32.contains` | `boolean(int)` | `boolean(int)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListU64.contains` | `boolean(long)` | `boolean(long)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListU8.contains` | `boolean(byte)` | `boolean(byte)` | same |
+| `alloc::collections::LinkedList::contains` | `dev.rjc.rust.alloc.collections.LinkedListUSize.contains` | `boolean(long)` | `boolean(long)` | same |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListF32.extractIf` | `LinkedListExtractIf<Float, Predicate<Float>, A>(Predicate<Float>)` | `LinkedListExtractIf<Float>(Predicate<Place<Float>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListF64.extractIf` | `LinkedListExtractIf<Double, Predicate<Double>, A>(Predicate<Double>)` | `LinkedListExtractIf<Double>(Predicate<Place<Double>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListI16.extractIf` | `LinkedListExtractIf<Short, Predicate<Short>, A>(Predicate<Short>)` | `LinkedListExtractIf<Short>(Predicate<Place<Short>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListI32.extractIf` | `LinkedListExtractIf<Integer, Predicate<Integer>, A>(Predicate<Integer>)` | `LinkedListExtractIf<Integer>(Predicate<Place<Integer>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListI64.extractIf` | `LinkedListExtractIf<Long, Predicate<Long>, A>(Predicate<Long>)` | `LinkedListExtractIf<Long>(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListI8.extractIf` | `LinkedListExtractIf<Byte, Predicate<Byte>, A>(Predicate<Byte>)` | `LinkedListExtractIf<Byte>(Predicate<Place<Byte>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListISize.extractIf` | `LinkedListExtractIf<Long, Predicate<Long>, A>(Predicate<Long>)` | `LinkedListExtractIf<Long>(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListU16.extractIf` | `LinkedListExtractIf<Character, Predicate<Character>, A>(Predicate<Character>)` | `LinkedListExtractIf<Character>(Predicate<Place<Character>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListU32.extractIf` | `LinkedListExtractIf<Integer, Predicate<Integer>, A>(Predicate<Integer>)` | `LinkedListExtractIf<Integer>(Predicate<Place<Integer>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListU64.extractIf` | `LinkedListExtractIf<Long, Predicate<Long>, A>(Predicate<Long>)` | `LinkedListExtractIf<Long>(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListU8.extractIf` | `LinkedListExtractIf<Byte, Predicate<Byte>, A>(Predicate<Byte>)` | `LinkedListExtractIf<Byte>(Predicate<Place<Byte>>)` | differs, stated |
+| `alloc::collections::LinkedList::extract_if` | `dev.rjc.rust.alloc.collections.LinkedListUSize.extractIf` | `LinkedListExtractIf<Long, Predicate<Long>, A>(Predicate<Long>)` | `LinkedListExtractIf<Long>(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListF32.front` | `Option<Float>()` | `Option<Float>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListF64.front` | `Option<Double>()` | `Option<Double>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListI16.front` | `Option<Short>()` | `Option<Short>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListI32.front` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListI64.front` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListI8.front` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListISize.front` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListU16.front` | `Option<Character>()` | `Option<Character>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListU32.front` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListU64.front` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListU8.front` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `alloc::collections::LinkedList::front` | `dev.rjc.rust.alloc.collections.LinkedListUSize.front` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListF32.frontMut` | `Option<Float>()` | `Option<Place<Float>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListF64.frontMut` | `Option<Double>()` | `Option<Place<Double>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListI16.frontMut` | `Option<Short>()` | `Option<Place<Short>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListI32.frontMut` | `Option<Integer>()` | `Option<Place<Integer>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListI64.frontMut` | `Option<Long>()` | `Option<Place<Long>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListI8.frontMut` | `Option<Byte>()` | `Option<Place<Byte>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListISize.frontMut` | `Option<Long>()` | `Option<Place<Long>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListU16.frontMut` | `Option<Character>()` | `Option<Place<Character>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListU32.frontMut` | `Option<Integer>()` | `Option<Place<Integer>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListU64.frontMut` | `Option<Long>()` | `Option<Place<Long>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListU8.frontMut` | `Option<Byte>()` | `Option<Place<Byte>>()` | differs, stated |
+| `alloc::collections::LinkedList::front_mut` | `dev.rjc.rust.alloc.collections.LinkedListUSize.frontMut` | `Option<Long>()` | `Option<Place<Long>>()` | differs, stated |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListF32.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListF64.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListI16.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListI32.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListI64.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListI8.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListISize.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListU16.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListU32.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListU64.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListU8.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::is_empty` | `dev.rjc.rust.alloc.collections.LinkedListUSize.isEmpty` | `boolean()` | `boolean()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListF32.iter` | `LinkedListIter<Float>()` | `LinkedListIter<Float>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListF64.iter` | `LinkedListIter<Double>()` | `LinkedListIter<Double>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListI16.iter` | `LinkedListIter<Short>()` | `LinkedListIter<Short>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListI32.iter` | `LinkedListIter<Integer>()` | `LinkedListIter<Integer>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListI64.iter` | `LinkedListIter<Long>()` | `LinkedListIter<Long>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListI8.iter` | `LinkedListIter<Byte>()` | `LinkedListIter<Byte>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListISize.iter` | `LinkedListIter<Long>()` | `LinkedListIter<Long>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListU16.iter` | `LinkedListIter<Character>()` | `LinkedListIter<Character>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListU32.iter` | `LinkedListIter<Integer>()` | `LinkedListIter<Integer>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListU64.iter` | `LinkedListIter<Long>()` | `LinkedListIter<Long>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListU8.iter` | `LinkedListIter<Byte>()` | `LinkedListIter<Byte>()` | same |
+| `alloc::collections::LinkedList::iter` | `dev.rjc.rust.alloc.collections.LinkedListUSize.iter` | `LinkedListIter<Long>()` | `LinkedListIter<Long>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListF32.iterMut` | `LinkedListIterMut<Float>()` | `LinkedListIterMut<Float>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListF64.iterMut` | `LinkedListIterMut<Double>()` | `LinkedListIterMut<Double>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListI16.iterMut` | `LinkedListIterMut<Short>()` | `LinkedListIterMut<Short>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListI32.iterMut` | `LinkedListIterMut<Integer>()` | `LinkedListIterMut<Integer>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListI64.iterMut` | `LinkedListIterMut<Long>()` | `LinkedListIterMut<Long>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListI8.iterMut` | `LinkedListIterMut<Byte>()` | `LinkedListIterMut<Byte>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListISize.iterMut` | `LinkedListIterMut<Long>()` | `LinkedListIterMut<Long>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListU16.iterMut` | `LinkedListIterMut<Character>()` | `LinkedListIterMut<Character>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListU32.iterMut` | `LinkedListIterMut<Integer>()` | `LinkedListIterMut<Integer>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListU64.iterMut` | `LinkedListIterMut<Long>()` | `LinkedListIterMut<Long>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListU8.iterMut` | `LinkedListIterMut<Byte>()` | `LinkedListIterMut<Byte>()` | same |
+| `alloc::collections::LinkedList::iter_mut` | `dev.rjc.rust.alloc.collections.LinkedListUSize.iterMut` | `LinkedListIterMut<Long>()` | `LinkedListIterMut<Long>()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListF32.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListF64.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListI16.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListI32.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListI64.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListI8.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListISize.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListU16.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListU32.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListU64.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListU8.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::len` | `dev.rjc.rust.alloc.collections.LinkedListUSize.len` | `long()` | `long()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListF32.LinkedListF32` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListF64.LinkedListF64` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListI16.LinkedListI16` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListI32.LinkedListI32` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListI64.LinkedListI64` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListI8.LinkedListI8` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListISize.LinkedListISize` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListU16.LinkedListU16` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListU32.LinkedListU32` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListU64.LinkedListU64` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListU8.LinkedListU8` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::new` | `dev.rjc.rust.alloc.collections.LinkedListUSize.LinkedListUSize` | `new()` | `new()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListF32.popBack` | `Option<Float>()` | `Option<Float>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListF64.popBack` | `Option<Double>()` | `Option<Double>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListI16.popBack` | `Option<Short>()` | `Option<Short>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListI32.popBack` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListI64.popBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListI8.popBack` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListISize.popBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListU16.popBack` | `Option<Character>()` | `Option<Character>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListU32.popBack` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListU64.popBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListU8.popBack` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `alloc::collections::LinkedList::pop_back` | `dev.rjc.rust.alloc.collections.LinkedListUSize.popBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListF32.popFront` | `Option<Float>()` | `Option<Float>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListF64.popFront` | `Option<Double>()` | `Option<Double>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListI16.popFront` | `Option<Short>()` | `Option<Short>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListI32.popFront` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListI64.popFront` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListI8.popFront` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListISize.popFront` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListU16.popFront` | `Option<Character>()` | `Option<Character>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListU32.popFront` | `Option<Integer>()` | `Option<Integer>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListU64.popFront` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListU8.popFront` | `Option<Byte>()` | `Option<Byte>()` | same |
+| `alloc::collections::LinkedList::pop_front` | `dev.rjc.rust.alloc.collections.LinkedListUSize.popFront` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListF32.pushBack` | `void(float)` | `void(float)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListF64.pushBack` | `void(double)` | `void(double)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListI16.pushBack` | `void(short)` | `void(short)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListI32.pushBack` | `void(int)` | `void(int)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListI64.pushBack` | `void(long)` | `void(long)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListI8.pushBack` | `void(byte)` | `void(byte)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListISize.pushBack` | `void(long)` | `void(long)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListU16.pushBack` | `void(char)` | `void(char)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListU32.pushBack` | `void(int)` | `void(int)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListU64.pushBack` | `void(long)` | `void(long)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListU8.pushBack` | `void(byte)` | `void(byte)` | same |
+| `alloc::collections::LinkedList::push_back` | `dev.rjc.rust.alloc.collections.LinkedListUSize.pushBack` | `void(long)` | `void(long)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListF32.pushFront` | `void(float)` | `void(float)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListF64.pushFront` | `void(double)` | `void(double)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListI16.pushFront` | `void(short)` | `void(short)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListI32.pushFront` | `void(int)` | `void(int)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListI64.pushFront` | `void(long)` | `void(long)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListI8.pushFront` | `void(byte)` | `void(byte)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListISize.pushFront` | `void(long)` | `void(long)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListU16.pushFront` | `void(char)` | `void(char)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListU32.pushFront` | `void(int)` | `void(int)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListU64.pushFront` | `void(long)` | `void(long)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListU8.pushFront` | `void(byte)` | `void(byte)` | same |
+| `alloc::collections::LinkedList::push_front` | `dev.rjc.rust.alloc.collections.LinkedListUSize.pushFront` | `void(long)` | `void(long)` | same |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListF32.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListF32(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListF64.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListF64(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListI16.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListI16(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListI32.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListI32(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListI64.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListI64(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListI8.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListI8(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListISize.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListISize(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU16.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListU16(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU32.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListU32(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU64.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListU64(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU8.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListU8(long)` | differs, stated |
+| `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListUSize.splitOff` | `no rule: LinkedList: no Java class is tagged for this Rust type` | `LinkedListUSize(long)` | differs, stated |
 | `alloc::collections::VecDeque::append` | `dev.rjc.rust.alloc.collections.VecDequeF32.append` | `void(VecDequeF32)` | `void(VecDequeF32)` | same |
 | `alloc::collections::VecDeque::append` | `dev.rjc.rust.alloc.collections.VecDequeF64.append` | `void(VecDequeF64)` | `void(VecDequeF64)` | same |
 | `alloc::collections::VecDeque::append` | `dev.rjc.rust.alloc.collections.VecDequeI16.append` | `void(VecDequeI16)` | `void(VecDequeI16)` | same |
@@ -10185,6 +10826,42 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::dedup` | `dev.rjc.rust.alloc.vec.VecU64.dedup` | `void()` | `void()` | same |
 | `alloc::vec::Vec::dedup` | `dev.rjc.rust.alloc.vec.VecU8.dedup` | `void()` | `void()` | same |
 | `alloc::vec::Vec::dedup` | `dev.rjc.rust.alloc.vec.VecUSize.dedup` | `void()` | `void()` | same |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecF32.dedupBy` | `void(BiPredicate<Float, Float>)` | `void(BiPredicate<Place<Float>,Place<Float>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecF64.dedupBy` | `void(BiPredicate<Double, Double>)` | `void(BiPredicate<Place<Double>,Place<Double>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecI16.dedupBy` | `void(BiPredicate<Short, Short>)` | `void(BiPredicate<Place<Short>,Place<Short>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecI32.dedupBy` | `void(BiPredicate<Integer, Integer>)` | `void(BiPredicate<Place<Integer>,Place<Integer>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecI64.dedupBy` | `void(BiPredicate<Long, Long>)` | `void(BiPredicate<Place<Long>,Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecI8.dedupBy` | `void(BiPredicate<Byte, Byte>)` | `void(BiPredicate<Place<Byte>,Place<Byte>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecISize.dedupBy` | `void(BiPredicate<Long, Long>)` | `void(BiPredicate<Place<Long>,Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecU16.dedupBy` | `void(BiPredicate<Character, Character>)` | `void(BiPredicate<Place<Character>,Place<Character>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecU32.dedupBy` | `void(BiPredicate<Integer, Integer>)` | `void(BiPredicate<Place<Integer>,Place<Integer>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecU64.dedupBy` | `void(BiPredicate<Long, Long>)` | `void(BiPredicate<Place<Long>,Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecU8.dedupBy` | `void(BiPredicate<Byte, Byte>)` | `void(BiPredicate<Place<Byte>,Place<Byte>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by` | `dev.rjc.rust.alloc.vec.VecUSize.dedupBy` | `void(BiPredicate<Long, Long>)` | `void(BiPredicate<Place<Long>,Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecF32.dedupByKey` | `void(Function<Float, K>)` | `void(Function<Place<Float>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecF64.dedupByKey` | `void(Function<Double, K>)` | `void(Function<Place<Double>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecI16.dedupByKey` | `void(Function<Short, K>)` | `void(Function<Place<Short>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecI32.dedupByKey` | `void(Function<Integer, K>)` | `void(Function<Place<Integer>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecI64.dedupByKey` | `void(Function<Long, K>)` | `void(Function<Place<Long>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecI8.dedupByKey` | `void(Function<Byte, K>)` | `void(Function<Place<Byte>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecISize.dedupByKey` | `void(Function<Long, K>)` | `void(Function<Place<Long>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecU16.dedupByKey` | `void(Function<Character, K>)` | `void(Function<Place<Character>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecU32.dedupByKey` | `void(Function<Integer, K>)` | `void(Function<Place<Integer>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecU64.dedupByKey` | `void(Function<Long, K>)` | `void(Function<Place<Long>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecU8.dedupByKey` | `void(Function<Byte, K>)` | `void(Function<Place<Byte>,K>)` | differs, stated |
+| `alloc::vec::Vec::dedup_by_key` | `dev.rjc.rust.alloc.vec.VecUSize.dedupByKey` | `void(Function<Long, K>)` | `void(Function<Place<Long>,K>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecF32.drain` | `VecDrain<Float, A>(R)` | `VecDrain<Float>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecF64.drain` | `VecDrain<Double, A>(R)` | `VecDrain<Double>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecI16.drain` | `VecDrain<Short, A>(R)` | `VecDrain<Short>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecI32.drain` | `VecDrain<Integer, A>(R)` | `VecDrain<Integer>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecI64.drain` | `VecDrain<Long, A>(R)` | `VecDrain<Long>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecI8.drain` | `VecDrain<Byte, A>(R)` | `VecDrain<Byte>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecISize.drain` | `VecDrain<Long, A>(R)` | `VecDrain<Long>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecU16.drain` | `VecDrain<Character, A>(R)` | `VecDrain<Character>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecU32.drain` | `VecDrain<Integer, A>(R)` | `VecDrain<Integer>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecU64.drain` | `VecDrain<Long, A>(R)` | `VecDrain<Long>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecU8.drain` | `VecDrain<Byte, A>(R)` | `VecDrain<Byte>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::drain` | `dev.rjc.rust.alloc.vec.VecUSize.drain` | `VecDrain<Long, A>(R)` | `VecDrain<Long>(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecF32.extendFromSlice` | `void(SliceF32)` | `void(SliceF32)` | same |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecF64.extendFromSlice` | `void(SliceF64)` | `void(SliceF64)` | same |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecI16.extendFromSlice` | `void(SliceI16)` | `void(SliceI16)` | same |
@@ -10197,6 +10874,30 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecU64.extendFromSlice` | `void(SliceU64)` | `void(SliceU64)` | same |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecU8.extendFromSlice` | `void(SliceU8)` | `void(SliceU8)` | same |
 | `alloc::vec::Vec::extend_from_slice` | `dev.rjc.rust.alloc.vec.VecUSize.extendFromSlice` | `void(SliceUSize)` | `void(SliceUSize)` | same |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecF32.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecF64.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecI16.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecI32.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecI64.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecI8.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecISize.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecU16.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecU32.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecU64.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecU8.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extend_from_within` | `dev.rjc.rust.alloc.vec.VecUSize.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecF32.extractIf` | `VecExtractIf<Float, Predicate<Float>, A>(R, Predicate<Float>)` | `VecExtractIf<Float>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Float>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecF64.extractIf` | `VecExtractIf<Double, Predicate<Double>, A>(R, Predicate<Double>)` | `VecExtractIf<Double>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Double>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecI16.extractIf` | `VecExtractIf<Short, Predicate<Short>, A>(R, Predicate<Short>)` | `VecExtractIf<Short>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Short>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecI32.extractIf` | `VecExtractIf<Integer, Predicate<Integer>, A>(R, Predicate<Integer>)` | `VecExtractIf<Integer>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Integer>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecI64.extractIf` | `VecExtractIf<Long, Predicate<Long>, A>(R, Predicate<Long>)` | `VecExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecI8.extractIf` | `VecExtractIf<Byte, Predicate<Byte>, A>(R, Predicate<Byte>)` | `VecExtractIf<Byte>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Byte>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecISize.extractIf` | `VecExtractIf<Long, Predicate<Long>, A>(R, Predicate<Long>)` | `VecExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecU16.extractIf` | `VecExtractIf<Character, Predicate<Character>, A>(R, Predicate<Character>)` | `VecExtractIf<Character>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Character>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecU32.extractIf` | `VecExtractIf<Integer, Predicate<Integer>, A>(R, Predicate<Integer>)` | `VecExtractIf<Integer>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Integer>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecU64.extractIf` | `VecExtractIf<Long, Predicate<Long>, A>(R, Predicate<Long>)` | `VecExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecU8.extractIf` | `VecExtractIf<Byte, Predicate<Byte>, A>(R, Predicate<Byte>)` | `VecExtractIf<Byte>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Byte>>)` | differs, stated |
+| `alloc::vec::Vec::extract_if` | `dev.rjc.rust.alloc.vec.VecUSize.extractIf` | `VecExtractIf<Long, Predicate<Long>, A>(R, Predicate<Long>)` | `VecExtractIf<Long>(Tuple2<Bound<Long>,Bound<Long>>, Predicate<Place<Long>>)` | differs, stated |
 | `alloc::vec::Vec::insert` | `dev.rjc.rust.alloc.vec.VecF32.insert` | `void(long, float)` | `void(long, float)` | same |
 | `alloc::vec::Vec::insert` | `dev.rjc.rust.alloc.vec.VecF64.insert` | `void(long, double)` | `void(long, double)` | same |
 | `alloc::vec::Vec::insert` | `dev.rjc.rust.alloc.vec.VecI16.insert` | `void(long, short)` | `void(long, short)` | same |
@@ -10257,6 +10958,18 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::pop` | `dev.rjc.rust.alloc.vec.VecU64.pop` | `Option<Long>()` | `Option<Long>()` | same |
 | `alloc::vec::Vec::pop` | `dev.rjc.rust.alloc.vec.VecU8.pop` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `alloc::vec::Vec::pop` | `dev.rjc.rust.alloc.vec.VecUSize.pop` | `Option<Long>()` | `Option<Long>()` | same |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecF32.popIf` | `Option<Float>(Predicate<Float>)` | `Option<Float>(Predicate<Place<Float>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecF64.popIf` | `Option<Double>(Predicate<Double>)` | `Option<Double>(Predicate<Place<Double>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecI16.popIf` | `Option<Short>(Predicate<Short>)` | `Option<Short>(Predicate<Place<Short>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecI32.popIf` | `Option<Integer>(Predicate<Integer>)` | `Option<Integer>(Predicate<Place<Integer>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecI64.popIf` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecI8.popIf` | `Option<Byte>(Predicate<Byte>)` | `Option<Byte>(Predicate<Place<Byte>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecISize.popIf` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecU16.popIf` | `Option<Character>(Predicate<Character>)` | `Option<Character>(Predicate<Place<Character>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecU32.popIf` | `Option<Integer>(Predicate<Integer>)` | `Option<Integer>(Predicate<Place<Integer>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecU64.popIf` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecU8.popIf` | `Option<Byte>(Predicate<Byte>)` | `Option<Byte>(Predicate<Place<Byte>>)` | differs, stated |
+| `alloc::vec::Vec::pop_if` | `dev.rjc.rust.alloc.vec.VecUSize.popIf` | `Option<Long>(Predicate<Long>)` | `Option<Long>(Predicate<Place<Long>>)` | differs, stated |
 | `alloc::vec::Vec::push` | `dev.rjc.rust.alloc.vec.VecF32.push` | `void(float)` | `void(float)` | same |
 | `alloc::vec::Vec::push` | `dev.rjc.rust.alloc.vec.VecF64.push` | `void(double)` | `void(double)` | same |
 | `alloc::vec::Vec::push` | `dev.rjc.rust.alloc.vec.VecI16.push` | `void(short)` | `void(short)` | same |
@@ -10317,6 +11030,18 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::resize` | `dev.rjc.rust.alloc.vec.VecU64.resize` | `void(long, long)` | `void(long, long)` | same |
 | `alloc::vec::Vec::resize` | `dev.rjc.rust.alloc.vec.VecU8.resize` | `void(long, byte)` | `void(long, byte)` | same |
 | `alloc::vec::Vec::resize` | `dev.rjc.rust.alloc.vec.VecUSize.resize` | `void(long, long)` | `void(long, long)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecF32.resizeWith` | `void(long, Supplier<Float>)` | `void(long, Supplier<Float>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecF64.resizeWith` | `void(long, Supplier<Double>)` | `void(long, Supplier<Double>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecI16.resizeWith` | `void(long, Supplier<Short>)` | `void(long, Supplier<Short>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecI32.resizeWith` | `void(long, Supplier<Integer>)` | `void(long, Supplier<Integer>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecI64.resizeWith` | `void(long, Supplier<Long>)` | `void(long, Supplier<Long>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecI8.resizeWith` | `void(long, Supplier<Byte>)` | `void(long, Supplier<Byte>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecISize.resizeWith` | `void(long, Supplier<Long>)` | `void(long, Supplier<Long>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecU16.resizeWith` | `void(long, Supplier<Character>)` | `void(long, Supplier<Character>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecU32.resizeWith` | `void(long, Supplier<Integer>)` | `void(long, Supplier<Integer>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecU64.resizeWith` | `void(long, Supplier<Long>)` | `void(long, Supplier<Long>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecU8.resizeWith` | `void(long, Supplier<Byte>)` | `void(long, Supplier<Byte>)` | same |
+| `alloc::vec::Vec::resize_with` | `dev.rjc.rust.alloc.vec.VecUSize.resizeWith` | `void(long, Supplier<Long>)` | `void(long, Supplier<Long>)` | same |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecF32.retain` | `void(Predicate<Float>)` | `void(Predicate<Float>)` | same |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecF64.retain` | `void(Predicate<Double>)` | `void(Predicate<Double>)` | same |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecI16.retain` | `void(Predicate<Short>)` | `void(Predicate<Short>)` | same |
@@ -10329,6 +11054,18 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecU64.retain` | `void(Predicate<Long>)` | `void(Predicate<Long>)` | same |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecU8.retain` | `void(Predicate<Byte>)` | `void(Predicate<Byte>)` | same |
 | `alloc::vec::Vec::retain` | `dev.rjc.rust.alloc.vec.VecUSize.retain` | `void(Predicate<Long>)` | `void(Predicate<Long>)` | same |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecF32.retainMut` | `void(Predicate<Float>)` | `void(Predicate<Place<Float>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecF64.retainMut` | `void(Predicate<Double>)` | `void(Predicate<Place<Double>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecI16.retainMut` | `void(Predicate<Short>)` | `void(Predicate<Place<Short>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecI32.retainMut` | `void(Predicate<Integer>)` | `void(Predicate<Place<Integer>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecI64.retainMut` | `void(Predicate<Long>)` | `void(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecI8.retainMut` | `void(Predicate<Byte>)` | `void(Predicate<Place<Byte>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecISize.retainMut` | `void(Predicate<Long>)` | `void(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecU16.retainMut` | `void(Predicate<Character>)` | `void(Predicate<Place<Character>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecU32.retainMut` | `void(Predicate<Integer>)` | `void(Predicate<Place<Integer>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecU64.retainMut` | `void(Predicate<Long>)` | `void(Predicate<Place<Long>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecU8.retainMut` | `void(Predicate<Byte>)` | `void(Predicate<Place<Byte>>)` | differs, stated |
+| `alloc::vec::Vec::retain_mut` | `dev.rjc.rust.alloc.vec.VecUSize.retainMut` | `void(Predicate<Long>)` | `void(Predicate<Place<Long>>)` | differs, stated |
 | `alloc::vec::Vec::shrink_to` | `dev.rjc.rust.alloc.vec.VecF32.shrinkTo` | `void(long)` | `void(long)` | same |
 | `alloc::vec::Vec::shrink_to` | `dev.rjc.rust.alloc.vec.VecF64.shrinkTo` | `void(long)` | `void(long)` | same |
 | `alloc::vec::Vec::shrink_to` | `dev.rjc.rust.alloc.vec.VecI16.shrinkTo` | `void(long)` | `void(long)` | same |
@@ -11326,6 +12063,9 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -11342,6 +12082,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` | `Option<T>()` | `Option<T>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Empty.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Once.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -11446,10 +12187,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecDrain.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI16.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI32.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeI8.len` | `long()` | `long()` | same |
@@ -11506,6 +12251,18 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BinaryHeapU64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Long>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BinaryHeapU8.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Byte>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.BinaryHeapUSize.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `BinaryHeapIntoIter<Long>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListF32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Float>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListF64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Double>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListI16.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Short>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListI32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Integer>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListI64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Long>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListI8.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Byte>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListISize.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Long>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU16.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Character>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Integer>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Long>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU8.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Byte>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListUSize.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `LinkedListIntoIter<Long>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.VecDequeF32.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `VecDequeIntoIter<Float>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.VecDequeF64.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `VecDequeIntoIter<Double>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.VecDequeI16.intoIter` | `no rule: A: no Java class is tagged for this Rust type` | `VecDequeIntoIter<Short>()` | differs, stated |
@@ -11790,12 +12547,17 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<V>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<Place<V>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetSymmetricDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUnion.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -11812,6 +12574,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterU64.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cloned.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -11898,6 +12662,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<Place<V>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIntersection.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
@@ -15252,6 +16017,16 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.HashSetU64.drain` | `HashSetDrain<Long, A>()` | `HashSetDrain<Long>()` | differs, stated |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.HashSetU8.drain` | `HashSetDrain<Byte, A>()` | `HashSetDrain<Byte>()` | differs, stated |
 | `std::collections::HashSet::drain` | `dev.rjc.rust.std.collections.HashSetUSize.drain` | `HashSetDrain<Long, A>()` | `HashSetDrain<Long>()` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetI16.extractIf` | `HashSetExtractIf<Short, Predicate<Short>, A>(Predicate<Short>)` | `HashSetExtractIf<Short>(Predicate<Short>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetI32.extractIf` | `HashSetExtractIf<Integer, Predicate<Integer>, A>(Predicate<Integer>)` | `HashSetExtractIf<Integer>(Predicate<Integer>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetI64.extractIf` | `HashSetExtractIf<Long, Predicate<Long>, A>(Predicate<Long>)` | `HashSetExtractIf<Long>(Predicate<Long>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetI8.extractIf` | `HashSetExtractIf<Byte, Predicate<Byte>, A>(Predicate<Byte>)` | `HashSetExtractIf<Byte>(Predicate<Byte>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetISize.extractIf` | `HashSetExtractIf<Long, Predicate<Long>, A>(Predicate<Long>)` | `HashSetExtractIf<Long>(Predicate<Long>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetU16.extractIf` | `HashSetExtractIf<Character, Predicate<Character>, A>(Predicate<Character>)` | `HashSetExtractIf<Character>(Predicate<Character>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetU32.extractIf` | `HashSetExtractIf<Integer, Predicate<Integer>, A>(Predicate<Integer>)` | `HashSetExtractIf<Integer>(Predicate<Integer>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetU64.extractIf` | `HashSetExtractIf<Long, Predicate<Long>, A>(Predicate<Long>)` | `HashSetExtractIf<Long>(Predicate<Long>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetU8.extractIf` | `HashSetExtractIf<Byte, Predicate<Byte>, A>(Predicate<Byte>)` | `HashSetExtractIf<Byte>(Predicate<Byte>)` | differs, stated |
+| `std::collections::HashSet::extract_if` | `dev.rjc.rust.std.collections.HashSetUSize.extractIf` | `HashSetExtractIf<Long, Predicate<Long>, A>(Predicate<Long>)` | `HashSetExtractIf<Long>(Predicate<Long>)` | differs, stated |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.HashSetI16.get` | `Option<Short>(Q)` | `Option<Short>(short)` | differs, stated |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.HashSetI32.get` | `Option<Integer>(Q)` | `Option<Integer>(int)` | differs, stated |
 | `std::collections::HashSet::get` | `dev.rjc.rust.std.collections.HashSetI64.get` | `Option<Long>(Q)` | `Option<Long>(long)` | differs, stated |
@@ -16028,7 +16803,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1451 exactly and 3298 with notes; 15136 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1454 exactly and 3304 with notes; 15127 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

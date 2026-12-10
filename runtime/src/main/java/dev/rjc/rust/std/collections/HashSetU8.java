@@ -5,6 +5,7 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.std.collections.hash_set.HashSetDifference;
 import dev.rjc.rust.std.collections.hash_set.HashSetDrain;
+import dev.rjc.rust.std.collections.hash_set.HashSetExtractIf;
 import dev.rjc.rust.std.collections.hash_set.HashSetIntersection;
 import dev.rjc.rust.std.collections.hash_set.HashSetIntoIter;
 import dev.rjc.rust.std.collections.hash_set.HashSetIter;
@@ -252,6 +253,15 @@ public final class HashSetU8 implements IntoIterator<Byte, HashSetIntoIter<Byte>
         int before = set.size();
         set.removeIf(value -> !f.test(value));
         growthLeft += before - set.size();
+    }
+
+    /**
+     * {@code std::collections::HashSet::extract_if}: {@code impl<T, S, A: Allocator> fn<F: FnMut(&T) -> bool>(&mut self, pred: F) -> std::collections::hash_set::ExtractIf<'_, T, F, A>}.
+     * <p>u8 is carried in byte: same bits, unsigned meaning.
+     */
+    @Rust(value = "#extract_if", part = "HashSet<u8>", adapted = "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type")
+    public HashSetExtractIf<Byte> extractIf(Predicate<Byte> pred) {
+        return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));
     }
 
     /**

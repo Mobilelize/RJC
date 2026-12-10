@@ -6,6 +6,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.Predicate;
 
 /**
  * The two ends of a finite sequence that a collection iterator takes items from: the front end for
@@ -129,6 +130,45 @@ public final class Ends<T> {
 
             @Override public T next() {
                 return f.apply(items.next());
+            }
+        };
+    }
+
+    /**
+     * The items of a collection that {@code pick} accepts, removed from the collection as they are
+     * reached: the walk of Rust's {@code extract_if} on BTreeSet, BTreeMap, HashSet and HashMap. It
+     * is lazy as Rust's is. An item is tested only when the next item is asked for, and items not
+     * reached stay in the collection. Rust's {@code ExtractIf} of those collections has no
+     * {@code Drop}, so an iterator dropped early leaves the same collection. The walk ends at the
+     * first item {@code stop} accepts, which stays. {@code item} gives what the iterator returns
+     * and runs before the removal. {@code removed} runs after each removal.
+     */
+    public static <F, T> Iterator<T> extracting(Iterator<? extends F> items, Predicate<? super F> stop, Predicate<? super F> pick,
+                                                Function<? super F, ? extends T> item, Runnable removed) {
+        return new Iterator<T>() {
+            private Object found = NOTHING;
+            private boolean stopped;
+
+            @Override public boolean hasNext() {
+                while (found == NOTHING && !stopped && items.hasNext()) {
+                    F next = items.next();
+                    if (stop.test(next)) {
+                        stopped = true;
+                    } else if (pick.test(next)) {
+                        found = item.apply(next);
+                        items.remove();
+                        removed.run();
+                    }
+                }
+                return found != NOTHING;
+            }
+
+            @SuppressWarnings("unchecked")
+            @Override public T next() {
+                if (!hasNext()) throw new NoSuchElementException();
+                Object taken = found;
+                found = NOTHING;
+                return (T) taken;
             }
         };
     }

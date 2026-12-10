@@ -3,6 +3,7 @@ package dev.rjc.rust.alloc.collections;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf;
 import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection;
 import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter;
 import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter;
@@ -184,6 +185,18 @@ public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIt
     @Rust(value = "#retain", part = "BTreeSet<u16>")
     public void retain(Predicate<Character> f) {
         set.removeIf(value -> !f.test(value));
+    }
+
+    /**
+     * {@code alloc::collections::BTreeSet::extract_if}: {@code impl<T, A: Allocator + Clone> fn<F: FnMut(&T) -> bool, R: RangeBounds<T>>(&mut self, range: R, pred: F) -> alloc::collections::btree_set::ExtractIf<'_, T, R, F, A> where T: Ord}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust(value = "#extract_if", part = "BTreeSet<u16>", adapted = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type")
+    public BTreeSetExtractIf<Character> extractIf(Tuple2<Bound<Character>, Bound<Character>> range, Predicate<Character> pred) {
+        var from = Bound.endpoint(range._0());
+        var view = from == null ? set : set.tailSet(from, range._0() instanceof Bound.Included);
+        return new BTreeSetExtractIf<>(Ends.forward(Ends.extracting(view.iterator(), value -> Bound.past(range._1(), value, set.comparator()),
+            pred, value -> value, () -> { })));
     }
 
     /**

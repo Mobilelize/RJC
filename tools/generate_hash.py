@@ -148,6 +148,8 @@ SET_RULES = {
     "retain": """int before = set.size();
         set.removeIf(value -> !f.test(value));
         growthLeft += before - set.size();""",
+    # hashbrown's ExtractIf removes an element when next reaches it and has no Drop.
+    "extract_if": "return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));",
     "is_disjoint": """for ({W} value : other.set) {
             if (set.contains(value)) return false;
         }
@@ -187,6 +189,8 @@ MAP_RULES = {
     "retain": """int before = map.size();
         map.entrySet().removeIf(entry -> !f.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)));
         growthLeft += before - map.size();""",
+    "extract_if": """return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false,
+            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), {X}::entry, () -> growthLeft++)));""",
     "iter": "return new HashMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {X}::entry), null, map.size()));",
     "keys": "return new HashMapKeys<>(Ends.counted(map.keySet().iterator(), null, map.size()));",
     "get_mut": "return map.containsKey(k) ? Option.some(Place.of(() -> map.get(k), value -> map.put(k, value))) : Option.none();",
@@ -208,13 +212,14 @@ MAP_RULES = {
         clear();
         return new HashMapDrain<>(Ends.counted(drained.iterator(), null, drained.size()));""",
 }
-REMOVING = ("remove", "take", "retain", "remove_entry")
+REMOVING = ("remove", "take", "retain", "remove_entry", "extract_if")
 BORROWED = "Rust takes any borrowed form Q of the key; here the key type itself"
 SET_ADAPTED = {**{name: BORROWED for name in ("contains", "get", "remove", "take")},
                **{name: "the other set is a HashSet of the same element type with the default hasher: this class"
                   for name in ("is_disjoint", "is_subset", "is_superset")},
                "new": "RandomState is the only hasher", "with_capacity": "RandomState is the only hasher",
                "drain": "the allocator is the global one: Drain has no allocator parameter here",
+               "extract_if": "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type",
                **{name: "the other set is a HashSet of the same element type with the default hasher: this class"
                   for name in ("union", "intersection", "difference", "symmetric_difference")}}
 MAP_ADAPTED = {**{name: BORROWED for name in ("get", "get_key_value", "contains_key", "remove", "remove_entry")},
@@ -223,7 +228,6 @@ MAP_ADAPTED = {**{name: BORROWED for name in ("get", "get_key_value", "contains_
                "with_capacity": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
                "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty"}
 NOT_PROVIDED = {
-    "extract_if": "removes as it walks; not written yet",
     **{name: "a hasher other than RandomState" for name in ("hasher", "with_hasher", "with_capacity_and_hasher")},
     "get_disjoint_mut": "an array of N borrowed keys: arrays of references have no rule yet",
     "get_disjoint_unchecked_mut": "unsafe",

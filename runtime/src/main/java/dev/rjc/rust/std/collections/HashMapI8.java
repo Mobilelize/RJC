@@ -7,6 +7,7 @@ import dev.rjc.rust.core.iter.Map;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.std.collections.hash_map.HashMapDrain;
 import dev.rjc.rust.std.collections.hash_map.HashMapEntry;
+import dev.rjc.rust.std.collections.hash_map.HashMapExtractIf;
 import dev.rjc.rust.std.collections.hash_map.HashMapIntoIter;
 import dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys;
 import dev.rjc.rust.std.collections.hash_map.HashMapIntoValues;
@@ -266,6 +267,16 @@ public final class HashMapI8<V> implements IntoIterator<Tuple2<Byte, V>, HashMap
         int before = map.size();
         map.entrySet().removeIf(entry -> !f.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)));
         growthLeft += before - map.size();
+    }
+
+    /**
+     * {@code std::collections::HashMap::extract_if}: {@code impl<K, V, S, A: Allocator> fn<F: FnMut(&K, &mut V) -> bool>(&mut self, pred: F) -> std::collections::hash_map::ExtractIf<'_, K, V, F, A>}.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#extract_if", part = "HashMap<i8>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public HashMapExtractIf<Byte, V> extractIf(BiPredicate<Byte, Place<V>> pred) {
+        return new HashMapExtractIf<>(Ends.forward(Ends.extracting(map.entrySet().iterator(), entry -> false,
+            entry -> pred.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)), HashMapI8::entry, () -> growthLeft++)));
     }
 
     /**

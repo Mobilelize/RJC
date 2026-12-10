@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test;
  * program compiled with rustc.
  */
 class RustBTreeMapTest {
-    static final int FUNCTIONS = 480;
+    static final int FUNCTIONS = 490;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -219,6 +219,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (byte) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Byte>, dev.rjc.runtime.Place<Byte>> pair_mutI8(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (byte) a.get() == (byte) b.get(); case "le" -> (a, b) -> Long.compare((long) (byte) a.get(), (long) (byte) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Byte>, Long> key_mutI8(String label) {
+        return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysI8(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI8(ends[0]), keyBoundI8(ends[1]));
@@ -247,6 +255,7 @@ class RustBTreeMapTest {
             case "BTreeMap<i8>::pop_first" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i8>::pop_last" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i8>::retain" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); v.retain(keyvalue_predI8(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<i8>::extract_if" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); var r = v.extractIf(keysI8(a[1]), keyvalue_predI8(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<i8>::get_mut" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); var r = v.getMut((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i8>::iter_mut" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<i8>::values_mut" -> guard(() -> { BTreeMapI8<Integer> v = makeI8(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -323,6 +332,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (short) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Short>, dev.rjc.runtime.Place<Short>> pair_mutI16(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (short) a.get() == (short) b.get(); case "le" -> (a, b) -> Long.compare((long) (short) a.get(), (long) (short) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Short>, Long> key_mutI16(String label) {
+        return switch (label) { case "third" -> x -> (long) (short) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Short>, Bound<Short>> keysI16(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI16(ends[0]), keyBoundI16(ends[1]));
@@ -351,6 +368,7 @@ class RustBTreeMapTest {
             case "BTreeMap<i16>::pop_first" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i16>::pop_last" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i16>::retain" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); v.retain(keyvalue_predI16(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<i16>::extract_if" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); var r = v.extractIf(keysI16(a[1]), keyvalue_predI16(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<i16>::get_mut" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); var r = v.getMut((short) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i16>::iter_mut" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<i16>::values_mut" -> guard(() -> { BTreeMapI16<Integer> v = makeI16(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -427,6 +445,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Integer>, dev.rjc.runtime.Place<Integer>> pair_mutI32(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (int) a.get() == (int) b.get(); case "le" -> (a, b) -> Long.compare((long) (int) a.get(), (long) (int) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Integer>, Long> key_mutI32(String label) {
+        return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysI32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI32(ends[0]), keyBoundI32(ends[1]));
@@ -455,6 +481,7 @@ class RustBTreeMapTest {
             case "BTreeMap<i32>::pop_first" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i32>::pop_last" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i32>::retain" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); v.retain(keyvalue_predI32(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<i32>::extract_if" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); var r = v.extractIf(keysI32(a[1]), keyvalue_predI32(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<i32>::get_mut" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); var r = v.getMut((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i32>::iter_mut" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<i32>::values_mut" -> guard(() -> { BTreeMapI32<Integer> v = makeI32(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -531,6 +558,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutI64(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compare((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutI64(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysI64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundI64(ends[0]), keyBoundI64(ends[1]));
@@ -559,6 +594,7 @@ class RustBTreeMapTest {
             case "BTreeMap<i64>::pop_first" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i64>::pop_last" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i64>::retain" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); v.retain(keyvalue_predI64(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<i64>::extract_if" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); var r = v.extractIf(keysI64(a[1]), keyvalue_predI64(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<i64>::get_mut" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); var r = v.getMut(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<i64>::iter_mut" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<i64>::values_mut" -> guard(() -> { BTreeMapI64<Integer> v = makeI64(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -635,6 +671,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutISize(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compare((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutISize(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysISize(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundISize(ends[0]), keyBoundISize(ends[1]));
@@ -663,6 +707,7 @@ class RustBTreeMapTest {
             case "BTreeMap<isize>::pop_first" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<isize>::pop_last" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<isize>::retain" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); v.retain(keyvalue_predISize(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<isize>::extract_if" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); var r = v.extractIf(keysISize(a[1]), keyvalue_predISize(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<isize>::get_mut" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); var r = v.getMut(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<isize>::iter_mut" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<isize>::values_mut" -> guard(() -> { BTreeMapISize<Integer> v = makeISize(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -739,6 +784,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffL), ((byte) 2 & 0xffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Byte>, dev.rjc.runtime.Place<Byte>> pair_mutU8(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (byte) a.get() == (byte) b.get(); case "le" -> (a, b) -> Long.compare(((byte) a.get() & 0xffL), ((byte) b.get() & 0xffL)) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Byte>, Long> key_mutU8(String label) {
+        return switch (label) { case "third" -> x -> (long) (byte) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Byte>, Bound<Byte>> keysU8(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU8(ends[0]), keyBoundU8(ends[1]));
@@ -767,6 +820,7 @@ class RustBTreeMapTest {
             case "BTreeMap<u8>::pop_first" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u8>::pop_last" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u8>::retain" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); v.retain(keyvalue_predU8(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<u8>::extract_if" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); var r = v.extractIf(keysU8(a[1]), keyvalue_predU8(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<u8>::get_mut" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); var r = v.getMut((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u8>::iter_mut" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<u8>::values_mut" -> guard(() -> { BTreeMapU8<Integer> v = makeU8(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -843,6 +897,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (char) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Character>, dev.rjc.runtime.Place<Character>> pair_mutU16(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (char) a.get() == (char) b.get(); case "le" -> (a, b) -> Long.compare((long) (char) a.get(), (long) (char) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Character>, Long> key_mutU16(String label) {
+        return switch (label) { case "third" -> x -> (long) (char) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Character>, Bound<Character>> keysU16(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU16(ends[0]), keyBoundU16(ends[1]));
@@ -871,6 +933,7 @@ class RustBTreeMapTest {
             case "BTreeMap<u16>::pop_first" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u16>::pop_last" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u16>::retain" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); v.retain(keyvalue_predU16(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<u16>::extract_if" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); var r = v.extractIf(keysU16(a[1]), keyvalue_predU16(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<u16>::get_mut" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); var r = v.getMut((char) Integer.parseInt(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u16>::iter_mut" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<u16>::values_mut" -> guard(() -> { BTreeMapU16<Integer> v = makeU16(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -947,6 +1010,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Integer>, dev.rjc.runtime.Place<Integer>> pair_mutU32(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (int) a.get() == (int) b.get(); case "le" -> (a, b) -> Long.compare(((int) a.get() & 0xffffffffL), ((int) b.get() & 0xffffffffL)) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Integer>, Long> key_mutU32(String label) {
+        return switch (label) { case "third" -> x -> (long) (int) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Integer>, Bound<Integer>> keysU32(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU32(ends[0]), keyBoundU32(ends[1]));
@@ -975,6 +1046,7 @@ class RustBTreeMapTest {
             case "BTreeMap<u32>::pop_first" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u32>::pop_last" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u32>::retain" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); v.retain(keyvalue_predU32(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<u32>::extract_if" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); var r = v.extractIf(keysU32(a[1]), keyvalue_predU32(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<u32>::get_mut" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); var r = v.getMut((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u32>::iter_mut" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<u32>::values_mut" -> guard(() -> { BTreeMapU32<Integer> v = makeU32(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -1051,6 +1123,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutU64(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compareUnsigned((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutU64(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysU64(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundU64(ends[0]), keyBoundU64(ends[1]));
@@ -1079,6 +1159,7 @@ class RustBTreeMapTest {
             case "BTreeMap<u64>::pop_first" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u64>::pop_last" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u64>::retain" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); v.retain(keyvalue_predU64(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<u64>::extract_if" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); var r = v.extractIf(keysU64(a[1]), keyvalue_predU64(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<u64>::get_mut" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); var r = v.getMut(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<u64>::iter_mut" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<u64>::values_mut" -> guard(() -> { BTreeMapU64<Integer> v = makeU64(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
@@ -1155,6 +1236,14 @@ class RustBTreeMapTest {
         return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
     }
 
+    private static java.util.function.BiPredicate<dev.rjc.runtime.Place<Long>, dev.rjc.runtime.Place<Long>> pair_mutUSize(String label) {
+        return switch (label) { case "eq" -> (a, b) -> (long) a.get() == (long) b.get(); case "le" -> (a, b) -> Long.compareUnsigned((long) a.get(), (long) b.get()) <= 0; case "copy" -> (a, b) -> { b.set(a.get()); return false; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Function<dev.rjc.runtime.Place<Long>, Long> key_mutUSize(String label) {
+        return switch (label) { case "third" -> x -> (long) (long) x.get() / 3; default -> throw new AssertionError(label); };
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> keysUSize(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(keyBoundUSize(ends[0]), keyBoundUSize(ends[1]));
@@ -1183,6 +1272,7 @@ class RustBTreeMapTest {
             case "BTreeMap<usize>::pop_first" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); var r = v.popFirst(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<usize>::pop_last" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); var r = v.popLast(); return String.join("~", show(r), state(v)); });
             case "BTreeMap<usize>::retain" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); v.retain(keyvalue_predUSize(a[1])); return String.join("~", state(v)); });
+            case "BTreeMap<usize>::extract_if" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); var r = v.extractIf(keysUSize(a[1]), keyvalue_predUSize(a[2])); return String.join("~", (walkFront(r)), state(v)); });
             case "BTreeMap<usize>::get_mut" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); var r = v.getMut(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BTreeMap<usize>::iter_mut" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeMap<usize>::values_mut" -> guard(() -> { BTreeMapUSize<Integer> v = makeUSize(a[0]); var r = v.valuesMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });

@@ -383,14 +383,19 @@ def owned_buffer(name, carrier, min_capacity):
 """
 
 
-def vec_class(integer, group):
+def vec_class(integer, group, more=""):
     name, carrier = class_name(integer), integer.carrier
     return f"""{families.HEADER}package dev.rjc.rust;
 
+import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Rust's {{@code Vec<{integer.rust}>}}: a growable array of {{@code {carrier}}}. Java generics cannot hold a
@@ -413,7 +418,7 @@ public final class {name} implements IntoIterator<{integer.wrapper}, IntoIter{in
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}{generate_sources.vec_members(integer)}}}
+{chr(10).join(member.java() for member in group)}{generate_sources.vec_members(integer)}{more}}}
 """
 
 
@@ -967,8 +972,11 @@ class Generated:
         string_rules = generate_slice.translator(items)
         string_rules.instances = {**string_rules.instances, "String": STRING_CLASS, "Vec<u8>": "VecU8"}
         self.strings = string_members(items, string_rules)
-        self.files = {JAVA / f"{class_name(families.ELEMENT[rust])}.java": vec_class(families.ELEMENT[rust], group)
+        import generate_vec_more
+        self.more = generate_vec_more.Generated(items)
+        self.files = {JAVA / f"{class_name(families.ELEMENT[rust])}.java": vec_class(families.ELEMENT[rust], group, self.more.java(families.ELEMENT[rust]))
                       for rust, group in self.groups.items()}
+        self.files.update(self.more.files)
         self.files[JAVA / "Panic.java"] = panic_class()
         self.files[JAVA / f"{STRING_CLASS}.java"] = string_class(self.strings)
         # Java class -> the Rust type it stands for; Panic is no Rust type.
@@ -976,7 +984,7 @@ class Generated:
         self.rust_types["Panic"] = ""
         self.rust_types[STRING_CLASS] = STRING
         self.files[TEST] = test_class(self.groups, self.strings)
-        self.count = sum(len(group) for group in self.groups.values()) + len(self.strings)
+        self.count = sum(len(group) for group in self.groups.values()) + len(self.strings) + self.more.count
         self.rows = [member.row() for group in self.groups.values() for member in group if member.native_reason() is None]
         self.rows += [member.row() for member in self.strings if member.native_reason() is None]
         # Java class -> (Rust type, the value a local starts with). A Vec is owned: it is never copied.

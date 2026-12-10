@@ -4,12 +4,19 @@ package dev.rjc.rust.alloc.vec;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.primitive.SliceI64;
 import dev.rjc.rust.primitive.SliceMutI64;
+import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Rust's {@code Vec<i64>}: a growable array of {@code long}. Java generics cannot hold a
@@ -359,5 +366,138 @@ public final class VecI64 implements IntoIterator<Long, IntoIterI64> {
     public <S extends Iterator<Long, S>> void extend(IntoIterator<Long, S> iter) {
         S items = iter.intoIter();
         for (Option<Long> item = items.next(); item.isSome(); item = items.next()) push(item.unwrap());
+    }
+
+    /**
+     * {@code alloc::vec::Vec::retain_mut}: {@code impl<T, A: Allocator> fn<F: FnMut(&mut T) -> bool>(&mut self, f: F)}.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#retain_mut", part = "Vec<i64>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public void retainMut(Predicate<Place<Long>> f) {
+        int kept = 0;
+        for (int index = 0; index < length; index++) {
+            final int at = index;
+            if (f.test(Place.of(() -> data[at], value -> data[at] = value))) data[kept++] = data[index];
+        }
+        length = kept;
+    }
+
+    /**
+     * {@code alloc::vec::Vec::pop_if}: {@code impl<T, A: Allocator> fn(&mut self, predicate: impl FnOnce(&mut T) -> bool) -> Option<T>}.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#pop_if", part = "Vec<i64>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public Option<Long> popIf(Predicate<Place<Long>> predicate) {
+        if (length == 0) return Option.none();
+        final int at = length - 1;
+        return predicate.test(Place.of(() -> data[at], value -> data[at] = value)) ? Option.some(data[--length]) : Option.none();
+    }
+
+    /**
+     * {@code alloc::vec::Vec::resize_with}: {@code impl<T, A: Allocator> fn<F: FnMut() -> T>(&mut self, new_len: usize, f: F)}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#resize_with", part = "Vec<i64>")
+    public void resizeWith(long newLen, Supplier<Long> f) {
+        if (Long.compareUnsigned(newLen, length) <= 0) {
+            length = (int) newLen;
+            return;
+        }
+        reserve(newLen - length);
+        while (length < newLen) data[length++] = f.get();
+    }
+
+    /**
+     * {@code alloc::vec::Vec::dedup_by}: {@code impl<T, A: Allocator> fn<F: FnMut(&mut T, &mut T) -> bool>(&mut self, same_bucket: F)}.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#dedup_by", part = "Vec<i64>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public void dedupBy(BiPredicate<Place<Long>, Place<Long>> sameBucket) {
+        if (length < 2) return;
+        int kept = 1;
+        for (int index = 1; index < length; index++) {
+            final int current = index, previous = kept - 1;
+            if (!sameBucket.test(Place.of(() -> data[current], value -> data[current] = value),
+                                 Place.of(() -> data[previous], value -> data[previous] = value))) data[kept++] = data[index];
+        }
+        length = kept;
+    }
+
+    /**
+     * {@code alloc::vec::Vec::dedup_by_key}: {@code impl<T, A: Allocator> fn<F: FnMut(&mut T) -> K, K: PartialEq>(&mut self, key: F)}.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#dedup_by_key", part = "Vec<i64>", adapted = "K is compared with equals, Java's PartialEq; a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public <K> void dedupByKey(Function<Place<Long>, K> key) {
+        dedupBy((a, b) -> java.util.Objects.equals(key.apply(a), key.apply(b)));
+    }
+
+    /**
+     * {@code alloc::vec::Vec::extend_from_within}: {@code impl<T: Clone, A: Allocator> fn<R: RangeBounds<usize>>(&mut self, src: R)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#extend_from_within", part = "Vec<i64>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one")
+    public void extendFromWithin(Tuple2<Bound<Long>, Bound<Long>> src) {
+        long[] span = Bound.sliceRange(src._0(), src._1(), length);
+        int from = (int) span[0], count = (int) (span[1] - span[0]);
+        reserve(count);
+        System.arraycopy(data, from, data, length, count);
+        length += count;
+    }
+
+    /**
+     * {@code alloc::vec::Vec::drain}: {@code impl<T, A: Allocator> fn<R: RangeBounds<usize>>(&mut self, range: R) -> alloc::vec::Drain<'_, T, A>}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#drain", part = "Vec<i64>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the vector at once, as they have when Rust drops the Drain")
+    public VecDrain<Long> drain(Tuple2<Bound<Long>, Bound<Long>> range) {
+        long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        int from = (int) span[0], to = (int) span[1];
+        Long[] drained = new Long[to - from];
+        for (int index = from; index < to; index++) drained[index - from] = data[index];
+        System.arraycopy(data, to, data, from, length - to);
+        length -= to - from;
+        return new VecDrain<>(Ends.of(drained));
+    }
+
+    /**
+     * {@code alloc::vec::Vec::extract_if}: {@code impl<T, A: Allocator> fn<F: FnMut(&mut T) -> bool, R: RangeBounds<usize>>(&mut self, range: R, filter: F) -> alloc::vec::ExtractIf<'_, T, F, A>}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#extract_if", part = "Vec<i64>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the vector is whole after every next, where Rust moves the rest when the iterator is dropped; a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public VecExtractIf<Long> extractIf(Tuple2<Bound<Long>, Bound<Long>> range, Predicate<Place<Long>> filter) {
+        long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        return new VecExtractIf<>(Ends.forward(new java.util.Iterator<Long>() {
+            private int index = (int) span[0];
+            private int end = (int) span[1];
+            private boolean found;
+            private long taken;
+
+            @Override public boolean hasNext() {
+                while (!found && index < end) {
+                    final int at = index;
+                    if (filter.test(Place.of(() -> data[at], value -> data[at] = value))) {
+                        taken = data[at];
+                        System.arraycopy(data, at + 1, data, at, length - at - 1);
+                        length--;
+                        end--;
+                        found = true;
+                    } else {
+                        index++;
+                    }
+                }
+                return found;
+            }
+
+            @Override public Long next() {
+                if (!hasNext()) throw new java.util.NoSuchElementException();
+                found = false;
+                return taken;
+            }
+        }));
     }
 }

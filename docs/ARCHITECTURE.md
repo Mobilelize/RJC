@@ -455,6 +455,52 @@ in `tools/generate_vec.py`.
 Totals: 5,013 functions, 5,015 members callable natively, 447,440
 rustc cases.
 
+### D-2026-12-09-21 — LinkedList, extract_if, Vec functions with closures and ranges
+
+Implemented 2026-12-09, in `tools/generate_linked.py`, `tools/generate_vec_more.py`, the BTree and
+hash generators, `tools/generate_walks.py`, `Ends.extracting` and `Bound.past`.
+
+- **LinkedList:** all 18 stable members for the twelve element types, plus `into_iter`.
+  - The Java class is a doubly linked list of nodes, as Rust's is, not a ring buffer. The costs
+    match Rust's: constant time at both ends, for `append`, and to unlink a reached node in
+    `extract_if`. `split_off` walks from the nearer end.
+  - Nothing of the layout is observable, so the tests compare the length and the elements.
+  - Iterators: `Iter`, `IterMut` (Places), `IntoIter`, all double-ended and of known length, and
+    `ExtractIf`.
+- **`extract_if` on LinkedList, BTreeSet, BTreeMap, HashSet, HashMap:**
+  - Each is lazy, as in Rust: an element is tested and removed only when `next` reaches it.
+  - None of these Rust `ExtractIf` types has a `Drop`, so an iterator dropped early leaves the
+    unreached elements in place. Java needs no settle step here.
+  - `Ends.extracting` is the one walk for the four `java.util`-backed collections. It computes
+    the returned item before removing it, because `TreeMap` may move a successor's key and value
+    into a removed entry.
+  - The BTree range starts at the lower bound of its start and tests only the end on each element
+    (btree/map.rs 1476-1504, 2039-2075). No pair of bounds panics, unlike `range`. `Bound.past` is
+    that end test.
+  - A HashSet or HashMap removal gives the slot back to `growth_left`, as `remove` does. The tests
+    compare contents only after `extract_if` (`REMOVING`).
+- **Vec:** `retain_mut`, `pop_if`, `resize_with`, `dedup_by`, `dedup_by_key`, `extend_from_within`,
+  `drain`, `extract_if`.
+  - These are `generate_deque` Members put in the Vec classes. They are tested by the shared
+    collection machinery in `RustVecMoreTest`, because `generate_vec.py`'s own test has no
+    closures, Places or ranges.
+  - `dedup_by` passes the current element first, then the last one kept (vec/mod.rs 2548).
+  - `extract_if` checks its range when it is called. Rust sets the length to 0 while the iterator
+    lives and moves the unreached tail when it is dropped. Java has no drop, so here the vector
+    is whole after every `next`: the successors of a removed element move down at once. Elements,
+    order and capacity agree with Rust at any point where the iterator may be dropped. The cost
+    is one tail move per removed element instead of one at the end. It is not measured. The
+    PeekMut-style settle (D-2026-12-09-20) is the alternative if a measurement shows the cost.
+- **Tests:**
+  - New closure kinds: `pair_mut` (`eq`, `le`, and `copy`, which writes the kept element) and
+    `key_mut`.
+  - Extra cases `extract_if.first` (LinkedList, Vec): one `next`, then the iterator is dropped.
+    The state shows that the walk is lazy and that the unreached elements stay.
+  - 594,157 rustc cases in all (581,777 before), all equal.
+- **Not done (recorded):** `Vec::splice` (an `IntoIterator` argument whose iterator type appears in
+  the result), `try_reserve` everywhere, `get_disjoint_mut`, `size_hint`, and Vec's raw-pointer, `unsafe`,
+  `Box`, `leak`, `into_flattened` and `spare_capacity_mut` functions.
+
 ### D-2026-12-09-20 — &mut access as Place, the entry API, PeekMut
 
 Implemented 2026-12-09, in `tools/generate_entries.py`, `tools/rust_signature.py` and the

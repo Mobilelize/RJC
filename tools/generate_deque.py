@@ -314,11 +314,21 @@ def closures(t, kind):
                  "(k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }")]
     if kind == "generator":
         return [("three", f"|| {lit(3)}", f"() -> {java(3)}")]
+    c = t.carrier
+    if kind == "pair_mut":
+        # The current element, then the last one kept; "copy" writes the kept one and keeps both.
+        a, b = f"({c}) a.get()", f"({c}) b.get()"
+        return [("eq", f"|a: &mut {t.rust}, b: &mut {t.rust}| *a == *b", f"(a, b) -> {a} == {b}"),
+                ("le", f"|a: &mut {t.rust}, b: &mut {t.rust}| *a <= *b", f"(a, b) -> {a + ' <= ' + b if floating else t.compare(a, b) + ' <= 0'}"),
+                ("copy", f"|a: &mut {t.rust}, b: &mut {t.rust}| {{ *b = *a; false }}", "(a, b) -> { b.set(a.get()); return false; }")]
+    if kind == "key_mut":
+        return [("third", f"|x: &mut {t.rust}| (*x as i64) / 3", f"x -> (long) ({c}) x.get() / 3")]
     raise ValueError(kind)
 
 
 FN_TYPES = {"pred": "fn(&T) -> bool", "pred_mut": "fn(&mut T) -> bool", "order": "fn(&T) -> core::cmp::Ordering",
-            "key": "fn(&T) -> String", "generator": "fn() -> T", "keyvalue_pred": "fn(&T, &mut i32) -> bool"}
+            "key": "fn(&T) -> String", "generator": "fn() -> T", "keyvalue_pred": "fn(&T, &mut i32) -> bool",
+            "pair_mut": "fn(&mut T, &mut T) -> bool", "key_mut": "fn(&mut T) -> i64"}
 
 
 class Member:
@@ -408,6 +418,10 @@ class Member:
                 inputs.append(("otherref", name))
             elif text == "&B":
                 inputs.append(("keyvalue", name))
+            elif "FnMut(&mut T, &mut T) -> bool" in bounds:
+                inputs.append(("pair_mut", name))
+            elif "FnMut(&mut T) -> K" in bounds:
+                inputs.append(("key_mut", name))
             elif "FnMut(&mut T) -> bool" in bounds or "FnOnce(&mut T) -> bool" in text:
                 inputs.append(("pred_mut", name))
             elif "FnMut(&T) -> bool" in bounds:
@@ -416,7 +430,7 @@ class Member:
                 inputs.append(("order", name))
             elif "-> B" in bounds:
                 inputs.append(("key", name))
-            elif "FnMut() -> T" in text:
+            elif "FnMut() -> T" in text or "FnMut() -> T" in bounds:
                 inputs.append(("generator", name))
             else:
                 raise ValueError(f"{self.identifier}: no test values for a parameter of type {text} {bounds}")
@@ -683,7 +697,9 @@ def test_class(groups, spec):
         helpers = ""
         for kind, kind_type in (("pred", f"Predicate<{w}>"), ("pred_mut", f"Predicate<dev.rjc.runtime.Place<{w}>>"), ("order", f"Function<{w}, Ordering>"),
                                 ("key", f"Function<{w}, String>"), ("generator", f"Supplier<{w}>"),
-                                ("keyvalue_pred", f"java.util.function.BiPredicate<{w}, dev.rjc.runtime.Place<Integer>>")):
+                                ("keyvalue_pred", f"java.util.function.BiPredicate<{w}, dev.rjc.runtime.Place<Integer>>"),
+                                ("pair_mut", f"java.util.function.BiPredicate<dev.rjc.runtime.Place<{w}>, dev.rjc.runtime.Place<{w}>>"),
+                                ("key_mut", f"Function<dev.rjc.runtime.Place<{w}>, Long>")):
             arms = " ".join(f'case "{label}" -> {java};' for label, _, java in closures(t, kind))
             helpers += (f"\n    private static {kind_type} {kind}{j}(String label) {{\n"
                         f"        return switch (label) {{ {arms} default -> throw new AssertionError(label); }};\n    }}\n")
@@ -782,7 +798,7 @@ class {spec.test} {{
 
 def rust_program(groups, spec):
     code = ("#![allow(unused_parens, unused_mut, unused_variables, overflowing_literals, clippy::all)]\n"
-            f"use std::collections::{spec.short};\nuse std::fmt::Debug;\nuse std::ops::Bound;\nuse std::panic::{{catch_unwind, AssertUnwindSafe}};\n\n"
+            + ("" if spec.short == "Vec" else f"use std::collections::{spec.short};\n") + "use std::fmt::Debug;\nuse std::ops::Bound;\nuse std::panic::{catch_unwind, AssertUnwindSafe};\n\n"
             + walks.RUST_HELPERS + spec.rust_helpers)
     calls = ""
     index = 0

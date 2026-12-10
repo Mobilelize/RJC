@@ -1,0 +1,237 @@
+"""Generate the Vec<T> functions that take closures, places or ranges, or return iterators.
+
+tools/generate_vec.py writes Vec's functions over plain values and tests them with its own program.
+The functions here need what the collection generators already have: closures over &mut elements
+(Places), Rust's RangeBounds as a pair of Bounds, and iterator classes walked from both ends. So their
+members are tools/generate_deque.py Members, put in the Vec classes by tools/generate_vec.py, and
+tested by that shared machinery against real Rust in a test of their own.
+
+rust-src 1.94.1 alloc/src/vec: mod.rs dedup_by_key 2500-2506, dedup_by 2527-2620 (the closure gets
+the current element first, then the last one kept), pop_if 2757-2760, resize_with 3051-3061,
+extend_from_within 3466-3476, extend_trusted 3924-3936 (one reserve); extract_if.rs new (the range is
+checked when extract_if is called, by slice::range), next and drop; drain.rs (the gap closes when the
+Drain is dropped).
+
+extract_if is lazy, as Rust's is: an element is tested only when next reaches it. Rust's ExtractIf
+sets the vector's length to 0 while it lives and moves the elements not reached down when it is
+dropped. Java has no drop, so here the vector is whole after every next: a removed element's
+successors move down at once. The elements, their order and the capacity after the iterator is
+dropped at any point are Rust's; the cost is a move of the tail per removed element instead of one
+move at the end.
+
+Called by tools/generate_vec.py; it has no command line of its own.
+"""
+
+import generate_deque as deque
+import generate_families as families
+import generate_slice
+import generate_walks as walks
+
+TEST = families.TEST.with_name("RustVecMoreTest.java")
+VECTORS = families.VECTORS.with_name("rust-vec-more.tsv")
+VEC = "alloc::vec::Vec"
+
+# A &mut to the element at an index; `at` must be effectively final where it is used.
+PLACE = "Place.of(() -> data[at], value -> data[at] = value)"
+
+# Rust function -> Java body. {C} carrier, {W} wrapper, {V} class.
+RULES = {
+    "retain_mut": f"""int kept = 0;
+        for (int index = 0; index < length; index++) {{
+            final int at = index;
+            if (f.test({PLACE})) data[kept++] = data[index];
+        }}
+        length = kept;""",
+    "pop_if": f"""if (length == 0) return Option.none();
+        final int at = length - 1;
+        return predicate.test({PLACE}) ? Option.some(data[--length]) : Option.none();""",
+    "resize_with": """if (Long.compareUnsigned(newLen, length) <= 0) {
+            length = (int) newLen;
+            return;
+        }
+        reserve(newLen - length);
+        while (length < newLen) data[length++] = f.get();""",
+    "dedup_by": """if (length < 2) return;
+        int kept = 1;
+        for (int index = 1; index < length; index++) {
+            final int current = index, previous = kept - 1;
+            if (!sameBucket.test(Place.of(() -> data[current], value -> data[current] = value),
+                                 Place.of(() -> data[previous], value -> data[previous] = value))) data[kept++] = data[index];
+        }
+        length = kept;""",
+    "dedup_by_key": "dedupBy((a, b) -> java.util.Objects.equals(key.apply(a), key.apply(b)));",
+    "extend_from_within": """long[] span = Bound.sliceRange(src._0(), src._1(), length);
+        int from = (int) span[0], count = (int) (span[1] - span[0]);
+        reserve(count);
+        System.arraycopy(data, from, data, length, count);
+        length += count;""",
+    # The drained elements leave at once; Rust closes the gap when the Drain is dropped.
+    "drain": """long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        int from = (int) span[0], to = (int) span[1];
+        {W}[] drained = new {W}[to - from];
+        for (int index = from; index < to; index++) drained[index - from] = data[index];
+        System.arraycopy(data, to, data, from, length - to);
+        length -= to - from;
+        return new VecDrain<>(Ends.of(drained));""",
+    "extract_if": f"""long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        return new VecExtractIf<>(Ends.forward(new java.util.Iterator<{{W}}>() {{
+            private int index = (int) span[0];
+            private int end = (int) span[1];
+            private boolean found;
+            private {{C}} taken;
+
+            @Override public boolean hasNext() {{
+                while (!found && index < end) {{
+                    final int at = index;
+                    if (filter.test({PLACE})) {{
+                        taken = data[at];
+                        System.arraycopy(data, at + 1, data, at, length - at - 1);
+                        length--;
+                        end--;
+                        found = true;
+                    }} else {{
+                        index++;
+                    }}
+                }}
+                return found;
+            }}
+
+            @Override public {{W}} next() {{
+                if (!hasNext()) throw new java.util.NoSuchElementException();
+                found = false;
+                return taken;
+            }}
+        }}));""",
+}
+RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
+ADAPTED = {
+    "drain": RANGE + "; the elements leave the vector at once, as they have when Rust drops the Drain",
+    "extract_if": RANGE + "; the vector is whole after every next, where Rust moves the rest when the iterator is dropped",
+    "extend_from_within": RANGE,
+    "dedup_by_key": "K is compared with equals, Java's PartialEq",
+}
+
+
+def class_name(t):
+    import generate_vec     # it imports this module
+    return generate_vec.class_name(t)
+
+
+def body(t, name):
+    return RULES[name].replace("{C}", t.carrier).replace("{W}", t.wrapper).replace("{V}", class_name(t))
+
+
+STATES = [(0, 0, []), (1, 0, [5]), (3, 0, [1, 2, 3]), (8, 0, [7, 7, 9]), (6, 0, [3, 3, 1, 2, 2, 8])]
+FLOAT_STATES = [(6, 0, ["NaN", "NaN", -0.0, 0.0, 1.5])]
+
+
+class VecMember(deque.Member):
+    PATH, SHORT = VEC, "Vec"
+
+    @staticmethod
+    def class_of(t):
+        return class_name(t)
+
+    @staticmethod
+    def body_of(t, name):
+        return body(t, name)
+
+    @staticmethod
+    def adapted(name):
+        return ADAPTED.get(name)
+
+    @staticmethod
+    def states_of(t, other):
+        return STATES[:3] if other else STATES + (FLOAT_STATES if families.is_float(t) else [])
+
+
+RUST = """fn make_vec<T: Copy>(capacity: usize, _pops: usize, items: &[T], _filler: T) -> Vec<T> {
+    let mut vector = Vec::with_capacity(capacity);
+    vector.extend_from_slice(items);
+    vector
+}
+
+fn state_vec<T: Debug>(vector: &Vec<T>) -> String {
+    format!("{}:{:?}", vector.capacity(), vector)
+}
+
+"""
+
+
+def java_make(t):
+    return f"""        var made = {class_name(t)}.withCapacity(Long.parseLong(parts[0]));
+        if (!parts[2].isEmpty()) {{
+            for (String element : parts[2].split(";")) made.push({families.java_parse(t.carrier, "element")});
+        }}
+        return made;"""
+
+
+def java_state(t):
+    return 'return made.capacity() + ":" + made;'
+
+
+SPEC = deque.Spec("Vec", VecMember, "RustVecMoreTest", "rust-vec-more.tsv", RUST, java_make, java_state)
+
+
+class ExtractFirstCase:
+    """extract_if dropped after one next: the elements not reached stay, in order, as Rust's drop
+    leaves them. Tested with the vector's functions."""
+
+    def __init__(self, t):
+        self.t = t
+        self.identifier = f"Vec<{t.rust}>::extract_if.first"
+
+    def java(self):
+        return ""
+
+    def rust_cases(self):
+        t = self.t
+        literal = lambda value: families.element_literal(t, value)
+        rows = ", ".join(f'("{deque.state_text(t, s)}", {s[0]}usize, {s[1]}usize, &[{", ".join(literal(e) for e in s[2])}] as &[{t.rust}])'
+                         for s in VecMember.states_of(t, False))
+        kind_type = deque.FN_TYPES["pred_mut"].replace("T", t.rust)
+        closures = ", ".join(f'("{label}", ({rust}) as {kind_type})' for label, rust, _ in deque.closures(t, "pred_mut"))
+        return (f"    for &(t_v, c_v, p_v, i_v) in &[{rows}] {{\n"
+                f"    for &(t_f, f) in &[{closures}] {{\n"
+                f"        let out = catch_unwind(AssertUnwindSafe(|| {{\n"
+                f"            let mut v = make_vec::<{t.rust}>(c_v, p_v, i_v, {literal(deque.GUARD)});\n"
+                f"            let text = {{ let mut it = v.extract_if(.., f); match it.next() {{ Some(x) => {families.rust_shown(t, 'x')}, "
+                f'None => String::from("none") }} }};\n'
+                f"            [text, state_vec(&v)].join(\"~\")\n"
+                f"        }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
+                f"        println!(\"{self.identifier}\\t{{}}\\t{{}}\", [t_v, t_f].join(\",\"), out);\n    }}\n    }}\n")
+
+    def java_case(self):
+        j = self.t.java_class
+        return (f'            case "{self.identifier}" -> guard(() -> {{ {class_name(self.t)} v = make{j}(a[0]); '
+                f'var x = v.extractIf(new Tuple2<>(Bound.unbounded(), Bound.unbounded()), pred_mut{j}(a[1])).next(); '
+                f'String text = x.isNone() ? "none" : show(x.unwrap()); return String.join("~", text, state(v)); }});\n')
+
+
+def translator(items):
+    rules = generate_slice.translator(items)
+    for t in families.ELEMENTS:
+        rules.instances[f"Vec<{t.rust}>"] = class_name(t)
+        rules.instances[f"Vec<{t.rust}, A>"] = class_name(t)
+    return walks.add_instances(rules)
+
+
+class Generated:
+    """The members and their test, for tools/generate_vec.py."""
+
+    def __init__(self, items):
+        rules = translator(items)
+        for name in RULES:
+            if not families.usable(items, f"{VEC}::{name}"):
+                raise ValueError(f"{VEC}::{name} has a rule but is not a stable function on every packaged target")
+        self.groups = {t.rust: [VecMember(t, name, items, rules) for name in RULES] + [ExtractFirstCase(t)] for t in families.ELEMENTS}
+        self.files = {TEST: deque.test_class(self.groups, SPEC)}
+        self.count = sum(1 for group in self.groups.values() for member in group if member.java())
+        self.rules = len(RULES)
+
+    def java(self, t):
+        """The members for the Vec class of element type t."""
+        return "\n" + "\n".join(member.java() for member in self.groups[t.rust] if member.java())
+
+    def rust_program(self):
+        return deque.rust_program(self.groups, SPEC)

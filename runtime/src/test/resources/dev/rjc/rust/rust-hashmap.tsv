@@ -210,6 +210,21 @@ HashMap<i8>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<i8>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<i8>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<i8>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<i8>::extract_if	0:0:,keygt2	~{}
+HashMap<i8>::extract_if	0:0:,val20	~{}
+HashMap<i8>::extract_if	0:0:,bump	~{}
+HashMap<i8>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<i8>::extract_if	0:0:5,val20	5|0~{}
+HashMap<i8>::extract_if	0:0:5,bump	5|1~{}
+HashMap<i8>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<i8>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<i8>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<i8>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<i8>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<i8>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<i8>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<i8>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<i8>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<i8>::iter	0:0:	0:~0:{}
 HashMap<i8>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<i8>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -752,6 +767,21 @@ HashMap<i16>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<i16>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<i16>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<i16>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<i16>::extract_if	0:0:,keygt2	~{}
+HashMap<i16>::extract_if	0:0:,val20	~{}
+HashMap<i16>::extract_if	0:0:,bump	~{}
+HashMap<i16>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<i16>::extract_if	0:0:5,val20	5|0~{}
+HashMap<i16>::extract_if	0:0:5,bump	5|1~{}
+HashMap<i16>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<i16>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<i16>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<i16>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<i16>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<i16>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<i16>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<i16>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<i16>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<i16>::iter	0:0:	0:~0:{}
 HashMap<i16>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<i16>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -1294,6 +1324,21 @@ HashMap<i32>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<i32>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<i32>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<i32>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<i32>::extract_if	0:0:,keygt2	~{}
+HashMap<i32>::extract_if	0:0:,val20	~{}
+HashMap<i32>::extract_if	0:0:,bump	~{}
+HashMap<i32>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<i32>::extract_if	0:0:5,val20	5|0~{}
+HashMap<i32>::extract_if	0:0:5,bump	5|1~{}
+HashMap<i32>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<i32>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<i32>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<i32>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<i32>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<i32>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<i32>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<i32>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<i32>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<i32>::iter	0:0:	0:~0:{}
 HashMap<i32>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<i32>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -1836,6 +1881,21 @@ HashMap<i64>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<i64>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<i64>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<i64>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<i64>::extract_if	0:0:,keygt2	~{}
+HashMap<i64>::extract_if	0:0:,val20	~{}
+HashMap<i64>::extract_if	0:0:,bump	~{}
+HashMap<i64>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<i64>::extract_if	0:0:5,val20	5|0~{}
+HashMap<i64>::extract_if	0:0:5,bump	5|1~{}
+HashMap<i64>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<i64>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<i64>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<i64>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<i64>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<i64>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<i64>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<i64>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<i64>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<i64>::iter	0:0:	0:~0:{}
 HashMap<i64>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<i64>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -2378,6 +2438,21 @@ HashMap<isize>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<isize>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<isize>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<isize>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<isize>::extract_if	0:0:,keygt2	~{}
+HashMap<isize>::extract_if	0:0:,val20	~{}
+HashMap<isize>::extract_if	0:0:,bump	~{}
+HashMap<isize>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<isize>::extract_if	0:0:5,val20	5|0~{}
+HashMap<isize>::extract_if	0:0:5,bump	5|1~{}
+HashMap<isize>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<isize>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<isize>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<isize>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<isize>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<isize>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<isize>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<isize>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<isize>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<isize>::iter	0:0:	0:~0:{}
 HashMap<isize>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<isize>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -2920,6 +2995,21 @@ HashMap<u8>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<u8>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<u8>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<u8>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<u8>::extract_if	0:0:,keygt2	~{}
+HashMap<u8>::extract_if	0:0:,val20	~{}
+HashMap<u8>::extract_if	0:0:,bump	~{}
+HashMap<u8>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<u8>::extract_if	0:0:5,val20	5|0~{}
+HashMap<u8>::extract_if	0:0:5,bump	5|1~{}
+HashMap<u8>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<u8>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<u8>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<u8>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<u8>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<u8>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<u8>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<u8>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<u8>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<u8>::iter	0:0:	0:~0:{}
 HashMap<u8>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<u8>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -3462,6 +3552,21 @@ HashMap<u16>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<u16>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<u16>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<u16>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<u16>::extract_if	0:0:,keygt2	~{}
+HashMap<u16>::extract_if	0:0:,val20	~{}
+HashMap<u16>::extract_if	0:0:,bump	~{}
+HashMap<u16>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<u16>::extract_if	0:0:5,val20	5|0~{}
+HashMap<u16>::extract_if	0:0:5,bump	5|1~{}
+HashMap<u16>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<u16>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<u16>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<u16>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<u16>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<u16>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<u16>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<u16>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<u16>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<u16>::iter	0:0:	0:~0:{}
 HashMap<u16>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<u16>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -4004,6 +4109,21 @@ HashMap<u32>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<u32>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<u32>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<u32>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<u32>::extract_if	0:0:,keygt2	~{}
+HashMap<u32>::extract_if	0:0:,val20	~{}
+HashMap<u32>::extract_if	0:0:,bump	~{}
+HashMap<u32>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<u32>::extract_if	0:0:5,val20	5|0~{}
+HashMap<u32>::extract_if	0:0:5,bump	5|1~{}
+HashMap<u32>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<u32>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<u32>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<u32>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<u32>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<u32>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<u32>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<u32>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<u32>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<u32>::iter	0:0:	0:~0:{}
 HashMap<u32>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<u32>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -4546,6 +4666,21 @@ HashMap<u64>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<u64>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<u64>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<u64>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<u64>::extract_if	0:0:,keygt2	~{}
+HashMap<u64>::extract_if	0:0:,val20	~{}
+HashMap<u64>::extract_if	0:0:,bump	~{}
+HashMap<u64>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<u64>::extract_if	0:0:5,val20	5|0~{}
+HashMap<u64>::extract_if	0:0:5,bump	5|1~{}
+HashMap<u64>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<u64>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<u64>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<u64>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<u64>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<u64>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<u64>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<u64>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<u64>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<u64>::iter	0:0:	0:~0:{}
 HashMap<u64>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<u64>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
@@ -5088,6 +5223,21 @@ HashMap<usize>::retain	0:0:7;9;4;1,bump	{4: 21, 7: 1}
 HashMap<usize>::retain	16:0:3;1;2;8;6,keygt2	{3: 0, 6: 40, 8: 30}
 HashMap<usize>::retain	16:0:3;1;2;8;6,val20	{2: 20, 3: 0, 6: 40}
 HashMap<usize>::retain	16:0:3;1;2;8;6,bump	{2: 21, 3: 1, 6: 41}
+HashMap<usize>::extract_if	0:0:,keygt2	~{}
+HashMap<usize>::extract_if	0:0:,val20	~{}
+HashMap<usize>::extract_if	0:0:,bump	~{}
+HashMap<usize>::extract_if	0:0:5,keygt2	5|0~{}
+HashMap<usize>::extract_if	0:0:5,val20	5|0~{}
+HashMap<usize>::extract_if	0:0:5,bump	5|1~{}
+HashMap<usize>::extract_if	2:0:1;2;3,keygt2	3|20~{1: 0, 2: 10}
+HashMap<usize>::extract_if	2:0:1;2;3,val20	1|0;3|20~{2: 10}
+HashMap<usize>::extract_if	2:0:1;2;3,bump	1|1;3|21~{2: 11}
+HashMap<usize>::extract_if	0:0:7;9;4;1,keygt2	4|20;7|0;9|10~{1: 30}
+HashMap<usize>::extract_if	0:0:7;9;4;1,val20	4|20;7|0~{1: 30, 9: 10}
+HashMap<usize>::extract_if	0:0:7;9;4;1,bump	4|21;7|1~{1: 31, 9: 11}
+HashMap<usize>::extract_if	16:0:3;1;2;8;6,keygt2	3|0;6|40;8|30~{1: 10, 2: 20}
+HashMap<usize>::extract_if	16:0:3;1;2;8;6,val20	2|20;3|0;6|40~{1: 10, 8: 30}
+HashMap<usize>::extract_if	16:0:3;1;2;8;6,bump	2|21;3|1;6|41~{1: 11, 8: 31}
 HashMap<usize>::iter	0:0:	0:~0:{}
 HashMap<usize>::iter	0:0:5	1:5|0~3:{5: 0}
 HashMap<usize>::iter	2:0:1;2;3	3:1|0;2|10;3|20~3:{1: 0, 2: 10, 3: 20}
