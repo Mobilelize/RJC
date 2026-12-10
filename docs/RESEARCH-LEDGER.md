@@ -2592,3 +2592,124 @@ is MIT OR Apache-2.0; no implementation was copied.
 - Hypothesis, not tested: on 8-wide-group targets (aarch64 NEON) the
   smallest tables differ.
 
+### Collection iterators (2026-12-09)
+
+- **Verified from rust-src 1.94.1:**
+  - `DoubleEndedIterator` and `ExactSizeIterator` impls per iterator
+    type: vec_deque iter/drain/into_iter; binary_heap; btree set/map; std
+    hash set/map. Hash iterators are not double-ended, and BTree `Range`
+    has no `len`.
+  - VecDeque `Drain` drop (drain.rs 94-230): the side that moves is chosen
+    by comparing head_len and tail_len.
+  - `core::slice::range` (index.rs 908) checks the end against len before
+    the start.
+  - `BTreeMap::range` on an empty map returns before any bound check
+    (map.rs 1277); the differential tests found this.
+- **Verified by differential tests:** about 7,190 iterator cases, all
+  equal.
+- **Hypothesis, not measured:** reading the collection through
+  `java.util` iterators costs more than an array walk. The cost has not been
+  benchmarked.
+
+### &mut access and the entry API (2026-12-09)
+
+- **Verified from source:**
+  - hashbrown 0.16.1 `rustc_entry` (rustc_entry.rs 34-53) reserves only for a vacant key, and
+    the vacant insert does not grow (512).
+  - `PeekMut` drop sifts only after a `DerefMut` (binary_heap/mod.rs 308-320).
+  - `PeekMut::pop` does not sift (434-448).
+- **Verified by differential tests:**
+  - Writes through places appear in the state after the call.
+  - The heap is re-sifted after a `peek_mut` write.
+  - HashMap capacity after `entry` on a full table matches.
+  - About 9,860 cases.
+- **Hypothesis, not measured:** a boxed `Place` per element costs allocation on `iter_mut`. A
+  primitive-specialized place may be faster; it has not been benchmarked.
+
+### Research for the next batch (2026-12-09, rust-src 1.94.1, hashbrown 0.16.1)
+
+Verified from source unless marked as a proposal. Line numbers are for the pinned checkouts.
+
+- **`extract_if`** (stable: Vec 1.87, LinkedList 1.87, HashMap/HashSet 1.88, BTreeMap/BTreeSet
+  1.91; VecDeque is unstable `vec_deque_extract_if`, so skip it):
+  - Every version is lazy: an element is removed only when `next` reaches it.
+  - BTree, hashbrown and LinkedList `ExtractIf` have no `Drop`. An early drop leaves the
+    unvisited elements in place.
+  - Vec's `ExtractIf` sets the length to 0 while it lives (vec/extract_if.rs 42-49). Its `Drop`
+    moves the unvisited tail down over the hole (108-121).
+  - BTreeMap and BTreeSet `extract_if` also take a range, as Vec's does. Vec's range uses
+    `slice::range`, so out-of-range panics match `drain`.
+  - Proposal for Java: Java has no drop, so reuse the PeekMut pattern
+    (D-2026-12-09-20). The iterator compacts as it goes, and an `unsettled` mark makes the
+    owner's next use move the tail. Rust's borrow makes this equal. BTree and hash need no
+    settle step.
+  - The closures are `FnMut(&mut T)` (Vec, LinkedList) and `FnMut(&K, &mut V)` (maps), so the
+    Place closures from retain_mut apply as they are.
+- **`size_hint`** (`Iterator::size_hint`, missing from the Java `Iterator` interface):
+  - It needs `Tuple2<Long, Option<Long>>` and a default `(0, None)`.
+  - Exact iterators return `(len, Some(len))`: VecDeque Iter/IterMut/Drain/IntoIter and BTree
+    Iter/IterMut/IntoIter/Keys/Values. `Ends.remaining()` already gives this.
+  - BTreeSet set operations depend on the algorithm Rust chose at construction (btree/set.rs 326,
+    426-456, 528-531, 715). The tipping constant is `ITER_PERFORMANCE_TIPPING_SIZE_DIFF = 16`.
+    - Difference has Stitch / Search / Iterate. Its hint is
+      `(self_len.saturating_sub(other_len), Some(self_len))`, where `other_len` is 0 for
+      Iterate, and for Search it is the other set's full length.
+    - Intersection has Stitch / Search / Answer. Stitch's hint is
+      `(0, Some(min(a.len(), b.len())))`.
+    - Union and SymmetricDifference use `lens()` of the merge state, which counts a peeked item.
+  - Proposal: to match these exactly, the Java set operations must record the same choice
+    (min/max comparison first, then the 16x tipping rule). Today `Ends.merged` has one
+    algorithm. The items are the same either way; only the hint differs.
+  - hashbrown: Intersection and Difference give `(0, upper)`; Union and SymmetricDifference
+    pass through a chained iterator.
+- **`try_reserve` / `try_reserve_exact`** (Vec, VecDeque, BinaryHeap, String, HashMap, HashSet,
+  OsString, PathBuf):
+  - `TryReserveError` has a `kind`. `TryReserveErrorKind` is `CapacityOverflow` or
+    `AllocError {..}`; `kind()` and the kind enum are unstable, so expose only Display and
+    Debug.
+  - Display (collections/mod.rs 177-186): "memory allocation failed", then " because the
+    computed capacity exceeded the collection's maximum" or " because the memory allocator
+    returned an error".
+  - CapacityOverflow comes from `len + additional` overflowing, or from a layout over
+    `isize::MAX` bytes (raw_vec/mod.rs 440, 498, 502, 763, 766, 871).
+  - Proposal: compute CapacityOverflow by Rust's rule, with the element size the Rust type has.
+    When the Java array limit (about `Integer.MAX_VALUE - 8`) refuses a size Rust would accept,
+    or an `OutOfMemoryError` is caught, report AllocError.
+  - It fits the ERROR_TYPES pattern in generate_families.py (a generated error class, native
+    "copy" type). An owner decision is needed on whether catching `OutOfMemoryError` is
+    acceptable.
+- **`get_disjoint_mut`:**
+  - hashbrown (raw/mod.rs 1313-1330) panics with "duplicate keys found" only when two present
+    keys find the same bucket. Repeated absent keys give `None` twice without a panic.
+  - `slice::get_disjoint_mut` (core/slice/mod.rs 5470-5487, 5507) returns
+    `Result<[&mut I::Output; N], GetDisjointMutError>`.
+    - Errors are checked in index order: IndexOutOfBounds first for each index, then
+      OverlappingIndices against the earlier ones.
+    - The index can be `usize`, `Range<usize>` or `RangeInclusive<usize>`.
+  - Proposal:
+    - `[X; N]` becomes a Java array or a `java.util.List` of Places.
+    - A generic array needs a `List` or an `IntFunction` factory. Prefer `List<Option<Place<V>>>`
+      and decide by the rule that also serves `[&Q; N]` arguments (varargs).
+    - This is the "const generic parameters" rule that `ports --reach` ranks at 32 unlocks.
+- **LinkedList** (`alloc::collections::LinkedList`): 18 stable members missing, the top owner in
+  `ports --reach` among provided-capable types.
+  - It has no capacity, so there is nothing allocator-specific to track. All of it fits existing
+    pieces: Place (front_mut, back_mut, iter_mut), Ends walks (Iter, IterMut, IntoIter),
+    extract_if.
+  - Cursor and CursorMut are unstable, so skip them.
+  - A cheap batch: a deque-style generator with a `java.util.ArrayDeque` or an array ring.
+    Layout does not matter, since nothing observable depends on it.
+- **Tooling gaps noticed:**
+  - `ports --missing X --impls` lists every trait implementation of the new iterator types
+    (Iterator, DoubleEndedIterator, ExactSizeIterator, Clone, Debug, Default) as missing. No
+    `@Rust("impl ...")` tag exists anywhere, so implementation rows are never marked, even for
+    Vec's IntoIter.
+  - `ports --reach` counts trait functions by (function, implementor) pair. Iterator default
+    methods inherited from the Java interface are probably not credited to the collection
+    iterator classes. Check `trait_reach` (rust_ports.py 507-560) before trusting the 4573
+    "not written" Iterator pairs.
+- **Biggest reach items** (`ports --reach`, 2026-12-09): "a Java class for a Rust type" (588
+  unlocks; std::io::Result 129, Box 16, fmt::Result 15), unsafe with verified conditions (143),
+  raw pointers (121), associated types (83), slices of non-primitives (59), const generics (32),
+  `&mut` to a primitive (21: Place may now cover these outside collections; check which).
+

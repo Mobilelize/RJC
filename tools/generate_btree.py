@@ -17,6 +17,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 import generate_deque as deque
 import generate_families as families
 import generate_slice
+import generate_walks as walks
 import generate_vec
 
 JAVA = families.JAVA
@@ -64,9 +65,43 @@ RULES = {
         return true;""",
     "is_subset": "return other.set.containsAll(set);",
     "is_superset": "return set.containsAll(other.set);",
+    "iter": "return new BTreeSetIter<>(Ends.counted(set.iterator(), set.descendingIterator(), set.size()));",
+    "range": """var view = view(range);
+        return new BTreeSetRange<>(Ends.meeting(view.iterator(), view.descendingIterator()));""",
+    # Rust merges the two ordered sets (btree/set.rs); so does Ends.merged.
+    "union": "return new BTreeSetUnion<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, true)));",
+    "intersection": "return new BTreeSetIntersection<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), false, false, true)));",
+    "difference": "return new BTreeSetDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, false, false)));",
+    "symmetric_difference": "return new BTreeSetSymmetricDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, false)));",
 }
-NOT_PROVIDED = {name: "needs an iterator class" for name in
-                ("iter", "range", "union", "intersection", "difference", "symmetric_difference", "extract_if")}
+NOT_PROVIDED = {"extract_if": "takes a range and a predicate and removes as it walks; not written yet"}
+KEY_RANGE = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one"
+
+
+def key_bounds(t):
+    return f"(core::ops::Bound<{t.rust}>, core::ops::Bound<{t.rust}>)"
+
+
+def view(t, kind, store, head, tail, sub):
+    """The part of a TreeSet or TreeMap a range selects, with Rust's panics (btree/search.rs 108-121),
+    which an empty tree does not reach (map.rs range: no root, no search)."""
+    w = t.wrapper
+    return f"""    private java.util.{kind}<{w}{', V' if 'Map' in kind else ''}> view(Tuple2<Bound<{w}>, Bound<{w}>> range) {{
+        {w} from = Bound.endpoint(range._0()), to = Bound.endpoint(range._1());
+        boolean fromIncluded = range._0() instanceof Bound.Included, toIncluded = range._1() instanceof Bound.Included;
+        // An empty tree has no root to search, and Rust checks the bounds only while searching.
+        if ({'set' if 'Set' in kind else 'map'}.isEmpty()) return {'set' if 'Set' in kind else 'map'};
+        if (from != null && to != null) {{
+            int order = {t.compare('from', 'to')};
+            if (order == 0 && !fromIncluded && !toIncluded) throw new Panic("range start and end are equal and excluded in {store}");
+            if (order > 0) throw new Panic("range start is greater than range end in {store}");
+            return {sub};
+        }}
+        if (from != null) return {tail};
+        if (to != null) return {head};
+        return {'set' if 'Set' in kind else 'map'};
+    }}
+"""
 
 
 def body(t, name):
@@ -76,7 +111,8 @@ def body(t, name):
 SET_ADAPTED = {name: "Rust takes any borrowed form Q of the element; here the element type itself"
                for name in ("contains", "get", "remove", "take", "split_off")}
 SET_ADAPTED.update({name: "the other set is a BTreeSet of the same element type: this class"
-                    for name in ("is_disjoint", "is_subset", "is_superset")})
+                    for name in ("is_disjoint", "is_subset", "is_superset", "union", "intersection", "difference", "symmetric_difference")})
+SET_ADAPTED["range"] = KEY_RANGE
 STATES = [(0, 0, []), (0, 0, [5]), (0, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (0, 0, [3, 1, 2, 8, 6])]
 
 
@@ -101,7 +137,7 @@ class SetMember(deque.Member):
 
     @staticmethod
     def fixed_of(t):
-        return {"Q": t.rust}
+        return {"Q": t.rust, "K": t.rust, "R": key_bounds(t)}
 
 
 RUST = """fn make_btreeset<T: Ord + Copy>(_capacity: usize, _pops: usize, items: &[T], _filler: T) -> BTreeSet<T> {
@@ -134,7 +170,9 @@ def set_class(t, group):
     name, w = class_name(t), t.wrapper
     return f"""{families.HEADER}package dev.rjc.rust;
 
+import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.TreeSet;
 import java.util.function.Predicate;
@@ -148,8 +186,10 @@ import java.util.function.Predicate;
  * Where Rust panics, these methods throw {{@link Panic}}.
  */
 @Rust(value = "{SET}", instance = "BTreeSet<{t.rust}>", part = "BTreeSet<{t.rust}>")
-public final class {name} {{
-    private final TreeSet<{w}> set = new TreeSet<>((a, b) -> {t.compare('a', 'b')});
+public final class {name}{walks.into_clause("BTreeSet", t)} {{
+    private TreeSet<{w}> set = new TreeSet<>((a, b) -> {t.compare('a', 'b')});
+
+{view(t, "NavigableSet", "BTreeSet", "set.headSet(to, toIncluded)", "set.tailSet(from, fromIncluded)", "set.subSet(from, fromIncluded, to, toIncluded)")}
 
     private {name}() {{
     }}
@@ -164,7 +204,7 @@ public final class {name} {{
         return text.append('}}').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group if member.java())}}}
 """
 
 
@@ -173,7 +213,7 @@ def translator(items):
     for t in families.ELEMENTS:
         for form in (f"BTreeSet<{t.rust}>", f"BTreeSet<{t.rust}, A>"):
             rules.instances[form] = class_name(t)
-    return rules
+    return walks.add_instances(rules)
 
 
 ELEMENTS = [t for t in families.ELEMENTS if not families.is_float(t)]
@@ -187,7 +227,7 @@ class Generated:
         for name in RULES:
             if not families.usable(items, f"{SET}::{name}"):
                 raise ValueError(f"{SET}::{name} has a rule but is not a stable function on every packaged target")
-        self.groups = {t.rust: [SetMember(t, name, items, rules) for name in RULES] for t in ELEMENTS}
+        self.groups = {t.rust: [SetMember(t, name, items, rules) for name in RULES] + [walks.IntoIterMember(SetMember, t)] for t in ELEMENTS}
         self.files = {JAVA / f"{class_name(families.ELEMENT[rust])}.java": set_class(families.ELEMENT[rust], group)
                       for rust, group in self.groups.items()}
         self.files[TEST] = deque.test_class(self.groups, SPEC)
@@ -229,7 +269,16 @@ MAP_RULES = {
     "last_key_value": "return pair(map.lastEntry());",
     "pop_first": "return pair(map.pollFirstEntry());",
     "pop_last": "return pair(map.pollLastEntry());",
-    "retain": "map.entrySet().removeIf(entry -> !f.test(entry.getKey(), entry.getValue()));",
+    "retain": "map.entrySet().removeIf(entry -> !f.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)));",
+    "get_mut": "return map.containsKey(key) ? Option.some(Place.of(() -> map.get(key), value -> map.put(key, value))) : Option.none();",
+    "iter_mut": "return new BTreeMapIterMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {B}::placed), Ends.mapped(map.descendingMap().entrySet().iterator(), {B}::placed), map.size()));",
+    "values_mut": "return new BTreeMapValuesMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {B}::place), Ends.mapped(map.descendingMap().entrySet().iterator(), {B}::place), map.size()));",
+    "range_mut": """var view = view(range);
+        return new BTreeMapRangeMut<>(Ends.meeting(view.entrySet().iterator(), view.descendingMap().entrySet().iterator(), {B}::placed));""",
+    "entry": """return map.containsKey(key) ? new BTreeMapEntry.Occupied<>(new BTreeMapOccupiedEntry<>(map, key, () -> { }, () -> { }))
+            : new BTreeMapEntry.Vacant<>(new BTreeMapVacantEntry<>(map, key, () -> { }, () -> { }));""",
+    "first_entry": "return map.isEmpty() ? Option.none() : Option.some(new BTreeMapOccupiedEntry<>(map, map.firstKey(), () -> { }, () -> { }));",
+    "last_entry": "return map.isEmpty() ? Option.none() : Option.some(new BTreeMapOccupiedEntry<>(map, map.lastKey(), () -> { }, () -> { }));",
     # A key of other already in this map takes other's value, as in Rust.
     "append": """if (other == this) throw new IllegalArgumentException("a map cannot be appended to itself");
         map.putAll(other.map);
@@ -239,16 +288,25 @@ MAP_RULES = {
         tail.map.putAll(part);
         part.clear();
         return tail;""",
+    "iter": "return new BTreeMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {B}::entry), Ends.mapped(map.descendingMap().entrySet().iterator(), {B}::entry), map.size()));",
+    "keys": "return new BTreeMapKeys<>(Ends.counted(map.keySet().iterator(), map.descendingKeySet().iterator(), map.size()));",
+    "values": "return new BTreeMapValues<>(Ends.counted(map.values().iterator(), map.descendingMap().values().iterator(), map.size()));",
+    "into_keys": """var taken = take();
+        return new BTreeMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), taken.descendingKeySet().iterator(), taken.size()));""",
+    "into_values": """var taken = take();
+        return new BTreeMapIntoValues<>(Ends.counted(taken.values().iterator(), taken.descendingMap().values().iterator(), taken.size()));""",
+    "range": """var view = view(range);
+        return new BTreeMapRange<>(Ends.meeting(Ends.mapped(view.entrySet().iterator(), {B}::entry), Ends.mapped(view.descendingMap().entrySet().iterator(), {B}::entry)));""",
 }
 BORROWED = "Rust takes any borrowed form Q of the key; here the key type itself"
-MAP_ADAPTED = {"retain": "the predicate reads the value; Rust's may change it through &mut V",
+MAP_ADAPTED = {"get_mut": BORROWED, "range_mut": KEY_RANGE,
                **{name: BORROWED for name in ("get", "get_key_value", "contains_key", "remove", "remove_entry", "split_off")},
                "new": "a static method of a class generic in the value V declares V itself",
-               "append": "the other map has the same key and value types: this class with V"}
+               "append": "the other map has the same key and value types: this class with V",
+               "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty",
+               "range": KEY_RANGE}
 MAP_NOT_PROVIDED = {
-    **{name: "needs an iterator class" for name in ("iter", "iter_mut", "keys", "values", "values_mut", "into_keys",
-                                                    "into_values", "range", "range_mut", "extract_if")},
-    **{name: "gives &mut V or an entry" for name in ("get_mut", "entry", "first_entry", "last_entry")},
+    "extract_if": "takes a range and a predicate and removes as it walks; not written yet",
 }
 MAP_STATES = [(0, 0, []), (0, 0, [5]), (0, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (0, 0, [3, 1, 2, 8, 6])]
 
@@ -289,7 +347,7 @@ class MapMember(deque.Member):
 
     @staticmethod
     def fixed_of(t):
-        return {"Q": t.rust}
+        return {"Q": t.rust, "T": t.rust, "R": key_bounds(t)}
 
 
 # A state's values are 10 times the position of the key in the list: keys 7;9 give {7: 0, 9: 10}.
@@ -320,7 +378,9 @@ def map_class(t, group):
     name, w = map_class_name(t), t.wrapper
     return f"""{families.HEADER}package dev.rjc.rust;
 
+import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.TreeMap;
 import java.util.function.BiPredicate;
@@ -334,8 +394,29 @@ import java.util.function.BiPredicate;
  * order Rust shows them in; Rust's B-tree nodes are not visible to a caller and are not copied.
  */
 @Rust(value = "{MAP}", instance = "BTreeMap<{t.rust}>", part = "BTreeMap<{t.rust}>")
-public final class {name}<V> {{
-    private final TreeMap<{w}, V> map = new TreeMap<>((a, b) -> {t.compare('a', 'b')});
+public final class {name}<V>{walks.into_clause("BTreeMap", t)} {{
+    private TreeMap<{w}, V> map = new TreeMap<>((a, b) -> {t.compare('a', 'b')});
+
+{view(t, "NavigableMap", "BTreeMap", "map.headMap(to, toIncluded)", "map.tailMap(from, fromIncluded)", "map.subMap(from, fromIncluded, to, toIncluded)")}
+    private static <V> Tuple2<{w}, V> entry(java.util.Map.Entry<{w}, V> entry) {{
+        return new Tuple2<>(entry.getKey(), entry.getValue());
+    }}
+
+    /** The value of a map entry as a &mut V. */
+    private static <V> Place<V> place(java.util.Map.Entry<{w}, V> entry) {{
+        return Place.of(entry::getValue, entry::setValue);
+    }}
+
+    private static <V> Tuple2<{w}, Place<V>> placed(java.util.Map.Entry<{w}, V> entry) {{
+        return new Tuple2<>(entry.getKey(), place(entry));
+    }}
+
+    /** The entries, which leave this map empty: what Rust moves out of a map it consumes. */
+    private TreeMap<{w}, V> take() {{
+        var taken = map;
+        map = new TreeMap<>(taken.comparator());
+        return taken;
+    }}
 
     private {name}() {{
     }}
@@ -355,7 +436,7 @@ public final class {name}<V> {{
         return text.append('}}').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group if member.java())}}}
 """
 
 
@@ -364,7 +445,7 @@ def map_translator(items):
     for t in families.ELEMENTS:
         for form in (f"BTreeMap<{t.rust}, V>", f"BTreeMap<{t.rust}, V, A>"):
             rules.instances[form] = map_class_name(t) + "<V>"
-    return rules
+    return walks.add_instances(rules)
 
 
 class MapGenerated:
@@ -375,7 +456,9 @@ class MapGenerated:
         for name in MAP_RULES:
             if not families.usable(items, f"{MAP}::{name}"):
                 raise ValueError(f"{MAP}::{name} has a rule but is not a stable function on every packaged target")
-        self.groups = {t.rust: [MapMember(t, name, items, rules) for name in MAP_RULES] for t in ELEMENTS}
+        import generate_entries
+        self.groups = {t.rust: [MapMember(t, name, items, rules) for name in MAP_RULES] + [walks.IntoIterMember(MapMember, t)]
+                       + generate_entries.generated(items).cases("BTreeMap", MapMember, t) for t in ELEMENTS}
         self.files = {JAVA / f"{map_class_name(families.ELEMENT[rust])}.java": map_class(families.ELEMENT[rust], group)
                       for rust, group in self.groups.items()}
         self.files[MAP_TEST] = deque.test_class(self.groups, MAP_SPEC)

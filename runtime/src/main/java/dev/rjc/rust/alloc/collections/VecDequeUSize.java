@@ -2,12 +2,20 @@
 package dev.rjc.rust.alloc.collections;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain;
+import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter;
+import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter;
+import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.SliceMutUSize;
 import dev.rjc.rust.primitive.SliceUSize;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -22,7 +30,7 @@ import java.util.function.Supplier;
  * {@code capacity} give what Rust gives. Where Rust panics, these methods throw {@link Panic}.
  */
 @Rust(value = "alloc::collections::VecDeque", instance = "VecDeque<usize>", part = "VecDeque<usize>")
-public final class VecDequeUSize {
+public final class VecDequeUSize implements IntoIterator<Long, VecDequeIntoIter<Long>> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;
 
@@ -42,6 +50,11 @@ public final class VecDequeUSize {
     private long required(long additional) {
         if (additional < 0 || length + additional < 0) throw new Panic("capacity overflow");
         return length + additional;
+    }
+
+    /** A &mut to the element at an array position. */
+    private Place<Long> place(int at) {
+        return Place.of(() -> data[at], value -> data[at] = value);
     }
 
     /** The array position of an element: Rust's to_physical_idx. */
@@ -222,22 +235,71 @@ public final class VecDequeUSize {
 
     /**
      * {@code alloc::collections::VecDeque::pop_front_if}: {@code impl<T, A: Allocator> fn(&mut self, predicate: impl FnOnce(&mut T) -> bool) -> Option<T>}.
-     * <p>&mut T: mutable borrow, same reference in Java.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      */
-    @Rust(value = "#pop_front_if", part = "VecDeque<usize>", adapted = "the predicate reads the element; Rust's may change it through &mut T")
-    public Option<Long> popFrontIf(Predicate<Long> predicate) {
-        return length != 0 && predicate.test(data[head]) ? popFront() : Option.none();
+    @Rust(value = "#pop_front_if", part = "VecDeque<usize>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public Option<Long> popFrontIf(Predicate<Place<Long>> predicate) {
+        return length != 0 && predicate.test(place(head)) ? popFront() : Option.none();
     }
 
     /**
      * {@code alloc::collections::VecDeque::pop_back_if}: {@code impl<T, A: Allocator> fn(&mut self, predicate: impl FnOnce(&mut T) -> bool) -> Option<T>}.
-     * <p>&mut T: mutable borrow, same reference in Java.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      */
-    @Rust(value = "#pop_back_if", part = "VecDeque<usize>", adapted = "the predicate reads the element; Rust's may change it through &mut T")
-    public Option<Long> popBackIf(Predicate<Long> predicate) {
-        return length != 0 && predicate.test(data[physical(length - 1)]) ? popBack() : Option.none();
+    @Rust(value = "#pop_back_if", part = "VecDeque<usize>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public Option<Long> popBackIf(Predicate<Place<Long>> predicate) {
+        return length != 0 && predicate.test(place(physical(length - 1))) ? popBack() : Option.none();
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::get_mut}: {@code impl<T, A: Allocator> fn(&mut self, index: usize) -> Option<&mut T>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#get_mut", part = "VecDeque<usize>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public Option<Place<Long>> getMut(long index) {
+        return Long.compareUnsigned(index, length) >= 0 ? Option.none() : Option.some(place(physical((int) index)));
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::front_mut}: {@code impl<T, A: Allocator> fn(&mut self) -> Option<&mut T>}.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#front_mut", part = "VecDeque<usize>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public Option<Place<Long>> frontMut() {
+        return length == 0 ? Option.none() : Option.some(place(head));
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::back_mut}: {@code impl<T, A: Allocator> fn(&mut self) -> Option<&mut T>}.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#back_mut", part = "VecDeque<usize>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public Option<Place<Long>> backMut() {
+        return length == 0 ? Option.none() : Option.some(place(physical(length - 1)));
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::iter_mut}: {@code impl<T, A: Allocator> fn(&mut self) -> alloc::collections::vec_deque::IterMut<'_, T>}.
+     */
+    @Rust(value = "#iter_mut", part = "VecDeque<usize>")
+    public VecDequeIterMut<Long> iterMut() {
+        return new VecDequeIterMut<>(Ends.indexed(index -> place(physical(index)), 0, length));
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::range_mut}: {@code impl<T, A: Allocator> fn<R: RangeBounds<usize>>(&mut self, range: R) -> alloc::collections::vec_deque::IterMut<'_, T>}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#range_mut", part = "VecDeque<usize>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one")
+    public VecDequeIterMut<Long> rangeMut(Tuple2<Bound<Long>, Bound<Long>> range) {
+        long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        return new VecDequeIterMut<>(Ends.indexed(index -> place(physical(index)), (int) span[0], (int) span[1]));
     }
 
     /**
@@ -432,12 +494,17 @@ public final class VecDequeUSize {
 
     /**
      * {@code alloc::collections::VecDeque::retain_mut}: {@code impl<T, A: Allocator> fn<F: FnMut(&mut T) -> bool>(&mut self, f: F)}.
-     * <p>&mut T: mutable borrow, same reference in Java.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      */
-    @Rust(value = "#retain_mut", part = "VecDeque<usize>", adapted = "the predicate reads the element; Rust's may change it through &mut T")
-    public void retainMut(Predicate<Long> f) {
-        retain(f);
+    @Rust(value = "#retain_mut", part = "VecDeque<usize>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public void retainMut(Predicate<Place<Long>> f) {
+        int kept = 0;
+        for (int index = 0; index < length; index++) {
+            int at = physical(index);
+            if (f.test(place(at))) data[physical(kept++)] = data[at];
+        }
+        length = kept;
     }
 
     /**
@@ -558,6 +625,46 @@ public final class VecDequeUSize {
     }
 
     /**
+     * {@code alloc::collections::VecDeque::iter}: {@code impl<T, A: Allocator> fn(&self) -> alloc::collections::vec_deque::Iter<'_, T>}.
+     */
+    @Rust(value = "#iter", part = "VecDeque<usize>")
+    public VecDequeIter<Long> iter() {
+        return new VecDequeIter<>(Ends.indexed(index -> data[physical(index)], 0, length));
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::range}: {@code impl<T, A: Allocator> fn<R: RangeBounds<usize>>(&self, range: R) -> alloc::collections::vec_deque::Iter<'_, T>}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#range", part = "VecDeque<usize>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one")
+    public VecDequeIter<Long> range(Tuple2<Bound<Long>, Bound<Long>> range) {
+        long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        return new VecDequeIter<>(Ends.indexed(index -> data[physical(index)], (int) span[0], (int) span[1]));
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::drain}: {@code impl<T, A: Allocator> fn<R: RangeBounds<usize>>(&mut self, range: R) -> alloc::collections::vec_deque::Drain<'_, T, A>}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#drain", part = "VecDeque<usize>", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the elements leave the deque at once, as they have when Rust drops the Drain")
+    public VecDequeDrain<Long> drain(Tuple2<Bound<Long>, Bound<Long>> range) {
+        long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        int from = (int) span[0], to = (int) span[1], tail = length - to;
+        Long[] drained = new Long[to - from];
+        for (int index = from; index < to; index++) drained[index - from] = data[physical(index)];
+        long[] kept = new long[from + tail];
+        for (int index = 0; index < from; index++) kept[index] = data[physical(index)];
+        for (int index = 0; index < tail; index++) kept[from + index] = data[physical(to + index)];
+        if (kept.length == 0) head = 0;
+        else if (from < tail) head = physical(to - from);
+        length = kept.length;
+        for (int index = 0; index < length; index++) data[physical(index)] = kept[index];
+        return new VecDequeDrain<>(Ends.of(drained));
+    }
+
+    /**
      * {@code alloc::collections::VecDeque::partition_point}: {@code impl<T, A: Allocator> fn<P: FnMut(&T) -> bool>(&self, pred: P) -> usize}.
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      */
@@ -579,5 +686,18 @@ public final class VecDequeUSize {
             int order = Long.compareUnsigned(e, x);
             return order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal;
         });
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code VecDeque<usize>}: the iterator that owns the elements.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "VecDeque<usize>", adapted = "Rust moves the collection into the iterator; here it is left empty")
+    @Override public VecDequeIntoIter<Long> intoIter() {
+        long[] items = data;
+        int first = head, count = length, capacity = data.length;
+        data = new long[0];
+        head = 0;
+        length = 0;
+        return new VecDequeIntoIter<>(Ends.indexed(index -> items[(first + index) % capacity], 0, count));
     }
 }

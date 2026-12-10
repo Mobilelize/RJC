@@ -11,6 +11,9 @@ import dev.rjc.rust.alloc.collections.BinaryHeapU32;
 import dev.rjc.rust.alloc.collections.BinaryHeapU64;
 import dev.rjc.rust.alloc.collections.BinaryHeapU8;
 import dev.rjc.rust.alloc.collections.BinaryHeapUSize;
+import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapPeekMut;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapOccupiedEntry;
 import dev.rjc.rust.alloc.vec.VecI16;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.alloc.vec.VecI64;
@@ -22,10 +25,15 @@ import dev.rjc.rust.alloc.vec.VecU64;
 import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.alloc.vec.VecUSize;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
+import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.std.collections.hash_map.HashMapEntry;
+import dev.rjc.rust.std.collections.hash_map.HashMapOccupiedEntry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,7 +54,7 @@ import org.junit.jupiter.api.Test;
  * program compiled with rustc.
  */
 class RustHeapTest {
-    static final int FUNCTIONS = 180;
+    static final int FUNCTIONS = 230;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -91,6 +99,14 @@ class RustHeapTest {
         if (value instanceof Character character) return String.valueOf((int) character);
         if (value instanceof Float number) return F32.debug(number);
         if (value instanceof Double number) return F64.debug(number);
+        if (value instanceof dev.rjc.runtime.Place<?> place) return shownPlace(place);
+        if (value instanceof BTreeMapEntry.Occupied<?, ?> entry) return "occupied " + show(entry.entry().key()) + "|" + show(entry.entry().get());
+        if (value instanceof BTreeMapEntry.Vacant<?, ?> entry) return "vacant " + show(entry.entry().key());
+        if (value instanceof BTreeMapOccupiedEntry<?, ?> entry) return show(entry.key()) + "|" + show(entry.get());
+        if (value instanceof HashMapEntry.Occupied<?, ?> entry) return "occupied " + show(entry.entry().key()) + "|" + show(entry.entry().get());
+        if (value instanceof HashMapEntry.Vacant<?, ?> entry) return "vacant " + show(entry.entry().key());
+        if (value instanceof HashMapOccupiedEntry<?, ?> entry) return show(entry.key()) + "|" + show(entry.get());
+
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Tuple2<?, ?> pair) return show(pair._0()) + "|" + show(pair._1());
@@ -119,6 +135,52 @@ class RustHeapTest {
         return String.valueOf(value);
     }
 
+    /** A place is shown, then written with 5 of its own type, as the Rust program writes it. */
+    @SuppressWarnings("unchecked")
+    private static String shownPlace(dev.rjc.runtime.Place<?> place) {
+        Object value = place.get();
+        String text = show(value);
+        Object five = value instanceof Integer ? (Object) 5 : value instanceof Long ? (Object) 5L
+            : value instanceof Short ? (Object) (short) 5 : value instanceof Byte ? (Object) (byte) 5
+            : value instanceof Character ? (Object) (char) 5 : value instanceof Float ? (Object) 5f : (Object) 5d;
+        ((dev.rjc.runtime.Place<Object>) place).set(five);
+        return text;
+    }
+
+    private static String walkBoth(DoubleEndedIterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        for (boolean front = true; ; front = !front) {
+            Option<?> item = front ? items.next() : items.nextBack();
+            if (item.isNone()) break;
+            out.add(show(item.unwrap()));
+        }
+        return String.join(";", out);
+    }
+
+    private static String walkFront(Iterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
+        return String.join(";", out);
+    }
+
+    private static String walkSorted(Iterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
+        java.util.Collections.sort(out);
+        return String.join(";", out);
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> sizes(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(sizeBound(ends[0]), sizeBound(ends[1]));
+    }
+
+    private static Bound<Long> sizeBound(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
+    }
+
     private static BinaryHeapI8 makeI8(String text) {
         String[] parts = text.split(":", -1);
         var made = BinaryHeapI8.withCapacity(Long.parseLong(parts[0]));
@@ -137,8 +199,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (byte) 2) > 0; case "even" -> x -> x % (byte) 2 == (byte) 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Byte> pred_mutI8(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (byte) 2) > 0; case "even" -> x -> x % (byte) 2 == (byte) 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Byte>> pred_mutI8(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((long) x.get(), (long) (byte) 2) > 0; case "even" -> x -> x.get() % (byte) 2 == (byte) 0; case "flip" -> x -> { x.set((byte) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Byte, Ordering> orderI8(String label) {
@@ -153,8 +215,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> (byte) 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Byte, Integer> keyvalue_predI8(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (byte) 2) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Byte, dev.rjc.runtime.Place<Integer>> keyvalue_predI8(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (byte) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Byte>, Bound<Byte>> keysI8(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundI8(ends[0]), keyBoundI8(ends[1]));
+    }
+
+    private static Bound<Byte> keyBoundI8(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Byte value = (byte) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callI8(String function, String[] a) {
@@ -176,7 +249,12 @@ class RustHeapTest {
             case "BinaryHeap<i8>::into_vec" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<i8>::into_sorted_vec" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<i8>::append" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); BinaryHeapI8 a0 = makeI8(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<i8>::iter" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<i8>::drain" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<i8>::peek_mut" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i8>::retain" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.retain(predI8(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i8>::into_iter" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<i8>::PeekMut.pop" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -199,8 +277,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (short) 2) > 0; case "even" -> x -> x % (short) 2 == (short) 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Short> pred_mutI16(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (short) 2) > 0; case "even" -> x -> x % (short) 2 == (short) 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Short>> pred_mutI16(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((long) x.get(), (long) (short) 2) > 0; case "even" -> x -> x.get() % (short) 2 == (short) 0; case "flip" -> x -> { x.set((short) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Short, Ordering> orderI16(String label) {
@@ -215,8 +293,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> (short) 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Short, Integer> keyvalue_predI16(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (short) 2) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Short, dev.rjc.runtime.Place<Integer>> keyvalue_predI16(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (short) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Short>, Bound<Short>> keysI16(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundI16(ends[0]), keyBoundI16(ends[1]));
+    }
+
+    private static Bound<Short> keyBoundI16(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Short value = (short) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callI16(String function, String[] a) {
@@ -238,7 +327,12 @@ class RustHeapTest {
             case "BinaryHeap<i16>::into_vec" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<i16>::into_sorted_vec" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<i16>::append" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); BinaryHeapI16 a0 = makeI16(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<i16>::iter" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<i16>::drain" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<i16>::peek_mut" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i16>::retain" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.retain(predI16(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i16>::into_iter" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<i16>::PeekMut.pop" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -261,8 +355,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) 2) > 0; case "even" -> x -> x % 2 == 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Integer> pred_mutI32(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) 2) > 0; case "even" -> x -> x % 2 == 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Integer>> pred_mutI32(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((long) x.get(), (long) 2) > 0; case "even" -> x -> x.get() % 2 == 0; case "flip" -> x -> { x.set((int) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Integer, Ordering> orderI32(String label) {
@@ -277,8 +371,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Integer, Integer> keyvalue_predI32(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) 2) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Integer, dev.rjc.runtime.Place<Integer>> keyvalue_predI32(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Integer>, Bound<Integer>> keysI32(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundI32(ends[0]), keyBoundI32(ends[1]));
+    }
+
+    private static Bound<Integer> keyBoundI32(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Integer value = (int) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callI32(String function, String[] a) {
@@ -300,7 +405,12 @@ class RustHeapTest {
             case "BinaryHeap<i32>::into_vec" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<i32>::into_sorted_vec" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<i32>::append" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); BinaryHeapI32 a0 = makeI32(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<i32>::iter" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<i32>::drain" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<i32>::peek_mut" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i32>::retain" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.retain(predI32(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i32>::into_iter" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<i32>::PeekMut.pop" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -323,8 +433,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compare(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Long> pred_mutI64(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Long>> pred_mutI64(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare(x.get(), 2L) > 0; case "even" -> x -> x.get() % 2L == 0L; case "flip" -> x -> { x.set((long) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Long, Ordering> orderI64(String label) {
@@ -339,8 +449,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> 3L; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Long, Integer> keyvalue_predI64(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predI64(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> keysI64(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundI64(ends[0]), keyBoundI64(ends[1]));
+    }
+
+    private static Bound<Long> keyBoundI64(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callI64(String function, String[] a) {
@@ -362,7 +483,12 @@ class RustHeapTest {
             case "BinaryHeap<i64>::into_vec" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<i64>::into_sorted_vec" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<i64>::append" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); BinaryHeapI64 a0 = makeI64(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<i64>::iter" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<i64>::drain" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<i64>::peek_mut" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i64>::retain" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.retain(predI64(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i64>::into_iter" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<i64>::PeekMut.pop" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -385,8 +511,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compare(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Long> pred_mutISize(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Long>> pred_mutISize(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare(x.get(), 2L) > 0; case "even" -> x -> x.get() % 2L == 0L; case "flip" -> x -> { x.set((long) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Long, Ordering> orderISize(String label) {
@@ -401,8 +527,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> 3L; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Long, Integer> keyvalue_predISize(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predISize(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> keysISize(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundISize(ends[0]), keyBoundISize(ends[1]));
+    }
+
+    private static Bound<Long> keyBoundISize(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callISize(String function, String[] a) {
@@ -424,7 +561,12 @@ class RustHeapTest {
             case "BinaryHeap<isize>::into_vec" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<isize>::into_sorted_vec" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<isize>::append" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); BinaryHeapISize a0 = makeISize(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<isize>::iter" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<isize>::drain" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<isize>::peek_mut" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<isize>::retain" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.retain(predISize(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<isize>::into_iter" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<isize>::PeekMut.pop" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -447,8 +589,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compare((x & 0xffL), ((byte) 2 & 0xffL)) > 0; case "even" -> x -> x % (byte) 2 == (byte) 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Byte> pred_mutU8(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((x & 0xffL), ((byte) 2 & 0xffL)) > 0; case "even" -> x -> x % (byte) 2 == (byte) 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Byte>> pred_mutU8(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((x.get() & 0xffL), ((byte) 2 & 0xffL)) > 0; case "even" -> x -> x.get() % (byte) 2 == (byte) 0; case "flip" -> x -> { x.set((byte) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Byte, Ordering> orderU8(String label) {
@@ -463,8 +605,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> (byte) 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Byte, Integer> keyvalue_predU8(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffL), ((byte) 2 & 0xffL)) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Byte, dev.rjc.runtime.Place<Integer>> keyvalue_predU8(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffL), ((byte) 2 & 0xffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Byte>, Bound<Byte>> keysU8(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundU8(ends[0]), keyBoundU8(ends[1]));
+    }
+
+    private static Bound<Byte> keyBoundU8(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Byte value = (byte) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callU8(String function, String[] a) {
@@ -486,7 +639,12 @@ class RustHeapTest {
             case "BinaryHeap<u8>::into_vec" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<u8>::into_sorted_vec" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<u8>::append" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); BinaryHeapU8 a0 = makeU8(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<u8>::iter" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<u8>::drain" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<u8>::peek_mut" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u8>::retain" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.retain(predU8(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u8>::into_iter" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<u8>::PeekMut.pop" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -509,8 +667,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (char) 2) > 0; case "even" -> x -> x % (char) 2 == (char) 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Character> pred_mutU16(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (char) 2) > 0; case "even" -> x -> x % (char) 2 == (char) 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Character>> pred_mutU16(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((long) x.get(), (long) (char) 2) > 0; case "even" -> x -> x.get() % (char) 2 == (char) 0; case "flip" -> x -> { x.set((char) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Character, Ordering> orderU16(String label) {
@@ -525,8 +683,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> (char) 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Character, Integer> keyvalue_predU16(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (char) 2) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Character, dev.rjc.runtime.Place<Integer>> keyvalue_predU16(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (char) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Character>, Bound<Character>> keysU16(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundU16(ends[0]), keyBoundU16(ends[1]));
+    }
+
+    private static Bound<Character> keyBoundU16(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Character value = (char) Integer.parseInt(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callU16(String function, String[] a) {
@@ -548,7 +717,12 @@ class RustHeapTest {
             case "BinaryHeap<u16>::into_vec" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<u16>::into_sorted_vec" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<u16>::append" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); BinaryHeapU16 a0 = makeU16(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<u16>::iter" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<u16>::drain" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<u16>::peek_mut" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u16>::retain" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.retain(predU16(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u16>::into_iter" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<u16>::PeekMut.pop" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -571,8 +745,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compare((x & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "even" -> x -> x % 2 == 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Integer> pred_mutU32(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((x & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "even" -> x -> x % 2 == 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Integer>> pred_mutU32(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((x.get() & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "even" -> x -> x.get() % 2 == 0; case "flip" -> x -> { x.set((int) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Integer, Ordering> orderU32(String label) {
@@ -587,8 +761,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Integer, Integer> keyvalue_predU32(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Integer, dev.rjc.runtime.Place<Integer>> keyvalue_predU32(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Integer>, Bound<Integer>> keysU32(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundU32(ends[0]), keyBoundU32(ends[1]));
+    }
+
+    private static Bound<Integer> keyBoundU32(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Integer value = (int) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callU32(String function, String[] a) {
@@ -610,7 +795,12 @@ class RustHeapTest {
             case "BinaryHeap<u32>::into_vec" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<u32>::into_sorted_vec" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<u32>::append" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); BinaryHeapU32 a0 = makeU32(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<u32>::iter" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<u32>::drain" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<u32>::peek_mut" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u32>::retain" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.retain(predU32(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u32>::into_iter" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<u32>::PeekMut.pop" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -633,8 +823,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Long> pred_mutU64(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Long>> pred_mutU64(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x.get(), 2L) > 0; case "even" -> x -> x.get() % 2L == 0L; case "flip" -> x -> { x.set((long) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Long, Ordering> orderU64(String label) {
@@ -649,8 +839,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> 3L; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Long, Integer> keyvalue_predU64(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predU64(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> keysU64(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundU64(ends[0]), keyBoundU64(ends[1]));
+    }
+
+    private static Bound<Long> keyBoundU64(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callU64(String function, String[] a) {
@@ -672,7 +873,12 @@ class RustHeapTest {
             case "BinaryHeap<u64>::into_vec" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<u64>::into_sorted_vec" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<u64>::append" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); BinaryHeapU64 a0 = makeU64(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<u64>::iter" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<u64>::drain" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<u64>::peek_mut" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u64>::retain" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.retain(predU64(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u64>::into_iter" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<u64>::PeekMut.pop" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -695,8 +901,8 @@ class RustHeapTest {
         return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Long> pred_mutUSize(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Long>> pred_mutUSize(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x.get(), 2L) > 0; case "even" -> x -> x.get() % 2L == 0L; case "flip" -> x -> { x.set((long) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Long, Ordering> orderUSize(String label) {
@@ -711,8 +917,19 @@ class RustHeapTest {
         return switch (label) { case "three" -> () -> 3L; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Long, Integer> keyvalue_predUSize(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predUSize(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> keysUSize(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundUSize(ends[0]), keyBoundUSize(ends[1]));
+    }
+
+    private static Bound<Long> keyBoundUSize(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callUSize(String function, String[] a) {
@@ -734,7 +951,12 @@ class RustHeapTest {
             case "BinaryHeap<usize>::into_vec" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.intoVec(); return String.join("~", show(r)); });
             case "BinaryHeap<usize>::into_sorted_vec" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.intoSortedVec(); return String.join("~", show(r)); });
             case "BinaryHeap<usize>::append" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); BinaryHeapUSize a0 = makeUSize(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
+            case "BinaryHeap<usize>::iter" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<usize>::drain" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BinaryHeap<usize>::peek_mut" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<usize>::retain" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.retain(predUSize(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<usize>::into_iter" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
+            case "BinaryHeap<usize>::PeekMut.pop" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

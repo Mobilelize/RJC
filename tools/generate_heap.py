@@ -17,6 +17,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 import generate_deque as deque
 import generate_families as families
 import generate_slice
+import generate_walks as walks
 import generate_vec
 
 JAVA = families.JAVA
@@ -75,6 +76,23 @@ RULES = {
         length += other.length;
         other.length = 0;
         rebuildTail(start);""",
+    # The order of the array, as Rust's slice iterator gives it.
+    "iter": "return new BinaryHeapIter<>(Ends.indexed(index -> data[index], 0, length));",
+    "drain": """{W}[] drained = new {W}[length];
+        for (int index = 0; index < length; index++) drained[index] = data[index];
+        length = 0;
+        return new BinaryHeapDrain<>(Ends.of(drained));""",
+    # Rust sifts the top down when the PeekMut is dropped after a write (mod.rs 308-320). Java has
+    # no drop: a write marks the heap, and the next use of the heap sifts. Rust's borrow keeps the
+    # heap unused while the PeekMut lives, so the next use comes after the drop would have.
+    "peek_mut": """if (length == 0) return Option.none();
+        return Option.some(new BinaryHeapPeekMut<>(Place.of(() -> data[0], value -> {
+            data[0] = value;
+            unsettled = true;
+        }), () -> {
+            unsettled = false;
+            return pop().unwrap();
+        }));""",
     "retain": """int kept = 0, rebuildFrom = length;
         for (int index = 0; index < length; index++) {
             if (f.test(data[index])) data[kept++] = data[index];
@@ -86,13 +104,18 @@ RULES = {
 ADAPTED = {
     "into_vec": "Rust moves the heap into the Vec; here the heap is left empty",
     "into_sorted_vec": "Rust moves the heap into the Vec; here the heap is left empty",
+    "drain": "the elements leave the heap at once, as they have when Rust drops the Drain",
+    "peek_mut": "the allocator is the global one: PeekMut has no allocator parameter here",
 }
-NOT_PROVIDED = {"iter": "needs an iterator class", "drain": "needs an iterator class", "peek_mut": "PeekMut gives &mut T",
-                "try_reserve": "TryReserveError", "try_reserve_exact": "TryReserveError"}
+NOT_PROVIDED = {"try_reserve": "TryReserveError", "try_reserve_exact": "TryReserveError"}
+
+
+# Every function but the constructors first finishes what a PeekMut that wrote the top left to do.
+SETTLES = lambda name: name not in ("new", "with_capacity")
 
 
 def body(t, name):
-    return (RULES[name].replace("{C}", t.carrier).replace("{H}", class_name(t)).replace("{S}", generate_slice.shared_class(t))
+    return ("settle();\n        " if SETTLES(name) else "") + (RULES[name].replace("{C}", t.carrier).replace("{W}", t.wrapper).replace("{H}", class_name(t)).replace("{S}", generate_slice.shared_class(t))
             .replace("{VEC}", generate_vec.class_name(t)))
 
 
@@ -152,7 +175,9 @@ def heap_class(t, group):
     less_equal = lambda a, b: f"{t.compare(a, b)} <= 0"
     return f"""{families.HEADER}package dev.rjc.rust;
 
+import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
 import java.util.function.Predicate;
@@ -166,8 +191,17 @@ import java.util.function.Predicate;
  * Rust panics, these methods throw {{@link Panic}}.
  */
 @Rust(value = "{HEAP}", instance = "BinaryHeap<{t.rust}>", part = "BinaryHeap<{t.rust}>")
-public final class {name} {{
+public final class {name}{walks.into_clause("BinaryHeap", t)} {{
 {generate_vec.owned_buffer(name, c, 8 if t.width == 8 else 4)}
+    /** A PeekMut wrote the top, and the heap has not sifted it yet: what Rust's PeekMut drop does. */
+    private boolean unsettled;
+
+    private void settle() {{
+        if (!unsettled) return;
+        unsettled = false;
+        if (length > 1) siftDownRange(0, length);
+    }}
+
     /** Rust's sift_up: moves the element at pos up while it is greater than its parent. */
     private int siftUp(int start, int pos) {{
         {c} element = data[pos];
@@ -243,7 +277,7 @@ public final class {name} {{
         return new {generate_slice.shared_class(t)}(data, 0, length).toString();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group if member.java())}}}
 """
 
 
@@ -253,10 +287,83 @@ def translator(items):
         rules.instances[f"BinaryHeap<{t.rust}>"] = class_name(t)
         rules.instances[f"Vec<{t.rust}, A>"] = generate_vec.class_name(t)
         rules.instances[f"Vec<{t.rust}>"] = generate_vec.class_name(t)
-    return rules
+        for path in (PEEK, "PeekMut"):
+            rules.instances[f"{path}<{t.rust}, A>"] = f"BinaryHeapPeekMut<{t.wrapper}>"
+    return walks.add_instances(rules)
 
 
 ELEMENTS = [t for t in families.ELEMENTS if not families.is_float(t)]
+PEEK = "alloc::collections::binary_heap::PeekMut"
+PEEK_CLASS = f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Place;
+import dev.rjc.upstream.Rust;
+import java.util.function.Supplier;
+
+/**
+ * Rust's {{@code {PEEK}}}: the greatest element of a heap, which may be written. As a Place it is
+ * Rust's Deref and DerefMut. Rust sifts a written top down when the PeekMut is dropped; here the
+ * heap sifts it before its next use, which Rust's borrow puts after that drop.
+ */
+@Rust(value = "{PEEK}", adapted = "generic in the element: a Place of the heap's top; the sift of its drop comes at the heap's next use")
+public final class BinaryHeapPeekMut<T> implements Place<T> {{
+    private final Place<T> top;
+    private final Supplier<T> pop;
+
+    /** The top of a heap, and how the heap pops it without first sifting it. Not a Rust function. */
+    public BinaryHeapPeekMut(Place<T> top, Supplier<T> pop) {{
+        this.top = top;
+        this.pop = pop;
+    }}
+
+    @Override public T get() {{
+        return top.get();
+    }}
+
+    @Override public void set(T value) {{
+        top.set(value);
+    }}
+
+    /**
+     * {{@code {PEEK}::pop}}: {{@code fn(this: PeekMut<'a, T, A>) -> T}}. A written top is popped as it is:
+     * Rust does not sift it first (mod.rs 434-448).
+     */
+    @Rust(value = "#pop", adapted = "generic in the element; the allocator is the global one")
+    public static <T> T pop(BinaryHeapPeekMut<T> this_) {{
+        return this_.pop.get();
+    }}
+}}
+"""
+
+
+class PeekPopCase:
+    """PeekMut::pop, run from the heap states: a function of PeekMut, tested with the heap."""
+
+    def __init__(self, t):
+        self.t = t
+        self.identifier = f"BinaryHeap<{t.rust}>::PeekMut.pop"
+
+    def java(self):
+        return ""
+
+    def rust_cases(self):
+        t = self.t
+        literal = lambda value: families.element_literal(t, value)
+        rows = ", ".join(f'("{deque.state_text(t, s)}", {s[0]}usize, {s[1]}usize, &[{", ".join(literal(e) for e in s[2])}] as &[{t.rust}])'
+                         for s in STATES)
+        return (f"    for &(t_v, c_v, p_v, i_v) in &[{rows}] {{\n"
+                f"        let out = catch_unwind(AssertUnwindSafe(|| {{\n"
+                f"            let mut v = make_binaryheap::<{t.rust}>(c_v, p_v, i_v, {literal(deque.GUARD)});\n"
+                f"            let text = match v.peek_mut() {{ Some(p) => {{ let r = std::collections::binary_heap::PeekMut::pop(p); "
+                f'{families.rust_shown(t, "r")} }}, None => String::from("none") }};\n'
+                f"            [text, state_binaryheap(&v)].join(\"~\")\n"
+                f"        }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
+                f"        println!(\"{self.identifier}\\t{{}}\\t{{}}\", t_v, out);\n    }}\n")
+
+    def java_case(self):
+        j = self.t.java_class
+        return (f'            case "{self.identifier}" -> guard(() -> {{ {class_name(self.t)} v = make{j}(a[0]); var p = v.peekMut(); '
+                f'String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); }});\n')
 
 
 class Generated:
@@ -267,14 +374,19 @@ class Generated:
         for name in RULES:
             if not families.usable(items, f"{HEAP}::{name}"):
                 raise ValueError(f"{HEAP}::{name} has a rule but is not a stable function on every packaged target")
-        self.groups = {t.rust: [HeapMember(t, name, items, rules) for name in RULES] for t in ELEMENTS}
+        self.groups = {t.rust: [HeapMember(t, name, items, rules) for name in RULES] + [walks.IntoIterMember(HeapMember, t), PeekPopCase(t)]
+                       for t in ELEMENTS}
         self.files = {JAVA / f"{class_name(families.ELEMENT[rust])}.java": heap_class(families.ELEMENT[rust], group)
                       for rust, group in self.groups.items()}
         self.files[TEST] = deque.test_class(self.groups, SPEC)
         self.rust_types = {class_name(families.ELEMENT[rust]): HEAP for rust in self.groups}
+        if PEEK not in items:
+            raise ValueError(f"{PEEK} is not in the snapshot")
+        self.files[JAVA / "BinaryHeapPeekMut.java"] = PEEK_CLASS
+        self.rust_types["BinaryHeapPeekMut"] = PEEK
         self.count = sum(len(group) for group in self.groups.values())
-        self.rules = len(RULES)
-        self.classes = len(self.groups)
+        self.rules = len(RULES) + 1
+        self.classes = len(self.groups) + 1
         self.rows, self.types = [], ()
 
     def rust_program(self):

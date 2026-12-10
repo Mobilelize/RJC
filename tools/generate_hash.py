@@ -25,6 +25,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 import generate_deque as deque
 import generate_families as families
 import generate_slice
+import generate_walks as walks
 import generate_vec
 
 JAVA = families.JAVA
@@ -153,6 +154,20 @@ SET_RULES = {
         return true;""",
     "is_subset": "return other.set.containsAll(set);",
     "is_superset": "return set.containsAll(other.set);",
+    "iter": "return new HashSetIter<>(Ends.counted(set.iterator(), null, set.size()));",
+    # Rust's drain empties the table as clear does (hashbrown RawDrain's drop: clear_no_drop).
+    "drain": """var drained = new java.util.ArrayList<>(set);
+        clear();
+        return new HashSetDrain<>(Ends.counted(drained.iterator(), null, drained.size()));""",
+    "union": """return new HashSetUnion<>(Ends.forward(java.util.stream.Stream.concat(set.stream(),
+            other.set.stream().filter(value -> !set.contains(value))).iterator()));""",
+    "intersection": """var small = set.size() <= other.set.size() ? set : other.set;
+        var large = small == set ? other.set : set;
+        return new HashSetIntersection<>(Ends.forward(small.stream().filter(large::contains).iterator()));""",
+    "difference": "return new HashSetDifference<>(Ends.forward(set.stream().filter(value -> !other.set.contains(value)).iterator()));",
+    "symmetric_difference": """return new HashSetSymmetricDifference<>(Ends.forward(java.util.stream.Stream.concat(
+            set.stream().filter(value -> !other.set.contains(value)),
+            other.set.stream().filter(value -> !set.contains(value))).iterator()));""",
 }
 MAP_RULES = {
     "new": "return new {X}<>();",
@@ -170,25 +185,48 @@ MAP_RULES = {
         return Option.some(map.remove(k));""",
     "remove_entry": "return remove(k).map(value -> new Tuple2<>(k, value));",
     "retain": """int before = map.size();
-        map.entrySet().removeIf(entry -> !f.test(entry.getKey(), entry.getValue()));
+        map.entrySet().removeIf(entry -> !f.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)));
         growthLeft += before - map.size();""",
+    "iter": "return new HashMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {X}::entry), null, map.size()));",
+    "keys": "return new HashMapKeys<>(Ends.counted(map.keySet().iterator(), null, map.size()));",
+    "get_mut": "return map.containsKey(k) ? Option.some(Place.of(() -> map.get(k), value -> map.put(k, value))) : Option.none();",
+    "iter_mut": "return new HashMapIterMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {X}::placed), null, map.size()));",
+    "values_mut": "return new HashMapValuesMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), {X}::place), null, map.size()));",
+    # hashbrown's rustc_entry reserves one place before it returns a vacant entry (rustc_entry.rs 45).
+    "entry": """if (map.containsKey(key)) return new HashMapEntry.Occupied<>(new HashMapOccupiedEntry<>(map, key, () -> growthLeft--, () -> growthLeft++));
+        reserveFor(1);
+        return new HashMapEntry.Vacant<>(new HashMapVacantEntry<>(map, key, () -> growthLeft--, () -> growthLeft++));""",
+    "values": "return new HashMapValues<>(Ends.counted(map.values().iterator(), null, map.size()));",
+    "into_keys": """var taken = map;
+        map = new java.util.HashMap<>();
+        return new HashMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), null, taken.size()));""",
+    "into_values": """var taken = map;
+        map = new java.util.HashMap<>();
+        return new HashMapIntoValues<>(Ends.counted(taken.values().iterator(), null, taken.size()));""",
+    "drain": """var drained = new java.util.ArrayList<Tuple2<{W}, V>>();
+        for (var entry : map.entrySet()) drained.add(entry(entry));
+        clear();
+        return new HashMapDrain<>(Ends.counted(drained.iterator(), null, drained.size()));""",
 }
 REMOVING = ("remove", "take", "retain", "remove_entry")
 BORROWED = "Rust takes any borrowed form Q of the key; here the key type itself"
 SET_ADAPTED = {**{name: BORROWED for name in ("contains", "get", "remove", "take")},
                **{name: "the other set is a HashSet of the same element type with the default hasher: this class"
                   for name in ("is_disjoint", "is_subset", "is_superset")},
-               "new": "RandomState is the only hasher", "with_capacity": "RandomState is the only hasher"}
+               "new": "RandomState is the only hasher", "with_capacity": "RandomState is the only hasher",
+               "drain": "the allocator is the global one: Drain has no allocator parameter here",
+               **{name: "the other set is a HashSet of the same element type with the default hasher: this class"
+                  for name in ("union", "intersection", "difference", "symmetric_difference")}}
 MAP_ADAPTED = {**{name: BORROWED for name in ("get", "get_key_value", "contains_key", "remove", "remove_entry")},
-               "retain": "the predicate reads the value; Rust's may change it through &mut V",
+               "get_mut": BORROWED,
                "new": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
-               "with_capacity": "RandomState is the only hasher; a static method of a class generic in V declares V itself"}
+               "with_capacity": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
+               "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty"}
 NOT_PROVIDED = {
-    **{name: "needs an iterator class" for name in ("iter", "iter_mut", "drain", "extract_if", "keys", "values", "values_mut",
-                                                    "into_keys", "into_values", "union", "intersection", "difference",
-                                                    "symmetric_difference")},
+    "extract_if": "removes as it walks; not written yet",
     **{name: "a hasher other than RandomState" for name in ("hasher", "with_hasher", "with_capacity_and_hasher")},
-    **{name: "gives &mut V or an entry" for name in ("get_mut", "entry", "get_disjoint_mut", "get_disjoint_unchecked_mut")},
+    "get_disjoint_mut": "an array of N borrowed keys: arrays of references have no rule yet",
+    "get_disjoint_unchecked_mut": "unsafe",
     "try_reserve": "TryReserveError",
 }
 STATES = [(0, 0, []), (0, 0, [5]), (2, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (16, 0, [3, 1, 2, 8, 6])]
@@ -243,7 +281,7 @@ class MapMember(deque.Member):
 
     @staticmethod
     def body_of(t, name):
-        return MAP_RULES[name].replace("{X}", map_class_name(t)).replace("{store}", "map")
+        return MAP_RULES[name].replace("{X}", map_class_name(t)).replace("{store}", "map").replace("{W}", t.wrapper)
 
     @staticmethod
     def adapted(name):
@@ -323,7 +361,9 @@ def set_class(t, group):
     name, w = set_class_name(t), t.wrapper
     return f"""{families.HEADER}package dev.rjc.rust;
 
+import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.function.Predicate;
 
@@ -336,8 +376,8 @@ import java.util.function.Predicate;
  * in Rust. Where Rust panics, these methods throw {{@link Panic}}.
  */
 @Rust(value = "{SET}", instance = "HashSet<{t.rust}>", part = "HashSet<{t.rust}>")
-public final class {name} {{
-    private final java.util.HashSet<{w}> set = new java.util.HashSet<>();
+public final class {name}{walks.into_clause("HashSet", t)} {{
+    private java.util.HashSet<{w}> set = new java.util.HashSet<>();
 {table("set", min_capacity(t.width // 8))}
     private {name}() {{
     }}
@@ -354,7 +394,7 @@ public final class {name} {{
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group if member.java())}}}
 """
 
 
@@ -362,7 +402,9 @@ def map_class(t, group):
     name, w = map_class_name(t), t.wrapper
     return f"""{families.HEADER}package dev.rjc.rust;
 
+import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiPredicate;
 
@@ -376,8 +418,21 @@ import java.util.function.BiPredicate;
  * the entries is unspecified, as in Rust.
  */
 @Rust(value = "{MAP}", instance = "HashMap<{t.rust}>", part = "HashMap<{t.rust}>")
-public final class {name}<V> {{
-    private final java.util.HashMap<{w}, V> map = new java.util.HashMap<>();
+public final class {name}<V>{walks.into_clause("HashMap", t)} {{
+    private java.util.HashMap<{w}, V> map = new java.util.HashMap<>();
+
+    private static <V> Tuple2<{w}, V> entry(java.util.Map.Entry<{w}, V> entry) {{
+        return new Tuple2<>(entry.getKey(), entry.getValue());
+    }}
+
+    /** The value of a map entry as a &mut V. */
+    private static <V> Place<V> place(java.util.Map.Entry<{w}, V> entry) {{
+        return Place.of(entry::getValue, entry::setValue);
+    }}
+
+    private static <V> Tuple2<{w}, Place<V>> placed(java.util.Map.Entry<{w}, V> entry) {{
+        return new Tuple2<>(entry.getKey(), place(entry));
+    }}
 {table("map", min_capacity(4))}
     private {name}() {{
     }}
@@ -394,7 +449,7 @@ public final class {name}<V> {{
         return text.append('}}').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group if member.java())}}}
 """
 
 
@@ -407,7 +462,7 @@ def translator(items):
         for form in ("HashMap<{t}, V>", "HashMap<{t}, V, RandomState>", "HashMap<{t}, V, S, A>"):
             for prefix in ("", "std::collections::"):
                 rules.instances[prefix + form.format(t=t.rust)] = map_class_name(t) + "<V>"
-    return rules
+    return walks.add_instances(rules)
 
 
 class Generated:
@@ -422,7 +477,10 @@ class Generated:
             if not families.usable(items, f"{path}::{name}"):
                 raise ValueError(f"{path}::{name} has a rule but is not a stable function on every packaged target")
         self.spec = spec
-        self.groups = {t.rust: [member(t, name, items, rules) for name in table_rules] for t in ELEMENTS}
+        import generate_entries
+        cases = (lambda t: generate_entries.generated(items).cases("HashMap", member, t)) if kind == "map" else (lambda t: [])
+        self.groups = {t.rust: [member(t, name, items, rules) for name in table_rules] + [walks.IntoIterMember(member, t)] + cases(t)
+                       for t in ELEMENTS}
         self.files = {JAVA / f"{naming(families.ELEMENT[rust])}.java": make(families.ELEMENT[rust], group)
                       for rust, group in self.groups.items()}
         self.files[test] = deque.test_class(self.groups, spec)

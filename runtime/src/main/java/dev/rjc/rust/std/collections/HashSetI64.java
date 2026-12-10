@@ -2,7 +2,17 @@
 package dev.rjc.rust.std.collections;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.std.collections.hash_set.HashSetDifference;
+import dev.rjc.rust.std.collections.hash_set.HashSetDrain;
+import dev.rjc.rust.std.collections.hash_set.HashSetIntersection;
+import dev.rjc.rust.std.collections.hash_set.HashSetIntoIter;
+import dev.rjc.rust.std.collections.hash_set.HashSetIter;
+import dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference;
+import dev.rjc.rust.std.collections.hash_set.HashSetUnion;
+import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.function.Predicate;
 
@@ -15,8 +25,8 @@ import java.util.function.Predicate;
  * in Rust. Where Rust panics, these methods throw {@link Panic}.
  */
 @Rust(value = "std::collections::HashSet", instance = "HashSet<i64>", part = "HashSet<i64>")
-public final class HashSetI64 {
-    private final java.util.HashSet<Long> set = new java.util.HashSet<>();
+public final class HashSetI64 implements IntoIterator<Long, HashSetIntoIter<Long>> {
+    private java.util.HashSet<Long> set = new java.util.HashSet<>();
     /** hashbrown's smallest capacity for an entry of this size, with 16-wide groups (x86_64). */
     private static final int MIN_CAPACITY = 3;
 
@@ -262,5 +272,70 @@ public final class HashSetI64 {
     @Rust(value = "#is_superset", part = "HashSet<i64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public boolean isSuperset(HashSetI64 other) {
         return set.containsAll(other.set);
+    }
+
+    /**
+     * {@code std::collections::HashSet::iter}: {@code impl<T, S, A: Allocator> fn(&self) -> std::collections::hash_set::Iter<'_, T>}.
+     */
+    @Rust(value = "#iter", part = "HashSet<i64>")
+    public HashSetIter<Long> iter() {
+        return new HashSetIter<>(Ends.counted(set.iterator(), null, set.size()));
+    }
+
+    /**
+     * {@code std::collections::HashSet::drain}: {@code impl<T, S, A: Allocator> fn(&mut self) -> std::collections::hash_set::Drain<'_, T, A>}.
+     */
+    @Rust(value = "#drain", part = "HashSet<i64>", adapted = "the allocator is the global one: Drain has no allocator parameter here")
+    public HashSetDrain<Long> drain() {
+        var drained = new java.util.ArrayList<>(set);
+        clear();
+        return new HashSetDrain<>(Ends.counted(drained.iterator(), null, drained.size()));
+    }
+
+    /**
+     * {@code std::collections::HashSet::union}: {@code impl<T: Eq + Hash, S: BuildHasher, A: Allocator> fn(self: &'a Self, other: &'a std::collections::HashSet<T, S, A>) -> std::collections::hash_set::Union<'a, T, S, A>}.
+     */
+    @Rust(value = "#union", part = "HashSet<i64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
+    public HashSetUnion<Long> union(HashSetI64 other) {
+        return new HashSetUnion<>(Ends.forward(java.util.stream.Stream.concat(set.stream(),
+            other.set.stream().filter(value -> !set.contains(value))).iterator()));
+    }
+
+    /**
+     * {@code std::collections::HashSet::intersection}: {@code impl<T: Eq + Hash, S: BuildHasher, A: Allocator> fn(self: &'a Self, other: &'a std::collections::HashSet<T, S, A>) -> std::collections::hash_set::Intersection<'a, T, S, A>}.
+     */
+    @Rust(value = "#intersection", part = "HashSet<i64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
+    public HashSetIntersection<Long> intersection(HashSetI64 other) {
+        var small = set.size() <= other.set.size() ? set : other.set;
+        var large = small == set ? other.set : set;
+        return new HashSetIntersection<>(Ends.forward(small.stream().filter(large::contains).iterator()));
+    }
+
+    /**
+     * {@code std::collections::HashSet::difference}: {@code impl<T: Eq + Hash, S: BuildHasher, A: Allocator> fn(self: &'a Self, other: &'a std::collections::HashSet<T, S, A>) -> std::collections::hash_set::Difference<'a, T, S, A>}.
+     */
+    @Rust(value = "#difference", part = "HashSet<i64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
+    public HashSetDifference<Long> difference(HashSetI64 other) {
+        return new HashSetDifference<>(Ends.forward(set.stream().filter(value -> !other.set.contains(value)).iterator()));
+    }
+
+    /**
+     * {@code std::collections::HashSet::symmetric_difference}: {@code impl<T: Eq + Hash, S: BuildHasher, A: Allocator> fn(self: &'a Self, other: &'a std::collections::HashSet<T, S, A>) -> std::collections::hash_set::SymmetricDifference<'a, T, S, A>}.
+     */
+    @Rust(value = "#symmetric_difference", part = "HashSet<i64>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
+    public HashSetSymmetricDifference<Long> symmetricDifference(HashSetI64 other) {
+        return new HashSetSymmetricDifference<>(Ends.forward(java.util.stream.Stream.concat(
+            set.stream().filter(value -> !other.set.contains(value)),
+            other.set.stream().filter(value -> !set.contains(value))).iterator()));
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code HashSet<i64>}: the iterator that owns the elements.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "HashSet<i64>", adapted = "Rust moves the collection into the iterator; here it is left empty")
+    @Override public HashSetIntoIter<Long> intoIter() {
+        var taken = set;
+        set = new java.util.HashSet<>();
+        return new HashSetIntoIter<>(Ends.counted(taken.iterator(), null, taken.size()));
     }
 }

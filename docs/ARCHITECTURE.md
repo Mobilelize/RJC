@@ -455,6 +455,123 @@ in `tools/generate_vec.py`.
 Totals: 5,013 functions, 5,015 members callable natively, 447,440
 rustc cases.
 
+### D-2026-12-09-20 — &mut access as Place, the entry API, PeekMut
+
+Implemented 2026-12-09, in `tools/generate_entries.py`, `tools/rust_signature.py` and the
+collection generators.
+
+- **`&mut T` as a Place:**
+  - A Rust `&mut T` of a primitive or a type parameter is a `dev.rjc.runtime.Place<T>`. It is
+    a hand-written interface, not a Rust item, with `get` and `set`: Java has no reference to an
+    array slot, a primitive or a map value.
+  - The translator rule is opt-in (`Translator(places=True)`), and the collection translators
+    turn it on.
+  - Every Java signature that uses a Place states the adaptation automatically
+    (`Translator.PLACE_NOTE`). The structure check therefore stays strict.
+  - Rust's borrow keeps the collection unchanged while the `&mut` lives, so a place keeps
+    pointing where it was made. Use after a change is outside those rules and is not specified.
+- **New functions:**
+  - VecDeque: `get_mut`, `front_mut`, `back_mut`, `iter_mut`, `range_mut`.
+  - BTreeMap: `get_mut`, `iter_mut`, `values_mut`, `range_mut`, `entry`, `first_entry`,
+    `last_entry`.
+  - HashMap: `get_mut`, `iter_mut`, `values_mut`, `entry`.
+  - BinaryHeap: `peek_mut`.
+- **Write-capable closures:** `retain_mut`, `pop_front_if`/`pop_back_if` and the map `retain`
+  now receive a Place, so a closure may write, as in Rust. Their earlier "reads only"
+  adaptations are gone.
+- **Entry API:** BTreeMap and HashMap each get Entry (a sealed interface with Vacant and
+  Occupied records), OccupiedEntry and VacantEntry, generic in K and V (36 functions).
+  - An entry holds the java.util map and its key.
+  - HashMap's `entry` reserves one place before it returns a vacant entry, and the vacant insert
+    uses it (hashbrown rustc_entry.rs 34-53, 512). The map class passes the entry its capacity
+    hooks.
+- **PeekMut:**
+  - Rust sifts a written top when the `PeekMut` drops (binary_heap/mod.rs 308-320). Java has no
+    drop, so a write marks the heap, and every heap function settles it first.
+  - Rust's borrow puts the heap's next use after that drop, so the result is the same.
+  - `PeekMut::pop` pops without sifting first (mod.rs 434-448).
+- **Ends:** `Ends.meeting(front, back, f)` compares map entries before turning them into places,
+  which are never equal. `range_mut` uses this.
+- **Tests:**
+  - A place in a result or an iterator item is shown, then written with 5, so the state after
+    the call shows the write.
+  - Mutating closures are tested too: `flip`, which XORs 1, and `bump`, which adds 1.
+  - Entry functions run over states × keys (present and absent), matched on Occupied or Vacant
+    as Rust's `match` does.
+  - About 9,860 cases, all equal.
+- **Not done (recorded):**
+  - `Entry::or_default`: `V: Default` has no Java counterpart; `or_insert_with` covers it.
+  - `HashMap::get_disjoint_mut`: no rule yet for an array of references.
+  - `extract_if`.
+  - `try_reserve`.
+  - Primitive-specialized places: boxing cost not measured.
+
+### D-2026-12-09-19 — Collection iterators and Bound
+
+Implemented 2026-12-09, in `tools/generate_walks.py` with rules in each
+collection generator.
+
+- **Iterator types:** 34 generic Java classes, one per Rust iterator type,
+  generic in the item (`VecDequeIter<T>`, `BTreeMapRange<K, V>`,
+  `HashSetUnion<T>`, ...).
+  - Each has Rust's `next`. It also has `next_back` and `len` exactly where
+    Rust implements `DoubleEndedIterator` and `ExactSizeIterator` for the
+    type; this was checked by grepping the impls in rust-src 1.94.1.
+  - Every other iterator function comes from the Java `Iterator` interface,
+    so the adapters work on them.
+- **One engine:** the hand-written `dev.rjc.runtime.Ends` (not a Rust item)
+  holds the front and back of the sequence.
+  - **Counted:** the ends meet when the count runs out; the count is what
+    `len` answers.
+  - **Meeting:** a BTree range of distinct keys, which Rust gives no length,
+    ends when one end reaches what the other took last.
+  - **Forward-only:** hash iterators and set operations.
+  - `Ends.merged` is the ordered merge of the BTreeSet operations.
+  - An iterator reads its collection directly. Rust does not let the
+    collection change while it is borrowed, so this is not a snapshot.
+- **Functions added:**
+  - VecDeque: `iter`, `range`, `drain`.
+  - BinaryHeap: `iter`, `drain`.
+  - BTreeSet: `iter`, `range`, `union`, `intersection`, `difference`,
+    `symmetric_difference`.
+  - BTreeMap: `iter`, `keys`, `values`, `into_keys`, `into_values`,
+    `range`.
+  - HashSet: `iter`, `drain`, and the four set operations.
+  - HashMap: `iter`, `keys`, `values`, `into_keys`, `into_values`,
+    `drain`.
+  - All six collections: `IntoIterator::into_iter`. The classes now
+    implement `IntoIterator`, so they can go straight into the adapters.
+- **Drain:** Rust removes the drained elements when the `Drain` is
+  dropped. Here they leave at once, which is what Rust shows once the drain
+  is gone.
+  - VecDeque's drop rule is ported: the shorter side moves, and the head
+    moves with it when that side is the front; an empty result resets the
+    head to 0 (vec_deque/drain.rs 94-230). As a result, `as_slices` agrees.
+  - Hash drain empties the table as `clear` does (hashbrown `RawDrain`
+    drop).
+  - A leaked Drain (`mem::forget`) is not modelled.
+- **Ranges:**
+  - `core::ops::Bound` is generated (variants, `as_ref`, `cloned`, `map`).
+  - A range function takes the pair `(Bound<T>, Bound<T>)`, which is one of
+    Rust's `RangeBounds`. This is marked as adapted.
+  - VecDeque follows `core::slice::range` (core/src/slice/index.rs 908).
+  - BTree ranges panic as `search_tree_for_bifurcation` does (btree/search.rs
+    108-121). An empty tree has no root, is never searched and never
+    panics (map.rs 1277); the tests found this.
+- **Tests:**
+  - A double-ended result is walked alternately from the front and the back.
+  - Other results are walked from the front.
+  - Hash results are sorted.
+  - An exact-size result shows `len` first.
+  - About 7,190 iterator cases, all equal.
+- **Not done (recorded):**
+  - `iter_mut`, `values_mut`, `range_mut` (these give `&mut`).
+  - `extract_if`.
+  - `size_hint`, which is not in the Java `Iterator` interface yet.
+  - `Clone` and `Debug` of iterators.
+  - The BinaryHeap sorted drains (unstable).
+  - Native forms.
+
 ### D-2026-12-09-18 — Collections batch, part 3: HashSet and HashMap
 
 Implemented 2026-12-09, in `tools/generate_hash.py`.

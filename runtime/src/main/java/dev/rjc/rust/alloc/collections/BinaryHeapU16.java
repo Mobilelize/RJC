@@ -2,9 +2,16 @@
 package dev.rjc.rust.alloc.collections;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain;
+import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter;
+import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter;
+import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapPeekMut;
 import dev.rjc.rust.alloc.vec.VecU16;
+import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.primitive.SliceU16;
+import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
 import java.util.function.Predicate;
@@ -18,7 +25,7 @@ import java.util.function.Predicate;
  * Rust panics, these methods throw {@link Panic}.
  */
 @Rust(value = "alloc::collections::BinaryHeap", instance = "BinaryHeap<u16>", part = "BinaryHeap<u16>")
-public final class BinaryHeapU16 {
+public final class BinaryHeapU16 implements IntoIterator<Character, BinaryHeapIntoIter<Character>> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;
 
@@ -42,6 +49,15 @@ public final class BinaryHeapU16 {
     /** Rust's amortized growth: at least double, at least the smallest non-zero capacity. */
     private void grow(long required) {
         data = Arrays.copyOf(data, checked(Math.max(Math.max(data.length * 2L, required), MIN_CAPACITY)));
+    }
+
+    /** A PeekMut wrote the top, and the heap has not sifted it yet: what Rust's PeekMut drop does. */
+    private boolean unsettled;
+
+    private void settle() {
+        if (!unsettled) return;
+        unsettled = false;
+        if (length > 1) siftDownRange(0, length);
     }
 
     /** Rust's sift_up: moves the element at pos up while it is greater than its parent. */
@@ -142,6 +158,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#len", part = "BinaryHeap<u16>")
     public long len() {
+        settle();
         return length;
     }
 
@@ -151,6 +168,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#capacity", part = "BinaryHeap<u16>")
     public long capacity() {
+        settle();
         return data.length;
     }
 
@@ -159,6 +177,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#is_empty", part = "BinaryHeap<u16>")
     public boolean isEmpty() {
+        settle();
         return length == 0;
     }
 
@@ -167,6 +186,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#clear", part = "BinaryHeap<u16>")
     public void clear() {
+        settle();
         length = 0;
     }
 
@@ -176,6 +196,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#reserve", part = "BinaryHeap<u16>")
     public void reserve(long additional) {
+        settle();
         if (Long.compareUnsigned(additional, data.length - length) > 0) grow(required(additional));
     }
 
@@ -185,6 +206,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#reserve_exact", part = "BinaryHeap<u16>")
     public void reserveExact(long additional) {
+        settle();
         if (Long.compareUnsigned(additional, data.length - length) > 0) data = Arrays.copyOf(data, checked(required(additional)));
     }
 
@@ -193,6 +215,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#shrink_to_fit", part = "BinaryHeap<u16>")
     public void shrinkToFit() {
+        settle();
         if (data.length > length) data = Arrays.copyOf(data, length);
     }
 
@@ -202,6 +225,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#shrink_to", part = "BinaryHeap<u16>")
     public void shrinkTo(long minCapacity) {
+        settle();
         if (Long.compareUnsigned(data.length, minCapacity) > 0) data = Arrays.copyOf(data, (int) Math.max(length, minCapacity));
     }
 
@@ -210,6 +234,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#peek", part = "BinaryHeap<u16>")
     public Option<Character> peek() {
+        settle();
         return length == 0 ? Option.none() : Option.some(data[0]);
     }
 
@@ -218,6 +243,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#push", part = "BinaryHeap<u16>")
     public void push(char item) {
+        settle();
         if (length == data.length) grow(length + 1L);
         data[length++] = item;
         siftUp(0, length - 1);
@@ -228,6 +254,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#pop", part = "BinaryHeap<u16>")
     public Option<Character> pop() {
+        settle();
         if (length == 0) return Option.none();
         char item = data[--length];
         if (length > 0) {
@@ -244,6 +271,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#as_slice", part = "BinaryHeap<u16>")
     public SliceU16 asSlice() {
+        settle();
         return new SliceU16(data, 0, length);
     }
 
@@ -253,6 +281,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#into_vec", part = "BinaryHeap<u16>", adapted = "Rust moves the heap into the Vec; here the heap is left empty")
     public VecU16 intoVec() {
+        settle();
         var vec = VecU16.withCapacity(data.length);
         for (int index = 0; index < length; index++) vec.push(data[index]);
         length = 0;
@@ -265,6 +294,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#into_sorted_vec", part = "BinaryHeap<u16>", adapted = "Rust moves the heap into the Vec; here the heap is left empty")
     public VecU16 intoSortedVec() {
+        settle();
         for (int end = length - 1; end > 0; end--) {
             char value = data[0];
             data[0] = data[end];
@@ -280,6 +310,7 @@ public final class BinaryHeapU16 {
      */
     @Rust(value = "#append", part = "BinaryHeap<u16>")
     public void append(BinaryHeapU16 other) {
+        settle();
         if (other == this) throw new IllegalArgumentException("a heap cannot be appended to itself");
         if (length < other.length) {
             char[] array = data;
@@ -298,10 +329,48 @@ public final class BinaryHeapU16 {
     }
 
     /**
+     * {@code alloc::collections::BinaryHeap::iter}: {@code impl<T, A: Allocator> fn(&self) -> alloc::collections::binary_heap::Iter<'_, T>}.
+     */
+    @Rust(value = "#iter", part = "BinaryHeap<u16>")
+    public BinaryHeapIter<Character> iter() {
+        settle();
+        return new BinaryHeapIter<>(Ends.indexed(index -> data[index], 0, length));
+    }
+
+    /**
+     * {@code alloc::collections::BinaryHeap::drain}: {@code impl<T, A: Allocator> fn(&mut self) -> alloc::collections::binary_heap::Drain<'_, T, A>}.
+     */
+    @Rust(value = "#drain", part = "BinaryHeap<u16>", adapted = "the elements leave the heap at once, as they have when Rust drops the Drain")
+    public BinaryHeapDrain<Character> drain() {
+        settle();
+        Character[] drained = new Character[length];
+        for (int index = 0; index < length; index++) drained[index] = data[index];
+        length = 0;
+        return new BinaryHeapDrain<>(Ends.of(drained));
+    }
+
+    /**
+     * {@code alloc::collections::BinaryHeap::peek_mut}: {@code impl<T: Ord, A: Allocator> fn(&mut self) -> Option<alloc::collections::binary_heap::PeekMut<'_, T, A>>}.
+     */
+    @Rust(value = "#peek_mut", part = "BinaryHeap<u16>", adapted = "the allocator is the global one: PeekMut has no allocator parameter here")
+    public Option<BinaryHeapPeekMut<Character>> peekMut() {
+        settle();
+        if (length == 0) return Option.none();
+        return Option.some(new BinaryHeapPeekMut<>(Place.of(() -> data[0], value -> {
+            data[0] = value;
+            unsettled = true;
+        }), () -> {
+            unsettled = false;
+            return pop().unwrap();
+        }));
+    }
+
+    /**
      * {@code alloc::collections::BinaryHeap::retain}: {@code impl<T: Ord, A: Allocator> fn<F: FnMut(&T) -> bool>(&mut self, f: F)}.
      */
     @Rust(value = "#retain", part = "BinaryHeap<u16>")
     public void retain(Predicate<Character> f) {
+        settle();
         int kept = 0, rebuildFrom = length;
         for (int index = 0; index < length; index++) {
             if (f.test(data[index])) data[kept++] = data[index];
@@ -309,5 +378,18 @@ public final class BinaryHeapU16 {
         }
         length = kept;
         rebuildTail(rebuildFrom);
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code BinaryHeap<u16>}: the iterator that owns the elements.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "BinaryHeap<u16>", adapted = "Rust moves the collection into the iterator; here it is left empty")
+    @Override public BinaryHeapIntoIter<Character> intoIter() {
+        settle();
+        char[] items = data;
+        int count = length;
+        data = new char[0];
+        length = 0;
+        return new BinaryHeapIntoIter<>(Ends.indexed(index -> items[index], 0, count));
     }
 }

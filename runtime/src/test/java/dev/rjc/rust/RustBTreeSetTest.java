@@ -11,6 +11,8 @@ import dev.rjc.rust.alloc.collections.BTreeSetU32;
 import dev.rjc.rust.alloc.collections.BTreeSetU64;
 import dev.rjc.rust.alloc.collections.BTreeSetU8;
 import dev.rjc.rust.alloc.collections.BTreeSetUSize;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapOccupiedEntry;
 import dev.rjc.rust.alloc.vec.VecI16;
 import dev.rjc.rust.alloc.vec.VecI32;
 import dev.rjc.rust.alloc.vec.VecI64;
@@ -22,10 +24,15 @@ import dev.rjc.rust.alloc.vec.VecU64;
 import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.alloc.vec.VecUSize;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.iter.DoubleEndedIterator;
+import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.std.collections.hash_map.HashMapEntry;
+import dev.rjc.rust.std.collections.hash_map.HashMapOccupiedEntry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,7 +53,7 @@ import org.junit.jupiter.api.Test;
  * program compiled with rustc.
  */
 class RustBTreeSetTest {
-    static final int FUNCTIONS = 200;
+    static final int FUNCTIONS = 270;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -91,6 +98,14 @@ class RustBTreeSetTest {
         if (value instanceof Character character) return String.valueOf((int) character);
         if (value instanceof Float number) return F32.debug(number);
         if (value instanceof Double number) return F64.debug(number);
+        if (value instanceof dev.rjc.runtime.Place<?> place) return shownPlace(place);
+        if (value instanceof BTreeMapEntry.Occupied<?, ?> entry) return "occupied " + show(entry.entry().key()) + "|" + show(entry.entry().get());
+        if (value instanceof BTreeMapEntry.Vacant<?, ?> entry) return "vacant " + show(entry.entry().key());
+        if (value instanceof BTreeMapOccupiedEntry<?, ?> entry) return show(entry.key()) + "|" + show(entry.get());
+        if (value instanceof HashMapEntry.Occupied<?, ?> entry) return "occupied " + show(entry.entry().key()) + "|" + show(entry.entry().get());
+        if (value instanceof HashMapEntry.Vacant<?, ?> entry) return "vacant " + show(entry.entry().key());
+        if (value instanceof HashMapOccupiedEntry<?, ?> entry) return show(entry.key()) + "|" + show(entry.get());
+
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Tuple2<?, ?> pair) return show(pair._0()) + "|" + show(pair._1());
@@ -119,6 +134,52 @@ class RustBTreeSetTest {
         return String.valueOf(value);
     }
 
+    /** A place is shown, then written with 5 of its own type, as the Rust program writes it. */
+    @SuppressWarnings("unchecked")
+    private static String shownPlace(dev.rjc.runtime.Place<?> place) {
+        Object value = place.get();
+        String text = show(value);
+        Object five = value instanceof Integer ? (Object) 5 : value instanceof Long ? (Object) 5L
+            : value instanceof Short ? (Object) (short) 5 : value instanceof Byte ? (Object) (byte) 5
+            : value instanceof Character ? (Object) (char) 5 : value instanceof Float ? (Object) 5f : (Object) 5d;
+        ((dev.rjc.runtime.Place<Object>) place).set(five);
+        return text;
+    }
+
+    private static String walkBoth(DoubleEndedIterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        for (boolean front = true; ; front = !front) {
+            Option<?> item = front ? items.next() : items.nextBack();
+            if (item.isNone()) break;
+            out.add(show(item.unwrap()));
+        }
+        return String.join(";", out);
+    }
+
+    private static String walkFront(Iterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
+        return String.join(";", out);
+    }
+
+    private static String walkSorted(Iterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
+        java.util.Collections.sort(out);
+        return String.join(";", out);
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> sizes(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(sizeBound(ends[0]), sizeBound(ends[1]));
+    }
+
+    private static Bound<Long> sizeBound(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
+    }
+
     private static BTreeSetI8 makeI8(String text) {
         String[] parts = text.split(":", -1);
         var made = BTreeSetI8.new_();
@@ -137,8 +198,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (byte) 2) > 0; case "even" -> x -> x % (byte) 2 == (byte) 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Byte> pred_mutI8(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (byte) 2) > 0; case "even" -> x -> x % (byte) 2 == (byte) 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Byte>> pred_mutI8(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((long) x.get(), (long) (byte) 2) > 0; case "even" -> x -> x.get() % (byte) 2 == (byte) 0; case "flip" -> x -> { x.set((byte) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Byte, Ordering> orderI8(String label) {
@@ -153,8 +214,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> (byte) 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Byte, Integer> keyvalue_predI8(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (byte) 2) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Byte, dev.rjc.runtime.Place<Integer>> keyvalue_predI8(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (byte) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Byte>, Bound<Byte>> keysI8(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundI8(ends[0]), keyBoundI8(ends[1]));
+    }
+
+    private static Bound<Byte> keyBoundI8(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Byte value = (byte) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callI8(String function, String[] a) {
@@ -179,6 +251,13 @@ class RustBTreeSetTest {
             case "BTreeSet<i8>::is_disjoint" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i8>::is_subset" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i8>::is_superset" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<i8>::iter" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<i8>::range" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); var r = v.range(keysI8(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<i8>::union" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i8>::intersection" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i8>::difference" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i8>::symmetric_difference" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i8>::into_iter" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -201,8 +280,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (short) 2) > 0; case "even" -> x -> x % (short) 2 == (short) 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Short> pred_mutI16(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (short) 2) > 0; case "even" -> x -> x % (short) 2 == (short) 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Short>> pred_mutI16(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((long) x.get(), (long) (short) 2) > 0; case "even" -> x -> x.get() % (short) 2 == (short) 0; case "flip" -> x -> { x.set((short) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Short, Ordering> orderI16(String label) {
@@ -217,8 +296,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> (short) 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Short, Integer> keyvalue_predI16(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (short) 2) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Short, dev.rjc.runtime.Place<Integer>> keyvalue_predI16(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (short) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Short>, Bound<Short>> keysI16(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundI16(ends[0]), keyBoundI16(ends[1]));
+    }
+
+    private static Bound<Short> keyBoundI16(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Short value = (short) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callI16(String function, String[] a) {
@@ -243,6 +333,13 @@ class RustBTreeSetTest {
             case "BTreeSet<i16>::is_disjoint" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i16>::is_subset" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i16>::is_superset" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<i16>::iter" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<i16>::range" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); var r = v.range(keysI16(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<i16>::union" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i16>::intersection" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i16>::difference" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i16>::symmetric_difference" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i16>::into_iter" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -265,8 +362,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) 2) > 0; case "even" -> x -> x % 2 == 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Integer> pred_mutI32(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) 2) > 0; case "even" -> x -> x % 2 == 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Integer>> pred_mutI32(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((long) x.get(), (long) 2) > 0; case "even" -> x -> x.get() % 2 == 0; case "flip" -> x -> { x.set((int) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Integer, Ordering> orderI32(String label) {
@@ -281,8 +378,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Integer, Integer> keyvalue_predI32(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) 2) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Integer, dev.rjc.runtime.Place<Integer>> keyvalue_predI32(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Integer>, Bound<Integer>> keysI32(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundI32(ends[0]), keyBoundI32(ends[1]));
+    }
+
+    private static Bound<Integer> keyBoundI32(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Integer value = (int) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callI32(String function, String[] a) {
@@ -307,6 +415,13 @@ class RustBTreeSetTest {
             case "BTreeSet<i32>::is_disjoint" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i32>::is_subset" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i32>::is_superset" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<i32>::iter" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<i32>::range" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); var r = v.range(keysI32(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<i32>::union" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i32>::intersection" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i32>::difference" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i32>::symmetric_difference" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i32>::into_iter" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -329,8 +444,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compare(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Long> pred_mutI64(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Long>> pred_mutI64(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare(x.get(), 2L) > 0; case "even" -> x -> x.get() % 2L == 0L; case "flip" -> x -> { x.set((long) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Long, Ordering> orderI64(String label) {
@@ -345,8 +460,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> 3L; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Long, Integer> keyvalue_predI64(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predI64(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> keysI64(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundI64(ends[0]), keyBoundI64(ends[1]));
+    }
+
+    private static Bound<Long> keyBoundI64(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callI64(String function, String[] a) {
@@ -371,6 +497,13 @@ class RustBTreeSetTest {
             case "BTreeSet<i64>::is_disjoint" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i64>::is_subset" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i64>::is_superset" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<i64>::iter" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<i64>::range" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); var r = v.range(keysI64(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<i64>::union" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i64>::intersection" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i64>::difference" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i64>::symmetric_difference" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i64>::into_iter" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -393,8 +526,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compare(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Long> pred_mutISize(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Long>> pred_mutISize(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare(x.get(), 2L) > 0; case "even" -> x -> x.get() % 2L == 0L; case "flip" -> x -> { x.set((long) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Long, Ordering> orderISize(String label) {
@@ -409,8 +542,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> 3L; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Long, Integer> keyvalue_predISize(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predISize(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> keysISize(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundISize(ends[0]), keyBoundISize(ends[1]));
+    }
+
+    private static Bound<Long> keyBoundISize(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callISize(String function, String[] a) {
@@ -435,6 +579,13 @@ class RustBTreeSetTest {
             case "BTreeSet<isize>::is_disjoint" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<isize>::is_subset" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<isize>::is_superset" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<isize>::iter" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<isize>::range" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); var r = v.range(keysISize(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<isize>::union" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<isize>::intersection" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<isize>::difference" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<isize>::symmetric_difference" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<isize>::into_iter" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -457,8 +608,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compare((x & 0xffL), ((byte) 2 & 0xffL)) > 0; case "even" -> x -> x % (byte) 2 == (byte) 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Byte> pred_mutU8(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((x & 0xffL), ((byte) 2 & 0xffL)) > 0; case "even" -> x -> x % (byte) 2 == (byte) 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Byte>> pred_mutU8(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((x.get() & 0xffL), ((byte) 2 & 0xffL)) > 0; case "even" -> x -> x.get() % (byte) 2 == (byte) 0; case "flip" -> x -> { x.set((byte) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Byte, Ordering> orderU8(String label) {
@@ -473,8 +624,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> (byte) 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Byte, Integer> keyvalue_predU8(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffL), ((byte) 2 & 0xffL)) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Byte, dev.rjc.runtime.Place<Integer>> keyvalue_predU8(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffL), ((byte) 2 & 0xffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Byte>, Bound<Byte>> keysU8(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundU8(ends[0]), keyBoundU8(ends[1]));
+    }
+
+    private static Bound<Byte> keyBoundU8(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Byte value = (byte) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callU8(String function, String[] a) {
@@ -499,6 +661,13 @@ class RustBTreeSetTest {
             case "BTreeSet<u8>::is_disjoint" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u8>::is_subset" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u8>::is_superset" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<u8>::iter" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<u8>::range" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); var r = v.range(keysU8(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<u8>::union" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u8>::intersection" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u8>::difference" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u8>::symmetric_difference" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u8>::into_iter" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -521,8 +690,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (char) 2) > 0; case "even" -> x -> x % (char) 2 == (char) 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Character> pred_mutU16(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((long) x, (long) (char) 2) > 0; case "even" -> x -> x % (char) 2 == (char) 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Character>> pred_mutU16(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((long) x.get(), (long) (char) 2) > 0; case "even" -> x -> x.get() % (char) 2 == (char) 0; case "flip" -> x -> { x.set((char) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Character, Ordering> orderU16(String label) {
@@ -537,8 +706,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> (char) 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Character, Integer> keyvalue_predU16(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (char) 2) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Character, dev.rjc.runtime.Place<Integer>> keyvalue_predU16(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((long) k, (long) (char) 2) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Character>, Bound<Character>> keysU16(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundU16(ends[0]), keyBoundU16(ends[1]));
+    }
+
+    private static Bound<Character> keyBoundU16(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Character value = (char) Integer.parseInt(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callU16(String function, String[] a) {
@@ -563,6 +743,13 @@ class RustBTreeSetTest {
             case "BTreeSet<u16>::is_disjoint" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u16>::is_subset" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u16>::is_superset" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<u16>::iter" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<u16>::range" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); var r = v.range(keysU16(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<u16>::union" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u16>::intersection" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u16>::difference" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u16>::symmetric_difference" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u16>::into_iter" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -585,8 +772,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compare((x & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "even" -> x -> x % 2 == 0; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Integer> pred_mutU32(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compare((x & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "even" -> x -> x % 2 == 0; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Integer>> pred_mutU32(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compare((x.get() & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "even" -> x -> x.get() % 2 == 0; case "flip" -> x -> { x.set((int) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Integer, Ordering> orderU32(String label) {
@@ -601,8 +788,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> 3; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Integer, Integer> keyvalue_predU32(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Integer, dev.rjc.runtime.Place<Integer>> keyvalue_predU32(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compare((k & 0xffffffffL), (2 & 0xffffffffL)) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Integer>, Bound<Integer>> keysU32(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundU32(ends[0]), keyBoundU32(ends[1]));
+    }
+
+    private static Bound<Integer> keyBoundU32(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Integer value = (int) Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callU32(String function, String[] a) {
@@ -627,6 +825,13 @@ class RustBTreeSetTest {
             case "BTreeSet<u32>::is_disjoint" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u32>::is_subset" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u32>::is_superset" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<u32>::iter" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<u32>::range" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); var r = v.range(keysU32(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<u32>::union" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u32>::intersection" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u32>::difference" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u32>::symmetric_difference" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u32>::into_iter" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -649,8 +854,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Long> pred_mutU64(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Long>> pred_mutU64(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x.get(), 2L) > 0; case "even" -> x -> x.get() % 2L == 0L; case "flip" -> x -> { x.set((long) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Long, Ordering> orderU64(String label) {
@@ -665,8 +870,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> 3L; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Long, Integer> keyvalue_predU64(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predU64(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> keysU64(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundU64(ends[0]), keyBoundU64(ends[1]));
+    }
+
+    private static Bound<Long> keyBoundU64(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callU64(String function, String[] a) {
@@ -691,6 +907,13 @@ class RustBTreeSetTest {
             case "BTreeSet<u64>::is_disjoint" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u64>::is_subset" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u64>::is_superset" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<u64>::iter" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<u64>::range" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); var r = v.range(keysU64(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<u64>::union" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u64>::intersection" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u64>::difference" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u64>::symmetric_difference" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u64>::into_iter" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -713,8 +936,8 @@ class RustBTreeSetTest {
         return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
     }
 
-    private static Predicate<Long> pred_mutUSize(String label) {
-        return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x, 2L) > 0; case "even" -> x -> x % 2L == 0L; default -> throw new AssertionError(label); };
+    private static Predicate<dev.rjc.runtime.Place<Long>> pred_mutUSize(String label) {
+        return switch (label) { case "gt2" -> x -> Long.compareUnsigned(x.get(), 2L) > 0; case "even" -> x -> x.get() % 2L == 0L; case "flip" -> x -> { x.set((long) (x.get() ^ 1)); return x.get() % 2 == 0; }; default -> throw new AssertionError(label); };
     }
 
     private static Function<Long, Ordering> orderUSize(String label) {
@@ -729,8 +952,19 @@ class RustBTreeSetTest {
         return switch (label) { case "three" -> () -> 3L; default -> throw new AssertionError(label); };
     }
 
-    private static java.util.function.BiPredicate<Long, Integer> keyvalue_predUSize(String label) {
-        return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v % 20 == 0; default -> throw new AssertionError(label); };
+    private static java.util.function.BiPredicate<Long, dev.rjc.runtime.Place<Integer>> keyvalue_predUSize(String label) {
+        return switch (label) { case "keygt2" -> (k, v) -> Long.compareUnsigned(k, 2L) > 0; case "val20" -> (k, v) -> v.get() % 20 == 0; case "bump" -> (k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }; default -> throw new AssertionError(label); };
+    }
+
+    private static Tuple2<Bound<Long>, Bound<Long>> keysUSize(String label) {
+        String[] ends = label.split("_");
+        return new Tuple2<>(keyBoundUSize(ends[0]), keyBoundUSize(ends[1]));
+    }
+
+    private static Bound<Long> keyBoundUSize(String text) {
+        if (text.equals("U")) return Bound.unbounded();
+        Long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
     }
 
     private static String callUSize(String function, String[] a) {
@@ -755,6 +989,13 @@ class RustBTreeSetTest {
             case "BTreeSet<usize>::is_disjoint" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.isDisjoint(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<usize>::is_subset" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.isSubset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<usize>::is_superset" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
+            case "BTreeSet<usize>::iter" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
+            case "BTreeSet<usize>::range" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); var r = v.range(keysUSize(a[1])); return String.join("~", (walkBoth(r)), state(v)); });
+            case "BTreeSet<usize>::union" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<usize>::intersection" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<usize>::difference" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<usize>::symmetric_difference" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<usize>::into_iter" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

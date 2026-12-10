@@ -2,8 +2,24 @@
 package dev.rjc.rust.std.collections;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.iter.Map;
 import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.std.collections.hash_map.HashMapDrain;
+import dev.rjc.rust.std.collections.hash_map.HashMapEntry;
+import dev.rjc.rust.std.collections.hash_map.HashMapIntoIter;
+import dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys;
+import dev.rjc.rust.std.collections.hash_map.HashMapIntoValues;
+import dev.rjc.rust.std.collections.hash_map.HashMapIter;
+import dev.rjc.rust.std.collections.hash_map.HashMapIterMut;
+import dev.rjc.rust.std.collections.hash_map.HashMapKeys;
+import dev.rjc.rust.std.collections.hash_map.HashMapOccupiedEntry;
+import dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry;
+import dev.rjc.rust.std.collections.hash_map.HashMapValues;
+import dev.rjc.rust.std.collections.hash_map.HashMapValuesMut;
+import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.function.BiPredicate;
 
@@ -17,8 +33,21 @@ import java.util.function.BiPredicate;
  * the entries is unspecified, as in Rust.
  */
 @Rust(value = "std::collections::HashMap", instance = "HashMap<u32>", part = "HashMap<u32>")
-public final class HashMapU32<V> {
-    private final java.util.HashMap<Integer, V> map = new java.util.HashMap<>();
+public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, HashMapIntoIter<Integer, V>> {
+    private java.util.HashMap<Integer, V> map = new java.util.HashMap<>();
+
+    private static <V> Tuple2<Integer, V> entry(java.util.Map.Entry<Integer, V> entry) {
+        return new Tuple2<>(entry.getKey(), entry.getValue());
+    }
+
+    /** The value of a map entry as a &mut V. */
+    private static <V> Place<V> place(java.util.Map.Entry<Integer, V> entry) {
+        return Place.of(entry::getValue, entry::setValue);
+    }
+
+    private static <V> Tuple2<Integer, Place<V>> placed(java.util.Map.Entry<Integer, V> entry) {
+        return new Tuple2<>(entry.getKey(), place(entry));
+    }
     /** hashbrown's smallest capacity for an entry of this size, with 16-wide groups (x86_64). */
     private static final int MIN_CAPACITY = 3;
 
@@ -237,12 +266,116 @@ public final class HashMapU32<V> {
     /**
      * {@code std::collections::HashMap::retain}: {@code impl<K, V, S, A: Allocator> fn<F: FnMut(&K, &mut V) -> bool>(&mut self, f: F)}.
      * <p>u32 is carried in int: same bits, unsigned meaning.
-     * <p>&mut V: mutable borrow, same reference in Java.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
      */
-    @Rust(value = "#retain", part = "HashMap<u32>", adapted = "the predicate reads the value; Rust's may change it through &mut V")
-    public void retain(BiPredicate<Integer, V> f) {
+    @Rust(value = "#retain", part = "HashMap<u32>", adapted = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public void retain(BiPredicate<Integer, Place<V>> f) {
         int before = map.size();
-        map.entrySet().removeIf(entry -> !f.test(entry.getKey(), entry.getValue()));
+        map.entrySet().removeIf(entry -> !f.test(entry.getKey(), Place.of(entry::getValue, entry::setValue)));
         growthLeft += before - map.size();
+    }
+
+    /**
+     * {@code std::collections::HashMap::iter}: {@code impl<K, V, S, A: Allocator> fn(&self) -> std::collections::hash_map::Iter<'_, K, V>}.
+     */
+    @Rust(value = "#iter", part = "HashMap<u32>")
+    public HashMapIter<Integer, V> iter() {
+        return new HashMapIter<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::entry), null, map.size()));
+    }
+
+    /**
+     * {@code std::collections::HashMap::keys}: {@code impl<K, V, S, A: Allocator> fn(&self) -> std::collections::hash_map::Keys<'_, K, V>}.
+     */
+    @Rust(value = "#keys", part = "HashMap<u32>")
+    public HashMapKeys<Integer, V> keys() {
+        return new HashMapKeys<>(Ends.counted(map.keySet().iterator(), null, map.size()));
+    }
+
+    /**
+     * {@code std::collections::HashMap::get_mut}: {@code impl<K: Eq + Hash, V, S: BuildHasher, A: Allocator> fn<Q: Hash + Eq + ?Sized>(&mut self, k: &Q) -> Option<&mut V> where K: Borrow<Q>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     * <p>a &mut to a value is a Place, which reads and writes it: Java has no reference to it.
+     */
+    @Rust(value = "#get_mut", part = "HashMap<u32>", adapted = "Rust takes any borrowed form Q of the key; here the key type itself; a &mut to a value is a Place, which reads and writes it: Java has no reference to it")
+    public Option<Place<V>> getMut(int k) {
+        return map.containsKey(k) ? Option.some(Place.of(() -> map.get(k), value -> map.put(k, value))) : Option.none();
+    }
+
+    /**
+     * {@code std::collections::HashMap::iter_mut}: {@code impl<K, V, S, A: Allocator> fn(&mut self) -> std::collections::hash_map::IterMut<'_, K, V>}.
+     */
+    @Rust(value = "#iter_mut", part = "HashMap<u32>")
+    public HashMapIterMut<Integer, V> iterMut() {
+        return new HashMapIterMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::placed), null, map.size()));
+    }
+
+    /**
+     * {@code std::collections::HashMap::values_mut}: {@code impl<K, V, S, A: Allocator> fn(&mut self) -> std::collections::hash_map::ValuesMut<'_, K, V>}.
+     */
+    @Rust(value = "#values_mut", part = "HashMap<u32>")
+    public HashMapValuesMut<Integer, V> valuesMut() {
+        return new HashMapValuesMut<>(Ends.counted(Ends.mapped(map.entrySet().iterator(), HashMapU32::place), null, map.size()));
+    }
+
+    /**
+     * {@code std::collections::HashMap::entry}: {@code impl<K: Eq + Hash, V, S: BuildHasher, A: Allocator> fn(&mut self, key: K) -> std::collections::hash_map::Entry<'_, K, V, A>}.
+     * <p>u32 is carried in int: same bits, unsigned meaning.
+     */
+    @Rust(value = "#entry", part = "HashMap<u32>")
+    public HashMapEntry<Integer, V> entry(int key) {
+        if (map.containsKey(key)) return new HashMapEntry.Occupied<>(new HashMapOccupiedEntry<>(map, key, () -> growthLeft--, () -> growthLeft++));
+        reserveFor(1);
+        return new HashMapEntry.Vacant<>(new HashMapVacantEntry<>(map, key, () -> growthLeft--, () -> growthLeft++));
+    }
+
+    /**
+     * {@code std::collections::HashMap::values}: {@code impl<K, V, S, A: Allocator> fn(&self) -> std::collections::hash_map::Values<'_, K, V>}.
+     */
+    @Rust(value = "#values", part = "HashMap<u32>")
+    public HashMapValues<Integer, V> values() {
+        return new HashMapValues<>(Ends.counted(map.values().iterator(), null, map.size()));
+    }
+
+    /**
+     * {@code std::collections::HashMap::into_keys}: {@code impl<K, V, S, A: Allocator> fn(self) -> std::collections::hash_map::IntoKeys<K, V, A>}.
+     * <p>self by value: the call consumes the receiver.
+     */
+    @Rust(value = "#into_keys", part = "HashMap<u32>", adapted = "Rust moves the map; here it is left empty")
+    public HashMapIntoKeys<Integer, V> intoKeys() {
+        var taken = map;
+        map = new java.util.HashMap<>();
+        return new HashMapIntoKeys<>(Ends.counted(taken.keySet().iterator(), null, taken.size()));
+    }
+
+    /**
+     * {@code std::collections::HashMap::into_values}: {@code impl<K, V, S, A: Allocator> fn(self) -> std::collections::hash_map::IntoValues<K, V, A>}.
+     * <p>self by value: the call consumes the receiver.
+     */
+    @Rust(value = "#into_values", part = "HashMap<u32>", adapted = "Rust moves the map; here it is left empty")
+    public HashMapIntoValues<Integer, V> intoValues() {
+        var taken = map;
+        map = new java.util.HashMap<>();
+        return new HashMapIntoValues<>(Ends.counted(taken.values().iterator(), null, taken.size()));
+    }
+
+    /**
+     * {@code std::collections::HashMap::drain}: {@code impl<K, V, S, A: Allocator> fn(&mut self) -> std::collections::hash_map::Drain<'_, K, V, A>}.
+     */
+    @Rust(value = "#drain", part = "HashMap<u32>")
+    public HashMapDrain<Integer, V> drain() {
+        var drained = new java.util.ArrayList<Tuple2<Integer, V>>();
+        for (var entry : map.entrySet()) drained.add(entry(entry));
+        clear();
+        return new HashMapDrain<>(Ends.counted(drained.iterator(), null, drained.size()));
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code HashMap<u32>}: the iterator that owns the elements.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "HashMap<u32>", adapted = "Rust moves the collection into the iterator; here it is left empty")
+    @Override public HashMapIntoIter<Integer, V> intoIter() {
+        var taken = map;
+        map = new java.util.HashMap<>();
+        return new HashMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapU32::entry), null, taken.size()));
     }
 }

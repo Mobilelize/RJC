@@ -16,10 +16,13 @@ pops that move the head) and compares the result, the capacity and as_slices aft
 Called by tools/generate_families.py; it has no command line of its own.
 """
 
+import re
 from dataclasses import dataclass
 
 import generate_families as families
 import generate_slice
+import generate_entries as entries
+import generate_walks as walks
 import rust_signature
 
 JAVA = families.JAVA
@@ -61,8 +64,14 @@ RULES = {
     "pop_back": """if (length == 0) return Option.none();
         length--;
         return Option.some(data[physical(length)]);""",
-    "pop_front_if": "return length != 0 && predicate.test(data[head]) ? popFront() : Option.none();",
-    "pop_back_if": "return length != 0 && predicate.test(data[physical(length - 1)]) ? popBack() : Option.none();",
+    "pop_front_if": "return length != 0 && predicate.test(place(head)) ? popFront() : Option.none();",
+    "pop_back_if": "return length != 0 && predicate.test(place(physical(length - 1))) ? popBack() : Option.none();",
+    "get_mut": "return Long.compareUnsigned(index, length) >= 0 ? Option.none() : Option.some(place(physical((int) index)));",
+    "front_mut": "return length == 0 ? Option.none() : Option.some(place(head));",
+    "back_mut": "return length == 0 ? Option.none() : Option.some(place(physical(length - 1)));",
+    "iter_mut": "return new VecDequeIterMut<>(Ends.indexed(index -> place(physical(index)), 0, length));",
+    "range_mut": """long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        return new VecDequeIterMut<>(Ends.indexed(index -> place(physical(index)), (int) span[0], (int) span[1]));""",
     "swap": f"""if (Long.compareUnsigned(i, length) >= 0) {panic('assertion failed: i < self.len()')};
         if (Long.compareUnsigned(j, length) >= 0) {panic('assertion failed: j < self.len()')};
         int left = physical((int) i), right = physical((int) j);
@@ -137,7 +146,13 @@ RULES = {
             if (f.test(value)) data[physical(kept++)] = value;
         }
         length = kept;""",
-    "retain_mut": "retain(f);",
+    # Each element once, in order, as Rust's retain_mut calls f; a kept element moves after f wrote it.
+    "retain_mut": """int kept = 0;
+        for (int index = 0; index < length; index++) {
+            int at = physical(index);
+            if (f.test(place(at))) data[physical(kept++)] = data[at];
+        }
+        length = kept;""",
     "rotate_left": f"""if (Long.compareUnsigned(n, length) > 0) {panic('assertion failed: n <= self.len()')};
         int k = length - (int) n;
         if (n <= k) rotateLeftInner((int) n);
@@ -185,6 +200,23 @@ RULES = {
             int order = f.apply(k).compareTo(b);
             return order < 0 ? Ordering.Less : order > 0 ? Ordering.Greater : Ordering.Equal;
         });""",
+    "iter": "return new VecDequeIter<>(Ends.indexed(index -> data[physical(index)], 0, length));",
+    "range": """long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        return new VecDequeIter<>(Ends.indexed(index -> data[physical(index)], (int) span[0], (int) span[1]));""",
+    # The drained elements leave at once; Rust closes the gap when the Drain is dropped
+    # (vec_deque/drain.rs 94-230): the shorter side moves, the head with it if that is the front.
+    "drain": """long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        int from = (int) span[0], to = (int) span[1], tail = length - to;
+        {W}[] drained = new {W}[to - from];
+        for (int index = from; index < to; index++) drained[index - from] = data[physical(index)];
+        {C}[] kept = new {C}[from + tail];
+        for (int index = 0; index < from; index++) kept[index] = data[physical(index)];
+        for (int index = 0; index < tail; index++) kept[from + index] = data[physical(to + index)];
+        if (kept.length == 0) head = 0;
+        else if (from < tail) head = physical(to - from);
+        length = kept.length;
+        for (int index = 0; index < length; index++) data[physical(index)] = kept[index];
+        return new VecDequeDrain<>(Ends.of(drained));""",
     "partition_point": """var halves = asSlices();
         {S} front = halves._0(), back = halves._1();
         if (back.length > 0 && pred.test(back.data[back.offset])) return back.partitionPoint(pred) + front.length;
@@ -200,15 +232,15 @@ def binary_search(t):
 
 
 ORD_ONLY = {"binary_search"}
+RANGE_ADAPTED = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
+USIZE_BOUNDS = "(core::ops::Bound<usize>, core::ops::Bound<usize>)"
 ADAPTED = {
-    "pop_front_if": "the predicate reads the element; Rust's may change it through &mut T",
-    "pop_back_if": "the predicate reads the element; Rust's may change it through &mut T",
-    "retain_mut": "the predicate reads the element; Rust's may change it through &mut T",
+    "range": RANGE_ADAPTED,
+    "range_mut": RANGE_ADAPTED,
+    "drain": RANGE_ADAPTED + "; the elements leave the deque at once, as they have when Rust drops the Drain",
 }
 # Rust functions of VecDeque not written here, and why. The rest of the type is in RULES.
 NOT_PROVIDED = {
-    "get_mut": "&mut T", "front_mut": "&mut T", "back_mut": "&mut T", "iter_mut": "&mut T", "range_mut": "&mut T",
-    "iter": "needs an iterator class", "range": "needs an iterator class", "drain": "needs an iterator class",
     "try_reserve": "TryReserveError", "try_reserve_exact": "TryReserveError",
 }
 
@@ -250,9 +282,14 @@ def closures(t, kind):
     floating = families.is_float(t)
     order = lambda expression: (f"{{ int c = {expression}; return c < 0 ? Ordering.Less : c > 0 ? Ordering.Greater : Ordering.Equal; }}")
     if kind in ("pred", "pred_mut"):
-        ref = "&mut " if kind == "pred_mut" else "&"
-        return [("gt2", f"|x: {ref}{t.rust}| *x > {lit(2)}", f"x -> {'x > ' + java(2) if floating else t.compare('x', java(2)) + ' > 0'}"),
-                ("even", f"|x: {ref}{t.rust}| *x % {lit(2)} == {lit(0)}", f"x -> x % {java(2)} == {java(0)}")]
+        # A &mut closure gets a Place: it reads the element with get(), and "flip" writes it.
+        ref, x = ("&mut ", "x.get()") if kind == "pred_mut" else ("&", "x")
+        found = [("gt2", f"|x: {ref}{t.rust}| *x > {lit(2)}", f"x -> {x + ' > ' + java(2) if floating else t.compare(x, java(2)) + ' > 0'}"),
+                 ("even", f"|x: {ref}{t.rust}| *x % {lit(2)} == {lit(0)}", f"x -> {x} % {java(2)} == {java(0)}")]
+        if kind == "pred_mut" and not floating and t.rust != "char":
+            found.append(("flip", f"|x: &mut {t.rust}| {{ *x ^= 1; *x % 2 == 0 }}",
+                          f"x -> {{ x.set(({t.carrier}) (x.get() ^ 1)); return x.get() % 2 == 0; }}"))
+        return found
     if kind == "order":
         found = []
         for value in (2, 7):
@@ -272,7 +309,9 @@ def closures(t, kind):
     if kind == "keyvalue_pred":
         return [("keygt2", f"|k: &{t.rust}, _v: &mut i32| *k > {lit(2)}",
                  f"(k, v) -> {'k > ' + java(2) if floating else t.compare('k', java(2)) + ' > 0'}"),
-                ("val20", f"|_k: &{t.rust}, v: &mut i32| *v % 20 == 0", "(k, v) -> v % 20 == 0")]
+                ("val20", f"|_k: &{t.rust}, v: &mut i32| *v % 20 == 0", "(k, v) -> v.get() % 20 == 0"),
+                ("bump", f"|_k: &{t.rust}, v: &mut i32| {{ *v += 1; *v % 20 == 1 }}",
+                 "(k, v) -> { v.set(v.get() + 1); return v.get() % 20 == 1; }")]
     if kind == "generator":
         return [("three", f"|| {lit(3)}", f"() -> {java(3)}")]
     raise ValueError(kind)
@@ -323,7 +362,7 @@ class Member:
     @staticmethod
     def fixed_of(t):
         """Generic parameters of the Rust function fixed to a type, such as a borrowed key Q."""
-        return None
+        return {"R": USIZE_BOUNDS}
 
     def __init__(self, t, name, items, rules):
         self.t, self.name = t, name
@@ -338,7 +377,8 @@ class Member:
 
     def java(self):
         notes = "".join(f"\n     * <p>{note}." for note in self.translation.notes if "Allocator" not in note and "bound" not in note)
-        adapted = f', adapted = "{self.adapted(self.name)}"' if self.adapted(self.name) else ""
+        reasons = [self.adapted(self.name)] + [note for note in self.translation.notes if note == rust_signature.Translator.PLACE_NOTE]
+        adapted = f', adapted = "{"; ".join(reason for reason in reasons if reason)}"' if any(reasons) else ""
         return (f"    /**\n     * {{@code {self.PATH}::{self.name}}}: {{@code {self.item['signature']}}}.{notes}\n     */\n"
                 f"    @Rust(value = \"#{self.name}\", part = \"{self.instance}\"{adapted})\n"
                 f"    public {self.translation.java(self.java_class)} {{\n        {self.body_of(self.t, self.name)}\n    }}\n")
@@ -356,11 +396,15 @@ class Member:
                 inputs.append(("element", name, text not in ("T", "K")))
             elif text == "V":
                 inputs.append(("value", name))
+            elif "RangeBounds<usize>" in bounds:
+                inputs.append(("bounds", name))
+            elif "RangeBounds<" in bounds:
+                inputs.append(("keybounds", name))
             elif "FnMut(&K, &mut V) -> bool" in bounds:
                 inputs.append(("keyvalue_pred", name))
             elif text == "&mut Self":
                 inputs.append(("other", name))
-            elif text == "&Self" or text.startswith("&") and text[1:].split("::")[-1] in (f"{self.SHORT}<T, A>", f"{self.SHORT}<T>", f"{self.SHORT}<T, S, A>"):
+            elif text == "&Self" or text.startswith("&") and re.sub(r"^'\w+\s+", "", text[1:]).split("::")[-1] in (f"{self.SHORT}<T, A>", f"{self.SHORT}<T>", f"{self.SHORT}<T, S, A>"):
                 inputs.append(("otherref", name))
             elif text == "&B":
                 inputs.append(("keyvalue", name))
@@ -409,6 +453,11 @@ class Member:
             elif kind == "keyvalue":
                 code += f'    for &(t_{name}, {name}) in &[("2", "2"), ("7", "7")] {{\n'
                 arguments.append(f"&String::from({name})")
+            elif kind in ("bounds", "keybounds"):
+                element = "usize" if kind == "bounds" else t
+                rows = ", ".join(f'("{label}", {rust})' for label, rust in walks.rust_bounds(None if kind == "bounds" else self.t))
+                code += f"    for &(t_{name}, {name}) in &[{rows}] as &[(&str, (Bound<{element}>, Bound<{element}>))] {{\n"
+                arguments.append(name)
             else:
                 kind_type = FN_TYPES[kind].replace("T", t)
                 rows = ", ".join(f'("{label}", ({rust}) as {kind_type})' for label, rust, _ in closures(self.t, kind))
@@ -430,7 +479,22 @@ class Member:
         return code + "    }\n" * len(self.inputs())
 
     def rust_result(self):
-        kind = self.signature.result.text
+        kind = re.sub(r"'\w+ ", "", self.signature.result.text)
+        walk = walks.walk_of(kind)
+        if walk:
+            return walks.rust_format(walk, self.t)
+        # A place is shown, then written with 5, so the state after the call shows the write.
+        element_place = f"{{ let s = {families.rust_shown(self.t, '*x')}; *x = {families.element_literal(self.t, 5)}; s }}"
+        places = {"Option<&mut T>": f'match r {{ Some(x) => {element_place}, None => String::from("none") }}',
+                  "Option<&mut V>": 'match r { Some(x) => { let s = x.to_string(); *x = 5; s }, None => String::from("none") }',
+                  "&mut V": "{ let s = r.to_string(); *r = 5; s }"}
+        if kind in places:
+            return places[kind]
+        if "binary_heap::PeekMut" in kind:      # written through DerefMut, then dropped: Rust sifts
+            return f'{{ let r = r; let shown: String = match r {{ Some(mut x) => {element_place}, None => String::from("none") }}; shown }}'
+        entry = entries.rust_format(kind, self.t)
+        if entry:
+            return entry
         shown = lambda expression: families.rust_shown(self.t, expression)
         none = 'None => String::from("none")'
         formats = {
@@ -469,6 +533,10 @@ class Member:
                 arguments.append(families.java_parse(self.t.carrier, text))
             elif kind == "keyvalue":
                 arguments.append(text)
+            elif kind == "bounds":
+                arguments.append(f"sizes({text})")
+            elif kind == "keybounds":
+                arguments.append(f"keys{j}({text})")
             elif kind == "value":
                 arguments.append(f"Integer.parseInt({text})")
             else:
@@ -482,7 +550,8 @@ class Member:
         parts = [f"{self.state_name()}({name})" for name in held if not (name == "v" and self.signature.receiver == "self")]
         if self.signature.result is not None:
             statements += f"var r = {call}; "
-            parts.insert(0, "show(r)")
+            walk = walks.walk_of(self.signature.result.text)
+            parts.insert(0, f"({walks.java_format(walk)})" if walk else "show(r)")
         else:
             statements += f"{call}; "
         return f'            case "{self.identifier}" -> guard(() -> {{ {statements}return String.join("~", {", ".join(parts)}); }});\n'
@@ -498,7 +567,9 @@ def deque_class(t, group):
     name, c = class_name(t), t.carrier
     return f"""{families.HEADER}package dev.rjc.rust;
 
+import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -513,7 +584,7 @@ import java.util.function.Supplier;
  * {{@code capacity}} give what Rust gives. Where Rust panics, these methods throw {{@link Panic}}.
  */
 @Rust(value = "{DEQUE}", instance = "VecDeque<{t.rust}>", part = "VecDeque<{t.rust}>")
-public final class {name} {{
+public final class {name}{walks.into_clause("VecDeque", t)} {{
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = {8 if t.width == 8 else 4};
 
@@ -533,6 +604,11 @@ public final class {name} {{
     private long required(long additional) {{
         if (additional < 0 || length + additional < 0) throw new Panic("capacity overflow");
         return length + additional;
+    }}
+
+    /** A &mut to the element at an array position. */
+    private Place<{t.wrapper}> place(int at) {{
+        return Place.of(() -> data[at], value -> data[at] = value);
     }}
 
     /** The array position of an element: Rust's to_physical_idx. */
@@ -605,9 +681,9 @@ def test_class(groups, spec):
         j, c, w, name = t.java_class, t.carrier, t.wrapper, spec.member.class_of(t)
         dispatch += f'                    case "{spec.short}<{rust}>" -> call{j}(fields[0], arguments);\n'
         helpers = ""
-        for kind, kind_type in (("pred", f"Predicate<{w}>"), ("pred_mut", f"Predicate<{w}>"), ("order", f"Function<{w}, Ordering>"),
+        for kind, kind_type in (("pred", f"Predicate<{w}>"), ("pred_mut", f"Predicate<dev.rjc.runtime.Place<{w}>>"), ("order", f"Function<{w}, Ordering>"),
                                 ("key", f"Function<{w}, String>"), ("generator", f"Supplier<{w}>"),
-                                ("keyvalue_pred", f"java.util.function.BiPredicate<{w}, Integer>")):
+                                ("keyvalue_pred", f"java.util.function.BiPredicate<{w}, dev.rjc.runtime.Place<Integer>>")):
             arms = " ".join(f'case "{label}" -> {java};' for label, _, java in closures(t, kind))
             helpers += (f"\n    private static {kind_type} {kind}{j}(String label) {{\n"
                         f"        return switch (label) {{ {arms} default -> throw new AssertionError(label); }};\n    }}\n")
@@ -625,7 +701,7 @@ def test_class(groups, spec):
         {spec.java_contents(t)}
     }}
 """}
-{helpers}
+{helpers}{walks.java_key_helpers(t)}
     private static String call{j}(String function, String[] a) {{
         return switch (function) {{
 {''.join(member.java_case() for member in group)}            default -> throw new AssertionError("no generated function for " + function);
@@ -690,6 +766,8 @@ class {spec.test} {{
         if (value instanceof Character character) return String.valueOf((int) character);
         if (value instanceof Float number) return F32.debug(number);
         if (value instanceof Double number) return F64.debug(number);
+        if (value instanceof dev.rjc.runtime.Place<?> place) return shownPlace(place);
+{entries.JAVA_SHOW}
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
         if (value instanceof Tuple2<?, ?> pair) return show(pair._0()) + "|" + show(pair._1());
@@ -698,14 +776,14 @@ class {spec.test} {{
 {''.join(f"        if (value instanceof {spec.member.class_of(families.ELEMENT[rust])} made) return state(made);{chr(10)}"
          f"        if (value instanceof Vec{families.ELEMENT[rust].java_class} vec) return vec.capacity() + \":\" + vec;{chr(10)}" for rust in groups)}        return String.valueOf(value);
     }}
-{methods}}}
+{walks.JAVA_HELPERS}{methods}}}
 """
 
 
 def rust_program(groups, spec):
     code = ("#![allow(unused_parens, unused_mut, unused_variables, overflowing_literals, clippy::all)]\n"
-            f"use std::collections::{spec.short};\nuse std::fmt::Debug;\nuse std::panic::{{catch_unwind, AssertUnwindSafe}};\n\n"
-            + spec.rust_helpers)
+            f"use std::collections::{spec.short};\nuse std::fmt::Debug;\nuse std::ops::Bound;\nuse std::panic::{{catch_unwind, AssertUnwindSafe}};\n\n"
+            + walks.RUST_HELPERS + spec.rust_helpers)
     calls = ""
     index = 0
     for group in groups.values():
@@ -767,7 +845,7 @@ def translator(items):
     rules = generate_slice.translator(items)
     for t in families.ELEMENTS:
         rules.instances[f"VecDeque<{t.rust}>"] = class_name(t)
-    return rules
+    return walks.add_instances(rules)
 
 
 class Generated:
@@ -778,7 +856,7 @@ class Generated:
         for name in list(RULES) + ["binary_search"]:
             if not families.usable(items, f"{DEQUE}::{name}"):
                 raise ValueError(f"{DEQUE}::{name} has a rule but is not a stable function on every packaged target")
-        self.groups = {t.rust: members(items, rules, t) for t in families.ELEMENTS}
+        self.groups = {t.rust: members(items, rules, t) + [walks.IntoIterMember(Member, t)] for t in families.ELEMENTS}
         self.files = {JAVA / f"{class_name(families.ELEMENT[rust])}.java": deque_class(families.ELEMENT[rust], group)
                       for rust, group in self.groups.items()}
         self.files[TEST] = test_class(self.groups, DEQUE_SPEC)

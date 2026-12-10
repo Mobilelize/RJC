@@ -1,0 +1,12 @@
+Bound::map	I3	Included(7)
+Bound::map	E3	Excluded(7)
+Bound::map	U	Unbounded
+Bound::as_ref	I3	Included(3)
+Bound::as_ref	E3	Excluded(3)
+Bound::as_ref	U	Unbounded
+Bound::cloned	I3	Included(3)
+Bound::cloned	E3	Excluded(3)
+Bound::cloned	U	Unbounded
+Bound::debug	I3	Included(3)
+Bound::debug	E3	Excluded(3)
+Bound::debug	U	Unbounded

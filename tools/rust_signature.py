@@ -273,9 +273,15 @@ class Translator:
     `slices` maps an element type to the classes generated for its shared and mutable slice.
     `instances` maps one instance of a generic Rust type, written like `core::slice::Iter<i32>`,
     to the Java class generated for that instance.
-    """
 
-    def __init__(self, classes=None, tuples=(), slices=None, instances=None):
+    `places`, off by default, makes `&mut T` of a primitive or a type parameter a
+    `dev.rjc.runtime.Place<T>`, which reads and writes the referenced value. The collection
+    generators turn it on; elsewhere `&mut` of a primitive has no rule.
+    """
+    PLACE_NOTE = "a &mut to a value is a Place, which reads and writes it: Java has no reference to it"
+
+    def __init__(self, classes=None, tuples=(), slices=None, instances=None, places=False):
+        self.places = places
         self.instances = instances or {}
         self.classes = classes or {}
         self.tuples = set(tuples)
@@ -353,6 +359,12 @@ class Translator:
             return kind.name
         if kind.kind == "ref":
             inner = kind.arguments[0]
+            mutable_value = (self.bound(inner).kind in ("primitive", "generic") and inner.name != "Self"
+                             and not (inner.kind == "primitive" and inner.name == "str"))
+            if self.places and kind.mutable and mutable_value:
+                if self.PLACE_NOTE not in out.notes:
+                    out.notes.append(self.PLACE_NOTE)
+                return f"Place<{self.java(inner, out, generics, boxed=True)}>"
             if inner.kind == "primitive" and inner.name == "str":
                 if kind.mutable:
                     out.reasons.append("&mut str has no Java counterpart")

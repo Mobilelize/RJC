@@ -2,7 +2,19 @@
 package dev.rjc.rust.alloc.collections;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetSymmetricDifference;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetUnion;
+import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.ops.Bound;
+import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
 import java.util.TreeSet;
 import java.util.function.Predicate;
@@ -16,8 +28,25 @@ import java.util.function.Predicate;
  * Where Rust panics, these methods throw {@link Panic}.
  */
 @Rust(value = "alloc::collections::BTreeSet", instance = "BTreeSet<u16>", part = "BTreeSet<u16>")
-public final class BTreeSetU16 {
-    private final TreeSet<Character> set = new TreeSet<>((a, b) -> Long.compare((long) a, (long) b));
+public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIter<Character>> {
+    private TreeSet<Character> set = new TreeSet<>((a, b) -> Long.compare((long) a, (long) b));
+
+    private java.util.NavigableSet<Character> view(Tuple2<Bound<Character>, Bound<Character>> range) {
+        Character from = Bound.endpoint(range._0()), to = Bound.endpoint(range._1());
+        boolean fromIncluded = range._0() instanceof Bound.Included, toIncluded = range._1() instanceof Bound.Included;
+        // An empty tree has no root to search, and Rust checks the bounds only while searching.
+        if (set.isEmpty()) return set;
+        if (from != null && to != null) {
+            int order = Long.compare((long) from, (long) to);
+            if (order == 0 && !fromIncluded && !toIncluded) throw new Panic("range start and end are equal and excluded in BTreeSet");
+            if (order > 0) throw new Panic("range start is greater than range end in BTreeSet");
+            return set.subSet(from, fromIncluded, to, toIncluded);
+        }
+        if (from != null) return set.tailSet(from, fromIncluded);
+        if (to != null) return set.headSet(to, toIncluded);
+        return set;
+    }
+
 
     private BTreeSetU16() {
     }
@@ -205,5 +234,65 @@ public final class BTreeSetU16 {
     @Rust(value = "#is_superset", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public boolean isSuperset(BTreeSetU16 other) {
         return set.containsAll(other.set);
+    }
+
+    /**
+     * {@code alloc::collections::BTreeSet::iter}: {@code impl<T, A: Allocator + Clone> fn(&self) -> alloc::collections::btree_set::Iter<'_, T>}.
+     */
+    @Rust(value = "#iter", part = "BTreeSet<u16>")
+    public BTreeSetIter<Character> iter() {
+        return new BTreeSetIter<>(Ends.counted(set.iterator(), set.descendingIterator(), set.size()));
+    }
+
+    /**
+     * {@code alloc::collections::BTreeSet::range}: {@code impl<T, A: Allocator + Clone> fn<K: Ord + ?Sized, R: RangeBounds<K>>(&self, range: R) -> alloc::collections::btree_set::Range<'_, T> where T: Borrow<K> + Ord}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     */
+    @Rust(value = "#range", part = "BTreeSet<u16>", adapted = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one")
+    public <K extends Comparable<? super K>> BTreeSetRange<Character> range(Tuple2<Bound<Character>, Bound<Character>> range) {
+        var view = view(range);
+        return new BTreeSetRange<>(Ends.meeting(view.iterator(), view.descendingIterator()));
+    }
+
+    /**
+     * {@code alloc::collections::BTreeSet::union}: {@code impl<T, A: Allocator + Clone> fn(self: &'a Self, other: &'a BTreeSet<T, A>) -> alloc::collections::btree_set::Union<'a, T> where T: Ord}.
+     */
+    @Rust(value = "#union", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
+    public BTreeSetUnion<Character> union(BTreeSetU16 other) {
+        return new BTreeSetUnion<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, true)));
+    }
+
+    /**
+     * {@code alloc::collections::BTreeSet::intersection}: {@code impl<T, A: Allocator + Clone> fn(self: &'a Self, other: &'a BTreeSet<T, A>) -> alloc::collections::btree_set::Intersection<'a, T, A> where T: Ord}.
+     */
+    @Rust(value = "#intersection", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
+    public BTreeSetIntersection<Character> intersection(BTreeSetU16 other) {
+        return new BTreeSetIntersection<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), false, false, true)));
+    }
+
+    /**
+     * {@code alloc::collections::BTreeSet::difference}: {@code impl<T, A: Allocator + Clone> fn(self: &'a Self, other: &'a BTreeSet<T, A>) -> alloc::collections::btree_set::Difference<'a, T, A> where T: Ord}.
+     */
+    @Rust(value = "#difference", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
+    public BTreeSetDifference<Character> difference(BTreeSetU16 other) {
+        return new BTreeSetDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, false, false)));
+    }
+
+    /**
+     * {@code alloc::collections::BTreeSet::symmetric_difference}: {@code impl<T, A: Allocator + Clone> fn(self: &'a Self, other: &'a BTreeSet<T, A>) -> alloc::collections::btree_set::SymmetricDifference<'a, T> where T: Ord}.
+     */
+    @Rust(value = "#symmetric_difference", part = "BTreeSet<u16>", adapted = "the other set is a BTreeSet of the same element type: this class")
+    public BTreeSetSymmetricDifference<Character> symmetricDifference(BTreeSetU16 other) {
+        return new BTreeSetSymmetricDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, false)));
+    }
+
+    /**
+     * {@code core::iter::IntoIterator::into_iter} for {@code BTreeSet<u16>}: the iterator that owns the elements.
+     */
+    @Rust(value = "core::iter::IntoIterator::into_iter", part = "BTreeSet<u16>", adapted = "Rust moves the collection into the iterator; here it is left empty")
+    @Override public BTreeSetIntoIter<Character> intoIter() {
+        var taken = set;
+        set = new TreeSet<>(taken.comparator());
+        return new BTreeSetIntoIter<>(Ends.counted(taken.iterator(), taken.descendingIterator(), taken.size()));
     }
 }
