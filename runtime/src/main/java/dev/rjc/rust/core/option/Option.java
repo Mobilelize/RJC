@@ -7,6 +7,7 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.upstream.Rust;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -158,5 +159,61 @@ public sealed interface Option<T> permits Option.None, Option.Some {
     @Rust("#unwrap_or_else")
     default T unwrapOrElse(Supplier<T> f) {
         return this instanceof Some<T> held ? held.value() : f.get();
+    }
+
+    /**
+     * {@code core::option::Option::is_some_and}: {@code impl<T> const fn(self, f: impl ~const FnOnce(T) -> bool) -> bool}.
+     */
+    @Rust("#is_some_and")
+    default boolean isSomeAnd(Predicate<T> f) {
+        return this instanceof Some<T> held && f.test(held.value());
+    }
+
+    /**
+     * {@code core::option::Option::is_none_or}: {@code impl<T> const fn(self, f: impl ~const FnOnce(T) -> bool) -> bool}.
+     */
+    @Rust("#is_none_or")
+    default boolean isNoneOr(Predicate<T> f) {
+        return this instanceof Some<T> held ? f.test(held.value()) : true;
+    }
+
+    /**
+     * {@code core::option::Option::map_or_else}: {@code impl<T> const fn<U, D: ~const FnOnce() -> U, F: ~const FnOnce(T) -> U>(self, default: D, f: F) -> U}.
+     */
+    @Rust("#map_or_else")
+    default <U> U mapOrElse(Supplier<U> default_, Function<T, U> f) {
+        return this instanceof Some<T> held ? f.apply(held.value()) : default_.get();
+    }
+
+    /**
+     * {@code core::option::Option::ok_or_else}: {@code impl<T> const fn<E, F: ~const FnOnce() -> E>(self, err: F) -> core::result::Result<T, E>}.
+     */
+    @Rust("#ok_or_else")
+    default <E> Result<T, E> okOrElse(Supplier<E> err) {
+        return this instanceof Some<T> held ? Result.ok(held.value()) : Result.err(err.get());
+    }
+
+    /**
+     * {@code core::option::Option::or_else}: {@code impl<T> const fn<F: ~const FnOnce() -> Option<T>>(self, f: F) -> Option<T>}.
+     */
+    @Rust("#or_else")
+    default Option<T> orElse(Supplier<Option<T>> f) {
+        return this instanceof Some ? this : f.get();
+    }
+
+    /**
+     * {@code core::option::Option::inspect}: {@code impl<T> const fn<F: ~const FnOnce(&T)>(self, f: F) -> Self}.
+     */
+    @Rust("#inspect")
+    default Option<T> inspect(Consumer<T> f) {
+        if (this instanceof Some<T> held) f.accept(held.value()); return this;
+    }
+
+    /**
+     * {@code core::option::Option::as_ref}: {@code impl<T> const fn(&self) -> Option<&T>}.
+     */
+    @Rust("#as_ref")
+    default Option<T> asRef() {
+        return this;
     }
 }

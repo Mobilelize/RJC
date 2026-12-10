@@ -7,6 +7,7 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.upstream.Rust;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -114,5 +115,109 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
     @Rust("#unwrap")
     default T unwrap() {
         if (this instanceof Ok<T, E> held) return held.value(); throw new Panic("called `Result::unwrap()` on an `Err` value: " + ((Err<T, E>) this).error());
+    }
+
+    /**
+     * {@code core::result::Result::expect}: {@code impl<T, E> fn(self, msg: &str) -> T where E: fmt::Debug}.
+     */
+    @Rust("#expect")
+    default T expect(String msg) {
+        if (this instanceof Ok<T, E> held) return held.value(); throw new Panic(msg + ": " + ((Err<T, E>) this).error());
+    }
+
+    /**
+     * {@code core::result::Result::expect_err}: {@code impl<T, E> fn(self, msg: &str) -> E where T: fmt::Debug}.
+     */
+    @Rust("#expect_err")
+    default E expectErr(String msg) {
+        if (this instanceof Err<T, E> held) return held.error(); throw new Panic(msg + ": " + ((Ok<T, E>) this).value());
+    }
+
+    /**
+     * {@code core::result::Result::unwrap_err}: {@code impl<T, E> fn(self) -> E where T: fmt::Debug}.
+     */
+    @Rust("#unwrap_err")
+    default E unwrapErr() {
+        if (this instanceof Err<T, E> held) return held.error(); throw new Panic("called `Result::unwrap_err()` on an `Ok` value: " + ((Ok<T, E>) this).value());
+    }
+
+    /**
+     * {@code core::result::Result::and}: {@code impl<T, E> const fn<U>(self, res: core::result::Result<U, E>) -> core::result::Result<U, E>}.
+     */
+    @Rust("#and")
+    default <U> Result<U, E> and(Result<U, E> res) {
+        return this instanceof Ok ? res : err(((Err<T, E>) this).error());
+    }
+
+    /**
+     * {@code core::result::Result::or}: {@code impl<T, E> const fn<F>(self, res: core::result::Result<T, F>) -> core::result::Result<T, F>}.
+     */
+    @Rust("#or")
+    default <F> Result<T, F> or(Result<T, F> res) {
+        return this instanceof Ok<T, E> held ? ok(held.value()) : res;
+    }
+
+    /**
+     * {@code core::result::Result::or_else}: {@code impl<T, E> const fn<F, O: ~const FnOnce(E) -> core::result::Result<T, F>>(self, op: O) -> core::result::Result<T, F>}.
+     */
+    @Rust("#or_else")
+    default <F> Result<T, F> orElse(Function<E, Result<T, F>> op) {
+        return this instanceof Ok<T, E> held ? ok(held.value()) : op.apply(((Err<T, E>) this).error());
+    }
+
+    /**
+     * {@code core::result::Result::is_ok_and}: {@code impl<T, E> const fn<F: ~const FnOnce(T) -> bool>(self, f: F) -> bool}.
+     */
+    @Rust("#is_ok_and")
+    default boolean isOkAnd(Predicate<T> f) {
+        return this instanceof Ok<T, E> held && f.test(held.value());
+    }
+
+    /**
+     * {@code core::result::Result::is_err_and}: {@code impl<T, E> const fn<F: ~const FnOnce(E) -> bool>(self, f: F) -> bool}.
+     */
+    @Rust("#is_err_and")
+    default boolean isErrAnd(Predicate<E> f) {
+        return this instanceof Err<T, E> held && f.test(held.error());
+    }
+
+    /**
+     * {@code core::result::Result::map_or}: {@code impl<T, E> const fn<U, F: ~const FnOnce(T) -> U>(self, default: U, f: F) -> U}.
+     */
+    @Rust("#map_or")
+    default <U> U mapOr(U default_, Function<T, U> f) {
+        return this instanceof Ok<T, E> held ? f.apply(held.value()) : default_;
+    }
+
+    /**
+     * {@code core::result::Result::map_or_else}: {@code impl<T, E> const fn<U, D: ~const FnOnce(E) -> U, F: ~const FnOnce(T) -> U>(self, default: D, f: F) -> U}.
+     */
+    @Rust("#map_or_else")
+    default <U> U mapOrElse(Function<E, U> default_, Function<T, U> f) {
+        return this instanceof Ok<T, E> held ? f.apply(held.value()) : default_.apply(((Err<T, E>) this).error());
+    }
+
+    /**
+     * {@code core::result::Result::inspect}: {@code impl<T, E> const fn<F: ~const FnOnce(&T)>(self, f: F) -> Self}.
+     */
+    @Rust("#inspect")
+    default Result<T, E> inspect(Consumer<T> f) {
+        if (this instanceof Ok<T, E> held) f.accept(held.value()); return this;
+    }
+
+    /**
+     * {@code core::result::Result::inspect_err}: {@code impl<T, E> const fn<F: ~const FnOnce(&E)>(self, f: F) -> Self}.
+     */
+    @Rust("#inspect_err")
+    default Result<T, E> inspectErr(Consumer<E> f) {
+        if (this instanceof Err<T, E> held) f.accept(held.error()); return this;
+    }
+
+    /**
+     * {@code core::result::Result::as_ref}: {@code impl<T, E> const fn(&self) -> core::result::Result<&T, &E>}.
+     */
+    @Rust("#as_ref")
+    default Result<T, E> asRef() {
+        return this;
     }
 }

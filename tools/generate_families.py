@@ -2028,6 +2028,15 @@ OPTION_RULES = {
     "zip": "this instanceof Some<T> first && other instanceof Some<U> second ? some(new Tuple2<>(first.value(), second.value())) : none()",
     "ok_or": "this instanceof Some<T> held ? Result.ok(held.value()) : Result.err(err)",
     "unwrap_or_else": "this instanceof Some<T> held ? held.value() : f.get()",
+    # core/src/option.rs: the functions of a value, each taking at most one closure.
+    "is_some_and": "this instanceof Some<T> held && f.test(held.value())",
+    "is_none_or": "this instanceof Some<T> held ? f.test(held.value()) : true",
+    "map_or_else": "this instanceof Some<T> held ? f.apply(held.value()) : default_.get()",
+    "ok_or_else": "this instanceof Some<T> held ? Result.ok(held.value()) : Result.err(err.get())",
+    "or_else": "this instanceof Some ? this : f.get()",
+    "inspect": "if (this instanceof Some<T> held) f.accept(held.value()); return this;",
+    # Option<&T> is Option<T> in Java: a reference to the value is the value.
+    "as_ref": "this",
 }
 RESULT_RULES = {
     "is_ok": "this instanceof Ok",
@@ -2041,6 +2050,21 @@ RESULT_RULES = {
     "unwrap_or_else": "this instanceof Ok<T, E> held ? held.value() : op.apply(((Err<T, E>) this).error())",
     "unwrap": 'if (this instanceof Ok<T, E> held) return held.value(); '
               'throw new Panic("called `Result::unwrap()` on an `Err` value: " + ((Err<T, E>) this).error());',
+    # core/src/result.rs: the panics are unwrap_failed's "{msg}: {error:?}".
+    "expect": 'if (this instanceof Ok<T, E> held) return held.value(); throw new Panic(msg + ": " + ((Err<T, E>) this).error());',
+    "expect_err": 'if (this instanceof Err<T, E> held) return held.error(); throw new Panic(msg + ": " + ((Ok<T, E>) this).value());',
+    "unwrap_err": 'if (this instanceof Err<T, E> held) return held.error(); '
+                  'throw new Panic("called `Result::unwrap_err()` on an `Ok` value: " + ((Ok<T, E>) this).value());',
+    "and": "this instanceof Ok ? res : err(((Err<T, E>) this).error())",
+    "or": "this instanceof Ok<T, E> held ? ok(held.value()) : res",
+    "or_else": "this instanceof Ok<T, E> held ? ok(held.value()) : op.apply(((Err<T, E>) this).error())",
+    "is_ok_and": "this instanceof Ok<T, E> held && f.test(held.value())",
+    "is_err_and": "this instanceof Err<T, E> held && f.test(held.error())",
+    "map_or": "this instanceof Ok<T, E> held ? f.apply(held.value()) : default_",
+    "map_or_else": "this instanceof Ok<T, E> held ? f.apply(held.value()) : default_.apply(((Err<T, E>) this).error())",
+    "inspect": "if (this instanceof Ok<T, E> held) f.accept(held.value()); return this;",
+    "inspect_err": "if (this instanceof Err<T, E> held) f.accept(held.error()); return this;",
+    "as_ref": "this",
 }
 
 
@@ -2139,8 +2163,10 @@ def rust_values(kind):
 
 def rust_text(expression, kind):
     """A Rust expression giving the text of a value of a concrete type, in the form the Java side prints."""
-    if kind.kind == "ref":
-        return rust_text(expression, kind.arguments[0])
+    if kind.kind == "ref":                  # a borrowed number is cast as the number it borrows
+        inner = kind.arguments[0]
+        number = inner.kind == "primitive" and (inner.name in BY_RUST or inner.name in BY_FLOAT)
+        return rust_text(f"(*{expression})" if number else expression, inner)
     if kind.kind == "path" and struct_type(kind.text):
         struct, integer = struct_type(kind.text)
         return rust_text(struct_inner(struct, expression), rust_signature.parse_type(integer.rust))
@@ -2241,11 +2267,15 @@ def java_value(kind, text):
 def closure(bound):
     """(Rust closure, Java lambda) for a concrete closure bound: one fixed function per shape."""
     match = re.fullmatch(r"(?:~const )?Fn(?:Once|Mut)?\((.*?)\)(?: -> (.+))?", bound)
-    if not match or match.group(2) is None:
+    if not match:
         raise ValueError(f"no test closure for the bound {bound}")
     parameters = rust_signature.split(match.group(1), ",")
     if len(parameters) > 1:
         raise ValueError(f"no test closure for the bound {bound}")
+    if match.group(2) is None:          # a closure for its effect only, as inspect takes
+        if len(parameters) != 1 or not parameters[0].strip():
+            raise ValueError(f"no test closure for the bound {bound}")
+        return f"|x: {parameters[0]}| {{ let _ = x; }}", "x -> { }"
     result = match.group(2)
     value = ("*x" if parameters[0].startswith("&") else "x") if parameters else None
     rust = {"i32": f"{value}.wrapping_add(1)" if value else "9", "bool": f"{value} > 2" if value else "true",
@@ -2438,14 +2468,23 @@ class Member:
             if kind.kind == "generic" and kind.name in self.closures():
                 inputs.append((None, False, concrete(self.closures()[kind.name], self_type, names)))
                 continue
+            impl = re.fullmatch(r"impl\s+((?:~const\s+)?Fn(?:Once|Mut)?\(.*)", kind.text)
+            if impl:                        # a closure in argument position: impl FnOnce(T) -> bool
+                inputs.append((None, False, concrete(impl.group(1), self_type, names)))
+                continue
             base = kind.arguments[0] if kind.kind == "ref" else kind
             inputs.append((concrete(self.bind(base.text), self_type, names), kind.kind == "ref" and base.text != "str", None))
         return inputs
 
     def closures(self):
         """type parameter -> closure bound, for the parameters that are closures."""
-        return {name: bound for name, bounds in self.signature.generics.items() for bound in bounds
-                if re.match(r"(?:~const )?Fn(?:Once|Mut)?\(", bound)}
+        found = {name: bound for name, bounds in self.signature.generics.items() for bound in bounds
+                 if re.match(r"(?:~const )?Fn(?:Once|Mut)?\(", bound)}
+        for name, kind in self.signature.parameters:       # impl Fn... in argument position
+            impl = re.fullmatch(r"impl\s+((?:~const\s+)?Fn(?:Once|Mut)?\(.*)", kind.text)
+            if impl:
+                found[f"impl {name}"] = impl.group(1)
+        return found
 
     def result_type(self, self_type):
         names = [name for name in self.generics if name not in self.closures()]
@@ -2510,6 +2549,9 @@ class Member:
                 return "takes a string"
         if self.signature.result.kind == "array" or any(kind.kind == "array" for _, kind in self.signature.parameters):
             return "takes or returns an array"
+        result = self.signature.result
+        if result is not None and result.kind == "path" and any("&" in part.text for part in result.arguments):
+            return "returns a borrow inside a value"
         return None
 
     def rust_name(self):
@@ -3313,6 +3355,7 @@ import dev.rjc.rust.Panic;
 import dev.rjc.rust.Tuple2;
 import dev.rjc.upstream.Rust;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;

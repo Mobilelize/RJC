@@ -81,7 +81,7 @@ import org.junit.jupiter.api.Test;
  * it panics. The expected values in rust-families.tsv were printed by a program compiled with rustc.
  */
 class RustFamiliesTest {
-    static final int FUNCTIONS = 3634;
+    static final int FUNCTIONS = 3654;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -2912,6 +2912,13 @@ class RustFamiliesTest {
             case "core::option::Option::zip" -> guard(() -> show(option(a[0]).zip(option(a[1]))));
             case "core::option::Option::ok_or" -> guard(() -> show(option(a[0]).okOr((int) Long.parseLong(a[1]))));
             case "core::option::Option::unwrap_or_else" -> guard(() -> show(option(a[0]).unwrapOrElse(() -> 9)));
+            case "core::option::Option::is_some_and" -> guard(() -> show(option(a[0]).isSomeAnd(x -> x > 2)));
+            case "core::option::Option::is_none_or" -> guard(() -> show(option(a[0]).isNoneOr(x -> x > 2)));
+            case "core::option::Option::map_or_else" -> guard(() -> show(option(a[0]).mapOrElse(() -> 9, x -> x + 1)));
+            case "core::option::Option::ok_or_else" -> guard(() -> show(option(a[0]).okOrElse(() -> 9)));
+            case "core::option::Option::or_else" -> guard(() -> show(option(a[0]).orElse(() -> Option.some(9))));
+            case "core::option::Option::inspect" -> guard(() -> show(option(a[0]).inspect(x -> { })));
+            case "core::option::Option::as_ref" -> guard(() -> show(option(a[0]).asRef()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }
@@ -2928,6 +2935,19 @@ class RustFamiliesTest {
             case "core::result::Result::unwrap_or" -> guard(() -> show(result(a[0]).unwrapOr((int) Long.parseLong(a[1]))));
             case "core::result::Result::unwrap_or_else" -> guard(() -> show(result(a[0]).unwrapOrElse(x -> x + 1)));
             case "core::result::Result::unwrap" -> guard(() -> show(result(a[0]).unwrap()));
+            case "core::result::Result::expect" -> guard(() -> show(result(a[0]).expect(a[1])));
+            case "core::result::Result::expect_err" -> guard(() -> show(result(a[0]).expectErr(a[1])));
+            case "core::result::Result::unwrap_err" -> guard(() -> show(result(a[0]).unwrapErr()));
+            case "core::result::Result::and" -> guard(() -> show(result(a[0]).and(result(a[1]))));
+            case "core::result::Result::or" -> guard(() -> show(result(a[0]).or(result(a[1]))));
+            case "core::result::Result::or_else" -> guard(() -> show(result(a[0]).orElse(x -> x > 2 ? Result.<Integer, Integer>ok(x) : Result.<Integer, Integer>err(x))));
+            case "core::result::Result::is_ok_and" -> guard(() -> show(result(a[0]).isOkAnd(x -> x > 2)));
+            case "core::result::Result::is_err_and" -> guard(() -> show(result(a[0]).isErrAnd(x -> x > 2)));
+            case "core::result::Result::map_or" -> guard(() -> show(result(a[0]).mapOr((int) Long.parseLong(a[1]), x -> x + 1)));
+            case "core::result::Result::map_or_else" -> guard(() -> show(result(a[0]).mapOrElse(x -> x + 1, x -> x + 1)));
+            case "core::result::Result::inspect" -> guard(() -> show(result(a[0]).inspect(x -> { })));
+            case "core::result::Result::inspect_err" -> guard(() -> show(result(a[0]).inspectErr(x -> { })));
+            case "core::result::Result::as_ref" -> guard(() -> show(result(a[0]).asRef()));
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

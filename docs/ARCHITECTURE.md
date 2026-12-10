@@ -531,6 +531,27 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-05 — Option and Result: closure and combinator methods; a returned borrow is the value
+
+Implemented 2026-12-10, in `tools/generate_families.py` (OPTION_RULES, RESULT_RULES).
+
+- **Added:** Option `is_some_and`, `is_none_or`, `map_or_else`, `ok_or_else`, `or_else`, `inspect`,
+  `as_ref`; Result `expect`, `expect_err`, `unwrap_err`, `and`, `or`, `or_else`, `is_ok_and`,
+  `is_err_and`, `map_or`, `map_or_else`, `inspect`, `inspect_err`, `as_ref`. 20 functions, each a
+  one-line rule on the sealed interface; Rust's panic texts (core/src/result.rs `unwrap_failed`
+  1866, `"{msg}: {error:?}"`).
+- **`as_ref`:** `Option<&T>` and `Result<&T, &E>` are the same Java value as `Option<T>`: a reference
+  to a Java object is the object. `as_ref` returns `this`. A function that returns a borrow inside
+  a value has no native wrapper (the carrier conversion would have to copy out of the borrow).
+- **Generator:** a closure in argument position (`impl FnOnce(T) -> bool`) is a closure input like a
+  generic `F: FnOnce`; a closure without a result (`FnOnce(&T)`, for `inspect`) gets the test
+  closure `|x| {}`; a borrowed number in a result is read through `*`.
+- **Not added:** `as_mut`, `take`, `replace`, `insert`, `get_or_insert*`, `take_if` mutate the Option
+  in place; Option is an immutable record, so they need a Place-based form (as Vec's `&mut`
+  accessors have) — pending. `copied`/`cloned`, `flatten`, `transpose`, `unzip`,
+  `unwrap_or_default` need a rule for the type argument they constrain (nested Option, Default).
+- **Tests:** 96 new rustc cases, all equal; 618,953 rustc cases.
+
 ### D-2026-12-10-04 — In-place collect; OutOfMemoryError in try_reserve is AllocError
 
 Implemented 2026-12-10, in `tools/generate_iter.py`, `tools/generate_sources.py` and

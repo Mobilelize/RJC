@@ -2725,6 +2725,16 @@ is MIT OR Apache-2.0; no implementation was copied.
   the destination capacity from the source's bytes). **Done** (D-2026-12-10-04). Native `fromIter` of a vec `IntoIter` does not
   reuse the buffer. Other collections' extend (VecDeque, String): **done** (D-2026-12-10-01).
 
+### Option and Result combinators (2026-12-10)
+
+- **Verified from rust-src 1.94.1:** core/src/option.rs (`is_none_or` 710, `unwrap_failed` 2198),
+  core/src/result.rs (`expect` 1185, `expect_err` 1293-1298, `unwrap_err` 1329, `unwrap_failed`
+  1866-1878: `panic!("{msg}: {error:?}")`). Every added function is a match on the variant.
+- **Verified by differential tests:** 96 new cases, all equal (618,953 in all).
+- **Proposed, not implemented:** the `&mut self` functions (`take`, `replace`, `insert`,
+  `get_or_insert*`, `take_if`, `as_mut`) on a `Place<Option<T>>`; `flatten`, `transpose`, `unzip`,
+  `copied`/`cloned` as static functions over the constrained type argument.
+
 ### In-place collect (2026-12-10)
 
 - **Verified from rust-src 1.94.1:** alloc/src/vec/in_place_collect.rs: `in_place_collectible`
