@@ -122,6 +122,14 @@ SLICES = [[], [4], [4, 5, 6]]
 PREDICATES = {"gt2": ("*x > TWO", "x > 2"), "even": ("*x % TWO == ZERO", "x % 2 == 0")}
 
 
+# iter's result, whose walk class is native (tools/generate_walks.py NATIVE_WALKS).
+# The Rust type's allocator parameter is the global one, which Rust's default names.
+ITERATOR_RESULT = re.compile(r"(?:alloc|std)::collections::(vec_deque|binary_heap|btree_set|hash_set|linked_list)::(Iter|Range|Drain)<'_, T(?:, A)?>"
+                             r"|(?:alloc|std)::collections::(btree_map|hash_map)::(Iter|Keys|Values|Range|Drain)<'_, K, V(?:, A)?>")
+# try_reserve's result: in native code the Rust Result itself, its error a native TryReserveError.
+TRY_RESERVE_RESULT = "core::result::Result<(), alloc::collections::TryReserveError>"
+
+
 def native_reason(member, not_native, parameters):
     """Why native code cannot call a collection function, or None: a reason given, or a parameter
     whose type has no native form here."""
@@ -133,7 +141,7 @@ def native_reason(member, not_native, parameters):
     return None
 
 
-def native_row(member, t, rust_type, reserving, reserve, bodies):
+def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
     """The native table entry of a function of an owned collection of primitives (Vec<T>,
     VecDeque<T>) and the Rust function native code calls. The collection is passed as &mut.
 
@@ -141,8 +149,14 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
     first reserves by the growth rule the function uses (`reserve`: name -> (additional, exact);
     `reserving(additional, exact)` gives the Rust statement), or has a body of its own (`bodies`).
     {T} in either is the element type; {C} in a body is the type that carries an element across.
+
+    A map (`valued`) has the primitive t as its key and the Java type parameter V as its value: the
+    wrapper is generic in V, which rustc infers at the call from the native type of the Java type
+    argument. V is bound by Copy: a Java value is shared, not moved, so only a value whose copy is
+    the same value is a native map value; rustc refuses any other at the call.
     """
-    element, collection, short = t.rust, f"{rust_type}<{t.rust}>", rust_type.rsplit("::", 1)[-1]
+    element, short = t.rust, rust_type.rsplit("::", 1)[-1]
+    collection = f"{rust_type}<{element}, V>" if valued else f"{rust_type}<{element}>"
     own = lambda text: re.sub(r"^&('\w+ )?", "", text).rsplit("::", 1)[-1].startswith(f"{short}<") or text in ("Self", "&Self")
     carrier = families.CARRIER[t.carrier][0]
     rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
@@ -156,9 +170,12 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
         if kind.text == "usize":
             parameters.append(f"{name}: i64")
             arguments.append(f"{name} as usize")
-        elif kind.text == "T":
+        elif kind.text in ("T", "K"):
             parameters.append(f"{name}: {carrier}")
             arguments.append(value)
+        elif kind.text == "V" and valued:
+            parameters.append(f"{name}: V")
+            arguments.append(name)
         elif kind.text in ("&T", "&Q"):
             parameters.append(f"{name}: {carrier}")
             arguments.append(f"&({value})")
@@ -168,6 +185,15 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
         elif kind.text == "&mut Self":
             parameters.append(f"{name}: &mut {collection}")
             arguments.append(name)
+        elif kind.kind == "generic" and "RangeBounds<usize>" in " ".join(member.signature.generics.get(kind.name, [])):
+            # Java's pair of Bounds of a long, which is a RangeBounds<usize> once its values are.
+            parameters.append(f"{name}: (core::ops::Bound<i64>, core::ops::Bound<i64>)")
+            arguments.append(f"({name}.0.map(|v| v as usize), {name}.1.map(|v| v as usize))")
+        elif kind.kind == "generic" and re.search(r"RangeBounds<[KT]>", " ".join(member.signature.generics.get(kind.name, []))):
+            # A range of keys (BTreeSet::range, BTreeMap::range): a pair of Bounds of the element,
+            # which rustc infers is the K that the element borrows as.
+            parameters.append(f"{name}: (core::ops::Bound<{carrier}>, core::ops::Bound<{carrier}>)")
+            arguments.append(f"({name}.0.map(|v| v as {element}), {name}.1.map(|v| v as {element}))" if carrier != element else name)
         elif kind.text.startswith("&") and own(kind.text):
             # Another collection of the same type, borrowed shared: native code lends its locals as &mut.
             parameters.append(f"{name}: &mut {collection}")
@@ -175,7 +201,8 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
         else:
             raise ValueError(f"{member.identifier}: no native parameter of type {kind.text}")
     result = member.signature.result
-    call = f"{rust_type}::<{element}>::{member.name}({', '.join(arguments)})"
+    call = f"{rust_type}::<{element}{', V' if valued else ''}>::{member.name}({', '.join(arguments)})"
+    key = "k" if carrier == element else f"k as {carrier}"
     widen = "" if carrier == element else f".map(|value| value as {carrier})"
     if result is None:
         kind = "()"
@@ -191,8 +218,23 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
         kind, call = "i64", f"{call} as i64"
     elif result.text == "bool":
         kind = "bool"
+    elif valued and result.text == "Option<V>":
+        kind = "Option<V>"
+    elif valued and result.text == "Option<&V>":
+        kind, call = "Option<V>", f"{call}.copied()"
+    elif valued and result.text == "Option<(K, V)>":
+        kind, call = f"Option<({carrier}, V)>", f"{call}.map(|(k, v)| ({key}, v))"
+    elif valued and result.text == "Option<(&K, &V)>":
+        kind, call = f"Option<({carrier}, V)>", f"{call}.map(|(&k, &v)| ({key}, v))"
     elif result.text in ("&[T]", "&mut [T]"):
         kind = result.text.replace("T", element)
+    elif result.text == TRY_RESERVE_RESULT:
+        kind = "Result<(), std::collections::TryReserveError>"
+    elif ITERATOR_RESULT.fullmatch(result.text):
+        # Rust's iterator over the collection, which borrows it: the wrapper's &mut parameter lends it.
+        found = ITERATOR_RESULT.fullmatch(result.text)
+        module, name = found.group(1, 2) if found.group(1) else found.group(3, 4)
+        kind = f"std::collections::{module}::{name}<'_, {element}{', V' if valued else ''}>"
     else:
         raise ValueError(f"{member.identifier}: no native result of type {result.text}")
     if member.name in bodies:
@@ -201,7 +243,7 @@ def native_row(member, t, rust_type, reserving, reserve, bodies):
         grows = reserve.get(member.name)
         body = (f"{reserving(grows[0], str(grows[1]).lower()).replace('{T}', element)}\n    " if grows else "") \
             + f"__rjc_catch(move || {call})"
-    source = (f"#[inline]\nfn {rust_name}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
+    source = (f"#[inline]\nfn {rust_name}{'<V: Copy>' if valued else ''}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
               f"    {body}\n}}\n")
     java_name = "<init>" if member.translation.constructor else member.translation.name
     return families.Row(f"dev.rjc.rust.{member.java_class}", java_name, len(member.translation.parameters),
@@ -731,15 +773,18 @@ STRING_NATIVE_BODIES = {
     "as_str": "Ok(a0.as_str())",
     "with_capacity": "let mut string = String::new();\n    __rjc_reserve_string(&mut string, a0 as usize, true)?;\n    Ok(string)",
     # Vec::split_off allocates the tail inside std; here it is reserved first, with the same exact capacity.
+    # slice::range, then both ends must be char boundaries (string.rs 1147-1157); then Vec<u8>'s
+    # extend_from_within reserves the range's length. Reserved here only where Rust gets that far.
+    "extend_from_within": ("let range = (a1.0.map(|v| v as usize), a1.1.map(|v| v as usize));\n"
+                           "    if let Some((start, end)) = __rjc_range(range, a0.len()) {\n"
+                           "        if a0.is_char_boundary(start) && a0.is_char_boundary(end) { __rjc_reserve_string(a0, end - start, false)?; }\n"
+                           "    }\n    __rjc_catch(move || a0.extend_from_within(range))"),
     "split_off": ("if !a0.is_char_boundary(a1 as usize) {\n        return __rjc_catch(move || a0.split_off(a1 as usize));\n    }\n"
                   "    let mut tail = String::new();\n    __rjc_reserve_string(&mut tail, a0.len() - a1 as usize, true)?;\n"
                   "    __rjc_catch(move || { tail.push_str(&a0[a1 as usize..]); a0.truncate(a1 as usize); tail })"),
 }
 STRING_NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std",
                      "retain": "takes a closure", "into_bytes": "consumes the receiver",
-                     "try_reserve": "returns a TryReserveError, which has no native form yet",
-                     "try_reserve_exact": "returns a TryReserveError, which has no native form yet",
-                     "extend_from_within": "takes a range, which has no native form yet",
                      "replace_range": "takes a range, which has no native form yet"}
 STRING_RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
 STRING_ADAPTED = {"try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError",
@@ -803,6 +848,10 @@ class StringMember:
             elif kind.text == "&str":
                 parameters.append(f"{name}: &str")
                 arguments.append(name)
+            elif kind.kind == "generic" and "RangeBounds<usize>" in " ".join(self.signature.generics.get(kind.name, [])):
+                # Java's pair of Bounds of a long, which is a RangeBounds<usize> once its values are.
+                parameters.append(f"{name}: (core::ops::Bound<i64>, core::ops::Bound<i64>)")
+                arguments.append(f"({name}.0.map(|v| v as usize), {name}.1.map(|v| v as usize))")
             else:
                 raise ValueError(f"{self.identifier}: no native parameter of type {kind.text}")
         result = self.signature.result
@@ -821,6 +870,8 @@ class StringMember:
             kind = "bool"
         elif result.text in ("&[u8]", "&str"):
             kind = result.text
+        elif result.text == TRY_RESERVE_RESULT:
+            kind = "Result<(), std::collections::TryReserveError>"
         else:
             raise ValueError(f"{self.identifier}: no native result of type {result.text}")
         if self.name in STRING_NATIVE_BODIES:
@@ -1099,6 +1150,7 @@ class Generated:
         self.count = sum(len(group) for group in self.groups.values()) + len(self.strings) + self.more.count
         self.rows = [member.row() for group in self.groups.values() for member in group if member.native_reason() is None]
         self.rows += [member.row() for member in self.strings if member.native_reason() is None]
+        self.rows += self.more.native_rows()
         # Java class -> (Rust type, the value a local starts with). A Vec is owned: it is never copied.
         self.types = tuple((f"dev.rjc.rust.{class_name(families.ELEMENT[rust])}", (f"Vec<{rust}>", "Vec::new()", "owned"))
                            for rust in self.groups) \

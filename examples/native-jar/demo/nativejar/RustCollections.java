@@ -1,5 +1,6 @@
 package demo.nativejar;
 
+import dev.rjc.rust.alloc.collections.BTreeMapI32;
 import dev.rjc.rust.alloc.collections.BTreeSetI32;
 import dev.rjc.rust.alloc.collections.BTreeSetU8;
 import dev.rjc.rust.alloc.collections.BinaryHeapI32;
@@ -7,14 +8,41 @@ import dev.rjc.rust.alloc.collections.LinkedListF64;
 import dev.rjc.rust.alloc.collections.BinaryHeapU16;
 import dev.rjc.rust.alloc.collections.VecDequeI32;
 import dev.rjc.rust.alloc.collections.VecDequeU8;
+import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain;
+import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter;
+import dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter;
+import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter;
+import dev.rjc.rust.std.collections.hash_map.HashMapIntoIter;
+import dev.rjc.rust.std.collections.hash_set.HashSetIntoIter;
+import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapRange;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange;
+import dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain;
+import dev.rjc.rust.std.collections.hash_map.HashMapDrain;
+import dev.rjc.rust.std.collections.hash_set.HashSetDrain;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter;
+import dev.rjc.rust.std.collections.hash_map.HashMapIter;
+import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter;
+import dev.rjc.rust.alloc.collections.linked_list.LinkedListIter;
+import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter;
+import dev.rjc.rust.std.collections.hash_set.HashSetIter;
+import dev.rjc.rust.alloc.string.RustString;
+import dev.rjc.rust.alloc.vec.VecI32;
+import dev.rjc.rust.primitive.Tuple2;
+import dev.rjc.rust.std.collections.HashMapI64;
 import dev.rjc.rust.std.collections.HashSetI64;
 import dev.rjc.rust.std.collections.HashSetU64;
+import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.rust.primitive.SliceI32;
 import dev.rjc.rust.primitive.SliceMutI32;
 
 /**
- * Native methods that use Rust's VecDeque, BinaryHeap, HashSet, BTreeSet and LinkedList. In native code a VecDequeI32 is a real
+ * Native methods that use Rust's VecDeque, BinaryHeap, HashSet, BTreeSet, LinkedList, HashMap and
+ * BTreeMap. A HashMapI64&lt;Integer&gt; is a real {@code HashMap<i64, i32>}: the value type is the native
+ * type of the Java type argument. In native code a VecDequeI32 is a real
  * {@code VecDeque<i32>}: a ring buffer whose head moves, so pushes at the front and the back wrap
  * around the end of its storage. A BinaryHeapI32 is a real {@code BinaryHeap<i32>}, whose
  * {@code as_slice} shows the order Rust's sift steps leave. The capacities are compared too: they
@@ -241,5 +269,406 @@ public final class RustCollections {
     /** NaN as a number that the sums keep apart. */
     private static double known(double value) {
         return value != value ? 4096 : value;
+    }
+
+    /** A hash map: insert gives the old value, get and remove find by key; capacity before any removal. */
+    public static long map(int count, long reserve) {
+        HashMapI64<Integer> values = HashMapI64.withCapacity(reserve);
+        long old = 0;
+        for (int index = 0; index < count; index++) {
+            old = old * 3 + values.insert(index * 5L % 13, index).unwrapOr(-1);
+        }
+        long sum = old * 1009 + values.len() * 31 + values.capacity() * 100003;
+        values.reserve(count);
+        sum = sum * 7 + values.capacity();
+        Option<Tuple2<Long, Integer>> pair = values.getKeyValue(5);
+        long found = pair.isSome() ? pair.unwrap()._0() * 100 + pair.unwrap()._1() : -1;
+        long removed = values.remove(0).unwrapOr(-2);
+        Option<Tuple2<Long, Integer>> entry = values.removeEntry(10);
+        long entryValue = entry.isSome() ? entry.unwrap()._1() : -3;
+        return sum * 11 + found * 13 + removed * 17 + entryValue * 19 + values.len()
+                + (values.containsKey(3) ? 1 : 0) + values.get(8).unwrapOr(-4) * 23L;
+    }
+
+    /** An ordered map with long values: first and last by key, pops, split_off and append. */
+    public static long orderedMap(int count, int at) {
+        BTreeMapI32<Long> values = BTreeMapI32.new_();
+        for (int index = 0; index < count; index++) {
+            values.insert(index * 7 % 11 - 4, index * 1000L);
+        }
+        Option<Tuple2<Integer, Long>> first = values.firstKeyValue();
+        Option<Tuple2<Integer, Long>> last = values.lastKeyValue();
+        long ends = (first.isSome() ? first.unwrap()._0() * 10 + first.unwrap()._1() : -1)
+                + (last.isSome() ? last.unwrap()._0() * 10 + last.unwrap()._1() : -1) * 3;
+        BTreeMapI32<Long> tail = values.splitOff(at);
+        long split = values.len() * 100 + tail.len();
+        values.append(tail);
+        Option<Tuple2<Integer, Long>> popped = values.popFirst();
+        long pop = popped.isSome() ? popped.unwrap()._0() + popped.unwrap()._1() : -5;
+        return ends * 10007 + split * 31 + pop * 7 + values.get(at).unwrapOr(-6L) + values.remove(2).unwrapOr(-7L) * 3
+                + values.len() + (tail.isEmpty() ? 1 : 0);
+    }
+
+    /**
+     * try_reserve on every collection that has it: a refusal is a TryReserveError in a Result, not a
+     * panic. 2^60 i32 elements are 2^62 bytes, which no allocator gives (AllocError); 2^62 of them
+     * overflow isize (CapacityOverflow); the capacity after a refusal is unchanged.
+     */
+    public static long tryReserve(long additional) {
+        VecI32 vector = new VecI32();
+        vector.push(1);
+        VecDequeI32 deque = VecDequeI32.new_();
+        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        RustString text = RustString.new_();
+        HashSetI64 set = HashSetI64.new_();
+        HashMapI64<Integer> map = HashMapI64.new_();
+        int refused = (vector.tryReserve(additional).isErr() ? 1 : 0)
+                + (vector.tryReserveExact(additional).isErr() ? 2 : 0)
+                + (deque.tryReserve(additional).isErr() ? 4 : 0)
+                + (deque.tryReserveExact(additional).isErr() ? 8 : 0)
+                + (heap.tryReserve(additional).isErr() ? 16 : 0)
+                + (heap.tryReserveExact(additional).isErr() ? 32 : 0)
+                + (text.tryReserve(additional).isErr() ? 64 : 0)
+                + (text.tryReserveExact(additional).isErr() ? 128 : 0)
+                + (set.tryReserve(additional).isErr() ? 256 : 0)
+                + (map.tryReserve(additional).isErr() ? 512 : 0);
+        return refused * 1000000000000L + vector.capacity() * 100000000 + deque.capacity() * 1000000
+                + heap.capacity() * 10000 + text.capacity() * 100 + set.capacity() + map.capacity() * 7;
+    }
+
+    /**
+     * extend_from_within with a range of Bounds built in native code: Rust's slice::range checks it
+     * (a panic for an end past the length or a start after the end), then the copy grows the vector
+     * by Vec's rule. The String's ends must also be char boundaries.
+     */
+    public static long within(int count, int startKind, long start, int endKind, long end) {
+        VecI32 values = VecI32.withCapacity(count);
+        for (int index = 0; index < count; index++) {
+            values.push(index * 3 + 1);
+        }
+        // A native method takes and returns primitives, so the Bounds are chosen here, not in a helper.
+        Bound<Long> first = Bound.unbounded();
+        if (startKind == 0) {
+            first = Bound.included(start);
+        } else if (startKind == 1) {
+            first = Bound.excluded(start);
+        }
+        Bound<Long> last = Bound.unbounded();
+        if (endKind == 0) {
+            last = Bound.included(end);
+        } else if (endKind == 1) {
+            last = Bound.excluded(end);
+        }
+        values.extendFromWithin(new Tuple2<>(first, last));
+        long sum = values.len() * 1000 + values.capacity();
+        Option<Integer> popped = values.pop();
+        while (popped.isSome()) {
+            sum = sum * 3 + popped.unwrap();
+            popped = values.pop();
+        }
+        RustString text = RustString.new_();
+        for (int index = 0; index < count; index++) {
+            text.push(index % 3 == 0 ? 0xE9 : 0x61 + index);
+        }
+        text.extendFromWithin(new Tuple2<>(first, last));
+        return sum * 31 + text.len() * 7 + text.capacity();
+    }
+
+    /**
+     * Rust's own iterators over the collections: from both ends where the iterator is
+     * double-ended, len as it runs, and the Iterator functions of the interface. A HashSet's order
+     * is unspecified (native code and the JVM class may differ), so only its sum and count are used.
+     */
+    public static long iterate(int count) {
+        VecDequeI32 deque = VecDequeI32.new_();
+        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        BTreeSetI32 ordered = BTreeSetI32.new_();
+        HashSetI64 hashed = HashSetI64.new_();
+        LinkedListF64 list = new LinkedListF64();
+        for (int index = 0; index < count; index++) {
+            int value = index * 7 % 10 - 3;
+            if (index % 2 == 0) {
+                deque.pushFront(value);
+            } else {
+                deque.pushBack(value);
+            }
+            heap.push(value);
+            ordered.insert(value);
+            hashed.insert(value * 3L);
+            list.pushBack(value * 0.5);
+        }
+        long sum = 0;
+        VecDequeIter<Integer> fromDeque = deque.iter();
+        Option<Integer> item = fromDeque.next();
+        while (item.isSome()) {
+            sum = sum * 5 + item.unwrap() + fromDeque.len();
+            item = fromDeque.nextBack();
+        }
+        BinaryHeapIter<Integer> fromHeap = heap.iter();
+        Option<Integer> top = fromHeap.next();
+        while (top.isSome()) {
+            sum = sum * 3 + top.unwrap();
+            top = fromHeap.next();
+        }
+        BTreeSetIter<Integer> fromSet = ordered.iter();
+        Option<Integer> last = fromSet.nextBack();
+        while (last.isSome()) {
+            sum = sum * 7 + last.unwrap() + fromSet.len();
+            last = fromSet.nextBack();
+        }
+        long hashedSum = 0;
+        HashSetIter<Long> fromHash = hashed.iter();
+        long size = fromHash.len();
+        Option<Long> member = fromHash.next();
+        while (member.isSome()) {
+            hashedSum += member.unwrap();
+            member = fromHash.next();
+        }
+        double listSum = 0;
+        LinkedListIter<Double> fromList = list.iter();
+        Option<Double> element = fromList.next();
+        while (element.isSome()) {
+            listSum = listSum * 1.5 + element.unwrap();
+            element = fromList.nextBack();
+        }
+        long counted = ordered.iter().count() * 100 + deque.iter().skip(2).count();
+        return sum * 31 + hashedSum * 17 + size * 13 + (long) (listSum * 64) + counted;
+    }
+
+    /**
+     * A map's iterator: each item is a (key, value) pair, a Tuple2 in Java and a pair of references
+     * in Rust. The BTreeMap goes in key order from both ends; the HashMap's order is unspecified, so
+     * only order-free sums of it are used.
+     */
+    public static long iterateMaps(int count) {
+        BTreeMapI32<Long> ordered = BTreeMapI32.new_();
+        HashMapI64<Integer> hashed = HashMapI64.new_();
+        for (int index = 0; index < count; index++) {
+            ordered.insert(index * 5 % 9 - 2, index * 10L);
+            hashed.insert(index * 3L - 4, index);
+        }
+        long sum = 0;
+        BTreeMapIter<Integer, Long> fromOrdered = ordered.iter();
+        Option<Tuple2<Integer, Long>> front = fromOrdered.next();
+        while (front.isSome()) {
+            Tuple2<Integer, Long> pair = front.unwrap();
+            sum = sum * 7 + pair._0() * 100 + pair._1() + fromOrdered.len();
+            Option<Tuple2<Integer, Long>> back = fromOrdered.nextBack();
+            if (back.isSome()) {
+                sum = sum * 3 + back.unwrap()._0();
+            }
+            front = fromOrdered.next();
+        }
+        long keys = 0;
+        long values = 0;
+        HashMapIter<Long, Integer> fromHashed = hashed.iter();
+        long size = fromHashed.len();
+        Option<Tuple2<Long, Integer>> entry = fromHashed.next();
+        while (entry.isSome()) {
+            keys += entry.unwrap()._0();
+            values += entry.unwrap()._1();
+            entry = fromHashed.next();
+        }
+        long lastKey = ordered.keys().last().unwrapOr(-99) * 100000L + ordered.values().count() * 10;
+        return sum * 31 + keys * 1009 + values * 17 + size + ordered.iter().count() * 1000 + lastKey
+                + hashed.keys().count() * 3 + hashed.values().count();
+    }
+
+    /**
+     * Ranges of a VecDeque (by index) and of a BTreeSet and BTreeMap (by key), then a drain of the
+     * deque's range. Rust panics for a range it refuses (an end past the length, a start after
+     * the end), and the Java classes raise the same Panic. A Drain borrows the deque until it is
+     * dropped, so the deque is not used after it.
+     */
+    public static long ranges(int count, int startKind, long start, int endKind, long end) {
+        Bound<Long> first = Bound.unbounded();
+        Bound<Integer> low = Bound.unbounded();
+        if (startKind == 0) {
+            first = Bound.included(start);
+            low = Bound.included((int) start);
+        } else if (startKind == 1) {
+            first = Bound.excluded(start);
+            low = Bound.excluded((int) start);
+        }
+        Bound<Long> last = Bound.unbounded();
+        Bound<Integer> high = Bound.unbounded();
+        if (endKind == 0) {
+            last = Bound.included(end);
+            high = Bound.included((int) end);
+        } else if (endKind == 1) {
+            last = Bound.excluded(end);
+            high = Bound.excluded((int) end);
+        }
+        VecDequeI32 deque = VecDequeI32.new_();
+        BTreeSetI32 set = BTreeSetI32.new_();
+        BTreeMapI32<Long> map = BTreeMapI32.new_();
+        for (int index = 0; index < count; index++) {
+            deque.pushFront(index * 5 + 1);
+            set.insert(index * 3 % 11 - 1);
+            map.insert(index * 7 % 13 - 2, index * 100L + 7);
+        }
+        long sum = 0;
+        VecDequeIter<Integer> within = deque.range(new Tuple2<>(first, last));
+        Option<Integer> item = within.next();
+        while (item.isSome()) {
+            sum = sum * 3 + item.unwrap() + within.len();
+            item = within.next();
+        }
+        BTreeSetRange<Integer> keys = set.range(new Tuple2<>(low, high));
+        Option<Integer> key = keys.nextBack();
+        while (key.isSome()) {
+            sum = sum * 5 + key.unwrap();
+            key = keys.nextBack();
+        }
+        BTreeMapRange<Integer, Long> pairs = map.range(new Tuple2<>(low, high));
+        Option<Tuple2<Integer, Long>> pair = pairs.next();
+        while (pair.isSome()) {
+            sum = sum * 7 + pair.unwrap()._0() * 1000 + pair.unwrap()._1();
+            pair = pairs.next();
+        }
+        // The Drain is dropped at the end of its block, as in Rust: the rest of its range is
+        // removed there, and the deque may be used again after it.
+        {
+            VecDequeDrain<Integer> drained = deque.drain(new Tuple2<>(first, last));
+            sum = sum * 11 + drained.len();
+            Option<Integer> taken = drained.nextBack();
+            if (taken.isSome()) {
+                sum = sum * 13 + taken.unwrap();
+                taken = drained.next();
+                if (taken.isSome()) {
+                    sum = sum * 13 + taken.unwrap();
+                }
+            }
+        }
+        sum = sum * 17 + deque.len();
+        Option<Integer> left = deque.popBack();
+        while (left.isSome()) {
+            sum = sum * 19 + left.unwrap();
+            left = deque.popFront();
+        }
+        return sum;
+    }
+
+    /** Drains of a BinaryHeap (any order, so order-free sums), a HashSet and a HashMap. */
+    public static long drains(int count) {
+        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        HashSetI64 set = HashSetI64.new_();
+        HashMapI64<Integer> map = HashMapI64.new_();
+        for (int index = 0; index < count; index++) {
+            heap.push(index * 9 % 7 - 3);
+            set.insert(index * 4L - 5);
+            map.insert(index * 2L + 1, index * 3);
+        }
+        // Each Drain borrows its collection until the end of its block, as in Rust.
+        long sum;
+        {
+            BinaryHeapDrain<Integer> fromHeap = heap.drain();
+            sum = fromHeap.len() * 1000;
+            Option<Integer> item = fromHeap.next();
+            while (item.isSome()) {
+                sum += item.unwrap() * (long) item.unwrap() + item.unwrap();
+                item = fromHeap.nextBack();
+            }
+        }
+        {
+            HashSetDrain<Long> fromSet = set.drain();
+            sum = sum * 3 + fromSet.len();
+            Option<Long> member = fromSet.next();
+            while (member.isSome()) {
+                sum += member.unwrap();
+                member = fromSet.next();
+            }
+        }
+        // A drain whose result is ignored is dropped at once: the whole set is emptied.
+        set.insert(7L);
+        set.insert(8L);
+        set.drain();
+        sum = sum * 7 + set.len() + heap.len();
+        {
+            HashMapDrain<Long, Integer> fromMap = map.drain();
+            sum = sum * 5 + fromMap.len();
+            Option<Tuple2<Long, Integer>> entry = fromMap.next();
+            while (entry.isSome()) {
+                sum += entry.unwrap()._0() * 17 + entry.unwrap()._1();
+                entry = fromMap.next();
+            }
+        }
+        map.insert(3L, 4);
+        sum = sum * 11 + map.len();
+        return sum;
+    }
+
+    /**
+     * intoIter() moves each collection into its iterator, as Rust's into_iter does; the
+     * collection is not used after it. A BinaryHeap yields its internal order and a hash
+     * collection an unspecified one, so those are summed without regard to order.
+     */
+    public static long consume(int count) {
+        VecDequeI32 deque = VecDequeI32.new_();
+        BinaryHeapI32 heap = BinaryHeapI32.new_();
+        BTreeSetI32 set = BTreeSetI32.new_();
+        HashSetI64 hashed = HashSetI64.new_();
+        LinkedListF64 list = new LinkedListF64();
+        BTreeMapI32<Long> ordered = BTreeMapI32.new_();
+        HashMapI64<Integer> map = HashMapI64.new_();
+        for (int index = 0; index < count; index++) {
+            int value = index * 7 % 11 - 4;
+            deque.pushFront(value);
+            heap.push(value);
+            set.insert(value);
+            hashed.insert(value * 5L);
+            list.pushFront(value * 0.25);
+            ordered.insert(value, index * 3L);
+            map.insert(index * 2L - 3, value);
+        }
+        long sum = 0;
+        VecDequeIntoIter<Integer> fromDeque = deque.intoIter();
+        sum = sum * 3 + fromDeque.len();
+        Option<Integer> item = fromDeque.nextBack();
+        while (item.isSome()) {
+            sum = sum * 3 + item.unwrap();
+            item = fromDeque.next();
+        }
+        BinaryHeapIntoIter<Integer> fromHeap = heap.intoIter();
+        long heapSum = fromHeap.len();
+        Option<Integer> top = fromHeap.next();
+        while (top.isSome()) {
+            heapSum += top.unwrap() * (long) top.unwrap() * 3 + top.unwrap();
+            top = fromHeap.nextBack();
+        }
+        BTreeSetIntoIter<Integer> fromSet = set.intoIter();
+        Option<Integer> member = fromSet.nextBack();
+        while (member.isSome()) {
+            sum = sum * 5 + member.unwrap() + fromSet.len();
+            member = fromSet.nextBack();
+        }
+        HashSetIntoIter<Long> fromHashed = hashed.intoIter();
+        long hashedSum = fromHashed.len();
+        Option<Long> hashedItem = fromHashed.next();
+        while (hashedItem.isSome()) {
+            hashedSum += hashedItem.unwrap();
+            hashedItem = fromHashed.next();
+        }
+        LinkedListIntoIter<Double> fromList = list.intoIter();
+        double listSum = 0;
+        Option<Double> element = fromList.next();
+        while (element.isSome()) {
+            listSum = listSum * 1.25 + element.unwrap();
+            element = fromList.nextBack();
+        }
+        BTreeMapIntoIter<Integer, Long> fromOrdered = ordered.intoIter();
+        Option<Tuple2<Integer, Long>> pair = fromOrdered.nextBack();
+        while (pair.isSome()) {
+            sum = sum * 7 + pair.unwrap()._0() * 100 + pair.unwrap()._1();
+            pair = fromOrdered.next();
+        }
+        HashMapIntoIter<Long, Integer> fromMap = map.intoIter();
+        long mapSum = fromMap.len();
+        Option<Tuple2<Long, Integer>> entry = fromMap.next();
+        while (entry.isSome()) {
+            mapSum += entry.unwrap()._0() * 31 + entry.unwrap()._1();
+            entry = fromMap.next();
+        }
+        return sum * 31 + heapSum * 1009 + hashedSum * 17 + mapSum * 13 + (long) (listSum * 1024);
     }
 }

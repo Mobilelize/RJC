@@ -531,6 +531,180 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-23 — into_iter of the collections in native code
+
+Implemented 2026-12-10: `NATIVE_INTO`, `into_rows` and `INTO_WRAPPER` in tools/generate_walks.py.
+
+- **Decision:** `intoIter()` of VecDeque, BinaryHeap, BTreeSet, HashSet, LinkedList, BTreeMap and
+  HashMap (every element type) is Rust's `IntoIterator::into_iter`, one generic wrapper
+  `__rjc_collection_into_iter<C: IntoIterator>(a0: C) -> C::IntoIter`, whose row moves the
+  receiver (as Vec's intoIter, generate_sources.py). The local that held the collection is moved
+  out: rustc refuses a later use, as Rust does. The IntoIter types are native, with `next`,
+  `next_back` (all but the hash ones) and `len`; a local of one starts unassigned
+  (`RustValue.ASSIGNED`), since only a collection makes one. Items are owned values, read across
+  through `RjcItem` (u64 as Java's long, a map's (K, V) as a Tuple2).
+- **Order:** a BinaryHeap's IntoIter yields its internal vector order (binary_heap/mod.rs
+  `IntoIter` wraps `vec::IntoIter`), which the Java class reproduces; the example also sums it
+  order-free. A hash collection's order is unspecified, so only order-free sums of it are used.
+- **Verified by execution:** `RustCollections.consume` over all seven collections (both ends, len
+  during the walk); native equals plain Java over FFM and JNI on Java 8, 11, 17 and 21. 93 rows;
+  6,759 in all.
+
+### D-2026-12-10-22 — a Java block's locals are declared in its Rust block
+
+Implemented 2026-12-10: `ScalarFlow.Scope` carries the locals of its block;
+`JavaScalarControlFlow.simple` lowers a Java block to a scope that declares them, and an
+expression statement's ignored value to a scope of its own; `RustRegionSource.declare`.
+
+- **Decision:** the native Rust of a method declares a local in the block where Java declares it,
+  not at the top of the function, and an ignored result (`set.drain();`) in a block around its
+  statement. Rust drops a value at the end of the block that declares it, so native code drops it
+  where the same Rust program would: a Drain removes the rest of its range and releases its
+  collection at the end of its Java block, and an ignored Drain at once. The method's own block
+  and a `for` loop's initializer stay the function's. Labels of these scopes are negative, apart
+  from the labels that breaks name.
+- **Replaces the limit of D-2026-12-10-21:** using a collection after a Drain's block is native
+  now. Using it while the Drain's block is still open is refused by rustc, as Rust refuses it.
+- **Checked:** `NativeSemanticCoverageTest#declaresTheLocalsOfAJavaBlockInItsRustBlock` (placement,
+  and the IR refuses a scope that declares a local twice); `RustCollections.ranges` uses the deque
+  after its drained block, `drains` uses each collection after its block and after an ignored
+  `drain()`; native equals plain Java over FFM and JNI on Java 8, 11, 17 and 21. Every native
+  example still compiles and matches.
+
+### D-2026-12-10-21 — range and drain iterators in native code
+
+Implemented 2026-12-10: `NATIVE_DRAINS` and the Range entries of `NATIVE_WALKS`
+(tools/generate_walks.py); `ITERATOR_RESULT` widened and a `RangeBounds<K>` parameter in
+`native_row` (tools/generate_vec.py); `NativeIr.RustValue.ASSIGNED`.
+
+- **Decision:** `VecDeque::range` and `drain`, `BTreeSet::range`, `BTreeMap::range`,
+  `BinaryHeap::drain`, `HashSet::drain` and `HashMap::drain` call Rust's own functions, and their
+  iterators (`Range`, `Drain`) are Rust's types in native code, with the class's own `next`,
+  `next_back` (double-ended ones) and `len` (exact ones). A range of keys is a
+  `Tuple2<Bound<K>, Bound<K>>` in Java and `(Bound<K>, Bound<K>)` in Rust, a `RangeBounds<K>`
+  whose K rustc infers from the element. The index ranges of a VecDeque take the long bounds of
+  D-2026-12-10-19. Rust panics where it refuses a range (vec_deque `slice::range`; btree
+  `range_search`: start after end, or equal excluded bounds), and native code ends with that Panic,
+  as the Java classes do.
+- **A type without a first value:** a Drain has no `Default`; only a borrow of a collection makes
+  one. Its table entry's initial value is `RustValue.ASSIGNED`, so a local of it is declared
+  without a value, and rustc checks it is assigned before use (javac checks the same of the Java
+  local).
+- **Stated limit (fail-closed):** native locals are declared at the top of the function, and a
+  Drain has a destructor, so its borrow of the collection lasts to the end of the function. Native
+  code that uses the collection after draining it is refused by rustc's borrow checker, and the
+  build fails; the JVM class allows it. Ending the borrow at the Java local's last use (dropping
+  the Drain there, as Rust drops it at the end of its scope) is the follow-up.
+- **Not yet:** `into_iter` (consumes the collection: the receiver must be moved, which the
+  `@Override` trait method of the class does not mark yet), `range_mut`, `IterMut` (items are
+  Places), `Vec::drain`/`String::drain` (Vec's walks are generated elsewhere).
+- **Verified by execution:** `RustCollections.ranges` (counts 0, 1, 4, 9; every pair of bound
+  kinds; seven pairs of ends, including refused ones) and `drains`; native equals plain Java over
+  FFM and JNI on Java 8, 11, 17 and 21. 6,666 rows.
+
+### D-2026-12-10-20 — collection iterators in native code: Rust's own Iter, Keys and Values
+
+Implemented 2026-12-10: `NATIVE_WALKS`, `native_types` and `native_rows` in tools/generate_walks.py;
+`ITERATOR_RESULT` in `native_row` (tools/generate_vec.py).
+
+- **Decision:** inside native code `VecDequeIter<Integer>` is `std::collections::vec_deque::Iter<'_, i32>`,
+  and likewise the `Iter` of BinaryHeap, BTreeSet, HashSet and LinkedList, and the `Iter`, `Keys`
+  and `Values` of BTreeMap and HashMap: the Java class's type arguments are the Rust type's (T, or
+  K and V, which the map iterator classes keep even where the item is only one of them). `iter()` of each
+  collection returns it, borrowing the collection through the wrapper's `&mut` parameter, so rustc
+  refuses a change to the collection while the iterator is used. The class's own `next`,
+  `next_back` (double-ended ones) and `len` have rows; the Iterator interface's rows serve the
+  rest (`count`, `skip`, `last`, ...), with items `&T` read as T and `(&K, &V)` as a Tuple2 through `RjcItem`. A local starts as the
+  iterator's `Default` (stable 1.70-1.83).
+- **Stated difference:** a HashSet's order is unspecified; native code iterates hashbrown's real
+  table, which may order differently from the JVM class, as two Rust programs may.
+- **Not yet:** `IntoIter`, `Drain`, `Range`, `IterMut` (items are Places).
+- **Verified by execution:** `RustCollections.iterate` over the five collections (both ends, len
+  during the walk, `count`, `skip`; the HashSet by sum and count only) and `iterateMaps` (BTreeMap
+  pairs from both ends, keys().last(), values().count(); HashMap by order-free sums); native equals
+  plain Java over FFM and JNI on Java 8, 11, 17 and 21. 143 rows; 6,578 in all.
+
+### D-2026-12-10-19 — ranges in native code: Bound and tuples are native values, extend_from_within
+
+Implemented 2026-12-10: native type `Bound` and rows for its variants and for the tuple
+constructors (tools/generate_families.py `extra_rows`), a `RangeBounds<usize>` parameter in
+`native_row` and the String row (tools/generate_vec.py), `__rjc_range` in `RustRegionSource`,
+generic constructor arguments in `RustKernelEmitter.rustLibrary`.
+
+- **Decision:** a Java range argument, `Tuple2<Bound<Long>, Bound<Long>>` (D-2026-12-09-21), is in
+  native code `(Bound<i64>, Bound<i64>)`; the wrapper maps each value to usize (a negative long is
+  the same 64 bits, as on the JVM, where the long is read unsigned) and passes the pair, which is a
+  `RangeBounds<usize>`. `Bound.included/excluded/unbounded` are Rust's variants and
+  `new Tuple2<>(a, b)` is the tuple expression `(a, b)`. The compiler now lowers a constructor whose
+  parameter is a type variable: the argument's attributed type is the parameter's, and javac's type
+  of the `new` expression is the result (`Tuple2<Bound<Long>, Bound<Long>>`).
+- **extend_from_within (Vec of every element type, String):** Rust checks the range with
+  `slice::range` (a panic for an end past the length, a start after the end, or an overflowing
+  bound) and then reserves its length (vec/mod.rs 3466-3478; String also asserts both ends are char
+  boundaries, string.rs 1147-1157). `__rjc_range` repeats those refusals, so the wrapper reserves
+  first only where Rust reaches its reserve, then calls Rust's own function, which panics where
+  Rust panics. 13 wrappers; 6,435 in all.
+- **Not yet native:** `drain` and `range` (they return iterators), String `replace_range` (Vec's
+  Splice grows inside std by a rule not yet reproduced before the call), a native helper method
+  that takes or returns a library value (only primitives cross a native method's signature).
+- **Verified by execution:** `RustCollections.within` for counts 0, 1, 4, 9, every pair of bound
+  kinds and seven pairs of ends (including a start after the end, an end past the length and -1),
+  on `VecI32` and a `RustString` with two-byte chars; native equals plain Java over FFM and JNI on
+  Java 8, 11, 17 and 21.
+
+### D-2026-12-10-18 — TryReserveError native: try_reserve on every collection in native code
+
+Implemented 2026-12-10: native type `TryReserveError` (tools/generate_families.py NATIVE_TYPES),
+`TRY_RESERVE_RESULT` in `native_row` and the String row (tools/generate_vec.py), a Vec `NativeForm`
+for the members of tools/generate_vec_more.py.
+
+- **Decision:** in native code `TryReserveError` is `std::collections::TryReserveError`, a "copy"
+  local as `ParseIntError` is: Clone but not Copy, so rustc refuses a second use of a moved error
+  (fail closed). `try_reserve` and `try_reserve_exact` of Vec, VecDeque, BinaryHeap and String, and
+  `try_reserve` of HashSet and HashMap, are Rust's own: they are the fallible allocation, so
+  nothing is reserved before them. 90 wrappers; 6,415 in all.
+- **Observable natively:** `isOk`/`isErr` and the other Result functions. The error's kind is
+  unstable in Rust (`kind()`, `TryReserveErrorKind`), so native code cannot tell CapacityOverflow
+  from AllocError, as Rust code cannot.
+- **Stated difference:** the JVM refuses a capacity a Java array cannot have (about 2^31
+  elements) as AllocError, where a native allocator may give it. The example therefore uses sizes
+  both refuse: 2^60 i32 (2^62 bytes, AllocError) and 2^62 or 2^64-1 (CapacityOverflow).
+- **Verified by execution:** `RustCollections.tryReserve` on all six collections at 0, 1, 5, 30,
+  2^60, 2^62 and 2^64-1, comparing refusals and every capacity after; native equals plain Java
+  over FFM and JNI on Java 8, 11, 17 and 21.
+
+### D-2026-12-10-17 — HashMap and BTreeMap native: the value is the Java type argument, bound by Copy
+
+Implemented 2026-12-10: `NativeForm.valued` (tools/generate_deque.py), `native_row(..., valued)`
+(tools/generate_vec.py), forms in `tools/generate_hash.py` and `tools/generate_btree.py`.
+
+- **Decision:** inside native code `HashMapI64<Integer>` is `std::collections::HashMap<i64, i32>`
+  and `BTreeMapI32<Long>` is `std::collections::BTreeMap<i32, i64>`: the native type table entry is
+  `HashMap<i64, {0}>`, where `{0}` is the native type of the Java type argument, as for `Option`.
+  The wrappers are generic in `V: Copy`, and rustc infers V at each call. Copy because a Java
+  value is shared, not moved: only a value whose copy is the same value can be a native map value;
+  rustc refuses any other at the call (fail closed).
+- **Functions:** HashMap 13 per key type (`new`, `with_capacity`, `capacity`, `len`, `is_empty`,
+  `clear`, `reserve`, `insert`, `get`, `get_key_value`, `contains_key`, `remove`, `remove_entry`);
+  BTreeMap 16 (`new`, `len`, `is_empty`, `clear`, `insert`, `get`, `get_key_value`,
+  `contains_key`, `remove`, `remove_entry`, `first_key_value`, `last_key_value`, `pop_first`,
+  `pop_last`, `append`, `split_off`). 290 wrappers; 6,325 in all. A borrowed `(&K, &V)` result is
+  copied into the `Tuple2` the Java method returns.
+- **Allocation:** HashMap reserves before an absent insert as HashSet does (D-2026-12-10-14);
+  BTreeMap may abort as BTreeSet (D-2026-12-10-15).
+- **Stated difference:** hashbrown's smallest capacities depend on the entry size (3, 7 or 14 for
+  entries of 4 bytes or more, 2-3 bytes, 1 byte at group width 16). The JVM class lays a Java value
+  out as a pointer (D-2026-12-10-03), so its entry is always 4 bytes or more; natively the entry is
+  the real `(K, V)`, so a `HashMap<u8, bool>` (2 bytes) starts at a larger capacity there, which is
+  what Rust gives that type.
+- **Not native:** `get_mut` (a Place), closures, iterators, entries, `try_reserve`, shrinking.
+- **Verified by execution:** `RustCollections.map` (`HashMapI64<Integer>`: insert returning the old
+  value, capacities under several `with_capacity`, `reserve` and capacity overflow, then
+  `get_key_value`, `remove`, `remove_entry`, `contains_key`, `get`) and `orderedMap`
+  (`BTreeMapI32<Long>`: first/last, `split_off`, `append`, `pop_first`, `get`, `remove`); native
+  equals plain Java over FFM and JNI on Java 8, 11, 17 and 21. The JVM classes equal rustc in
+  `RustHashMapTest` and `RustBTreeMapTest`.
+
 ### D-2026-12-10-16 — compile-time constant fields are constants in native code
 
 Implemented 2026-12-10 in `RustKernelEmitter.scalar`.

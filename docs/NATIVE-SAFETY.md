@@ -64,7 +64,7 @@ renderer has exhaustive switches over sealed operations and types.
 | IR statement | WriteElement | Checks an owned element before a compound right operand and after a simple right operand |
 | IR statement | If | A boolean selects one statement list or exits on a checked fault |
 | IR statement | Loop | Repeats its body until a break names its unique label or the body returns |
-| IR statement | Scope | A uniquely labeled block that a break leaves early; Java continue targets the scope around a loop body |
+| IR statement | Scope | A uniquely labeled block that a break leaves early, declaring the locals of its Java block; Java continue targets the scope around a loop body |
 | IR statement | Break | Names an enclosing loop or scope |
 | IR statement | Return | The value matches the declared function result and uses the region's checked return when required |
 | IR initialization | Zeroed | Default initialization is allowed for primitive elements |

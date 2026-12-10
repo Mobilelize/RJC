@@ -283,7 +283,8 @@ class NativeForm:
     bodies: dict
     not_native: dict
     results: tuple
-    parameters: tuple = ("usize", "T", "&T", "&mut Self")
+    parameters: tuple = ("usize", "T", "&T", "&mut Self", "R")     # R: a RangeBounds
+    valued: bool = False        # a map: the key is the primitive, the value the Java type parameter V
 
     def reserving(self, additional, exact):
         """Reserves on the receiver a0 by try_reserve, so a refusal is a Java error, not an abort."""
@@ -291,10 +292,11 @@ class NativeForm:
         return f"__rjc_reserved::<{{T}}>(a0.len(), {additional}, a0.{method}({additional}))?;"
 
 
-NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std",
-              "try_reserve": "returns a TryReserveError, which has no native form yet",
-              "try_reserve_exact": "returns a TryReserveError, which has no native form yet"}
-NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]")
+NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std"}
+# try_reserve and try_reserve_exact give Rust's Result; native code holds its TryReserveError.
+NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]", generate_vec.TRY_RESERVE_RESULT)
+MAP_RESULTS = (None, "Self", "usize", "bool", "Option<V>", "Option<&V>", "Option<(K, V)>", "Option<(&K, &V)>",
+               generate_vec.TRY_RESERVE_RESULT)
 # Rust path -> its native form; a collection without one is JVM-only. rust-src 1.94.1
 # alloc/src/collections/vec_deque/mod.rs: grow, reserve, reserve_exact, resize -> extend, append ->
 # reserve; with_capacity and split_off allocate their deque inside std, so here it is reserved
@@ -477,11 +479,12 @@ class Member:
             return f"{self.SHORT} has no native form yet"
         reason = generate_vec.native_reason(self, form.not_native, form.parameters)
         result = self.signature.result.text if self.signature.result else None
-        return reason or (None if result in form.results else f"result of type {result}")
+        return reason or (None if result in form.results or result and generate_vec.ITERATOR_RESULT.fullmatch(result)
+                          else f"result of type {result}")
 
     def row(self):
         form = NATIVE_FORMS[self.PATH]
-        return generate_vec.native_row(self, self.t, form.path, form.reserving, form.reserve, form.bodies)
+        return generate_vec.native_row(self, self.t, form.path, form.reserving, form.reserve, form.bodies, form.valued)
 
     def java(self):
         notes = "".join(f"\n     * <p>{note}." for note in self.translation.notes if "Allocator" not in note and "bound" not in note)
@@ -982,7 +985,8 @@ def native_rows(groups):
 
 def native_types(groups, name_of, form):
     """Java class -> (Rust type, the value a local starts with, "owned"): owned as a Vec is."""
-    return tuple((f"dev.rjc.rust.{name_of(families.ELEMENT[rust])}", (f"{form.path}<{rust}>", f"{form.path}::new()", "owned"))
+    value = ", {0}" if form.valued else ""      # a map's value: the native type of the Java type argument
+    return tuple((f"dev.rjc.rust.{name_of(families.ELEMENT[rust])}", (f"{form.path}<{rust}{value}>", f"{form.path}::new()", "owned"))
                  for rust in groups)
 
 

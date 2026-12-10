@@ -137,6 +137,18 @@ final class RustRegionSource {
                 })
             }
 
+            /**
+             * The start and end core::slice::range gives a range of a collection of `length`, or None
+             * where it panics (an end past the length, a start after the end, an overflowing bound),
+             * so a wrapper reserves only for a range Rust accepts.
+             */
+            #[allow(dead_code)]
+            fn __rjc_range(range: (std::ops::Bound<usize>, std::ops::Bound<usize>), length: usize) -> Option<(usize, usize)> {
+                let end = match range.1 { std::ops::Bound::Included(end) => end.checked_add(1)?, std::ops::Bound::Excluded(end) => end, std::ops::Bound::Unbounded => length };
+                let start = match range.0 { std::ops::Bound::Included(start) => start, std::ops::Bound::Excluded(start) => start.checked_add(1)?, std::ops::Bound::Unbounded => 0 };
+                if start > end || end > length { None } else { Some((start, end)) }
+            }
+
             /** The same for a String, whose bytes grow as a Vec<u8>. */
             #[allow(dead_code)]
             fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
@@ -638,21 +650,25 @@ final class RustRegionSource {
                 code.append("    let mut ").append(parameter.name()).append(" = ").append(parameter.name()).append(";\n");
             }
         }
-        for (var local : graph.locals()) {
-            code.append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned()
-                            ? "    let mut " : "    let ").append(local.name())
+        declare(code, graph.locals(), assigned, "    ");
+        statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked, assigned);
+        return code.append("}\n").toString();
+    }
+
+    private static void declare(StringBuilder code, List<Local> locals, Set<Local> assigned, String indent) {
+        for (var local : locals) {
+            code.append(indent).append(assigned.contains(local) || local.type() instanceof RustValue value && value.owned()
+                            ? "let mut " : "let ").append(local.name())
                     .append(": ").append(type(local.type()));
             // A type with a part rustc infers has no value to start with: rustc checks it is assigned before use.
             if (!(local.type() instanceof RustValue value && value.inferred())) code.append(" = ").append(initial(local.type()));
             code.append(";\n");
         }
-        statements(code, graph.body(), "    ", graph.breakTargets(), checkedCalls, checked);
-        return code.append("}\n").toString();
     }
 
     /** Java loops and exits keep their shape so that rustc and LLVM see ordinary structured loops. */
     private static void statements(StringBuilder code, List<ScalarFlow.Statement> statements, String indent,
-                                   Set<Integer> targets, Set<String> checkedCalls, boolean checked) {
+                                   Set<Integer> targets, Set<String> checkedCalls, boolean checked, Set<Local> assigned) {
         String inner = indent + "    ";
         for (var statement : statements) {
             switch (statement) {
@@ -667,21 +683,22 @@ final class RustRegionSource {
                     boolean negate = branch.onTrue().isEmpty();
                     String condition = expression(branch.condition(), checkedCalls);
                     code.append(indent).append("if ").append(negate ? "!(" + condition + ")" : condition).append(" {\n");
-                    statements(code, negate ? branch.onFalse() : branch.onTrue(), inner, targets, checkedCalls, checked);
+                    statements(code, negate ? branch.onFalse() : branch.onTrue(), inner, targets, checkedCalls, checked, assigned);
                     if (!negate && !branch.onFalse().isEmpty()) {
                         code.append(indent).append("} else {\n");
-                        statements(code, branch.onFalse(), inner, targets, checkedCalls, checked);
+                        statements(code, branch.onFalse(), inner, targets, checkedCalls, checked, assigned);
                     }
                     code.append(indent).append("}\n");
                 }
                 case ScalarFlow.Loop loop -> {
                     code.append(indent).append(label(loop.label(), targets)).append("loop {\n");
-                    statements(code, loop.body(), inner, targets, checkedCalls, checked);
+                    statements(code, loop.body(), inner, targets, checkedCalls, checked, assigned);
                     code.append(indent).append("}\n");
                 }
                 case ScalarFlow.Scope scope -> {
                     code.append(indent).append(label(scope.label(), targets)).append("{\n");
-                    statements(code, scope.body(), inner, targets, checkedCalls, checked);
+                    declare(code, scope.locals(), assigned, inner);
+                    statements(code, scope.body(), inner, targets, checkedCalls, checked, assigned);
                     code.append(indent).append("}\n");
                 }
                 case ScalarFlow.Break exit -> code.append(indent).append("break 'l").append(exit.label()).append(";\n");

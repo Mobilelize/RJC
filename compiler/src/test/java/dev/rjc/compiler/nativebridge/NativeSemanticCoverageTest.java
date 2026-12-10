@@ -182,6 +182,39 @@ class NativeSemanticCoverageTest {
         assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(entry, true));
     }
 
+    @Test void declaresTheLocalsOfAJavaBlockInItsRustBlock() throws Exception {
+        Path entry = Files.writeString(directory.resolve("Blocks.java"), """
+                class Blocks {
+                    public static int run(int count) {
+                        int total = 0;
+                        for (int index = 0; index < count; index++) {
+                            int square = index * index;
+                            total += square;
+                        }
+                        {
+                            int doubled = total * 2;
+                            total = doubled + 1;
+                        }
+                        return total;
+                    }
+                }
+                """);
+        String rust = RustKernelEmitter.translate(entry, true).rust();
+        // The method's locals are the function's; a block's are declared inside the Rust block, after its brace.
+        int function = rust.indexOf("let mut local0: i32");
+        int loop = rust.indexOf("loop {");
+        int square = rust.indexOf("local2: i32");
+        int doubled = rust.indexOf("local3: i32");
+        assertTrue(function > 0 && loop > function && square > loop, rust);
+        assertTrue(doubled > square && rust.lastIndexOf("{\n", doubled) > square, rust);
+        var flow = new ScalarFlow.Scope(-1, List.of(new Local("twice", Primitive.I32)), List.of());
+        var duplicate = new Local("once", Primitive.I32);
+        assertThrows(InvalidIr.class, () -> new ScalarFlow.Graph(new Signature(Primitive.I32, List.of()), List.of(),
+                List.of(duplicate), List.of(new ScalarFlow.Scope(-1, List.of(duplicate), List.of()),
+                        new ScalarFlow.Return(new Constant(0)))));
+        assertTrue(flow.locals().size() == 1);
+    }
+
     @Test void checksOwnedArrayReadsAndPreservesStoreEvaluationOrder() throws Exception {
         Path file = Files.writeString(directory.resolve("Arrays.java"), """
                 class Arrays {

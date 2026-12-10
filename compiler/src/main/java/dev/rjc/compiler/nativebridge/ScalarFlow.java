@@ -64,13 +64,22 @@ final class ScalarFlow {
         Loop { body = List.copyOf(body); }
     }
 
-    /** A block that a {@link Break} with this label leaves early. Java continue targets a scope around the loop body. */
+    /**
+     * A block that a {@link Break} with this label leaves early. Java continue targets a scope
+     * around the loop body. A Java block is a scope too, and the locals it declares are declared
+     * in it: Rust drops a value at the end of the block that declares it, so a value that borrows
+     * (a Drain) releases its borrow there, as the same Rust program would.
+     */
     @IrOperation(kind = "statement",
-            invariant = "A uniquely labeled block that a break leaves early; Java continue targets the scope around a loop body",
+            invariant = "A uniquely labeled block that a break leaves early, declaring the locals of its Java block; "
+                    + "Java continue targets the scope around a loop body",
             checks = {
-            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects"})
-    record Scope(int label, List<Statement> body) implements Statement {
-        Scope { body = List.copyOf(body); }
+            "NativeSemanticCoverageTest#lowersPrimitiveStatementsToCheckedBlocksAndRejectsUnverifiedEffects",
+            "NativeSemanticCoverageTest#declaresTheLocalsOfAJavaBlockInItsRustBlock"})
+    record Scope(int label, List<Local> locals, List<Statement> body) implements Statement {
+        Scope { locals = List.copyOf(locals); body = List.copyOf(body); }
+
+        Scope(int label, List<Statement> body) { this(label, List.of(), body); }
     }
 
     @IrOperation(kind = "statement",
@@ -135,7 +144,13 @@ final class ScalarFlow {
                     validate(branch.onFalse(), known, result, enclosing, declared);
                 }
                 case Loop loop -> labeled(loop.label(), loop.body(), known, result, enclosing, declared);
-                case Scope scope -> labeled(scope.label(), scope.body(), known, result, enclosing, declared);
+                case Scope scope -> {
+                    var inside = new HashSet<>(known);
+                    for (var local : scope.locals()) {
+                        if (!inside.add(local)) throw new InvalidIr("a scope declares a local that is already declared");
+                    }
+                    labeled(scope.label(), scope.body(), inside, result, enclosing, declared);
+                }
                 case Break exit -> {
                     if (!enclosing.contains(exit.label())) throw new InvalidIr("break leaves no enclosing loop or scope");
                 }

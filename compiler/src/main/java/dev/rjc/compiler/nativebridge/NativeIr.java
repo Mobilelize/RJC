@@ -34,11 +34,16 @@ final class NativeIr {
         boolean owned() { return access == Access.OWNED; }
 
         /**
-         * Whether part of the Rust type has no name and is left to rustc ({@code _}): the type of
-         * a closure inside {@code core::iter::Map<I, _>}. A local of such a type is declared
-         * without a first value, and rustc requires that it is assigned before it is read.
+         * Whether a local of this type is declared without a first value: part of the Rust type
+         * has no name and is left to rustc ({@code _}, the type of a closure inside
+         * {@code core::iter::Map<I, _>}), or the type has no value to start with (a Drain, which
+         * only a borrow of a collection makes; its initial value is {@link #ASSIGNED}). rustc
+         * requires that the local is assigned before it is read, as javac does.
          */
-        boolean inferred() { return rust.contains(", _>"); }
+        boolean inferred() { return rust.contains(", _>") || initial.equals(ASSIGNED); }
+
+        /** The initial value of a type that has none: a local of it starts unassigned. */
+        static final String ASSIGNED = "<assigned before use>";
 
         /** The type of a closure argument: what it takes and what it yields. */
         static RustValue function(List<Type> parameters, Type result) {

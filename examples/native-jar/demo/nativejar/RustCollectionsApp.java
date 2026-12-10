@@ -3,7 +3,7 @@ package demo.nativejar;
 import dev.rjc.rust.Panic;
 import java.util.function.LongSupplier;
 
-/** Prints the results of RustCollections (VecDeque, BinaryHeap, HashSet, BTreeSet and LinkedList); the test compares a plain Java run with the native run. */
+/** Prints the results of RustCollections (VecDeque, BinaryHeap, HashSet, BTreeSet, LinkedList, HashMap and BTreeMap); the test compares a plain Java run with the native run. */
 public final class RustCollectionsApp {
     private RustCollectionsApp() {}
 
@@ -48,6 +48,47 @@ public final class RustCollectionsApp {
             text.append('\n');
         }
         text.append(RustCollections.orderedBytes((byte) -1, (byte) 2)).append('\n');
+        for (int count : new int[] {0, 1, 3, 4, 7, 8, 14, 15, 29, 60}) {
+            for (long reserve : new long[] {0, 3, 14, 15, 100}) {
+                text.append(RustCollections.map(count, reserve)).append(' ');
+            }
+            text.append(guard(() -> RustCollections.map(count, -1))).append(' ');
+            for (int at : new int[] {-9, 0, 3, 20}) {
+                text.append(RustCollections.orderedMap(count, at)).append(' ');
+            }
+            text.append('\n');
+        }
+        for (long additional : new long[] {0, 1, 5, 30, 1L << 60, 1L << 62, -1}) {
+            text.append(RustCollections.tryReserve(additional)).append(' ');
+        }
+        text.append('\n');
+        for (int count : new int[] {0, 1, 4, 9}) {
+            for (int startKind = 0; startKind < 3; startKind++) {
+                for (int endKind = 0; endKind < 3; endKind++) {
+                    for (long[] ends : new long[][] {{0, 0}, {0, 3}, {1, 2}, {2, 1}, {3, 9}, {-1, 2}, {0, -1}}) {
+                        int a = startKind, b = endKind;
+                        text.append(guard(() -> RustCollections.within(count, a, ends[0], b, ends[1]))).append(' ');
+                    }
+                }
+            }
+            text.append('\n');
+        }
+        for (int count : new int[] {0, 1, 2, 5, 9, 30}) {
+            text.append(RustCollections.iterate(count)).append(' ').append(RustCollections.iterateMaps(count)).append(' ')
+                    .append(RustCollections.drains(count)).append(' ').append(RustCollections.consume(count)).append(' ');
+        }
+        text.append('\n');
+        for (int count : new int[] {0, 1, 4, 9}) {
+            for (int startKind = 0; startKind < 3; startKind++) {
+                for (int endKind = 0; endKind < 3; endKind++) {
+                    for (long[] ends : new long[][] {{0, 0}, {0, 3}, {1, 2}, {2, 1}, {3, 9}, {-1, 2}, {0, -1}}) {
+                        int a = startKind, b = endKind;
+                        text.append(guard(() -> RustCollections.ranges(count, a, ends[0], b, ends[1]))).append(' ');
+                    }
+                }
+            }
+            text.append('\n');
+        }
         System.out.print(text);
         System.out.flush();
     }

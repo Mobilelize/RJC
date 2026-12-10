@@ -23,9 +23,11 @@ import com.sun.source.tree.VariableTree;
 import com.sun.source.tree.WhileLoopTree;
 import com.sun.source.util.TreeScanner;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import javax.lang.model.element.Element;
@@ -56,6 +58,8 @@ final class JavaScalarControlFlow {
 
     private final Map<Element, Local> names;
     private final List<Local> locals = new ArrayList<>();
+    /** Locals that a nested Java block declares: the Rust block declares them, not the function. */
+    private final Set<Local> scoped = new HashSet<>();
     private final List<Target> targets = new ArrayList<>();
     private final Function<Tree, Element> element;
     private final BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar;
@@ -66,6 +70,8 @@ final class JavaScalarControlFlow {
     /** The native type of a declared local: a primitive or a Copy Rust value, else null. */
     private final java.util.function.Function<javax.lang.model.type.TypeMirror, Type> localType;
     private int labels;
+    /** Labels of scopes no break names (a Java block, a statement's temporary): negative, apart from break targets. */
+    private int blockLabels;
 
     JavaScalarControlFlow(Map<Element, Local> parameters, Function<Tree, Element> element,
                           BiFunction<ExpressionTree, Map<Element, Local>, Expr> scalar,
@@ -124,7 +130,7 @@ final class JavaScalarControlFlow {
         // A block that yields nothing may end without a return statement.
         if (unit() && ScalarFlow.completes(statements)) statements.add(new Return(nothing()));
         return new Graph(new Signature(resultType, parameters.stream().map(Local::type).toList()),
-                parameters, locals, statements);
+                parameters, locals.stream().filter(local -> !scoped.contains(local)).toList(), statements);
     }
 
     private boolean unit() {
@@ -170,7 +176,14 @@ final class JavaScalarControlFlow {
     private void simple(StatementTree statement, List<Statement> output) {
         switch (statement) {
             case BlockTree block -> {
-                for (var item : block.getStatements()) statement(item, null, output);
+                var declared = new ArrayList<Local>();
+                for (var item : block.getStatements()) {
+                    if (item instanceof VariableTree variable) declared.add(names.get(element.apply(variable)));
+                }
+                var body = new ArrayList<Statement>();
+                for (var item : block.getStatements()) statement(item, null, body);
+                scoped.addAll(declared);
+                output.add(new Scope(--blockLabels, declared, body));
             }
             case EmptyStatementTree ignored -> { }
             case VariableTree declaration -> {
@@ -186,7 +199,10 @@ final class JavaScalarControlFlow {
                     if (!(value instanceof StaticCall)) throw diagnostic.apply(statement, "expected a native call");
                     var discarded = new Local(prefix + "discarded" + locals.size(), value.type());
                     locals.add(discarded);
-                    output.add(new Store(discarded, value));
+                    // Dropped at the end of the statement, as Rust drops a statement's temporary
+                    // value: a Drain whose result is ignored releases its collection at once.
+                    scoped.add(discarded);
+                    output.add(new Scope(--blockLabels, List.of(discarded), List.of(new Store(discarded, value))));
                 } else {
                     output.add(assignment(operation.getExpression()));
                 }

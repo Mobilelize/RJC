@@ -20,6 +20,7 @@ Called by tools/generate_families.py and the collection generators; no command l
 
 from dataclasses import dataclass
 
+import re
 import generate_families as families
 import generate_iter
 
@@ -712,6 +713,67 @@ class RustBoundTest {{
 """
 
 
+# Walk classes that are Rust's own iterator in native code. The Java class's type arguments are the
+# Rust type's: T for the iterators of &T, K and V for a map's Iter, Keys and Values (whose Java
+# classes keep both, as Rust's types do). The initial value of a local is the iterator's Default,
+# an empty iteration (stable since 1.70 to 1.83, all before 1.94).
+NATIVE_WALKS = {"VecDequeIter": "std::collections::vec_deque::Iter<'_, {0}>",
+                "BinaryHeapIter": "std::collections::binary_heap::Iter<'_, {0}>",
+                "BTreeSetIter": "std::collections::btree_set::Iter<'_, {0}>",
+                "HashSetIter": "std::collections::hash_set::Iter<'_, {0}>",
+                "LinkedListIter": "std::collections::linked_list::Iter<'_, {0}>",
+                "BTreeSetRange": "std::collections::btree_set::Range<'_, {0}>",
+                "BTreeMapRange": "std::collections::btree_map::Range<'_, {0}, {1}>",
+                **{f"{prefix}{name}": f"std::collections::{module}::{name}<'_, {{0}}, {{1}}>"
+                   for prefix, module in (("BTreeMap", "btree_map"), ("HashMap", "hash_map")) for name in ("Iter", "Keys", "Values")}}
+# A Drain has no Default: only a borrow of a collection makes one. A local of it starts without a
+# value (NativeIr.RustValue.ASSIGNED for its initial value), and rustc checks it is assigned before use, as javac does.
+NATIVE_DRAINS = {"VecDequeDrain": "std::collections::vec_deque::Drain<'_, {0}>",
+                 "BinaryHeapDrain": "std::collections::binary_heap::Drain<'_, {0}>",
+                 "HashSetDrain": "std::collections::hash_set::Drain<'_, {0}>",
+                 "HashMapDrain": "std::collections::hash_map::Drain<'_, {0}, {1}>"}
+# A collection's IntoIter, which owns the collection's elements; its local starts unassigned too.
+NATIVE_INTO = {walk.java: f"std::collections::{walk.path.split('::')[-2]}::IntoIter<{{0}}{', {1}' if walk.item == '(K, V)' else ''}>"
+               for walk in INTO_WALKS.values()}
+# The collections whose intoIter() native code calls: Rust's IntoIterator::into_iter, which moves
+# the collection, as Vec's does (generate_sources.py).
+INTO_COLLECTIONS = re.compile(r"std::collections::(VecDeque|BinaryHeap|BTreeSet|HashSet|LinkedList|BTreeMap|HashMap)<")
+INTO_WRAPPER = families.wrapper("__rjc_collection_into_iter", ["C: IntoIterator"], ["a0: C"], "C::IntoIter", "a0.into_iter()", False)
+
+
+def into_rows(types):
+    """intoIter() of every native collection class in `types` (Java class -> (Rust type, ...))."""
+    names = sorted(java for java, (rust, *_) in types if INTO_COLLECTIONS.match(rust))
+    return [families.Row(java, "intoIter", 0, True, False, "__rjc_collection_into_iter", INTO_WRAPPER if index == 0 else "", True)
+            for index, java in enumerate(names)]
+
+
+def native_types():
+    return tuple((f"dev.rjc.rust.{java}", (rust, "Default::default()", "owned")) for java, rust in NATIVE_WALKS.items()) \
+        + tuple((f"dev.rjc.rust.{java}", (rust, "<assigned before use>", "owned"))
+                for java, rust in {**NATIVE_DRAINS, **NATIVE_INTO}.items())
+
+
+def native_rows():
+    """next, next_back where the walk is double-ended, and len: the functions the class declares, so
+    javac names it as the owner of the call. The other Iterator functions are the interface's rows."""
+    import generate_iter
+    rows = []
+    walks = {walk.java: walk for walk in WALKS}
+    rules = {"next": generate_iter.NATIVE_ITERATOR["next"],
+             "nextBack": generate_iter.NATIVE_DOUBLE_ENDED["nextBack"],
+             "len": (0, False, ["I: ExactSizeIterator"], ["a0: &mut I"], "i64", "a0.len() as i64")}
+    for java in [*NATIVE_WALKS, *NATIVE_DRAINS, *NATIVE_INTO]:
+        walk = walks[java]
+        for java_name, (parameters, moves, generics, inputs, result, body) in rules.items():
+            if java_name == "nextBack" and not walk.double_ended or java_name == "len" and not walk.exact:
+                continue
+            name = f"__rjc_{java.lower()}_{java_name.lower()}"
+            rows.append(families.Row(f"dev.rjc.rust.{java}", java_name, parameters, True, True, name,
+                                     families.wrapper(name, generics, inputs, result, body, True), moves))
+    return rows
+
+
 class Generated:
     """The iterator classes and Bound, for tools/generate_families.py."""
 
@@ -728,7 +790,7 @@ class Generated:
         self.count = sum(1 + walk.double_ended + walk.exact + (walk.hint_kind in ("exact", "given", "computed")) for walk in WALKS) + 3
         self.rules = len(WALKS) + 1
         self.classes = len(WALKS) + 1
-        self.rows, self.types = [], ()
+        self.rows, self.types = native_rows(), native_types()
 
     def rust_program(self):
         return bound_program()

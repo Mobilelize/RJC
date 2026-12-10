@@ -242,7 +242,7 @@ ELEMENTS = [t for t in families.ELEMENTS if not families.is_float(t)]
 # process, as in Rust (owner decision 2026-12-10, D-2026-12-10-15): no reservation is made first.
 deque.NATIVE_FORMS[SET] = deque.NativeForm(
     "std::collections::BTreeSet", {}, {}, {}, deque.NATIVE_RESULTS + ("BTreeSet<T>",),
-    ("T", "&Q", "&mut Self", "&BTreeSet<T, A>"))
+    ("T", "&Q", "&mut Self", "&BTreeSet<T, A>", "R"))
 
 
 class Generated:
@@ -478,6 +478,13 @@ def map_translator(items):
     return walks.add_instances(rules)
 
 
+# The native form of BTreeMap: as BTreeSet's (its nodes may abort on allocation failure, D-2026-12-10-15),
+# keyed by the primitive, generic in a Copy value V.
+deque.NATIVE_FORMS[MAP] = deque.NativeForm(
+    "std::collections::BTreeMap", {}, {}, {"get_mut": "returns a Place, which has no native form"},
+    deque.MAP_RESULTS + ("BTreeMap<K, V>",), ("K", "V", "&Q", "&mut Self", "R"), valued=True)
+
+
 class MapGenerated:
     """Everything the BTreeMap rules produce, for tools/generate_families.py."""
 
@@ -496,7 +503,8 @@ class MapGenerated:
         self.count = sum(len(group) for group in self.groups.values())
         self.rules = len(MAP_RULES)
         self.classes = len(self.groups)
-        self.rows, self.types = [], ()
+        self.rows = deque.native_rows(self.groups)
+        self.types = deque.native_types(self.groups, map_class_name, deque.NATIVE_FORMS[MAP])
 
     def rust_program(self):
         return deque.rust_program(self.groups, MAP_SPEC)

@@ -3582,8 +3582,19 @@ def extra_rows(items):
             arguments = f"({', '.join(f'a{index}' for index in range(len(fields)))})" if fields else ""
             rows.append(Row(f"dev.rjc.runtime.{sum_type.java_class}", constructor_name(name), len(fields), False, False, rust,
                             wrapper(rust, list(sum_type.generics), parameters, sum_type.rust_type, f"{name}{arguments}", False)))
+    # Bound's variants, which Java makes with factories (core::ops::Bound, a Rust enum).
+    for name, java_name, fields in (("Included", "included", 1), ("Excluded", "excluded", 1), ("Unbounded", "unbounded", 0)):
+        rust = f"__rjc_bound_{java_name}"
+        rows.append(Row("dev.rjc.rust.Bound", java_name, fields, False, False, rust,
+                        wrapper(rust, ["T"], ["a0: T"] if fields else [], "core::ops::Bound<T>",
+                                f"core::ops::Bound::{name}" + ("(a0)" if fields else ""), False)))
     for length in TUPLES:
         letters = [chr(ord("A") + index) for index in range(length)]
+        # The tuple expression, which Java writes as the record's constructor.
+        rust = f"__rjc_tuple{length}_new"
+        rows.append(Row(f"dev.rjc.rust.Tuple{length}", "<init>", length, False, False, rust,
+                        wrapper(rust, letters, [f"a{index}: {letter}" for index, letter in enumerate(letters)],
+                                f"({', '.join(letters)})", f"({', '.join(f'a{index}' for index in range(length))})", False)))
         for index, letter in enumerate(letters):
             rust = f"__rjc_tuple{length}_{index}"
             rows.append(Row(f"dev.rjc.rust.Tuple{length}", f"_{index}", 0, True, False, rust,
@@ -3605,7 +3616,11 @@ NATIVE_TYPES = {
     "dev.rjc.rust.ParseIntError": (PARSE_INT_ERROR, '"".parse::<u8>().unwrap_err()', "copy"),
     "dev.rjc.rust.TryFromIntError": (TRY_FROM_INT_ERROR, "u8::try_from(-1i32).unwrap_err()", "copy"),
     **{f"dev.rjc.rust.{error.java_class}": (error.rust, next(iter(error.kinds.values()))[1], "copy") for error in ERROR_TYPES},
+    # Clone but not Copy, as ParseIntError: a second use of a moved error fails in rustc.
+    "dev.rjc.rust.TryReserveError": ("std::collections::TryReserveError", "Vec::<u8>::new().try_reserve(usize::MAX).unwrap_err()", "copy"),
     "dev.rjc.runtime.Option": ("Option<{0}>", "None", "copy"),
+    # One end of a range: a Rust Bound is Copy when its value is.
+    "dev.rjc.rust.Bound": ("core::ops::Bound<{0}>", "core::ops::Bound::Unbounded", "copy"),
     "dev.rjc.runtime.Result": (f"{RESULT}<{{0}}, {{1}}>", f"{RESULT}::Ok({{0}})", "copy"),
 }
 NATIVE_TYPES["dev.rjc.rust.Duration"] = (DURATION, f"{DURATION}::ZERO", "copy")
@@ -4228,6 +4243,11 @@ fn __rjc_reserve<T>(vector: &mut Vec<T>, additional: usize, exact: bool) -> Resu
 fn __rjc_reserved<T>(length: usize, additional: usize, result: Result<(), std::collections::TryReserveError>) -> Result<(), JavaFault> {
     result.map_err(|_| { let _ = (length, additional, std::mem::size_of::<T>()); JavaFault::Panic })
 }
+fn __rjc_range(range: (std::ops::Bound<usize>, std::ops::Bound<usize>), length: usize) -> Option<(usize, usize)> {
+    let end = match range.1 { std::ops::Bound::Included(end) => end.checked_add(1)?, std::ops::Bound::Excluded(end) => end, std::ops::Bound::Unbounded => length };
+    let start = match range.0 { std::ops::Bound::Included(start) => start, std::ops::Bound::Excluded(start) => start.checked_add(1)?, std::ops::Bound::Unbounded => 0 };
+    if start > end || end > length { None } else { Some((start, end)) }
+}
 fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
     let result = if exact { string.try_reserve_exact(additional) } else { string.try_reserve(additional) };
     result.map_err(|_| JavaFault::Panic)
@@ -4354,7 +4374,7 @@ def main():
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
-        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + lists.rows + slices.rows + sources.rows + iterators.rows
+        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + deques.rows + heaps.rows + hash_sets.rows + btrees.rows + maps.rows + hash_maps.rows + lists.rows + walks.rows + generate_walks.into_rows(vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types) + slices.rows + sources.rows + iterators.rows
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})
@@ -4423,7 +4443,7 @@ def main():
         types.update(disjoint.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
-        expected[TABLE] = table(rows, classes, vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + lists.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))
+        expected[TABLE] = table(rows, classes, vec.types + deques.types + heaps.types + hash_sets.types + btrees.types + maps.types + hash_maps.types + lists.types + walks.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))
         expected[TEST] = test_class(groups, items)
         expected[EXAMPLE] = example(probed)
         expected[EXAMPLE_APP] = example_app(probed)

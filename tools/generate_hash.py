@@ -546,6 +546,20 @@ deque.NATIVE_FORMS[SET] = deque.NativeForm(
     ("usize", "T", "&Q", "&std::collections::HashSet<T, S, A>"))
 
 
+# The native form of HashMap: as HashSet's, keyed by the primitive, generic in a Copy value V.
+deque.NATIVE_FORMS[MAP] = deque.NativeForm(
+    "std::collections::HashMap",
+    {"reserve": ("a1 as usize", False)},
+    {"with_capacity": "let mut map = std::collections::HashMap::new();\n"
+                      "    __rjc_reserved::<({T}, V)>(0, a0 as usize, map.try_reserve(a0 as usize))?;\n    Ok(map)",
+     "insert": "let key = a1 as {T};\n"
+               "    if !a0.contains_key(&key) { __rjc_reserved::<({T}, V)>(a0.len(), 1, a0.try_reserve(1))?; }\n"
+               "    __rjc_catch(move || a0.insert(key, a2))"},
+    {**deque.NOT_NATIVE, "get_mut": "returns a Place, which has no native form"},
+    deque.MAP_RESULTS + ("std::collections::HashMap<K, V, RandomState>",),
+    ("usize", "K", "V", "&Q"), valued=True)
+
+
 class Generated:
     """Everything the HashSet or HashMap rules produce, for tools/generate_families.py."""
 
@@ -570,7 +584,7 @@ class Generated:
         self.rules = len(table_rules)
         self.classes = len(self.groups)
         self.rows = deque.native_rows(self.groups)
-        self.types = deque.native_types(self.groups, naming, deque.NATIVE_FORMS[SET]) if kind == "set" else ()
+        self.types = deque.native_types(self.groups, naming, deque.NATIVE_FORMS[path])
 
     def rust_program(self):
         return deque.rust_program(self.groups, self.spec)
