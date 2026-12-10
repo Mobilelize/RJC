@@ -304,6 +304,38 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
     }
 
+    /**
+     * A map entry and its Place are real borrows of the map in native code: changing the map while
+     * the Place lives is rustc's error, and the build fails.
+     */
+    @org.junit.jupiter.api.Test
+    void aPlaceUsedAfterItsMapChangesFailsTheBuild(@TempDir Path directory) throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
+        Path source = Files.writeString(directory.resolve("StaleEntry.java"), """
+                import dev.rjc.runtime.Place;
+                import dev.rjc.rust.std.collections.HashMapI32;
+                public final class StaleEntry {
+                    public static long stale(int x) {
+                        HashMapI32<Long> counts = HashMapI32.new_();
+                        Place<Long> slot = counts.entry(x).orInsert(0L);
+                        counts.insert(x + 1, 5L);
+                        slot.set(slot.get() + 1);
+                        return counts.len();
+                    }
+                }
+                """);
+        Path app = Files.writeString(directory.resolve("StaleEntryApp.java"), """
+                public final class StaleEntryApp {
+                    public static void main(String[] args) { System.out.println(StaleEntry.stale(1)); }
+                }
+                """);
+        var failure = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> NativeJarPackager.build(source, directory.resolve("packaged"), System.getProperty("rjc.rustc", ""),
+                        List.of(host), "StaleEntryApp", false, List.of(), List.of(app)));
+        assertTrue(failure.getMessage().contains("E0499"), failure::getMessage);
+    }
+
     /** A lambda that keeps a borrow of a vector while the vector is used is rustc's error. */
     @org.junit.jupiter.api.Test
     void aLambdaThatHoldsAVectorWhileItIsUsedFailsTheBuild(@TempDir Path directory) {

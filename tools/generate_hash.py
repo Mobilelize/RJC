@@ -554,8 +554,12 @@ deque.NATIVE_FORMS[MAP] = deque.NativeForm(
                       "    __rjc_reserved::<({T}, V)>(0, a0 as usize, map.try_reserve(a0 as usize))?;\n    Ok(map)",
      "insert": "let key = a1 as {T};\n"
                "    if !a0.contains_key(&key) { __rjc_reserved::<({T}, V)>(a0.len(), 1, a0.try_reserve(1))?; }\n"
-               "    __rjc_catch(move || a0.insert(key, a2))"},
-    {**deque.NOT_NATIVE, "get_mut": "returns a Place, which has no native form"},
+               "    __rjc_catch(move || a0.insert(key, a2))",
+     # hashbrown 0.16.1 rustc_entry.rs 34-53: a missing key reserves one place before the vacant entry.
+     "entry": "let key = a1 as {T};\n"
+              "    if !a0.contains_key(&key) { __rjc_reserved::<({T}, V)>(a0.len(), 1, a0.try_reserve(1))?; }\n"
+              "    __rjc_catch(move || a0.entry(key))"},
+    deque.NOT_NATIVE,
     deque.MAP_RESULTS + ("std::collections::HashMap<K, V, RandomState>",),
     ("usize", "K", "V", "&Q"), valued=True)
 

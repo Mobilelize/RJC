@@ -1544,7 +1544,10 @@ public final class RustKernelEmitter {
                 if (argument instanceof RustValue value) {
                     // A value that holds an owned value (a Result of a String) is owned too: it is
                     // lent as &mut and moved where Rust moves it, never copied.
-                    if (access == RustValue.Access.COPY && value.owned()) access = RustValue.Access.OWNED;
+                    // So is one that holds a &mut (an Option of a Place): a &mut is not Copy.
+                    if (access == RustValue.Access.COPY && (value.owned() || value.access() == RustValue.Access.REBORROW)) {
+                        access = RustValue.Access.OWNED;
+                    }
                     unassigned |= value.initial().equals(RustValue.ASSIGNED);
                 }
                 if (!unassigned) initial = initial.replace("{" + index + "}", RustRegionSource.initial(argument));

@@ -531,6 +531,42 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-32 — map entries and Place in native code: Rust's own Entry and &mut V
+
+Implemented 2026-12-10: `generate_entries.NATIVE_ENTRY`, `native_types`, `native_rows`; map
+results in `generate_vec.native_row` and `generate_deque.MAP_RESULTS`; HashMap's `entry` body in
+`generate_hash.py`; `RustKernelEmitter.valueType` (a value holding a `&mut` is owned);
+`dev.rjc.runtime.Place` staged by `NativeJarPackager.supportClasses`. Picked from the inventory's
+functions without a recorded reason.
+
+- **Decision:** the entry API of HashMap and BTreeMap is Rust's own in native code:
+  - `entry` gives `Entry`, `last_entry`/`first_entry` give `Option<OccupiedEntry>`, `get_mut`
+    gives `Option<&mut V>`;
+  - Entry: `key`, `or_insert`, `insert_entry`;
+  - OccupiedEntry: `key`, `get`, `get_mut`, `into_mut`, `insert`, `remove`, `remove_entry`;
+  - VacantEntry: `key`, `into_key`, `insert`, `insert_entry`.
+  An entry holds the map's `&mut`: its local has Rust's type with key and value inferred (the Java
+  key is a carrier, Integer for a u32) and starts unassigned, like a Drain. A key crosses by
+  RjcItem.
+- **Place:** `Place<V>` is Rust's `&mut V`, read by `get` and written by `set`, reborrowed for each
+  call. Its type comes from the Java type argument, which is exact for a map's V (already the
+  native value type). A deque's `get_mut` stays JVM-only: an unsigned element's Java carrier would
+  not be its Rust type. A value holding a `&mut` (an `Option<Place<V>>`) is owned, not Copy, so it
+  is lent and moved, never copied.
+- **Allocation:** hashbrown's `rustc_entry` (0.16.1 src/rustc_entry.rs 34-53) reserves one place
+  before it returns a vacant entry. The native `entry` reserves that place first with
+  `try_reserve`, so a failure is a Java error (D-2026-12-07), and the vacant insert then fills the
+  reserved place. A BTreeMap vacant insert allocates a node and may abort (D-2026-12-10-15).
+- **Found on the way:** the compiler adds the RjcItem trait only when generated code calls
+  `RjcItem::java(`. A wrapper naming it only in a bound compiled in the example (which called
+  other iterator functions) and failed alone. Only wrappers that call it name it now, and
+  `tools/test_native_table.py` checks every row.
+- **Verified by execution:** `RustCollections.entries` (counting by `or_insert` on a HashMap<i32>
+  and a BTreeMap<u32>, `get_mut`, an Entry's key, `last_entry`'s insert and remove_entry; 5 counts
+  × 3 seeds). Native equals plain Java over FFM and JNI on Java 8, 11, 17 and 21.
+  `NativeExecutionTest#aPlaceUsedAfterItsMapChangesFailsTheBuild`: inserting into the map while a
+  Place lives is rustc's E0499. Native members: 7,433.
+
 ### D-2026-12-10-31 — iterator order functions native, by Rust's order of the items; Bound::as_ref and cloned
 
 Implemented 2026-12-10: `generate_iter.NATIVE_ITERATOR` (cmp, partialCmp, lt, le, gt, ge,

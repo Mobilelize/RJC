@@ -125,7 +125,7 @@ PREDICATES = {"gt2": ("*x > TWO", "x > 2"), "even": ("*x % TWO == ZERO", "x % 2 
 # iter's result, whose walk class is native (tools/generate_walks.py NATIVE_WALKS).
 # The Rust type's allocator parameter is the global one, which Rust's default names.
 ITERATOR_RESULT = re.compile(r"(?:alloc|std)::collections::(vec_deque|binary_heap|btree_set|hash_set|linked_list)::(Iter|Range|Drain)<'_, T(?:, A)?>"
-                             r"|(?:alloc|std)::collections::(btree_map|hash_map)::(Iter|Keys|Values|Range|Drain)<'_, K, V(?:, A)?>"
+                             r"|(?:alloc|std)::collections::(btree_map|hash_map)::(Iter|Keys|Values|Range|Drain|Entry)<'_, K, V(?:, A)?>"
                              r"|(?:alloc|std)::vec::(Drain)<'_, T(?:, A)?>")
 # try_reserve's result: in native code the Rust Result itself, its error a native TryReserveError.
 TRY_RESERVE_RESULT = "core::result::Result<(), alloc::collections::TryReserveError>"
@@ -227,6 +227,11 @@ def native_row(member, t, rust_type, reserving, reserve, bodies, valued=False):
         kind, call = f"Option<({carrier}, V)>", f"{call}.map(|(k, v)| ({key}, v))"
     elif valued and result.text == "Option<(&K, &V)>":
         kind, call = f"Option<({carrier}, V)>", f"{call}.map(|(&k, &v)| ({key}, v))"
+    elif valued and result.text == "Option<&mut V>":
+        # A Place of the value: Rust's &mut V, which the map's &mut parameter lends.
+        kind = "Option<&mut V>"
+    elif valued and re.fullmatch(r"Option<(?:alloc|std)::collections::btree_map::OccupiedEntry<'_, K, V(?:, A)?>>", result.text):
+        kind = f"Option<std::collections::btree_map::OccupiedEntry<'_, {element}, V>>"
     elif result.text in ("&[T]", "&mut [T]"):
         kind = result.text.replace("T", element)
     elif result.text == TRY_RESERVE_RESULT:

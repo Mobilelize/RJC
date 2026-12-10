@@ -595,7 +595,9 @@ public final class NativeJarPackager {
     private static List<Class<?>> supportClasses(boolean jni) {
         var classes = new ArrayList<Class<?>>();
         var helpers = new ArrayList<Class<?>>(List.of(NativeTarget.class, dev.rjc.runtime.NativeHandle.class,
-                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class));
+                dev.rjc.runtime.NativeObject.class, dev.rjc.runtime.SliceRules.class, dev.rjc.runtime.NativeText.class, dev.rjc.runtime.Java8.class, dev.rjc.runtime.JvmFaults.class, NativeMemoryBudget.class, dev.rjc.runtime.Jvm.class, dev.rjc.runtime.NativeOnly.class,
+                // Rust's &mut T of a collection value (an entry's or_insert, get_mut).
+                dev.rjc.runtime.Place.class));
         helpers.addAll(jni ? List.of(dev.rjc.runtime.JniNative.class)
                 : List.of(PackagedNative.class, NativeSignature.class, NativeIntKernel.class, dev.rjc.runtime.NativeSlices.class));
         for (Class<?> helper : helpers) {

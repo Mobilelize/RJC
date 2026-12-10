@@ -1,6 +1,11 @@
 package demo.nativejar;
 
 import dev.rjc.rust.alloc.collections.BTreeMapI32;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapOccupiedEntry;
+import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
+import dev.rjc.runtime.Place;
+import dev.rjc.rust.std.collections.HashMapI32;
+import dev.rjc.rust.alloc.collections.BTreeMapU32;
 import dev.rjc.rust.alloc.collections.BTreeSetI32;
 import dev.rjc.rust.alloc.collections.BTreeSetU8;
 import dev.rjc.rust.alloc.collections.BinaryHeapI32;
@@ -1022,5 +1027,46 @@ public final class RustCollections {
         sum = sum * 17 + (merged.isOk() ? merged.unwrap() : merged.unwrapErr() * 5);
         sum = sum * 19 + parts._0().unwrapOr(-4) + parts._1().unwrapOr(-5L) * 3;
         return sum * 23 + first.copied().unwrapOr(-6) + checked.copied().unwrapOr(-7);
+    }
+
+    /**
+     * The entry API on both maps: counting by or_insert and its Place, an occupied entry's insert,
+     * remove and remove_entry, a vacant entry's insert_entry, and get_mut. Keys repeat by the seed.
+     */
+    public static long entries(int count, int seed) {
+        HashMapI32<Long> counts = HashMapI32.new_();
+        BTreeMapU32<Long> ordered = BTreeMapU32.new_();
+        for (int index = 0; index < count; index++) {
+            int key = (index * seed) % 7 - 3;
+            {
+                Place<Long> slot = counts.entry(key).orInsert(0L);
+                slot.set(slot.get() + 1);
+            }
+            {
+                Place<Long> slot = ordered.entry(key).orInsert(100L);
+                slot.set(slot.get() * 2 + index);
+            }
+        }
+        long sum = counts.len() * 1000 + ordered.len();
+        Option<Place<Long>> first = counts.getMut(0);
+        if (first.isSome()) {
+            Place<Long> value = first.unwrap();
+            value.set(value.get() * 10);
+        }
+        sum = sum * 31 + counts.get(0).unwrapOr(-1L);
+        {
+            BTreeMapEntry<Integer, Long> entry = ordered.entry(-3);
+            sum = sum * 7 + entry.key();
+            Place<Long> slot = entry.orInsert(5L);
+            sum = sum * 7 + slot.get();
+        }
+        Option<BTreeMapOccupiedEntry<Integer, Long>> last = ordered.lastEntry();
+        if (last.isSome()) {
+            BTreeMapOccupiedEntry<Integer, Long> occupied = last.unwrap();
+            sum = sum * 7 + occupied.key() + occupied.insert(42L);
+            Tuple2<Integer, Long> removed = occupied.removeEntry();
+            sum = sum * 7 + removed._0() + removed._1();
+        }
+        return sum * 13 + ordered.len() + ordered.get(-3).unwrapOr(-1L);
     }
 }

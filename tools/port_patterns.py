@@ -196,6 +196,18 @@ PATTERNS += (
             "on the carrier; order is not. Test with the type's MAX."),
 )
 
+PATTERNS += (
+    Pattern("P19", "A &mut into a collection (Place)",
+            "the result is a &mut, or holds one (Option<&mut V>, an Entry)",
+            lambda row: "&mut" in result(row) or bool(re.search(r"(?:Occupied|Vacant)?Entry<'", result(row))),
+            "Java's Place<T> is Rust's &mut T in native code (generate_entries.native_types): get and set "
+            "rows, reborrowed per call; a value that holds one is owned. A wrapper whose result borrows a "
+            "borrowed receiver names that lifetime ('b), a moved receiver gives the map's ('a).",
+            "Map entries, get_mut (D-2026-12-10-32).",
+            "The Place's type comes from the Java type argument: exact for a map's V, not for an unsigned "
+            "element (its carrier differs). The collection must not change while the Place lives (E0499)."),
+)
+
 CHECKLIST = (
     "Find the row: `python tools/rjc_dev.py inventory --prefix <path>`, and its plan group and patterns "
     "in build/rust-inventory/inventory.tsv.",
@@ -239,6 +251,13 @@ FAILURES = (
      "Give it a native form, or record why in its generator's native_reason() or NOT_NATIVE (D-2026-12-10-30)."),
     ("Native order differs from plain Java on unsigned items",
      "Compare Rust values, not RjcItem's Java values (P18)."),
+    ("rustc E0405 \"cannot find trait RjcItem\" in a packaged program",
+     "Name RjcItem only in wrappers that call RjcItem::java( (the compiler adds the trait on that call); "
+     "tools/test_native_table.py checks it."),
+    ("javac \"cannot find symbol import dev.rjc.runtime.X\" in the generated bindings",
+     "A runtime support class used by generated classes must be staged (NativeJarPackager.supportClasses)."),
+    ("A patch script writes a real line break into a Python f-string",
+     "In a patch file, code that should contain \\n must escape it, or the generator no longer parses."),
     ("A helper or entry with a library value is refused",
      "Entries keep boundary types; helpers take values and lend owned ones (D-2026-12-10-28)."),
 )

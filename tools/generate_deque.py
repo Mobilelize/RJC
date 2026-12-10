@@ -296,7 +296,8 @@ NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocat
 # try_reserve and try_reserve_exact give Rust's Result; native code holds its TryReserveError.
 NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]", generate_vec.TRY_RESERVE_RESULT)
 MAP_RESULTS = (None, "Self", "usize", "bool", "Option<V>", "Option<&V>", "Option<(K, V)>", "Option<(&K, &V)>",
-               generate_vec.TRY_RESERVE_RESULT)
+               generate_vec.TRY_RESERVE_RESULT, "Option<&mut V>",
+               "Option<alloc::collections::btree_map::OccupiedEntry<'_, K, V, A>>")
 # Rust path -> its native form; a collection without one is JVM-only. rust-src 1.94.1
 # alloc/src/collections/vec_deque/mod.rs: grow, reserve, reserve_exact, resize -> extend, append ->
 # reserve; with_capacity and split_off allocate their deque inside std, so here it is reserved

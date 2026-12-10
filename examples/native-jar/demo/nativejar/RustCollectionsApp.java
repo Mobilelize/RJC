@@ -48,6 +48,12 @@ public final class RustCollectionsApp {
             text.append('\n');
         }
         text.append(RustCollections.orderedBytes((byte) -1, (byte) 2)).append('\n');
+        for (int count : new int[] {0, 1, 3, 8, 20}) {
+            for (int seed : new int[] {1, 2, 5}) {
+                text.append(guard(() -> RustCollections.entries(count, seed))).append(' ');
+            }
+        }
+        text.append('\n');
         for (int a : new int[] {-3, 0, 4}) {
             for (int b : new int[] {-2, 0, 5}) {
                 text.append(RustCollections.optionShapes(a, b)).append(' ');

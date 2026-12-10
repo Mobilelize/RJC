@@ -295,6 +295,71 @@ class EntryCase:
 _GENERATED = {}
 
 
+# ---- native form ----------------------------------------------------------------------------
+# Rust's own entries in native code (D-2026-12-10-32). An entry holds the map's &mut: a local of
+# one has Rust's type with its key and value inferred (the Java K is a carrier, Integer for a u32
+# key) and starts unassigned, as a Drain does; rustc keeps the map unused while it lives. A key
+# crosses to Java by RjcItem (generate_iter.py); a `&mut V` is a native Place (dev.rjc.runtime.Place,
+# Rust's &mut V, whose V is the map's own native value type).
+NATIVE_PATHS = {"HashMap": "std::collections::hash_map", "BTreeMap": "std::collections::btree_map"}
+# Java method -> (Java parameters, moves the entry, Rust result, body); K and V are the wrapper's.
+NATIVE_ENTRY = {
+    "Entry": {
+        "key": (0, False, "<K as RjcItem>::Java", "RjcItem::java(*a0.key())"),
+        "orInsert": (1, True, "&'a mut V", "a0.or_insert(a1)"),
+        "insertEntry": (1, True, "{P}::OccupiedEntry<'a, K, V>", "a0.insert_entry(a1)"),
+    },
+    "OccupiedEntry": {
+        "key": (0, False, "<K as RjcItem>::Java", "RjcItem::java(*a0.key())"),
+        "get": (0, False, "V", "*a0.get()"),
+        "getMut": (0, False, "&'b mut V", "a0.get_mut()"),
+        "intoMut": (0, True, "&'a mut V", "a0.into_mut()"),
+        "insert": (1, False, "V", "a0.insert(a1)"),
+        "remove": (0, True, "V", "a0.remove()"),
+        "removeEntry": (0, True, "(<K as RjcItem>::Java, V)", "{ let (k, v) = a0.remove_entry(); (RjcItem::java(k), v) }"),
+    },
+    "VacantEntry": {
+        "key": (0, False, "<K as RjcItem>::Java", "RjcItem::java(*a0.key())"),
+        "intoKey": (0, True, "<K as RjcItem>::Java", "RjcItem::java(a0.into_key())"),
+        "insert": (1, True, "&'a mut V", "a0.insert(a1)"),
+        "insertEntry": (1, True, "{P}::OccupiedEntry<'a, K, V>", "a0.insert_entry(a1)"),
+    },
+}
+
+
+def native_types():
+    types = tuple((f"dev.rjc.rust.{prefix}{name}", (f"{path}::{name}<'_, _, _>", "<assigned before use>", "owned"))
+                  for prefix, path in NATIVE_PATHS.items() for name in NATIVE_ENTRY)
+    # Rust's &mut T: read by get, written by set, reborrowed for each call.
+    return types + (("dev.rjc.runtime.Place", ("&mut {0}", "<assigned before use>", "reborrow")),)
+
+
+def native_rows():
+    """Before the iterator rows in the table, whose <item> row is the RjcItem trait."""
+    rows = []
+    for prefix, path in NATIVE_PATHS.items():
+        key_bound = "K: Ord + Copy" if prefix == "BTreeMap" else "K: Eq + core::hash::Hash + Copy"
+        for name, functions in NATIVE_ENTRY.items():
+            for java_name, (parameters, moves, result, body) in functions.items():
+                rust = f"__rjc_{prefix.lower()}{name.lower()}_{java_name.lower()}"
+                # The trait only where the body calls RjcItem::java: the compiler adds the trait's
+                # source when the generated code calls that name, not when a bound names the trait.
+                bound = key_bound + (" + RjcItem" if "RjcItem::java(" in body else "")
+                entry = f"{path}::{name}<'a, K, V>"
+                # A borrowed entry lends for 'b; a moved one gives what it holds for the map's 'a.
+                receiver = f"a0: {entry}" if moves else f"a0: &'b mut {entry}"
+                inputs = [receiver] + (["a1: V"] if parameters else [])
+                source = (f"#[inline]\nfn {rust}<'a, {'' if moves else "'b, "}{bound}, V: Copy>({', '.join(inputs)}) -> {result.replace('{P}', path)} {{\n"
+                          f"    {body}\n}}\n")
+                rows.append(families.Row(f"dev.rjc.rust.{prefix}{name}", java_name, parameters, True, False, rust, source,
+                                         True if moves else False))
+    rows.append(families.Row("dev.rjc.runtime.Place", "get", 0, True, False, "__rjc_place_get",
+                             "#[inline]\nfn __rjc_place_get<T: Copy>(a0: &mut T) -> T {\n    *a0\n}\n"))
+    rows.append(families.Row("dev.rjc.runtime.Place", "set", 1, True, False, "__rjc_place_set",
+                             "#[inline]\nfn __rjc_place_set<T>(a0: &mut T, a1: T) {\n    *a0 = a1;\n}\n"))
+    return rows
+
+
 def generated(items):
     """The one Generated of a run: the map generators take their cases from it."""
     if id(items) not in _GENERATED:
@@ -320,8 +385,8 @@ class Generated:
         self.count = sum(len(functions) + (2 if type_name == "Entry" else 0)
                          for by_type in self.functions.values() for type_name, functions in by_type.items())
         self.rules = sum(len(table) for table in TYPES.values()) * len(KINDS)
+        self.rows, self.types = native_rows(), native_types()
         self.classes = len(TYPES) * len(KINDS)
-        self.rows, self.types = [], ()
 
     def cases(self, prefix, member_class, t):
         return [EntryCase(member_class, t, function) for functions in self.functions[prefix].values() for function in functions]
