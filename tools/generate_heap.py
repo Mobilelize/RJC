@@ -370,6 +370,22 @@ class PeekPopCase:
                 f'String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); }});\n')
 
 
+# The native form (tools/generate_deque.py NativeForm). push grows the inner Vec by its amortized
+# rule (binary_heap/mod.rs push 686 -> Vec::push), reserve and reserve_exact are the Vec's. append
+# swaps the heaps when self is the shorter one and then appends to the longer one (938-946), so the
+# reservation is on that one. into_vec and into_sorted_vec consume the heap, which a &mut cannot give.
+deque.NATIVE_FORMS[HEAP] = deque.NativeForm(
+    "std::collections::BinaryHeap",
+    {"push": ("1", False), "reserve": ("a1 as usize", False), "reserve_exact": ("a1 as usize", True)},
+    {"with_capacity": "let mut heap = std::collections::BinaryHeap::new();\n"
+                      "    __rjc_reserved::<{T}>(0, a0 as usize, heap.try_reserve_exact(a0 as usize))?;\n    Ok(heap)",
+     "append": "let (longer, extra) = if a0.len() < a1.len() { (&mut *a1, a0.len()) } else { (&mut *a0, a1.len()) };\n"
+               "    __rjc_reserved::<{T}>(longer.len(), extra, longer.try_reserve(extra))?;\n"
+               "    __rjc_catch(move || std::collections::BinaryHeap::append(a0, a1))"},
+    {**deque.NOT_NATIVE, "into_vec": "consumes the receiver", "into_sorted_vec": "consumes the receiver"},
+    deque.NATIVE_RESULTS + ("BinaryHeap<T>",))
+
+
 class Generated:
     """Everything these rules produce, for tools/generate_families.py."""
 
@@ -391,7 +407,8 @@ class Generated:
         self.count = sum(len(group) for group in self.groups.values())
         self.rules = len(RULES) + 1
         self.classes = len(self.groups) + 1
-        self.rows, self.types = [], ()
+        self.rows = deque.native_rows(self.groups)
+        self.types = deque.native_types(self.groups, class_name, deque.NATIVE_FORMS[HEAP])
 
     def rust_program(self):
         return deque.rust_program(self.groups, SPEC)

@@ -119,6 +119,24 @@ final class RustRegionSource {
                 })
             }
 
+            /**
+             * The outcome of a try_reserve made before a collection function that would otherwise
+             * allocate inside std (VecDeque, BinaryHeap), by the rule that function grows by. A
+             * size Rust rejects as "capacity overflow" is a panic; any other failure is out of memory.
+             */
+            #[allow(dead_code)]
+            fn __rjc_reserved<T>(length: usize, additional: usize,
+                    result: Result<(), std::collections::TryReserveError>) -> Result<(), JavaFault> {
+                result.map_err(|_| {
+                    let bytes = length.checked_add(additional)
+                        .and_then(|count| count.checked_mul(std::mem::size_of::<T>()));
+                    match bytes {
+                        Some(bytes) if bytes <= isize::MAX as usize => JavaFault::OutOfMemory(bytes as i64),
+                        _ => JavaFault::Panic,
+                    }
+                })
+            }
+
             /** The same for a String, whose bytes grow as a Vec<u8>. */
             #[allow(dead_code)]
             fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {

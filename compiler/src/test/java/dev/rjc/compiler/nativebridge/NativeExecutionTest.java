@@ -50,6 +50,8 @@ class NativeExecutionTest {
                         List.of("RustValuesApp.java"), false),
                 new Example("RustVectors.java", "demo.nativejar.RustVectorsApp", List.of(),
                         List.of("RustVectorsApp.java"), false),
+                new Example("RustDeques.java", "demo.nativejar.RustDequesApp", List.of(),
+                        List.of("RustDequesApp.java"), false),
                 new Example("RustIterators.java", "demo.nativejar.RustIteratorsApp", List.of(),
                         List.of("RustIteratorsApp.java"), false),
                 new Example(RUST_SLICES, "demo.nativejar.RustSlicesApp", List.of(),

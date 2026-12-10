@@ -122,6 +122,87 @@ SLICES = [[], [4], [4, 5, 6]]
 PREDICATES = {"gt2": ("*x > TWO", "x > 2"), "even": ("*x % TWO == ZERO", "x % 2 == 0")}
 
 
+def native_reason(member, not_native, parameters):
+    """Why native code cannot call a collection function, or None: a reason given, or a parameter
+    whose type has no native form here."""
+    if member.name in not_native:
+        return not_native[member.name]
+    for _, kind in member.signature.parameters:
+        if kind.text not in parameters:
+            return f"parameter of type {kind.text}"
+    return None
+
+
+def native_row(member, t, rust_type, reserving, reserve, bodies):
+    """The native table entry of a function of an owned collection of primitives (Vec<T>,
+    VecDeque<T>) and the Rust function native code calls. The collection is passed as &mut.
+
+    A function that would allocate inside std, where a failed allocation aborts the process,
+    first reserves by the growth rule the function uses (`reserve`: name -> (additional, exact);
+    `reserving(additional, exact)` gives the Rust statement), or has a body of its own (`bodies`).
+    {T} in either is the element type.
+    """
+    element, collection = t.rust, f"{rust_type}<{t.rust}>"
+    carrier = families.CARRIER[t.carrier][0]
+    rust_name = f"__rjc_{member.java_class.lower()}_{member.name}"
+    parameters, arguments = [], []
+    if member.signature.receiver:
+        parameters.append(f"a0: &mut {collection}")
+        arguments.append("a0")
+    for _, kind in member.signature.parameters:
+        name = f"a{len(parameters)}"
+        value = name if carrier == element else f"{name} as {element}"
+        if kind.text == "usize":
+            parameters.append(f"{name}: i64")
+            arguments.append(f"{name} as usize")
+        elif kind.text == "T":
+            parameters.append(f"{name}: {carrier}")
+            arguments.append(value)
+        elif kind.text == "&T":
+            parameters.append(f"{name}: {carrier}")
+            arguments.append(f"&({value})")
+        elif kind.text == "&[T]":
+            parameters.append(f"{name}: &[{element}]")
+            arguments.append(name)
+        elif kind.text == "&mut Self":
+            parameters.append(f"{name}: &mut {collection}")
+            arguments.append(name)
+        else:
+            raise ValueError(f"{member.identifier}: no native parameter of type {kind.text}")
+    result = member.signature.result
+    call = f"{rust_type}::<{element}>::{member.name}({', '.join(arguments)})"
+    widen = "" if carrier == element else f".map(|value| value as {carrier})"
+    if result is None:
+        kind = "()"
+    elif result.text in ("Self", f"{rust_type.rsplit('::', 1)[-1]}<T>"):
+        kind = collection
+    elif result.text == "T":
+        kind, call = carrier, call if carrier == element else f"{call} as {carrier}"
+    elif result.text == "Option<T>":
+        kind, call = f"Option<{carrier}>", call + widen
+    elif result.text == "Option<&T>":
+        kind, call = f"Option<{carrier}>", f"{call}.copied(){widen}"
+    elif result.text == "usize":
+        kind, call = "i64", f"{call} as i64"
+    elif result.text == "bool":
+        kind = "bool"
+    elif result.text in ("&[T]", "&mut [T]"):
+        kind = result.text.replace("T", element)
+    else:
+        raise ValueError(f"{member.identifier}: no native result of type {result.text}")
+    if member.name in bodies:
+        body = bodies[member.name].replace("{T}", element)
+    else:
+        grows = reserve.get(member.name)
+        body = (f"{reserving(grows[0], str(grows[1]).lower()).replace('{T}', element)}\n    " if grows else "") \
+            + f"__rjc_catch(move || {call})"
+    source = (f"#[inline]\nfn {rust_name}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
+              f"    {body}\n}}\n")
+    java_name = "<init>" if member.translation.constructor else member.translation.name
+    return families.Row(f"dev.rjc.rust.{member.java_class}", java_name, len(member.translation.parameters),
+                        bool(member.signature.receiver), True, rust_name, source)
+
+
 def class_name(integer):
     return "Vec" + integer.java_class
 
@@ -161,66 +242,12 @@ class Member:
 
     def native_reason(self):
         """Why native code cannot call this function, or None."""
-        if self.name in NOT_NATIVE:
-            return NOT_NATIVE[self.name]
-        for _, kind in self.signature.parameters:
-            if kind.text not in ("usize", "T", "&mut Self", "&[T]"):
-                return f"parameter of type {kind.text}"
-        return None
+        return native_reason(self, NOT_NATIVE, ("usize", "T", "&mut Self", "&[T]"))
 
     def row(self):
         """The table entry and the Rust function native code calls. Every vector is passed as &mut."""
-        t, vec = self.integer.rust, f"Vec<{self.integer.rust}>"
-        carrier = families.CARRIER[self.integer.carrier][0]
-        rust_name = f"__rjc_{self.java_class.lower()}_{self.name}"
-        parameters, arguments = [], []
-        if self.signature.receiver:
-            parameters.append(f"a0: &mut {vec}")
-            arguments.append("a0")
-        for _, kind in self.signature.parameters:
-            name = f"a{len(parameters)}"
-            if kind.text == "usize":
-                parameters.append(f"{name}: i64")
-                arguments.append(f"{name} as usize")
-            elif kind.text == "T":
-                parameters.append(f"{name}: {carrier}")
-                arguments.append(name if carrier == t else f"{name} as {t}")
-            elif kind.text == "&[T]":
-                parameters.append(f"{name}: &[{t}]")
-                arguments.append(name)
-            else:
-                parameters.append(f"{name}: &mut {vec}")
-                arguments.append(name)
-        result = self.signature.result
-        call = f"Vec::<{t}>::{self.name}({', '.join(arguments)})"
-        if result is None:
-            kind = "()"
-        elif result.text == "Self":
-            kind = vec
-        elif result.text == "T":
-            kind, call = carrier, call if carrier == t else f"{call} as {carrier}"
-        elif result.text == "Option<T>":
-            kind, call = f"Option<{carrier}>", call if carrier == t else f"{call}.map(|value| value as {carrier})"
-        elif result.text == "usize":
-            kind, call = "i64", f"{call} as i64"
-        elif result.text == "bool":
-            kind = "bool"
-        elif result.text in ("&[T]", "&mut [T]"):
-            kind = result.text.replace("T", t)
-        else:
-            raise ValueError(f"{self.identifier}: no native result of type {result.text}")
-        if self.name in NATIVE_BODIES:
-            body = NATIVE_BODIES[self.name]
-        else:
-            reserve = RESERVE.get(self.name)
-            body = (f"__rjc_reserve(a0, {reserve[0]}, {str(reserve[1]).lower()})?;\n    " if reserve else "") \
-                + f"__rjc_catch(move || {call})"
-        source = (f"#[inline]\nfn {rust_name}({', '.join(parameters)}) -> Result<{kind}, JavaFault> {{\n"
-                  f"    {body}\n}}\n")
-        java_name = "<init>" if self.translation.constructor else self.translation.name
-        receiver = bool(self.signature.receiver)
-        return families.Row(f"dev.rjc.rust.{self.java_class}", java_name, len(self.translation.parameters),
-                            receiver, True, rust_name, source)
+        return native_row(self, self.integer, "Vec", lambda additional, exact: f"__rjc_reserve(a0, {additional}, {exact})?;",
+                          RESERVE, NATIVE_BODIES)
 
     # -- test cases: (kind, name) per input, receiver first --
 

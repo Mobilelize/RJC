@@ -145,7 +145,7 @@ Verified on x86_64 Windows with rustc 1.94.1:
   capacity and panics) `RustSliceTest` (13,120 cases) and `RustIterTest` (15,840 cases of chained iterator functions) and `RustSourcesTest` (27,336 cases of ranges, `into_iter`, `from_iter` and `extend`): JVM bodies against values a rustc-compiled
   program printed.
 - `NativeExecutionTest`: 1,369 functions run natively and compared with
-  the same values; `RustValues`, `RustVectors` and `RustIterators` compare native runs
+  the same values; `RustValues`, `RustVectors`, `RustDeques` and `RustIterators` compare native runs
   with plain Java runs.
 - All 3,919 native Rust functions compile under rustc with `-D warnings`.
 - The gate checks that generated files are current and that each of 2,714

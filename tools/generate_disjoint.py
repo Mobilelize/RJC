@@ -252,8 +252,7 @@ def cases():
 
 
 def families_map(t):
-    import generate_hash
-    return generate_hash.map_class_name(t)
+    return "HashMap" + t.java_class     # generate_hash.map_class_name, which imports this module
 
 
 JAVA_HELPERS = """
@@ -267,8 +266,9 @@ JAVA_HELPERS = """
     }
 """
 
-TABLE = generate_cases.Table(TEST, VECTORS, cases(), "Runs get_disjoint_mut of the slices and of HashMap, and RangeInclusive's accessors (tools/generate_disjoint.py).",
-                             java_helpers=JAVA_HELPERS)
+def table():
+    return generate_cases.Table(TEST, VECTORS, cases(), "Runs get_disjoint_mut of the slices and of HashMap, and RangeInclusive's accessors (tools/generate_disjoint.py).",
+                                java_helpers=JAVA_HELPERS)
 
 
 class Generated:
@@ -278,8 +278,9 @@ class Generated:
         for identifier in (SLICE_ITEM, MAP_ITEM, ERROR, "core::ops::RangeInclusive::into_inner"):
             if not families.usable(items, identifier) and items.get(identifier, {}).get("kind") != "enum":
                 raise ValueError(f"{identifier} is not stable on every packaged target")
-        self.files = {families.JAVA / "GetDisjointMutError.java": ERROR_CLASS, TEST: TABLE.test_class()}
+        self.table = table()
+        self.files = {families.JAVA / "GetDisjointMutError.java": ERROR_CLASS, TEST: self.table.test_class()}
         self.rust_types = {"GetDisjointMutError": ERROR}
 
     def rust_program(self):
-        return TABLE.rust_programs()
+        return self.table.rust_programs()

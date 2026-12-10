@@ -4225,6 +4225,9 @@ fn __rjc_reserve<T>(vector: &mut Vec<T>, additional: usize, exact: bool) -> Resu
     let result = if exact { vector.try_reserve_exact(additional) } else { vector.try_reserve(additional) };
     result.map_err(|_| JavaFault::Panic)
 }
+fn __rjc_reserved<T>(length: usize, additional: usize, result: Result<(), std::collections::TryReserveError>) -> Result<(), JavaFault> {
+    result.map_err(|_| { let _ = (length, additional, std::mem::size_of::<T>()); JavaFault::Panic })
+}
 fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> Result<(), JavaFault> {
     let result = if exact { string.try_reserve_exact(additional) } else { string.try_reserve(additional) };
     result.map_err(|_| JavaFault::Panic)
@@ -4351,7 +4354,7 @@ def main():
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
         probed = [member for member in natives if member.probes()]
-        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + slices.rows + sources.rows + iterators.rows
+        rows = [member.row() for member in natives] + extra_rows(items) + struct_rows() + vec.rows + deques.rows + heaps.rows + slices.rows + sources.rows + iterators.rows
         expected = {JAVA / f"{integer.java_class}.java": integer_class(integer, groups[integer.rust], items) for integer in INTEGERS}
         expected.update({JAVA / f"{float_type.java_class}.java": float_class(float_type, groups[float_type.rust], items)
                          for float_type in FLOATS})
@@ -4420,7 +4423,7 @@ def main():
         types.update(disjoint.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
-        expected[TABLE] = table(rows, classes, vec.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))
+        expected[TABLE] = table(rows, classes, vec.types + deques.types + heaps.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))
         expected[TEST] = test_class(groups, items)
         expected[EXAMPLE] = example(probed)
         expected[EXAMPLE_APP] = example_app(probed)

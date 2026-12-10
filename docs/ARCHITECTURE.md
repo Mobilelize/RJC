@@ -531,6 +531,40 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-13 — VecDeque and BinaryHeap of primitives are Rust's own in native code
+
+Implemented 2026-12-10: `NativeForm` in `tools/generate_deque.py` (one per collection path, used by
+every collection generator that subclasses its Member), `native_row` and `native_reason` in
+`tools/generate_vec.py` (shared with Vec), `__rjc_reserved` in `RustRegionSource`.
+
+- **Decision:** inside native code `VecDequeI32` is `std::collections::VecDeque<i32>` and
+  `BinaryHeapI32` is `std::collections::BinaryHeap<i32>`, owned locals as a `Vec` is
+  (D-2026-12-07 Vec form): the functions are Rust's own, called through generated wrappers that
+  take the collection as `&mut`. A collection whose path has no `NativeForm` stays JVM-only, and its
+  methods say so in the native table's reasons.
+- **Allocation:** a function that grows inside std, where a failed allocation aborts the process,
+  first calls `try_reserve`/`try_reserve_exact` by the rule the function grows by, and
+  `__rjc_reserved` turns a refusal into Rust's capacity-overflow panic or out of memory, as
+  `__rjc_reserve` does for Vec. rust-src 1.94.1 alloc/src/collections: VecDeque `grow` is
+  `grow_one` (amortized, as `try_reserve(1)` when full), `reserve`/`reserve_exact` are RawVec's,
+  `resize` extends by `repeat_n` (TrustedLen: one `reserve`), `append` reserves `other.len()`;
+  BinaryHeap `push` is `Vec::push`, and `append` (binary_heap/mod.rs 938-946) swaps the heaps when
+  self is the shorter, so the reservation is made on the longer one. `with_capacity` and
+  `split_off` allocate their collection inside std, so the wrapper makes it empty, reserves
+  exactly (`with_capacity_in` is exact) and fills it.
+- **Not native:** `shrink_to`/`shrink_to_fit` (reallocate inside std), `try_reserve*`
+  (`TryReserveError` has no native form), closures, iterators, `Place` results (`get_mut`,
+  `front_mut`), `as_slices` (a tuple of slices), `binary_search` (`Result<usize, usize>`), and
+  BinaryHeap `into_vec`/`into_sorted_vec` (they consume the heap; the JVM class keeps its
+  storage, which `mem::take` would not).
+- **Verified by execution:** `RustDeques` (example, hand-written) runs pushes at both ends with
+  wrap-around, insert/remove/swap_remove, rotate, make_contiguous and sort, split_off/append,
+  reserve with capacity overflow, `u8` and `u16` elements, heap order through `as_slice`, pop
+  order and `append` capacities; the native run equals the plain Java run over FFM and JNI on
+  Java 8, 11, 17 and 21. The JVM classes equal rustc in `RustDequeTest` and `RustHeapTest`, so
+  the native run is compared with Rust's values through them. 466 more native wrappers
+  (5,063 → 5,529), all compiled by rustc with `-D warnings`.
+
 ### D-2026-12-10-12 — get_disjoint_mut: a const-generic array is a Java array
 
 Implemented 2026-12-10, in `tools/generate_disjoint.py` (members inserted by the slice, hash and

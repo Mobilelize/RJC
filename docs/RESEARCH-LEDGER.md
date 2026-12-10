@@ -2841,6 +2841,22 @@ is MIT OR Apache-2.0; no implementation was copied.
   rule would give. A difference needs an inexact lower bound; none is tested yet.
 - **Pending:** `Box<str>` and `Cow<str>` items (no Java types), `[&str; N]` sources, `extend_front`
   (unstable), the native forms of these functions (collections have no native form yet).
+  *VecDeque and BinaryHeap have one since D-2026-12-10-13; extend/from_iter take iterators, which are not native arguments yet.*
+
+### Native collections (2026-12-10, rust-src 1.94.1)
+
+- **Verified from source:** VecDeque grows inside std in `grow` (`buf.grow_one`, amortized like
+  `try_reserve(1)` when full), `reserve`, `reserve_exact`, `resize` (extend of `repeat_n`, one
+  reserve), `append` (`reserve(other.len())`), `with_capacity_in` (exact) and `split_off`
+  (`with_capacity_in(other_len)`). BinaryHeap: `push` is `Vec::push`; `append` (binary_heap/mod.rs
+  938-946) swaps when `self.len() < other.len()`, then appends to the longer heap, so a reservation
+  made on `self` beforehand would change `other`'s capacity after the swap: the wrapper reserves
+  on the longer one.
+- **Verified by execution:** the native `RustDeques` example equals plain Java on FFM and JNI
+  (Java 8, 11, 17, 21), including capacities and capacity-overflow panics.
+- **Pending:** BTree, hash and LinkedList native forms. HashMap/BTreeMap are generic in a Java
+  value V, which has no native type yet; BTreeSet/HashSet of primitives could follow the same
+  `NativeForm` (their capacity rule for HashSet is hashbrown's, observed through `capacity`).
 
 ### Research for the next batch (2026-12-09, rust-src 1.94.1, hashbrown 0.16.1)
 

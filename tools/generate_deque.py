@@ -21,6 +21,7 @@ from dataclasses import dataclass
 
 import generate_families as families
 import generate_slice
+import generate_vec
 import generate_entries as entries
 import generate_walks as walks
 import rust_signature
@@ -269,6 +270,51 @@ ADAPTED = {
 NOT_PROVIDED = {}
 
 
+# -- native form: a collection of primitives is the real Rust collection in native code -----------
+
+@dataclass
+class NativeForm:
+    """How native code calls the functions of one collection. Functions that grow inside std, where
+    a failed allocation aborts the process, reserve first by the rule the function grows by
+    (`reserve`: name -> (additional, exact)) or have a body of their own (`bodies`, {T} the
+    element type)."""
+    path: str                                       # std::collections::VecDeque
+    reserve: dict
+    bodies: dict
+    not_native: dict
+    results: tuple
+
+    def reserving(self, additional, exact):
+        """Reserves on the receiver a0 by try_reserve, so a refusal is a Java error, not an abort."""
+        method = "try_reserve_exact" if exact == "true" else "try_reserve"
+        return f"__rjc_reserved::<{{T}}>(a0.len(), {additional}, a0.{method}({additional}))?;"
+
+
+NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std",
+              "try_reserve": "returns a TryReserveError, which has no native form yet",
+              "try_reserve_exact": "returns a TryReserveError, which has no native form yet"}
+NATIVE_PARAMETERS = ("usize", "T", "&T", "&mut Self")
+NATIVE_RESULTS = (None, "Self", "T", "Option<T>", "Option<&T>", "usize", "bool", "&[T]", "&mut [T]")
+# Rust path -> its native form; a collection without one is JVM-only. rust-src 1.94.1
+# alloc/src/collections/vec_deque/mod.rs: grow, reserve, reserve_exact, resize -> extend, append ->
+# reserve; with_capacity and split_off allocate their deque inside std, so here it is reserved
+# exactly first, as with_capacity_in does; split_off's drain panics for an `at` past the end, as
+# Rust's assert does.
+NATIVE_FORMS = {
+    DEQUE: NativeForm(
+        "std::collections::VecDeque",
+        {"push_back": ("1", False), "push_front": ("1", False), "insert": ("1", False),
+         "reserve": ("a1 as usize", False), "reserve_exact": ("a1 as usize", True),
+         "resize": ("(a1 as usize).saturating_sub(a0.len())", False), "append": ("a1.len()", False)},
+        {"with_capacity": "let mut deque = std::collections::VecDeque::new();\n"
+                          "    __rjc_reserved::<{T}>(0, a0 as usize, deque.try_reserve_exact(a0 as usize))?;\n    Ok(deque)",
+         "split_off": "let mut tail = std::collections::VecDeque::new();\n    let length = a0.len().saturating_sub(a1 as usize);\n"
+                      "    __rjc_reserved::<{T}>(0, length, tail.try_reserve_exact(length))?;\n"
+                      "    __rjc_catch(move || { tail.extend(a0.drain(a1 as usize..)); tail })"},
+        NOT_NATIVE, NATIVE_RESULTS + ("VecDeque<T>",)),
+}
+
+
 def provided(t, name):
     return not (families.is_float(t) and name in ORD_ONLY)
 
@@ -423,6 +469,19 @@ class Member:
         if self.translation.reasons:
             raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
         self.signature = rust_signature.parse(self.item["signature"])
+
+    def native_reason(self):
+        """Why native code cannot call this function, or None. A collection without a native form is JVM-only."""
+        form = NATIVE_FORMS.get(self.PATH)
+        if form is None:
+            return f"{self.SHORT} has no native form yet"
+        reason = generate_vec.native_reason(self, form.not_native, NATIVE_PARAMETERS)
+        result = self.signature.result.text if self.signature.result else None
+        return reason or (None if result in form.results else f"result of type {result}")
+
+    def row(self):
+        form = NATIVE_FORMS[self.PATH]
+        return generate_vec.native_row(self, self.t, form.path, form.reserving, form.reserve, form.bodies)
 
     def java(self):
         notes = "".join(f"\n     * <p>{note}." for note in self.translation.notes if "Allocator" not in note and "bound" not in note)
@@ -916,6 +975,17 @@ def translator(items):
     return walks.add_instances(rules)
 
 
+def native_rows(groups):
+    return [member.row() for group in groups.values() for member in group
+            if isinstance(member, Member) and member.native_reason() is None]
+
+
+def native_types(groups, name_of, form):
+    """Java class -> (Rust type, the value a local starts with, "owned"): owned as a Vec is."""
+    return tuple((f"dev.rjc.rust.{name_of(families.ELEMENT[rust])}", (f"{form.path}<{rust}>", f"{form.path}::new()", "owned"))
+                 for rust in groups)
+
+
 class Generated:
     """Everything these rules produce, for tools/generate_families.py."""
 
@@ -932,7 +1002,9 @@ class Generated:
         self.count = sum(len(group) for group in self.groups.values())
         self.rules = len(RULES) + 1
         self.classes = len(self.groups)
-        self.rows, self.types = [], ()
+        self.rows = native_rows(self.groups)
+        # Java class -> (Rust type, the value a local starts with). A VecDeque is owned, as a Vec is.
+        self.types = native_types(self.groups, class_name, NATIVE_FORMS[DEQUE])
 
     def rust_program(self):
         return rust_program(self.groups, DEQUE_SPEC)
