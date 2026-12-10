@@ -531,6 +531,136 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-28 — native helper methods take and return Rust library values
+
+Implemented 2026-12-10: `RustKernelEmitter.helperValue`, `helperCall` and the signature checks of
+`method`; test `RustKernelEmitterTest#helpersTakeAndReturnRustLibraryValuesButReturnNoOwnedValue`.
+
+- **Decision:** a static method that native code calls and that is no entry (a helper) may take
+  and return Rust library values, besides primitives and slices, and may return nothing:
+  - a Copy value (an Option of a primitive, a Bound, a tuple of them, a Utf8Error) is passed and
+    returned by value: Java passes a reference to an immutable object, which has the same meaning;
+  - an owned value (a Vec, a String, a collection) is a parameter only, lent as `&mut`: Java
+    passes the reference, so the callee's changes are the caller's, as they are through the
+    borrow, and rustc refuses keeping the borrow beyond the call; one value lent twice to one call
+    is refused, as two `&mut` are;
+  - an owned result is refused: Java may return the very object it was given, which a borrow
+    cannot give back, and a fresh one would need a rule for which the evidence is not there yet.
+  - a borrowed result (a `str`, a slice) is refused: its lifetime would have to be named, which
+    the helper's signature does not do.
+  Entries keep their boundary signature (primitives, slices, String text), since the JVM passes
+  them.
+- **Verified by execution:** `RustCollections.helpers`: `bound` returns a `Bound<Long>`, `fill`
+  pushes into the caller's vector, `drainBack` empties it, `head` returns an `Option<Integer>`;
+  over counts 0, 1, 4, 9, every bound kind and seven pairs of ends; native equals plain Java over
+  FFM and JNI on Java 8, 11, 17 and 21. The unit test checks the `&mut` parameter, the by-value
+  result and the refusal of an owned result.
+
+### D-2026-12-10-27 — owned payloads in Option and Result; from_utf8 and the UTF-8 errors native
+
+Implemented 2026-12-10: `RustKernelEmitter.valueType` (ownership and an unassigned start pass
+from a type argument to the whole); the Option/Result wrappers in tools/generate_families.py
+(`SumMember.wrapper`, `row`); `NATIVE_TYPES`, `NATIVE_METHODS` and `native_rows` in
+tools/generate_utf.py.
+
+- **Decision:** a value whose type argument is owned is owned: `Result<RustString,
+  FromUtf8Error>` is lent as `&mut` to a function that takes `&self` and moved into one that
+  takes `self`, never copied, as Rust does. An Option or Result wrapper for `&self` takes
+  `A0: Borrow<Option<T>>` (or Result), which a Copy value passed by value and an owned one passed
+  as `&mut` both satisfy, rustc inferring T from the one impl that applies (checked with a
+  standalone rustc program before use); a wrapper for `self` moves its receiver (`moves`). A type
+  argument with no first value (`RustValue.ASSIGNED`) leaves the whole without one.
+- **Native forms:** `Utf8Error` is Rust's (Copy; its first value `from_utf8(&[0xFF])`, which
+  allocates nothing) with `validUpTo` and `errorLen`; `FromUtf8Error` is owned, starts unassigned,
+  with `asBytes`, `utf8Error` and `intoBytes` (which moves it). `RustString.fromUtf8` moves the
+  Vec into Rust's `String::from_utf8`, which allocates nothing.
+- **Kept on the JVM:** `fromUtf16`. Rust makes a FromUtf16Error only inside `from_utf16`, after
+  `with_capacity` has allocated inside std (string.rs 719-722), and the type has no other public
+  maker, so native code could not reserve first (D-2026-12-07).
+- **Verified by execution:** `RustCollections.utf8` over 30 byte mixes, valid and broken at the
+  end (a bad lead byte, a cut sequence, a bad continuation, an encoded surrogate); it reads the
+  String's capacity, the error's position and length, and the bytes given back; native equals
+  plain Java over FFM and JNI on Java 8, 11, 17 and 21. Every other native example still compiles
+  and matches with the changed Option and Result wrappers.
+
+### D-2026-12-10-26 — String::from_utf8, from_utf16, from_utf16_lossy and their errors
+
+Implemented 2026-12-10: tools/generate_utf.py (classes `Utf8Error`, `FromUtf8Error`,
+`FromUtf16Error`; the String rules, test inputs and formats), wired into tools/generate_vec.py.
+
+- **Source (rust-src 1.94.1):** core/src/str/validations.rs 126-250 (run_utf8_validation:
+  valid_up_to, error_len Some(1..=3) or None for a sequence cut by the end; the lead-byte table and
+  the narrowed second-byte ranges after E0, ED, F0, F4); core/src/str/error.rs 44-124 (Utf8Error,
+  derived Debug, Display); alloc/src/string.rs 388-413, 560-565, 716-727, 755-759, 2329-2340;
+  core/src/char/decode.rs 43-105 (decode_utf16 and its size_hint).
+- **Decision:** Java's `Utf8Error.check` is Rust's validation without the word-at-a-time ASCII
+  skip, which finds the same first error. `fromUtf8` keeps the Vec's capacity, as Rust's String
+  takes the Vec's buffer; Rust moves the Vec, and the Java Vec is left empty (the error owns it on
+  failure, and `intoBytes` gives it back). `fromUtf16` is `with_capacity(units)` and a push per
+  char; `fromUtf16Lossy` is collect's `reserve` of DecodeUtf16's lower bound, `ceil(units / 2)`,
+  then a push per char, U+FFFD for each lone surrogate. Capacities therefore equal Rust's.
+- **Checked against rustc:** 46 cases (22 byte sequences: valid one- to four-byte chars, a lone
+  continuation, overlong, surrogate and too-large forms, F5, sequences cut by the end, a bad
+  continuation at each position; 12 unit sequences: pairs, lone leading and trailing surrogates
+  at each place), comparing Display, Debug, valid_up_to, error_len, as_bytes and the returned
+  bytes' capacity.
+- **Native:** `fromUtf16Lossy` (a `&[u16]` parameter now passes as Rust's slice): the same steps,
+  each push's growth reserved first by String::push's rule, so an allocation failure is a Java
+  error (D-2026-12-07). `fromUtf8` and `fromUtf16` wait for native forms of their error types.
+  `RustCollections.utf16` over 30 unit mixes: native equals plain Java over FFM and JNI on Java 8,
+  11, 17 and 21, capacities included.
+- **from_utf8_lossy, ported the same day:** Rust's `Cow<'_, str>` is a Java String here (the
+  translator's instance `Cow<str>`): borrowed when the bytes are UTF-8 and owned otherwise, either
+  is the same text, and Java cannot tell them apart. The body walks Utf8Chunks' steps (string.rs
+  619-645): the valid text, then U+FFFD for error_len bytes, or for the rest when the input ends
+  inside a sequence; `Utf8Error.check` gained a start offset for it. 22 more rustc cases agree.
+  JVM-only: a Cow, borrowed or owned, has no native form.
+
+### D-2026-12-10-25 — String::replace_range in native code, reserving Splice's growth first
+
+Implemented 2026-12-10: `STRING_NATIVE_BODIES["replace_range"]` in tools/generate_vec.py.
+
+- **Source (rust-src 1.94.1):** `replace_range` checks `slice::range` and both char boundaries
+  (string.rs 2080-2089), then `as_mut_vec().splice(range, replace_with.bytes())` (2091). Splice's
+  drop (vec/splice.rs) grows once: with no tail, `extend` of the bytes, which are TrustedLen
+  (core/src/str/iter.rs 404), reserves their exact count at the length cut to the range start;
+  otherwise it fills the gap and `move_tail` reserves the bytes beyond it at the old length
+  (splice.rs 126-130, `buf.reserve(tail_start + tail_len, additional)`); the `collect` after it is
+  then empty and allocates nothing.
+- **Decision:** both are Vec's amortized reserve, whose result depends on the length plus the
+  additional count only. The wrapper reserves first at the old length, asking
+  `(start + bytes) - length` more when the range reaches the end and `bytes - gap` otherwise, so the
+  capacity Rust needs is there and Splice grows nothing; a refusal is Java's OutOfMemory or Panic
+  (D-2026-12-07). Where `__rjc_range` or a boundary refuses the range, nothing is reserved and Rust
+  panics. Then Rust's own `replace_range` runs.
+- **Verified by execution:** `RustCollections.replaceText` with a one-byte, an empty and a longer
+  replacement, every bound kind and seven pairs of ends, over texts of one-, two- and three-byte
+  chars; it reads the capacity after the call, so a different growth would show. Native equals
+  plain Java (whose rule the rustc cases check) over FFM and JNI on Java 8, 11, 17 and 21.
+
+### D-2026-12-10-24 — Vec::drain in native code
+
+Implemented 2026-12-10: a `std::vec::Drain` alternative in `ITERATOR_RESULT` (tools/generate_vec.py)
+and `VecDrain` in `NATIVE_DRAINS` (tools/generate_walks.py).
+
+- **Decision:** `drain` of every Vec element type is Rust's own, by the rules of D-2026-12-10-21
+  (index range as long Bounds; Rust's panic for a refused range) and D-2026-12-10-22 (the Drain is
+  dropped at the end of its Java block, where Rust moves the tail back; the Java class has moved
+  it at once, and nothing can read the vector in between). `VecDrain` is native with `next`,
+  `next_back` and `len`.
+- **String::drain, ported the same day:** Java `RustString.drain` and the class `StringDrain`
+  (tools/generate_vec.py `string_drain_class`): slice::range, then both ends must be char
+  boundaries (string.rs 1985-1987), the chars as int code points from both ends, `size_hint` that
+  of Chars from the bytes left (core/src/str/iter.rs 100-106) and `as_str`. 64 cases from rustc
+  (four texts with one-, two- and four-byte chars, sixteen bound pairs) agree with Java. Native:
+  `std::string::Drain<'_>`, `next`/`next_back` through `RjcItem`, which now carries a char as
+  Java's int; `as_str` is not native (its &str borrows the Drain, which the wrapper cannot name
+  under elision). `RustCollections.drainText` checks it for every bound pair, with ends inside
+  a char; native equals plain Java over FFM and JNI on Java 8, 11, 17 and 21.
+- **Verified by execution:** `RustCollections.ranges` drains a `VecI32` in a block for every bound
+  pair, then reads its length, capacity and elements; native equals plain Java over FFM and JNI
+  on Java 8, 11, 17 and 21. 15 rows; 6,774 in all.
+
 ### D-2026-12-10-23 — into_iter of the collections in native code
 
 Implemented 2026-12-10: `NATIVE_INTO`, `into_rows` and `INTO_WRAPPER` in tools/generate_walks.py.

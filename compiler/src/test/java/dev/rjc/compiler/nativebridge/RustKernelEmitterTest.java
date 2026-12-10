@@ -119,6 +119,36 @@ class RustKernelEmitterTest {
         }
     }
 
+    @Test void helpersTakeAndReturnRustLibraryValuesButReturnNoOwnedValue() throws Exception {
+        String source = """
+                import dev.rjc.rust.alloc.vec.VecI32;
+                import dev.rjc.rust.core.ops.Bound;
+                import dev.rjc.rust.core.option.Option;
+                class Kernels {
+                    private static Bound<Long> start(long value) { return Bound.included(value); }
+                    private static void fill(VecI32 values, int count) { for (int i = 0; i < count; i++) values.push(i); }
+                    private static Option<Integer> last(VecI32 values) { return values.pop(); }
+                    public static int run(int count) {
+                        VecI32 values = new VecI32();
+                        fill(values, count);
+                        Bound<Long> bound = start(count);
+                        return last(values).unwrapOr(-1) + (bound.equals(bound) ? 0 : 1);
+                    }
+                }
+                """;
+        String rust = emit(source.replace(" + (bound.equals(bound) ? 0 : 1)", ""));
+        // An owned vector is lent to the helper as &mut; a Copy value is returned by value.
+        assertTrue(rust.contains("arg0: &mut Vec<i32>"), rust);
+        assertTrue(rust.contains("-> Result<core::ops::Bound<i64>, JavaFault>") || rust.contains("-> core::ops::Bound<i64>"), rust);
+        assertTrue(rust.contains("(&mut local0"), rust);
+        // A helper may not return an owned value: Java could return the object it was given.
+        assertThrows(IllegalArgumentException.class, () -> emit(source.replace(" + (bound.equals(bound) ? 0 : 1)", "")
+                .replace("private static Option<Integer> last(VecI32 values) { return values.pop(); }",
+                        "private static VecI32 same(VecI32 values) { return values; }\n"
+                                + "    private static Option<Integer> last(VecI32 values) { return values.pop(); }")
+                .replace("fill(values, count);", "fill(values, count); same(values);")));
+    }
+
     private String emit(String source) throws Exception {
         return RustKernelEmitter.emit(Files.writeString(dir.resolve("Kernels.java"), source));
     }

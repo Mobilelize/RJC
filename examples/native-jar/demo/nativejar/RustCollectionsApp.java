@@ -84,11 +84,24 @@ public final class RustCollectionsApp {
                     for (long[] ends : new long[][] {{0, 0}, {0, 3}, {1, 2}, {2, 1}, {3, 9}, {-1, 2}, {0, -1}}) {
                         int a = startKind, b = endKind;
                         text.append(guard(() -> RustCollections.ranges(count, a, ends[0], b, ends[1]))).append(' ');
+                        text.append(guard(() -> RustCollections.drainText(count, a, ends[0], b, ends[1]))).append(' ');
+                        text.append(guard(() -> RustCollections.helpers(count, a, ends[0], b, ends[1]))).append(' ');
+                        for (int which = 0; which < 3; which++) {
+                            int w = which;
+                            text.append(guard(() -> RustCollections.replaceText(count, a, ends[0], b, ends[1], w))).append(' ');
+                        }
                     }
                 }
             }
             text.append('\n');
         }
+        for (int count : new int[] {0, 1, 2, 5, 12, 40}) {
+            for (int seed = 0; seed < 5; seed++) {
+                text.append(RustCollections.utf16(count, seed)).append(' ');
+                text.append(RustCollections.utf8(count, seed)).append(' ');
+            }
+        }
+        text.append('\n');
         System.out.print(text);
         System.out.flush();
     }

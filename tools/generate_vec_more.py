@@ -406,8 +406,8 @@ class Generated:
         self.rules = len(RULES)
 
     def native_rows(self):
-        """The native table entries of these members: only try_reserve and try_reserve_exact have one
-        (the others take closures or ranges)."""
+        """The native table entries of these members: try_reserve, try_reserve_exact,
+        extend_from_within and drain (the others take closures or replacement iterators)."""
         return deque.native_rows(self.groups)
 
     def java(self, t):

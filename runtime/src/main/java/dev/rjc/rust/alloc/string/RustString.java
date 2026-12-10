@@ -7,6 +7,8 @@ import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
+import dev.rjc.rust.core.str.Utf8Error;
+import dev.rjc.rust.primitive.SliceU16;
 import dev.rjc.rust.primitive.SliceU8;
 import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
@@ -361,6 +363,23 @@ public final class RustString {
     }
 
     /**
+     * {@code alloc::string::String::drain}: {@code fn<R: RangeBounds<usize>>(&mut self, range: R) -> alloc::string::Drain<'_>}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#drain", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the chars leave the String at once, as they have when Rust drops the Drain")
+    public StringDrain drain(Tuple2<Bound<Long>, Bound<Long>> range) {
+        long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        if (!boundary(span[0])) throw new Panic("assertion failed: self.is_char_boundary(start)");
+        if (!boundary(span[1])) throw new Panic("assertion failed: self.is_char_boundary(end)");
+        int from = (int) span[0], to = (int) span[1];
+        String text = new String(data, from, to - from, StandardCharsets.UTF_8);
+        System.arraycopy(data, to, data, from, length - to);
+        length -= to - from;
+        return new StringDrain(text);
+    }
+
+    /**
      * {@code alloc::string::String::as_str}: {@code const fn(&self) -> &str}.
      */
     @Rust("#as_str")
@@ -388,6 +407,92 @@ public final class RustString {
         data = new byte[0];
         length = 0;
         return bytes;
+    }
+
+    /**
+     * {@code alloc::string::String::from_utf8}: {@code fn(vec: Vec<u8>) -> core::result::Result<String, FromUtf8Error>}.
+     */
+    @Rust(value = "#from_utf8", adapted = "an owned Rust String is a RustString; java.lang.String stands for a borrowed str; Rust moves the Vec into the String, here its bytes are copied into a buffer of its capacity and the Vec is left empty")
+    public static Result<RustString, FromUtf8Error> fromUtf8(VecU8 vec) {
+        SliceU8 slice = vec.asSlice();
+        int count = (int) slice.len();
+        byte[] bytes = new byte[count];
+        for (int index = 0; index < count; index++) bytes[index] = slice.get(index).unwrap();
+        Utf8Error error = Utf8Error.check(bytes, count);
+        if (error != null) return Result.err(new FromUtf8Error(vec, error));
+        RustString string = new RustString(checked(vec.capacity()));
+        System.arraycopy(bytes, 0, string.data, 0, count);
+        string.length = count;
+        vec.clear();
+        vec.shrinkTo(0);
+        return Result.ok(string);
+    }
+
+    /**
+     * {@code alloc::string::String::from_utf16}: {@code fn(v: &[u16]) -> core::result::Result<String, FromUtf16Error>}.
+     */
+    @Rust(value = "#from_utf16", adapted = "an owned Rust String is a RustString; java.lang.String stands for a borrowed str")
+    public static Result<RustString, FromUtf16Error> fromUtf16(SliceU16 v) {
+        int count = (int) v.len();
+        RustString string = new RustString(checked(count));
+        for (int index = 0; index < count; ) {
+            int u = v.get(index++).unwrap();
+            if (u >= 0xD800 && u <= 0xDFFF) {
+                if (u >= 0xDC00 || index == count) return Result.err(FromUtf16Error.ERROR);
+                int u2 = v.get(index).unwrap();
+                if (u2 < 0xDC00 || u2 > 0xDFFF) return Result.err(FromUtf16Error.ERROR);
+                index++;
+                u = ((u & 0x3FF) << 10 | (u2 & 0x3FF)) + 0x10000;
+            }
+            string.push(u);
+        }
+        return Result.ok(string);
+    }
+
+    /**
+     * {@code alloc::string::String::from_utf8_lossy}: {@code fn(v: &[u8]) -> Cow<'_, str>}.
+     */
+    @Rust(value = "#from_utf8_lossy", adapted = "Rust returns a Cow, borrowed when the bytes are UTF-8 and owned otherwise; either is the text, a Java String here")
+    public static String fromUtf8Lossy(SliceU8 v) {
+        int count = (int) v.len();
+        byte[] bytes = new byte[count];
+        for (int index = 0; index < count; index++) bytes[index] = v.get(index).unwrap();
+        StringBuilder text = new StringBuilder();
+        for (int at = 0; at < count; ) {
+            Utf8Error error = Utf8Error.check(bytes, at, count);
+            if (error == null) {
+                text.append(new String(bytes, at, count - at, StandardCharsets.UTF_8));
+                break;
+            }
+            int valid = (int) error.validUpTo();
+            text.append(new String(bytes, at, valid, StandardCharsets.UTF_8)).append('�');
+            at += valid + (error.errorLen().isSome() ? (int) (long) error.errorLen().unwrap() : count - at - valid);
+        }
+        return text.toString();
+    }
+
+    /**
+     * {@code alloc::string::String::from_utf16_lossy}: {@code fn(v: &[u16]) -> String}.
+     */
+    @Rust(value = "#from_utf16_lossy", adapted = "an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return")
+    public static RustString fromUtf16Lossy(SliceU16 v) {
+        int count = (int) v.len();
+        RustString string = new RustString(0);
+        string.reserve((count + 1) / 2);
+        for (int index = 0; index < count; ) {
+            int u = v.get(index++).unwrap();
+            if (u >= 0xD800 && u <= 0xDFFF) {
+                int u2 = u < 0xDC00 && index < count ? v.get(index).unwrap() : 0;
+                if (u2 >= 0xDC00 && u2 <= 0xDFFF) {
+                    index++;
+                    u = ((u & 0x3FF) << 10 | (u2 & 0x3FF)) + 0x10000;
+                } else {
+                    u = 0xFFFD;
+                }
+            }
+            string.push(u);
+        }
+        return string;
     }
 
     /**

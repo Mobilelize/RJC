@@ -728,7 +728,8 @@ NATIVE_WALKS = {"VecDequeIter": "std::collections::vec_deque::Iter<'_, {0}>",
                    for prefix, module in (("BTreeMap", "btree_map"), ("HashMap", "hash_map")) for name in ("Iter", "Keys", "Values")}}
 # A Drain has no Default: only a borrow of a collection makes one. A local of it starts without a
 # value (NativeIr.RustValue.ASSIGNED for its initial value), and rustc checks it is assigned before use, as javac does.
-NATIVE_DRAINS = {"VecDequeDrain": "std::collections::vec_deque::Drain<'_, {0}>",
+NATIVE_DRAINS = {"VecDrain": "std::vec::Drain<'_, {0}>",
+                 "VecDequeDrain": "std::collections::vec_deque::Drain<'_, {0}>",
                  "BinaryHeapDrain": "std::collections::binary_heap::Drain<'_, {0}>",
                  "HashSetDrain": "std::collections::hash_set::Drain<'_, {0}>",
                  "HashMapDrain": "std::collections::hash_map::Drain<'_, {0}, {1}>"}

@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4331 | provided | has a Java counterpart (@Rust) |
+| 4357 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3896 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 7863 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 7852 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2791 | open | stable, safe, on every target, no Java counterpart yet |
+| 2776 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -67,7 +67,10 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::collections::vec_deque::IntoIter` | 0 of 0 | 0 of 0 |
 | `alloc::collections::vec_deque::Iter` | 0 of 0 | 0 of 1 |
 | `alloc::collections::vec_deque::IterMut` | 0 of 0 | 0 of 3 |
-| `alloc::string::String` | 26 of 38 | 26 of 48 |
+| `alloc::string::Drain` | 1 of 1 | 1 of 1 |
+| `alloc::string::FromUtf16Error` | 0 of 0 | 0 of 0 |
+| `alloc::string::FromUtf8Error` | 3 of 3 | 3 of 4 |
+| `alloc::string::String` | 31 of 38 | 31 of 48 |
 | `alloc::vec::Drain` | 0 of 1 | 0 of 3 |
 | `alloc::vec::ExtractIf` | 0 of 0 | 0 of 1 |
 | `alloc::vec::IntoIter` | 2 of 2 | 2 of 3 |
@@ -150,6 +153,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::slice::SplitNMut` | 0 of 0 | 0 of 0 |
 | `core::slice::Windows` | 0 of 0 | 0 of 0 |
 | `core::str::ParseBoolError` | 0 of 0 | 0 of 0 |
+| `core::str::Utf8Error` | 2 of 2 | 2 of 2 |
 | `core::sync::atomic::AtomicBool` | 13 of 17 | 13 of 22 |
 | `core::sync::atomic::AtomicI16` | 16 of 20 | 16 of 25 |
 | `core::sync::atomic::AtomicI32` | 16 of 20 | 16 of 25 |
@@ -1954,12 +1958,24 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::vec_deque::IntoIter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::vec_deque::Iter` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::collections::vec_deque::IterMut` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `alloc::string::Drain` | `dev.rjc.rust.alloc.string.StringDrain` | adapted: the chars leave the String when the Drain is made, which Rust does when it is dropped; nothing can read the String in between |
+| `alloc::string::Drain::as_str` | `dev.rjc.rust.alloc.string.StringDrain.asStr` |  |
+| `alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
+| `alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
+| `alloc::string::FromUtf8Error::as_bytes` | `dev.rjc.rust.alloc.string.FromUtf8Error.asBytes` |  |
+| `alloc::string::FromUtf8Error::into_bytes` | `dev.rjc.rust.alloc.string.FromUtf8Error.intoBytes` |  |
+| `alloc::string::FromUtf8Error::utf8_error` | `dev.rjc.rust.alloc.string.FromUtf8Error.utf8Error` |  |
 | `alloc::string::String` | `dev.rjc.rust.alloc.string.RustString` |  |
 | `alloc::string::String::as_bytes` | `dev.rjc.rust.alloc.string.RustString.asBytes` |  |
 | `alloc::string::String::as_str` | `dev.rjc.rust.alloc.string.RustString.asStr` |  |
 | `alloc::string::String::capacity` | `dev.rjc.rust.alloc.string.RustString.capacity` |  |
 | `alloc::string::String::clear` | `dev.rjc.rust.alloc.string.RustString.clear` |  |
+| `alloc::string::String::drain` | `dev.rjc.rust.alloc.string.RustString.drain` | adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one; the chars leave the String at once, as they have when Rust drops the Drain |
 | `alloc::string::String::extend_from_within` | `dev.rjc.rust.alloc.string.RustString.extendFromWithin` | adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
+| `alloc::string::String::from_utf16` | `dev.rjc.rust.alloc.string.RustString.fromUtf16` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str |
+| `alloc::string::String::from_utf16_lossy` | `dev.rjc.rust.alloc.string.RustString.fromUtf16Lossy` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
+| `alloc::string::String::from_utf8` | `dev.rjc.rust.alloc.string.RustString.fromUtf8` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str; Rust moves the Vec into the String, here its bytes are copied into a buffer of its capacity and the Vec is left empty |
+| `alloc::string::String::from_utf8_lossy` | `dev.rjc.rust.alloc.string.RustString.fromUtf8Lossy` | adapted: Rust returns a Cow, borrowed when the bytes are UTF-8 and owned otherwise; either is the text, a Java String here |
 | `alloc::string::String::insert` | `dev.rjc.rust.alloc.string.RustString.insert` |  |
 | `alloc::string::String::insert_str` | `dev.rjc.rust.alloc.string.RustString.insertStr` |  |
 | `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` |  |
@@ -2559,6 +2575,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.char_.ParseCharError.clone` | part: core::char::ParseCharError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.num.ParseFloatError.clone` | part: core::num::ParseFloatError |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | part: core::str::ParseBoolError |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | part: core::str::Utf8Error |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | part: core::time::Duration |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | part: f32 |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F64.clone` | part: f64 |
@@ -2859,6 +2876,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.cmp.Ordering.eq` | part: core::cmp::Ordering |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.num.ParseFloatError.eq` | part: core::num::ParseFloatError |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | part: core::str::ParseBoolError |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | part: core::str::Utf8Error |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | part: core::time::Duration |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F32.eq` | part: f32 |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F64.eq` | part: f64 |
@@ -2946,6 +2964,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.cmp.Ordering.ne` | part: core::cmp::Ordering |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.num.ParseFloatError.ne` | part: core::num::ParseFloatError |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.ParseBoolError.ne` | part: core::str::ParseBoolError |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.Utf8Error.ne` | part: core::str::Utf8Error |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.Duration.ne` | part: core::time::Duration |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F32.ne` | part: f32 |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F64.ne` | part: f64 |
@@ -3572,6 +3591,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIntoIter.nextBack` | part: result::IntoIter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIter.nextBack` | part: result::Iter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIterMut.nextBack` | part: result::IterMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.string.StringDrain.nextBack` | part: string::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | part: vec::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecSplice.nextBack` | part: vec::Splice |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.nextBack` | part: vec_deque::Drain |
@@ -4444,6 +4464,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIntoIter.next` | part: result::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIter.next` | part: result::Iter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIterMut.next` | part: result::IterMut |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.string.StringDrain.next` | part: string::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | part: vec::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | part: vec::ExtractIf |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecSplice.next` | part: vec::Splice |
@@ -4727,6 +4748,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIntoIter.sizeHint` | part: result::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIter.sizeHint` | part: result::Iter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIterMut.sizeHint` | part: result::IterMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.string.StringDrain.sizeHint` | part: string::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecDrain.sizeHint` | part: vec::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecExtractIf.sizeHint` | part: vec::ExtractIf |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecSplice.sizeHint` | part: vec::Splice |
@@ -6314,6 +6336,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U8.fromStr` | part: u8 |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.USize.fromStr` | part: usize |
 | `core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
+| `core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `core::str::Utf8Error::error_len` | `dev.rjc.rust.core.str.Utf8Error.errorLen` |  |
+| `core::str::Utf8Error::valid_up_to` | `dev.rjc.rust.core.str.Utf8Error.validUpTo` |  |
 | `core::sync::atomic::AtomicBool` | `dev.rjc.rust.core.sync.atomic.AtomicBool` |  |
 | `core::sync::atomic::AtomicBool::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchange` |  |
 | `core::sync::atomic::AtomicBool::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchangeWeak` | adapted: Rust may fail spuriously; here it fails only when the value differs, which Rust allows |
@@ -7355,6 +7380,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::clone::Clone for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::clone::Clone for core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
+| `impl core::clone::Clone for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::clone::Clone for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
 | `impl core::clone::Clone for f32` | `dev.rjc.rust.primitive.F32` |  |
 | `impl core::clone::Clone for f64` | `dev.rjc.rust.primitive.F64` |  |
@@ -7478,6 +7504,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::cmp::PartialEq for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::cmp::PartialEq for core::ops::RangeInclusive<Idx>` | `dev.rjc.rust.core.ops.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::cmp::PartialEq for core::str::ParseBoolError` | `dev.rjc.rust.core.str.ParseBoolError` |  |
+| `impl core::cmp::PartialEq for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::cmp::PartialEq for core::time::Duration` | `dev.rjc.rust.core.time.Duration` |  |
 | `impl core::cmp::PartialEq for f32` | `dev.rjc.rust.primitive.F32` |  |
 | `impl core::cmp::PartialEq for f64` | `dev.rjc.rust.primitive.F64` |  |
@@ -7800,6 +7827,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::default::Default for u64` | `dev.rjc.rust.primitive.U64` |  |
 | `impl core::default::Default for u8` | `dev.rjc.rust.primitive.U8` |  |
 | `impl core::default::Default for usize` | `dev.rjc.rust.primitive.USize` |  |
+| `impl core::fmt::Debug for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
+| `impl core::fmt::Debug for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
+| `impl core::fmt::Debug for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
+| `impl core::fmt::Display for alloc::string::FromUtf16Error` | `dev.rjc.rust.alloc.string.FromUtf16Error` |  |
+| `impl core::fmt::Display for alloc::string::FromUtf8Error` | `dev.rjc.rust.alloc.string.FromUtf8Error` |  |
+| `impl core::fmt::Display for core::str::Utf8Error` | `dev.rjc.rust.core.str.Utf8Error` |  |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -7823,6 +7856,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::IterMut<'a, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::string::Drain<'_>` | `dev.rjc.rust.alloc.string.StringDrain` | adapted: the chars leave the String when the Drain is made, which Rust does when it is dropped; nothing can read the String in between |
 | `impl core::iter::DoubleEndedIterator for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterF32` | adapted: Java has no associated type: the item is the boxed element type |
 | `impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterF64` | adapted: Java has no associated type: the item is the boxed element type |
@@ -8047,6 +8081,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::FusedIterator for alloc::collections::vec_deque::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::FusedIterator for alloc::collections::vec_deque::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::FusedIterator for alloc::collections::vec_deque::IterMut<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::string::Drain<'_>` | `dev.rjc.rust.alloc.string.StringDrain` | adapted: the chars leave the String when the Drain is made, which Rust does when it is dropped; nothing can read the String in between |
 | `impl core::iter::FusedIterator for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::FusedIterator for core::iter::Chain<A, B>` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `impl core::iter::FusedIterator for core::iter::Cloned<I>` | `dev.rjc.rust.core.iter.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -8226,6 +8261,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `impl core::iter::Iterator for alloc::collections::vec_deque::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::collections::vec_deque::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::collections::vec_deque::IterMut<'a, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::string::Drain<'_>` | `dev.rjc.rust.alloc.string.StringDrain` | adapted: the chars leave the String when the Drain is made, which Rust does when it is dropped; nothing can read the String in between |
 | `impl core::iter::Iterator for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::vec::ExtractIf<'_, T, F, A>` | `dev.rjc.rust.alloc.vec.VecExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `impl core::iter::Iterator for alloc::vec::IntoIter<T, A>` | `dev.rjc.rust.alloc.vec.IntoIterF32` | adapted: Java has no associated type: the item is the boxed element type |
@@ -13416,11 +13452,20 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::collections::btree_map::VacantEntry::insert_entry` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapVacantEntry.insertEntry` | `BTreeMapOccupiedEntry<K, V>(V)` | `BTreeMapOccupiedEntry<K,V>(V)` | same |
 | `alloc::collections::btree_map::VacantEntry::into_key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapVacantEntry.intoKey` | `K()` | `K()` | same |
 | `alloc::collections::btree_map::VacantEntry::key` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapVacantEntry.key` | `K()` | `K()` | same |
+| `alloc::string::Drain::as_str` | `dev.rjc.rust.alloc.string.StringDrain.asStr` | `String()` | `String()` | same |
+| `alloc::string::FromUtf8Error::as_bytes` | `dev.rjc.rust.alloc.string.FromUtf8Error.asBytes` | `SliceU8()` | `SliceU8()` | same |
+| `alloc::string::FromUtf8Error::into_bytes` | `dev.rjc.rust.alloc.string.FromUtf8Error.intoBytes` | `VecU8()` | `VecU8()` | same |
+| `alloc::string::FromUtf8Error::utf8_error` | `dev.rjc.rust.alloc.string.FromUtf8Error.utf8Error` | `Utf8Error()` | `Utf8Error()` | same |
 | `alloc::string::String::as_bytes` | `dev.rjc.rust.alloc.string.RustString.asBytes` | `SliceU8()` | `SliceU8()` | same |
 | `alloc::string::String::as_str` | `dev.rjc.rust.alloc.string.RustString.asStr` | `String()` | `String()` | same |
 | `alloc::string::String::capacity` | `dev.rjc.rust.alloc.string.RustString.capacity` | `long()` | `long()` | same |
 | `alloc::string::String::clear` | `dev.rjc.rust.alloc.string.RustString.clear` | `void()` | `void()` | same |
+| `alloc::string::String::drain` | `dev.rjc.rust.alloc.string.RustString.drain` | `StringDrain(R)` | `StringDrain(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
 | `alloc::string::String::extend_from_within` | `dev.rjc.rust.alloc.string.RustString.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
+| `alloc::string::String::from_utf16` | `dev.rjc.rust.alloc.string.RustString.fromUtf16` | `Result<String, FromUtf16Error>(SliceU16)` | `Result<RustString,FromUtf16Error>(SliceU16)` | differs, stated |
+| `alloc::string::String::from_utf16_lossy` | `dev.rjc.rust.alloc.string.RustString.fromUtf16Lossy` | `String(SliceU16)` | `RustString(SliceU16)` | differs, stated |
+| `alloc::string::String::from_utf8` | `dev.rjc.rust.alloc.string.RustString.fromUtf8` | `Result<String, FromUtf8Error>(VecU8)` | `Result<RustString,FromUtf8Error>(VecU8)` | differs, stated |
+| `alloc::string::String::from_utf8_lossy` | `dev.rjc.rust.alloc.string.RustString.fromUtf8Lossy` | `no rule: Cow: no Java class is tagged for this Rust type` | `String(SliceU8)` | differs, stated |
 | `alloc::string::String::insert` | `dev.rjc.rust.alloc.string.RustString.insert` | `void(long, int)` | `void(long, int)` | same |
 | `alloc::string::String::insert_str` | `dev.rjc.rust.alloc.string.RustString.insertStr` | `void(long, String)` | `void(long, String)` | same |
 | `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` | `VecU8()` | `VecU8()` | same |
@@ -13985,6 +14030,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.RangeU8.clone` | `RangeU8()` | `RangeU8()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.ops.RangeUSize.clone` | `RangeUSize()` | `RangeUSize()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.str.ParseBoolError.clone` | `ParseBoolError()` | `ParseBoolError()` | same |
+| `core::clone::Clone::clone` | `dev.rjc.rust.core.str.Utf8Error.clone` | `Utf8Error()` | `Utf8Error()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.core.time.Duration.clone` | `Duration()` | `Duration()` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F32.clone` | `float(float)` | `float(float)` | same |
 | `core::clone::Clone::clone` | `dev.rjc.rust.primitive.F64.clone` | `double(double)` | `double(double)` | same |
@@ -14281,6 +14327,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.RangeU8.eq` | `boolean(RangeU8)` | `boolean(RangeU8)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.ops.RangeUSize.eq` | `boolean(RangeUSize)` | `boolean(RangeUSize)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.ParseBoolError.eq` | `boolean(ParseBoolError)` | `boolean(ParseBoolError)` | same |
+| `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.str.Utf8Error.eq` | `boolean(Utf8Error)` | `boolean(Utf8Error)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.core.time.Duration.eq` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F32.eq` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialEq::eq` | `dev.rjc.rust.primitive.F64.eq` | `boolean(double, double)` | `boolean(double, double)` | same |
@@ -14368,6 +14415,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.RangeU8.ne` | `boolean(RangeU8)` | `boolean(RangeU8)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.ops.RangeUSize.ne` | `boolean(RangeUSize)` | `boolean(RangeUSize)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.ParseBoolError.ne` | `boolean(ParseBoolError)` | `boolean(ParseBoolError)` | same |
+| `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.str.Utf8Error.ne` | `boolean(Utf8Error)` | `boolean(Utf8Error)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.core.time.Duration.ne` | `boolean(Duration)` | `boolean(Duration)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F32.ne` | `boolean(float, float)` | `boolean(float, float)` | same |
 | `core::cmp::PartialEq::ne` | `dev.rjc.rust.primitive.F64.ne` | `boolean(double, double)` | `boolean(double, double)` | same |
@@ -14920,6 +14968,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.string.StringDrain.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF32.nextBack` | `Option<Float>()` | `Option<Float>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF64.nextBack` | `Option<Double>()` | `Option<Double>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterI16.nextBack` | `Option<Short>()` | `Option<Short>()` | same |
@@ -15739,6 +15788,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.string.StringDrain.next` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterF32.next` | `Option<Float>()` | `Option<Float>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterF64.next` | `Option<Double>()` | `Option<Double>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterI16.next` | `Option<Short>()` | `Option<Short>()` | same |
@@ -16023,6 +16073,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.string.StringDrain.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterF32.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterF64.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.IntoIterI16.sizeHint` | `Tuple2<Long, Option<Long>>()` | `Tuple2<Long,Option<Long>>()` | same |
@@ -17562,6 +17613,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U64.fromStr` | `Result<Long, ParseIntError>(String)` | `Result<Long,ParseIntError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.U8.fromStr` | `Result<Byte, ParseIntError>(String)` | `Result<Byte,ParseIntError>(String)` | same |
 | `core::str::FromStr::from_str` | `dev.rjc.rust.primitive.USize.fromStr` | `Result<Long, ParseIntError>(String)` | `Result<Long,ParseIntError>(String)` | same |
+| `core::str::Utf8Error::error_len` | `dev.rjc.rust.core.str.Utf8Error.errorLen` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::str::Utf8Error::valid_up_to` | `dev.rjc.rust.core.str.Utf8Error.validUpTo` | `long()` | `long()` | same |
 | `core::sync::atomic::AtomicBool::compare_exchange` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchange` | `Result<Boolean, Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | `Result<Boolean,Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicBool::compare_exchange_weak` | `dev.rjc.rust.core.sync.atomic.AtomicBool.compareExchangeWeak` | `Result<Boolean, Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | `Result<Boolean,Boolean>(boolean, boolean, AtomicOrdering, AtomicOrdering)` | same |
 | `core::sync::atomic::AtomicBool::fetch_and` | `dev.rjc.rust.core.sync.atomic.AtomicBool.fetchAnd` | `boolean(boolean, AtomicOrdering)` | `boolean(boolean, AtomicOrdering)` | same |
@@ -20920,7 +20973,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1461 exactly and 3323 with notes; 15101 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1470 exactly and 3324 with notes; 15091 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

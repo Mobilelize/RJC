@@ -2569,7 +2569,7 @@ class Member:
 
     def wrapper(self):
         names = set(self.generics)
-        parameters, arguments = [], []
+        parameters, arguments, borrowed = [], [], []
         for index, (kind, by_reference, _) in enumerate(self.inputs(self.self_rust, True)):
             parsed = rust_signature.parse_type(kind, names)
             parameters.append(f"a{index}: &str" if kind == "str" else f"a{index}: {carrier_type(parsed)}")
@@ -2577,17 +2577,28 @@ class Member:
                 else f"(a{index} as {kind})"
             if kind == CHAR:        # an int that is no char is refused, as the JVM body refuses it
                 value = f'char::from_u32(a{index} as u32).expect("the int is not a Unicode scalar value")'
+            if self.sum and index == 0 and by_reference:
+                # &self of an Option or Result: native code passes a value whose payload is Copy by
+                # value and one that owns its payload (a String) as &mut; Borrow takes either, and
+                # rustc infers the Self type from the one impl that applies.
+                parameters[-1] = "a0: A0"
+                borrowed.append(f"A0: core::borrow::Borrow<{carrier_type(parsed)}>")
+                arguments.append("core::borrow::Borrow::borrow(&a0)")
+                continue
             arguments.append(("&" if by_reference else "") + value)
         result = rust_signature.parse_type(re.sub(r"\bSelf\b", self.self_rust, self.bind(self.signature.result.text)), names)
         debug = [clause.split(":")[0] for clause in self.signature.where if clause.endswith("fmt::Debug")]
-        generics = [f"{name}: core::fmt::Debug" if name in debug else name for name in self.generics]
+        generics = [f"{name}: core::fmt::Debug" if name in debug else name for name in self.generics] + borrowed
         body = carried(f"{self.rust_path()}({', '.join(arguments)})", result)
         return ("#[allow(deprecated)]\n" if self.deprecated else "") \
             + wrapper(self.rust_name(), generics, parameters, carrier_type(result), body, self.fallible)
 
     def row(self):
+        # An Option or Result method that takes self moves the value: one that owns its payload
+        # is then passed by value, and rustc refuses a later use, as Rust does.
+        moves = bool(self.sum) and self.signature.receiver == "self"
         return Row(f"{self.package}.{self.java_class}", self.translation.name, len(self.translation.parameters),
-                   not self.translation.static, self.fallible, self.rust_name(), self.wrapper())
+                   not self.translation.static, self.fallible, self.rust_name(), self.wrapper(), moves)
 
     # -- the native example: entries that reduce a result to primitives --
 

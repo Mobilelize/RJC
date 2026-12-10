@@ -28,8 +28,15 @@ import dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter;
 import dev.rjc.rust.alloc.collections.linked_list.LinkedListIter;
 import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter;
 import dev.rjc.rust.std.collections.hash_set.HashSetIter;
+import dev.rjc.rust.alloc.string.FromUtf8Error;
 import dev.rjc.rust.alloc.string.RustString;
+import dev.rjc.rust.alloc.string.StringDrain;
+import dev.rjc.rust.alloc.vec.VecDrain;
 import dev.rjc.rust.alloc.vec.VecI32;
+import dev.rjc.rust.alloc.vec.VecU16;
+import dev.rjc.rust.alloc.vec.VecU8;
+import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.core.str.Utf8Error;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.std.collections.HashMapI64;
 import dev.rjc.rust.std.collections.HashSetI64;
@@ -541,6 +548,28 @@ public final class RustCollections {
             }
         }
         sum = sum * 17 + deque.len();
+        VecI32 vector = VecI32.withCapacity(count);
+        for (int index = 0; index < count; index++) {
+            vector.push(index * 9 - 4);
+        }
+        {
+            VecDrain<Integer> drained = vector.drain(new Tuple2<>(first, last));
+            sum = sum * 23 + drained.len();
+            Option<Integer> taken = drained.next();
+            if (taken.isSome()) {
+                sum = sum * 29 + taken.unwrap();
+                taken = drained.nextBack();
+                if (taken.isSome()) {
+                    sum = sum * 29 + taken.unwrap();
+                }
+            }
+        }
+        sum = sum * 31 + vector.len() * 100 + vector.capacity();
+        Option<Integer> kept = vector.pop();
+        while (kept.isSome()) {
+            sum = sum * 37 + kept.unwrap();
+            kept = vector.pop();
+        }
         Option<Integer> left = deque.popBack();
         while (left.isSome()) {
             sum = sum * 19 + left.unwrap();
@@ -670,5 +699,212 @@ public final class RustCollections {
             entry = fromMap.next();
         }
         return sum * 31 + heapSum * 1009 + hashedSum * 17 + mapSum * 13 + (long) (listSum * 1024);
+    }
+
+    /**
+     * String::drain over a byte range of a text with one-, two- and three-byte chars: Rust panics
+     * when an end is past the length or inside a char. The Drain is dropped at the end of its
+     * block, and the String is read after it.
+     */
+    public static long drainText(int count, int startKind, long start, int endKind, long end) {
+        Bound<Long> first = Bound.unbounded();
+        if (startKind == 0) {
+            first = Bound.included(start);
+        } else if (startKind == 1) {
+            first = Bound.excluded(start);
+        }
+        Bound<Long> last = Bound.unbounded();
+        if (endKind == 0) {
+            last = Bound.included(end);
+        } else if (endKind == 1) {
+            last = Bound.excluded(end);
+        }
+        RustString text = RustString.new_();
+        for (int index = 0; index < count; index++) {
+            text.push(index % 3 == 0 ? 0xE9 : index % 3 == 1 ? 0x61 + index : 0x20AC);
+        }
+        long sum = 0;
+        {
+            StringDrain drained = text.drain(new Tuple2<>(first, last));
+            Option<Integer> c = drained.next();
+            while (c.isSome()) {
+                sum = sum * 31 + c.unwrap();
+                c = drained.nextBack();
+            }
+        }
+        return sum * 1000 + text.len() * 10 + text.capacity();
+    }
+
+    /**
+     * String::replace_range with a shorter, an empty and a longer text: the capacity after it
+     * shows Rust's growth rule, which native code reserves before the call.
+     */
+    public static long replaceText(int count, int startKind, long start, int endKind, long end, int which) {
+        Bound<Long> first = Bound.unbounded();
+        if (startKind == 0) {
+            first = Bound.included(start);
+        } else if (startKind == 1) {
+            first = Bound.excluded(start);
+        }
+        Bound<Long> last = Bound.unbounded();
+        if (endKind == 0) {
+            last = Bound.included(end);
+        } else if (endKind == 1) {
+            last = Bound.excluded(end);
+        }
+        RustString text = RustString.new_();
+        for (int index = 0; index < count; index++) {
+            text.push(index % 3 == 0 ? 0xE9 : index % 3 == 1 ? 0x61 + index : 0x20AC);
+        }
+        if (which == 0) {
+            text.replaceRange(new Tuple2<>(first, last), "x");
+        } else if (which == 1) {
+            text.replaceRange(new Tuple2<>(first, last), "");
+        } else {
+            text.replaceRange(new Tuple2<>(first, last), "\u00e9t\u00e9 \u20ac and a longer tail of text");
+        }
+        long sum = text.len() * 1000 + text.capacity();
+        Option<Integer> c = text.pop();
+        while (c.isSome()) {
+            sum = sum * 31 + c.unwrap();
+            c = text.pop();
+        }
+        return sum;
+    }
+
+    /**
+     * String::from_utf16_lossy over units that mix plain chars, surrogate pairs and lone
+     * surrogates: each lone one is U+FFFD. The capacity shows Rust's growth (a reserve of half
+     * the units, then a push per char).
+     */
+    public static long utf16(int count, int seed) {
+        VecU16 units = VecU16.withCapacity(0);
+        for (int index = 0; index < count; index++) {
+            int kind = (index * 7 + seed) % 5;
+            if (kind == 0) {
+                units.push((char) (0x61 + index));
+            } else if (kind == 1) {
+                units.push((char) 0xD83D);
+                units.push((char) 0xDE00);
+            } else if (kind == 2) {
+                units.push((char) (0xD800 + seed));
+            } else if (kind == 3) {
+                units.push((char) 0xDC00);
+            } else {
+                units.push((char) 0x20AC);
+            }
+        }
+        RustString text = RustString.fromUtf16Lossy(units.asSlice());
+        long sum = text.len() * 1000 + text.capacity();
+        Option<Integer> c = text.pop();
+        while (c.isSome()) {
+            sum = sum * 31 + c.unwrap();
+            c = text.pop();
+        }
+        return sum;
+    }
+
+    /**
+     * String::from_utf8 over bytes that are UTF-8 or break it at a chosen place: the String keeps
+     * the Vec's capacity; the error tells where and how, and gives the bytes back. The Result
+     * owns a String or the bytes, so it is lent to isOk and moved by unwrap, as in Rust.
+     */
+    public static long utf8(int count, int seed) {
+        VecU8 bytes = VecU8.withCapacity(count * 4 + seed);
+        for (int index = 0; index < count; index++) {
+            int kind = (index * 3 + seed) % 4;
+            if (kind == 0) {
+                bytes.push((byte) (0x61 + index % 26));
+            } else if (kind == 1) {
+                bytes.push((byte) 0xC3);
+                bytes.push((byte) 0xA9);
+            } else if (kind == 2) {
+                bytes.push((byte) 0xE2);
+                bytes.push((byte) 0x82);
+                bytes.push((byte) 0xAC);
+            } else {
+                bytes.push((byte) 0xF0);
+                bytes.push((byte) 0x9F);
+                bytes.push((byte) 0x98);
+                bytes.push((byte) 0x80);
+            }
+        }
+        if (seed == 1) {
+            bytes.push((byte) 0xFF);
+        } else if (seed == 2) {
+            bytes.push((byte) 0xE2);
+            bytes.push((byte) 0x82);
+        } else if (seed == 3) {
+            bytes.push((byte) 0xF0);
+            bytes.push((byte) 0x41);
+        } else if (seed == 4) {
+            bytes.push((byte) 0xED);
+            bytes.push((byte) 0xA0);
+            bytes.push((byte) 0x80);
+        }
+        Result<RustString, FromUtf8Error> converted = RustString.fromUtf8(bytes);
+        if (converted.isOk()) {
+            RustString text = converted.unwrap();
+            long sum = text.len() * 1000 + text.capacity();
+            Option<Integer> c = text.pop();
+            while (c.isSome()) {
+                sum = sum * 31 + c.unwrap();
+                c = text.pop();
+            }
+            return sum;
+        }
+        FromUtf8Error error = converted.unwrapErr();
+        Utf8Error where = error.utf8Error();
+        long sum = -(where.validUpTo() * 100 + where.errorLen().unwrapOr(9L) * 10) - error.asBytes().len() * 100000;
+        VecU8 back = error.intoBytes();
+        return sum - back.capacity() * 10000000L - back.len();
+    }
+
+    /** A bound of a range, chosen by kind: a helper that returns a Rust value (Copy, by value). */
+    private static Bound<Long> bound(int kind, long value) {
+        if (kind == 0) {
+            return Bound.included(value);
+        }
+        if (kind == 1) {
+            return Bound.excluded(value);
+        }
+        return Bound.unbounded();
+    }
+
+    /** Fills a vector the caller owns: the helper borrows it, and its pushes are the caller's. */
+    private static void fill(VecI32 values, int count) {
+        for (int index = 0; index < count; index++) {
+            values.push(index * 5 - 7);
+        }
+    }
+
+    /** Empties a vector from the back, folding its elements; the caller sees it empty. */
+    private static long drainBack(VecI32 values) {
+        long sum = 0;
+        Option<Integer> popped = values.pop();
+        while (popped.isSome()) {
+            sum = sum * 3 + popped.unwrap();
+            popped = values.pop();
+        }
+        return sum;
+    }
+
+    /** The first element, or none: a Copy Option returned by value. */
+    private static Option<Integer> head(VecI32 values) {
+        return values.asSlice().first();
+    }
+
+    /**
+     * Helpers that take and return Rust library values: Bounds by value, the vector lent to
+     * each helper, an Option returned.
+     */
+    public static long helpers(int count, int startKind, long start, int endKind, long end) {
+        VecI32 values = VecI32.withCapacity(0);
+        fill(values, count);
+        values.extendFromWithin(new Tuple2<>(bound(startKind, start), bound(endKind, end)));
+        long length = values.len();
+        long first = head(values).unwrapOr(-1000);
+        long sum = drainBack(values);
+        return sum * 1000 + length * 100 + first + values.len() * 7 + values.capacity();
     }
 }

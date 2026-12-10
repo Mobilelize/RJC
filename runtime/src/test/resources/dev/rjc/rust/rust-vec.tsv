@@ -5729,6 +5729,70 @@ String::replace_range	12:a😀b,I3_I2,é😀	panic
 String::replace_range	12:a😀b,I3_I9,	panic
 String::replace_range	12:a😀b,I3_I9,x	panic
 String::replace_range	12:a😀b,I3_I9,é😀	panic
+String::drain	0:,U_U	0/0|||~0~
+String::drain	0:,U_E3	panic
+String::drain	0:,U_I2	panic
+String::drain	0:,U_I9	panic
+String::drain	0:,I1_U	panic
+String::drain	0:,I1_E3	panic
+String::drain	0:,I1_I2	panic
+String::drain	0:,I1_I9	panic
+String::drain	0:,E1_U	panic
+String::drain	0:,E1_E3	panic
+String::drain	0:,E1_I2	panic
+String::drain	0:,E1_I9	panic
+String::drain	0:,I3_U	panic
+String::drain	0:,I3_E3	panic
+String::drain	0:,I3_I2	panic
+String::drain	0:,I3_I9	panic
+String::drain	1:a,U_U	1/1|97||~1~
+String::drain	1:a,U_E3	panic
+String::drain	1:a,U_I2	panic
+String::drain	1:a,U_I9	panic
+String::drain	1:a,I1_U	0/0|||~1~a
+String::drain	1:a,I1_E3	panic
+String::drain	1:a,I1_I2	panic
+String::drain	1:a,I1_I9	panic
+String::drain	1:a,E1_U	panic
+String::drain	1:a,E1_E3	panic
+String::drain	1:a,E1_I2	panic
+String::drain	1:a,E1_I9	panic
+String::drain	1:a,I3_U	panic
+String::drain	1:a,I3_E3	panic
+String::drain	1:a,I3_I2	panic
+String::drain	1:a,I3_I9	panic
+String::drain	6:héllo,U_U	2/6|104|éllo|111;108;108;233~6~
+String::drain	6:héllo,U_E3	1/3|104|é|233~6~llo
+String::drain	6:héllo,U_I2	1/3|104|é|233~6~llo
+String::drain	6:héllo,U_I9	panic
+String::drain	6:héllo,I1_U	2/5|233|llo|111;108;108~6~h
+String::drain	6:héllo,I1_E3	1/2|233||~6~hllo
+String::drain	6:héllo,I1_I2	1/2|233||~6~hllo
+String::drain	6:héllo,I1_I9	panic
+String::drain	6:héllo,E1_U	panic
+String::drain	6:héllo,E1_E3	panic
+String::drain	6:héllo,E1_I2	panic
+String::drain	6:héllo,E1_I9	panic
+String::drain	6:héllo,I3_U	1/3|108|lo|111;108~6~hé
+String::drain	6:héllo,I3_E3	0/0|||~6~héllo
+String::drain	6:héllo,I3_I2	0/0|||~6~héllo
+String::drain	6:héllo,I3_I9	panic
+String::drain	12:a😀b,U_U	2/6|97|😀b|98;128512~12~
+String::drain	12:a😀b,U_E3	panic
+String::drain	12:a😀b,U_I2	panic
+String::drain	12:a😀b,U_I9	panic
+String::drain	12:a😀b,I1_U	2/5|128512|b|98~12~a
+String::drain	12:a😀b,I1_E3	panic
+String::drain	12:a😀b,I1_I2	panic
+String::drain	12:a😀b,I1_I9	panic
+String::drain	12:a😀b,E1_U	panic
+String::drain	12:a😀b,E1_E3	panic
+String::drain	12:a😀b,E1_I2	panic
+String::drain	12:a😀b,E1_I9	panic
+String::drain	12:a😀b,I3_U	panic
+String::drain	12:a😀b,I3_E3	panic
+String::drain	12:a😀b,I3_I2	panic
+String::drain	12:a😀b,I3_I9	panic
 String::as_str	0:	~0~
 String::as_str	1:a	a~1~a
 String::as_str	6:héllo	héllo~6~héllo
@@ -5741,6 +5805,74 @@ String::into_bytes	0:	0~[]
 String::into_bytes	1:a	1~[97]
 String::into_bytes	6:héllo	6~[104, 195, 169, 108, 108, 111]
 String::into_bytes	12:a😀b	12~[97, 240, 159, 152, 128, 98]
+String::from_utf8	-	ok 3~
+String::from_utf8	61:62:63	ok 6~abc
+String::from_utf8	c3:a9	ok 5~é
+String::from_utf8	e2:82:ac	ok 6~€
+String::from_utf8	f0:9f:98:80	ok 7~😀
+String::from_utf8	80	err invalid utf-8 sequence of 1 bytes from index 0|FromUtf8Error { bytes: [128], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }|0|Some(1)|[128]|4
+String::from_utf8	c0:80	err invalid utf-8 sequence of 1 bytes from index 0|FromUtf8Error { bytes: [192, 128], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }|0|Some(1)|[192, 128]|5
+String::from_utf8	c2	err incomplete utf-8 byte sequence from index 0|FromUtf8Error { bytes: [194], error: Utf8Error { valid_up_to: 0, error_len: None } }|0|None|[194]|4
+String::from_utf8	e2:82	err incomplete utf-8 byte sequence from index 0|FromUtf8Error { bytes: [226, 130], error: Utf8Error { valid_up_to: 0, error_len: None } }|0|None|[226, 130]|5
+String::from_utf8	e0:80:80	err invalid utf-8 sequence of 1 bytes from index 0|FromUtf8Error { bytes: [224, 128, 128], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }|0|Some(1)|[224, 128, 128]|6
+String::from_utf8	e0:a0:80	ok 6~ࠀ
+String::from_utf8	ed:a0:80	err invalid utf-8 sequence of 1 bytes from index 0|FromUtf8Error { bytes: [237, 160, 128], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }|0|Some(1)|[237, 160, 128]|6
+String::from_utf8	ed:9f:bf	ok 6~퟿
+String::from_utf8	f4:90:80:80	err invalid utf-8 sequence of 1 bytes from index 0|FromUtf8Error { bytes: [244, 144, 128, 128], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }|0|Some(1)|[244, 144, 128, 128]|7
+String::from_utf8	f4:8f:bf:bf	ok 7~􏿿
+String::from_utf8	f5	err invalid utf-8 sequence of 1 bytes from index 0|FromUtf8Error { bytes: [245], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }|0|Some(1)|[245]|4
+String::from_utf8	f0:9f:98	err incomplete utf-8 byte sequence from index 0|FromUtf8Error { bytes: [240, 159, 152], error: Utf8Error { valid_up_to: 0, error_len: None } }|0|None|[240, 159, 152]|6
+String::from_utf8	f0:9f:41	err invalid utf-8 sequence of 2 bytes from index 0|FromUtf8Error { bytes: [240, 159, 65], error: Utf8Error { valid_up_to: 0, error_len: Some(2) } }|0|Some(2)|[240, 159, 65]|6
+String::from_utf8	61:ff:62:fe	err invalid utf-8 sequence of 1 bytes from index 1|FromUtf8Error { bytes: [97, 255, 98, 254], error: Utf8Error { valid_up_to: 1, error_len: Some(1) } }|1|Some(1)|[97, 255, 98, 254]|7
+String::from_utf8	e2:28:a1	err invalid utf-8 sequence of 1 bytes from index 0|FromUtf8Error { bytes: [226, 40, 161], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }|0|Some(1)|[226, 40, 161]|6
+String::from_utf8	61:62:63:64:65:66:67:68:69:6a:6b:6c:6d:6e:6f:70:71:c3	err incomplete utf-8 byte sequence from index 17|FromUtf8Error { bytes: [97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 195], error: Utf8Error { valid_up_to: 17, error_len: None } }|17|None|[97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 195]|21
+String::from_utf8	c3:a9:e2:82:ac:f0:9f:98:80:61	ok 13~é€😀a
+String::from_utf16	-	ok 0~
+String::from_utf16	61	ok 1~a
+String::from_utf16	e9;20ac	ok 8~é€
+String::from_utf16	d83d;de00	ok 8~😀
+String::from_utf16	d83d	err invalid utf-16: lone surrogate found|FromUtf16Error(())
+String::from_utf16	de00	err invalid utf-16: lone surrogate found|FromUtf16Error(())
+String::from_utf16	d83d;61	err invalid utf-16: lone surrogate found|FromUtf16Error(())
+String::from_utf16	61;d800;dc00;dbff;dfff	ok 10~a𐀀􏿿
+String::from_utf16	dc00;d800	err invalid utf-16: lone surrogate found|FromUtf16Error(())
+String::from_utf16	61;62;63;64;65	ok 5~abcde
+String::from_utf16	d800;d800;dc00	err invalid utf-16: lone surrogate found|FromUtf16Error(())
+String::from_utf16	41;d83d;de00;42;d83d	err invalid utf-16: lone surrogate found|FromUtf16Error(())
+String::from_utf8_lossy	-	
+String::from_utf8_lossy	61:62:63	abc
+String::from_utf8_lossy	c3:a9	é
+String::from_utf8_lossy	e2:82:ac	€
+String::from_utf8_lossy	f0:9f:98:80	😀
+String::from_utf8_lossy	80	�
+String::from_utf8_lossy	c0:80	��
+String::from_utf8_lossy	c2	�
+String::from_utf8_lossy	e2:82	�
+String::from_utf8_lossy	e0:80:80	���
+String::from_utf8_lossy	e0:a0:80	ࠀ
+String::from_utf8_lossy	ed:a0:80	���
+String::from_utf8_lossy	ed:9f:bf	퟿
+String::from_utf8_lossy	f4:90:80:80	����
+String::from_utf8_lossy	f4:8f:bf:bf	􏿿
+String::from_utf8_lossy	f5	�
+String::from_utf8_lossy	f0:9f:98	�
+String::from_utf8_lossy	f0:9f:41	�A
+String::from_utf8_lossy	61:ff:62:fe	a�b�
+String::from_utf8_lossy	e2:28:a1	�(�
+String::from_utf8_lossy	61:62:63:64:65:66:67:68:69:6a:6b:6c:6d:6e:6f:70:71:c3	abcdefghijklmnopq�
+String::from_utf8_lossy	c3:a9:e2:82:ac:f0:9f:98:80:61	é€😀a
+String::from_utf16_lossy	-	0~
+String::from_utf16_lossy	61	8~a
+String::from_utf16_lossy	e9;20ac	8~é€
+String::from_utf16_lossy	d83d;de00	8~😀
+String::from_utf16_lossy	d83d	8~�
+String::from_utf16_lossy	de00	8~�
+String::from_utf16_lossy	d83d;61	8~�a
+String::from_utf16_lossy	61;d800;dc00;dbff;dfff	16~a𐀀􏿿
+String::from_utf16_lossy	dc00;d800	8~��
+String::from_utf16_lossy	61;62;63;64;65	8~abcde
+String::from_utf16_lossy	d800;d800;dc00	8~�𐀀
+String::from_utf16_lossy	41;d83d;de00;42;d83d	16~A😀B�
 Vec<f32>::debug	0	0.0
 Vec<f32>::debug	1	1e-45
 Vec<f32>::debug	869711765	1e-7

@@ -892,6 +892,8 @@ public final class RustKernelEmitter {
             }
             if (!(element(method) instanceof ExecutableElement symbol)
                     || Primitive.from(symbol.getReturnType().getKind()) == null && !(exported && textResult(symbol))
+                            && !(!exported && (helperValue(symbol.getReturnType(), false) != null
+                                    || symbol.getReturnType().getKind() == TypeKind.VOID))
                     || !symbol.getModifiers().contains(Modifier.STATIC)
                     || !Set.of(Modifier.PUBLIC, Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL).containsAll(symbol.getModifiers())
                     || !policyAnnotationsOnly(method.getModifiers()) || !method.getTypeParameters().isEmpty()
@@ -925,8 +927,11 @@ public final class RustKernelEmitter {
             }
             boolean stableHelper = packaged && !exported && array != null;
             if (!stableHelper && parameters.stream().anyMatch(p -> Primitive.from(p.asType().getKind()) == null
-                    && RustRegionSource.SliceParameter.of(valueType(p.asType())) == null)) {
-                throw unsupported(method, "a native method takes primitives and slices of primitives (such as SliceI32, SliceMutF64)");
+                    && RustRegionSource.SliceParameter.of(valueType(p.asType())) == null
+                    && (exported || helperValue(p.asType(), true) == null))) {
+                throw unsupported(method, exported
+                        ? "a native method takes primitives and slices of primitives (such as SliceI32, SliceMutF64)"
+                        : "a native helper takes primitives, slices and Rust library values");
             }
             if (exported && parameters.size() > NativeSignature.MAX_SCALAR_PARAMETERS) {
                 throw unsupported(method, "too many native scalar parameters for the FFM binding");
@@ -940,22 +945,27 @@ public final class RustKernelEmitter {
                 var parameter = parameters.get(index);
                 Type type = stableHelper && index == array.index() ? new Slice(array.element(), true)
                         : parameter.asType().getKind().isPrimitive() ? Primitive.from(parameter.asType().getKind())
-                        : valueType(parameter.asType());
+                        : RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null || exported
+                        ? valueType(parameter.asType()) : helperValue(parameter.asType(), true);
                 names.put(parameter, new Local("arg" + index, type));
             }
             var parameterLocals = List.copyOf(names.values());
             var callees = calls.get(symbol);
             // A String result is an owned Rust String, made from the returned &str while the locals it
             // may borrow still live; the export hands its UTF-8 to the binding.
-            Type resultType = textResult(symbol) ? RustRegionSource.TEXT_RESULT : Primitive.from(symbol.getReturnType().getKind());
+            Type resultType = textResult(symbol) && exported ? RustRegionSource.TEXT_RESULT
+                    : symbol.getReturnType().getKind().isPrimitive() ? Primitive.from(symbol.getReturnType().getKind())
+                    : symbol.getReturnType().getKind() == TypeKind.VOID ? UNIT : helperValue(symbol.getReturnType(), false);
             ScalarBody body;
             if (statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
                     .allMatch(statement -> statement instanceof VariableTree local && local.getInitializer() != null)) {
                 var locals = lowerLocals(statements, names, callees);
                 var value = scalar(ret.getExpression(), names, callees);
                 var result = resultType instanceof Primitive primitive ? PrimitiveSemantics.convert(value, primitive)
-                        : RustRegionSource.ownText(value);
-                if (result == null) throw unsupported(ret, "a native method that returns a String returns a string");
+                        : resultType == RustRegionSource.TEXT_RESULT ? RustRegionSource.ownText(value)
+                        : resultType.equals(value.type()) ? value : null;
+                if (result == null) throw unsupported(ret, resultType == RustRegionSource.TEXT_RESULT
+                        ? "a native method that returns a String returns a string" : "the returned value must have the method's type");
                 var typedSignature = new Signature(resultType, parameterLocals.stream().map(Local::type).toList());
                 body = new ScalarRegion(typedSignature, parameterLocals, locals, result);
             } else {
@@ -1293,6 +1303,8 @@ public final class RustKernelEmitter {
             }
             var library = rustLibrary(expression, names, callees);
             if (library != null) return library;
+            var helper = helperCall(expression, names, callees);
+            if (helper != null) return helper;
             // `new` of a native object class in native code.
             if (expression instanceof NewClassTree creation && element(creation) instanceof ExecutableElement constructor
                     && objects.containsKey(constructor.getEnclosingElement()) && rustNames.containsKey(constructor)) {
@@ -1523,13 +1535,22 @@ public final class RustKernelEmitter {
             var rust = RustIntrinsic.TYPES.get(name);
             if (rust == null || trees.getPath(type) != null || declared.getTypeArguments().size() != type.getTypeParameters().size()) return null;
             String text = rust[0], initial = rust[1];
+            var access = RustValue.Access.valueOf(rust[2].toUpperCase(Locale.ROOT));
+            boolean unassigned = false;
             for (int index = 0; index < declared.getTypeArguments().size(); index++) {
                 var argument = valueType(declared.getTypeArguments().get(index));
                 if (argument == null) return null;
                 text = text.replace("{" + index + "}", RustRegionSource.type(argument));
-                initial = initial.replace("{" + index + "}", RustRegionSource.initial(argument));
+                if (argument instanceof RustValue value) {
+                    // A value that holds an owned value (a Result of a String) is owned too: it is
+                    // lent as &mut and moved where Rust moves it, never copied.
+                    if (access == RustValue.Access.COPY && value.owned()) access = RustValue.Access.OWNED;
+                    unassigned |= value.initial().equals(RustValue.ASSIGNED);
+                }
+                if (!unassigned) initial = initial.replace("{" + index + "}", RustRegionSource.initial(argument));
             }
-            return new RustValue(text, initial, RustValue.Access.valueOf(rust[2].toUpperCase(Locale.ROOT)));
+            // A part with no first value leaves the whole without one: the local starts unassigned.
+            return new RustValue(text, unassigned ? RustValue.ASSIGNED : initial, access);
         }
 
         /**
@@ -1555,6 +1576,24 @@ public final class RustKernelEmitter {
             var local = expression instanceof IdentifierTree || JavaScalarControlFlow.thisField(expression)
                     ? names.get(element(expression)) : null;
             return local != null && local.type() instanceof RustValue value && value.owned() ? local : null;
+        }
+
+        /**
+         * The native type of a Rust library value that a helper method (one native code calls, not
+         * an entry) takes or returns, or null. A Copy value (an Option of a primitive, a Bound, a
+         * tuple of them) is passed and returned by value, as Java passes its reference to an
+         * immutable object. An owned value (a Vec, a String) is a parameter only, lent as
+         * {@code &mut}: Java passes the reference, and the callee's changes are the caller's, as
+         * they are through the borrow; rustc refuses keeping it. An owned result is refused: Java
+         * may return the object it was given, which a borrow cannot give back. A borrowed result (a
+         * str, a slice) is refused too: its lifetime would have to be named.
+         */
+        private RustValue helperValue(TypeMirror mirror, boolean parameter) {
+            if (mirror.getKind().isPrimitive() || !(valueType(mirror) instanceof RustValue value) || value.inferred()) return null;
+            // A borrow (a str, a slice) as a result would need a lifetime the signature does not name.
+            if (value.access() == RustValue.Access.COPY && (parameter || !value.rust().startsWith("&"))) return value;
+            if (parameter && value.owned()) return new RustValue("&mut " + value.rust(), "<borrowed parameter>", RustValue.Access.REBORROW);
+            return null;
         }
 
         /** A local may hold a primitive or a Rust value, but not a box: a box could be null. */
@@ -1670,6 +1709,54 @@ public final class RustKernelEmitter {
         }
 
         private static final String INTO_ITERATOR = "dev.rjc.rust.core.iter.IntoIterator";
+
+        /**
+         * A call of a static helper method of the native sources whose result or a parameter is a
+         * Rust library value (helperValue); null for any other expression, and for a helper of
+         * primitives only, which the primitive path lowers. An owned local is lent as &mut, not
+         * read: it stays the caller's.
+         */
+        private Expr helperCall(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
+                    || !rustNames.containsKey(target) || !target.getModifiers().contains(Modifier.STATIC) || target.isVarArgs()
+                    || ofObject(target) || arrayParameter(target) != null
+                    || !(call.getMethodSelect() instanceof IdentifierTree || call.getMethodSelect() instanceof MemberSelectTree select
+                            && element(select.getExpression()) instanceof TypeElement)) return null;
+            boolean valued = !target.getReturnType().getKind().isPrimitive() && target.getReturnType().getKind() != TypeKind.VOID;
+            if (!valued && target.getReturnType().getKind() != TypeKind.VOID && target.getParameters().stream().allMatch(parameter -> parameter.asType().getKind().isPrimitive()
+                    || RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null)) return null;
+            Type result = valued ? helperValue(target.getReturnType(), false)
+                    : target.getReturnType().getKind() == TypeKind.VOID ? UNIT : Primitive.from(target.getReturnType().getKind());
+            if (result == null) throw unsupported(call, "a native helper returns a primitive, a Copy Rust value or nothing");
+            var arguments = new ArrayList<Expr>();
+            var parameters = new ArrayList<Type>();
+            var lent = new HashSet<Local>();
+            for (int index = 0; index < call.getArguments().size(); index++) {
+                var argument = call.getArguments().get(index);
+                var declared = target.getParameters().get(index).asType();
+                Expr value;
+                var primitive = Primitive.from(declared.getKind());
+                var owner = ownedLocal(argument, names);
+                if (primitive != null) {
+                    value = PrimitiveSemantics.convert(scalar(argument, names, callees), primitive);
+                } else if (owner != null) {
+                    if (!lent.add(owner)) throw unsupported(argument, "an owned Rust value is lent twice to one call");
+                    value = new Read(owner);
+                } else {
+                    value = scalar(argument, names, callees);
+                }
+                var expected = primitive != null ? primitive : RustRegionSource.SliceParameter.of(valueType(declared)) != null
+                        ? valueType(declared) : helperValue(declared, true);
+                boolean matches = expected != null && (expected.equals(value.type())
+                        || expected instanceof RustValue borrowed && borrowed.access() == RustValue.Access.REBORROW
+                                && value.type() instanceof RustValue held && ("&mut " + held.rust()).equals(borrowed.rust()));
+                if (!matches) throw unsupported(argument, "the argument must have the helper's parameter type");
+                arguments.add(value);
+                parameters.add(value.type());
+            }
+            callees.add(target);
+            return new StaticCall(rustNames.get(target), new Signature(result, parameters), arguments);
+        }
 
         /** Java's function types a Rust library function takes: the type arguments that are parameters, then the result. */
         private static final Map<String, int[]> FUNCTIONS = Map.of("java.util.function.Predicate", new int[] {0, -1},

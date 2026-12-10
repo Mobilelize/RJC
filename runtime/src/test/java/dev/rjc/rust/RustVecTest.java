@@ -2,7 +2,10 @@
 package dev.rjc.rust;
 
 import dev.rjc.rust.alloc.collections.TryReserveError;
+import dev.rjc.rust.alloc.string.FromUtf16Error;
+import dev.rjc.rust.alloc.string.FromUtf8Error;
 import dev.rjc.rust.alloc.string.RustString;
+import dev.rjc.rust.alloc.string.StringDrain;
 import dev.rjc.rust.alloc.vec.VecF32;
 import dev.rjc.rust.alloc.vec.VecF64;
 import dev.rjc.rust.alloc.vec.VecI16;
@@ -16,6 +19,7 @@ import dev.rjc.rust.alloc.vec.VecU64;
 import dev.rjc.rust.alloc.vec.VecU8;
 import dev.rjc.rust.alloc.vec.VecUSize;
 import dev.rjc.rust.core.ops.Bound;
+import dev.rjc.rust.core.str.Utf8Error;
 import dev.rjc.rust.primitive.F32;
 import dev.rjc.rust.primitive.F64;
 import dev.rjc.rust.primitive.SliceF32;
@@ -50,7 +54,7 @@ import org.junit.jupiter.api.Test;
  * throw Panic here. The expected values in rust-vec.tsv were printed by a program compiled with rustc.
  */
 class RustVecTest {
-    static final int FUNCTIONS = 316;
+    static final int FUNCTIONS = 321;
 
     @Test void everyGeneratedVecFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -799,6 +803,17 @@ class RustVecTest {
         return string.capacity() + "~" + string.asStr();
     }
 
+    private static String drained(StringDrain r) {
+        Tuple2<Long, Option<Long>> hint = r.sizeHint();
+        Option<Integer> first = r.next();
+        String rest = r.asStr();
+        StringBuilder back = new StringBuilder();
+        for (Option<Integer> c = r.nextBack(); c.isSome(); c = r.nextBack()) {
+            back.append(back.length() == 0 ? "" : ";").append(c.unwrap());
+        }
+        return hint._0() + "/" + hint._1().unwrap() + "|" + (first.isSome() ? String.valueOf(first.unwrap()) : "") + "|" + rest + "|" + back;
+    }
+
     private static Tuple2<Bound<Long>, Bound<Long>> sizes(String label) {
         String[] ends = label.split("_");
         return new Tuple2<>(sizeBound(ends[0]), sizeBound(ends[1]));
@@ -808,6 +823,33 @@ class RustVecTest {
         if (text.equals("U")) return Bound.unbounded();
         long value = Long.parseLong(text.substring(1));
         return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
+    }
+
+    private static VecU8 makeBytes(String text) {
+        String[] parts = text.equals("-") ? new String[0] : text.split(":");
+        VecU8 vec = VecU8.withCapacity(parts.length + 3);
+        for (String part : parts) vec.push((byte) Integer.parseInt(part, 16));
+        return vec;
+    }
+
+    private static SliceU16 units(String text) {
+        String[] parts = text.equals("-") ? new String[0] : text.split(";");
+        char[] values = new char[parts.length];
+        for (int index = 0; index < parts.length; index++) values[index] = (char) Integer.parseInt(parts[index], 16);
+        return new SliceU16(values, 0, values.length);
+    }
+
+    private static String fromUtf8(Result<RustString, FromUtf8Error> r) {
+        if (r.isOk()) return "ok " + state(r.unwrap());
+        FromUtf8Error e = r.unwrapErr();
+        Utf8Error u = e.utf8Error();
+        Option<Long> length = u.errorLen();
+        return "err " + e + "|" + e.debug() + "|" + u.validUpTo() + "|" + (length.isSome() ? "Some(" + length.unwrap() + ")" : "None")
+                + "|" + e.asBytes() + "|" + e.intoBytes().capacity();
+    }
+
+    private static String fromUtf16(Result<RustString, FromUtf16Error> r) {
+        return r.isOk() ? "ok " + state(r.unwrap()) : "err " + r.unwrapErr() + "|" + r.unwrapErr().debug();
     }
 
     private static String callString(String function, String[] a) {
@@ -835,9 +877,14 @@ class RustVecTest {
             case "String::try_reserve_exact" -> guard(() -> { RustString s = makeString(a[0]); var r = s.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(s)); });
             case "String::extend_from_within" -> guard(() -> { RustString s = makeString(a[0]); s.extendFromWithin(sizes(a[1])); return String.join("~", state(s)); });
             case "String::replace_range" -> guard(() -> { RustString s = makeString(a[0]); s.replaceRange(sizes(a[1]), a[2]); return String.join("~", state(s)); });
+            case "String::drain" -> guard(() -> { RustString s = makeString(a[0]); var r = s.drain(sizes(a[1])); return String.join("~", drained(r), state(s)); });
             case "String::as_str" -> guard(() -> { RustString s = makeString(a[0]); var r = s.asStr(); return String.join("~", show(r), state(s)); });
             case "String::as_bytes" -> guard(() -> { RustString s = makeString(a[0]); var r = s.asBytes(); return String.join("~", show(r), state(s)); });
             case "String::into_bytes" -> guard(() -> { RustString s = makeString(a[0]); var r = s.intoBytes(); return String.join("~", state(r)); });
+            case "String::from_utf8" -> guard(() -> { var r = RustString.fromUtf8(makeBytes(a[0])); return String.join("~", fromUtf8(r)); });
+            case "String::from_utf16" -> guard(() -> { var r = RustString.fromUtf16(units(a[0])); return String.join("~", fromUtf16(r)); });
+            case "String::from_utf8_lossy" -> guard(() -> { var r = RustString.fromUtf8Lossy(makeBytes(a[0]).asSlice()); return String.join("~", show(r)); });
+            case "String::from_utf16_lossy" -> guard(() -> { var r = RustString.fromUtf16Lossy(units(a[0])); return String.join("~", state(r)); });
             default -> throw new AssertionError("no generated function for " + function);
         };
     }

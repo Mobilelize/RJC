@@ -1179,7 +1179,7 @@ trait RjcItem { type Java; fn java(self) -> Self::Java; }
 """ + "".join(f"impl RjcItem for {rust} {{ type Java = {java}; #[inline] fn java(self) -> {java} {{ self{'' if rust == java else f' as {java}'} }} }}\n"
               for rust, java in (("i8", "i8"), ("u8", "i8"), ("i16", "i16"), ("u16", "u16"), ("i32", "i32"), ("u32", "i32"),
                                  ("i64", "i64"), ("u64", "i64"), ("isize", "i64"), ("usize", "i64"), ("f32", "f32"),
-                                 ("f64", "f64"), ("bool", "bool"))) + """impl<T: RjcItem + Copy> RjcItem for &T { type Java = T::Java; #[inline] fn java(self) -> T::Java { RjcItem::java(*self) } }
+                                 ("f64", "f64"), ("bool", "bool"), ("char", "i32"))) + """impl<T: RjcItem + Copy> RjcItem for &T { type Java = T::Java; #[inline] fn java(self) -> T::Java { RjcItem::java(*self) } }
 impl<A: RjcItem, B: RjcItem> RjcItem for (A, B) { type Java = (A::Java, B::Java); #[inline] fn java(self) -> Self::Java { (RjcItem::java(self.0), RjcItem::java(self.1)) } }
 """
 ITEMS_OF = "Iterator<Item: RjcItem>"
