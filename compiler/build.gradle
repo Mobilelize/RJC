@@ -166,7 +166,8 @@ tasks.register('verifyRustFamilies', Exec) {
     description = 'Recomputes the expected values of the generated Rust functions with the configured stable rustc.'
     workingDir rootProject.projectDir
     doFirst {
-        commandLine pythonCommand, 'tools/generate_families.py', '--check', '--rustc',
+        // --no-cache: this task recomputes every expected value; the rustc cache is for the inner loop.
+        commandLine pythonCommand, 'tools/generate_families.py', '--check', '--no-cache', '--rustc',
                 providers.gradleProperty('rjcRustc').getOrElse('rustc')
     }
 }

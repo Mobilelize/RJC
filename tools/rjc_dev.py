@@ -216,6 +216,19 @@ def generated_contracts(document, contracts):
     return replace_generated_section(document, INTEROP_BEGIN, INTEROP_END, rows)
 
 
+def run_quick(args):
+    """Regenerates (unchanged Rust programs come from build/rjc-rustc-cache) and runs the given
+    runtime test classes. The full check is still ./gradlew rjcVerifyLocal, once per batch."""
+    import subprocess
+    import sys
+    generated = subprocess.run([sys.executable, str(ROOT / "tools/generate_families.py"), "--rustc", args.rustc], cwd=ROOT)
+    if generated.returncode or not args.tests:
+        return generated.returncode
+    gradle = str(ROOT / ("gradlew.bat" if sys.platform == "win32" else "gradlew"))
+    selected = [part for test in args.tests for part in ("--tests", test if "." in test else f"dev.rjc.rust.{test}")]
+    return subprocess.run([gradle, ":runtime:test", "-q", *selected], cwd=ROOT).returncode
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="emit structured results")
@@ -231,9 +244,15 @@ def main():
     generate.add_argument("--check", action="store_true", help="check the output without writing")
     rust_ports.add_arguments(commands.add_parser(
         "ports", help="what RJC provides of the Rust libraries, from @Rust annotations and the snapshot"))
+    quick = commands.add_parser(
+        "quick", help="the inner loop of a port: regenerate the families (cached rustc) and run only the named test classes")
+    quick.add_argument("tests", nargs="*", help="runtime test classes, for example RustOptionTest; none runs only the generator")
+    quick.add_argument("--rustc", default="rustc", help="the rustc that computes the expected values")
     args = parser.parse_args()
     if args.command == "ports":
         return rust_ports.run(args)
+    if args.command == "quick":
+        return run_quick(args)
 
     try:
         if args.command in ("inspect", "coverage"):

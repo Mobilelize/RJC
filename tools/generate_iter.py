@@ -939,7 +939,16 @@ def pipelines():
     return result
 
 
-def rust_program():
+def rust_programs(parts=8):
+    """The Rust program in independent parts, which rustc compiles at once: rustc checks one crate
+    on one thread, and this program is the largest. Each part runs every source through its own
+    pipelines, so the joined output is the same for any number of parts."""
+    count = len(pipelines())
+    return [rust_program(range(start, count, parts)) for start in range(parts)]
+
+
+def rust_program(positions=None):
+    positions = list(range(len(pipelines()))) if positions is None else list(positions)
     code = f"""#![allow(unused_parens, unused_mut, unused_variables, clippy::all)]
 use std::panic::{{catch_unwind, AssertUnwindSafe}};
 
@@ -957,11 +966,11 @@ impl<A: Val, B: Val> Val for (A, B) {{ fn val(&self) -> i64 {{ self.0.val().wrap
 fn main() {{
     std::panic::set_hook(Box::new(|_| {{}}));
     let sources: [&[i32]; {len(SOURCES)}] = [{', '.join('&' + str(source) for source in SOURCES)}];
-    for (index, data) in sources.iter().enumerate() {{
-{''.join(f'        pipeline_{position}(index, data);{chr(10)}' for position in range(len(pipelines())))}    }}
-}}
+{''.join(f'    for (index, data) in sources.iter().enumerate() {{{{ pipeline_{position}(index, data); }}}}{chr(10)}' for position in positions)}}}
 """
     for position, pipeline in enumerate(pipelines()):
+        if position not in positions:
+            continue
         name, rust = pipeline[0], pipeline[1]
         code += f"\n#[inline(never)]\nfn pipeline_{position}(index: usize, data: &[i32]) {{\n"
         for end, expression, _ in ends_of(pipeline):
@@ -1360,4 +1369,4 @@ class Generated:
         self.rows, self.types = native_rows(slice_iterators), native_types()
 
     def rust_program(self):
-        return rust_program()
+        return rust_programs()

@@ -15,13 +15,14 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py)
- * and compares the result and the value left in the place with rustc's, printed in Rust's Debug form.
+ * Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py).
+ * Each case's result is compared with what a program compiled with rustc printed (rust-option.tsv),
+ * in Rust's Debug form. Generated from a case table (tools/generate_cases.py).
  */
 class RustOptionTest {
     static final int FUNCTIONS = 17;
 
-    @Test void everyFunctionAgreesWithRust() throws Exception {
+    @Test void everyCaseAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
         int cases = 0;
         try (var reader = new BufferedReader(new InputStreamReader(
@@ -50,6 +51,8 @@ class RustOptionTest {
         if (value instanceof Result.Ok<?, ?> ok) return "Ok(" + d(ok.value()) + ")";
         if (value instanceof Result.Err<?, ?> err) return "Err(" + d(err.error()) + ")";
         if (value instanceof dev.rjc.rust.primitive.Tuple2<?, ?> pair) return "(" + d(pair._0()) + ", " + d(pair._1()) + ")";
+        if (value instanceof Place<?> place) return d(place.get());
+        if (value instanceof String text) return '"' + text + '"';
         return String.valueOf(value);
     }
 

@@ -18,6 +18,9 @@ a function whose signature has no translation, stops the generator.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
@@ -25,6 +28,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 
 import rust_effects
 import rust_signature
@@ -4006,14 +4010,49 @@ def rust_program(groups, items):
                            for index, member in enumerate(members))
 
 
+RUSTC_CACHE = ROOT / "build" / "rjc-rustc-cache"
+RUN_FLAGS = ["--edition=2021", "-C", "overflow-checks=on", "-C", "debug-assertions=on"]
+_TOOLCHAINS = {}
+
+
+def cache_key(rustc, kind, flags, text):
+    """The key of a rustc result: the toolchain's release and commit, the flags and the source.
+
+    The same source compiled by the same rustc with the same flags prints the same output (the
+    programs read no input, time or randomness), so a cached result is the result."""
+    if rustc not in _TOOLCHAINS:
+        _TOOLCHAINS[rustc] = "/".join(rust_toolchain.check(rustc))
+    digest = hashlib.sha256()
+    for part in (_TOOLCHAINS[rustc], kind, " ".join(flags), text):
+        digest.update(part.encode("utf-8"))
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def cached(key):
+    path = RUSTC_CACHE / key
+    return path.read_text(encoding="utf-8") if path.is_file() else None
+
+
+def remember(key, text):
+    RUSTC_CACHE.mkdir(parents=True, exist_ok=True)
+    temporary = RUSTC_CACHE / f"{key}.{os.getpid()}.tmp"
+    temporary.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(temporary, RUSTC_CACHE / key)
+
+
 def run_rust(rustc, directory, name, text):
-    """Compiles and runs a Rust program; returns what it printed."""
+    """Compiles and runs a Rust program; returns what it printed. Unchanged programs come from
+    build/rjc-rustc-cache (keyed by toolchain, flags and source; --no-cache skips it)."""
+    key = cache_key(rustc, "run", RUN_FLAGS, text)
+    if USE_CACHE and (found := cached(key)) is not None:
+        return found
+    started = time.monotonic()
     source = Path(directory) / f"{name}.rs"
     source.write_text(text, encoding="utf-8")
     program = Path(directory) / (f"{name}.exe" if sys.platform == "win32" else name)
     # Overflow checks stay on: a function that could overflow would stop the program, not print a value.
-    build = subprocess.run([rustc, "--edition=2021", "-C", "overflow-checks=on", "-C", "debug-assertions=on",
-                            "-o", str(program), str(source)], capture_output=True, text=True, check=False)
+    build = subprocess.run([rustc, *RUN_FLAGS, "-o", str(program), str(source)], capture_output=True, text=True, check=False)
     if build.returncode:
         raise ValueError(f"rustc rejected the {name} program:\n{build.stderr[-4000:]}")
     # A Rust program writes UTF-8 whatever the console's code page: decoded as the code page, a
@@ -4021,7 +4060,29 @@ def run_rust(rustc, directory, name, text):
     run = subprocess.run([str(program)], capture_output=True, encoding="utf-8", check=False)
     if run.returncode:
         raise ValueError(f"the {name} program failed:\n{run.stderr[-4000:]}")
-    return run.stdout.replace("\r\n", "\n")
+    output = run.stdout.replace("\r\n", "\n")
+    remember(key, output)
+    print(f"  rustc {name}: {time.monotonic() - started:.0f} s", flush=True)
+    return output
+
+
+def run_all(rustc, programs):
+    """Runs the programs {result path: (name, source or list of sources)} at once, each its own
+    rustc process. A list is one result in parts; their outputs are joined in order."""
+    jobs = []
+    for path, (name, texts) in programs.items():
+        texts = [texts] if isinstance(texts, str) else texts
+        jobs += [(path, f"{name}{index}" if len(texts) > 1 else name, text) for index, text in enumerate(texts)]
+    with tempfile.TemporaryDirectory(prefix="rjc-families-") as directory:
+        with ThreadPoolExecutor(max_workers=min(len(jobs), os.cpu_count() or 4)) as pool:
+            futures = [(path, pool.submit(run_rust, rustc, directory, name, text)) for path, name, text in jobs]
+            results = {}
+            for path, future in futures:
+                results[path] = results.get(path, "") + future.result()
+            return results
+
+
+USE_CACHE = True
 
 
 WRAPPER_PRELUDE = """#![allow(dead_code, unused_parens)]
@@ -4044,14 +4105,19 @@ fn __rjc_reserve_string(string: &mut String, additional: usize, exact: bool) -> 
 
 def check_wrappers(rustc, rows):
     """The Rust functions native code calls must compile as written."""
+    text = WRAPPER_PRELUDE + "".join(row.source for row in rows)
+    flags = ["--edition=2021", "--crate-type=lib", "--emit=metadata", "-D", "warnings"]
+    key = cache_key(rustc, "check", flags, text)
+    if USE_CACHE and cached(key) is not None:
+        return
     with tempfile.TemporaryDirectory(prefix="rjc-wrappers-") as directory:
         source = Path(directory) / "wrappers.rs"
-        source.write_text(WRAPPER_PRELUDE + "".join(row.source for row in rows), encoding="utf-8")
-        check = subprocess.run([rustc, "--edition=2021", "--crate-type=lib", "--emit=metadata", "-D", "warnings",
-                                "-o", str(Path(directory) / "wrappers.rmeta"), str(source)],
+        source.write_text(text, encoding="utf-8")
+        check = subprocess.run([rustc, *flags, "-o", str(Path(directory) / "wrappers.rmeta"), str(source)],
                                capture_output=True, text=True, check=False)
         if check.returncode:
             raise ValueError(f"rustc rejected the native wrappers:\n{check.stderr[-4000:]}")
+    remember(key, "accepted\n")
 
 
 # ---- packages ------------------------------------------------------------------------------
@@ -4114,7 +4180,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare the generated files without writing")
     parser.add_argument("--rustc", help="compute the expected values with this rustc; without it the test vectors are not touched")
+    parser.add_argument("--no-cache", action="store_true", help="compile every Rust program again instead of reusing build/rjc-rustc-cache")
     args = parser.parse_args()
+    global USE_CACHE
+    USE_CACHE = not args.no_cache
     try:
         import generate_vec     # it imports this module, so it is loaded here and not at the top
         _, items, _ = rust_snapshot.load()
@@ -4223,23 +4292,24 @@ def main():
         expected[EXAMPLE_APP] = example_app(probed)
         if args.rustc:
             print("Using " + rust_toolchain.describe(args.rustc))
-            with tempfile.TemporaryDirectory(prefix="rjc-families-") as directory:
-                expected[VECTORS] = run_rust(args.rustc, directory, "families", rust_program(groups, items))
-                expected[generate_vec.VECTORS] = run_rust(args.rustc, directory, "vec", vec.rust_program())
-                expected[generate_vec_more.VECTORS] = run_rust(args.rustc, directory, "vecmore", vec.more.rust_program())
-                expected[generate_slice.VECTORS] = run_rust(args.rustc, directory, "slice", slices.rust_program())
-                expected[generate_iter.VECTORS] = run_rust(args.rustc, directory, "iter", iterators.rust_program())
-                expected[generate_sources.VECTORS] = run_rust(args.rustc, directory, "sources", sources.rust_program())
-                expected[generate_atomic.VECTORS] = run_rust(args.rustc, directory, "atomic", atomics.rust_program())
-                expected[generate_deque.VECTORS] = run_rust(args.rustc, directory, "deque", deques.rust_program())
-                expected[generate_heap.VECTORS] = run_rust(args.rustc, directory, "heap", heaps.rust_program())
-                expected[generate_btree.VECTORS] = run_rust(args.rustc, directory, "btreeset", btrees.rust_program())
-                expected[generate_btree.MAP_VECTORS] = run_rust(args.rustc, directory, "btreemap", maps.rust_program())
-                expected[generate_hash.SET_VECTORS] = run_rust(args.rustc, directory, "hashset", hash_sets.rust_program())
-                expected[generate_hash.MAP_VECTORS] = run_rust(args.rustc, directory, "hashmap", hash_maps.rust_program())
-                expected[generate_linked.VECTORS] = run_rust(args.rustc, directory, "linked", lists.rust_program())
-                expected[generate_walks.BOUND_VECTORS] = run_rust(args.rustc, directory, "bound", walks.rust_program())
-                expected[generate_option.VECTORS] = run_rust(args.rustc, directory, "option", options.rust_program())
+            expected.update(run_all(args.rustc, {
+                VECTORS: ("families", rust_program(groups, items)),
+                generate_vec.VECTORS: ("vec", vec.rust_program()),
+                generate_vec_more.VECTORS: ("vecmore", vec.more.rust_program()),
+                generate_slice.VECTORS: ("slice", slices.rust_program()),
+                generate_iter.VECTORS: ("iter", iterators.rust_program()),
+                generate_sources.VECTORS: ("sources", sources.rust_program()),
+                generate_atomic.VECTORS: ("atomic", atomics.rust_program()),
+                generate_deque.VECTORS: ("deque", deques.rust_program()),
+                generate_heap.VECTORS: ("heap", heaps.rust_program()),
+                generate_btree.VECTORS: ("btreeset", btrees.rust_program()),
+                generate_btree.MAP_VECTORS: ("btreemap", maps.rust_program()),
+                generate_hash.SET_VECTORS: ("hashset", hash_sets.rust_program()),
+                generate_hash.MAP_VECTORS: ("hashmap", hash_maps.rust_program()),
+                generate_linked.VECTORS: ("linked", lists.rust_program()),
+                generate_walks.BOUND_VECTORS: ("bound", walks.rust_program()),
+                generate_option.VECTORS: ("option", options.rust_program()),
+            }))
             check_wrappers(args.rustc, rows)
         expected = layout(expected, types)
         stale = [path for path, text in expected.items()

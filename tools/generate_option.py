@@ -17,6 +17,8 @@ and the Option or Result left in the place with rustc's.
 Called by tools/generate_families.py; it has no command line of its own.
 """
 
+import generate_cases
+from generate_cases import Case, Member
 import generate_families as families
 
 TEST = families.TEST.with_name("RustOptionTest.java")
@@ -33,8 +35,8 @@ BORROW_RESULT = "a reference to a Java value is the value, so Result<&T, E> is R
 # The &mut T into the payload of the Option in `self`: reads the payload, writes a new Some.
 OPTION_PAYLOAD = "Place.of(() -> ((Some<T>) self.get()).value(), written -> self.set(some(written)))"
 
-# (Rust items, adapted, Java declaration, body) per Java member, by the class it belongs to.
-MEMBERS = {
+# Per Java member: (Rust items, adapted, Java declaration, body), by the class it belongs to.
+_MEMBERS = {
     "Option": [
         ([f"{OPTION}::take"], PLACE, "static <T> Option<T> take(Place<Option<T>> self)",
          "Option<T> old = self.get();\n        self.set(none());\n        return old;"),
@@ -80,17 +82,13 @@ MEMBERS = {
 }
 
 
+MEMBERS = {java_class: [Member(tuple(ids), declaration, body, adapted) for ids, adapted, declaration, body in group]
+           for java_class, group in _MEMBERS.items()}
+
+
 def members(java_class):
     """The Java members for the sealed interface of Option or Result."""
-    text = ""
-    for ids, adapted, declaration, body in MEMBERS.get(java_class, []):
-        tag = ", ".join(f'"{identifier}"' for identifier in ids)
-        tag = f"{{{tag}}}" if len(ids) > 1 else tag
-        text += (f"    /**\n     * {{@code {ids[0]}}}" + "".join(f", {{@code {other}}}" for other in ids[1:]) + ".\n"
-                 f"     * <p>{adapted}.\n     */\n"
-                 f"    @Rust(value = {tag}, adapted = \"{adapted}\")\n"
-                 f"    {declaration} {{\n        {body}\n    }}\n\n")
-    return text
+    return "".join(member.java() for member in MEMBERS.get(java_class, []))
 
 
 # ---- tests: (Rust item, label, Rust block giving a String, Java statements returning a String) ----
@@ -103,7 +101,7 @@ RESULTS = [("Ok(1)", "Ok::<i32, i32>(1)", "Result.<Integer, Integer>ok(1)"),
 
 def cases():
     found = []
-    add = lambda item, label, rust, java: found.append((item, label, rust, java))
+    add = lambda item, label, rust, java: found.append(Case(item, label, rust, java))
     for label, rust, java in OPTIONS:
         add(f"{OPTION}::take", label, f"let mut o = {rust}; let r = o.take(); format!(\"{{:?}}~{{:?}}\", r, o)",
             f"var o = cell({java}); var r = Option.take(o); return d(r) + \"~\" + d(o.get());")
@@ -162,100 +160,18 @@ def cases():
     return found
 
 
-def rust_program():
-    code = ("#![allow(unused_mut, unused_variables, clippy::all)]\nuse std::panic::{catch_unwind, AssertUnwindSafe};\n\n"
-            "fn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n")
-    for item, label, rust, _ in cases():
-        code += (f"    {{\n        let out = catch_unwind(AssertUnwindSafe(|| {{ {rust} }})).unwrap_or_else(|_| String::from(\"panic\"));\n"
-                 f"        println!(\"{item}\\t{label}\\t{{}}\", out);\n    }}\n")
-    return code + "}\n"
-
-
-def test_class():
-    found = cases()
-    arms = "".join(f'            case "{item}|{label}" -> guard(() -> {{ {java} }});\n' for item, label, _, java in found)
-    return f"""{families.HEADER}package dev.rjc.rust;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import dev.rjc.runtime.Option;
-import dev.rjc.runtime.Place;
-import dev.rjc.runtime.Result;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.TreeSet;
-import java.util.function.Supplier;
-import org.junit.jupiter.api.Test;
-
-/**
- * Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py)
- * and compares the result and the value left in the place with rustc's, printed in Rust's Debug form.
- */
-class RustOptionTest {{
-    static final int FUNCTIONS = {len({item for item, _, _, _ in found})};
-
-    @Test void everyFunctionAgreesWithRust() throws Exception {{
-        var seen = new TreeSet<String>();
-        int cases = 0;
-        try (var reader = new BufferedReader(new InputStreamReader(
-                RustOptionTest.class.getResourceAsStream("rust-option.tsv"), StandardCharsets.UTF_8))) {{
-            for (String line = reader.readLine(); line != null; line = reader.readLine()) {{
-                String[] fields = line.split("\\t", -1);
-                assertEquals(fields[2], run(fields[0] + "|" + fields[1]), fields[0] + " " + fields[1]);
-                seen.add(fields[0]);
-                cases++;
-            }}
-        }}
-        assertEquals(FUNCTIONS, seen.size());
-        assertEquals({len(found)}, cases);
-    }}
-
-    private static <T> Place<T> cell(T value) {{
-        Object[] held = {{value}};
-        @SuppressWarnings("unchecked") Supplier<T> get = () -> (T) held[0];
-        return Place.of(get, next -> held[0] = next);
-    }}
-
-    /** Rust's Debug text of a value. */
-    private static String d(Object value) {{
-        if (value instanceof Option.Some<?> some) return "Some(" + d(some.value()) + ")";
-        if (value instanceof Option.None<?>) return "None";
-        if (value instanceof Result.Ok<?, ?> ok) return "Ok(" + d(ok.value()) + ")";
-        if (value instanceof Result.Err<?, ?> err) return "Err(" + d(err.error()) + ")";
-        if (value instanceof dev.rjc.rust.Tuple2<?, ?> pair) return "(" + d(pair._0()) + ", " + d(pair._1()) + ")";
-        return String.valueOf(value);
-    }}
-
-    private static String guard(Supplier<String> body) {{
-        try {{
-            return body.get();
-        }} catch (Panic panic) {{
-            return "panic";
-        }}
-    }}
-
-    private static String run(String key) {{
-        return switch (key) {{
-{arms}            default -> throw new AssertionError("no generated case for " + key);
-        }};
-    }}
-}}
-"""
+TABLE = generate_cases.Table(TEST, VECTORS, cases(), "Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py).")
 
 
 class Generated:
     """What tools/generate_families.py needs: the test, the count and the Rust program."""
 
     def __init__(self, items):
-        for java_class in MEMBERS:
-            for ids, _, _, _ in MEMBERS[java_class]:
-                for identifier in ids:
-                    if not families.usable(items, identifier):
-                        raise ValueError(f"{identifier} has a rule but is not a stable function on every packaged target")
-        self.files = {TEST: test_class()}
-        self.count = sum(len(ids) for group in MEMBERS.values() for ids, _, _, _ in group)
-        self.rules = sum(len(group) for group in MEMBERS.values())
+        everything = [member for group in MEMBERS.values() for member in group]
+        generate_cases.check_usable(items, everything)
+        self.files = {TEST: TABLE.test_class()}
+        self.count = sum(len(member.ids) for member in everything)
+        self.rules = len(everything)
 
     def rust_program(self):
-        return rust_program()
+        return TABLE.rust_programs()

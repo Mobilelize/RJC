@@ -15,6 +15,25 @@
   `NativeLibraryMappings` and the hand-written `RjcIntVector` are deleted
   (2026-12-07). General public API extraction for
   third-party crates and Cargo dependency mappings remain pending.
+- **Porting loop (2026-12-10).** `python tools/rjc_dev.py quick <TestClass>...`
+  regenerates the families and runs only the named runtime test classes
+  (about 10 s when one family changed). `generate_families.py` keeps each
+  Rust program's output in `build/rjc-rustc-cache`, keyed by the SHA-256 of
+  the rustc release and commit, the flags and the source, so an unchanged
+  program is not compiled again (`--no-cache` recompiles everything;
+  `:compiler:verifyRustFamilies` always does). The programs compile in
+  parallel, and the largest (iterators, and every case table) is split
+  into parts that are separate crates, because rustc checks one crate on
+  one thread. A full regeneration went from 2 min 9 s to 18 s cold and 7 s
+  warm on this 16-thread machine; the expected values are unchanged (the
+  split reordered `rust-iter.tsv`, same 68,554 lines). Run
+  `./gradlew rjcVerifyLocal` once per batch of families, not per family.
+- **Case tables (`tools/generate_cases.py`).** A family that needs no
+  logic of its own is a table: `Member(ids, declaration, body, adapted)`
+  for each Java method and `Case(item, label, rust, java)` for each test
+  input, a Rust block and Java statements that both give Rust's Debug
+  text. `Table` writes the JUnit class and the Rust program in parts.
+  `tools/generate_option.py` is the first such family.
 - `python tools/rjc_dev.py status` reports the implementation phases.
   `inspect phase.foundation` gives the scope, checkpoint and evidence
   path. Coverage checks classification and evidence references separately

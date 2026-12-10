@@ -531,6 +531,22 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-07 — Faster porting loop: cached and parallel rustc, case tables, `rjc_dev.py quick`
+
+Implemented 2026-12-10, owner request ("make it fast").
+
+- **Measured before:** regeneration without rustc 7 s, with rustc 2 min 9 s (16 programs
+  compiled one after another, none cached; the iterator program alone 52 s);
+  `rjcVerifyLocal` 3 to 5 min. A family took 3 to 6 regenerations and 1 or 2 full verifications.
+- **Decision:** keep the rustc comparison for every family (a failure is cheap to find while the
+  batch is small) and make it cheap instead of postponing it. (1) Each program's output is cached
+  by SHA-256 of toolchain, flags and source; the programs read no input, so equal keys give equal
+  output. (2) Programs compile in parallel, and large ones are split into crates. (3) A family
+  without logic of its own is a case table (`tools/generate_cases.py`). (4) The inner loop is
+  `rjc_dev.py quick <TestClass>`; the full `rjcVerifyLocal` runs once per batch.
+  `:compiler:verifyRustFamilies` passes `--no-cache` and stays a full recomputation.
+- **Measured after:** cold 18 s, warm 7 s, `quick RustOptionTest` 10 s. Expected values unchanged.
+
 ### D-2026-12-10-06 — Option and Result: `&mut self` functions take the Place; nested types are static functions
 
 Implemented 2026-12-10, in `tools/generate_option.py` (members inserted into the sealed interfaces by
