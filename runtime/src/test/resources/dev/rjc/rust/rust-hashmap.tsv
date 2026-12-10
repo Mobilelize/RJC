@@ -1,4 +1,54 @@
 HashMap<i8>::new		0:{}
+HashMap<i8>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<i8>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<i8>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<i8>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<i8>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<i8>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<i8>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i8>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i8>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i8>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i8>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i8>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i8>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i8>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<i8>::with_capacity	0	0:{}
 HashMap<i8>::with_capacity	1	3:{}
 HashMap<i8>::with_capacity	2	3:{}
@@ -556,6 +606,56 @@ HashMap<i8>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2: 20
 HashMap<i8>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<i8>::VacantEntry.insert_entry	16:0:3;1;2;8;6,127	127|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 127: 30}
 HashMap<i16>::new		0:{}
+HashMap<i16>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<i16>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<i16>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<i16>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<i16>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<i16>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<i16>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i16>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i16>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i16>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i16>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i16>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i16>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i16>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<i16>::with_capacity	0	0:{}
 HashMap<i16>::with_capacity	1	3:{}
 HashMap<i16>::with_capacity	2	3:{}
@@ -1113,6 +1213,56 @@ HashMap<i16>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2: 2
 HashMap<i16>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<i16>::VacantEntry.insert_entry	16:0:3;1;2;8;6,32767	32767|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 32767: 30}
 HashMap<i32>::new		0:{}
+HashMap<i32>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<i32>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<i32>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<i32>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<i32>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<i32>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<i32>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i32>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i32>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i32>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i32>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i32>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i32>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i32>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<i32>::with_capacity	0	0:{}
 HashMap<i32>::with_capacity	1	3:{}
 HashMap<i32>::with_capacity	2	3:{}
@@ -1670,6 +1820,56 @@ HashMap<i32>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2: 2
 HashMap<i32>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<i32>::VacantEntry.insert_entry	16:0:3;1;2;8;6,2147483647	2147483647|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 2147483647: 30}
 HashMap<i64>::new		0:{}
+HashMap<i64>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<i64>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<i64>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<i64>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<i64>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<i64>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<i64>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i64>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i64>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i64>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<i64>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i64>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<i64>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<i64>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<i64>::with_capacity	0	0:{}
 HashMap<i64>::with_capacity	1	3:{}
 HashMap<i64>::with_capacity	2	3:{}
@@ -2227,6 +2427,56 @@ HashMap<i64>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2: 2
 HashMap<i64>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<i64>::VacantEntry.insert_entry	16:0:3;1;2;8;6,9223372036854775807	9223372036854775807|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 9223372036854775807: 30}
 HashMap<isize>::new		0:{}
+HashMap<isize>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<isize>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<isize>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<isize>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<isize>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<isize>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<isize>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<isize>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<isize>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<isize>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<isize>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<isize>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<isize>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<isize>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<isize>::with_capacity	0	0:{}
 HashMap<isize>::with_capacity	1	3:{}
 HashMap<isize>::with_capacity	2	3:{}
@@ -2784,6 +3034,56 @@ HashMap<isize>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2:
 HashMap<isize>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<isize>::VacantEntry.insert_entry	16:0:3;1;2;8;6,9223372036854775807	9223372036854775807|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 9223372036854775807: 30}
 HashMap<u8>::new		0:{}
+HashMap<u8>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<u8>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<u8>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<u8>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<u8>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<u8>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<u8>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u8>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u8>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u8>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u8>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u8>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u8>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u8>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<u8>::with_capacity	0	0:{}
 HashMap<u8>::with_capacity	1	3:{}
 HashMap<u8>::with_capacity	2	3:{}
@@ -3341,6 +3641,56 @@ HashMap<u8>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2: 20
 HashMap<u8>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<u8>::VacantEntry.insert_entry	16:0:3;1;2;8;6,-1	-1|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 255: 30}
 HashMap<u16>::new		0:{}
+HashMap<u16>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<u16>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<u16>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<u16>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<u16>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<u16>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<u16>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u16>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u16>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u16>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u16>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u16>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u16>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u16>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<u16>::with_capacity	0	0:{}
 HashMap<u16>::with_capacity	1	3:{}
 HashMap<u16>::with_capacity	2	3:{}
@@ -3898,6 +4248,56 @@ HashMap<u16>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2: 2
 HashMap<u16>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<u16>::VacantEntry.insert_entry	16:0:3;1;2;8;6,65535	65535|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 65535: 30}
 HashMap<u32>::new		0:{}
+HashMap<u32>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<u32>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<u32>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<u32>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<u32>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<u32>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<u32>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u32>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u32>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u32>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u32>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u32>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u32>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u32>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<u32>::with_capacity	0	0:{}
 HashMap<u32>::with_capacity	1	3:{}
 HashMap<u32>::with_capacity	2	3:{}
@@ -4455,6 +4855,56 @@ HashMap<u32>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2: 2
 HashMap<u32>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<u32>::VacantEntry.insert_entry	16:0:3;1;2;8;6,64	64|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 64: 30}
 HashMap<u64>::new		0:{}
+HashMap<u64>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<u64>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<u64>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<u64>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<u64>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<u64>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<u64>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u64>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u64>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u64>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<u64>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u64>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<u64>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<u64>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<u64>::with_capacity	0	0:{}
 HashMap<u64>::with_capacity	1	3:{}
 HashMap<u64>::with_capacity	2	3:{}
@@ -5012,6 +5462,56 @@ HashMap<u64>::VacantEntry.insert_entry	16:0:3;1;2;8;6,1	occupied~28:{1: 10, 2: 2
 HashMap<u64>::VacantEntry.insert_entry	16:0:3;1;2;8;6,7	7|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 7: 30, 8: 30}
 HashMap<u64>::VacantEntry.insert_entry	16:0:3;1;2;8;6,-1	-1|30~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30, 18446744073709551615: 30}
 HashMap<usize>::new		0:{}
+HashMap<usize>::try_reserve	0:0:,0	ok ()~0:{}
+HashMap<usize>::try_reserve	0:0:,1	ok ()~3:{}
+HashMap<usize>::try_reserve	0:0:,2	ok ()~3:{}
+HashMap<usize>::try_reserve	0:0:,3	ok ()~3:{}
+HashMap<usize>::try_reserve	0:0:,5	ok ()~7:{}
+HashMap<usize>::try_reserve	0:0:,9	ok ()~14:{}
+HashMap<usize>::try_reserve	0:0:,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<usize>::try_reserve	0:0:,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<usize>::try_reserve	0:0:,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<usize>::try_reserve	0:0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0:{}
+HashMap<usize>::try_reserve	0:0:5,0	ok ()~3:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,1	ok ()~3:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,2	ok ()~3:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,3	ok ()~7:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,5	ok ()~7:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,9	ok ()~14:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<usize>::try_reserve	0:0:5,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{5: 0}
+HashMap<usize>::try_reserve	2:0:1;2;3,0	ok ()~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,1	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,2	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,3	ok ()~7:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,5	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,9	ok ()~14:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	2:0:1;2;3,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~3:{1: 0, 2: 10, 3: 20}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,0	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,1	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,2	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,3	ok ()~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,5	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,9	ok ()~14:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	0:0:7;9;4;1,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~7:{1: 30, 4: 20, 7: 0, 9: 10}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,0	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,1	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,2	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,3	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,5	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,9	ok ()~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,288230376151711744	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,4611686018427387904	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
+HashMap<usize>::try_reserve	16:0:3;1;2;8;6,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~28:{1: 10, 2: 20, 3: 0, 6: 40, 8: 30}
 HashMap<usize>::with_capacity	0	0:{}
 HashMap<usize>::with_capacity	1	3:{}
 HashMap<usize>::with_capacity	2	3:{}

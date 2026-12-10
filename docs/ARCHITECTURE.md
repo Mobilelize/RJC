@@ -491,7 +491,7 @@ Implemented 2026-12-09, in `tools/generate_vec_more.py` (the error class), `tool
   grows only when the bytes do not fit the gap. With no tail it extends from the range start;
   otherwise it reserves the rest from the old length. The tests compare the capacities.
 - **Not done:** `HashMap::try_reserve`. Its AllocError layout holds the size of `(K, V)`, and the
-  Java class generic in V does not know V's size. Also not done: native forms of the new functions
+  Java class generic in V does not know V's size. **Done since** (D-2026-12-10-03). Also not done: native forms of the new functions
   (no native TryReserveError or range yet).
 
 ### D-2026-12-09-23 — size_hint on every iterator class, by Rust's rule for its type
@@ -527,6 +527,34 @@ iterators).
   shows `size_hint` before and after stepping. Hash walks show only the first hint, because the
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
+
+### D-2026-12-10-03 — HashMap::try_reserve: a Java value is laid out as a pointer
+
+Implemented 2026-12-10, in `tools/generate_hash.py`.
+
+- **Question (D-2026-12-09-22):** hashbrown's table layout, and so both the CapacityOverflow
+  threshold and the AllocError layout, depends on `size_of::<(K, V)>()`. The Java class is generic in
+  V and cannot know a Rust size for it.
+- **Decision:** a Java value is a reference, so the entry is laid out as `(K, a pointer)`: 16 bytes,
+  aligned to 8, for every key type. That is Rust's layout for `HashMap<K, Box<V>>`, the Rust type
+  whose values are owned through a pointer as a Java object is. The rule is HashSet's (one shared
+  body, the entry size 16). It is stated on the function.
+- **Tests:** the Rust program runs `try_reserve` on a `HashMap<K, Box<i32>>` built as the other map
+  tests build theirs (same `with_capacity`, same inserts), so the capacities and errors are Rust's
+  for that layout. 500 new rustc cases, all equal. The AllocError branch (more than 2^28 buckets)
+  is not reached by these sizes: with 16-byte entries the large sizes overflow first.
+- **Pending:** the same question for any future collection generic in a Java value
+  (`BTreeMap` has no try_reserve).
+- **Found while checking the layout: hashbrown's group width depends on the machine.** SSE2 groups on
+  x86 and x86_64 are 16 bytes; NEON groups on aarch64 are 8 (hashbrown 0.16.1 control/group/mod.rs
+  1-39). The width sets the smallest capacity of a small table (raw/mod.rs 133-138: 14, 7 or 3
+  with 16-byte groups; 7 or 3 with 8-byte ones) and the table's control bytes and alignment
+  (205-237). The generated HashSet and HashMap assumed 16, so `HashSet<u8>::with_capacity(1)`
+  would have said 14 on an aarch64 machine where Rust says 7. They now read the width from
+  `HashTables.GROUP_WIDTH`, chosen by `os.arch` when the class loads, so the JVM answers as Rust
+  does on the same machine. The rustc-computed tests check the x86_64 width on this machine;
+  `HashTablesTest` checks the choice and the aarch64 minimums from the source table. **Not yet run
+  on an aarch64 machine.**
 
 ### D-2026-12-10-02 — Set operations take Rust's steps (SetWalk), so size_hint is Rust's
 

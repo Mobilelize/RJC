@@ -2725,6 +2725,22 @@ is MIT OR Apache-2.0; no implementation was copied.
   the destination capacity from the source's bytes). Native `fromIter` of a vec `IntoIter` does not
   reuse the buffer. Other collections' extend (VecDeque, String): **done** (D-2026-12-10-01).
 
+### HashMap::try_reserve (2026-12-10)
+
+- **Verified from source (hashbrown 0.16.1, as pinned for D-2026-12-09-22):** `TableLayout::new::<T>`
+  takes `size_of::<T>()` and `max(align_of::<T>(), Group::WIDTH)`; for `(K, Box<i32>)` that is 16 and
+  16 for every integer key. The set's rule (reserve_rehash, capacity_to_buckets,
+  calculate_layout_for) applies with that size.
+- **Verified by differential tests:** `HashMap<K, Box<i32>>::try_reserve` for every key type over
+  the reserve sizes and states, 500 cases, all equal.
+- **Verified from source:** hashbrown 0.16.1 control/group/mod.rs 1-39 picks SSE2 (16-byte
+  groups, sse2.rs) on x86/x86_64, NEON (8 bytes, `uint8x8_t`, neon.rs 17) on little-endian aarch64,
+  else a machine word (generic.rs 13-19). raw/mod.rs 133-138 gives the small-table minimum
+  capacity by `(Group::WIDTH, entry size)`; 205-215 sets `ctrl_align = max(align, WIDTH)`;
+  218-237 adds `buckets + WIDTH` control bytes. Three of the six packaged targets are aarch64.
+- **Hypothesis to check on hardware:** an aarch64 JVM now gives Rust's aarch64 capacities. Not run
+  on an aarch64 machine yet.
+
 ### Set-operation size_hint (2026-12-10)
 
 - **Verified from rust-src 1.94.1:**

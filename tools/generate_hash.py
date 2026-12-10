@@ -46,15 +46,10 @@ def map_class_name(t):
     return "HashMap" + t.java_class
 
 
-def min_capacity(entry_bytes):
-    """capacity_to_buckets with 16-wide groups: the smallest capacity a table is given."""
-    return 14 if entry_bytes <= 1 else 7 if entry_bytes <= 3 else 3
-
-
-def table(store, smallest):
+def table(store, entry_bytes):
     """hashbrown's bucket count and growth_left, for a class whose elements are in `store`."""
-    return f"""    /** hashbrown's smallest capacity for an entry of this size, with 16-wide groups (x86_64). */
-    private static final int MIN_CAPACITY = {smallest};
+    return f"""    /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */
+    private static final int MIN_CAPACITY = HashTables.minCapacity({entry_bytes});
 
     /** hashbrown's bucket count, 0 for its empty singleton, and the places left before it grows. */
     private int buckets;
@@ -158,14 +153,15 @@ SET_RULES = {
         }, value -> value, () -> growthLeft++)), () -> total - visited[0]);""",
     # hashbrown's try_reserve and reserve_rehash with Fallibility::Fallible (raw/mod.rs 975-987, 999,
     # 2781), capacity_to_buckets 105-165 and TableLayout::calculate_layout_for 218-237, for an entry of
-    # {Z} bytes and 16-byte control groups. A table a Java array cannot index (more than 2^28 buckets)
+    # {Z} bytes and the control groups of this machine (HashTables.GROUP_WIDTH, at least every entry's
+    # alignment, so it is also the table's alignment). A table a Java array cannot index (more than 2^28 buckets)
     # is refused as AllocError with Rust's layout.
     "try_reserve": """if (Long.compareUnsigned(additional, growthLeft) <= 0) return Result.ok(Tuple0.UNIT);
-        long items = set.size() + additional;
-        if (Long.compareUnsigned(items, set.size()) < 0) return Result.err(TryReserveError.capacityOverflow());
+        long items = {store}.size() + additional;
+        if (Long.compareUnsigned(items, {store}.size()) < 0) return Result.err(TryReserveError.capacityOverflow());
         int full = capacityOf(buckets);
         if (items <= full / 2 && items >= 0) {
-            growthLeft = full - set.size();
+            growthLeft = full - {store}.size();
             return Result.ok(Tuple0.UNIT);
         }
         long capacity = Long.compareUnsigned(items, full + 1L) > 0 ? items : full + 1L;
@@ -174,9 +170,10 @@ SET_RULES = {
         else if (Long.compareUnsigned(capacity, Long.divideUnsigned(-1L, 8)) > 0) return Result.err(TryReserveError.capacityOverflow());
         else count = Long.highestOneBit(Long.divideUnsigned(capacity * 8, 7) - 1) << 1;
         if (Long.compareUnsigned(count, Long.divideUnsigned(-1L, {Z})) > 0) return Result.err(TryReserveError.capacityOverflow());
-        long offset = count * {Z} + 15 & ~15L, size = offset + count + 16;
-        if (offset < 0 || size < 0 || size > Long.MAX_VALUE - 15) return Result.err(TryReserveError.capacityOverflow());
-        if (count > 1L << 28) return Result.err(TryReserveError.allocError(size, 16));
+        long width = HashTables.GROUP_WIDTH;
+        long offset = count * {Z} + width - 1 & -width, size = offset + count + width;
+        if (offset < 0 || size < 0 || size > Long.MAX_VALUE - (width - 1)) return Result.err(TryReserveError.capacityOverflow());
+        if (count > 1L << 28) return Result.err(TryReserveError.allocError(size, width));
         table(capacity);
         return Result.ok(Tuple0.UNIT);""",
     "is_disjoint": """for ({W} value : other.set) {
@@ -202,6 +199,7 @@ SET_RULES = {
 }
 MAP_RULES = {
     "new": "return new {X}<>();",
+    "try_reserve": SET_RULES["try_reserve"],
     **{name: body.replace("new {X}()", "new {X}<V>()") for name, body in COMMON.items()},
     "insert": """reserveFor(1);
         if (map.containsKey(k)) return Option.some(map.put(k, v));
@@ -256,16 +254,20 @@ SET_ADAPTED = {**{name: BORROWED for name in ("contains", "get", "remove", "take
                "extract_if": "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type",
                **{name: "the other set is a HashSet of the same element type with the default hasher: this class"
                   for name in ("union", "intersection", "difference", "symmetric_difference")}}
+# A Java value is a reference: the map's entry is laid out as (K, a pointer), 16 bytes aligned to 8 for
+# every key type, which is Rust's layout for HashMap<K, Box<V>>; the tests compare with that map.
+MAP_ENTRY_SIZE = 16
 MAP_ADAPTED = {**{name: BORROWED for name in ("get", "get_key_value", "contains_key", "remove", "remove_entry")},
                "get_mut": BORROWED,
                "new": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
                "with_capacity": "RandomState is the only hasher; a static method of a class generic in V declares V itself",
-               "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty"}
+               "into_keys": "Rust moves the map; here it is left empty", "into_values": "Rust moves the map; here it is left empty",
+               "try_reserve": "a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; "
+                              "a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it"}
 NOT_PROVIDED = {
     **{name: "a hasher other than RandomState" for name in ("hasher", "with_hasher", "with_capacity_and_hasher")},
     "get_disjoint_mut": "an array of N borrowed keys: arrays of references have no rule yet",
     "get_disjoint_unchecked_mut": "unsafe",
-    "try_reserve": "HashMap only: the AllocError layout holds the size of (K, V), and a class generic in V does not know V's size",
 }
 STATES = [(0, 0, []), (0, 0, [5]), (2, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (16, 0, [3, 1, 2, 8, 6])]
 
@@ -319,7 +321,12 @@ class MapMember(deque.Member):
 
     @staticmethod
     def body_of(t, name):
-        return MAP_RULES[name].replace("{X}", map_class_name(t)).replace("{store}", "map").replace("{W}", t.wrapper)
+        return MAP_RULES[name].replace("{X}", map_class_name(t)).replace("{store}", "map").replace("{W}", t.wrapper).replace("{Z}", str(MAP_ENTRY_SIZE))
+
+    def rust_cases(self):
+        code = super().rust_cases()
+        # The Java value is a reference: Rust's map of boxed values has the same layout.
+        return code.replace("make_hashmap::<", "make_hashmap_boxed::<") if self.name == "try_reserve" else code
 
     @staticmethod
     def adapted(name):
@@ -358,14 +365,20 @@ MAP_RUST = """fn make_hashmap<K: std::hash::Hash + Eq + Copy>(capacity: usize, _
     map
 }
 
-fn contents_hashmap<K: Debug + Ord>(map: &HashMap<K, i32>) -> String {
-    let mut items: Vec<(&K, &i32)> = map.iter().collect();
+fn make_hashmap_boxed<K: std::hash::Hash + Eq + Copy>(capacity: usize, _pops: usize, items: &[K], _filler: K) -> HashMap<K, Box<i32>> {
+    let mut map = HashMap::with_capacity(capacity);
+    for (index, &key) in items.iter().enumerate() { map.insert(key, Box::new(index as i32 * 10)); }
+    map
+}
+
+fn contents_hashmap<K: Debug + Ord, V: std::fmt::Display + Ord>(map: &HashMap<K, V>) -> String {
+    let mut items: Vec<(&K, &V)> = map.iter().collect();
     items.sort();
     let shown: Vec<String> = items.iter().map(|(key, value)| format!("{:?}: {}", key, value)).collect();
     format!("{{{}}}", shown.join(", "))
 }
 
-fn state_hashmap<K: Debug + Ord>(map: &HashMap<K, i32>) -> String {
+fn state_hashmap<K: Debug + Ord, V: std::fmt::Display + Ord>(map: &HashMap<K, V>) -> String {
     format!("{}:{}", map.capacity(), contents_hashmap(map))
 }
 
@@ -400,6 +413,7 @@ def set_class(t, group):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.HashTables;
 import dev.rjc.runtime.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
@@ -418,7 +432,7 @@ import java.util.function.Predicate;
 @Rust(value = "{SET}", instance = "HashSet<{t.rust}>", part = "HashSet<{t.rust}>")
 public final class {name}{walks.into_clause("HashSet", t)} {{
     private java.util.HashSet<{w}> set = new java.util.HashSet<>();
-{table("set", min_capacity(t.width // 8))}
+{table("set", t.width // 8)}
     private {name}() {{
     }}
 
@@ -443,6 +457,7 @@ def map_class(t, group):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.HashTables;
 import dev.rjc.runtime.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
@@ -474,7 +489,7 @@ public final class {name}<V>{walks.into_clause("HashMap", t)} {{
     private static <V> Tuple2<{w}, Place<V>> placed(java.util.Map.Entry<{w}, V> entry) {{
         return new Tuple2<>(entry.getKey(), place(entry));
     }}
-{table("map", min_capacity(4))}
+{table("map", MAP_ENTRY_SIZE)}
     private {name}() {{
     }}
 

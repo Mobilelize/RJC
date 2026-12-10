@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2877 | provided | has a Java counterpart (@Rust) |
+| 2878 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2851 | open | stable, safe, on every target, no Java counterpart yet |
+| 2850 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -165,7 +165,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `i8` | 112 of 118 | 112 of 142 |
 | `isize` | 112 of 118 | 112 of 142 |
 | `slice` | 64 of 119 | 64 of 148 |
-| `std::collections::HashMap` | 27 of 33 | 27 of 38 |
+| `std::collections::HashMap` | 28 of 33 | 28 of 38 |
 | `std::collections::HashSet` | 27 of 30 | 27 of 37 |
 | `std::collections::hash_map::Drain` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_map::Entry` | 8 of 9 | 8 of 9 |
@@ -8618,6 +8618,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.HashMapU64.shrinkToFit` | part: HashMap<u64> |
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.HashMapU8.shrinkToFit` | part: HashMap<u8> |
 | `std::collections::HashMap::shrink_to_fit` | `dev.rjc.rust.std.collections.HashMapUSize.shrinkToFit` | part: HashMap<usize> |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapI16.Tuple0` | part: HashMap<i16>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapI32.Tuple0` | part: HashMap<i32>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapI64.Tuple0` | part: HashMap<i64>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapI8.Tuple0` | part: HashMap<i8>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapISize.Tuple0` | part: HashMap<isize>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapU16.Tuple0` | part: HashMap<u16>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapU32.Tuple0` | part: HashMap<u32>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapU64.Tuple0` | part: HashMap<u64>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapU8.Tuple0` | part: HashMap<u8>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashMap::try_reserve` | `dev.rjc.rust.std.collections.HashMapUSize.Tuple0` | part: HashMap<usize>; adapted: a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.HashMapI16.Short` | part: HashMap<i16> |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.HashMapI32.Integer` | part: HashMap<i32> |
 | `std::collections::HashMap::values` | `dev.rjc.rust.std.collections.HashMapI64.Long` | part: HashMap<i64> |

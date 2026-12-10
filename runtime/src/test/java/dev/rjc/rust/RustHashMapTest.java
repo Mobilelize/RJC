@@ -66,7 +66,7 @@ import org.junit.jupiter.api.Test;
  * program compiled with rustc.
  */
 class RustHashMapTest {
-    static final int FUNCTIONS = 450;
+    static final int FUNCTIONS = 460;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -286,6 +286,7 @@ class RustHashMapTest {
     private static String callI8(String function, String[] a) {
         return switch (function) {
             case "HashMap<i8>::new" -> guard(() -> { var r = HashMapI8.new_(); return String.join("~", show(r)); });
+            case "HashMap<i8>::try_reserve" -> guard(() -> { HashMapI8<Integer> v = makeI8(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<i8>::with_capacity" -> guard(() -> { var r = HashMapI8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<i8>::capacity" -> guard(() -> { HashMapI8<Integer> v = makeI8(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<i8>::len" -> guard(() -> { HashMapI8<Integer> v = makeI8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -403,6 +404,7 @@ class RustHashMapTest {
     private static String callI16(String function, String[] a) {
         return switch (function) {
             case "HashMap<i16>::new" -> guard(() -> { var r = HashMapI16.new_(); return String.join("~", show(r)); });
+            case "HashMap<i16>::try_reserve" -> guard(() -> { HashMapI16<Integer> v = makeI16(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<i16>::with_capacity" -> guard(() -> { var r = HashMapI16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<i16>::capacity" -> guard(() -> { HashMapI16<Integer> v = makeI16(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<i16>::len" -> guard(() -> { HashMapI16<Integer> v = makeI16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -520,6 +522,7 @@ class RustHashMapTest {
     private static String callI32(String function, String[] a) {
         return switch (function) {
             case "HashMap<i32>::new" -> guard(() -> { var r = HashMapI32.new_(); return String.join("~", show(r)); });
+            case "HashMap<i32>::try_reserve" -> guard(() -> { HashMapI32<Integer> v = makeI32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<i32>::with_capacity" -> guard(() -> { var r = HashMapI32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<i32>::capacity" -> guard(() -> { HashMapI32<Integer> v = makeI32(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<i32>::len" -> guard(() -> { HashMapI32<Integer> v = makeI32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -637,6 +640,7 @@ class RustHashMapTest {
     private static String callI64(String function, String[] a) {
         return switch (function) {
             case "HashMap<i64>::new" -> guard(() -> { var r = HashMapI64.new_(); return String.join("~", show(r)); });
+            case "HashMap<i64>::try_reserve" -> guard(() -> { HashMapI64<Integer> v = makeI64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<i64>::with_capacity" -> guard(() -> { var r = HashMapI64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<i64>::capacity" -> guard(() -> { HashMapI64<Integer> v = makeI64(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<i64>::len" -> guard(() -> { HashMapI64<Integer> v = makeI64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -754,6 +758,7 @@ class RustHashMapTest {
     private static String callISize(String function, String[] a) {
         return switch (function) {
             case "HashMap<isize>::new" -> guard(() -> { var r = HashMapISize.new_(); return String.join("~", show(r)); });
+            case "HashMap<isize>::try_reserve" -> guard(() -> { HashMapISize<Integer> v = makeISize(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<isize>::with_capacity" -> guard(() -> { var r = HashMapISize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<isize>::capacity" -> guard(() -> { HashMapISize<Integer> v = makeISize(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<isize>::len" -> guard(() -> { HashMapISize<Integer> v = makeISize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -871,6 +876,7 @@ class RustHashMapTest {
     private static String callU8(String function, String[] a) {
         return switch (function) {
             case "HashMap<u8>::new" -> guard(() -> { var r = HashMapU8.new_(); return String.join("~", show(r)); });
+            case "HashMap<u8>::try_reserve" -> guard(() -> { HashMapU8<Integer> v = makeU8(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<u8>::with_capacity" -> guard(() -> { var r = HashMapU8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<u8>::capacity" -> guard(() -> { HashMapU8<Integer> v = makeU8(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<u8>::len" -> guard(() -> { HashMapU8<Integer> v = makeU8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -988,6 +994,7 @@ class RustHashMapTest {
     private static String callU16(String function, String[] a) {
         return switch (function) {
             case "HashMap<u16>::new" -> guard(() -> { var r = HashMapU16.new_(); return String.join("~", show(r)); });
+            case "HashMap<u16>::try_reserve" -> guard(() -> { HashMapU16<Integer> v = makeU16(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<u16>::with_capacity" -> guard(() -> { var r = HashMapU16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<u16>::capacity" -> guard(() -> { HashMapU16<Integer> v = makeU16(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<u16>::len" -> guard(() -> { HashMapU16<Integer> v = makeU16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -1105,6 +1112,7 @@ class RustHashMapTest {
     private static String callU32(String function, String[] a) {
         return switch (function) {
             case "HashMap<u32>::new" -> guard(() -> { var r = HashMapU32.new_(); return String.join("~", show(r)); });
+            case "HashMap<u32>::try_reserve" -> guard(() -> { HashMapU32<Integer> v = makeU32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<u32>::with_capacity" -> guard(() -> { var r = HashMapU32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<u32>::capacity" -> guard(() -> { HashMapU32<Integer> v = makeU32(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<u32>::len" -> guard(() -> { HashMapU32<Integer> v = makeU32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -1222,6 +1230,7 @@ class RustHashMapTest {
     private static String callU64(String function, String[] a) {
         return switch (function) {
             case "HashMap<u64>::new" -> guard(() -> { var r = HashMapU64.new_(); return String.join("~", show(r)); });
+            case "HashMap<u64>::try_reserve" -> guard(() -> { HashMapU64<Integer> v = makeU64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<u64>::with_capacity" -> guard(() -> { var r = HashMapU64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<u64>::capacity" -> guard(() -> { HashMapU64<Integer> v = makeU64(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<u64>::len" -> guard(() -> { HashMapU64<Integer> v = makeU64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
@@ -1339,6 +1348,7 @@ class RustHashMapTest {
     private static String callUSize(String function, String[] a) {
         return switch (function) {
             case "HashMap<usize>::new" -> guard(() -> { var r = HashMapUSize.new_(); return String.join("~", show(r)); });
+            case "HashMap<usize>::try_reserve" -> guard(() -> { HashMapUSize<Integer> v = makeUSize(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "HashMap<usize>::with_capacity" -> guard(() -> { var r = HashMapUSize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "HashMap<usize>::capacity" -> guard(() -> { HashMapUSize<Integer> v = makeUSize(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "HashMap<usize>::len" -> guard(() -> { HashMapUSize<Integer> v = makeUSize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });

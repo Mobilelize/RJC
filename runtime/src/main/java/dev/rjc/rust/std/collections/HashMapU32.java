@@ -2,8 +2,11 @@
 package dev.rjc.rust.std.collections;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Map;
+import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.std.collections.hash_map.HashMapDrain;
 import dev.rjc.rust.std.collections.hash_map.HashMapEntry;
@@ -19,6 +22,7 @@ import dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry;
 import dev.rjc.rust.std.collections.hash_map.HashMapValues;
 import dev.rjc.rust.std.collections.hash_map.HashMapValuesMut;
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.HashTables;
 import dev.rjc.runtime.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
@@ -50,8 +54,8 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     private static <V> Tuple2<Integer, Place<V>> placed(java.util.Map.Entry<Integer, V> entry) {
         return new Tuple2<>(entry.getKey(), place(entry));
     }
-    /** hashbrown's smallest capacity for an entry of this size, with 16-wide groups (x86_64). */
-    private static final int MIN_CAPACITY = 3;
+    /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */
+    private static final int MIN_CAPACITY = HashTables.minCapacity(16);
 
     /** hashbrown's bucket count, 0 for its empty singleton, and the places left before it grows. */
     private int buckets;
@@ -129,6 +133,35 @@ public final class HashMapU32<V> implements IntoIterator<Tuple2<Integer, V>, Has
     @Rust(value = "#new", part = "HashMap<u32>", adapted = "RandomState is the only hasher; a static method of a class generic in V declares V itself")
     public static <V> HashMapU32<V> new_() {
         return new HashMapU32<>();
+    }
+
+    /**
+     * {@code std::collections::HashMap::try_reserve}: {@code impl<K: Eq + Hash, V, S: BuildHasher, A: Allocator> fn(&mut self, additional: usize) -> core::result::Result<(), alloc::collections::TryReserveError>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>the unit type () is carried as the Tuple0 record.
+     */
+    @Rust(value = "#try_reserve", part = "HashMap<u32>", adapted = "a Java value is a reference: the table's layout is that of (K, a pointer), as Rust's for HashMap<K, Box<V>>; a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it")
+    public Result<Tuple0, TryReserveError> tryReserve(long additional) {
+        if (Long.compareUnsigned(additional, growthLeft) <= 0) return Result.ok(Tuple0.UNIT);
+        long items = map.size() + additional;
+        if (Long.compareUnsigned(items, map.size()) < 0) return Result.err(TryReserveError.capacityOverflow());
+        int full = capacityOf(buckets);
+        if (items <= full / 2 && items >= 0) {
+            growthLeft = full - map.size();
+            return Result.ok(Tuple0.UNIT);
+        }
+        long capacity = Long.compareUnsigned(items, full + 1L) > 0 ? items : full + 1L;
+        long count;
+        if (Long.compareUnsigned(capacity, 15) < 0) count = bucketsFor(capacity);
+        else if (Long.compareUnsigned(capacity, Long.divideUnsigned(-1L, 8)) > 0) return Result.err(TryReserveError.capacityOverflow());
+        else count = Long.highestOneBit(Long.divideUnsigned(capacity * 8, 7) - 1) << 1;
+        if (Long.compareUnsigned(count, Long.divideUnsigned(-1L, 16)) > 0) return Result.err(TryReserveError.capacityOverflow());
+        long width = HashTables.GROUP_WIDTH;
+        long offset = count * 16 + width - 1 & -width, size = offset + count + width;
+        if (offset < 0 || size < 0 || size > Long.MAX_VALUE - (width - 1)) return Result.err(TryReserveError.capacityOverflow());
+        if (count > 1L << 28) return Result.err(TryReserveError.allocError(size, width));
+        table(capacity);
+        return Result.ok(Tuple0.UNIT);
     }
 
     /**

@@ -14,6 +14,7 @@ import dev.rjc.rust.std.collections.hash_set.HashSetIter;
 import dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference;
 import dev.rjc.rust.std.collections.hash_set.HashSetUnion;
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.HashTables;
 import dev.rjc.runtime.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
@@ -32,8 +33,8 @@ import java.util.function.Predicate;
 @Rust(value = "std::collections::HashSet", instance = "HashSet<u64>", part = "HashSet<u64>")
 public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long>> {
     private java.util.HashSet<Long> set = new java.util.HashSet<>();
-    /** hashbrown's smallest capacity for an entry of this size, with 16-wide groups (x86_64). */
-    private static final int MIN_CAPACITY = 3;
+    /** hashbrown's smallest capacity for an entry of this size, by the group width of this machine. */
+    private static final int MIN_CAPACITY = HashTables.minCapacity(8);
 
     /** hashbrown's bucket count, 0 for its empty singleton, and the places left before it grows. */
     private int buckets;
@@ -294,9 +295,10 @@ public final class HashSetU64 implements IntoIterator<Long, HashSetIntoIter<Long
         else if (Long.compareUnsigned(capacity, Long.divideUnsigned(-1L, 8)) > 0) return Result.err(TryReserveError.capacityOverflow());
         else count = Long.highestOneBit(Long.divideUnsigned(capacity * 8, 7) - 1) << 1;
         if (Long.compareUnsigned(count, Long.divideUnsigned(-1L, 8)) > 0) return Result.err(TryReserveError.capacityOverflow());
-        long offset = count * 8 + 15 & ~15L, size = offset + count + 16;
-        if (offset < 0 || size < 0 || size > Long.MAX_VALUE - 15) return Result.err(TryReserveError.capacityOverflow());
-        if (count > 1L << 28) return Result.err(TryReserveError.allocError(size, 16));
+        long width = HashTables.GROUP_WIDTH;
+        long offset = count * 8 + width - 1 & -width, size = offset + count + width;
+        if (offset < 0 || size < 0 || size > Long.MAX_VALUE - (width - 1)) return Result.err(TryReserveError.capacityOverflow());
+        if (count > 1L << 28) return Result.err(TryReserveError.allocError(size, width));
         table(capacity);
         return Result.ok(Tuple0.UNIT);
     }
