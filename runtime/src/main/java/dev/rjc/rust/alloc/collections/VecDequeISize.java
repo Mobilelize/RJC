@@ -34,7 +34,7 @@ import java.util.function.Supplier;
  * length, which is the capacity. Head and capacity change by Rust's rules, so {@code as_slices} and
  * {@code capacity} give what Rust gives. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = "alloc::collections::VecDeque", instance = "VecDeque<isize>", part = "VecDeque<isize>")
+@Rust(value = {"alloc::collections::VecDeque", "impl core::iter::IntoIterator for alloc::collections::VecDeque<T, A>", "impl core::iter::FromIterator<T> for alloc::collections::VecDeque<T>", "impl core::iter::Extend<T> for alloc::collections::VecDeque<T, A>"}, instance = "VecDeque<isize>", part = "VecDeque<isize>")
 public final class VecDequeISize implements IntoIterator<Long, VecDequeIntoIter<Long>> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;

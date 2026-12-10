@@ -531,6 +531,41 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-11 — Tags of per-instance classes: the instance tells them apart; implementations of every generated class
+
+Implemented 2026-12-10, in `tools/rust_ports.py` (`analyse`, `declaration`) and
+`tools/generate_families.py` (`tag_implementations`, `instance_impls`).
+
+- **Found:** 626 tags were reported "tagged more than once": the class of each instance
+  (`RangeI16` for `Range<i16>`, `IntoIterI32`), its members, and trait functions told apart only
+  by `instance` (`Shl<i8>`, `TryFrom<usize>`, `Extend<char>`). The tags were right; the check keyed
+  a tag by item and part only. A second fault: the scanner ended a declaration at the first comma,
+  also inside type arguments, so `static Result<I128, TryFromIntError> tryFromIsize(...)` was read
+  as a field named `I128` (107 such ports; `RUST-PORTS.md` named members `Short`, `Integer`).
+- **Decision:** a tag is keyed by item, part, its own instance and the instance of its class: one
+  Rust item may be provided once per instance. The scanner counts `<`/`>` depth. Then one pass over
+  all generated classes (`tag_implementations`, run before layout) adds the implementations each
+  class shows in Java: the iterator interfaces it implements, ExactSizeIterator where a member is
+  tagged with its `len`, TrustedLen where it overrides `trustedLen()`. Each shown trait must have a
+  Rust row for the class's type and instance, or generation fails; rows for other instances do not
+  count (`ExactSizeIterator for Range<i32>` exists, for `Range<i64>` not; `RangeI64` has no `len`
+  and claims none). Nothing is claimed from behaviour alone (FusedIterator, Clone, Debug).
+- **Members:** a member tagged with a trait function (`Extend::extend`, `Shl::shl`,
+  `PartialEq::eq`, ...) provides the implementation row of its trait arguments: its `instance`
+  (`Extend<&str>`, `Shl<i8>`, lifetimes ignored) or, without one, the row whose trait has no
+  arguments or only type parameters (`Extend<T>`, not `Extend<&'a T>`). These rows are claimed only
+  where they match exactly; none is required. Primitive classes are included; a slice class
+  stands for `&slice` or `&mut slice` by its part.
+- **Consequences in the ports tool:** the owner of a member is its class's type tag, not an
+  implementation listed after it (`structure`, `trait_reach`). With the declaration fix, 52 methods
+  were compared for the first time; 51 differed only by the allocator parameter `A`, which the
+  translator now drops (`A: Allocator` has no Java counterpart: one global allocator), and
+  `String::from_iter` of `char` now states that a Rust char is an int code point.
+- **Measured:** tag problems 626 → 0; implementation rows provided 285 → 1394; items provided
+  3212 → 4321; structure gate 0 unstated differences.
+- **Tests:** `test_rust_ports`: a comma inside type arguments, per-instance and per-trait-argument
+  tags without problems, `instance_impls` on Range, `trait_rows` on Vec, String and i32.
+
 ### D-2026-12-10-10 — Trait implementations tagged on the class, from the snapshot
 
 Implemented 2026-12-10, in `tools/generate_families.py` (`impl_ids`, `rust_tag`), used by

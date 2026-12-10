@@ -13,7 +13,7 @@ import dev.rjc.upstream.Rust;
  * applies the function of {@code u128} to the value inside. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = "core::num::NonZero", instance = "NonZero<u128>")
+@Rust(value = {"core::num::NonZero", "impl core::cmp::PartialEq for core::num::NonZero<T>", "impl core::cmp::PartialOrd for core::num::NonZero<T>", "impl core::cmp::Ord for core::num::NonZero<T>", "impl core::clone::Clone for core::num::NonZero<T>", "impl core::str::FromStr for core::num::NonZero<u128>", "impl core::convert::From<NonZero<u8>> for core::num::NonZero<u128>", "impl core::convert::From<NonZero<u16>> for core::num::NonZero<u128>", "impl core::convert::From<NonZero<u32>> for core::num::NonZero<u128>", "impl core::convert::From<NonZero<u64>> for core::num::NonZero<u128>"}, instance = "NonZero<u128>")
 public final class NonZeroU128 {
     private final U128 _0;
 

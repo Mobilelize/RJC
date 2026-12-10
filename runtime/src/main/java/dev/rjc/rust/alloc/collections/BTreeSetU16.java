@@ -29,7 +29,7 @@ import java.util.function.Predicate;
  * order Rust shows them in; Rust's B-tree nodes are not visible to a caller and are not copied.
  * Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = "alloc::collections::BTreeSet", instance = "BTreeSet<u16>", part = "BTreeSet<u16>")
+@Rust(value = {"alloc::collections::BTreeSet", "impl core::iter::IntoIterator for alloc::collections::BTreeSet<T, A>"}, instance = "BTreeSet<u16>", part = "BTreeSet<u16>")
 public final class BTreeSetU16 implements IntoIterator<Character, BTreeSetIntoIter<Character>> {
     private TreeSet<Character> set = new TreeSet<>((a, b) -> Long.compare((long) a, (long) b));
 

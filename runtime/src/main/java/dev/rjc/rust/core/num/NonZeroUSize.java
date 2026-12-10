@@ -13,7 +13,7 @@ import dev.rjc.upstream.Rust;
  * applies the function of {@code usize} to the value inside. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = "core::num::NonZero", instance = "NonZero<usize>")
+@Rust(value = {"core::num::NonZero", "impl core::cmp::PartialEq for core::num::NonZero<T>", "impl core::cmp::PartialOrd for core::num::NonZero<T>", "impl core::cmp::Ord for core::num::NonZero<T>", "impl core::clone::Clone for core::num::NonZero<T>", "impl core::str::FromStr for core::num::NonZero<usize>", "impl core::convert::From<NonZero<u8>> for core::num::NonZero<usize>", "impl core::convert::From<NonZero<u16>> for core::num::NonZero<usize>"}, instance = "NonZero<usize>")
 public final class NonZeroUSize {
     private final long _0;
 

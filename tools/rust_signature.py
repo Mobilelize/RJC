@@ -417,9 +417,12 @@ class Translator:
             if java is None:
                 out.reasons.append(f"{kind.name}: no Java class is tagged for this Rust type")
                 return "?"
-            if not kind.arguments:
+            # An allocator parameter (A: Allocator) has no Java counterpart: Java has one global allocator.
+            arguments = [argument for argument in kind.arguments if not (argument.kind == "generic" and any(
+                re.match(r"(?:~const )?Allocator\b", bound) for bound in generics.get(argument.name, [])))]
+            if not arguments:
                 return java
-            return f"{java}<{', '.join(self.java(argument, out, generics, boxed=True) for argument in kind.arguments)}>"
+            return f"{java}<{', '.join(self.java(argument, out, generics, boxed=True) for argument in arguments)}>"
         if kind.kind == "tuple" and len(kind.arguments) in self.tuples:
             note = ("a tuple is carried as a TupleN record with boxed components" if kind.arguments
                     else "the unit type () is carried as the Tuple0 record")

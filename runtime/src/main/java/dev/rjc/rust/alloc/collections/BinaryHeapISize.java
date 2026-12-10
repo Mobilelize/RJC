@@ -26,7 +26,7 @@ import java.util.function.Predicate;
  * {@code as_slice} and {@code into_vec} show it. Elements compare by {@code isize}'s order. Where
  * Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = "alloc::collections::BinaryHeap", instance = "BinaryHeap<isize>", part = "BinaryHeap<isize>")
+@Rust(value = {"alloc::collections::BinaryHeap", "impl core::iter::IntoIterator for alloc::collections::BinaryHeap<T, A>"}, instance = "BinaryHeap<isize>", part = "BinaryHeap<isize>")
 public final class BinaryHeapISize implements IntoIterator<Long, BinaryHeapIntoIter<Long>> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;

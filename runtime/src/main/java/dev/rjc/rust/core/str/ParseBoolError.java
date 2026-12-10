@@ -7,7 +7,7 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code core::str::ParseBoolError}. Rust has no public way to make one: the constants, one per kind of error,
  * are for the conversions of the other Java packages. {@link #toString} is Rust's Display text.
  */
-@Rust("core::str::ParseBoolError")
+@Rust(value = {"core::str::ParseBoolError", "impl core::cmp::PartialEq for core::str::ParseBoolError", "impl core::clone::Clone for core::str::ParseBoolError"})
 public final class ParseBoolError {
     /** {@code "".parse::<bool>().unwrap_err()}: "provided string was not `true` or `false`". Not a Rust function; native code gets the same error. */
     public static final ParseBoolError ERROR = new ParseBoolError("provided string was not `true` or `false`");

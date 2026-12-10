@@ -26,7 +26,7 @@ import java.util.function.Predicate;
  * the rule of {@code Vec<u8>}, so the capacity is Rust's. Where Rust panics, these methods throw
  * {@link Panic}.
  */
-@Rust("alloc::string::String")
+@Rust(value = {"alloc::string::String", "impl core::iter::Extend<char> for alloc::string::String", "impl core::iter::FromIterator<char> for alloc::string::String", "impl core::iter::Extend<&'a str> for alloc::string::String", "impl core::iter::FromIterator<&'a str> for alloc::string::String", "impl core::iter::Extend<String> for alloc::string::String", "impl core::iter::FromIterator<String> for alloc::string::String"})
 public final class RustString {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 8;
@@ -403,7 +403,7 @@ public final class RustString {
     /**
      * {@code core::iter::FromIterator::from_iter} for {@code String}.
      */
-    @Rust(value = "core::iter::FromIterator::from_iter", part = "String", instance = "FromIterator<char>")
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "String", instance = "FromIterator<char>", adapted = "a Rust char is an int code point")
     public static <S extends Iterator<Integer, S>> RustString fromIter(IntoIterator<Integer, S> iter) {
         RustString buffer = new RustString(0);
         buffer.extend(iter);

@@ -12,7 +12,7 @@ import dev.rjc.upstream.Rust;
  * with the same bits, and nanoseconds below 1,000,000,000. A value does not change. In native code
  * it is that Rust value. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust("core::time::Duration")
+@Rust(value = {"core::time::Duration", "impl core::cmp::PartialEq for core::time::Duration", "impl core::cmp::PartialOrd for core::time::Duration", "impl core::cmp::Ord for core::time::Duration", "impl core::clone::Clone for core::time::Duration", "impl core::default::Default for core::time::Duration", "impl core::ops::Add for core::time::Duration", "impl core::ops::Sub for core::time::Duration", "impl core::ops::Mul<u32> for core::time::Duration", "impl core::ops::Div<u32> for core::time::Duration"})
 public final class Duration {
     private final long secs;
     private final int nanos;

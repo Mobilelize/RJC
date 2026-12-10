@@ -188,7 +188,7 @@ def declaration(stream, index):
 
     Returns ((name, kind), index of the type keyword or None, (result type, parameter types)).
     """
-    seen = []
+    seen, depth = [], 0         # depth: inside <...>, where a comma separates type arguments
     while index < len(stream):
         token = stream[index][0]
         if token == "@":
@@ -203,7 +203,9 @@ def declaration(stream, index):
             return (stream[index + 1][0], "type"), index, ("", ())
         if token == "(":
             return (seen[-1] if seen else "?", "method"), None, (java_type(seen[:-1]), parameters(stream, index))
-        if token in ("{", ";", "=", ",", "}"):
+        depth += token == "<"
+        depth -= token == ">"
+        if token in ("{", ";", "=", "}") or token == "," and depth == 0:
             return (seen[-1] if seen else "?", "field"), None, ("", ())
         seen.append(token)
         index += 1
@@ -260,15 +262,19 @@ def collect(root=ROOT):
 def analyse(ports, items, aliases):
     """Resolves each port against the snapshot and marks ids tagged more than once."""
     seen = defaultdict(list)
+    # A member of a class for one instance (RangeI16 for Range<i16>) provides the item for that
+    # instance; its own instance (Shl<i8>, TryFrom<usize>) tells apart trait implementations.
+    instances = {port.java: port.instance for port in ports if port.member == "type"}
     for port in ports:
         if port.problem:
             continue
         port.item = rust_snapshot.resolve(port.tag, items, aliases) or ""
         if port.item:
-            seen[(port.item, port.part)].append(port)
+            owner = port.java if port.member == "type" else port.java.rsplit(".", 1)[0]
+            seen[(port.item, port.part, port.instance, instances.get(owner, ""))].append(port)
         else:
             port.problem = "not in the snapshot"
-    for (item, part), group in seen.items():
+    for (item, part, _, _), group in seen.items():
         if len(group) > 1:
             for port in group:
                 port.problem = "tagged more than once" + ("" if part else "; give each a part")
@@ -518,7 +524,10 @@ def trait_reach(ports, items):
     for identifier, item in items.items():
         if "trait" in item["kind"] and rust_signature.function(item) and usable(item):
             functions[identifier.rsplit("::", 1)[0]].append(identifier)
-    owners = {port.java: port for port in ports if port.member == "type"}
+    owners = {}
+    for port in ports:          # the class's type tag, not the implementations listed after it
+        if port.member == "type" and not port.tag.startswith("impl "):
+            owners.setdefault(port.java, port)
     provided = defaultdict(set)         # (function, implementor) -> the trait arguments the methods chose
     for port in ports:
         owner = owners.get(port.java.rsplit(".", 1)[0])
@@ -597,7 +606,11 @@ def structure(ports, items):
     class states a difference with adapted or revisit, so a difference is on record.
     """
     rules = translator(ports, items)
-    owners = {port.java: port for port in ports if port.member == "type"}
+    # The owner is the class's type tag, not the trait implementations listed after it.
+    owners = {}
+    for port in ports:
+        if port.member == "type" and not port.tag.startswith("impl "):
+            owners.setdefault(port.java, port)
     rows = []
     for port in ports:
         if port.member != "method" or not port.item or not rust_signature.function(items[port.item]):

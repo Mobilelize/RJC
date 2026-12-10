@@ -7,6 +7,7 @@ import dev.rjc.rust.core.num.NonZeroU32;
 import dev.rjc.rust.core.num.ParseIntError;
 import dev.rjc.rust.core.num.TryFromIntError;
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.rust.core.time.Duration;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.upstream.Rust;
 
@@ -20,7 +21,7 @@ import dev.rjc.upstream.Rust;
  * The differential tests compare both with results computed by rustc. Where Rust panics, the
  * method throws {@link Panic}.
  */
-@Rust("u32")
+@Rust(value = {"u32", "impl core::str::FromStr for u32", "impl core::cmp::PartialEq for u32", "impl core::cmp::PartialOrd for u32", "impl core::clone::Clone for u32", "impl core::default::Default for u32", "impl core::cmp::Ord for u32", "impl core::ops::Add for u32", "impl core::ops::Sub for u32", "impl core::ops::Mul for u32", "impl core::ops::Mul<Duration> for u32", "impl core::ops::Shl for u32", "impl core::ops::Shr for u32", "impl core::ops::Div for u32", "impl core::ops::Rem for u32", "impl core::ops::Div<NonZero<u32>> for u32", "impl core::ops::Rem<NonZero<u32>> for u32", "impl core::ops::BitAnd for u32", "impl core::ops::BitOr for u32", "impl core::ops::BitXor for u32", "impl core::ops::Not for u32", "impl core::convert::From<bool> for u32", "impl core::convert::From<u8> for u32", "impl core::convert::From<u16> for u32", "impl core::convert::TryFrom<i8> for u32", "impl core::convert::TryFrom<i16> for u32", "impl core::convert::TryFrom<i32> for u32", "impl core::convert::TryFrom<i64> for u32", "impl core::convert::TryFrom<isize> for u32", "impl core::convert::TryFrom<u64> for u32", "impl core::convert::TryFrom<usize> for u32", "impl core::convert::TryFrom<u128> for u32", "impl core::convert::TryFrom<i128> for u32", "impl core::ops::Shl<i8> for u32", "impl core::ops::Shl<i16> for u32", "impl core::ops::Shl<i32> for u32", "impl core::ops::Shl<i64> for u32", "impl core::ops::Shl<isize> for u32", "impl core::ops::Shl<u8> for u32", "impl core::ops::Shl<u16> for u32", "impl core::ops::Shl<u64> for u32", "impl core::ops::Shl<usize> for u32", "impl core::ops::Shl<u128> for u32", "impl core::ops::Shl<i128> for u32", "impl core::ops::Shr<i8> for u32", "impl core::ops::Shr<i16> for u32", "impl core::ops::Shr<i32> for u32", "impl core::ops::Shr<i64> for u32", "impl core::ops::Shr<isize> for u32", "impl core::ops::Shr<u8> for u32", "impl core::ops::Shr<u16> for u32", "impl core::ops::Shr<u64> for u32", "impl core::ops::Shr<usize> for u32", "impl core::ops::Shr<u128> for u32", "impl core::ops::Shr<i128> for u32"})
 public final class U32 {
     private U32() {}
 

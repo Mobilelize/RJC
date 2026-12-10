@@ -22,7 +22,7 @@ import java.util.function.Predicate;
  * at the ends and for append, a walk from the nearer end for split_off. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = "alloc::collections::LinkedList", instance = "LinkedList<i16>", part = "LinkedList<i16>")
+@Rust(value = {"alloc::collections::LinkedList", "impl core::iter::IntoIterator for alloc::collections::LinkedList<T, A>"}, instance = "LinkedList<i16>", part = "LinkedList<i16>")
 public final class LinkedListI16 implements IntoIterator<Short, LinkedListIntoIter<Short>> {
     private static final class Node {
         short value;

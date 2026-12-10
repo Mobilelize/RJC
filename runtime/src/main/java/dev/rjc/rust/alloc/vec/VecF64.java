@@ -31,7 +31,7 @@ import java.util.function.Supplier;
  * {@code Integer.MAX_VALUE - 8} elements, and asking for more panics with "capacity overflow". Where
  * Rust panics, these methods throw {@link Panic}. The capacity grows by Rust's rule.
  */
-@Rust(value = "alloc::vec::Vec", instance = "Vec<f64>", part = "Vec<f64>")
+@Rust(value = {"alloc::vec::Vec", "impl core::iter::IntoIterator for alloc::vec::Vec<T, A>", "impl core::clone::Clone for alloc::vec::Vec<T, A>", "impl core::default::Default for alloc::vec::Vec<T>", "impl core::iter::FromIterator<T> for alloc::vec::Vec<T>", "impl core::iter::Extend<T> for alloc::vec::Vec<T, A>"}, instance = "Vec<f64>", part = "Vec<f64>")
 public final class VecF64 implements IntoIterator<Double, IntoIterF64> {
     /** Rust's smallest non-zero capacity for an element of this size. */
     private static final int MIN_CAPACITY = 4;

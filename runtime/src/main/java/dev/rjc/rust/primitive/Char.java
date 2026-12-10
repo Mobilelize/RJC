@@ -19,7 +19,7 @@ import dev.rjc.upstream.Rust;
  * <p>The functions that read Unicode's tables ({@code is_alphabetic} and the like) use the tables
  * of the rustc that generated this class, not the JVM's, which differ with the Java release.
  */
-@Rust("char")
+@Rust(value = {"char", "impl core::str::FromStr for char"})
 public final class Char {
     private Char() {}
 

@@ -19,7 +19,7 @@ import java.util.function.IntPredicate;
  * the views and tests its elements by position. The steps are Rust's, so the parts come in the
  * same order and sizes from either end. On the JVM Rust's borrow rules are not enforced.
  */
-@Rust(value = "core::slice::ChunksMut", adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
+@Rust(value = {"core::slice::ChunksMut", "impl core::iter::DoubleEndedIterator for core::slice::ChunksMut<'a, T>", "impl core::iter::Iterator for core::slice::ChunksMut<'a, T>", "impl core::iter::TrustedLen for core::slice::ChunksMut<'_, T>"}, adapted = "generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions")
 public final class ChunksMut<S> implements DoubleEndedIterator<S, ChunksMut<S>> {
     private final SubSlice<S> slices;
     private int size;

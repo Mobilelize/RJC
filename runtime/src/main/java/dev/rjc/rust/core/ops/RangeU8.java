@@ -18,7 +18,7 @@ import dev.rjc.upstream.Rust;
  * <p>The functions written here do not step through the range. The other functions of Rust's
  * {@code Iterator} and the adapters come from {@code Iterator} and {@code DoubleEndedIterator}.
  */
-@Rust(value = "core::ops::Range", instance = "Range<u8>", adapted = "Java has no associated type: the item is the boxed element type")
+@Rust(value = {"core::ops::Range", "impl core::iter::DoubleEndedIterator for core::ops::Range<A>", "impl core::iter::Iterator for core::ops::Range<A>", "impl core::iter::ExactSizeIterator for core::ops::Range<u8>", "impl core::iter::TrustedLen for core::ops::Range<A>", "impl core::clone::Clone for core::ops::Range<Idx>", "impl core::cmp::PartialEq for core::ops::Range<Idx>", "impl core::ops::RangeBounds<T> for core::ops::Range<T>", "impl core::default::Default for core::ops::Range<Idx>"}, instance = "Range<u8>", adapted = "Java has no associated type: the item is the boxed element type")
 public final class RangeU8 implements DoubleEndedIterator<Byte, RangeU8> {
     private byte start;
     private byte end;

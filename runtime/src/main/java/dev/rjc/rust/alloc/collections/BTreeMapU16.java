@@ -36,7 +36,7 @@ import java.util.function.BiPredicate;
  * <p>The entries are kept in the key type's order (unsigned for an unsigned type), which is the
  * order Rust shows them in; Rust's B-tree nodes are not visible to a caller and are not copied.
  */
-@Rust(value = "alloc::collections::BTreeMap", instance = "BTreeMap<u16>", part = "BTreeMap<u16>")
+@Rust(value = {"alloc::collections::BTreeMap", "impl core::iter::IntoIterator for alloc::collections::BTreeMap<K, V, A>"}, instance = "BTreeMap<u16>", part = "BTreeMap<u16>")
 public final class BTreeMapU16<V> implements IntoIterator<Tuple2<Character, V>, BTreeMapIntoIter<Character, V>> {
     private TreeMap<Character, V> map = new TreeMap<>((a, b) -> Long.compare((long) a, (long) b));
 

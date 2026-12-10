@@ -62,6 +62,17 @@ class SnapshotTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             families.impl_ids(self.items, "core::iter::FromFn", ["core::iter::DoubleEndedIterator"],
                               required=["core::iter::DoubleEndedIterator"])
+        # A member tagged with a trait function provides the row of its trait arguments only.
+        self.assertEqual(["impl core::iter::Extend<T> for alloc::vec::Vec<T, A>"],
+                         families.trait_rows(self.items, "alloc::vec::Vec", "core::iter::Extend", ""))
+        self.assertEqual(["impl core::iter::Extend<&'a str> for alloc::string::String"],
+                         families.trait_rows(self.items, "alloc::string::String", "core::iter::Extend", "Extend<&str>"))
+        self.assertEqual(["impl core::ops::Shl<i8> for i32"], families.trait_rows(self.items, "i32", "core::ops::Shl", "Shl<i8>"))
+        self.assertEqual(["impl core::ops::Add for i32"], families.trait_rows(self.items, "i32", "core::ops::Add", ""))
+        # ExactSizeIterator is implemented for Range<i32>, not for Range<i64>.
+        rows = families.impl_ids(self.items, "core::ops::Range", ["core::iter::ExactSizeIterator"])
+        self.assertEqual(["impl core::iter::ExactSizeIterator for core::ops::Range<i32>"], families.instance_impls(rows, "Range<i32>"))
+        self.assertEqual([], families.instance_impls(rows, "Range<i64>"))
         self.assertIn('"impl core::iter::Iterator for core::option::Iter<\'a, A>"',
                       families.rust_tag(["core::option::Iter"] + found, "note"))
 
@@ -119,6 +130,34 @@ class ScannerTest(unittest.TestCase):
         self.assertEqual("later", ports[4].revisit)
         self.assertEqual("pair", ports[8].part)
         self.assertIn("relative tag", ports[9].problem)
+
+    def test_a_comma_inside_type_arguments_does_not_end_the_declaration(self):
+        ports = self.scan('''
+            import dev.rjc.upstream.Rust;
+            @Rust("alloc::vec::Vec") class Sample {
+                @Rust("#pop") public static Result<Sample, Error> take(long value) { return null; }
+                @Rust("#len") public <S extends Iterator<Integer, S>> void extend(IntoIterator<Integer, S> iter) {}
+            }
+        ''')
+        self.assertEqual(["Sample", "take", "extend"], [port.java.rsplit(".", 1)[-1] for port in ports])
+        self.assertEqual(["type", "method", "method"], [port.member for port in ports])
+
+    def test_instances_of_one_type_and_trait_arguments_are_distinct_tags(self):
+        ports = self.scan('''
+            import dev.rjc.upstream.Rust;
+            class Holder {
+                @Rust(value = "core::ops::Range", instance = "Range<i32>") final class RangeI32 {
+                    @Rust("#is_empty") boolean isEmpty() { return true; }
+                }
+                @Rust(value = "core::ops::Range", instance = "Range<i64>") final class RangeI64 {
+                    @Rust("#is_empty") boolean isEmpty() { return true; }
+                }
+                @Rust(value = "core::ops::Shl::shl", part = "i32", instance = "Shl<i8>") int shlI8() { return 0; }
+                @Rust(value = "core::ops::Shl::shl", part = "i32", instance = "Shl<i16>") int shlI16() { return 0; }
+            }
+        ''')
+        header, items, aliases = rust_snapshot.load()
+        self.assertEqual([""] * 6, [port.problem for port in rust_ports.analyse(ports, items, aliases)])
 
     def test_unknown_and_repeated_tags_are_reported_not_rejected(self):
         ports = self.scan('''

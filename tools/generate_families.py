@@ -3020,6 +3020,105 @@ def impl_ids(items, rust_type, traits, required=()):
     return found
 
 
+def instance_impls(rows, instance):
+    """Of the implementation rows for a generic type, those that cover one instance: rows whose
+    self type is written with type parameters (Range<A>) or as that instance (Range<i32>), not
+    rows for other instances (ExactSizeIterator for Range<i16> does not cover Range<i64>)."""
+    if not instance or "<" not in instance:
+        return rows
+    wanted = [argument.strip() for argument in instance[instance.index("<") + 1:-1].split(",")]
+    kept = []
+    for row in rows:
+        self_type = row.split(" for ", 1)[1]
+        if "<" not in self_type:
+            kept.append(row)
+            continue
+        arguments = [argument.strip() for argument in self_type[self_type.index("<") + 1:-1].split(",")]
+        if all(re.fullmatch(r"[A-Z]\w*|'\w+", argument) or argument == own
+               for argument, own in zip(arguments, wanted + [None] * len(arguments))):
+            kept.append(row)
+    return kept
+
+
+# The Java interfaces of the iterator family and the Rust traits they stand for.
+JAVA_TRAITS = (("DoubleEndedIterator", "core::iter::DoubleEndedIterator"), ("Iterator", "core::iter::Iterator"),
+               ("IntoIterator", "core::iter::IntoIterator"))
+CLASS_TAG = re.compile(r'(?m)^@Rust\((?:value = )?"([\w:]+)"(?P<rest>[^\n]*)\)\n(?P<declaration>public (?:final |sealed |abstract )*(?:class|interface|record) [^\n]*)$')
+# A member's tag: the item and, where it fixes the trait's arguments, its instance (Shl<i8>).
+MEMBER_TAG = re.compile(r'(?m)^    @Rust\((?:value = )?"([\w:]+)"([^\n]*)\)$')
+LIFETIME = re.compile(r"'\w+ ?,? ?")
+
+
+def trait_rows(items, rust_type, trait, instance):
+    """The implementation rows of `trait` for `rust_type` that a member tagged with one of its
+    functions provides: with an instance (Extend<char>, Shl<i8>), the row whose trait arguments are
+    those; without one, the rows whose trait has no arguments or only type parameters
+    (Extend<T>, not Extend<&'a T>)."""
+    rows = impl_ids(items, rust_type, [trait])
+    module = trait.rsplit("::", 1)[0]
+    kept = []
+    for row in rows:
+        written = LIFETIME.sub("", row[len("impl "):row.index(" for ")]).replace("<>", "")
+        if instance:
+            if written == f"{module}::{LIFETIME.sub('', instance)}":
+                kept.append(row)
+        elif "<" not in written or all(re.fullmatch(r"[A-Z]\w*", argument.strip())
+                                       for argument in written[written.index("<") + 1:-1].split(",")):
+            kept.append(row)
+    return kept
+
+
+def tag_implementations(expected, items):
+    """Adds to each generated class tag the trait implementations its Java form shows: the iterator
+    interfaces it implements, ExactSizeIterator where a member is tagged with its len, TrustedLen
+    where it overrides trustedLen(). Each must exist in Rust for the class's type and instance, or
+    generation fails. Classes that already list implementations (tools/generate_walks.py,
+    generate_iter.py, the Option and Result interfaces) keep theirs. Nothing is claimed from
+    behaviour that the Java form does not show (FusedIterator, Clone, Debug)."""
+    for path, text in list(expected.items()):
+        if path.suffix != ".java":
+            continue
+        match = CLASS_TAG.search(text)
+        if not match or items.get(match.group(1), {}).get("kind") not in ("struct", "enum", "union", "primitive"):
+            continue
+        tagged_type = rust_type = match.group(1)
+        rest, declaration = match.group("rest"), match.group("declaration")
+        instance = re.search(r'instance = "([^"]*)"', rest)
+        instance = instance.group(1) if instance else ""
+        if rust_type == "slice":
+            # A slice class is a reference to a slice (its part, &[i32] or &mut [i32]); Rust writes
+            # the self type of those rows as &slice and &mut slice, for every element type.
+            reference = re.search(r'part = "([^"]*)"', rest)
+            rust_type, instance = ("&mut slice" if reference and reference.group(1).startswith("&mut") else "&slice"), ""
+        implemented = declaration.split(" implements ", 1)[1] if " implements " in declaration else ""
+        required = [trait for java, trait in JAVA_TRAITS if re.search(rf"\b{java}<", implemented)]
+        if "core::iter::DoubleEndedIterator" in required:
+            required.append("core::iter::Iterator")
+        if '"core::iter::ExactSizeIterator::len"' in text:
+            required.append("core::iter::ExactSizeIterator")
+        optional = ["core::iter::TrustedLen"] if "public boolean trustedLen()" in text else []
+        # Trait functions tagged on members: Extend::extend, Shl::shl with instance Shl<i8>, ...
+        members = []
+        for item, rest_of_member in MEMBER_TAG.findall(text):
+            trait = item.rsplit("::", 1)[0]
+            if "trait" not in items.get(trait, {}).get("kind", "") or "part = " not in rest_of_member:
+                continue
+            own = re.search(r'instance = "([^"]*)"', rest_of_member)
+            members += trait_rows(items, rust_type, trait, own.group(1) if own else "")
+        if not required and not optional and not members:
+            continue
+        found = []
+        for trait in dict.fromkeys(required):
+            rows = instance_impls(impl_ids(items, rust_type, [trait]), instance)
+            if not rows:
+                raise ValueError(f"{path.name} provides {trait} for {instance or rust_type}, which Rust does not implement")
+            found += rows
+        found += instance_impls(impl_ids(items, rust_type, optional), instance)
+        found += [row for row in dict.fromkeys(instance_impls(members, instance)) if row not in found]
+        value = "{" + ", ".join(f'"{identifier}"' for identifier in [tagged_type] + found) + "}"
+        expected[path] = text[:match.start()] + f"@Rust(value = {value}{rest})\n{declaration}" + text[match.end():]
+
+
 def rust_tag(ids, adapted=""):
     """A class's @Rust annotation: its type first, then the implementations it provides."""
     value = f'"{ids[0]}"' if len(ids) == 1 else "{" + ", ".join(f'"{identifier}"' for identifier in ids) + "}"
@@ -4342,6 +4441,7 @@ def main():
                 generate_option.VECTORS: ("option", options.rust_program()),
             }))
             check_wrappers(args.rustc, rows)
+        tag_implementations(expected, items)
         expected = layout(expected, types)
         stale = [path for path, text in expected.items()
                  if not path.is_file() or path.read_text(encoding="utf-8") != text]

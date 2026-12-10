@@ -623,7 +623,8 @@ def string_members():
         return buffer;""" if rust == "String" else f"""RustString buffer = new RustString(0);
         buffer.extend{suffix}(iter);
         return buffer;""")
-        note = "; ".join(filter(None, [named, "the first string is the result, as Rust moves it" if rust == "String" else ""]))
+        note = "; ".join(filter(None, [named, "the first string is the result, as Rust moves it" if rust == "String" else "",
+                                       "a Rust char is an int code point" if rust == "char" else ""]))
         members.append(member(FROM, "String", f"public static {generic} RustString fromIter{suffix}(IntoIterator<{java}, S> iter)", body, note).replace(
             'part = "String"', f'part = "String", instance = "FromIterator<{rust}>"'))
     return "\n" + "\n".join(members)

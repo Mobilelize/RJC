@@ -18,7 +18,7 @@ import dev.rjc.upstream.Rust;
  *
  * <p>On the JVM the bodies below run. In native code the compiler calls the Rust function itself.
  */
-@Rust("f32")
+@Rust(value = {"f32", "impl core::str::FromStr for f32", "impl core::cmp::PartialEq for f32", "impl core::cmp::PartialOrd for f32", "impl core::clone::Clone for f32", "impl core::default::Default for f32", "impl core::ops::Add for f32", "impl core::ops::Sub for f32", "impl core::ops::Mul for f32", "impl core::ops::Div for f32", "impl core::ops::Rem for f32", "impl core::ops::Neg for f32", "impl core::convert::From<bool> for f32", "impl core::convert::From<i8> for f32", "impl core::convert::From<i16> for f32", "impl core::convert::From<u8> for f32", "impl core::convert::From<u16> for f32"})
 public final class F32 {
     private F32() {}
 

@@ -17,7 +17,7 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code alloc::vec::IntoIter<i8>}: the iterator that owns the elements of a vector,
  * which {@code Vec::into_iter} returns.
  */
-@Rust(value = "alloc::vec::IntoIter", instance = "IntoIter<i8>", adapted = "Java has no associated type: the item is the boxed element type")
+@Rust(value = {"alloc::vec::IntoIter", "impl core::iter::DoubleEndedIterator for alloc::vec::IntoIter<T, A>", "impl core::iter::Iterator for alloc::vec::IntoIter<T, A>", "impl core::iter::TrustedLen for alloc::vec::IntoIter<T, A>"}, instance = "IntoIter<i8>", adapted = "Java has no associated type: the item is the boxed element type")
 public final class IntoIterI8 implements DoubleEndedIterator<Byte, IntoIterI8> {
     // Read by Vec's from_iter, which takes the buffer back as Rust's does (package access).
     final byte[] data;

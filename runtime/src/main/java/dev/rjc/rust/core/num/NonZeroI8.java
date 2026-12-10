@@ -14,7 +14,7 @@ import dev.rjc.upstream.Rust;
  * applies the function of {@code i8} to the value inside. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = "core::num::NonZero", instance = "NonZero<i8>")
+@Rust(value = {"core::num::NonZero", "impl core::cmp::PartialEq for core::num::NonZero<T>", "impl core::cmp::PartialOrd for core::num::NonZero<T>", "impl core::cmp::Ord for core::num::NonZero<T>", "impl core::clone::Clone for core::num::NonZero<T>", "impl core::ops::Neg for core::num::NonZero<i8>", "impl core::str::FromStr for core::num::NonZero<i8>"}, instance = "NonZero<i8>")
 public final class NonZeroI8 {
     private final byte _0;
 

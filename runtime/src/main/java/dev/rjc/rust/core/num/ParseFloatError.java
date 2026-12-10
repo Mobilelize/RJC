@@ -8,7 +8,7 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code core::num::ParseFloatError}. Rust has no public way to make one: the constants, one per kind of error,
  * are for the conversions of the other Java packages. {@link #toString} is Rust's Display text.
  */
-@Rust("core::num::ParseFloatError")
+@Rust(value = {"core::num::ParseFloatError", "impl core::cmp::PartialEq for core::num::ParseFloatError", "impl core::clone::Clone for core::num::ParseFloatError"})
 public final class ParseFloatError {
     /** {@code "".parse::<f64>().unwrap_err()}: "cannot parse float from empty string". Not a Rust function; native code gets the same error. */
     public static final ParseFloatError EMPTY = new ParseFloatError("cannot parse float from empty string");

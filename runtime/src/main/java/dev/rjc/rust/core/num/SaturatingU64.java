@@ -12,7 +12,7 @@ import dev.rjc.upstream.Rust;
  * applies the function of {@code u64} to the value inside. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = "core::num::Saturating", instance = "Saturating<u64>")
+@Rust(value = {"core::num::Saturating", "impl core::ops::Add for core::num::Saturating<u64>", "impl core::ops::Sub for core::num::Saturating<u64>", "impl core::ops::Mul for core::num::Saturating<u64>", "impl core::ops::Div for core::num::Saturating<u64>", "impl core::ops::Rem for core::num::Saturating<u64>", "impl core::ops::Not for core::num::Saturating<u64>", "impl core::ops::BitAnd for core::num::Saturating<u64>", "impl core::ops::BitOr for core::num::Saturating<u64>", "impl core::ops::BitXor for core::num::Saturating<u64>", "impl core::cmp::PartialEq for core::num::Saturating<T>", "impl core::cmp::PartialOrd for core::num::Saturating<T>", "impl core::cmp::Ord for core::num::Saturating<T>", "impl core::clone::Clone for core::num::Saturating<T>", "impl core::default::Default for core::num::Saturating<T>"}, instance = "Saturating<u64>")
 public final class SaturatingU64 {
     private final long _0;
 

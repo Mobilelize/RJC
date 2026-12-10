@@ -12,7 +12,7 @@ import dev.rjc.upstream.Rust;
  * applies the function of {@code usize} to the value inside. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = "core::num::Wrapping", instance = "Wrapping<usize>")
+@Rust(value = {"core::num::Wrapping", "impl core::ops::Add for core::num::Wrapping<usize>", "impl core::ops::Sub for core::num::Wrapping<usize>", "impl core::ops::Mul for core::num::Wrapping<usize>", "impl core::ops::Div for core::num::Wrapping<usize>", "impl core::ops::Rem for core::num::Wrapping<usize>", "impl core::ops::Neg for core::num::Wrapping<usize>", "impl core::ops::Not for core::num::Wrapping<usize>", "impl core::ops::BitAnd for core::num::Wrapping<usize>", "impl core::ops::BitOr for core::num::Wrapping<usize>", "impl core::ops::BitXor for core::num::Wrapping<usize>", "impl core::ops::Shl<usize> for core::num::Wrapping<usize>", "impl core::ops::Shr<usize> for core::num::Wrapping<usize>", "impl core::cmp::PartialEq for core::num::Wrapping<T>", "impl core::cmp::PartialOrd for core::num::Wrapping<T>", "impl core::cmp::Ord for core::num::Wrapping<T>", "impl core::clone::Clone for core::num::Wrapping<T>", "impl core::default::Default for core::num::Wrapping<T>"}, instance = "Wrapping<usize>")
 public final class WrappingUSize {
     private final long _0;
 

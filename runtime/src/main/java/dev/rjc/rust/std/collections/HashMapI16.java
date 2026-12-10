@@ -38,7 +38,7 @@ import java.util.function.BiPredicate;
  * after a removal Rust may keep a slot that this class gives back, which Rust allows. The order of
  * the entries is unspecified, as in Rust.
  */
-@Rust(value = "std::collections::HashMap", instance = "HashMap<i16>", part = "HashMap<i16>")
+@Rust(value = {"std::collections::HashMap", "impl core::iter::IntoIterator for std::collections::HashMap<K, V, S, A>"}, instance = "HashMap<i16>", part = "HashMap<i16>")
 public final class HashMapI16<V> implements IntoIterator<Tuple2<Short, V>, HashMapIntoIter<Short, V>> {
     private java.util.HashMap<Short, V> map = new java.util.HashMap<>();
 

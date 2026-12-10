@@ -14,7 +14,7 @@ import dev.rjc.upstream.Rust;
  * applies the function of {@code isize} to the value inside. Where Rust panics, these
  * methods throw {@link Panic}.
  */
-@Rust(value = "core::num::NonZero", instance = "NonZero<isize>")
+@Rust(value = {"core::num::NonZero", "impl core::cmp::PartialEq for core::num::NonZero<T>", "impl core::cmp::PartialOrd for core::num::NonZero<T>", "impl core::cmp::Ord for core::num::NonZero<T>", "impl core::clone::Clone for core::num::NonZero<T>", "impl core::ops::Neg for core::num::NonZero<isize>", "impl core::str::FromStr for core::num::NonZero<isize>", "impl core::convert::From<NonZero<i8>> for core::num::NonZero<isize>", "impl core::convert::From<NonZero<i16>> for core::num::NonZero<isize>", "impl core::convert::From<NonZero<u8>> for core::num::NonZero<isize>"}, instance = "NonZero<isize>")
 public final class NonZeroISize {
     private final long _0;
 

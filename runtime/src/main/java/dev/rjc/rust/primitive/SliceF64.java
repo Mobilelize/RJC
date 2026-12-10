@@ -34,7 +34,7 @@ import java.util.function.Supplier;
  * view of a vector is stale once the vector grows. In native code the view is a real Rust
  * reference and rustc enforces the rules. Where Rust panics, these methods throw {@link Panic}.
  */
-@Rust(value = "slice", instance = "[f64]", part = "&[f64]")
+@Rust(value = {"slice", "impl core::iter::IntoIterator for &slice"}, instance = "[f64]", part = "&[f64]")
 public final class SliceF64 implements IntoIterator<Double, IterF64> {
     /** The JVM representation: the array, where the view starts in it, and its length. Not Rust. */
     public final double[] data;

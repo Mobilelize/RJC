@@ -18,7 +18,7 @@ import dev.rjc.upstream.Rust;
  *
  * <p>On the JVM the bodies below run. In native code the compiler calls the Rust function itself.
  */
-@Rust("f64")
+@Rust(value = {"f64", "impl core::str::FromStr for f64", "impl core::cmp::PartialEq for f64", "impl core::cmp::PartialOrd for f64", "impl core::clone::Clone for f64", "impl core::default::Default for f64", "impl core::ops::Add for f64", "impl core::ops::Sub for f64", "impl core::ops::Mul for f64", "impl core::ops::Div for f64", "impl core::ops::Rem for f64", "impl core::ops::Neg for f64", "impl core::convert::From<bool> for f64", "impl core::convert::From<i8> for f64", "impl core::convert::From<i16> for f64", "impl core::convert::From<i32> for f64", "impl core::convert::From<u8> for f64", "impl core::convert::From<u16> for f64", "impl core::convert::From<u32> for f64", "impl core::convert::From<f32> for f64"})
 public final class F64 {
     private F64() {}
 

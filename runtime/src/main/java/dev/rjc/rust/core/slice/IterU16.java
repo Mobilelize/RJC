@@ -26,7 +26,7 @@ import java.util.function.Predicate;
  * {@code Iterator}, and the adapters ({@code skip}, {@code map}, {@code rev}, ...), come from
  * {@code Iterator} and {@code DoubleEndedIterator}.
  */
-@Rust(value = "core::slice::Iter", instance = "Iter<u16>")
+@Rust(value = {"core::slice::Iter", "impl core::iter::DoubleEndedIterator for core::slice::Iter<'a, T>", "impl core::iter::Iterator for core::slice::Iter<'a, T>", "impl core::iter::ExactSizeIterator for core::slice::Iter<'_, T>", "impl core::iter::TrustedLen for core::slice::Iter<'_, T>"}, instance = "Iter<u16>")
 public final class IterU16 implements DoubleEndedIterator<Character, IterU16> {
     private final char[] data;
     private int start;

@@ -7,7 +7,7 @@ import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
 
 /** Rust's {@code bool}, a Java boolean. Each Rust method is a static method that takes the receiver first. */
-@Rust("bool")
+@Rust(value = {"bool", "impl core::str::FromStr for bool"})
 public final class Bool {
     private Bool() {}
 

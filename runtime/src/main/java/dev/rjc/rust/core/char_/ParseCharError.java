@@ -7,7 +7,7 @@ import dev.rjc.upstream.Rust;
  * Rust's {@code core::char::ParseCharError}. Rust has no public way to make one: the constants, one per kind of error,
  * are for the conversions of the other Java packages. {@link #toString} is Rust's Display text.
  */
-@Rust("core::char::ParseCharError")
+@Rust(value = {"core::char::ParseCharError", "impl core::cmp::PartialEq for core::char::ParseCharError", "impl core::clone::Clone for core::char::ParseCharError"})
 public final class ParseCharError {
     /** {@code "".parse::<char>().unwrap_err()}: "cannot parse char from empty string". Not a Rust function; native code gets the same error. */
     public static final ParseCharError EMPTY_STRING = new ParseCharError("cannot parse char from empty string");
