@@ -224,6 +224,22 @@ RULES = {
 }
 
 
+def try_reserve(exact):
+    """The body of try_reserve or try_reserve_exact for every class with a growable `data` array and
+    `length` (Vec, VecDeque, BinaryHeap): Rust's RawVec rule is TryReserveError.grow. {Z} is the
+    element size in bytes, {G} how the class takes the new capacity."""
+    return f"""if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
+        var grown = TryReserveError.grow(length, data.length, additional, {str(exact).lower()}, MIN_CAPACITY, {{Z}});
+        if (grown.isErr()) return Result.err(grown.err().unwrap());
+        {{G}}
+        return Result.ok(Tuple0.UNIT);"""
+
+
+# Rust checks len + additional, then grows the buffer and moves the head (vec_deque/mod.rs 1100-1160).
+RULES["try_reserve"] = try_reserve(False).replace("{G}", "increased((int) (long) grown.ok().unwrap());")
+RULES["try_reserve_exact"] = try_reserve(True).replace("{G}", "increased((int) (long) grown.ok().unwrap());")
+
+
 def binary_search(t):
     return f"""return binarySearchBy(e -> {{
             int order = {t.compare('e', 'x')};
@@ -238,11 +254,11 @@ ADAPTED = {
     "range": RANGE_ADAPTED,
     "range_mut": RANGE_ADAPTED,
     "drain": RANGE_ADAPTED + "; the elements leave the deque at once, as they have when Rust drops the Drain",
+    "try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it",
+    "try_reserve_exact": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it",
 }
 # Rust functions of VecDeque not written here, and why. The rest of the type is in RULES.
-NOT_PROVIDED = {
-    "try_reserve": "TryReserveError", "try_reserve_exact": "TryReserveError",
-}
+NOT_PROVIDED = {}
 
 
 def provided(t, name):
@@ -251,7 +267,7 @@ def provided(t, name):
 
 def body(t, name):
     text = binary_search(t) if name == "binary_search" else RULES[name]
-    return (text.replace("{C}", t.carrier).replace("{W}", t.wrapper).replace("{V}", class_name(t))
+    return (text.replace("{C}", t.carrier).replace("{W}", t.wrapper).replace("{V}", class_name(t)).replace("{Z}", str(t.width // 8))
             .replace("{S}", generate_slice.shared_class(t)).replace("{M}", generate_slice.mut_class(t)))
 
 
@@ -263,6 +279,10 @@ STATES = [(0, 0, []), (4, 0, [1, 2]), (4, 3, [1, 2, 3]), (8, 6, [7, 7, 9, 4]), (
 FLOAT_STATES = [(4, 3, ["NaN", -0.0, 0.0])]
 OTHERS = STATES[:4]
 SIZES = [0, 1, 2, 3, 5, 9]
+# try_reserve also gets sizes whose sum with the length overflows, whose layout exceeds isize::MAX for
+# the wider elements, and that no allocator gives (2^58 elements is at least 2^58 bytes, more than the
+# address space of every packaged target), so the error is the same on every machine.
+RESERVE_SIZES = SIZES + [2 ** 58, 2 ** 62, 2 ** 63 - 1, 2 ** 64 - 1]
 GUARD = 9
 
 
@@ -455,7 +475,8 @@ class Member:
                 if kind != "state":
                     arguments.append(("&mut " if kind == "other" else "&") + name)
             elif kind == "size":
-                code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in SIZES)}] {{\n"
+                sizes = RESERVE_SIZES if self.name.startswith("try_reserve") else SIZES
+                code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in sizes)}] {{\n"
                 arguments.append(name)
             elif kind == "element":
                 rows = ", ".join(f'("{families.element_text(self.t, value)}", {literal(value)})' for value in self.elements())
@@ -525,6 +546,8 @@ class Member:
             "Option<(K, V)>": f"match r {{ Some(pair) => format!(\"{{}}|{{}}\", {shown('pair.0')}, pair.1), {none} }}",
             f"{self.SHORT}<K, V>": f"state_{self.SHORT.lower()}(&r)",
             "core::result::Result<usize, usize>": 'match r { Ok(i) => format!("ok {}", i), Err(i) => format!("err {}", i) }',
+            "core::result::Result<(), alloc::collections::TryReserveError>": 'match r { Ok(()) => String::from("ok ()"), Err(e) => format!("err {:?}|{}", e, e) }',
+            "Result<(), TryReserveError>": 'match r { Ok(()) => String::from("ok ()"), Err(e) => format!("err {:?}|{}", e, e) }',
         }
         if kind.split("::")[-1].startswith(f"{self.SHORT}<"):
             return f"state_{self.SHORT.lower()}(&r)"
@@ -542,7 +565,7 @@ class Member:
                 if kind != "state":
                     arguments.append(name)
             elif kind == "size":
-                arguments.append(f"Long.parseLong({text})")
+                arguments.append(f"Long.parseUnsignedLong({text})")
             elif kind == "element":
                 arguments.append(families.java_parse(self.t.carrier, text))
             elif kind == "keyvalue":
@@ -584,6 +607,7 @@ def deque_class(t, group):
 import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.Result;
 import dev.rjc.upstream.Rust;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -783,6 +807,7 @@ class {spec.test} {{
         if (value instanceof Float number) return F32.debug(number);
         if (value instanceof Double number) return F64.debug(number);
         if (value instanceof dev.rjc.runtime.Place<?> place) return shownPlace(place);
+        if (value instanceof TryReserveError error) return error.debug() + "|" + error;
 {entries.JAVA_SHOW}
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";

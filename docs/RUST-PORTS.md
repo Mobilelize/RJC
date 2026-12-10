@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2860 | provided | has a Java counterpart (@Rust) |
+| 2872 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2868 | open | stable, safe, on every target, no Java counterpart yet |
+| 2856 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -29,9 +29,10 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 |---|---|---|
 | `alloc::collections::BTreeMap` | 31 of 31 | 31 of 37 |
 | `alloc::collections::BTreeSet` | 27 of 27 | 27 of 35 |
-| `alloc::collections::BinaryHeap` | 21 of 23 | 21 of 28 |
+| `alloc::collections::BinaryHeap` | 23 of 23 | 23 of 28 |
 | `alloc::collections::LinkedList` | 18 of 18 | 18 of 27 |
-| `alloc::collections::VecDeque` | 49 of 51 | 49 of 65 |
+| `alloc::collections::TryReserveError` | 0 of 0 | 0 of 1 |
+| `alloc::collections::VecDeque` | 51 of 51 | 51 of 65 |
 | `alloc::collections::binary_heap::Drain` | 0 of 0 | 0 of 1 |
 | `alloc::collections::binary_heap::IntoIter` | 0 of 0 | 0 of 1 |
 | `alloc::collections::binary_heap::Iter` | 0 of 0 | 0 of 0 |
@@ -66,11 +67,11 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `alloc::collections::vec_deque::IntoIter` | 0 of 0 | 0 of 0 |
 | `alloc::collections::vec_deque::Iter` | 0 of 0 | 0 of 1 |
 | `alloc::collections::vec_deque::IterMut` | 0 of 0 | 0 of 3 |
-| `alloc::string::String` | 22 of 38 | 22 of 48 |
+| `alloc::string::String` | 26 of 38 | 26 of 48 |
 | `alloc::vec::Drain` | 0 of 1 | 0 of 3 |
 | `alloc::vec::ExtractIf` | 0 of 0 | 0 of 1 |
 | `alloc::vec::IntoIter` | 0 of 2 | 0 of 3 |
-| `alloc::vec::Vec` | 32 of 44 | 32 of 66 |
+| `alloc::vec::Vec` | 34 of 44 | 34 of 66 |
 | `bool` | 1 of 2 | 1 of 4 |
 | `char` | 32 of 44 | 32 of 47 |
 | `core::char::ParseCharError` | 0 of 0 | 0 of 0 |
@@ -164,7 +165,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `isize` | 112 of 118 | 112 of 142 |
 | `slice` | 64 of 119 | 64 of 148 |
 | `std::collections::HashMap` | 27 of 33 | 27 of 38 |
-| `std::collections::HashSet` | 26 of 30 | 26 of 37 |
+| `std::collections::HashSet` | 27 of 30 | 27 of 37 |
 | `std::collections::hash_map::Drain` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_map::Entry` | 8 of 9 | 8 of 9 |
 | `std::collections::hash_map::ExtractIf` | 0 of 0 | 0 of 0 |
@@ -1010,6 +1011,26 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::BinaryHeap::shrink_to_fit` | `dev.rjc.rust.alloc.collections.BinaryHeapU64.shrinkToFit` | part: BinaryHeap<u64> |
 | `alloc::collections::BinaryHeap::shrink_to_fit` | `dev.rjc.rust.alloc.collections.BinaryHeapU8.shrinkToFit` | part: BinaryHeap<u8> |
 | `alloc::collections::BinaryHeap::shrink_to_fit` | `dev.rjc.rust.alloc.collections.BinaryHeapUSize.shrinkToFit` | part: BinaryHeap<usize> |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapI16.Tuple0` | part: BinaryHeap<i16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapI32.Tuple0` | part: BinaryHeap<i32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapI64.Tuple0` | part: BinaryHeap<i64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapI8.Tuple0` | part: BinaryHeap<i8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapISize.Tuple0` | part: BinaryHeap<isize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapU16.Tuple0` | part: BinaryHeap<u16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapU32.Tuple0` | part: BinaryHeap<u32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapU64.Tuple0` | part: BinaryHeap<u64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapU8.Tuple0` | part: BinaryHeap<u8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve` | `dev.rjc.rust.alloc.collections.BinaryHeapUSize.Tuple0` | part: BinaryHeap<usize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapI16.Tuple0` | part: BinaryHeap<i16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapI32.Tuple0` | part: BinaryHeap<i32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapI64.Tuple0` | part: BinaryHeap<i64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapI8.Tuple0` | part: BinaryHeap<i8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapISize.Tuple0` | part: BinaryHeap<isize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapU16.Tuple0` | part: BinaryHeap<u16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapU32.Tuple0` | part: BinaryHeap<u32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapU64.Tuple0` | part: BinaryHeap<u64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapU8.Tuple0` | part: BinaryHeap<u8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::BinaryHeap::try_reserve_exact` | `dev.rjc.rust.alloc.collections.BinaryHeapUSize.Tuple0` | part: BinaryHeap<usize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapI16.withCapacity` | part: BinaryHeap<i16> |
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapI32.withCapacity` | part: BinaryHeap<i32> |
 | `alloc::collections::BinaryHeap::with_capacity` | `dev.rjc.rust.alloc.collections.BinaryHeapI64.withCapacity` | part: BinaryHeap<i64> |
@@ -1248,6 +1269,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU64.splitOff` | part: LinkedList<u64>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
 | `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListU8.splitOff` | part: LinkedList<u8>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
 | `alloc::collections::LinkedList::split_off` | `dev.rjc.rust.alloc.collections.LinkedListUSize.splitOff` | part: LinkedList<usize>; adapted: the allocator is the global one, so the A: Clone bound has nothing to clone |
+| `alloc::collections::TryReserveError` | `dev.rjc.rust.alloc.collections.TryReserveError` | adapted: the kind is shown by debug(): TryReserveErrorKind and kind() are unstable |
 | `alloc::collections::VecDeque` | `dev.rjc.rust.alloc.collections.VecDequeF32` | part: VecDeque<f32> |
 | `alloc::collections::VecDeque` | `dev.rjc.rust.alloc.collections.VecDequeF64` | part: VecDeque<f64> |
 | `alloc::collections::VecDeque` | `dev.rjc.rust.alloc.collections.VecDequeI16` | part: VecDeque<i16> |
@@ -1834,6 +1856,30 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::collections::VecDeque::truncate` | `dev.rjc.rust.alloc.collections.VecDequeU64.truncate` | part: VecDeque<u64> |
 | `alloc::collections::VecDeque::truncate` | `dev.rjc.rust.alloc.collections.VecDequeU8.truncate` | part: VecDeque<u8> |
 | `alloc::collections::VecDeque::truncate` | `dev.rjc.rust.alloc.collections.VecDequeUSize.truncate` | part: VecDeque<usize> |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeF32.Tuple0` | part: VecDeque<f32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeF64.Tuple0` | part: VecDeque<f64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeI16.Tuple0` | part: VecDeque<i16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeI32.Tuple0` | part: VecDeque<i32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeI64.Tuple0` | part: VecDeque<i64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeI8.Tuple0` | part: VecDeque<i8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeISize.Tuple0` | part: VecDeque<isize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeU16.Tuple0` | part: VecDeque<u16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeU32.Tuple0` | part: VecDeque<u32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeU64.Tuple0` | part: VecDeque<u64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeU8.Tuple0` | part: VecDeque<u8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve` | `dev.rjc.rust.alloc.collections.VecDequeUSize.Tuple0` | part: VecDeque<usize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeF32.Tuple0` | part: VecDeque<f32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeF64.Tuple0` | part: VecDeque<f64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeI16.Tuple0` | part: VecDeque<i16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeI32.Tuple0` | part: VecDeque<i32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeI64.Tuple0` | part: VecDeque<i64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeI8.Tuple0` | part: VecDeque<i8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeISize.Tuple0` | part: VecDeque<isize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeU16.Tuple0` | part: VecDeque<u16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeU32.Tuple0` | part: VecDeque<u32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeU64.Tuple0` | part: VecDeque<u64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeU8.Tuple0` | part: VecDeque<u8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::collections::VecDeque::try_reserve_exact` | `dev.rjc.rust.alloc.collections.VecDequeUSize.Tuple0` | part: VecDeque<usize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
 | `alloc::collections::VecDeque::with_capacity` | `dev.rjc.rust.alloc.collections.VecDequeF32.withCapacity` | part: VecDeque<f32> |
 | `alloc::collections::VecDeque::with_capacity` | `dev.rjc.rust.alloc.collections.VecDequeF64.withCapacity` | part: VecDeque<f64> |
 | `alloc::collections::VecDeque::with_capacity` | `dev.rjc.rust.alloc.collections.VecDequeI16.withCapacity` | part: VecDeque<i16> |
@@ -1905,6 +1951,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::string::String::as_str` | `dev.rjc.rust.alloc.string.RustString.asStr` |  |
 | `alloc::string::String::capacity` | `dev.rjc.rust.alloc.string.RustString.capacity` |  |
 | `alloc::string::String::clear` | `dev.rjc.rust.alloc.string.RustString.clear` |  |
+| `alloc::string::String::extend_from_within` | `dev.rjc.rust.alloc.string.RustString.extendFromWithin` | adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
 | `alloc::string::String::insert` | `dev.rjc.rust.alloc.string.RustString.insert` |  |
 | `alloc::string::String::insert_str` | `dev.rjc.rust.alloc.string.RustString.insertStr` |  |
 | `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` |  |
@@ -1915,6 +1962,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::string::String::push` | `dev.rjc.rust.alloc.string.RustString.push` |  |
 | `alloc::string::String::push_str` | `dev.rjc.rust.alloc.string.RustString.pushStr` |  |
 | `alloc::string::String::remove` | `dev.rjc.rust.alloc.string.RustString.remove` |  |
+| `alloc::string::String::replace_range` | `dev.rjc.rust.alloc.string.RustString.replaceRange` | adapted: Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one |
 | `alloc::string::String::reserve` | `dev.rjc.rust.alloc.string.RustString.reserve` |  |
 | `alloc::string::String::reserve_exact` | `dev.rjc.rust.alloc.string.RustString.reserveExact` |  |
 | `alloc::string::String::retain` | `dev.rjc.rust.alloc.string.RustString.retain` |  |
@@ -1922,6 +1970,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::string::String::shrink_to_fit` | `dev.rjc.rust.alloc.string.RustString.shrinkToFit` |  |
 | `alloc::string::String::split_off` | `dev.rjc.rust.alloc.string.RustString.splitOff` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
 | `alloc::string::String::truncate` | `dev.rjc.rust.alloc.string.RustString.truncate` |  |
+| `alloc::string::String::try_reserve` | `dev.rjc.rust.alloc.string.RustString.Tuple0` | adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::string::String::try_reserve_exact` | `dev.rjc.rust.alloc.string.RustString.Tuple0` | adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
 | `alloc::string::String::with_capacity` | `dev.rjc.rust.alloc.string.RustString.withCapacity` | adapted: an owned Rust String is a RustString; java.lang.String stands for a borrowed str and for the String other functions return |
 | `alloc::vec::Drain` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `alloc::vec::ExtractIf` | `dev.rjc.rust.alloc.vec.VecExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
@@ -2321,6 +2371,30 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `alloc::vec::Vec::truncate` | `dev.rjc.rust.alloc.vec.VecU64.truncate` | part: Vec<u64> |
 | `alloc::vec::Vec::truncate` | `dev.rjc.rust.alloc.vec.VecU8.truncate` | part: Vec<u8> |
 | `alloc::vec::Vec::truncate` | `dev.rjc.rust.alloc.vec.VecUSize.truncate` | part: Vec<usize> |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecF32.Tuple0` | part: Vec<f32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecF64.Tuple0` | part: Vec<f64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecI16.Tuple0` | part: Vec<i16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecI32.Tuple0` | part: Vec<i32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecI64.Tuple0` | part: Vec<i64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecI8.Tuple0` | part: Vec<i8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecISize.Tuple0` | part: Vec<isize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecU16.Tuple0` | part: Vec<u16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecU32.Tuple0` | part: Vec<u32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecU64.Tuple0` | part: Vec<u64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecU8.Tuple0` | part: Vec<u8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve` | `dev.rjc.rust.alloc.vec.VecUSize.Tuple0` | part: Vec<usize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecF32.Tuple0` | part: Vec<f32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecF64.Tuple0` | part: Vec<f64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecI16.Tuple0` | part: Vec<i16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecI32.Tuple0` | part: Vec<i32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecI64.Tuple0` | part: Vec<i64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecI8.Tuple0` | part: Vec<i8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecISize.Tuple0` | part: Vec<isize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecU16.Tuple0` | part: Vec<u16>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecU32.Tuple0` | part: Vec<u32>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecU64.Tuple0` | part: Vec<u64>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecU8.Tuple0` | part: Vec<u8>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
+| `alloc::vec::Vec::try_reserve_exact` | `dev.rjc.rust.alloc.vec.VecUSize.Tuple0` | part: Vec<usize>; adapted: a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecF32.withCapacity` | part: Vec<f32> |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecF64.withCapacity` | part: Vec<f64> |
 | `alloc::vec::Vec::with_capacity` | `dev.rjc.rust.alloc.vec.VecI16.withCapacity` | part: Vec<i16> |
@@ -8613,6 +8687,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.HashSetU64.take` | part: HashSet<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.HashSetU8.take` | part: HashSet<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashSet::take` | `dev.rjc.rust.std.collections.HashSetUSize.take` | part: HashSet<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetI16.Tuple0` | part: HashSet<i16>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetI32.Tuple0` | part: HashSet<i32>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetI64.Tuple0` | part: HashSet<i64>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetI8.Tuple0` | part: HashSet<i8>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetISize.Tuple0` | part: HashSet<isize>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetU16.Tuple0` | part: HashSet<u16>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetU32.Tuple0` | part: HashSet<u32>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetU64.Tuple0` | part: HashSet<u64>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetU8.Tuple0` | part: HashSet<u8>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
+| `std::collections::HashSet::try_reserve` | `dev.rjc.rust.std.collections.HashSetUSize.Tuple0` | part: HashSet<usize>; adapted: a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it |
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.HashSetI16.union` | part: HashSet<i16>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.HashSetI32.union` | part: HashSet<i32>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
 | `std::collections::HashSet::union` | `dev.rjc.rust.std.collections.HashSetI64.union` | part: HashSet<i64>; adapted: the other set is a HashSet of the same element type with the default hasher: this class |
@@ -8673,6 +8757,7 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::hash_set::Iter` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::SymmetricDifference` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `std::collections::hash_set::Union` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `tuple` | `dev.rjc.rust.primitive.Tuple0` | part: length 0 |
 | `tuple` | `dev.rjc.rust.primitive.Tuple2` | part: length 2 |
 | `tuple` | `dev.rjc.rust.primitive.Tuple3` | part: length 3 |
 | `tuple` | `dev.rjc.rust.primitive.Tuple4` | part: length 4 |
@@ -10736,6 +10821,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::string::String::as_str` | `dev.rjc.rust.alloc.string.RustString.asStr` | `String()` | `String()` | same |
 | `alloc::string::String::capacity` | `dev.rjc.rust.alloc.string.RustString.capacity` | `long()` | `long()` | same |
 | `alloc::string::String::clear` | `dev.rjc.rust.alloc.string.RustString.clear` | `void()` | `void()` | same |
+| `alloc::string::String::extend_from_within` | `dev.rjc.rust.alloc.string.RustString.extendFromWithin` | `void(R)` | `void(Tuple2<Bound<Long>,Bound<Long>>)` | differs, stated |
 | `alloc::string::String::insert` | `dev.rjc.rust.alloc.string.RustString.insert` | `void(long, int)` | `void(long, int)` | same |
 | `alloc::string::String::insert_str` | `dev.rjc.rust.alloc.string.RustString.insertStr` | `void(long, String)` | `void(long, String)` | same |
 | `alloc::string::String::into_bytes` | `dev.rjc.rust.alloc.string.RustString.intoBytes` | `VecU8()` | `VecU8()` | same |
@@ -10746,6 +10832,7 @@ the method or its class; an unstated difference fails the gate.
 | `alloc::string::String::push` | `dev.rjc.rust.alloc.string.RustString.push` | `void(int)` | `void(int)` | same |
 | `alloc::string::String::push_str` | `dev.rjc.rust.alloc.string.RustString.pushStr` | `void(String)` | `void(String)` | same |
 | `alloc::string::String::remove` | `dev.rjc.rust.alloc.string.RustString.remove` | `int(long)` | `int(long)` | same |
+| `alloc::string::String::replace_range` | `dev.rjc.rust.alloc.string.RustString.replaceRange` | `void(R, String)` | `void(Tuple2<Bound<Long>,Bound<Long>>, String)` | differs, stated |
 | `alloc::string::String::reserve` | `dev.rjc.rust.alloc.string.RustString.reserve` | `void(long)` | `void(long)` | same |
 | `alloc::string::String::reserve_exact` | `dev.rjc.rust.alloc.string.RustString.reserveExact` | `void(long)` | `void(long)` | same |
 | `alloc::string::String::retain` | `dev.rjc.rust.alloc.string.RustString.retain` | `void(Predicate<Integer>)` | `void(Predicate<Integer>)` | same |
@@ -16803,7 +16890,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1454 exactly and 3304 with notes; 15127 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1454 exactly and 3328 with notes; 15103 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

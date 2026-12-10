@@ -13,6 +13,7 @@ import dev.rjc.rust.alloc.collections.LinkedListU32;
 import dev.rjc.rust.alloc.collections.LinkedListU64;
 import dev.rjc.rust.alloc.collections.LinkedListU8;
 import dev.rjc.rust.alloc.collections.LinkedListUSize;
+import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapOccupiedEntry;
 import dev.rjc.rust.alloc.vec.VecF32;
@@ -105,6 +106,7 @@ class RustLinkedTest {
         if (value instanceof Float number) return F32.debug(number);
         if (value instanceof Double number) return F64.debug(number);
         if (value instanceof dev.rjc.runtime.Place<?> place) return shownPlace(place);
+        if (value instanceof TryReserveError error) return error.debug() + "|" + error;
         if (value instanceof BTreeMapEntry.Occupied<?, ?> entry) return "occupied " + show(entry.entry().key()) + "|" + show(entry.entry().get());
         if (value instanceof BTreeMapEntry.Vacant<?, ?> entry) return "vacant " + show(entry.entry().key());
         if (value instanceof BTreeMapOccupiedEntry<?, ?> entry) return show(entry.key()) + "|" + show(entry.get());
@@ -263,7 +265,7 @@ class RustLinkedTest {
             case "LinkedList<i8>::pop_back" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<i8>::contains" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.contains((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i8>::append" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); LinkedListI8 a0 = makeI8(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<i8>::split_off" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<i8>::split_off" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i8>::iter" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<i8>::iter_mut" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<i8>::extract_if" -> guard(() -> { LinkedListI8 v = makeI8(a[0]); var r = v.extractIf(pred_mutI8(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -346,7 +348,7 @@ class RustLinkedTest {
             case "LinkedList<i16>::pop_back" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<i16>::contains" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.contains((short) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i16>::append" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); LinkedListI16 a0 = makeI16(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<i16>::split_off" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<i16>::split_off" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i16>::iter" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<i16>::iter_mut" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<i16>::extract_if" -> guard(() -> { LinkedListI16 v = makeI16(a[0]); var r = v.extractIf(pred_mutI16(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -429,7 +431,7 @@ class RustLinkedTest {
             case "LinkedList<i32>::pop_back" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<i32>::contains" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.contains((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i32>::append" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); LinkedListI32 a0 = makeI32(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<i32>::split_off" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<i32>::split_off" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i32>::iter" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<i32>::iter_mut" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<i32>::extract_if" -> guard(() -> { LinkedListI32 v = makeI32(a[0]); var r = v.extractIf(pred_mutI32(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -512,7 +514,7 @@ class RustLinkedTest {
             case "LinkedList<i64>::pop_back" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<i64>::contains" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i64>::append" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); LinkedListI64 a0 = makeI64(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<i64>::split_off" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<i64>::split_off" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<i64>::iter" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<i64>::iter_mut" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<i64>::extract_if" -> guard(() -> { LinkedListI64 v = makeI64(a[0]); var r = v.extractIf(pred_mutI64(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -595,7 +597,7 @@ class RustLinkedTest {
             case "LinkedList<isize>::pop_back" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<isize>::contains" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<isize>::append" -> guard(() -> { LinkedListISize v = makeISize(a[0]); LinkedListISize a0 = makeISize(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<isize>::split_off" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<isize>::split_off" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<isize>::iter" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<isize>::iter_mut" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<isize>::extract_if" -> guard(() -> { LinkedListISize v = makeISize(a[0]); var r = v.extractIf(pred_mutISize(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -678,7 +680,7 @@ class RustLinkedTest {
             case "LinkedList<u8>::pop_back" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<u8>::contains" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.contains((byte) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u8>::append" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); LinkedListU8 a0 = makeU8(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<u8>::split_off" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<u8>::split_off" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u8>::iter" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<u8>::iter_mut" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<u8>::extract_if" -> guard(() -> { LinkedListU8 v = makeU8(a[0]); var r = v.extractIf(pred_mutU8(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -761,7 +763,7 @@ class RustLinkedTest {
             case "LinkedList<u16>::pop_back" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<u16>::contains" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.contains((char) Integer.parseInt(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u16>::append" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); LinkedListU16 a0 = makeU16(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<u16>::split_off" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<u16>::split_off" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u16>::iter" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<u16>::iter_mut" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<u16>::extract_if" -> guard(() -> { LinkedListU16 v = makeU16(a[0]); var r = v.extractIf(pred_mutU16(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -844,7 +846,7 @@ class RustLinkedTest {
             case "LinkedList<u32>::pop_back" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<u32>::contains" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.contains((int) Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u32>::append" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); LinkedListU32 a0 = makeU32(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<u32>::split_off" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<u32>::split_off" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u32>::iter" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<u32>::iter_mut" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<u32>::extract_if" -> guard(() -> { LinkedListU32 v = makeU32(a[0]); var r = v.extractIf(pred_mutU32(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -927,7 +929,7 @@ class RustLinkedTest {
             case "LinkedList<u64>::pop_back" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<u64>::contains" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u64>::append" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); LinkedListU64 a0 = makeU64(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<u64>::split_off" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<u64>::split_off" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<u64>::iter" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<u64>::iter_mut" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<u64>::extract_if" -> guard(() -> { LinkedListU64 v = makeU64(a[0]); var r = v.extractIf(pred_mutU64(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -1010,7 +1012,7 @@ class RustLinkedTest {
             case "LinkedList<usize>::pop_back" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<usize>::contains" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.contains(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<usize>::append" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); LinkedListUSize a0 = makeUSize(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<usize>::split_off" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<usize>::split_off" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<usize>::iter" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<usize>::iter_mut" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<usize>::extract_if" -> guard(() -> { LinkedListUSize v = makeUSize(a[0]); var r = v.extractIf(pred_mutUSize(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -1093,7 +1095,7 @@ class RustLinkedTest {
             case "LinkedList<f32>::pop_back" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<f32>::contains" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.contains(Float.parseFloat(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<f32>::append" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); LinkedListF32 a0 = makeF32(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<f32>::split_off" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<f32>::split_off" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<f32>::iter" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<f32>::iter_mut" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<f32>::extract_if" -> guard(() -> { LinkedListF32 v = makeF32(a[0]); var r = v.extractIf(pred_mutF32(a[1])); return String.join("~", (walkFront(r)), state(v)); });
@@ -1176,7 +1178,7 @@ class RustLinkedTest {
             case "LinkedList<f64>::pop_back" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.popBack(); return String.join("~", show(r), state(v)); });
             case "LinkedList<f64>::contains" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.contains(Double.parseDouble(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<f64>::append" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); LinkedListF64 a0 = makeF64(a[1]); v.append(a0); return String.join("~", state(v), state(a0)); });
-            case "LinkedList<f64>::split_off" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.splitOff(Long.parseLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "LinkedList<f64>::split_off" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.splitOff(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "LinkedList<f64>::iter" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.iter(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<f64>::iter_mut" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.iterMut(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "LinkedList<f64>::extract_if" -> guard(() -> { LinkedListF64 v = makeF64(a[0]); var r = v.extractIf(pred_mutF64(a[1])); return String.join("~", (walkFront(r)), state(v)); });

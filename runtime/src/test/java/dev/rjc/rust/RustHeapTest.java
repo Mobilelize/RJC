@@ -11,6 +11,7 @@ import dev.rjc.rust.alloc.collections.BinaryHeapU32;
 import dev.rjc.rust.alloc.collections.BinaryHeapU64;
 import dev.rjc.rust.alloc.collections.BinaryHeapU8;
 import dev.rjc.rust.alloc.collections.BinaryHeapUSize;
+import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapPeekMut;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapOccupiedEntry;
@@ -54,7 +55,7 @@ import org.junit.jupiter.api.Test;
  * program compiled with rustc.
  */
 class RustHeapTest {
-    static final int FUNCTIONS = 230;
+    static final int FUNCTIONS = 250;
 
     @Test void everyGeneratedFunctionAgreesWithRust() throws Exception {
         var seen = new TreeSet<String>();
@@ -100,6 +101,7 @@ class RustHeapTest {
         if (value instanceof Float number) return F32.debug(number);
         if (value instanceof Double number) return F64.debug(number);
         if (value instanceof dev.rjc.runtime.Place<?> place) return shownPlace(place);
+        if (value instanceof TryReserveError error) return error.debug() + "|" + error;
         if (value instanceof BTreeMapEntry.Occupied<?, ?> entry) return "occupied " + show(entry.entry().key()) + "|" + show(entry.entry().get());
         if (value instanceof BTreeMapEntry.Vacant<?, ?> entry) return "vacant " + show(entry.entry().key());
         if (value instanceof BTreeMapOccupiedEntry<?, ?> entry) return show(entry.key()) + "|" + show(entry.get());
@@ -241,15 +243,15 @@ class RustHeapTest {
     private static String callI8(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<i8>::new" -> guard(() -> { var r = BinaryHeapI8.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<i8>::with_capacity" -> guard(() -> { var r = BinaryHeapI8.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<i8>::with_capacity" -> guard(() -> { var r = BinaryHeapI8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<i8>::len" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i8>::capacity" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i8>::is_empty" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i8>::clear" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<i8>::reserve" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<i8>::reserve_exact" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i8>::reserve" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i8>::reserve_exact" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i8>::shrink_to_fit" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<i8>::shrink_to" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i8>::shrink_to" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i8>::peek" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i8>::push" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.push((byte) Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i8>::pop" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -261,6 +263,8 @@ class RustHeapTest {
             case "BinaryHeap<i8>::drain" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<i8>::peek_mut" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i8>::retain" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); v.retain(predI8(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i8>::try_reserve" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<i8>::try_reserve_exact" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i8>::into_iter" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<i8>::PeekMut.pop" -> guard(() -> { BinaryHeapI8 v = makeI8(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -327,15 +331,15 @@ class RustHeapTest {
     private static String callI16(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<i16>::new" -> guard(() -> { var r = BinaryHeapI16.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<i16>::with_capacity" -> guard(() -> { var r = BinaryHeapI16.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<i16>::with_capacity" -> guard(() -> { var r = BinaryHeapI16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<i16>::len" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i16>::capacity" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i16>::is_empty" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i16>::clear" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<i16>::reserve" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<i16>::reserve_exact" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i16>::reserve" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i16>::reserve_exact" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i16>::shrink_to_fit" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<i16>::shrink_to" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i16>::shrink_to" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i16>::peek" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i16>::push" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.push((short) Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i16>::pop" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -347,6 +351,8 @@ class RustHeapTest {
             case "BinaryHeap<i16>::drain" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<i16>::peek_mut" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i16>::retain" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); v.retain(predI16(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i16>::try_reserve" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<i16>::try_reserve_exact" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i16>::into_iter" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<i16>::PeekMut.pop" -> guard(() -> { BinaryHeapI16 v = makeI16(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -413,15 +419,15 @@ class RustHeapTest {
     private static String callI32(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<i32>::new" -> guard(() -> { var r = BinaryHeapI32.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<i32>::with_capacity" -> guard(() -> { var r = BinaryHeapI32.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<i32>::with_capacity" -> guard(() -> { var r = BinaryHeapI32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<i32>::len" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i32>::capacity" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i32>::is_empty" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i32>::clear" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<i32>::reserve" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<i32>::reserve_exact" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i32>::reserve" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i32>::reserve_exact" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i32>::shrink_to_fit" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<i32>::shrink_to" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i32>::shrink_to" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i32>::peek" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i32>::push" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.push((int) Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i32>::pop" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -433,6 +439,8 @@ class RustHeapTest {
             case "BinaryHeap<i32>::drain" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<i32>::peek_mut" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i32>::retain" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); v.retain(predI32(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i32>::try_reserve" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<i32>::try_reserve_exact" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i32>::into_iter" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<i32>::PeekMut.pop" -> guard(() -> { BinaryHeapI32 v = makeI32(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -499,15 +507,15 @@ class RustHeapTest {
     private static String callI64(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<i64>::new" -> guard(() -> { var r = BinaryHeapI64.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<i64>::with_capacity" -> guard(() -> { var r = BinaryHeapI64.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<i64>::with_capacity" -> guard(() -> { var r = BinaryHeapI64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<i64>::len" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i64>::capacity" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i64>::is_empty" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i64>::clear" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<i64>::reserve" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<i64>::reserve_exact" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i64>::reserve" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i64>::reserve_exact" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i64>::shrink_to_fit" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<i64>::shrink_to" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i64>::shrink_to" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i64>::peek" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i64>::push" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.push(Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<i64>::pop" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -519,6 +527,8 @@ class RustHeapTest {
             case "BinaryHeap<i64>::drain" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<i64>::peek_mut" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i64>::retain" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); v.retain(predI64(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<i64>::try_reserve" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<i64>::try_reserve_exact" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<i64>::into_iter" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<i64>::PeekMut.pop" -> guard(() -> { BinaryHeapI64 v = makeI64(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -585,15 +595,15 @@ class RustHeapTest {
     private static String callISize(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<isize>::new" -> guard(() -> { var r = BinaryHeapISize.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<isize>::with_capacity" -> guard(() -> { var r = BinaryHeapISize.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<isize>::with_capacity" -> guard(() -> { var r = BinaryHeapISize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<isize>::len" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<isize>::capacity" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<isize>::is_empty" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<isize>::clear" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<isize>::reserve" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<isize>::reserve_exact" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<isize>::reserve" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<isize>::reserve_exact" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<isize>::shrink_to_fit" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<isize>::shrink_to" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<isize>::shrink_to" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<isize>::peek" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<isize>::push" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.push(Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<isize>::pop" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -605,6 +615,8 @@ class RustHeapTest {
             case "BinaryHeap<isize>::drain" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<isize>::peek_mut" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<isize>::retain" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); v.retain(predISize(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<isize>::try_reserve" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<isize>::try_reserve_exact" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<isize>::into_iter" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<isize>::PeekMut.pop" -> guard(() -> { BinaryHeapISize v = makeISize(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -671,15 +683,15 @@ class RustHeapTest {
     private static String callU8(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<u8>::new" -> guard(() -> { var r = BinaryHeapU8.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<u8>::with_capacity" -> guard(() -> { var r = BinaryHeapU8.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<u8>::with_capacity" -> guard(() -> { var r = BinaryHeapU8.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<u8>::len" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u8>::capacity" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u8>::is_empty" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u8>::clear" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<u8>::reserve" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<u8>::reserve_exact" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u8>::reserve" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u8>::reserve_exact" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u8>::shrink_to_fit" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<u8>::shrink_to" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u8>::shrink_to" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u8>::peek" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u8>::push" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.push((byte) Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u8>::pop" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -691,6 +703,8 @@ class RustHeapTest {
             case "BinaryHeap<u8>::drain" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<u8>::peek_mut" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u8>::retain" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); v.retain(predU8(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u8>::try_reserve" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<u8>::try_reserve_exact" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u8>::into_iter" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<u8>::PeekMut.pop" -> guard(() -> { BinaryHeapU8 v = makeU8(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -757,15 +771,15 @@ class RustHeapTest {
     private static String callU16(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<u16>::new" -> guard(() -> { var r = BinaryHeapU16.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<u16>::with_capacity" -> guard(() -> { var r = BinaryHeapU16.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<u16>::with_capacity" -> guard(() -> { var r = BinaryHeapU16.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<u16>::len" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u16>::capacity" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u16>::is_empty" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u16>::clear" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<u16>::reserve" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<u16>::reserve_exact" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u16>::reserve" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u16>::reserve_exact" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u16>::shrink_to_fit" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<u16>::shrink_to" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u16>::shrink_to" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u16>::peek" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u16>::push" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.push((char) Integer.parseInt(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u16>::pop" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -777,6 +791,8 @@ class RustHeapTest {
             case "BinaryHeap<u16>::drain" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<u16>::peek_mut" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u16>::retain" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); v.retain(predU16(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u16>::try_reserve" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<u16>::try_reserve_exact" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u16>::into_iter" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<u16>::PeekMut.pop" -> guard(() -> { BinaryHeapU16 v = makeU16(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -843,15 +859,15 @@ class RustHeapTest {
     private static String callU32(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<u32>::new" -> guard(() -> { var r = BinaryHeapU32.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<u32>::with_capacity" -> guard(() -> { var r = BinaryHeapU32.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<u32>::with_capacity" -> guard(() -> { var r = BinaryHeapU32.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<u32>::len" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u32>::capacity" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u32>::is_empty" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u32>::clear" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<u32>::reserve" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<u32>::reserve_exact" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u32>::reserve" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u32>::reserve_exact" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u32>::shrink_to_fit" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<u32>::shrink_to" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u32>::shrink_to" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u32>::peek" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u32>::push" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.push((int) Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u32>::pop" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -863,6 +879,8 @@ class RustHeapTest {
             case "BinaryHeap<u32>::drain" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<u32>::peek_mut" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u32>::retain" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); v.retain(predU32(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u32>::try_reserve" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<u32>::try_reserve_exact" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u32>::into_iter" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<u32>::PeekMut.pop" -> guard(() -> { BinaryHeapU32 v = makeU32(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -929,15 +947,15 @@ class RustHeapTest {
     private static String callU64(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<u64>::new" -> guard(() -> { var r = BinaryHeapU64.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<u64>::with_capacity" -> guard(() -> { var r = BinaryHeapU64.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<u64>::with_capacity" -> guard(() -> { var r = BinaryHeapU64.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<u64>::len" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u64>::capacity" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u64>::is_empty" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u64>::clear" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<u64>::reserve" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<u64>::reserve_exact" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u64>::reserve" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u64>::reserve_exact" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u64>::shrink_to_fit" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<u64>::shrink_to" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u64>::shrink_to" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u64>::peek" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u64>::push" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.push(Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<u64>::pop" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -949,6 +967,8 @@ class RustHeapTest {
             case "BinaryHeap<u64>::drain" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<u64>::peek_mut" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u64>::retain" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); v.retain(predU64(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<u64>::try_reserve" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<u64>::try_reserve_exact" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<u64>::into_iter" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<u64>::PeekMut.pop" -> guard(() -> { BinaryHeapU64 v = makeU64(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);
@@ -1015,15 +1035,15 @@ class RustHeapTest {
     private static String callUSize(String function, String[] a) {
         return switch (function) {
             case "BinaryHeap<usize>::new" -> guard(() -> { var r = BinaryHeapUSize.new_(); return String.join("~", show(r)); });
-            case "BinaryHeap<usize>::with_capacity" -> guard(() -> { var r = BinaryHeapUSize.withCapacity(Long.parseLong(a[0])); return String.join("~", show(r)); });
+            case "BinaryHeap<usize>::with_capacity" -> guard(() -> { var r = BinaryHeapUSize.withCapacity(Long.parseUnsignedLong(a[0])); return String.join("~", show(r)); });
             case "BinaryHeap<usize>::len" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.len(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<usize>::capacity" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.capacity(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<usize>::is_empty" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.isEmpty(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<usize>::clear" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.clear(); return String.join("~", state(v)); });
-            case "BinaryHeap<usize>::reserve" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.reserve(Long.parseLong(a[1])); return String.join("~", state(v)); });
-            case "BinaryHeap<usize>::reserve_exact" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.reserveExact(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<usize>::reserve" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.reserve(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<usize>::reserve_exact" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.reserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<usize>::shrink_to_fit" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.shrinkToFit(); return String.join("~", state(v)); });
-            case "BinaryHeap<usize>::shrink_to" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.shrinkTo(Long.parseLong(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<usize>::shrink_to" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.shrinkTo(Long.parseUnsignedLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<usize>::peek" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.peek(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<usize>::push" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.push(Long.parseLong(a[1])); return String.join("~", state(v)); });
             case "BinaryHeap<usize>::pop" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.pop(); return String.join("~", show(r), state(v)); });
@@ -1035,6 +1055,8 @@ class RustHeapTest {
             case "BinaryHeap<usize>::drain" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.drain(); return String.join("~", (r.len() + ":" + walkBoth(r)), state(v)); });
             case "BinaryHeap<usize>::peek_mut" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.peekMut(); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<usize>::retain" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); v.retain(predUSize(a[1])); return String.join("~", state(v)); });
+            case "BinaryHeap<usize>::try_reserve" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.tryReserve(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
+            case "BinaryHeap<usize>::try_reserve_exact" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.tryReserveExact(Long.parseUnsignedLong(a[1])); return String.join("~", show(r), state(v)); });
             case "BinaryHeap<usize>::into_iter" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var r = v.intoIter(); return r.len() + ":" + walkBoth(r); });
             case "BinaryHeap<usize>::PeekMut.pop" -> guard(() -> { BinaryHeapUSize v = makeUSize(a[0]); var p = v.peekMut(); String text = p.isNone() ? "none" : show(BinaryHeapPeekMut.pop(p.unwrap())); return String.join("~", text, state(v)); });
             default -> throw new AssertionError("no generated function for " + function);

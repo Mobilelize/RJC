@@ -2651,6 +2651,28 @@ is MIT OR Apache-2.0; no implementation was copied.
   where Rust moves it once. The node-per-element LinkedList allocates one Java object per element,
   as Rust allocates one node.
 
+### try_reserve (2026-12-09)
+
+- **Verified from rust-src 1.94.1 and hashbrown 0.16.1:**
+  - raw_vec/mod.rs: `try_reserve` grows only when `additional > cap - len` (735). `grow_amortized`
+    checks `len + additional` first (502), then takes `max(2 cap, required, min_non_zero_cap)`
+    (506-507). `grow_exact` takes the required length (766). `finish_grow` turns a layout error into
+    CapacityOverflow (867-873) and an allocator failure into AllocError with the new layout (549).
+  - VecDeque `try_reserve` (1148-1160) and `try_reserve_exact` (1100-1112) check
+    `len.checked_add(additional)`, then grow and call `handle_capacity_increase`. BinaryHeap and String
+    delegate to their Vec (binary_heap/mod.rs 1203, 1239; string.rs 1304, 1345).
+  - String `extend_from_within` (1147-1157) and `replace_range` (2075-2092) check `slice::range`
+    first, then the char boundaries.
+  - hashbrown `try_reserve` (raw/mod.rs 975-987), `capacity_to_buckets` (105-165, `checked_mul(8)`
+    then `next_power_of_two`) and `calculate_layout_for` (218-237).
+- **Verified by running rustc 1.94.1 (Windows x64):** the Debug texts `TryReserveError { kind:
+  CapacityOverflow }` and `TryReserveError { kind: AllocError { layout: Layout { size: N, align: 4
+  (1 << 2) }, non_exhaustive: () } }`. A request of 2^58 or more elements failed to allocate.
+- **Verified by differential tests:** 4,796 cases, all equal (Vec, VecDeque, BinaryHeap, String,
+  HashSet).
+- **Hypothesis:** the AllocError cases are the same on Linux and macOS, because 2^58 bytes exceeds
+  every 64-bit target's address space. This was run on Windows only.
+
 ### Research for the next batch (2026-12-09, rust-src 1.94.1, hashbrown 0.16.1)
 
 Verified from source unless marked as a proposal. Line numbers are for the pinned checkouts.

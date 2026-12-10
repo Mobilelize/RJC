@@ -56,7 +56,7 @@ FP_CATEGORY = "core::num::FpCategory"
 INT_ERROR_KIND = "core::num::IntErrorKind"
 PARSE_INT_ERROR = "core::num::ParseIntError"
 ENUMS = {ORDERING: "Ordering", FP_CATEGORY: "FpCategory", INT_ERROR_KIND: "IntErrorKind"}
-TUPLES = (2, 3, 4)
+TUPLES = (0, 2, 3, 4)     # 0 is Rust's unit type ()
 MARKER_BOUNDS = r"(?:~const |\?)?(?:Sized|Copy|Clone|Send|Sync|Destruct|Unpin)"
 
 
@@ -3329,6 +3329,25 @@ public sealed interface {java} permits {', '.join(names)} {{
 
 
 def tuple_class(length):
+    if length == 0:
+        return f"""{HEADER}package dev.rjc.rust;
+
+import dev.rjc.upstream.Rust;
+
+/**
+ * Rust's unit type {{@code ()}}: the tuple of no values, as in {{@code Result<(), E>}}. It has one value.
+ */
+@Rust(value = "tuple", part = "length 0")
+public record Tuple0() {{
+    /** The value {{@code ()}}. */
+    public static final Tuple0 UNIT = new Tuple0();
+
+    /** {{@code ()}}, as Rust's {{@code Debug}} prints it. */
+    @Override public String toString() {{
+        return "()";
+    }}
+}}
+"""
     letters = [chr(ord("A") + index) for index in range(length)]
     components = ", ".join(f"{letter} _{index}" for index, letter in enumerate(letters))
     return f"""{HEADER}package dev.rjc.rust;

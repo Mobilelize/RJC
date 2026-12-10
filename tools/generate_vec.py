@@ -390,6 +390,7 @@ def vec_class(integer, group, more=""):
 import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.Result;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
 import java.util.function.BiPredicate;
@@ -508,6 +509,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Result;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -559,6 +561,9 @@ class RustVecTest {{
         if (value instanceof Double number) return F64.debug(number);
         if (value instanceof Option.Some<?> some) return show(some.value());
         if (value instanceof Option.None<?> none) return "none";
+        if (value instanceof Result.Ok<?, ?> ok) return "ok " + show(ok.value());
+        if (value instanceof Result.Err<?, ?> err) return "err " + show(err.error());
+        if (value instanceof TryReserveError error) return error.debug() + "|" + error;
         return String.valueOf(value);
     }}
 {methods}{STRING_TEST_METHODS}
@@ -573,6 +578,7 @@ class RustVecTest {{
 
 def rust_program(groups, strings):
     return ("""#![allow(unused_parens, unused_mut, unused_variables, overflowing_literals, clippy::all)]
+use std::ops::Bound;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 fn make<T: Clone>(capacity: usize, items: &[T]) -> Vec<T> {
@@ -643,6 +649,33 @@ STRING_RULES = {
             at += width;
         }
         length = kept;""",
+    # The bytes of a String are a Vec<u8>, so its reservation is Vec<u8>'s (string.rs 1304, 1345).
+    "try_reserve": "TRY_RESERVE_AMORTIZED",
+    "try_reserve_exact": "TRY_RESERVE_EXACT",
+    # slice::range first, then both ends must be char boundaries (string.rs 1147-1157).
+    "extend_from_within": f"""long[] span = Bound.sliceRange(src._0(), src._1(), length);
+        if (!boundary(span[0]) || !boundary(span[1])) {NOT_BOUNDARY};
+        int from = (int) span[0], count = (int) (span[1] - span[0]);
+        reserve(count);
+        System.arraycopy(data, from, data, length, count);
+        length += count;""",
+    # Rust splices the bytes in (string.rs 2075-2092). Vec's Splice drop grows only when the bytes do
+    # not fit the gap: with no tail it extends from the range start, otherwise it reserves the rest of
+    # the bytes from the old length (vec/splice.rs); both are Vec::reserve's rule.
+    "replace_range": """long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        if (!boundary(span[0])) throw new Panic("start of range should be a character boundary");
+        if (!boundary(span[1])) throw new Panic("end of range should be a character boundary");
+        byte[] bytes = utf8(replaceWith);
+        int from = (int) span[0], to = (int) span[1], tail = length - to, gap = to - from;
+        if (tail == 0) {
+            length = from;
+            reserve(bytes.length);
+        } else if (bytes.length > gap) {
+            reserve(bytes.length - gap);
+        }
+        System.arraycopy(data, to, data, from + bytes.length, tail);
+        System.arraycopy(bytes, 0, data, from, bytes.length);
+        length = from + bytes.length + tail;""",
     "as_str": "return new String(data, 0, length, StandardCharsets.UTF_8);",
     "as_bytes": "return new SliceU8(data, 0, length);",
     # Rust moves the String into the Vec; here the String is left empty, as VecU8.intoIter leaves a vector.
@@ -671,7 +704,15 @@ STRING_NATIVE_BODIES = {
                   "    __rjc_catch(move || { tail.push_str(&a0[a1 as usize..]); a0.truncate(a1 as usize); tail })"),
 }
 STRING_NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "reallocates inside std",
-                     "retain": "takes a closure", "into_bytes": "consumes the receiver"}
+                     "retain": "takes a closure", "into_bytes": "consumes the receiver",
+                     "try_reserve": "returns a TryReserveError, which has no native form yet",
+                     "try_reserve_exact": "returns a TryReserveError, which has no native form yet",
+                     "extend_from_within": "takes a range, which has no native form yet",
+                     "replace_range": "takes a range, which has no native form yet"}
+STRING_RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
+STRING_ADAPTED = {"try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it",
+                  "try_reserve_exact": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it",
+                  "extend_from_within": STRING_RANGE, "replace_range": STRING_RANGE}
 
 # Test inputs. A string state is written capacity:text; the texts hold one, two and four byte chars.
 STRING_STATES = [("0:", 0, ""), ("1:a", 1, "a"), ("6:héllo", 6, "héllo"), ("12:a\U0001F600b", 12, "a\U0001F600b")]
@@ -690,7 +731,8 @@ class StringMember:
         self.java_class = STRING_CLASS
         self.identifier = f"String::{name}"
         self.item = items[f"{STRING}::{name}"]
-        self.translation = rules.translate(f"{STRING}::{name}", self.item, "String", STRING_CLASS)
+        self.translation = rules.translate(f"{STRING}::{name}", self.item, "String", STRING_CLASS,
+                                           fixed={"R": "(core::ops::Bound<usize>, core::ops::Bound<usize>)"})
         if self.translation.reasons:
             raise ValueError(f"{self.identifier} has no Java signature: {'; '.join(self.translation.reasons)}")
         self.signature = rust_signature.parse(self.item["signature"])
@@ -700,8 +742,9 @@ class StringMember:
             + (f"\n     * <p>{STRING_NOTES[self.name]}." if self.name in STRING_NOTES else "")
         return (f"    /**\n     * {{@code {STRING}::{self.name}}}: {{@code {self.item['signature']}}}.{notes}\n     */\n"
                 + (f"    @Rust(value = \"#{self.name}\", adapted = \"{OWNED_STRING}\")\n" if self.translation.result == STRING_CLASS
+                   else f"    @Rust(value = \"#{self.name}\", adapted = \"{STRING_ADAPTED[self.name]}\")\n" if self.name in STRING_ADAPTED
                    else f"    @Rust(\"#{self.name}\")\n")
-                + f"    public {self.translation.java(STRING_CLASS)} {{\n        {STRING_RULES[self.name]}\n    }}\n")
+                + f"    public {self.translation.java(STRING_CLASS)} {{\n        {string_body(self.name)}\n    }}\n")
 
     # -- native form --
 
@@ -777,6 +820,8 @@ class StringMember:
                 inputs.append(("str", name))
             elif kind.kind == "generic" and " ".join(self.signature.generics.get(kind.name, [])) == "FnMut(char) -> bool":
                 inputs.append(("predicate", name))
+            elif kind.kind == "generic" and "RangeBounds<usize>" in " ".join(self.signature.generics.get(kind.name, [])):
+                inputs.append(("bounds", name))
             else:
                 raise ValueError(f"{self.identifier}: no test values for a parameter of type {kind.text}")
         return inputs
@@ -791,7 +836,14 @@ class StringMember:
                 code += f"    for &(t_{name}, c_{name}, i_{name}) in &[{rows}] {{\n"
                 setup += f"            let mut {name} = make_string(c_{name}, i_{name});\n"
             elif kind == "size":
-                code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in SIZES)}] {{\n"
+                import generate_deque
+                sizes = generate_deque.RESERVE_SIZES if self.name.startswith("try_reserve") else SIZES
+                code += f"    for &(t_{name}, {name}) in &[{', '.join(f'(\"{size}\", {size}usize)' for size in sizes)}] {{\n"
+                arguments.append(name)
+            elif kind == "bounds":
+                import generate_walks
+                rows = ", ".join(f'("{label}", {rust})' for label, rust in generate_walks.rust_bounds(None))
+                code += f"    for &(t_{name}, {name}) in &[{rows}] as &[(&str, (std::ops::Bound<usize>, std::ops::Bound<usize>))] {{\n"
                 arguments.append(name)
             elif kind == "char":
                 rows = ", ".join(f"(\"{value}\", '\\u{{{value:x}}}')" for value in STRING_CHARS)
@@ -834,6 +886,8 @@ class StringMember:
             return 'format!("{:?}", r)'
         if kind.text == "Vec<u8>":
             return "state(&r)"
+        if kind.text == "core::result::Result<(), alloc::collections::TryReserveError>":
+            return 'match r { Ok(()) => String::from("ok ()"), Err(e) => format!("err {:?}|{}", e, e) }'
         raise ValueError(f"{self.identifier}: no test format for the result type {kind.text}")
 
     def java_case(self):
@@ -843,7 +897,9 @@ class StringMember:
             if kind == "state":
                 statements += f"{STRING_CLASS} {name} = makeString({text}); "
             elif kind == "size":
-                arguments.append(f"Long.parseLong({text})")
+                arguments.append(f"Long.parseUnsignedLong({text})")
+            elif kind == "bounds":
+                arguments.append(f"sizes({text})")
             elif kind == "char":
                 arguments.append(f"Integer.parseInt({text})")
             elif kind == "str":
@@ -874,6 +930,7 @@ def string_class(group):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Result;
 import dev.rjc.upstream.Rust;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -948,7 +1005,27 @@ STRING_TEST_METHODS = f"""
     private static String state({STRING_CLASS} string) {{
         return string.capacity() + "~" + string.asStr();
     }}
+
+    private static Tuple2<Bound<Long>, Bound<Long>> sizes(String label) {{
+        String[] ends = label.split("_");
+        return new Tuple2<>(sizeBound(ends[0]), sizeBound(ends[1]));
+    }}
+
+    private static Bound<Long> sizeBound(String text) {{
+        if (text.equals("U")) return Bound.unbounded();
+        long value = Long.parseLong(text.substring(1));
+        return text.charAt(0) == 'I' ? Bound.included(value) : Bound.excluded(value);
+    }}
 """
+
+
+def string_body(name):
+    import generate_deque
+    text = STRING_RULES[name]
+    if text in ("TRY_RESERVE_AMORTIZED", "TRY_RESERVE_EXACT"):
+        text = (generate_deque.try_reserve(text == "TRY_RESERVE_EXACT").replace("{Z}", "1")
+                .replace("{G}", "data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());"))
+    return text
 
 STRING_RUST_HELPERS = """
 fn make_string(capacity: usize, text: &str) -> String {
@@ -971,6 +1048,8 @@ class Generated:
         import generate_slice       # it imports this module
         string_rules = generate_slice.translator(items)
         string_rules.instances = {**string_rules.instances, "String": STRING_CLASS, "Vec<u8>": "VecU8"}
+        string_rules.classes["core::ops::Bound"] = string_rules.classes["Bound"] = "Bound"
+        string_rules.classes["alloc::collections::TryReserveError"] = "TryReserveError"
         self.strings = string_members(items, string_rules)
         import generate_vec_more
         self.more = generate_vec_more.Generated(items)
@@ -983,6 +1062,7 @@ class Generated:
         self.rust_types = {class_name(families.ELEMENT[rust]): VEC for rust in self.groups}
         self.rust_types["Panic"] = ""
         self.rust_types[STRING_CLASS] = STRING
+        self.rust_types.update(self.more.rust_types)
         self.files[TEST] = test_class(self.groups, self.strings)
         self.count = sum(len(group) for group in self.groups.values()) + len(self.strings) + self.more.count
         self.rows = [member.row() for group in self.groups.values() for member in group if member.native_reason() is None]

@@ -107,7 +107,10 @@ ADAPTED = {
     "drain": "the elements leave the heap at once, as they have when Rust drops the Drain",
     "peek_mut": "the allocator is the global one: PeekMut has no allocator parameter here",
 }
-NOT_PROVIDED = {"try_reserve": "TryReserveError", "try_reserve_exact": "TryReserveError"}
+NOT_PROVIDED = {}
+RULES["try_reserve"] = deque.RULES["try_reserve"].replace("increased((int) (long) grown.ok().unwrap());", "data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());")
+RULES["try_reserve_exact"] = deque.RULES["try_reserve_exact"].replace("increased((int) (long) grown.ok().unwrap());", "data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());")
+ADAPTED["try_reserve"] = ADAPTED["try_reserve_exact"] = deque.ADAPTED["try_reserve"]
 
 
 # Every function but the constructors first finishes what a PeekMut that wrote the top left to do.
@@ -115,7 +118,7 @@ SETTLES = lambda name: name not in ("new", "with_capacity")
 
 
 def body(t, name):
-    return ("settle();\n        " if SETTLES(name) else "") + (RULES[name].replace("{C}", t.carrier).replace("{W}", t.wrapper).replace("{H}", class_name(t)).replace("{S}", generate_slice.shared_class(t))
+    return ("settle();\n        " if SETTLES(name) else "") + (RULES[name].replace("{C}", t.carrier).replace("{W}", t.wrapper).replace("{H}", class_name(t)).replace("{Z}", str(t.width // 8)).replace("{S}", generate_slice.shared_class(t))
             .replace("{VEC}", generate_vec.class_name(t)))
 
 
@@ -178,6 +181,7 @@ def heap_class(t, group):
 import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.Result;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
 import java.util.function.Predicate;

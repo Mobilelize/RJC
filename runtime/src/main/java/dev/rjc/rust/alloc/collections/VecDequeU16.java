@@ -9,13 +9,14 @@ import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.ops.Bound;
-import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.primitive.SliceMutU16;
 import dev.rjc.rust.primitive.SliceU16;
+import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -661,6 +662,34 @@ public final class VecDequeU16 implements IntoIterator<Character, VecDequeIntoIt
         SliceU16 front = halves._0(), back = halves._1();
         if (back.length > 0 && pred.test(back.data[back.offset])) return back.partitionPoint(pred) + front.length;
         return front.partitionPoint(pred);
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::try_reserve}: {@code impl<T, A: Allocator> fn(&mut self, additional: usize) -> core::result::Result<(), alloc::collections::TryReserveError>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>the unit type () is carried as the Tuple0 record.
+     */
+    @Rust(value = "#try_reserve", part = "VecDeque<u16>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    public Result<Tuple0, TryReserveError> tryReserve(long additional) {
+        if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
+        var grown = TryReserveError.grow(length, data.length, additional, false, MIN_CAPACITY, 2);
+        if (grown.isErr()) return Result.err(grown.err().unwrap());
+        increased((int) (long) grown.ok().unwrap());
+        return Result.ok(Tuple0.UNIT);
+    }
+
+    /**
+     * {@code alloc::collections::VecDeque::try_reserve_exact}: {@code impl<T, A: Allocator> fn(&mut self, additional: usize) -> core::result::Result<(), alloc::collections::TryReserveError>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>the unit type () is carried as the Tuple0 record.
+     */
+    @Rust(value = "#try_reserve_exact", part = "VecDeque<u16>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    public Result<Tuple0, TryReserveError> tryReserveExact(long additional) {
+        if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
+        var grown = TryReserveError.grow(length, data.length, additional, true, MIN_CAPACITY, 2);
+        if (grown.isErr()) return Result.err(grown.err().unwrap());
+        increased((int) (long) grown.ok().unwrap());
+        return Result.ok(Tuple0.UNIT);
     }
 
     /**

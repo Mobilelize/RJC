@@ -2,9 +2,14 @@
 package dev.rjc.rust.alloc.string;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.alloc.vec.VecU8;
+import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.primitive.SliceU8;
+import dev.rjc.rust.primitive.Tuple0;
+import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -277,6 +282,72 @@ public final class RustString {
             at += width;
         }
         length = kept;
+    }
+
+    /**
+     * {@code alloc::string::String::try_reserve}: {@code fn(&mut self, additional: usize) -> core::result::Result<(), alloc::collections::TryReserveError>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>the unit type () is carried as the Tuple0 record.
+     */
+    @Rust(value = "#try_reserve", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    public Result<Tuple0, TryReserveError> tryReserve(long additional) {
+        if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
+        var grown = TryReserveError.grow(length, data.length, additional, false, MIN_CAPACITY, 1);
+        if (grown.isErr()) return Result.err(grown.err().unwrap());
+        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        return Result.ok(Tuple0.UNIT);
+    }
+
+    /**
+     * {@code alloc::string::String::try_reserve_exact}: {@code fn(&mut self, additional: usize) -> core::result::Result<(), alloc::collections::TryReserveError>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>the unit type () is carried as the Tuple0 record.
+     */
+    @Rust(value = "#try_reserve_exact", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    public Result<Tuple0, TryReserveError> tryReserveExact(long additional) {
+        if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
+        var grown = TryReserveError.grow(length, data.length, additional, true, MIN_CAPACITY, 1);
+        if (grown.isErr()) return Result.err(grown.err().unwrap());
+        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        return Result.ok(Tuple0.UNIT);
+    }
+
+    /**
+     * {@code alloc::string::String::extend_from_within}: {@code fn<R: RangeBounds<usize>>(&mut self, src: R)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#extend_from_within", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one")
+    public void extendFromWithin(Tuple2<Bound<Long>, Bound<Long>> src) {
+        long[] span = Bound.sliceRange(src._0(), src._1(), length);
+        if (!boundary(span[0]) || !boundary(span[1])) throw new Panic("assertion failed: self.is_char_boundary(idx)");
+        int from = (int) span[0], count = (int) (span[1] - span[0]);
+        reserve(count);
+        System.arraycopy(data, from, data, length, count);
+        length += count;
+    }
+
+    /**
+     * {@code alloc::string::String::replace_range}: {@code fn<R: RangeBounds<usize>>(&mut self, range: R, replace_with: &str)}.
+     * <p>a tuple is carried as a TupleN record with boxed components.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     */
+    @Rust(value = "#replace_range", adapted = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one")
+    public void replaceRange(Tuple2<Bound<Long>, Bound<Long>> range, String replaceWith) {
+        long[] span = Bound.sliceRange(range._0(), range._1(), length);
+        if (!boundary(span[0])) throw new Panic("start of range should be a character boundary");
+        if (!boundary(span[1])) throw new Panic("end of range should be a character boundary");
+        byte[] bytes = utf8(replaceWith);
+        int from = (int) span[0], to = (int) span[1], tail = length - to, gap = to - from;
+        if (tail == 0) {
+            length = from;
+            reserve(bytes.length);
+        } else if (bytes.length > gap) {
+            reserve(bytes.length - gap);
+        }
+        System.arraycopy(data, to, data, from + bytes.length, tail);
+        System.arraycopy(bytes, 0, data, from, bytes.length);
+        length = from + bytes.length + tail;
     }
 
     /**

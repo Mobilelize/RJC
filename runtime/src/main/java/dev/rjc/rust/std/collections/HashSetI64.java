@@ -2,7 +2,9 @@
 package dev.rjc.rust.std.collections;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.rust.std.collections.hash_set.HashSetDifference;
 import dev.rjc.rust.std.collections.hash_set.HashSetDrain;
 import dev.rjc.rust.std.collections.hash_set.HashSetExtractIf;
@@ -14,6 +16,7 @@ import dev.rjc.rust.std.collections.hash_set.HashSetUnion;
 import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
 import java.util.function.Predicate;
 
@@ -254,6 +257,34 @@ public final class HashSetI64 implements IntoIterator<Long, HashSetIntoIter<Long
     @Rust(value = "#extract_if", part = "HashSet<i64>", adapted = "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type")
     public HashSetExtractIf<Long> extractIf(Predicate<Long> pred) {
         return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));
+    }
+
+    /**
+     * {@code std::collections::HashSet::try_reserve}: {@code impl<T: Eq + Hash, S: BuildHasher, A: Allocator> fn(&mut self, additional: usize) -> core::result::Result<(), alloc::collections::TryReserveError>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>the unit type () is carried as the Tuple0 record.
+     */
+    @Rust(value = "#try_reserve", part = "HashSet<i64>", adapted = "a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it")
+    public Result<Tuple0, TryReserveError> tryReserve(long additional) {
+        if (Long.compareUnsigned(additional, growthLeft) <= 0) return Result.ok(Tuple0.UNIT);
+        long items = set.size() + additional;
+        if (Long.compareUnsigned(items, set.size()) < 0) return Result.err(TryReserveError.capacityOverflow());
+        int full = capacityOf(buckets);
+        if (items <= full / 2 && items >= 0) {
+            growthLeft = full - set.size();
+            return Result.ok(Tuple0.UNIT);
+        }
+        long capacity = Long.compareUnsigned(items, full + 1L) > 0 ? items : full + 1L;
+        long count;
+        if (Long.compareUnsigned(capacity, 15) < 0) count = bucketsFor(capacity);
+        else if (Long.compareUnsigned(capacity, Long.divideUnsigned(-1L, 8)) > 0) return Result.err(TryReserveError.capacityOverflow());
+        else count = Long.highestOneBit(Long.divideUnsigned(capacity * 8, 7) - 1) << 1;
+        if (Long.compareUnsigned(count, Long.divideUnsigned(-1L, 8)) > 0) return Result.err(TryReserveError.capacityOverflow());
+        long offset = count * 8 + 15 & ~15L, size = offset + count + 16;
+        if (offset < 0 || size < 0 || size > Long.MAX_VALUE - 15) return Result.err(TryReserveError.capacityOverflow());
+        if (count > 1L << 28) return Result.err(TryReserveError.allocError(size, 16));
+        table(capacity);
+        return Result.ok(Tuple0.UNIT);
     }
 
     /**

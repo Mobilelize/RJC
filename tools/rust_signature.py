@@ -413,11 +413,12 @@ class Translator:
                 return java
             return f"{java}<{', '.join(self.java(argument, out, generics, boxed=True) for argument in kind.arguments)}>"
         if kind.kind == "tuple" and len(kind.arguments) in self.tuples:
-            note = "a tuple is carried as a TupleN record with boxed components"
+            note = ("a tuple is carried as a TupleN record with boxed components" if kind.arguments
+                    else "the unit type () is carried as the Tuple0 record")
             if note not in out.notes:
                 out.notes.append(note)
             inner = ", ".join(self.java(argument, out, generics, boxed=True) for argument in kind.arguments)
-            return f"Tuple{len(kind.arguments)}<{inner}>"
+            return f"Tuple{len(kind.arguments)}<{inner}>" if kind.arguments else "Tuple0"
         if kind.kind == "impl":
             closure = next((found for found in (self.closure(bound, out, generics) for bound in kind.arguments) if found), None)
             if closure:

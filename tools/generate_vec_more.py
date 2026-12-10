@@ -60,6 +60,8 @@ RULES = {
         }
         length = kept;""",
     "dedup_by_key": "dedupBy((a, b) -> java.util.Objects.equals(key.apply(a), key.apply(b)));",
+    "try_reserve": deque.try_reserve(False),
+    "try_reserve_exact": deque.try_reserve(True),
     "extend_from_within": """long[] span = Bound.sliceRange(src._0(), src._1(), length);
         int from = (int) span[0], count = (int) (span[1] - span[0]);
         reserve(count);
@@ -105,11 +107,100 @@ RULES = {
 }
 RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
 ADAPTED = {
+    "try_reserve": deque.ADAPTED["try_reserve"],
+    "try_reserve_exact": deque.ADAPTED["try_reserve"],
     "drain": RANGE + "; the elements leave the vector at once, as they have when Rust drops the Drain",
     "extract_if": RANGE + "; the vector is whole after every next, where Rust moves the rest when the iterator is dropped",
     "extend_from_within": RANGE,
     "dedup_by_key": "K is compared with equals, Java's PartialEq",
 }
+
+
+# ---- alloc::collections::TryReserveError and the growth rule of try_reserve ------------------------
+TRY_RESERVE_ERROR = "alloc::collections::TryReserveError"
+TRY_RESERVE_CLASS = f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Result;
+import dev.rjc.upstream.Rust;
+
+/**
+ * Rust's {{@code {TRY_RESERVE_ERROR}}}: a reservation that failed, because the capacity it needed is too
+ * large for the collection (CapacityOverflow) or because the memory was not given (AllocError, with
+ * the layout that was asked for). Rust's {{@code kind()}} and {{@code TryReserveErrorKind}} are unstable;
+ * the kind shows in {{@link #debug}}.
+ *
+ * <p>{{@link #grow}} is the one rule by which every collection's {{@code try_reserve}} finds its new
+ * capacity: rust-src 1.94.1 alloc/src/raw_vec/mod.rs grow_amortized 486-515, grow_exact 754-771,
+ * finish_grow 527-552, layout_array 867-873, with core::alloc::Layout::repeat (layout.rs 360) and
+ * max_size_for_align (78). A capacity whose layout Rust accepts but that a Java array cannot have
+ * (more than {{@code Integer.MAX_VALUE - 8}} elements) is reported as AllocError with that layout: the
+ * memory is not given. An OutOfMemoryError of the JVM is not caught.
+ */
+@Rust(value = "{TRY_RESERVE_ERROR}", adapted = "the kind is shown by debug(): TryReserveErrorKind and kind() are unstable")
+public final class TryReserveError {{
+    private static final TryReserveError CAPACITY_OVERFLOW = new TryReserveError(0, 0);
+
+    private final long size;    // the layout of an AllocError; align 0 for CapacityOverflow
+    private final long align;
+
+    private TryReserveError(long size, long align) {{
+        this.size = size;
+        this.align = align;
+    }}
+
+    /** CapacityOverflow. Not a Rust function. */
+    public static TryReserveError capacityOverflow() {{
+        return CAPACITY_OVERFLOW;
+    }}
+
+    /** AllocError for a layout of {{@code size}} bytes aligned to {{@code align}}. Not a Rust function. */
+    public static TryReserveError allocError(long size, long align) {{
+        return new TryReserveError(size, align);
+    }}
+
+    /**
+     * The capacity a buffer of {{@code capacity}} elements of {{@code size}} bytes (aligned to their
+     * size), holding {{@code length}}, grows to for {{@code additional}} more, or the error Rust gives.
+     * Call it only when the buffer must grow: {{@code additional > capacity - length}}. Amortized
+     * growth at least doubles and is at least {{@code minNonZero}}; exact growth is the length needed.
+     * Not a Rust function.
+     */
+    public static Result<Long, TryReserveError> grow(long length, long capacity, long additional, boolean exact, int minNonZero, int size) {{
+        long required = length + additional;
+        if (Long.compareUnsigned(required, length) < 0) return Result.err(CAPACITY_OVERFLOW);
+        long grown = required;
+        if (!exact) {{
+            if (Long.compareUnsigned(capacity * 2, grown) > 0) grown = capacity * 2;
+            if (Long.compareUnsigned(minNonZero, grown) > 0) grown = minNonZero;
+        }}
+        if (Long.compareUnsigned(grown, (Long.MAX_VALUE - (size - 1)) / size) > 0) return Result.err(CAPACITY_OVERFLOW);
+        if (grown > Integer.MAX_VALUE - 8) return Result.err(new TryReserveError(grown * size, size));
+        return Result.ok(grown);
+    }}
+
+    @Override public boolean equals(Object other) {{
+        return other instanceof TryReserveError error && error.size == size && error.align == align;
+    }}
+
+    @Override public int hashCode() {{
+        return Long.hashCode(size) * 31 + Long.hashCode(align);
+    }}
+
+    /** The text of Rust's {{@code Debug}}. Not a Rust function. */
+    public String debug() {{
+        if (align == 0) return "TryReserveError {{ kind: CapacityOverflow }}";
+        return "TryReserveError {{ kind: AllocError {{ layout: Layout {{ size: " + Long.toUnsignedString(size) + ", align: " + align
+            + " (1 << " + Long.numberOfTrailingZeros(align) + ") }}, non_exhaustive: () }} }}";
+    }}
+
+    /** The message, as Rust's {{@code Display}} prints it (collections/mod.rs 177-186). */
+    @Override public String toString() {{
+        return "memory allocation failed" + (align == 0 ? " because the computed capacity exceeded the collection's maximum"
+            : " because the memory allocator returned an error");
+    }}
+}}
+"""
+
 
 
 def class_name(t):
@@ -118,7 +209,8 @@ def class_name(t):
 
 
 def body(t, name):
-    return RULES[name].replace("{C}", t.carrier).replace("{W}", t.wrapper).replace("{V}", class_name(t))
+    return (RULES[name].replace("{G}", "data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());").replace("{Z}", str(t.width // 8))
+            .replace("{C}", t.carrier).replace("{W}", t.wrapper).replace("{V}", class_name(t)))
 
 
 STATES = [(0, 0, []), (1, 0, [5]), (3, 0, [1, 2, 3]), (8, 0, [7, 7, 9]), (6, 0, [3, 3, 1, 2, 2, 8])]
@@ -225,7 +317,8 @@ class Generated:
             if not families.usable(items, f"{VEC}::{name}"):
                 raise ValueError(f"{VEC}::{name} has a rule but is not a stable function on every packaged target")
         self.groups = {t.rust: [VecMember(t, name, items, rules) for name in RULES] + [ExtractFirstCase(t)] for t in families.ELEMENTS}
-        self.files = {TEST: deque.test_class(self.groups, SPEC)}
+        self.files = {TEST: deque.test_class(self.groups, SPEC), families.JAVA / "TryReserveError.java": TRY_RESERVE_CLASS}
+        self.rust_types = {"TryReserveError": TRY_RESERVE_ERROR}
         self.count = sum(1 for group in self.groups.values() for member in group if member.java())
         self.rules = len(RULES)
 

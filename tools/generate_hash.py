@@ -150,6 +150,29 @@ SET_RULES = {
         growthLeft += before - set.size();""",
     # hashbrown's ExtractIf removes an element when next reaches it and has no Drop.
     "extract_if": "return new HashSetExtractIf<>(Ends.forward(Ends.extracting(set.iterator(), value -> false, pred, value -> value, () -> growthLeft++)));",
+    # hashbrown's try_reserve and reserve_rehash with Fallibility::Fallible (raw/mod.rs 975-987, 999,
+    # 2781), capacity_to_buckets 105-165 and TableLayout::calculate_layout_for 218-237, for an entry of
+    # {Z} bytes and 16-byte control groups. A table a Java array cannot index (more than 2^28 buckets)
+    # is refused as AllocError with Rust's layout.
+    "try_reserve": """if (Long.compareUnsigned(additional, growthLeft) <= 0) return Result.ok(Tuple0.UNIT);
+        long items = set.size() + additional;
+        if (Long.compareUnsigned(items, set.size()) < 0) return Result.err(TryReserveError.capacityOverflow());
+        int full = capacityOf(buckets);
+        if (items <= full / 2 && items >= 0) {
+            growthLeft = full - set.size();
+            return Result.ok(Tuple0.UNIT);
+        }
+        long capacity = Long.compareUnsigned(items, full + 1L) > 0 ? items : full + 1L;
+        long count;
+        if (Long.compareUnsigned(capacity, 15) < 0) count = bucketsFor(capacity);
+        else if (Long.compareUnsigned(capacity, Long.divideUnsigned(-1L, 8)) > 0) return Result.err(TryReserveError.capacityOverflow());
+        else count = Long.highestOneBit(Long.divideUnsigned(capacity * 8, 7) - 1) << 1;
+        if (Long.compareUnsigned(count, Long.divideUnsigned(-1L, {Z})) > 0) return Result.err(TryReserveError.capacityOverflow());
+        long offset = count * {Z} + 15 & ~15L, size = offset + count + 16;
+        if (offset < 0 || size < 0 || size > Long.MAX_VALUE - 15) return Result.err(TryReserveError.capacityOverflow());
+        if (count > 1L << 28) return Result.err(TryReserveError.allocError(size, 16));
+        table(capacity);
+        return Result.ok(Tuple0.UNIT);""",
     "is_disjoint": """for ({W} value : other.set) {
             if (set.contains(value)) return false;
         }
@@ -219,6 +242,7 @@ SET_ADAPTED = {**{name: BORROWED for name in ("contains", "get", "remove", "take
                   for name in ("is_disjoint", "is_subset", "is_superset")},
                "new": "RandomState is the only hasher", "with_capacity": "RandomState is the only hasher",
                "drain": "the allocator is the global one: Drain has no allocator parameter here",
+               "try_reserve": "a table a Java array cannot index (more than 2^28 buckets) is refused as AllocError, where Rust's allocator may give it",
                "extract_if": "ExtractIf is generic in the element only: the closure and allocator types are not part of the Java type",
                **{name: "the other set is a HashSet of the same element type with the default hasher: this class"
                   for name in ("union", "intersection", "difference", "symmetric_difference")}}
@@ -231,7 +255,7 @@ NOT_PROVIDED = {
     **{name: "a hasher other than RandomState" for name in ("hasher", "with_hasher", "with_capacity_and_hasher")},
     "get_disjoint_mut": "an array of N borrowed keys: arrays of references have no rule yet",
     "get_disjoint_unchecked_mut": "unsafe",
-    "try_reserve": "TryReserveError",
+    "try_reserve": "HashMap only: the AllocError layout holds the size of (K, V), and a class generic in V does not know V's size",
 }
 STATES = [(0, 0, []), (0, 0, [5]), (2, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (16, 0, [3, 1, 2, 8, 6])]
 
@@ -246,7 +270,7 @@ class SetMember(deque.Member):
 
     @staticmethod
     def body_of(t, name):
-        return SET_RULES[name].replace("{X}", set_class_name(t)).replace("{W}", t.wrapper).replace("{store}", "set")
+        return SET_RULES[name].replace("{X}", set_class_name(t)).replace("{W}", t.wrapper).replace("{store}", "set").replace("{Z}", str(t.width // 8))
 
     @staticmethod
     def adapted(name):
@@ -368,6 +392,7 @@ def set_class(t, group):
 import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.runtime.Result;
 import dev.rjc.upstream.Rust;
 import java.util.function.Predicate;
 

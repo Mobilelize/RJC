@@ -9,9 +9,11 @@ import dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapPeekMut;
 import dev.rjc.rust.alloc.vec.VecI64;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.primitive.SliceI64;
+import dev.rjc.rust.primitive.Tuple0;
 import dev.rjc.runtime.Ends;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
+import dev.rjc.rust.core.result.Result;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
 import java.util.function.Predicate;
@@ -378,6 +380,36 @@ public final class BinaryHeapI64 implements IntoIterator<Long, BinaryHeapIntoIte
         }
         length = kept;
         rebuildTail(rebuildFrom);
+    }
+
+    /**
+     * {@code alloc::collections::BinaryHeap::try_reserve}: {@code impl<T, A: Allocator> fn(&mut self, additional: usize) -> core::result::Result<(), alloc::collections::TryReserveError>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>the unit type () is carried as the Tuple0 record.
+     */
+    @Rust(value = "#try_reserve", part = "BinaryHeap<i64>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    public Result<Tuple0, TryReserveError> tryReserve(long additional) {
+        settle();
+        if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
+        var grown = TryReserveError.grow(length, data.length, additional, false, MIN_CAPACITY, 8);
+        if (grown.isErr()) return Result.err(grown.err().unwrap());
+        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        return Result.ok(Tuple0.UNIT);
+    }
+
+    /**
+     * {@code alloc::collections::BinaryHeap::try_reserve_exact}: {@code impl<T, A: Allocator> fn(&mut self, additional: usize) -> core::result::Result<(), alloc::collections::TryReserveError>}.
+     * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
+     * <p>the unit type () is carried as the Tuple0 record.
+     */
+    @Rust(value = "#try_reserve_exact", part = "BinaryHeap<i64>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    public Result<Tuple0, TryReserveError> tryReserveExact(long additional) {
+        settle();
+        if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
+        var grown = TryReserveError.grow(length, data.length, additional, true, MIN_CAPACITY, 8);
+        if (grown.isErr()) return Result.err(grown.err().unwrap());
+        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        return Result.ok(Tuple0.UNIT);
     }
 
     /**

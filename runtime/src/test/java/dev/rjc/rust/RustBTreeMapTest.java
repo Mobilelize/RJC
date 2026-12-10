@@ -11,6 +11,7 @@ import dev.rjc.rust.alloc.collections.BTreeMapU32;
 import dev.rjc.rust.alloc.collections.BTreeMapU64;
 import dev.rjc.rust.alloc.collections.BTreeMapU8;
 import dev.rjc.rust.alloc.collections.BTreeMapUSize;
+import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapEntry;
 import dev.rjc.rust.alloc.collections.btree_map.BTreeMapOccupiedEntry;
 import dev.rjc.rust.alloc.vec.VecI16;
@@ -99,6 +100,7 @@ class RustBTreeMapTest {
         if (value instanceof Float number) return F32.debug(number);
         if (value instanceof Double number) return F64.debug(number);
         if (value instanceof dev.rjc.runtime.Place<?> place) return shownPlace(place);
+        if (value instanceof TryReserveError error) return error.debug() + "|" + error;
         if (value instanceof BTreeMapEntry.Occupied<?, ?> entry) return "occupied " + show(entry.entry().key()) + "|" + show(entry.entry().get());
         if (value instanceof BTreeMapEntry.Vacant<?, ?> entry) return "vacant " + show(entry.entry().key());
         if (value instanceof BTreeMapOccupiedEntry<?, ?> entry) return show(entry.key()) + "|" + show(entry.get());

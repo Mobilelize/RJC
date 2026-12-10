@@ -5393,6 +5393,342 @@ String::retain	6:héllo,ascii	6~hllo
 String::retain	6:héllo,nota	6~héllo
 String::retain	12:a😀b,ascii	12~ab
 String::retain	12:a😀b,nota	12~😀b
+String::try_reserve	0:,0	ok ()~0~
+String::try_reserve	0:,1	ok ()~8~
+String::try_reserve	0:,2	ok ()~8~
+String::try_reserve	0:,3	ok ()~8~
+String::try_reserve	0:,5	ok ()~8~
+String::try_reserve	0:,9	ok ()~9~
+String::try_reserve	0:,288230376151711744	err TryReserveError { kind: AllocError { layout: Layout { size: 288230376151711744, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~0~
+String::try_reserve	0:,4611686018427387904	err TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387904, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~0~
+String::try_reserve	0:,9223372036854775807	err TryReserveError { kind: AllocError { layout: Layout { size: 9223372036854775807, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~0~
+String::try_reserve	0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0~
+String::try_reserve	1:a,0	ok ()~1~a
+String::try_reserve	1:a,1	ok ()~8~a
+String::try_reserve	1:a,2	ok ()~8~a
+String::try_reserve	1:a,3	ok ()~8~a
+String::try_reserve	1:a,5	ok ()~8~a
+String::try_reserve	1:a,9	ok ()~10~a
+String::try_reserve	1:a,288230376151711744	err TryReserveError { kind: AllocError { layout: Layout { size: 288230376151711745, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~1~a
+String::try_reserve	1:a,4611686018427387904	err TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387905, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~1~a
+String::try_reserve	1:a,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~1~a
+String::try_reserve	1:a,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~1~a
+String::try_reserve	6:héllo,0	ok ()~6~héllo
+String::try_reserve	6:héllo,1	ok ()~12~héllo
+String::try_reserve	6:héllo,2	ok ()~12~héllo
+String::try_reserve	6:héllo,3	ok ()~12~héllo
+String::try_reserve	6:héllo,5	ok ()~12~héllo
+String::try_reserve	6:héllo,9	ok ()~15~héllo
+String::try_reserve	6:héllo,288230376151711744	err TryReserveError { kind: AllocError { layout: Layout { size: 288230376151711750, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~6~héllo
+String::try_reserve	6:héllo,4611686018427387904	err TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387910, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~6~héllo
+String::try_reserve	6:héllo,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~6~héllo
+String::try_reserve	6:héllo,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~6~héllo
+String::try_reserve	12:a😀b,0	ok ()~12~a😀b
+String::try_reserve	12:a😀b,1	ok ()~12~a😀b
+String::try_reserve	12:a😀b,2	ok ()~12~a😀b
+String::try_reserve	12:a😀b,3	ok ()~12~a😀b
+String::try_reserve	12:a😀b,5	ok ()~12~a😀b
+String::try_reserve	12:a😀b,9	ok ()~24~a😀b
+String::try_reserve	12:a😀b,288230376151711744	err TryReserveError { kind: AllocError { layout: Layout { size: 288230376151711750, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~12~a😀b
+String::try_reserve	12:a😀b,4611686018427387904	err TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387910, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~12~a😀b
+String::try_reserve	12:a😀b,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~12~a😀b
+String::try_reserve	12:a😀b,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~12~a😀b
+String::try_reserve_exact	0:,0	ok ()~0~
+String::try_reserve_exact	0:,1	ok ()~1~
+String::try_reserve_exact	0:,2	ok ()~2~
+String::try_reserve_exact	0:,3	ok ()~3~
+String::try_reserve_exact	0:,5	ok ()~5~
+String::try_reserve_exact	0:,9	ok ()~9~
+String::try_reserve_exact	0:,288230376151711744	err TryReserveError { kind: AllocError { layout: Layout { size: 288230376151711744, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~0~
+String::try_reserve_exact	0:,4611686018427387904	err TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387904, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~0~
+String::try_reserve_exact	0:,9223372036854775807	err TryReserveError { kind: AllocError { layout: Layout { size: 9223372036854775807, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~0~
+String::try_reserve_exact	0:,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~0~
+String::try_reserve_exact	1:a,0	ok ()~1~a
+String::try_reserve_exact	1:a,1	ok ()~2~a
+String::try_reserve_exact	1:a,2	ok ()~3~a
+String::try_reserve_exact	1:a,3	ok ()~4~a
+String::try_reserve_exact	1:a,5	ok ()~6~a
+String::try_reserve_exact	1:a,9	ok ()~10~a
+String::try_reserve_exact	1:a,288230376151711744	err TryReserveError { kind: AllocError { layout: Layout { size: 288230376151711745, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~1~a
+String::try_reserve_exact	1:a,4611686018427387904	err TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387905, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~1~a
+String::try_reserve_exact	1:a,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~1~a
+String::try_reserve_exact	1:a,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~1~a
+String::try_reserve_exact	6:héllo,0	ok ()~6~héllo
+String::try_reserve_exact	6:héllo,1	ok ()~7~héllo
+String::try_reserve_exact	6:héllo,2	ok ()~8~héllo
+String::try_reserve_exact	6:héllo,3	ok ()~9~héllo
+String::try_reserve_exact	6:héllo,5	ok ()~11~héllo
+String::try_reserve_exact	6:héllo,9	ok ()~15~héllo
+String::try_reserve_exact	6:héllo,288230376151711744	err TryReserveError { kind: AllocError { layout: Layout { size: 288230376151711750, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~6~héllo
+String::try_reserve_exact	6:héllo,4611686018427387904	err TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387910, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~6~héllo
+String::try_reserve_exact	6:héllo,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~6~héllo
+String::try_reserve_exact	6:héllo,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~6~héllo
+String::try_reserve_exact	12:a😀b,0	ok ()~12~a😀b
+String::try_reserve_exact	12:a😀b,1	ok ()~12~a😀b
+String::try_reserve_exact	12:a😀b,2	ok ()~12~a😀b
+String::try_reserve_exact	12:a😀b,3	ok ()~12~a😀b
+String::try_reserve_exact	12:a😀b,5	ok ()~12~a😀b
+String::try_reserve_exact	12:a😀b,9	ok ()~15~a😀b
+String::try_reserve_exact	12:a😀b,288230376151711744	err TryReserveError { kind: AllocError { layout: Layout { size: 288230376151711750, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~12~a😀b
+String::try_reserve_exact	12:a😀b,4611686018427387904	err TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387910, align: 1 (1 << 0) }, non_exhaustive: () } }|memory allocation failed because the memory allocator returned an error~12~a😀b
+String::try_reserve_exact	12:a😀b,9223372036854775807	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~12~a😀b
+String::try_reserve_exact	12:a😀b,18446744073709551615	err TryReserveError { kind: CapacityOverflow }|memory allocation failed because the computed capacity exceeded the collection's maximum~12~a😀b
+String::extend_from_within	0:,U_U	0~
+String::extend_from_within	0:,U_E3	panic
+String::extend_from_within	0:,U_I2	panic
+String::extend_from_within	0:,U_I9	panic
+String::extend_from_within	0:,I1_U	panic
+String::extend_from_within	0:,I1_E3	panic
+String::extend_from_within	0:,I1_I2	panic
+String::extend_from_within	0:,I1_I9	panic
+String::extend_from_within	0:,E1_U	panic
+String::extend_from_within	0:,E1_E3	panic
+String::extend_from_within	0:,E1_I2	panic
+String::extend_from_within	0:,E1_I9	panic
+String::extend_from_within	0:,I3_U	panic
+String::extend_from_within	0:,I3_E3	panic
+String::extend_from_within	0:,I3_I2	panic
+String::extend_from_within	0:,I3_I9	panic
+String::extend_from_within	1:a,U_U	8~aa
+String::extend_from_within	1:a,U_E3	panic
+String::extend_from_within	1:a,U_I2	panic
+String::extend_from_within	1:a,U_I9	panic
+String::extend_from_within	1:a,I1_U	1~a
+String::extend_from_within	1:a,I1_E3	panic
+String::extend_from_within	1:a,I1_I2	panic
+String::extend_from_within	1:a,I1_I9	panic
+String::extend_from_within	1:a,E1_U	panic
+String::extend_from_within	1:a,E1_E3	panic
+String::extend_from_within	1:a,E1_I2	panic
+String::extend_from_within	1:a,E1_I9	panic
+String::extend_from_within	1:a,I3_U	panic
+String::extend_from_within	1:a,I3_E3	panic
+String::extend_from_within	1:a,I3_I2	panic
+String::extend_from_within	1:a,I3_I9	panic
+String::extend_from_within	6:héllo,U_U	12~héllohéllo
+String::extend_from_within	6:héllo,U_E3	12~héllohé
+String::extend_from_within	6:héllo,U_I2	12~héllohé
+String::extend_from_within	6:héllo,U_I9	panic
+String::extend_from_within	6:héllo,I1_U	12~hélloéllo
+String::extend_from_within	6:héllo,I1_E3	12~hélloé
+String::extend_from_within	6:héllo,I1_I2	12~hélloé
+String::extend_from_within	6:héllo,I1_I9	panic
+String::extend_from_within	6:héllo,E1_U	panic
+String::extend_from_within	6:héllo,E1_E3	panic
+String::extend_from_within	6:héllo,E1_I2	panic
+String::extend_from_within	6:héllo,E1_I9	panic
+String::extend_from_within	6:héllo,I3_U	12~héllollo
+String::extend_from_within	6:héllo,I3_E3	6~héllo
+String::extend_from_within	6:héllo,I3_I2	6~héllo
+String::extend_from_within	6:héllo,I3_I9	panic
+String::extend_from_within	12:a😀b,U_U	12~a😀ba😀b
+String::extend_from_within	12:a😀b,U_E3	panic
+String::extend_from_within	12:a😀b,U_I2	panic
+String::extend_from_within	12:a😀b,U_I9	panic
+String::extend_from_within	12:a😀b,I1_U	12~a😀b😀b
+String::extend_from_within	12:a😀b,I1_E3	panic
+String::extend_from_within	12:a😀b,I1_I2	panic
+String::extend_from_within	12:a😀b,I1_I9	panic
+String::extend_from_within	12:a😀b,E1_U	panic
+String::extend_from_within	12:a😀b,E1_E3	panic
+String::extend_from_within	12:a😀b,E1_I2	panic
+String::extend_from_within	12:a😀b,E1_I9	panic
+String::extend_from_within	12:a😀b,I3_U	panic
+String::extend_from_within	12:a😀b,I3_E3	panic
+String::extend_from_within	12:a😀b,I3_I2	panic
+String::extend_from_within	12:a😀b,I3_I9	panic
+String::replace_range	0:,U_U,	0~
+String::replace_range	0:,U_U,x	8~x
+String::replace_range	0:,U_U,é😀	8~é😀
+String::replace_range	0:,U_E3,	panic
+String::replace_range	0:,U_E3,x	panic
+String::replace_range	0:,U_E3,é😀	panic
+String::replace_range	0:,U_I2,	panic
+String::replace_range	0:,U_I2,x	panic
+String::replace_range	0:,U_I2,é😀	panic
+String::replace_range	0:,U_I9,	panic
+String::replace_range	0:,U_I9,x	panic
+String::replace_range	0:,U_I9,é😀	panic
+String::replace_range	0:,I1_U,	panic
+String::replace_range	0:,I1_U,x	panic
+String::replace_range	0:,I1_U,é😀	panic
+String::replace_range	0:,I1_E3,	panic
+String::replace_range	0:,I1_E3,x	panic
+String::replace_range	0:,I1_E3,é😀	panic
+String::replace_range	0:,I1_I2,	panic
+String::replace_range	0:,I1_I2,x	panic
+String::replace_range	0:,I1_I2,é😀	panic
+String::replace_range	0:,I1_I9,	panic
+String::replace_range	0:,I1_I9,x	panic
+String::replace_range	0:,I1_I9,é😀	panic
+String::replace_range	0:,E1_U,	panic
+String::replace_range	0:,E1_U,x	panic
+String::replace_range	0:,E1_U,é😀	panic
+String::replace_range	0:,E1_E3,	panic
+String::replace_range	0:,E1_E3,x	panic
+String::replace_range	0:,E1_E3,é😀	panic
+String::replace_range	0:,E1_I2,	panic
+String::replace_range	0:,E1_I2,x	panic
+String::replace_range	0:,E1_I2,é😀	panic
+String::replace_range	0:,E1_I9,	panic
+String::replace_range	0:,E1_I9,x	panic
+String::replace_range	0:,E1_I9,é😀	panic
+String::replace_range	0:,I3_U,	panic
+String::replace_range	0:,I3_U,x	panic
+String::replace_range	0:,I3_U,é😀	panic
+String::replace_range	0:,I3_E3,	panic
+String::replace_range	0:,I3_E3,x	panic
+String::replace_range	0:,I3_E3,é😀	panic
+String::replace_range	0:,I3_I2,	panic
+String::replace_range	0:,I3_I2,x	panic
+String::replace_range	0:,I3_I2,é😀	panic
+String::replace_range	0:,I3_I9,	panic
+String::replace_range	0:,I3_I9,x	panic
+String::replace_range	0:,I3_I9,é😀	panic
+String::replace_range	1:a,U_U,	1~
+String::replace_range	1:a,U_U,x	1~x
+String::replace_range	1:a,U_U,é😀	8~é😀
+String::replace_range	1:a,U_E3,	panic
+String::replace_range	1:a,U_E3,x	panic
+String::replace_range	1:a,U_E3,é😀	panic
+String::replace_range	1:a,U_I2,	panic
+String::replace_range	1:a,U_I2,x	panic
+String::replace_range	1:a,U_I2,é😀	panic
+String::replace_range	1:a,U_I9,	panic
+String::replace_range	1:a,U_I9,x	panic
+String::replace_range	1:a,U_I9,é😀	panic
+String::replace_range	1:a,I1_U,	1~a
+String::replace_range	1:a,I1_U,x	8~ax
+String::replace_range	1:a,I1_U,é😀	8~aé😀
+String::replace_range	1:a,I1_E3,	panic
+String::replace_range	1:a,I1_E3,x	panic
+String::replace_range	1:a,I1_E3,é😀	panic
+String::replace_range	1:a,I1_I2,	panic
+String::replace_range	1:a,I1_I2,x	panic
+String::replace_range	1:a,I1_I2,é😀	panic
+String::replace_range	1:a,I1_I9,	panic
+String::replace_range	1:a,I1_I9,x	panic
+String::replace_range	1:a,I1_I9,é😀	panic
+String::replace_range	1:a,E1_U,	panic
+String::replace_range	1:a,E1_U,x	panic
+String::replace_range	1:a,E1_U,é😀	panic
+String::replace_range	1:a,E1_E3,	panic
+String::replace_range	1:a,E1_E3,x	panic
+String::replace_range	1:a,E1_E3,é😀	panic
+String::replace_range	1:a,E1_I2,	panic
+String::replace_range	1:a,E1_I2,x	panic
+String::replace_range	1:a,E1_I2,é😀	panic
+String::replace_range	1:a,E1_I9,	panic
+String::replace_range	1:a,E1_I9,x	panic
+String::replace_range	1:a,E1_I9,é😀	panic
+String::replace_range	1:a,I3_U,	panic
+String::replace_range	1:a,I3_U,x	panic
+String::replace_range	1:a,I3_U,é😀	panic
+String::replace_range	1:a,I3_E3,	panic
+String::replace_range	1:a,I3_E3,x	panic
+String::replace_range	1:a,I3_E3,é😀	panic
+String::replace_range	1:a,I3_I2,	panic
+String::replace_range	1:a,I3_I2,x	panic
+String::replace_range	1:a,I3_I2,é😀	panic
+String::replace_range	1:a,I3_I9,	panic
+String::replace_range	1:a,I3_I9,x	panic
+String::replace_range	1:a,I3_I9,é😀	panic
+String::replace_range	6:héllo,U_U,	6~
+String::replace_range	6:héllo,U_U,x	6~x
+String::replace_range	6:héllo,U_U,é😀	6~é😀
+String::replace_range	6:héllo,U_E3,	6~llo
+String::replace_range	6:héllo,U_E3,x	6~xllo
+String::replace_range	6:héllo,U_E3,é😀	12~é😀llo
+String::replace_range	6:héllo,U_I2,	6~llo
+String::replace_range	6:héllo,U_I2,x	6~xllo
+String::replace_range	6:héllo,U_I2,é😀	12~é😀llo
+String::replace_range	6:héllo,U_I9,	panic
+String::replace_range	6:héllo,U_I9,x	panic
+String::replace_range	6:héllo,U_I9,é😀	panic
+String::replace_range	6:héllo,I1_U,	6~h
+String::replace_range	6:héllo,I1_U,x	6~hx
+String::replace_range	6:héllo,I1_U,é😀	12~hé😀
+String::replace_range	6:héllo,I1_E3,	6~hllo
+String::replace_range	6:héllo,I1_E3,x	6~hxllo
+String::replace_range	6:héllo,I1_E3,é😀	12~hé😀llo
+String::replace_range	6:héllo,I1_I2,	6~hllo
+String::replace_range	6:héllo,I1_I2,x	6~hxllo
+String::replace_range	6:héllo,I1_I2,é😀	12~hé😀llo
+String::replace_range	6:héllo,I1_I9,	panic
+String::replace_range	6:héllo,I1_I9,x	panic
+String::replace_range	6:héllo,I1_I9,é😀	panic
+String::replace_range	6:héllo,E1_U,	panic
+String::replace_range	6:héllo,E1_U,x	panic
+String::replace_range	6:héllo,E1_U,é😀	panic
+String::replace_range	6:héllo,E1_E3,	panic
+String::replace_range	6:héllo,E1_E3,x	panic
+String::replace_range	6:héllo,E1_E3,é😀	panic
+String::replace_range	6:héllo,E1_I2,	panic
+String::replace_range	6:héllo,E1_I2,x	panic
+String::replace_range	6:héllo,E1_I2,é😀	panic
+String::replace_range	6:héllo,E1_I9,	panic
+String::replace_range	6:héllo,E1_I9,x	panic
+String::replace_range	6:héllo,E1_I9,é😀	panic
+String::replace_range	6:héllo,I3_U,	6~hé
+String::replace_range	6:héllo,I3_U,x	6~héx
+String::replace_range	6:héllo,I3_U,é😀	12~héé😀
+String::replace_range	6:héllo,I3_E3,	6~héllo
+String::replace_range	6:héllo,I3_E3,x	12~héxllo
+String::replace_range	6:héllo,I3_E3,é😀	12~héé😀llo
+String::replace_range	6:héllo,I3_I2,	6~héllo
+String::replace_range	6:héllo,I3_I2,x	12~héxllo
+String::replace_range	6:héllo,I3_I2,é😀	12~héé😀llo
+String::replace_range	6:héllo,I3_I9,	panic
+String::replace_range	6:héllo,I3_I9,x	panic
+String::replace_range	6:héllo,I3_I9,é😀	panic
+String::replace_range	12:a😀b,U_U,	12~
+String::replace_range	12:a😀b,U_U,x	12~x
+String::replace_range	12:a😀b,U_U,é😀	12~é😀
+String::replace_range	12:a😀b,U_E3,	panic
+String::replace_range	12:a😀b,U_E3,x	panic
+String::replace_range	12:a😀b,U_E3,é😀	panic
+String::replace_range	12:a😀b,U_I2,	panic
+String::replace_range	12:a😀b,U_I2,x	panic
+String::replace_range	12:a😀b,U_I2,é😀	panic
+String::replace_range	12:a😀b,U_I9,	panic
+String::replace_range	12:a😀b,U_I9,x	panic
+String::replace_range	12:a😀b,U_I9,é😀	panic
+String::replace_range	12:a😀b,I1_U,	12~a
+String::replace_range	12:a😀b,I1_U,x	12~ax
+String::replace_range	12:a😀b,I1_U,é😀	12~aé😀
+String::replace_range	12:a😀b,I1_E3,	panic
+String::replace_range	12:a😀b,I1_E3,x	panic
+String::replace_range	12:a😀b,I1_E3,é😀	panic
+String::replace_range	12:a😀b,I1_I2,	panic
+String::replace_range	12:a😀b,I1_I2,x	panic
+String::replace_range	12:a😀b,I1_I2,é😀	panic
+String::replace_range	12:a😀b,I1_I9,	panic
+String::replace_range	12:a😀b,I1_I9,x	panic
+String::replace_range	12:a😀b,I1_I9,é😀	panic
+String::replace_range	12:a😀b,E1_U,	panic
+String::replace_range	12:a😀b,E1_U,x	panic
+String::replace_range	12:a😀b,E1_U,é😀	panic
+String::replace_range	12:a😀b,E1_E3,	panic
+String::replace_range	12:a😀b,E1_E3,x	panic
+String::replace_range	12:a😀b,E1_E3,é😀	panic
+String::replace_range	12:a😀b,E1_I2,	panic
+String::replace_range	12:a😀b,E1_I2,x	panic
+String::replace_range	12:a😀b,E1_I2,é😀	panic
+String::replace_range	12:a😀b,E1_I9,	panic
+String::replace_range	12:a😀b,E1_I9,x	panic
+String::replace_range	12:a😀b,E1_I9,é😀	panic
+String::replace_range	12:a😀b,I3_U,	panic
+String::replace_range	12:a😀b,I3_U,x	panic
+String::replace_range	12:a😀b,I3_U,é😀	panic
+String::replace_range	12:a😀b,I3_E3,	panic
+String::replace_range	12:a😀b,I3_E3,x	panic
+String::replace_range	12:a😀b,I3_E3,é😀	panic
+String::replace_range	12:a😀b,I3_I2,	panic
+String::replace_range	12:a😀b,I3_I2,x	panic
+String::replace_range	12:a😀b,I3_I2,é😀	panic
+String::replace_range	12:a😀b,I3_I9,	panic
+String::replace_range	12:a😀b,I3_I9,x	panic
+String::replace_range	12:a😀b,I3_I9,é😀	panic
 String::as_str	0:	~0~
 String::as_str	1:a	a~1~a
 String::as_str	6:héllo	héllo~6~héllo

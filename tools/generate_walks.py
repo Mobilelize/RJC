@@ -258,6 +258,7 @@ public final class {own} implements {interface}<{item}, {own}> {{
 def add_instances(rules):
     """Teach a translator the iterator types and Bound, for every element type."""
     rules.classes[BOUND] = rules.classes["Bound"] = "Bound"
+    rules.classes["alloc::collections::TryReserveError"] = "TryReserveError"
     rules.places = True
     import generate_entries
     generate_entries.add_instances(rules)

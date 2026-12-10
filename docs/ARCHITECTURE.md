@@ -455,6 +455,45 @@ in `tools/generate_vec.py`.
 Totals: 5,013 functions, 5,015 members callable natively, 447,440
 rustc cases.
 
+### D-2026-12-09-22 — try_reserve, TryReserveError, the unit type as Tuple0
+
+Implemented 2026-12-09, in `tools/generate_vec_more.py` (the error class), `tools/generate_deque.py`
+(the shared rule body), the Vec, VecDeque, BinaryHeap, String and HashSet generators, and
+`tools/rust_signature.py`.
+
+- **`()` is `Tuple0`:** Rust's unit type is the empty tuple. It is now a generated record with one
+  value, `Tuple0.UNIT`, beside `Tuple2`–`Tuple4`. The translator turns `()` inside a type into it,
+  as in `Result<(), E>` → `Result<Tuple0, E>`, and states the note. A function returning `()`
+  itself is still `void`.
+- **`TryReserveError`:** CapacityOverflow, or AllocError with the layout that was asked for.
+  Display is Rust's text (collections/mod.rs 177-186). Debug is `debug()`, with Rust's text checked
+  by rustc, including `align: 4 (1 << 2)`. Rust's `kind()` and `TryReserveErrorKind` are unstable,
+  so they have no Java counterpart.
+- **One growth rule:** `TryReserveError.grow` is Rust's RawVec rule (raw_vec/mod.rs grow_amortized
+  486-515, grow_exact 754-771, layout_array 867-873, Layout::repeat). The check order is: length plus
+  additional overflows, then the layout exceeds `isize::MAX - (align - 1)`, then the allocation.
+  Vec, VecDeque (it then moves the head as `reserve` does), BinaryHeap and String use the same body
+  from `generate_deque.try_reserve`.
+- **HashSet** follows hashbrown 0.16.1 (try_reserve 975-987, capacity_to_buckets 105-165,
+  calculate_layout_for 218-237). The entry is the element, and the control groups are 16 bytes.
+- **The JVM limit (default chosen, owner question open):**
+  - A capacity whose layout Rust accepts but that a Java array cannot have is reported as
+    AllocError with Rust's layout. That is more than `Integer.MAX_VALUE - 8` elements, or more than
+    2^28 buckets for a hash table. Rust's allocator might give that memory, so Rust might answer Ok.
+    This is stated as an adaptation on each function.
+  - The JVM's `OutOfMemoryError` is not caught. Whether it should become AllocError is still the
+    owner's decision (research ledger, "try_reserve").
+- **Tests:** `try_reserve` also gets sizes 2^58, 2^62, 2^63-1 and 2^64-1. These cover the overflow of
+  length plus additional, an over-large layout for the wider elements, and allocations no machine
+  gives (2^58 elements is at least 2^58 bytes, more than any packaged target's address space), so
+  the expected AllocError is the same everywhere. 4,796 new rustc cases (598,953 in all), all equal.
+- **Also added:** String `extend_from_within` and `replace_range`. For `replace_range`, Vec's Splice
+  grows only when the bytes do not fit the gap. With no tail it extends from the range start;
+  otherwise it reserves the rest from the old length. The tests compare the capacities.
+- **Not done:** `HashMap::try_reserve`. Its AllocError layout holds the size of `(K, V)`, and the
+  Java class generic in V does not know V's size. Also not done: native forms of the new functions
+  (no native TryReserveError or range yet).
+
 ### D-2026-12-09-21 — LinkedList, extract_if, Vec functions with closures and ranges
 
 Implemented 2026-12-09, in `tools/generate_linked.py`, `tools/generate_vec_more.py`, the BTree and
