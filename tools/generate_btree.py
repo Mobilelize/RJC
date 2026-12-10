@@ -75,11 +75,16 @@ RULES = {
     "iter": "return new BTreeSetIter<>(Ends.counted(set.iterator(), set.descendingIterator(), set.size()));",
     "range": """var view = view(range);
         return new BTreeSetRange<>(Ends.meeting(view.iterator(), view.descendingIterator()));""",
-    # Rust merges the two ordered sets (btree/set.rs); so does Ends.merged.
-    "union": "return new BTreeSetUnion<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, true)));",
-    "intersection": "return new BTreeSetIntersection<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), false, false, true)));",
-    "difference": "return new BTreeSetDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, false, false)));",
-    "symmetric_difference": "return new BTreeSetSymmetricDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, false)));",
+    # Rust's algorithms, chosen at construction and taken step by step (SetWalk), so that size_hint
+    # is Rust's after every item.
+    "union": """var walk = SetWalk.union(set, other.set);
+        return new BTreeSetUnion<>(Ends.forward(walk), walk::lower, walk::upper);""",
+    "intersection": """var walk = SetWalk.intersection(set, other.set);
+        return new BTreeSetIntersection<>(Ends.forward(walk), walk::lower, walk::upper);""",
+    "difference": """var walk = SetWalk.difference(set, other.set);
+        return new BTreeSetDifference<>(Ends.forward(walk), walk::lower, walk::upper);""",
+    "symmetric_difference": """var walk = SetWalk.symmetricDifference(set, other.set);
+        return new BTreeSetSymmetricDifference<>(Ends.forward(walk), walk::lower, walk::upper);""",
 }
 NOT_PROVIDED = {}
 KEY_RANGE = "Rust takes any RangeBounds of a borrowed form of the key; here the pair of Bounds of the key type, which is one"
@@ -122,6 +127,10 @@ SET_ADAPTED.update({name: "the other set is a BTreeSet of the same element type:
 SET_ADAPTED["range"] = KEY_RANGE
 SET_ADAPTED["extract_if"] = KEY_RANGE + "; ExtractIf is generic in the element only: the range, closure and allocator types are not part of the Java type"
 STATES = [(0, 0, []), (0, 0, [5]), (0, 0, [1, 2, 3]), (0, 0, [7, 9, 4, 1]), (0, 0, [3, 1, 2, 8, 6])]
+# The other set of a two-set function. A set of 19 makes BTreeSet's difference and intersection
+# search instead of stitch (16 times the length, set.rs 326); [1] and [3, 5, 9] meet [1, 2, 3] at its
+# smallest and largest element, where Rust iterates or answers directly.
+OTHER_STATES = STATES[:4] + [(0, 0, [1]), (0, 0, [3, 5, 9]), (0, 0, list(range(1, 20)))]
 
 
 class SetMember(deque.Member):
@@ -141,7 +150,7 @@ class SetMember(deque.Member):
 
     @staticmethod
     def states_of(t, other):
-        return STATES[:4] if other else STATES
+        return OTHER_STATES if other else STATES + [(0, 0, list(range(1, 20)))]
 
     @staticmethod
     def fixed_of(t):
@@ -179,6 +188,7 @@ def set_class(t, group):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -389,6 +399,7 @@ def map_class(t, group):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;

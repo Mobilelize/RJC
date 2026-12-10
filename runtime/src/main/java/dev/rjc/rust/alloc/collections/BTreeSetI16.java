@@ -14,6 +14,7 @@ import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;
@@ -272,7 +273,8 @@ public final class BTreeSetI16 implements IntoIterator<Short, BTreeSetIntoIter<S
      */
     @Rust(value = "#union", part = "BTreeSet<i16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public BTreeSetUnion<Short> union(BTreeSetI16 other) {
-        return new BTreeSetUnion<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, true)));
+        var walk = SetWalk.union(set, other.set);
+        return new BTreeSetUnion<>(Ends.forward(walk), walk::lower, walk::upper);
     }
 
     /**
@@ -280,7 +282,8 @@ public final class BTreeSetI16 implements IntoIterator<Short, BTreeSetIntoIter<S
      */
     @Rust(value = "#intersection", part = "BTreeSet<i16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public BTreeSetIntersection<Short> intersection(BTreeSetI16 other) {
-        return new BTreeSetIntersection<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), false, false, true)));
+        var walk = SetWalk.intersection(set, other.set);
+        return new BTreeSetIntersection<>(Ends.forward(walk), walk::lower, walk::upper);
     }
 
     /**
@@ -288,7 +291,8 @@ public final class BTreeSetI16 implements IntoIterator<Short, BTreeSetIntoIter<S
      */
     @Rust(value = "#difference", part = "BTreeSet<i16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public BTreeSetDifference<Short> difference(BTreeSetI16 other) {
-        return new BTreeSetDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, false, false)));
+        var walk = SetWalk.difference(set, other.set);
+        return new BTreeSetDifference<>(Ends.forward(walk), walk::lower, walk::upper);
     }
 
     /**
@@ -296,7 +300,8 @@ public final class BTreeSetI16 implements IntoIterator<Short, BTreeSetIntoIter<S
      */
     @Rust(value = "#symmetric_difference", part = "BTreeSet<i16>", adapted = "the other set is a BTreeSet of the same element type: this class")
     public BTreeSetSymmetricDifference<Short> symmetricDifference(BTreeSetI16 other) {
-        return new BTreeSetSymmetricDifference<>(Ends.forward(Ends.merged(set.iterator(), other.set.iterator(), set.comparator(), true, true, false)));
+        var walk = SetWalk.symmetricDifference(set, other.set);
+        return new BTreeSetSymmetricDifference<>(Ends.forward(walk), walk::lower, walk::upper);
     }
 
     /**

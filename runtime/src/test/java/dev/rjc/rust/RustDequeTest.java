@@ -190,6 +190,21 @@ class RustDequeTest {
         return before + " " + SizeHint.debug(items.sizeHint()) + "#" + shown + "#";
     }
 
+    /** size_hint before every item and at the end, as the Rust program shows them. */
+    private static String hintedAll(Iterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        while (true) {
+            String hint = SizeHint.debug(items.sizeHint());
+            Option<?> item = items.next();
+            if (item.isNone()) {
+                out.add(hint);
+                break;
+            }
+            out.add(hint + " " + show(item.unwrap()));
+        }
+        return String.join(";", out);
+    }
+
     private static String walkFront(Iterator<?, ?> items) {
         var out = new java.util.ArrayList<String>();
         for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));

@@ -21,6 +21,7 @@ import dev.rjc.rust.core.iter.Map;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;

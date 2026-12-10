@@ -190,15 +190,15 @@ SET_RULES = {
     "drain": """var drained = new java.util.ArrayList<>(set);
         clear();
         return new HashSetDrain<>(Ends.counted(drained.iterator(), null, drained.size()));""",
-    "union": """return new HashSetUnion<>(Ends.forward(java.util.stream.Stream.concat(set.stream(),
-            other.set.stream().filter(value -> !set.contains(value))).iterator()));""",
-    "intersection": """var small = set.size() <= other.set.size() ? set : other.set;
-        var large = small == set ? other.set : set;
-        return new HashSetIntersection<>(Ends.forward(small.stream().filter(large::contains).iterator()));""",
-    "difference": "return new HashSetDifference<>(Ends.forward(set.stream().filter(value -> !other.set.contains(value)).iterator()));",
-    "symmetric_difference": """return new HashSetSymmetricDifference<>(Ends.forward(java.util.stream.Stream.concat(
-            set.stream().filter(value -> !other.set.contains(value)),
-            other.set.stream().filter(value -> !set.contains(value))).iterator()));""",
+    # std's own set operations (hash/set.rs 651-748), taken step by step (SetWalk) for size_hint.
+    "union": """var walk = SetWalk.hashUnion(set, other.set);
+        return new HashSetUnion<>(Ends.forward(walk), walk::lower, walk::upper);""",
+    "intersection": """var walk = SetWalk.hashIntersection(set, other.set);
+        return new HashSetIntersection<>(Ends.forward(walk), walk::lower, walk::upper);""",
+    "difference": """var walk = SetWalk.hashDifference(set, other.set);
+        return new HashSetDifference<>(Ends.forward(walk), walk::lower, walk::upper);""",
+    "symmetric_difference": """var walk = SetWalk.hashSymmetricDifference(set, other.set);
+        return new HashSetSymmetricDifference<>(Ends.forward(walk), walk::lower, walk::upper);""",
 }
 MAP_RULES = {
     "new": "return new {X}<>();",
@@ -400,6 +400,7 @@ def set_class(t, group):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.Result;
@@ -442,6 +443,7 @@ def map_class(t, group):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.SetWalk;
 import dev.rjc.runtime.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;

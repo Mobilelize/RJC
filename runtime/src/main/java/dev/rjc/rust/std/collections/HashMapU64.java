@@ -19,6 +19,7 @@ import dev.rjc.rust.std.collections.hash_map.HashMapVacantEntry;
 import dev.rjc.rust.std.collections.hash_map.HashMapValues;
 import dev.rjc.rust.std.collections.hash_map.HashMapValuesMut;
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.upstream.Rust;

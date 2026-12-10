@@ -178,6 +178,21 @@ class RustHashSetTest {
         return before + " " + SizeHint.debug(items.sizeHint()) + "#" + shown + "#";
     }
 
+    /** size_hint before every item and at the end, as the Rust program shows them. */
+    private static String hintedAll(Iterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        while (true) {
+            String hint = SizeHint.debug(items.sizeHint());
+            Option<?> item = items.next();
+            if (item.isNone()) {
+                out.add(hint);
+                break;
+            }
+            out.add(hint + " " + show(item.unwrap()));
+        }
+        return String.join(";", out);
+    }
+
     private static String walkFront(Iterator<?, ?> items) {
         var out = new java.util.ArrayList<String>();
         for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
@@ -292,10 +307,10 @@ class RustHashSetTest {
             case "HashSet<i8>::is_superset" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i8>::iter" -> guard(() -> { HashSetI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<i8>::drain" -> guard(() -> { HashSetI8 v = makeI8(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<i8>::union" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i8>::intersection" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i8>::difference" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i8>::symmetric_difference" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i8>::union" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i8>::intersection" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i8>::difference" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i8>::symmetric_difference" -> guard(() -> { HashSetI8 v = makeI8(a[0]); HashSetI8 a0 = makeI8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<i8>::into_iter" -> guard(() -> { HashSetI8 v = makeI8(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -391,10 +406,10 @@ class RustHashSetTest {
             case "HashSet<i16>::is_superset" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i16>::iter" -> guard(() -> { HashSetI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<i16>::drain" -> guard(() -> { HashSetI16 v = makeI16(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<i16>::union" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i16>::intersection" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i16>::difference" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i16>::symmetric_difference" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i16>::union" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i16>::intersection" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i16>::difference" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i16>::symmetric_difference" -> guard(() -> { HashSetI16 v = makeI16(a[0]); HashSetI16 a0 = makeI16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<i16>::into_iter" -> guard(() -> { HashSetI16 v = makeI16(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -490,10 +505,10 @@ class RustHashSetTest {
             case "HashSet<i32>::is_superset" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i32>::iter" -> guard(() -> { HashSetI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<i32>::drain" -> guard(() -> { HashSetI32 v = makeI32(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<i32>::union" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i32>::intersection" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i32>::difference" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i32>::symmetric_difference" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i32>::union" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i32>::intersection" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i32>::difference" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i32>::symmetric_difference" -> guard(() -> { HashSetI32 v = makeI32(a[0]); HashSetI32 a0 = makeI32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<i32>::into_iter" -> guard(() -> { HashSetI32 v = makeI32(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -589,10 +604,10 @@ class RustHashSetTest {
             case "HashSet<i64>::is_superset" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<i64>::iter" -> guard(() -> { HashSetI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<i64>::drain" -> guard(() -> { HashSetI64 v = makeI64(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<i64>::union" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i64>::intersection" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i64>::difference" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<i64>::symmetric_difference" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i64>::union" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i64>::intersection" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i64>::difference" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<i64>::symmetric_difference" -> guard(() -> { HashSetI64 v = makeI64(a[0]); HashSetI64 a0 = makeI64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<i64>::into_iter" -> guard(() -> { HashSetI64 v = makeI64(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -688,10 +703,10 @@ class RustHashSetTest {
             case "HashSet<isize>::is_superset" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<isize>::iter" -> guard(() -> { HashSetISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<isize>::drain" -> guard(() -> { HashSetISize v = makeISize(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<isize>::union" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<isize>::intersection" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<isize>::difference" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<isize>::symmetric_difference" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<isize>::union" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<isize>::intersection" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<isize>::difference" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<isize>::symmetric_difference" -> guard(() -> { HashSetISize v = makeISize(a[0]); HashSetISize a0 = makeISize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<isize>::into_iter" -> guard(() -> { HashSetISize v = makeISize(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -787,10 +802,10 @@ class RustHashSetTest {
             case "HashSet<u8>::is_superset" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u8>::iter" -> guard(() -> { HashSetU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<u8>::drain" -> guard(() -> { HashSetU8 v = makeU8(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<u8>::union" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u8>::intersection" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u8>::difference" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u8>::symmetric_difference" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u8>::union" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u8>::intersection" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u8>::difference" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u8>::symmetric_difference" -> guard(() -> { HashSetU8 v = makeU8(a[0]); HashSetU8 a0 = makeU8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<u8>::into_iter" -> guard(() -> { HashSetU8 v = makeU8(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -886,10 +901,10 @@ class RustHashSetTest {
             case "HashSet<u16>::is_superset" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u16>::iter" -> guard(() -> { HashSetU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<u16>::drain" -> guard(() -> { HashSetU16 v = makeU16(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<u16>::union" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u16>::intersection" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u16>::difference" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u16>::symmetric_difference" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u16>::union" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u16>::intersection" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u16>::difference" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u16>::symmetric_difference" -> guard(() -> { HashSetU16 v = makeU16(a[0]); HashSetU16 a0 = makeU16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<u16>::into_iter" -> guard(() -> { HashSetU16 v = makeU16(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -985,10 +1000,10 @@ class RustHashSetTest {
             case "HashSet<u32>::is_superset" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u32>::iter" -> guard(() -> { HashSetU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<u32>::drain" -> guard(() -> { HashSetU32 v = makeU32(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<u32>::union" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u32>::intersection" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u32>::difference" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u32>::symmetric_difference" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u32>::union" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u32>::intersection" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u32>::difference" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u32>::symmetric_difference" -> guard(() -> { HashSetU32 v = makeU32(a[0]); HashSetU32 a0 = makeU32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<u32>::into_iter" -> guard(() -> { HashSetU32 v = makeU32(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1084,10 +1099,10 @@ class RustHashSetTest {
             case "HashSet<u64>::is_superset" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<u64>::iter" -> guard(() -> { HashSetU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<u64>::drain" -> guard(() -> { HashSetU64 v = makeU64(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<u64>::union" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u64>::intersection" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u64>::difference" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<u64>::symmetric_difference" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u64>::union" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u64>::intersection" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u64>::difference" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<u64>::symmetric_difference" -> guard(() -> { HashSetU64 v = makeU64(a[0]); HashSetU64 a0 = makeU64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<u64>::into_iter" -> guard(() -> { HashSetU64 v = makeU64(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1183,10 +1198,10 @@ class RustHashSetTest {
             case "HashSet<usize>::is_superset" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "HashSet<usize>::iter" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
             case "HashSet<usize>::drain" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); var r = v.drain(); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r)), state(v)); });
-            case "HashSet<usize>::union" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.union(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<usize>::intersection" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.intersection(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<usize>::difference" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.difference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
-            case "HashSet<usize>::symmetric_difference" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<usize>::union" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.union(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<usize>::intersection" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.intersection(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<usize>::difference" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.difference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
+            case "HashSet<usize>::symmetric_difference" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); HashSetUSize a0 = makeUSize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (SizeHint.debug(r.sizeHint()) + "#" + walkSorted(r)), state(v), state(a0)); });
             case "HashSet<usize>::into_iter" -> guard(() -> { HashSetUSize v = makeUSize(a[0]); var r = v.intoIter(); return SizeHint.debug(r.sizeHint()) + "#" + r.len() + ":" + walkSorted(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };

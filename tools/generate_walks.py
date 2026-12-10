@@ -41,7 +41,8 @@ class Walk:
     # Rust's size_hint for the type: "exact" (the length left), "given" (0 and an upper bound the
     # collection supplies, as Rust's ExtractIf types do), "rust-default" (Rust has none of its own,
     # so (0, None)), or "pending" (Rust computes it from the inner iterators of a set operation,
-    # which the Java class does not keep yet; the class has Rust's default and the tests skip it).
+    # which the Java class does not keep yet; the class has Rust's default and the tests skip it), or
+    # "computed" (both bounds supplied by the walk that takes Rust's steps, SetWalk).
     hint: str = ""
 
     @property
@@ -98,7 +99,7 @@ WALKS = [
     Walk(HEAP, "Drain", "BinaryHeapDrain", "T", True, True),
     Walk(BSET, "Iter", "BTreeSetIter", "&T", True, True),
     Walk(BSET, "Range", "BTreeSetRange", "&T", True, False, "rust-default"),
-    *(Walk(BSET, name, "BTreeSet" + name, "&T", False, False, "pending") for name in ("Union", "Intersection", "Difference", "SymmetricDifference")),
+    *(Walk(BSET, name, "BTreeSet" + name, "&T", False, False, "computed") for name in ("Union", "Intersection", "Difference", "SymmetricDifference")),
     Walk(BMAP, "Iter", "BTreeMapIter", "(&K, &V)", True, True),
     Walk(BMAP, "Keys", "BTreeMapKeys", "&K", True, True),
     Walk(BMAP, "Values", "BTreeMapValues", "&V", True, True),
@@ -107,7 +108,7 @@ WALKS = [
     Walk(BMAP, "Range", "BTreeMapRange", "(&K, &V)", True, False, "rust-default"),
     Walk(HSET, "Iter", "HashSetIter", "&T", False, True),
     Walk(HSET, "Drain", "HashSetDrain", "T", False, True),
-    *(Walk(HSET, name, "HashSet" + name, "&T", False, False, "pending") for name in ("Union", "Intersection", "Difference", "SymmetricDifference")),
+    *(Walk(HSET, name, "HashSet" + name, "&T", False, False, "computed") for name in ("Union", "Intersection", "Difference", "SymmetricDifference")),
     Walk(HMAP, "Iter", "HashMapIter", "(&K, &V)", False, True),
     Walk(HMAP, "Keys", "HashMapKeys", "&K", False, True),
     Walk(HMAP, "Values", "HashMapValues", "&V", False, True),
@@ -265,6 +266,9 @@ def iterator_class(walk):
     if hint == "given":
         methods.append(method(f"{ITERATOR}::size_hint", "@Override public Tuple2<Long, Option<Long>> sizeHint()",
                               "return SizeHint.of(0, Option.some(upper.getAsLong()));"))
+    if hint == "computed":
+        methods.append(method(f"{ITERATOR}::size_hint", "@Override public Tuple2<Long, Option<Long>> sizeHint()",
+                              "return SizeHint.of(lower.getAsLong(), Option.some(upper.getAsLong()));"))
     if walk.path in TRUSTED_LEN:
         methods.append(generate_iter.trust_methods("true", "true" if walk.path in TRUSTED_RANDOM_ACCESS else None).lstrip("\n"))
     wrapped = walk.path in WRAPPED
@@ -278,9 +282,12 @@ def iterator_class(walk):
     }
 """)
     given = hint == "given"
-    field = "\n    private final java.util.function.LongSupplier upper;" if given else ""
-    parameter = ", java.util.function.LongSupplier upper" if given else ""
-    statement = "\n        this.upper = upper;" if given else ""
+    computed = hint == "computed"
+    field = ("\n    private final java.util.function.LongSupplier upper;" if given
+             else "\n    private final java.util.function.LongSupplier lower;\n    private final java.util.function.LongSupplier upper;" if computed else "")
+    parameter = (", java.util.function.LongSupplier upper" if given
+                 else ", java.util.function.LongSupplier lower, java.util.function.LongSupplier upper" if computed else "")
+    statement = ("\n        this.upper = upper;" if given else "\n        this.lower = lower;\n        this.upper = upper;" if computed else "")
     pending = ("\n *\n * <p>Rust's {@code size_hint} for this type is computed from the inner iterators of the set\n"
                " * operation, which this class does not keep yet: it has Iterator's default, {@code (0, None)}.") if hint == "pending" else ""
     kinds = (["double-ended"] if walk.double_ended else []) + (["of known length"] if walk.exact else [])
@@ -300,7 +307,7 @@ import dev.rjc.upstream.Rust;
 public final class {own} implements {interface}<{item}, {own}> {{
     private final Ends<{item}> ends;{field}{"" if not wrapped else chr(10) + "    private final Object origin;"}
 
-    /** The iterator over the given ends{" and the upper bound of size_hint" if given else ""}. Not a Rust function. */
+    /** The iterator over the given ends{" and the upper bound of size_hint" if given else " and the bounds of size_hint" if computed else ""}. Not a Rust function. */
     public {walk.java}(Ends<{item}> ends{parameter}) {{
         this.ends = ends;{statement}{"" if not wrapped else chr(10) + "        this.origin = null;"}
     }}
@@ -387,6 +394,10 @@ def rust_format(walk, t):
         return f"{{ let f = {closure}; {rest} }}"
     if walk.sorted:
         return f"{{ let f = {closure}; let h0 = r.size_hint(); format!(\"{{:?}}#{{}}\", h0, {rest}) }}"
+    if walk.hint_kind == "computed":       # size_hint before every item and at the end
+        return (f"{{ let f = {closure}; let mut r = r; let mut out = Vec::new(); loop {{ let h = r.size_hint(); "
+                f"match r.next() {{ Some(x) => out.push(format!(\"{{:?}} {{}}\", h, f(x))), "
+                f"None => {{ out.push(format!(\"{{:?}}\", h)); break; }} }} }} out.join(\";\") }}")
     return (f"{{ let f = {closure}; let mut r = r; let h0 = r.size_hint(); let first = r.next().map(f).unwrap_or_default(); "
             f"let h1 = r.size_hint(); format!(\"{{:?}} {{:?}}#{{}}#{{}}\", h0, h1, first, {rest}) }}")
 
@@ -398,6 +409,8 @@ def java_format(walk):
         return rest
     if walk.sorted:
         return f'SizeHint.debug(r.sizeHint()) + "#" + {rest}'
+    if walk.hint_kind == "computed":
+        return "hintedAll(r)"
     return f"hintedFirst(r) + {rest}"
 
 
@@ -430,6 +443,21 @@ JAVA_HELPERS = """
         Option<?> first = items.next();
         String shown = first.isNone() ? "" : show(first.unwrap());
         return before + " " + SizeHint.debug(items.sizeHint()) + "#" + shown + "#";
+    }
+
+    /** size_hint before every item and at the end, as the Rust program shows them. */
+    private static String hintedAll(Iterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        while (true) {
+            String hint = SizeHint.debug(items.sizeHint());
+            Option<?> item = items.next();
+            if (item.isNone()) {
+                out.add(hint);
+                break;
+            }
+            out.add(hint + " " + show(item.unwrap()));
+        }
+        return String.join(";", out);
     }
 
     private static String walkFront(Iterator<?, ?> items) {
@@ -681,7 +709,7 @@ class Generated:
         self.rust_types = {walk.java: walk.path for walk in WALKS}
         self.rust_types["Bound"] = BOUND
         # next, next_back, len, and size_hint where the class has Rust's own.
-        self.count = sum(1 + walk.double_ended + walk.exact + (walk.hint_kind in ("exact", "given")) for walk in WALKS) + 3
+        self.count = sum(1 + walk.double_ended + walk.exact + (walk.hint_kind in ("exact", "given", "computed")) for walk in WALKS) + 3
         self.rules = len(WALKS) + 1
         self.classes = len(WALKS) + 1
         self.rows, self.types = [], ()

@@ -528,6 +528,33 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-02 — Set operations take Rust's steps (SetWalk), so size_hint is Rust's
+
+Implemented 2026-12-10, in `SetWalk` (runtime), `tools/generate_btree.py`, `tools/generate_hash.py`
+and `tools/generate_walks.py`.
+
+- **Problem:** `Ends.merged` had one merge algorithm and read one item ahead. Rust's BTreeSet chooses
+  an algorithm per call, and each has its own `size_hint`. The eight set-operation iterators had
+  Iterator's default `(0, None)` (the "pending" kind of D-2026-12-09-23).
+- **`SetWalk`:** a runtime iterator that takes Rust's steps and reads an item only when Rust's
+  `next` would. Its `lower()` and `upper()` are Rust's hint at that point.
+  - BTreeSet `difference`: Iterate (disjoint ranges, or the first or last element dropped when they
+    touch), Search (`self.len() <= other.len() / 16`), else Stitch with the other side peekable.
+    Hint: `(self_len - other_len saturating, Some(self_len))`, where other_len is the peekable's
+    length, the other set's length, or 0.
+  - BTreeSet `intersection`: Answer (none, or the one touching element), Search from the smaller
+    side when one is 16 times smaller, else Stitch. Hints `(0, min)`, `(0, small)`, `(0|1, ..)`.
+  - BTreeSet `union` and `symmetric_difference`: Rust's MergeIterInner, one item held back when
+    the two differ, counted in `lens()`. Hints `(max, Some(sum))` and `(0, Some(sum))`.
+  - HashSet (std's own, not hashbrown's): `difference` and `intersection` filter one iterator
+    (`(0, upper)`), `union` chains the larger set with the other's difference
+    (`(larger left, Some(sum))`), `symmetric_difference` chains two differences.
+- **Walk kind `computed`:** the class takes both bounds as suppliers. The tests print the hint
+  before every item for BTreeSet; HashSet's order is not Rust's, so only the first hint is compared.
+- **Test states:** the other set now includes `[1]` and `[3, 5, 9]` (they meet `[1, 2, 3]` at an
+  end: Iterate and Answer) and 1..=19 (Search both ways). 618,231 rustc cases, all equal.
+- `Ends.merged` is no longer used by the set operations.
+
 ### D-2026-12-10-01 — VecDeque and String extend and from_iter; a VecDeque IntoIter keeps its deque
 
 Implemented 2026-12-10, in `tools/generate_sources.py`, `tools/generate_deque.py`,

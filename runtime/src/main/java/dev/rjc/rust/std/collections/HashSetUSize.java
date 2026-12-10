@@ -14,6 +14,7 @@ import dev.rjc.rust.std.collections.hash_set.HashSetIter;
 import dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference;
 import dev.rjc.rust.std.collections.hash_set.HashSetUnion;
 import dev.rjc.runtime.Ends;
+import dev.rjc.runtime.SetWalk;
 import dev.rjc.rust.core.option.Option;
 import dev.rjc.runtime.Place;
 import dev.rjc.rust.core.result.Result;
@@ -350,8 +351,8 @@ public final class HashSetUSize implements IntoIterator<Long, HashSetIntoIter<Lo
      */
     @Rust(value = "#union", part = "HashSet<usize>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public HashSetUnion<Long> union(HashSetUSize other) {
-        return new HashSetUnion<>(Ends.forward(java.util.stream.Stream.concat(set.stream(),
-            other.set.stream().filter(value -> !set.contains(value))).iterator()));
+        var walk = SetWalk.hashUnion(set, other.set);
+        return new HashSetUnion<>(Ends.forward(walk), walk::lower, walk::upper);
     }
 
     /**
@@ -359,9 +360,8 @@ public final class HashSetUSize implements IntoIterator<Long, HashSetIntoIter<Lo
      */
     @Rust(value = "#intersection", part = "HashSet<usize>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public HashSetIntersection<Long> intersection(HashSetUSize other) {
-        var small = set.size() <= other.set.size() ? set : other.set;
-        var large = small == set ? other.set : set;
-        return new HashSetIntersection<>(Ends.forward(small.stream().filter(large::contains).iterator()));
+        var walk = SetWalk.hashIntersection(set, other.set);
+        return new HashSetIntersection<>(Ends.forward(walk), walk::lower, walk::upper);
     }
 
     /**
@@ -369,7 +369,8 @@ public final class HashSetUSize implements IntoIterator<Long, HashSetIntoIter<Lo
      */
     @Rust(value = "#difference", part = "HashSet<usize>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public HashSetDifference<Long> difference(HashSetUSize other) {
-        return new HashSetDifference<>(Ends.forward(set.stream().filter(value -> !other.set.contains(value)).iterator()));
+        var walk = SetWalk.hashDifference(set, other.set);
+        return new HashSetDifference<>(Ends.forward(walk), walk::lower, walk::upper);
     }
 
     /**
@@ -377,9 +378,8 @@ public final class HashSetUSize implements IntoIterator<Long, HashSetIntoIter<Lo
      */
     @Rust(value = "#symmetric_difference", part = "HashSet<usize>", adapted = "the other set is a HashSet of the same element type with the default hasher: this class")
     public HashSetSymmetricDifference<Long> symmetricDifference(HashSetUSize other) {
-        return new HashSetSymmetricDifference<>(Ends.forward(java.util.stream.Stream.concat(
-            set.stream().filter(value -> !other.set.contains(value)),
-            other.set.stream().filter(value -> !set.contains(value))).iterator()));
+        var walk = SetWalk.hashSymmetricDifference(set, other.set);
+        return new HashSetSymmetricDifference<>(Ends.forward(walk), walk::lower, walk::upper);
     }
 
     /**

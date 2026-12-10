@@ -4651,9 +4651,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys.Long` | part: btree_map::Keys |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.Long` | part: btree_map::Values |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.Long` | part: btree_map::ValuesMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference.Long` | part: btree_set::Difference |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf.Long` | part: btree_set::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection.Long` | part: btree_set::Intersection |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.Long` | part: btree_set::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.Long` | part: btree_set::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetSymmetricDifference.Long` | part: btree_set::SymmetricDifference |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUnion.Long` | part: btree_set::Union |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterF32.Long` | part: core::slice::Iter<f32>; adapted: the item is a &f32, returned or passed by value |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterF64.Long` | part: core::slice::Iter<f64>; adapted: the item is a &f64, returned or passed by value |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.slice.IterI16.Long` | part: core::slice::Iter<i16>; adapted: the item is a &i16, returned or passed by value |
@@ -4676,10 +4680,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys.Long` | part: hash_map::Keys |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapValues.Long` | part: hash_map::Values |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut.Long` | part: hash_map::ValuesMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetDifference.Long` | part: hash_set::Difference |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain.Long` | part: hash_set::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf.Long` | part: hash_set::ExtractIf |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetIntersection.Long` | part: hash_set::Intersection |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter.Long` | part: hash_set::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.Long` | part: hash_set::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference.Long` | part: hash_set::SymmetricDifference |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion.Long` | part: hash_set::Union |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf.Long` | part: linked_list::ExtractIf |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.Long` | part: linked_list::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.Long` | part: linked_list::Iter |

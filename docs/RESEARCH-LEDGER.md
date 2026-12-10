@@ -2725,6 +2725,23 @@ is MIT OR Apache-2.0; no implementation was copied.
   the destination capacity from the source's bytes). Native `fromIter` of a vec `IntoIter` does not
   reuse the buffer. Other collections' extend (VecDeque, String): **done** (D-2026-12-10-01).
 
+### Set-operation size_hint (2026-12-10)
+
+- **Verified from rust-src 1.94.1:**
+  - alloc/src/collections/btree/set.rs: construction 426-459 (difference), 483-490 (symmetric
+    difference), 514-540 (intersection), 561-566 (union); ITER_PERFORMANCE_TIPPING_SIZE_DIFF 326;
+    Difference next and size_hint 1949-1985, SymmetricDifference 2001-2020, Intersection
+    2050-2082, Union 2094-2106. btree/merge_iter.rs: `nexts` holds back the larger item, `lens`
+    counts it.
+  - std/src/collections/hash/set.rs: std implements the set operations over `iter()` (651-748);
+    Intersection and Difference size_hint `(0, upper)` (1851, 1915); Union and SymmetricDifference
+    forward a `Chain` (1973, 2049).
+- **Correction to the earlier note** ("Research for the next batch"): hashbrown's own set types are
+  not what std's HashSet returns; std's are the ones above.
+- **Verified by differential tests:** BTreeSet hints before every item over 6 x 7 state pairs
+  reaching every algorithm; HashSet first hints. 2,560 new cases (the new states run every set
+  function), all equal.
+
 ### VecDeque and String extend and from_iter (2026-12-10)
 
 - **Verified from rust-src 1.94.1:**
@@ -2790,6 +2807,7 @@ the cost is measured.
     algorithm. The items are the same either way; only the hint differs.
   - hashbrown: Intersection and Difference give `(0, upper)`; Union and SymmetricDifference
     pass through a chained iterator.
+  - **Done** (D-2026-12-10-02), with std's own set types, not hashbrown's.
 - **`try_reserve` / `try_reserve_exact`** (Vec, VecDeque, BinaryHeap, String, HashMap, HashSet,
   OsString, PathBuf):
   - `TryReserveError` has a `kind`. `TryReserveErrorKind` is `CapacityOverflow` or

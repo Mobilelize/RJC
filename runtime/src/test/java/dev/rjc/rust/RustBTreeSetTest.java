@@ -178,6 +178,21 @@ class RustBTreeSetTest {
         return before + " " + SizeHint.debug(items.sizeHint()) + "#" + shown + "#";
     }
 
+    /** size_hint before every item and at the end, as the Rust program shows them. */
+    private static String hintedAll(Iterator<?, ?> items) {
+        var out = new java.util.ArrayList<String>();
+        while (true) {
+            String hint = SizeHint.debug(items.sizeHint());
+            Option<?> item = items.next();
+            if (item.isNone()) {
+                out.add(hint);
+                break;
+            }
+            out.add(hint + " " + show(item.unwrap()));
+        }
+        return String.join(";", out);
+    }
+
     private static String walkFront(Iterator<?, ?> items) {
         var out = new java.util.ArrayList<String>();
         for (Option<?> item = items.next(); item.isSome(); item = items.next()) out.add(show(item.unwrap()));
@@ -288,10 +303,10 @@ class RustBTreeSetTest {
             case "BTreeSet<i8>::is_superset" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i8>::iter" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<i8>::range" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); var r = v.range(keysI8(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<i8>::union" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i8>::intersection" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i8>::difference" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i8>::symmetric_difference" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i8>::union" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i8>::intersection" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i8>::difference" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i8>::symmetric_difference" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); BTreeSetI8 a0 = makeI8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<i8>::into_iter" -> guard(() -> { BTreeSetI8 v = makeI8(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -383,10 +398,10 @@ class RustBTreeSetTest {
             case "BTreeSet<i16>::is_superset" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i16>::iter" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<i16>::range" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); var r = v.range(keysI16(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<i16>::union" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i16>::intersection" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i16>::difference" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i16>::symmetric_difference" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i16>::union" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i16>::intersection" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i16>::difference" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i16>::symmetric_difference" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); BTreeSetI16 a0 = makeI16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<i16>::into_iter" -> guard(() -> { BTreeSetI16 v = makeI16(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -478,10 +493,10 @@ class RustBTreeSetTest {
             case "BTreeSet<i32>::is_superset" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i32>::iter" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<i32>::range" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); var r = v.range(keysI32(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<i32>::union" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i32>::intersection" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i32>::difference" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i32>::symmetric_difference" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i32>::union" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i32>::intersection" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i32>::difference" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i32>::symmetric_difference" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); BTreeSetI32 a0 = makeI32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<i32>::into_iter" -> guard(() -> { BTreeSetI32 v = makeI32(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -573,10 +588,10 @@ class RustBTreeSetTest {
             case "BTreeSet<i64>::is_superset" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<i64>::iter" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<i64>::range" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); var r = v.range(keysI64(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<i64>::union" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i64>::intersection" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i64>::difference" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<i64>::symmetric_difference" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<i64>::union" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i64>::intersection" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i64>::difference" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<i64>::symmetric_difference" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); BTreeSetI64 a0 = makeI64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<i64>::into_iter" -> guard(() -> { BTreeSetI64 v = makeI64(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -668,10 +683,10 @@ class RustBTreeSetTest {
             case "BTreeSet<isize>::is_superset" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<isize>::iter" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<isize>::range" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); var r = v.range(keysISize(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<isize>::union" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<isize>::intersection" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<isize>::difference" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<isize>::symmetric_difference" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<isize>::union" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<isize>::intersection" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<isize>::difference" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<isize>::symmetric_difference" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); BTreeSetISize a0 = makeISize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<isize>::into_iter" -> guard(() -> { BTreeSetISize v = makeISize(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -763,10 +778,10 @@ class RustBTreeSetTest {
             case "BTreeSet<u8>::is_superset" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u8>::iter" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<u8>::range" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); var r = v.range(keysU8(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<u8>::union" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u8>::intersection" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u8>::difference" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u8>::symmetric_difference" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u8>::union" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u8>::intersection" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u8>::difference" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u8>::symmetric_difference" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); BTreeSetU8 a0 = makeU8(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<u8>::into_iter" -> guard(() -> { BTreeSetU8 v = makeU8(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -858,10 +873,10 @@ class RustBTreeSetTest {
             case "BTreeSet<u16>::is_superset" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u16>::iter" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<u16>::range" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); var r = v.range(keysU16(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<u16>::union" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u16>::intersection" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u16>::difference" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u16>::symmetric_difference" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u16>::union" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u16>::intersection" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u16>::difference" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u16>::symmetric_difference" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); BTreeSetU16 a0 = makeU16(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<u16>::into_iter" -> guard(() -> { BTreeSetU16 v = makeU16(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -953,10 +968,10 @@ class RustBTreeSetTest {
             case "BTreeSet<u32>::is_superset" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u32>::iter" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<u32>::range" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); var r = v.range(keysU32(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<u32>::union" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u32>::intersection" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u32>::difference" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u32>::symmetric_difference" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u32>::union" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u32>::intersection" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u32>::difference" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u32>::symmetric_difference" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); BTreeSetU32 a0 = makeU32(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<u32>::into_iter" -> guard(() -> { BTreeSetU32 v = makeU32(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1048,10 +1063,10 @@ class RustBTreeSetTest {
             case "BTreeSet<u64>::is_superset" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<u64>::iter" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<u64>::range" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); var r = v.range(keysU64(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<u64>::union" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u64>::intersection" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u64>::difference" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<u64>::symmetric_difference" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<u64>::union" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u64>::intersection" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u64>::difference" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<u64>::symmetric_difference" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); BTreeSetU64 a0 = makeU64(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<u64>::into_iter" -> guard(() -> { BTreeSetU64 v = makeU64(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
@@ -1143,10 +1158,10 @@ class RustBTreeSetTest {
             case "BTreeSet<usize>::is_superset" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.isSuperset(a0); return String.join("~", show(r), state(v), state(a0)); });
             case "BTreeSet<usize>::iter" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); var r = v.iter(); return String.join("~", (hintedFirst(r) + r.len() + ":" + walkBoth(r)), state(v)); });
             case "BTreeSet<usize>::range" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); var r = v.range(keysUSize(a[1])); return String.join("~", (hintedFirst(r) + walkBoth(r)), state(v)); });
-            case "BTreeSet<usize>::union" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.union(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<usize>::intersection" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.intersection(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<usize>::difference" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.difference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
-            case "BTreeSet<usize>::symmetric_difference" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (walkFront(r)), state(v), state(a0)); });
+            case "BTreeSet<usize>::union" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.union(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<usize>::intersection" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.intersection(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<usize>::difference" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.difference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
+            case "BTreeSet<usize>::symmetric_difference" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); BTreeSetUSize a0 = makeUSize(a[1]); var r = v.symmetricDifference(a0); return String.join("~", (hintedAll(r)), state(v), state(a0)); });
             case "BTreeSet<usize>::into_iter" -> guard(() -> { BTreeSetUSize v = makeUSize(a[0]); var r = v.intoIter(); return hintedFirst(r) + r.len() + ":" + walkBoth(r); });
             default -> throw new AssertionError("no generated function for " + function);
         };
