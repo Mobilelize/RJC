@@ -12,6 +12,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 import itertools
 from dataclasses import dataclass
 
+import generate_disjoint
 import generate_families as families
 import generate_iter
 import generate_sources
@@ -624,6 +625,7 @@ def slice_class(integer, group, mutable):
     return f"""{families.HEADER}package dev.rjc.rust;
 
 import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.runtime.SubSlice;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
@@ -669,7 +671,7 @@ public final class {name}{into} {{
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}{into_iter}{ASCII_HELPERS if integer.rust == "u8" and not mutable else ""}}}
+{chr(10).join(member.java() for member in group)}{into_iter}{generate_disjoint.slice_members(integer, name) if mutable else ""}{ASCII_HELPERS if integer.rust == "u8" and not mutable else ""}}}
 """
 
 

@@ -3,6 +3,8 @@ package dev.rjc.rust.primitive;
 
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.core.cmp.Ordering;
+import dev.rjc.rust.core.ops.RangeInclusiveUSize;
+import dev.rjc.rust.core.ops.RangeUSize;
 import dev.rjc.rust.core.result.Result;
 import dev.rjc.rust.core.slice.ChunkBy;
 import dev.rjc.rust.core.slice.ChunkByMut;
@@ -10,6 +12,7 @@ import dev.rjc.rust.core.slice.Chunks;
 import dev.rjc.rust.core.slice.ChunksExact;
 import dev.rjc.rust.core.slice.ChunksExactMut;
 import dev.rjc.rust.core.slice.ChunksMut;
+import dev.rjc.rust.core.slice.GetDisjointMutError;
 import dev.rjc.rust.core.slice.IterISize;
 import dev.rjc.rust.core.slice.RChunks;
 import dev.rjc.rust.core.slice.RChunksExact;
@@ -27,6 +30,7 @@ import dev.rjc.rust.core.slice.SplitN;
 import dev.rjc.rust.core.slice.SplitNMut;
 import dev.rjc.rust.core.slice.Windows;
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.runtime.SubSlice;
 import dev.rjc.upstream.Rust;
 import java.util.Arrays;
@@ -585,5 +589,74 @@ public final class SliceMutISize {
     @Rust(value = "#chunk_by_mut", part = "&mut [isize]", adapted = "the iterator is generic over the view class it yields, not the element type")
     public ChunkByMut<SliceMutISize> chunkByMut(BiPredicate<Long, Long> pred) {
         return new ChunkByMut<>((from, to) -> new SliceMutISize(data, offset + from, to - from), length, index -> pred.test(data[offset + index], data[offset + index + 1]));
+    }
+
+    /**
+     * {@code slice::get_disjoint_mut} with {@code usize} indices: N mutable views at once, or the first
+     * {@code GetDisjointMutError} in Rust's order.
+     */
+    @Rust(value = "slice::get_disjoint_mut", part = "&mut [isize]", instance = "::<usize>", adapted = "Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N")
+    @SuppressWarnings("unchecked")
+    public Result<Place<Long>[], GetDisjointMutError> getDisjointMut(long... indices) {
+        for (int n = 0; n < indices.length; n++) {
+            long i = indices[n];
+            if (!(Long.compareUnsigned(i, length) < 0)) return Result.err(GetDisjointMutError.IndexOutOfBounds);
+            for (int m = 0; m < n; m++) {
+                long other = indices[m];
+                if (i == other) return Result.err(GetDisjointMutError.OverlappingIndices);
+            }
+        }
+        Place<Long>[] views = new Place[indices.length];
+        for (int n = 0; n < indices.length; n++) {
+            int at = offset + (int) indices[n];
+            views[n] = Place.of(() -> data[at], value -> data[at] = value);
+        }
+        return Result.ok(views);
+    }
+
+    /**
+     * {@code slice::get_disjoint_mut} with {@code Range<usize>} indices: N mutable views at once, or the first
+     * {@code GetDisjointMutError} in Rust's order.
+     */
+    @Rust(value = "slice::get_disjoint_mut", part = "&mut [isize]", instance = "::<Range<usize>>", adapted = "Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N")
+    @SuppressWarnings("unchecked")
+    public Result<SliceMutISize[], GetDisjointMutError> getDisjointMut(RangeUSize... indices) {
+        for (int n = 0; n < indices.length; n++) {
+            RangeUSize i = indices[n];
+            if (!(Long.compareUnsigned(i.start(), i.end()) <= 0 && Long.compareUnsigned(i.end(), length) <= 0)) return Result.err(GetDisjointMutError.IndexOutOfBounds);
+            for (int m = 0; m < n; m++) {
+                RangeUSize other = indices[m];
+                if (Long.compareUnsigned(i.start(), other.end()) < 0 && Long.compareUnsigned(other.start(), i.end()) < 0) return Result.err(GetDisjointMutError.OverlappingIndices);
+            }
+        }
+        SliceMutISize[] views = new SliceMutISize[indices.length];
+        for (int n = 0; n < indices.length; n++) {
+            int from = (int) indices[n].start();
+            views[n] = new SliceMutISize(data, offset + from, (int) indices[n].end() - from);
+        }
+        return Result.ok(views);
+    }
+
+    /**
+     * {@code slice::get_disjoint_mut} with {@code RangeInclusive<usize>} indices: N mutable views at once, or the first
+     * {@code GetDisjointMutError} in Rust's order.
+     */
+    @Rust(value = "slice::get_disjoint_mut", part = "&mut [isize]", instance = "::<RangeInclusive<usize>>", adapted = "Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N")
+    @SuppressWarnings("unchecked")
+    public Result<SliceMutISize[], GetDisjointMutError> getDisjointMut(RangeInclusiveUSize... indices) {
+        for (int n = 0; n < indices.length; n++) {
+            RangeInclusiveUSize i = indices[n];
+            if (!(Long.compareUnsigned(i.start(), i.end()) <= 0 && Long.compareUnsigned(i.end(), length) < 0)) return Result.err(GetDisjointMutError.IndexOutOfBounds);
+            for (int m = 0; m < n; m++) {
+                RangeInclusiveUSize other = indices[m];
+                if (Long.compareUnsigned(i.start(), other.end()) <= 0 && Long.compareUnsigned(other.start(), i.end()) <= 0) return Result.err(GetDisjointMutError.OverlappingIndices);
+            }
+        }
+        SliceMutISize[] views = new SliceMutISize[indices.length];
+        for (int n = 0; n < indices.length; n++) {
+            int from = (int) (indices[n].exhausted() ? indices[n].end() + 1 : indices[n].start());
+            views[n] = new SliceMutISize(data, offset + from, (int) indices[n].end() + 1 - from);
+        }
+        return Result.ok(views);
     }
 }

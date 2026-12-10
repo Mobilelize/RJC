@@ -531,6 +531,33 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-12 — get_disjoint_mut: a const-generic array is a Java array
+
+Implemented 2026-12-10, in `tools/generate_disjoint.py` (members inserted by the slice, hash and
+source generators).
+
+- **Source:** rust-src 1.94.1 core/src/slice/mod.rs 4998 (`get_disjoint_mut`), 5470-5487 (checks in
+  index order: IndexOutOfBounds for the index, then OverlappingIndices against each earlier one),
+  5505-5521 (`GetDisjointMutError`, Display), 5567-5605 (`GetDisjointMutIndex` for usize,
+  Range<usize>, RangeInclusive<usize>: a Range overlaps when `start < other.end && other.start <
+  end`, so an empty range inside another overlaps it). hashbrown 0.16.1 raw/mod.rs 1313-1330: all
+  keys are looked up first; two present keys in one bucket panic "duplicate keys found"; repeated
+  absent keys give None each time.
+- **Decision:** Rust's `[I; N]` argument is a Java varargs array and its `[&mut T; N]` result a Java
+  array; N is the array's length. That is the rule for const-generic arrays of this kind (the
+  `ports --reach` item "const generic parameters"). An element is a Place (D-2026-12-09-20), a range
+  a `SliceMut*` view. The three index types are overloads of one Java name, each tagged with its
+  instance (`::<usize>`, `::<Range<usize>>`, `::<RangeInclusive<usize>>`). HashMap gives
+  `Option<Place<V>>[]`. `GetDisjointMutError` is a Java enum (no native form: Rust's is Clone, not
+  Copy). Ranges got Rust's accessors: Range's public fields `start`/`end` as methods,
+  RangeInclusive `start`, `end`, `into_inner`; `exhausted()` (not Rust) gives the slice an
+  exhausted inclusive range selects, as Rust's SliceIndex does.
+- **Not added:** the `unsafe` `get_disjoint_unchecked_mut` of both; `RangeInclusive::contains`.
+- **Tests:** `RustDisjointTest`, 360 rustc cases: every element type with usize, Range and
+  RangeInclusive indices (results, view lengths and the slice after writing through every view),
+  every integer key type of HashMap (Some/None, the panic, the map after the writes), into_inner of
+  an exhausted range. All equal. 619,420 rustc cases.
+
 ### D-2026-12-10-11 — Tags of per-instance classes: the instance tells them apart; implementations of every generated class
 
 Implemented 2026-12-10, in `tools/rust_ports.py` (`analyse`, `declaration`) and

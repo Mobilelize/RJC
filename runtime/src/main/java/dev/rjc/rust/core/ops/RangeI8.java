@@ -42,6 +42,18 @@ public final class RangeI8 implements DoubleEndedIterator<Byte, RangeI8> {
         return !(Long.compare((long) start, (long) end) < 0);
     }
 
+    /** Rust's public field {@code start}, which Java reads through a method. */
+    @Rust(value = "#start", adapted = "a public field in Rust; the range is its own iterator here, so the field is read through a method")
+    public byte start() {
+        return start;
+    }
+
+    /** Rust's public field {@code end}, which Java reads through a method. */
+    @Rust(value = "#end", adapted = "a public field in Rust; the range is its own iterator here, so the field is read through a method")
+    public byte end() {
+        return end;
+    }
+
     /**
      * {@code core::iter::Iterator::next} for {@code Range<i8>}.
      */

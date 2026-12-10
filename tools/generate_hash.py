@@ -23,6 +23,7 @@ Called by tools/generate_families.py; it has no command line of its own.
 """
 
 import generate_deque as deque
+import generate_disjoint
 import generate_families as families
 import generate_slice
 import generate_walks as walks
@@ -505,7 +506,7 @@ public final class {name}<V>{walks.into_clause("HashMap", t)} {{
         return text.append('}}').toString();
     }}
 
-{chr(10).join(member.java() for member in group if member.java())}}}
+{chr(10).join(member.java() for member in group if member.java())}{generate_disjoint.map_members(t)}}}
 """
 
 

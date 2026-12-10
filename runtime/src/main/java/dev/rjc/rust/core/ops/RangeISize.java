@@ -42,6 +42,18 @@ public final class RangeISize implements DoubleEndedIterator<Long, RangeISize> {
         return !(Long.compare(start, end) < 0);
     }
 
+    /** Rust's public field {@code start}, which Java reads through a method. */
+    @Rust(value = "#start", adapted = "a public field in Rust; the range is its own iterator here, so the field is read through a method")
+    public long start() {
+        return start;
+    }
+
+    /** Rust's public field {@code end}, which Java reads through a method. */
+    @Rust(value = "#end", adapted = "a public field in Rust; the range is its own iterator here, so the field is read through a method")
+    public long end() {
+        return end;
+    }
+
     /**
      * {@code core::iter::Iterator::next} for {@code Range<isize>}.
      */

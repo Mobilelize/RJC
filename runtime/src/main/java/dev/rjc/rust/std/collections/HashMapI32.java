@@ -418,4 +418,24 @@ public final class HashMapI32<V> implements IntoIterator<Tuple2<Integer, V>, Has
         map = new java.util.HashMap<>();
         return new HashMapIntoIter<>(Ends.counted(Ends.mapped(taken.entrySet().iterator(), HashMapI32::entry), null, taken.size()));
     }
+
+    /**
+     * {@code std::collections::HashMap::get_disjoint_mut}: a Place for the value of each key, or None for an absent key; two equal
+     * keys that are present panic, as hashbrown does.
+     */
+    @Rust(value = "#get_disjoint_mut", part = "HashMap<i32>", adapted = "Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N")
+    @SuppressWarnings("unchecked")
+    public Option<Place<V>>[] getDisjointMut(int... ks) {
+        boolean[] found = new boolean[ks.length];
+        for (int n = 0; n < ks.length; n++) {
+            found[n] = map.containsKey(ks[n]);
+            for (int m = 0; m < n; m++) if (found[n] && found[m] && ks[m] == ks[n]) throw new Panic("duplicate keys found");
+        }
+        Option<Place<V>>[] places = new Option[ks.length];
+        for (int n = 0; n < ks.length; n++) {
+            Integer k = ks[n];
+            places[n] = found[n] ? Option.some(Place.of(() -> map.get(k), value -> map.put(k, value))) : Option.none();
+        }
+        return places;
+    }
 }

@@ -13,6 +13,7 @@ Java generics cannot hold a primitive, so each integer type has its own classes,
 Run through tools/generate_families.py, which writes the files and compiles the Rust program.
 """
 
+import generate_disjoint
 import generate_families as families
 import generate_iter
 
@@ -259,7 +260,7 @@ public final class {name} implements DoubleEndedIterator<{w}, {name}> {{
     public boolean isEmpty() {{
         return !({below});
     }}
-
+{generate_disjoint.range_members(t, False)}
 {chr(10).join(methods)}}}
 """
 
@@ -355,7 +356,7 @@ public final class {name} implements DoubleEndedIterator<{w}, {name}> {{
     public boolean isEmpty() {{
         return {empty};
     }}
-
+{generate_disjoint.range_members(t, True)}
 {chr(10).join(methods)}}}
 """
 

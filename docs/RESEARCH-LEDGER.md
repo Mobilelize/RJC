@@ -2913,6 +2913,8 @@ the cost is measured.
     - A generic array needs a `List` or an `IntFunction` factory. Prefer `List<Option<Place<V>>>`
       and decide by the rule that also serves `[&Q; N]` arguments (varargs).
     - This is the "const generic parameters" rule that `ports --reach` ranks at 32 unlocks.
+  - *Done 2026-12-10 (D-2026-12-10-12): Java arrays, verified against rustc in 360 cases;
+    an empty Range inside another overlaps it, as the source says.*
 - **LinkedList** (`alloc::collections::LinkedList`): 18 stable members missing, the top owner in
   `ports --reach` among provided-capable types.
   - It has no capacity, so there is nothing allocator-specific to track. All of it fits existing

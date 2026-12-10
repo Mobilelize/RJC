@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 4321 | provided | has a Java counterpart (@Rust) |
+| 4331 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3896 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 7863 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2801 | open | stable, safe, on every target, no Java counterpart yet |
+| 2791 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -116,8 +116,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::num::TryFromIntError` | 0 of 0 | 0 of 0 |
 | `core::num::Wrapping` | 12 of 12 | 12 of 228 |
 | `core::ops::Bound` | 6 of 6 | 6 of 8 |
-| `core::ops::Range` | 1 of 4 | 1 of 4 |
-| `core::ops::RangeInclusive` | 2 of 6 | 2 of 6 |
+| `core::ops::Range` | 3 of 4 | 3 of 4 |
+| `core::ops::RangeInclusive` | 5 of 6 | 5 of 6 |
 | `core::option::IntoIter` | 0 of 0 | 0 of 0 |
 | `core::option::Iter` | 0 of 0 | 0 of 0 |
 | `core::option::IterMut` | 0 of 0 | 0 of 0 |
@@ -132,6 +132,7 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::slice::ChunksExact` | 1 of 1 | 1 of 1 |
 | `core::slice::ChunksExactMut` | 1 of 1 | 1 of 1 |
 | `core::slice::ChunksMut` | 0 of 0 | 0 of 0 |
+| `core::slice::GetDisjointMutError` | 0 of 0 | 2 of 2 |
 | `core::slice::Iter` | 1 of 1 | 1 of 1 |
 | `core::slice::RChunks` | 0 of 0 | 0 of 0 |
 | `core::slice::RChunksExact` | 1 of 1 | 1 of 1 |
@@ -170,8 +171,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `i64` | 112 of 118 | 112 of 142 |
 | `i8` | 112 of 118 | 112 of 142 |
 | `isize` | 112 of 118 | 112 of 142 |
-| `slice` | 64 of 119 | 64 of 148 |
-| `std::collections::HashMap` | 28 of 33 | 28 of 38 |
+| `slice` | 65 of 119 | 65 of 148 |
+| `std::collections::HashMap` | 29 of 33 | 29 of 38 |
 | `std::collections::HashSet` | 27 of 30 | 27 of 37 |
 | `std::collections::hash_map::Drain` | 0 of 0 | 0 of 0 |
 | `std::collections::hash_map::Entry` | 8 of 9 | 8 of 9 |
@@ -5650,6 +5651,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Range` | `dev.rjc.rust.core.ops.RangeU64` | adapted: Java has no associated type: the item is the boxed element type |
 | `core::ops::Range` | `dev.rjc.rust.core.ops.RangeU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `core::ops::Range` | `dev.rjc.rust.core.ops.RangeUSize` | adapted: Java has no associated type: the item is the boxed element type |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeI16.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeI32.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeI64.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeI8.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeISize.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeU16.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeU32.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeU64.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeU8.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::end` | `dev.rjc.rust.core.ops.RangeUSize.end` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeI16.isEmpty` |  |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeI32.isEmpty` |  |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeI64.isEmpty` |  |
@@ -5660,6 +5671,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeU64.isEmpty` |  |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeU8.isEmpty` |  |
 | `core::ops::Range::is_empty` | `dev.rjc.rust.core.ops.RangeUSize.isEmpty` |  |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeI16.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeI32.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeI64.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeI8.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeISize.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeU16.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeU32.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeU64.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeU8.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
+| `core::ops::Range::start` | `dev.rjc.rust.core.ops.RangeUSize.start` | adapted: a public field in Rust; the range is its own iterator here, so the field is read through a method |
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeI16.contains` | part: Range<i16>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeI32.contains` | part: Range<i32>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeI64.contains` | part: Range<i64>; adapted: Rust takes a reference to any type the bounds compare with; here the item is the range's integer type |
@@ -5690,6 +5711,26 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveU64` | adapted: Java has no associated type: the item is the boxed element type |
 | `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveU8` | adapted: Java has no associated type: the item is the boxed element type |
 | `core::ops::RangeInclusive` | `dev.rjc.rust.core.ops.RangeInclusiveUSize` | adapted: Java has no associated type: the item is the boxed element type |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI16.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI32.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI64.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI8.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveISize.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveU16.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveU32.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveU64.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveU8.end` |  |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.end` |  |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveI16.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveI32.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveI64.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveI8.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveISize.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveU16.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveU32.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveU64.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveU8.intoInner` | adapted: Rust moves the range; here it stays as it was |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.intoInner` | adapted: Rust moves the range; here it stays as it was |
 | `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI16.isEmpty` |  |
 | `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI32.isEmpty` |  |
 | `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI64.isEmpty` |  |
@@ -5710,6 +5751,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU64.RangeInclusiveU64` |  |
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU8.RangeInclusiveU8` |  |
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.RangeInclusiveUSize` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveI16.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveI32.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveI64.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveI8.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveISize.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveU16.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveU32.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveU64.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveU8.start` |  |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.start` |  |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI128.rem` | part: Saturating<i128> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI16.rem` | part: Saturating<i16> |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI32.rem` | part: Saturating<i32> |
@@ -6190,6 +6241,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::slice::ChunksExactMut` | `dev.rjc.rust.core.slice.ChunksExactMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `core::slice::ChunksExactMut::into_remainder` | `dev.rjc.rust.core.slice.ChunksExactMut.intoRemainder` |  |
 | `core::slice::ChunksMut` | `dev.rjc.rust.core.slice.ChunksMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
+| `core::slice::GetDisjointMutError` | `dev.rjc.rust.core.slice.GetDisjointMutError` |  |
+| `core::slice::GetDisjointMutError::IndexOutOfBounds` | `dev.rjc.rust.core.slice.GetDisjointMutError.IndexOutOfBounds` | - |
+| `core::slice::GetDisjointMutError::OverlappingIndices` | `dev.rjc.rust.core.slice.GetDisjointMutError.OverlappingIndices` | - |
 | `core::slice::Iter` | `dev.rjc.rust.core.slice.IterF32` |  |
 | `core::slice::Iter` | `dev.rjc.rust.core.slice.IterF64` |  |
 | `core::slice::Iter` | `dev.rjc.rust.core.slice.IterI16` |  |
@@ -9586,6 +9640,42 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `slice::get` | `dev.rjc.rust.primitive.SliceMutU64.get` | part: &mut [u64]; adapted: the element is a reference in Rust, returned by value |
 | `slice::get` | `dev.rjc.rust.primitive.SliceMutU8.get` | part: &mut [u8]; adapted: the element is a reference in Rust, returned by value |
 | `slice::get` | `dev.rjc.rust.primitive.SliceMutUSize.get` | part: &mut [usize]; adapted: the element is a reference in Rust, returned by value |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF32.getDisjointMut` | part: &mut [f32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF32.getDisjointMut` | part: &mut [f32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF32.getDisjointMut` | part: &mut [f32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF64.getDisjointMut` | part: &mut [f64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF64.getDisjointMut` | part: &mut [f64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF64.getDisjointMut` | part: &mut [f64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI16.getDisjointMut` | part: &mut [i16]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI16.getDisjointMut` | part: &mut [i16]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI16.getDisjointMut` | part: &mut [i16]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI32.getDisjointMut` | part: &mut [i32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI32.getDisjointMut` | part: &mut [i32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI32.getDisjointMut` | part: &mut [i32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI64.getDisjointMut` | part: &mut [i64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI64.getDisjointMut` | part: &mut [i64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI64.getDisjointMut` | part: &mut [i64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI8.getDisjointMut` | part: &mut [i8]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI8.getDisjointMut` | part: &mut [i8]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI8.getDisjointMut` | part: &mut [i8]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutISize.getDisjointMut` | part: &mut [isize]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutISize.getDisjointMut` | part: &mut [isize]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutISize.getDisjointMut` | part: &mut [isize]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU16.getDisjointMut` | part: &mut [u16]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU16.getDisjointMut` | part: &mut [u16]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU16.getDisjointMut` | part: &mut [u16]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU32.getDisjointMut` | part: &mut [u32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU32.getDisjointMut` | part: &mut [u32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU32.getDisjointMut` | part: &mut [u32]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU64.getDisjointMut` | part: &mut [u64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU64.getDisjointMut` | part: &mut [u64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU64.getDisjointMut` | part: &mut [u64]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU8.getDisjointMut` | part: &mut [u8]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU8.getDisjointMut` | part: &mut [u8]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU8.getDisjointMut` | part: &mut [u8]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutUSize.getDisjointMut` | part: &mut [usize]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutUSize.getDisjointMut` | part: &mut [usize]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutUSize.getDisjointMut` | part: &mut [usize]; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
 | `slice::is_ascii` | `dev.rjc.rust.primitive.SliceU8.isAscii` | part: &[u8] |
 | `slice::is_ascii` | `dev.rjc.rust.primitive.SliceMutU8.isAscii` | part: &mut [u8] |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceF32.isEmpty` | part: &[f32] |
@@ -10430,6 +10520,16 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapU64.get` | part: HashMap<u64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapU8.get` | part: HashMap<u8>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapUSize.get` | part: HashMap<usize>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapI16.getDisjointMut` | part: HashMap<i16>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapI32.getDisjointMut` | part: HashMap<i32>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapI64.getDisjointMut` | part: HashMap<i64>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapI8.getDisjointMut` | part: HashMap<i8>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapISize.getDisjointMut` | part: HashMap<isize>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapU16.getDisjointMut` | part: HashMap<u16>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapU32.getDisjointMut` | part: HashMap<u32>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapU64.getDisjointMut` | part: HashMap<u64>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapU8.getDisjointMut` | part: HashMap<u8>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapUSize.getDisjointMut` | part: HashMap<usize>; adapted: Rust's [I; N] is a Java varargs array and [&mut T; N] a Java array, whose length is N |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.HashMapI16.getKeyValue` | part: HashMap<i16>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.HashMapI32.getKeyValue` | part: HashMap<i32>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.HashMapI64.getKeyValue` | part: HashMap<i64>; adapted: Rust takes any borrowed form Q of the key; here the key type itself |
@@ -16908,6 +17008,26 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeU64.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeU8.contains` | `boolean(U)` | `boolean(byte)` | differs, stated |
 | `core::ops::RangeBounds::contains` | `dev.rjc.rust.core.ops.RangeUSize.contains` | `boolean(U)` | `boolean(long)` | differs, stated |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI16.end` | `short()` | `short()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI32.end` | `int()` | `int()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI64.end` | `long()` | `long()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveI8.end` | `byte()` | `byte()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveISize.end` | `long()` | `long()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveU16.end` | `char()` | `char()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveU32.end` | `int()` | `int()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveU64.end` | `long()` | `long()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveU8.end` | `byte()` | `byte()` | same |
+| `core::ops::RangeInclusive::end` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.end` | `long()` | `long()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveI16.intoInner` | `Tuple2<Short, Short>()` | `Tuple2<Short,Short>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveI32.intoInner` | `Tuple2<Integer, Integer>()` | `Tuple2<Integer,Integer>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveI64.intoInner` | `Tuple2<Long, Long>()` | `Tuple2<Long,Long>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveI8.intoInner` | `Tuple2<Byte, Byte>()` | `Tuple2<Byte,Byte>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveISize.intoInner` | `Tuple2<Long, Long>()` | `Tuple2<Long,Long>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveU16.intoInner` | `Tuple2<Character, Character>()` | `Tuple2<Character,Character>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveU32.intoInner` | `Tuple2<Integer, Integer>()` | `Tuple2<Integer,Integer>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveU64.intoInner` | `Tuple2<Long, Long>()` | `Tuple2<Long,Long>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveU8.intoInner` | `Tuple2<Byte, Byte>()` | `Tuple2<Byte,Byte>()` | same |
+| `core::ops::RangeInclusive::into_inner` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.intoInner` | `Tuple2<Long, Long>()` | `Tuple2<Long,Long>()` | same |
 | `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI16.isEmpty` | `boolean()` | `boolean()` | same |
 | `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI32.isEmpty` | `boolean()` | `boolean()` | same |
 | `core::ops::RangeInclusive::is_empty` | `dev.rjc.rust.core.ops.RangeInclusiveI64.isEmpty` | `boolean()` | `boolean()` | same |
@@ -16928,6 +17048,16 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU64.RangeInclusiveU64` | `new(long, long)` | `new(long, long)` | same |
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveU8.RangeInclusiveU8` | `new(byte, byte)` | `new(byte, byte)` | same |
 | `core::ops::RangeInclusive::new` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.RangeInclusiveUSize` | `new(long, long)` | `new(long, long)` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveI16.start` | `short()` | `short()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveI32.start` | `int()` | `int()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveI64.start` | `long()` | `long()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveI8.start` | `byte()` | `byte()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveISize.start` | `long()` | `long()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveU16.start` | `char()` | `char()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveU32.start` | `int()` | `int()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveU64.start` | `long()` | `long()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveU8.start` | `byte()` | `byte()` | same |
+| `core::ops::RangeInclusive::start` | `dev.rjc.rust.core.ops.RangeInclusiveUSize.start` | `long()` | `long()` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI128.rem` | `SaturatingI128(SaturatingI128)` | `SaturatingI128(SaturatingI128)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI16.rem` | `SaturatingI16(SaturatingI16)` | `SaturatingI16(SaturatingI16)` | same |
 | `core::ops::Rem::rem` | `dev.rjc.rust.core.num.SaturatingI32.rem` | `SaturatingI32(SaturatingI32)` | `SaturatingI32(SaturatingI32)` | same |
@@ -18747,6 +18877,42 @@ the method or its class; an unstated difference fails the gate.
 | `slice::get` | `dev.rjc.rust.primitive.SliceU64.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
 | `slice::get` | `dev.rjc.rust.primitive.SliceU8.get` | `Option<Byte>(long)` | `Option<Byte>(long)` | same |
 | `slice::get` | `dev.rjc.rust.primitive.SliceUSize.get` | `Option<Long>(long)` | `Option<Long>(long)` | same |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF32.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Float>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF32.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutF32[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF32.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutF32[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF64.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Double>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF64.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutF64[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutF64.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutF64[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI16.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Short>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI16.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutI16[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI16.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutI16[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI32.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Integer>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI32.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutI32[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI32.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutI32[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI64.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Long>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI64.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutI64[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI64.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutI64[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI8.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Byte>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI8.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutI8[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutI8.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutI8[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutISize.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Long>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutISize.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutISize[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutISize.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutISize[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU16.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Character>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU16.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutU16[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU16.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutU16[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU32.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Integer>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU32.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutU32[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU32.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutU32[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU64.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Long>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU64.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutU64[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU64.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutU64[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU8.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Byte>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU8.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutU8[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutU8.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutU8[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutUSize.getDisjointMut` | `no rule: const generic parameter N; array of &mut I::Output: only arrays of primitives have a rule` | `Result<Place<Long>[],GetDisjointMutError>(long...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutUSize.getDisjointMut` | `no rule: const generic parameter N; array of Range<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutUSize[],GetDisjointMutError>(RangeUSize...)` | differs, stated |
+| `slice::get_disjoint_mut` | `dev.rjc.rust.primitive.SliceMutUSize.getDisjointMut` | `no rule: const generic parameter N; array of RangeInclusive<usize>: only arrays of primitives have a rule; array of &mut I::Output: only arrays of primitives have a rule` | `Result<SliceMutUSize[],GetDisjointMutError>(RangeInclusiveUSize...)` | differs, stated |
 | `slice::is_ascii` | `dev.rjc.rust.primitive.SliceMutU8.isAscii` | `boolean()` | `boolean()` | same |
 | `slice::is_ascii` | `dev.rjc.rust.primitive.SliceU8.isAscii` | `boolean()` | `boolean()` | same |
 | `slice::is_empty` | `dev.rjc.rust.primitive.SliceF32.isEmpty` | `boolean()` | `boolean()` | same |
@@ -19581,6 +19747,16 @@ the method or its class; an unstated difference fails the gate.
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapU64.get` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapU8.get` | `Option<V>(Q)` | `Option<V>(byte)` | differs, stated |
 | `std::collections::HashMap::get` | `dev.rjc.rust.std.collections.HashMapUSize.get` | `Option<V>(Q)` | `Option<V>(long)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapI16.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](short...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapI32.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](int...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapI64.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](long...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapI8.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](byte...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapISize.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](long...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapU16.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](char...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapU32.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](int...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapU64.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](long...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapU8.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](byte...)` | differs, stated |
+| `std::collections::HashMap::get_disjoint_mut` | `dev.rjc.rust.std.collections.HashMapUSize.getDisjointMut` | `no rule: const generic parameter N; array of &Q: only arrays of primitives have a rule; array of Option<&mut V>: only arrays of primitives have a rule` | `Option<Place<V>>[](long...)` | differs, stated |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.HashMapI16.getKeyValue` | `Option<Tuple2<Short, V>>(Q)` | `Option<Tuple2<Short,V>>(short)` | differs, stated |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.HashMapI32.getKeyValue` | `Option<Tuple2<Integer, V>>(Q)` | `Option<Tuple2<Integer,V>>(int)` | differs, stated |
 | `std::collections::HashMap::get_key_value` | `dev.rjc.rust.std.collections.HashMapI64.getKeyValue` | `Option<Tuple2<Long, V>>(Q)` | `Option<Tuple2<Long,V>>(long)` | differs, stated |

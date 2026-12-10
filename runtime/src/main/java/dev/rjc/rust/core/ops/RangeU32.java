@@ -42,6 +42,18 @@ public final class RangeU32 implements DoubleEndedIterator<Integer, RangeU32> {
         return !(Long.compare((start & 0xffffffffL), (end & 0xffffffffL)) < 0);
     }
 
+    /** Rust's public field {@code start}, which Java reads through a method. */
+    @Rust(value = "#start", adapted = "a public field in Rust; the range is its own iterator here, so the field is read through a method")
+    public int start() {
+        return start;
+    }
+
+    /** Rust's public field {@code end}, which Java reads through a method. */
+    @Rust(value = "#end", adapted = "a public field in Rust; the range is its own iterator here, so the field is read through a method")
+    public int end() {
+        return end;
+    }
+
     /**
      * {@code core::iter::Iterator::next} for {@code Range<u32>}.
      */

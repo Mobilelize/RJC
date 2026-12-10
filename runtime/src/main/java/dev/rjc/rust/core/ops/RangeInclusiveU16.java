@@ -48,6 +48,35 @@ public final class RangeInclusiveU16 implements DoubleEndedIterator<Character, R
     }
 
     /**
+     * {@code core::ops::RangeInclusive::start}: the start as given, also once the range is exhausted.
+     */
+    @Rust("#start")
+    public char start() {
+        return start;
+    }
+
+    /**
+     * {@code core::ops::RangeInclusive::end}: the end as given, also once the range is exhausted.
+     */
+    @Rust("#end")
+    public char end() {
+        return end;
+    }
+
+    /**
+     * {@code core::ops::RangeInclusive::into_inner}: (start, end), whether or not the range is exhausted.
+     */
+    @Rust(value = "#into_inner", adapted = "Rust moves the range; here it stays as it was")
+    public Tuple2<Character, Character> intoInner() {
+        return new Tuple2<>(start, end);
+    }
+
+    /** Whether the last value was taken: Rust's private field, which its slice index reads. Not a Rust function. */
+    public boolean exhausted() {
+        return exhausted;
+    }
+
+    /**
      * {@code core::iter::Iterator::next} for {@code RangeInclusive<u16>}.
      */
     @Rust(value = "core::iter::Iterator::next", part = "RangeInclusive<u16>")
