@@ -49,4 +49,9 @@ public final class Cloned<T, I extends Iterator<T, I>> implements Iterator<T, Cl
     @Override public boolean trustedRandomAccess() {
         return iter.trustedRandomAccess();
     }
+
+    /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return iter.inPlaceSource();
+    }
 }

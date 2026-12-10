@@ -58,4 +58,9 @@ public final class Skip<T, I extends Iterator<T, I>> implements Iterator<T, Skip
     @Override public boolean trustedRandomAccess() {
         return iter.trustedRandomAccess();
     }
+
+    /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return iter.inPlaceSource();
+    }
 }

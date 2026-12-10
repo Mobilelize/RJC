@@ -391,13 +391,17 @@ public final class BinaryHeapU32 implements IntoIterator<Integer, BinaryHeapInto
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      * <p>the unit type () is carried as the Tuple0 record.
      */
-    @Rust(value = "#try_reserve", part = "BinaryHeap<u32>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    @Rust(value = "#try_reserve", part = "BinaryHeap<u32>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError")
     public Result<Tuple0, TryReserveError> tryReserve(long additional) {
         settle();
         if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, false, MIN_CAPACITY, 4);
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        try {
+            data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        } catch (OutOfMemoryError refused) {
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * 4, 4));
+        }
         return Result.ok(Tuple0.UNIT);
     }
 
@@ -406,13 +410,17 @@ public final class BinaryHeapU32 implements IntoIterator<Integer, BinaryHeapInto
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      * <p>the unit type () is carried as the Tuple0 record.
      */
-    @Rust(value = "#try_reserve_exact", part = "BinaryHeap<u32>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    @Rust(value = "#try_reserve_exact", part = "BinaryHeap<u32>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError")
     public Result<Tuple0, TryReserveError> tryReserveExact(long additional) {
         settle();
         if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, true, MIN_CAPACITY, 4);
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        try {
+            data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        } catch (OutOfMemoryError refused) {
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * 4, 4));
+        }
         return Result.ok(Tuple0.UNIT);
     }
 

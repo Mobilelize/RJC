@@ -227,11 +227,19 @@ RULES = {
 def try_reserve(exact):
     """The body of try_reserve or try_reserve_exact for every class with a growable `data` array and
     `length` (Vec, VecDeque, BinaryHeap): Rust's RawVec rule is TryReserveError.grow. {Z} is the
-    element size in bytes, {G} how the class takes the new capacity."""
+    element size in bytes, {G} how the class takes the new capacity.
+
+    The Java heap is the allocator here: when it cannot give the new array, the OutOfMemoryError is
+    Rust's AllocError with the layout asked for (finish_grow, raw_vec/mod.rs 527-552; an element's
+    alignment is its size). Owner decision 2026-12-10."""
     return f"""if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, {str(exact).lower()}, MIN_CAPACITY, {{Z}});
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        {{G}}
+        try {{
+            {{G}}
+        }} catch (OutOfMemoryError refused) {{
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * {{Z}}, {{Z}}));
+        }}
         return Result.ok(Tuple0.UNIT);"""
 
 
@@ -254,8 +262,8 @@ ADAPTED = {
     "range": RANGE_ADAPTED,
     "range_mut": RANGE_ADAPTED,
     "drain": RANGE_ADAPTED + "; the elements leave the deque at once, as they have when Rust drops the Drain",
-    "try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it",
-    "try_reserve_exact": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it",
+    "try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError",
+    "try_reserve_exact": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError",
 }
 # Rust functions of VecDeque not written here, and why. The rest of the type is in RULES.
 NOT_PROVIDED = {}

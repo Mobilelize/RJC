@@ -43,4 +43,9 @@ public final class MapWhile<T, B, I extends Iterator<T, I>> implements Iterator<
         Option<Long> upper = iter.sizeHint()._1();
         return SizeHint.of(0, upper);
     }
+
+    /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return iter.inPlaceSource();
+    }
 }

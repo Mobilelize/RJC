@@ -51,4 +51,9 @@ public final class Map<T, B, I extends Iterator<T, I>> implements Iterator<B, Ma
     @Override public boolean trustedRandomAccess() {
         return iter.trustedRandomAccess();
     }
+
+    /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return iter.inPlaceSource();
+    }
 }

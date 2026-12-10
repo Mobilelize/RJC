@@ -43,4 +43,9 @@ public final class Inspect<T, I extends Iterator<T, I>> implements Iterator<T, I
     @Override public Tuple2<Long, Option<Long>> sizeHint() {
         return iter.sizeHint();
     }
+
+    /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return iter.inPlaceSource();
+    }
 }

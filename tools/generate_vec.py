@@ -710,8 +710,8 @@ STRING_NOT_NATIVE = {"shrink_to_fit": "reallocates inside std", "shrink_to": "re
                      "extend_from_within": "takes a range, which has no native form yet",
                      "replace_range": "takes a range, which has no native form yet"}
 STRING_RANGE = "Rust takes any RangeBounds<usize>; here the pair of Bounds, which is one"
-STRING_ADAPTED = {"try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it",
-                  "try_reserve_exact": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it",
+STRING_ADAPTED = {"try_reserve": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError",
+                  "try_reserve_exact": "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError",
                   "extend_from_within": STRING_RANGE, "replace_range": STRING_RANGE}
 
 # Test inputs. A string state is written capacity:text; the texts hold one, two and four byte chars.

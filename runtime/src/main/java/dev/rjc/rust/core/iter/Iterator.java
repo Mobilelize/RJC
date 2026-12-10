@@ -63,6 +63,16 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
         return false;
     }
 
+    /**
+     * The vec::IntoIter under this iterator when Rust's in-place collect applies to it: every
+     * adapter down to it is both {@code SourceIter} and {@code InPlaceIterable}
+     * (alloc/src/vec/in_place_collect.rs), so Vec's from_iter may reuse its buffer. Null otherwise.
+     * Not a Rust function.
+     */
+    default Iterator<?, ?> inPlaceSource() {
+        return null;
+    }
+
     /** This iterator as its own type. Not a Rust function. */
     @SuppressWarnings("unchecked")
     default S self() {

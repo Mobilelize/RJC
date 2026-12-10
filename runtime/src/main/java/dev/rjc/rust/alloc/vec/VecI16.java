@@ -356,7 +356,7 @@ public final class VecI16 implements IntoIterator<Short, IntoIterI16> {
     /**
      * {@code core::iter::FromIterator::from_iter} for {@code Vec<i16>}.
      */
-    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<i16>", adapted = "the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here")
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<i16>", adapted = "the capacity is Rust's, the in-place collect of adapters over a vec::IntoIter included; Rust's TrustedLen and its in-place traits are tests of the iterator here")
     public static <S extends Iterator<Short, S>> VecI16 fromIter(IntoIterator<Short, S> iter) {
         S items = iter.intoIter();
         if (items instanceof IntoIterI16) {
@@ -372,6 +372,23 @@ public final class VecI16 implements IntoIterator<Short, IntoIterI16> {
             }
             var vector = new VecI16();
             vector.extend(items);
+            return vector;
+        }
+        var found = items.inPlaceSource();
+        if (found instanceof IntoIterI16) {
+            var source = (IntoIterI16) found;
+            var vector = new VecI16();
+            vector.data = source.data;
+            for (Option<Short> item = items.next(); item.isSome(); item = items.next()) vector.data[vector.length++] = item.unwrap();
+            source.forgetRemainingElements();
+            return vector;
+        }
+        if (found instanceof IntoIterU16) {
+            var source = (IntoIterU16) found;
+            var vector = new VecI16();
+            vector.data = new short[source.data.length];
+            for (Option<Short> item = items.next(); item.isSome(); item = items.next()) vector.data[vector.length++] = item.unwrap();
+            source.forgetRemainingElements();
             return vector;
         }
         if (items.trustedLen()) {
@@ -478,12 +495,16 @@ public final class VecI16 implements IntoIterator<Short, IntoIterI16> {
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      * <p>the unit type () is carried as the Tuple0 record.
      */
-    @Rust(value = "#try_reserve", part = "Vec<i16>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    @Rust(value = "#try_reserve", part = "Vec<i16>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError")
     public Result<Tuple0, TryReserveError> tryReserve(long additional) {
         if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, false, MIN_CAPACITY, 2);
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        try {
+            data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        } catch (OutOfMemoryError refused) {
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * 2, 2));
+        }
         return Result.ok(Tuple0.UNIT);
     }
 
@@ -492,12 +513,16 @@ public final class VecI16 implements IntoIterator<Short, IntoIterI16> {
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      * <p>the unit type () is carried as the Tuple0 record.
      */
-    @Rust(value = "#try_reserve_exact", part = "Vec<i16>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    @Rust(value = "#try_reserve_exact", part = "Vec<i16>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError")
     public Result<Tuple0, TryReserveError> tryReserveExact(long additional) {
         if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, true, MIN_CAPACITY, 2);
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        try {
+            data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        } catch (OutOfMemoryError refused) {
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * 2, 2));
+        }
         return Result.ok(Tuple0.UNIT);
     }
 

@@ -52,4 +52,9 @@ public final class Take<T, I extends Iterator<T, I>> implements Iterator<T, Take
     @Override public boolean trustedLen() {
         return iter.trustedLen();
     }
+
+    /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return iter.inPlaceSource();
+    }
 }

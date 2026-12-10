@@ -2722,8 +2722,25 @@ is MIT OR Apache-2.0; no implementation was copied.
   replacement kinds, 4,960 cases. The native example agrees with the JVM after the native wrappers
   call Rust's own extend and from_iter.
 - **Pending:** in-place collect (in_place_collect.rs: `in_place_collectible` by size and alignment,
-  the destination capacity from the source's bytes). Native `fromIter` of a vec `IntoIter` does not
+  the destination capacity from the source's bytes). **Done** (D-2026-12-10-04). Native `fromIter` of a vec `IntoIter` does not
   reuse the buffer. Other collections' extend (VecDeque, String): **done** (D-2026-12-10-01).
+
+### In-place collect (2026-12-10)
+
+- **Verified from rust-src 1.94.1:** alloc/src/vec/in_place_collect.rs: `in_place_collectible`
+  168-190 (alignments equal, `size_of::<SRC>() * MERGE_BY >= size_of::<DEST>() * EXPAND_BY`),
+  `needs_realloc` 192-209, the `SpecFromIter` impl for `InPlaceCollect` 227-245, `from_iter_in_place`
+  249-300 (`dst_cap = src_cap * size_of::<SRC>() / size_of::<DEST>()`, the source's remaining items
+  dropped and its allocation forgotten). `SourceIter` and `InPlaceIterable` impls: core adapters
+  cloned, copied, enumerate, filter, filter_map, inspect, map, map_while, scan, skip, skip_while,
+  take, take_while, zip (first side), array_chunks (unstable), GenericShunt; vec and BinaryHeap
+  `IntoIter` (vec/into_iter.rs 525-540, binary_heap/mod.rs 1665-1676). Flatten, FlatMap, Fuse and
+  Peekable are SourceIter only. The specialization for a bare vec `IntoIter` (spec_from_iter.rs) is
+  more specific and wins.
+- **Verified by differential tests:** 126 new cases (same type through five adapters, five
+  same-size type changes, one size change), all equal.
+- **Pending:** `Scan` and the `try` collect (GenericShunt) have no Java form yet; BinaryHeap
+  `IntoIter` as an in-place source (`into_vec`-like); the native gap for a bare `IntoIter`.
 
 ### HashMap::try_reserve (2026-12-10)
 
@@ -2839,7 +2856,8 @@ the cost is measured.
     or an `OutOfMemoryError` is caught, report AllocError.
   - It fits the ERROR_TYPES pattern in generate_families.py (a generated error class, native
     "copy" type). An owner decision is needed on whether catching `OutOfMemoryError` is
-    acceptable.
+    acceptable. **Decided 2026-12-10 (owner): yes, it is AllocError, as Rust reports an
+    allocator's refusal.** Done; see D-2026-12-09-22.
 - **`get_disjoint_mut`:**
   - hashbrown (raw/mod.rs 1313-1330) panics with "duplicate keys found" only when two present
     keys find the same bucket. Repeated absent keys give `None` twice without a panic.

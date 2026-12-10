@@ -673,12 +673,16 @@ public final class VecDequeI64 implements IntoIterator<Long, VecDequeIntoIter<Lo
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      * <p>the unit type () is carried as the Tuple0 record.
      */
-    @Rust(value = "#try_reserve", part = "VecDeque<i64>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    @Rust(value = "#try_reserve", part = "VecDeque<i64>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError")
     public Result<Tuple0, TryReserveError> tryReserve(long additional) {
         if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, false, MIN_CAPACITY, 8);
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        increased((int) (long) grown.ok().unwrap());
+        try {
+            increased((int) (long) grown.ok().unwrap());
+        } catch (OutOfMemoryError refused) {
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * 8, 8));
+        }
         return Result.ok(Tuple0.UNIT);
     }
 
@@ -687,12 +691,16 @@ public final class VecDequeI64 implements IntoIterator<Long, VecDequeIntoIter<Lo
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      * <p>the unit type () is carried as the Tuple0 record.
      */
-    @Rust(value = "#try_reserve_exact", part = "VecDeque<i64>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    @Rust(value = "#try_reserve_exact", part = "VecDeque<i64>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError")
     public Result<Tuple0, TryReserveError> tryReserveExact(long additional) {
         if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, true, MIN_CAPACITY, 8);
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        increased((int) (long) grown.ok().unwrap());
+        try {
+            increased((int) (long) grown.ok().unwrap());
+        } catch (OutOfMemoryError refused) {
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * 8, 8));
+        }
         return Result.ok(Tuple0.UNIT);
     }
 

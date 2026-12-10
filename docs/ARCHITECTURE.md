@@ -481,8 +481,11 @@ Implemented 2026-12-09, in `tools/generate_vec_more.py` (the error class), `tool
     AllocError with Rust's layout. That is more than `Integer.MAX_VALUE - 8` elements, or more than
     2^28 buckets for a hash table. Rust's allocator might give that memory, so Rust might answer Ok.
     This is stated as an adaptation on each function.
-  - The JVM's `OutOfMemoryError` is not caught. Whether it should become AllocError is still the
-    owner's decision (research ledger, "try_reserve").
+  - The JVM's `OutOfMemoryError` while the array grows is AllocError with the layout asked for
+    (owner decision 2026-12-10: the Java heap is the allocator, and an allocator's refusal is what
+    Rust reports as AllocError, raw_vec/mod.rs finish_grow 527-552). Vec, VecDeque, BinaryHeap and
+    String share the one body; the hash tables allocate nothing at `try_reserve` on the JVM.
+    `TryReserveOutOfMemoryTest` asks for 17 GB of `i64` (skipped on a heap that could hold it).
 - **Tests:** `try_reserve` also gets sizes 2^58, 2^62, 2^63-1 and 2^64-1. These cover the overflow of
   length plus additional, an over-large layout for the wider elements, and allocations no machine
   gives (2^58 elements is at least 2^58 bytes, more than any packaged target's address space), so
@@ -527,6 +530,36 @@ iterators).
   shows `size_hint` before and after stepping. Hash walks show only the first hint, because the
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
+
+### D-2026-12-10-04 — In-place collect; OutOfMemoryError in try_reserve is AllocError
+
+Implemented 2026-12-10, in `tools/generate_iter.py`, `tools/generate_sources.py` and
+`tools/generate_deque.py`.
+
+- **In-place collect** (alloc/src/vec/in_place_collect.rs 168-300): Rust's `Vec::from_iter` takes
+  the buffer of a vec `IntoIter` when every adapter above it is `SourceIter` and `InPlaceIterable`,
+  and the elements have the same alignment with the source at least as large. The capacity is the
+  source's, scaled by the sizes (`needs_realloc` 192-209).
+  - `Iterator.inPlaceSource()` (not a Rust function) answers what the two traits answer: a vec
+    `IntoIter` returns itself; Cloned, Copied, Enumerate, Filter, FilterMap, Inspect, Map, MapWhile,
+    Skip, SkipWhile, Take, TakeWhile and Zip (its first iterator) forward it; every other iterator
+    returns null (Flatten, FlatMap, Fuse and Peekable are SourceIter only).
+  - Every primitive's alignment is its size, so in-place means the same size, and the capacity is
+    the source's unchanged. The source buffer is written in place when the Java array type is the
+    same (`i32` and `u32` are both `int[]`); otherwise a new array of that capacity is filled
+    (`i32` to `f32`). The items are written behind the ones read, as Rust's contract says.
+  - A bare vec `IntoIter` keeps Rust's more specific rule (the buffer unless it advanced past half).
+  - **Native:** the `fromIter` wrapper no longer puts an empty Chain in front, so Rust collects in
+    place natively too. **Known gap:** natively a bare vec `IntoIter` also goes through the item
+    conversion `Map`, so it collects in place where Rust's own call (and the JVM) would allocate
+    anew after advancing past half.
+- **OutOfMemoryError in `try_reserve`** (owner decision 2026-12-10): the Java heap is the
+  allocator, so its refusal while the array grows is Rust's AllocError with the layout asked for
+  (see D-2026-12-09-22).
+- **Tests:** rustc-computed cases of collect through skip and filter, enumerate and map, zip, take,
+  and into another type of the same size (`i32` to `f32`, `u32` to `i32`, `f32` to `i32`, `i64` to
+  `f64`, `f64` to `i64`) and of another size (`i16` to `i64`, not in place). 618,857 rustc cases,
+  all equal. `TryReserveOutOfMemoryTest` for the heap's refusal.
 
 ### D-2026-12-10-03 — HashMap::try_reserve: a Java value is laid out as a pointer
 
@@ -643,6 +676,7 @@ Implemented 2026-12-09, in `tools/generate_iter.py`, `tools/generate_slice.py`,
   starts at `max(MIN_NON_ZERO_CAP, lower + 1)` after its first item (spec_from_iter_nested.rs).
   Then extend. **Not followed:** Rust's in-place collect of adapters over a vec `IntoIter`
   (in_place_collect.rs), which reuses the source buffer. That is stated on the function.
+  **Done since** (D-2026-12-10-04).
 - **Native wrappers:** stable Rust cannot test TrustedLen, so native `extend` and `fromIter` now call
   Rust's own functions. The item conversion is a `Map`, which keeps TrustedLen. `fromIter` puts an
   empty `Chain` in front, which keeps Rust's in-place collect out, as on the JVM. The native

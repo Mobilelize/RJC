@@ -356,7 +356,7 @@ public final class VecI32 implements IntoIterator<Integer, IntoIterI32> {
     /**
      * {@code core::iter::FromIterator::from_iter} for {@code Vec<i32>}.
      */
-    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<i32>", adapted = "the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here")
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "Vec<i32>", adapted = "the capacity is Rust's, the in-place collect of adapters over a vec::IntoIter included; Rust's TrustedLen and its in-place traits are tests of the iterator here")
     public static <S extends Iterator<Integer, S>> VecI32 fromIter(IntoIterator<Integer, S> iter) {
         S items = iter.intoIter();
         if (items instanceof IntoIterI32) {
@@ -372,6 +372,31 @@ public final class VecI32 implements IntoIterator<Integer, IntoIterI32> {
             }
             var vector = new VecI32();
             vector.extend(items);
+            return vector;
+        }
+        var found = items.inPlaceSource();
+        if (found instanceof IntoIterI32) {
+            var source = (IntoIterI32) found;
+            var vector = new VecI32();
+            vector.data = source.data;
+            for (Option<Integer> item = items.next(); item.isSome(); item = items.next()) vector.data[vector.length++] = item.unwrap();
+            source.forgetRemainingElements();
+            return vector;
+        }
+        if (found instanceof IntoIterU32) {
+            var source = (IntoIterU32) found;
+            var vector = new VecI32();
+            vector.data = source.data;
+            for (Option<Integer> item = items.next(); item.isSome(); item = items.next()) vector.data[vector.length++] = item.unwrap();
+            source.forgetRemainingElements();
+            return vector;
+        }
+        if (found instanceof IntoIterF32) {
+            var source = (IntoIterF32) found;
+            var vector = new VecI32();
+            vector.data = new int[source.data.length];
+            for (Option<Integer> item = items.next(); item.isSome(); item = items.next()) vector.data[vector.length++] = item.unwrap();
+            source.forgetRemainingElements();
             return vector;
         }
         if (items.trustedLen()) {
@@ -478,12 +503,16 @@ public final class VecI32 implements IntoIterator<Integer, IntoIterI32> {
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      * <p>the unit type () is carried as the Tuple0 record.
      */
-    @Rust(value = "#try_reserve", part = "Vec<i32>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    @Rust(value = "#try_reserve", part = "Vec<i32>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError")
     public Result<Tuple0, TryReserveError> tryReserve(long additional) {
         if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, false, MIN_CAPACITY, 4);
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        try {
+            data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        } catch (OutOfMemoryError refused) {
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * 4, 4));
+        }
         return Result.ok(Tuple0.UNIT);
     }
 
@@ -492,12 +521,16 @@ public final class VecI32 implements IntoIterator<Integer, IntoIterI32> {
      * <p>usize is carried in long: 64 bits on every packaged target, unsigned meaning.
      * <p>the unit type () is carried as the Tuple0 record.
      */
-    @Rust(value = "#try_reserve_exact", part = "Vec<i32>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it")
+    @Rust(value = "#try_reserve_exact", part = "Vec<i32>", adapted = "a capacity a Java array cannot have is refused as AllocError, where Rust's allocator may give it; the Java heap's OutOfMemoryError is AllocError")
     public Result<Tuple0, TryReserveError> tryReserveExact(long additional) {
         if (Long.compareUnsigned(additional, data.length - length) <= 0) return Result.ok(Tuple0.UNIT);
         var grown = TryReserveError.grow(length, data.length, additional, true, MIN_CAPACITY, 4);
         if (grown.isErr()) return Result.err(grown.err().unwrap());
-        data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        try {
+            data = Arrays.copyOf(data, (int) (long) grown.ok().unwrap());
+        } catch (OutOfMemoryError refused) {
+            return Result.err(TryReserveError.allocError(grown.ok().unwrap() * 4, 4));
+        }
         return Result.ok(Tuple0.UNIT);
     }
 

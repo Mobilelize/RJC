@@ -61,6 +61,11 @@ public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>>
         return a.trustedRandomAccess() && b.trustedRandomAccess();
     }
 
+    /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return a.inPlaceSource();
+    }
+
     /**
      * {@code core::iter::zip}: pairs of the items of a and b, until either ends.
      */

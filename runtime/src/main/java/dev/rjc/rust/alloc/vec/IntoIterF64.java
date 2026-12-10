@@ -61,6 +61,11 @@ public final class IntoIterF64 implements DoubleEndedIterator<Double, IntoIterF6
         return true;
     }
 
+    /** This iterator, the source of Rust's in-place collect. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return this;
+    }
+
     /**
      * {@code alloc::vec::IntoIter::as_slice} for {@code IntoIter<f64>}.
      */

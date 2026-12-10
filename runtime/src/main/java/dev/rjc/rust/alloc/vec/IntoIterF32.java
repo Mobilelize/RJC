@@ -61,6 +61,11 @@ public final class IntoIterF32 implements DoubleEndedIterator<Float, IntoIterF32
         return true;
     }
 
+    /** This iterator, the source of Rust's in-place collect. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return this;
+    }
+
     /**
      * {@code alloc::vec::IntoIter::as_slice} for {@code IntoIter<f32>}.
      */

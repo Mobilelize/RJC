@@ -61,6 +61,11 @@ public final class IntoIterU8 implements DoubleEndedIterator<Byte, IntoIterU8> {
         return true;
     }
 
+    /** This iterator, the source of Rust's in-place collect. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {
+        return this;
+    }
+
     /**
      * {@code alloc::vec::IntoIter::as_slice} for {@code IntoIter<u8>}.
      */

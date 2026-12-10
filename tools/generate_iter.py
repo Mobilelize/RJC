@@ -406,6 +406,20 @@ TRUSTED = {
     "Peekable": ("iter.trustedLen()", None),
 }
 SOURCE_TRUSTED = {"Empty", "Once", "OnceWith", "Repeat", "RepeatN", "RepeatWith"}
+# The adapters that are both SourceIter and InPlaceIterable (core/src/iter/adapters: cloned.rs 173-187,
+# copied.rs 264-278, enumerate.rs 286-300, filter.rs 205-219, filter_map.rs 196-210, inspect.rs
+# 157-171, map.rs 224-238, map_while.rs 73-87, skip.rs 252-266, skip_while.rs 113-127, take.rs
+# 131-145, take_while.rs 114-128, zip.rs 469-484 by its first iterator). Flatten, FlatMap, Fuse and
+# Peekable are SourceIter only; Chain, StepBy and Rev are neither.
+IN_PLACE = {"Cloned": "iter", "Copied": "iter", "Enumerate": "iter", "Filter": "iter", "FilterMap": "iter", "Inspect": "iter",
+            "Map": "iter", "MapWhile": "iter", "Skip": "iter", "SkipWhile": "iter", "Take": "iter", "TakeWhile": "iter", "Zip": "a"}
+
+
+def in_place_method(inner):
+    if not inner:
+        return ""
+    return (f"\n    /** The vec::IntoIter of Rust's in-place collect under this adapter. Not a Rust function. */\n"
+            f"    @Override public Iterator<?, ?> inPlaceSource() {{\n        return {inner}.inPlaceSource();\n    }}\n")
 
 
 def trust_methods(trusted_len, random_access):
@@ -655,6 +669,16 @@ public interface Iterator<T, S extends Iterator<T, S>> extends IntoIterator<T, S
         return false;
     }}
 
+    /**
+     * The vec::IntoIter under this iterator when Rust's in-place collect applies to it: every
+     * adapter down to it is both {{@code SourceIter}} and {{@code InPlaceIterable}}
+     * (alloc/src/vec/in_place_collect.rs), so Vec's from_iter may reuse its buffer. Null otherwise.
+     * Not a Rust function.
+     */
+    default Iterator<?, ?> inPlaceSource() {{
+        return null;
+    }}
+
     /** This iterator as its own type. Not a Rust function. */
     @SuppressWarnings("unchecked")
     default S self() {{
@@ -749,7 +773,7 @@ public final class {adapter.name}<T, {adapter.parameters}> implements Iterator<{
     @Override public Option<{item}> next() {{
         {adapter.next_body}
     }}
-{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{adapter.extra}}}
+{hint_method(adapter.rust, HINTS[adapter.name])}{trust_methods(*TRUSTED.get(adapter.name, (None, None)))}{in_place_method(IN_PLACE.get(adapter.name))}{adapter.extra}}}
 """
 
 

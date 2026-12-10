@@ -32,8 +32,8 @@ VALUE = "Java has no associated type: the item is the boxed element type"
 # Rust does not say what capacity collect or extend leave. Here both grow as push does, on the JVM
 # and in native code, so that capacity() answers the same in both.
 CAPACITY = "the capacity grows as by push: Rust does not specify the capacity this leaves"
-COLLECTED = ("the capacity is Rust's, but for the in-place collect of adapters over a vec::IntoIter, "
-             "which Rust gives the source's buffer; Rust's TrustedLen is a test of the iterator here")
+COLLECTED = ("the capacity is Rust's, the in-place collect of adapters over a vec::IntoIter included; "
+             "Rust's TrustedLen and its in-place traits are tests of the iterator here")
 EXTENDED = ("the capacity is Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint when full; "
             "Rust's TrustedLen is a test of the iterator here")
 USED = ("core::iter::Iterator::sum", "core::iter::Iterator::product", "core::clone::Clone::clone", "core::cmp::PartialEq::eq", "core::cmp::PartialEq::ne", "core::ops::RangeBounds::contains",
@@ -380,6 +380,12 @@ def into_file(t):
                "return SizeHint.exact(end - start);"),
         # TrustedLen (vec/into_iter.rs 447); TrustedRandomAccess only in its NoCoerce form (481).
         generate_iter.trust_methods("true", None),
+        # vec/into_iter.rs 525-540: InPlaceIterable and SourceIter, the source of in-place collect.
+        f"""    /** This iterator, the source of Rust's in-place collect. Not a Rust function. */
+    @Override public Iterator<?, ?> inPlaceSource() {{
+        return this;
+    }}
+""",
         # vec/into_iter.rs 89-110: the elements not yet taken, in the iterator's buffer.
         member(f"{INTO_ITER}::as_slice", part, f"public Slice{t.java_class} asSlice()", f"return new Slice{t.java_class}(data, start, end - start);"),
         member(f"{INTO_ITER}::as_mut_slice", part, f"public SliceMut{t.java_class} asMutSlice()", f"return new SliceMut{t.java_class}(data, start, end - start);"),
@@ -422,6 +428,29 @@ public final class {name} implements DoubleEndedIterator<{w}, {name}> {{
 """
 
 
+def in_place(t):
+    """Rust's in-place collect (alloc/src/vec/in_place_collect.rs 227-300): when the adapters over a
+    vec::IntoIter allow it, and the source element has this element's alignment (for these types,
+    its size, so the capacity is the same: needs_realloc 192-209 is false), the vector takes the
+    source buffer and capacity. The items are written behind the ones read, so a buffer of this
+    element's Java type is written in place; another Java type gets a new array of that capacity."""
+    c = t.carrier
+    arms = ""
+    for u in families.ELEMENTS:
+        if u.width != t.width:
+            continue
+        reuse = f"source.data" if u.carrier == c else f"new {c}[source.data.length]"
+        arms += (f"if (found instanceof {into_class(u)}) {{\n"
+                 f"            var source = ({into_class(u)}) found;\n"
+                 f"            var vector = new {vec_class(t)}();\n"
+                 f"            vector.data = {reuse};\n"
+                 f"            for (Option<{t.wrapper}> item = items.next(); item.isSome(); item = items.next()) vector.data[vector.length++] = item.unwrap();\n"
+                 f"            source.forgetRemainingElements();\n"
+                 f"            return vector;\n"
+                 f"        }}\n        ")
+    return "var found = items.inPlaceSource();\n        " + arms
+
+
 def vec_members(t):
     """The members of the Vec class that use iterators; tools/generate_vec.py puts them in the class."""
     name, c, w = vec_class(t), t.carrier, t.wrapper
@@ -447,8 +476,8 @@ def vec_members(t):
         # Rust's SpecFromIter (alloc/src/vec/spec_from_iter.rs, spec_from_iter_nested.rs): a
         # vec::IntoIter gives its buffer back when it has not advanced or holds at least half of it;
         # a TrustedLen iterator starts at with_capacity(upper); any other at
-        # max(MIN_NON_ZERO_CAP, lower + 1) after its first item. Then extend. The in-place collect of
-        # adapters over a vec::IntoIter (in_place_collect.rs) is not followed.
+        # max(MIN_NON_ZERO_CAP, lower + 1) after its first item. Then extend. Adapters over a
+        # vec::IntoIter collect in place (in_place_collect.rs) when the elements have the same size.
         member(FROM, part, f"public static <S extends Iterator<{w}, S>> {name} fromIter(IntoIterator<{w}, S> iter)", f"""S items = iter.intoIter();
         if (items instanceof {into_class(t)}) {{
             var into = ({into_class(t)}) items;
@@ -465,7 +494,7 @@ def vec_members(t):
             vector.extend(items);
             return vector;
         }}
-        if (items.trustedLen()) {{
+        {in_place(t)}if (items.trustedLen()) {{
             Option<Long> upper = items.sizeHint()._1();
             if (upper.isNone()) throw new Panic("capacity overflow");
             var vector = withCapacity(upper.unwrap());
@@ -689,13 +718,15 @@ def native_rows():
         items = f"I: IntoIterator<Item: RjcItem<Java = {java}>>"
         extend, collect = f"__rjc_{vec_class(t).lower()}_extend", f"__rjc_{vec_class(t).lower()}_from_iter"
         # from_iter before extend: the compiler adds a function when the code before it names it.
-        # Both call Rust's own Vec functions, so the capacity is Rust's: Map keeps TrustedLen, and the
-        # empty chain in front keeps Rust's in-place collect (in_place_collect.rs) out, as on the JVM.
+        # Both call Rust's own Vec functions, so the capacity is Rust's: Map keeps TrustedLen and is
+        # InPlaceIterable, so adapters over a vec::IntoIter collect in place as on the JVM. A bare
+        # vec::IntoIter also goes through the Map, so it collects in place where the JVM follows
+        # Rust's rule for a bare IntoIter (the same buffer unless it has advanced past half of it).
         # A panic of the iterator, or Rust's capacity overflow, is a fault.
         rows.append(families.Row(vec, "fromIter", 1, False, True, collect, f"""#[inline]
 fn {collect}<{items}>(a0: I) -> Result<Vec<{rust}>, JavaFault> {{
     let a0 = a0.into_iter();
-    __rjc_catch(move || Vec::from_iter(core::iter::empty().chain(a0.map(|item| RjcItem::java(item){cast}))))
+    __rjc_catch(move || Vec::from_iter(a0.map(|item| RjcItem::java(item){cast})))
 }}
 """, True))
         rows.append(families.Row(vec, "extend", 1, True, True, extend, f"""#[inline]
@@ -758,9 +789,23 @@ INTEGER_DATA_OPS = ("intomax", "intomin", "fromfilter", "zipslice", "slicecmpord
 STRING_DATA_OPS = ("stringextend", "stringfrom")
 
 
+# In-place collect into another element type: the same size keeps the buffer (a new Java array where
+# the Java types differ), another size (i16 to i64) takes Rust's other from_iter rule.
+CROSS = {"i32": ("f32", "(float) (int) e"), "f32": ("i32", "(int) (float) e"), "i64": ("f64", "(double) (long) e"),
+         "f64": ("i64", "(long) (double) e"), "u32": ("i32", "e"), "i16": ("i64", "(long) (short) e")}
+
+
+def cross_op(t):
+    partner, cast = CROSS[t.rust]
+    other = vec_class(families.ELEMENT[partner])
+    return ("inplacecross", f'{{ let mut w = v.clone(); w.reserve(5); let x: Vec<{partner}> = w.into_iter().map(|e| e as {partner}).collect(); '
+                            f'format!("{{:?}} {{}}", x, x.capacity()) }}',
+            f'var w = v.clone(); w.reserve(5L); var x = {other}.fromIter(w.intoIter().map(e -> {cast})); yield x + " " + x.capacity();')
+
+
 def data_ops(t):
     return [op for op in DATA_OPS if not (families.is_float(t) and op[0] in INTEGER_DATA_OPS)
-            and not (t.rust != "i32" and op[0] in STRING_DATA_OPS)]
+            and not (t.rust != "i32" and op[0] in STRING_DATA_OPS)] + ([cross_op(t)] if t.rust in CROSS else [])
 
 
 def data(t):
@@ -843,6 +888,16 @@ DATA_OPS = [
     ("fromadvanced", '{ let mut w = v.clone(); w.reserve(6); let mut it = w.into_iter(); it.next(); let w = Vec::from_iter(it); '
                      'format!("{:?} {}", w, w.capacity()) }',
      'var w = v.clone(); w.reserve(6L); var it = w.intoIter(); it.next(); var x = VEC.fromIter(it); yield x + " " + x.capacity();'),
+    # In-place collect: adapters over a vec::IntoIter with spare capacity keep its buffer; a filter
+    # would otherwise start at max(4, 1); enumerate and zip are in-place through their first iterator.
+    ("inplace", '{ let mut w = v.clone(); w.reserve(7); let x: Vec<TYPE> = w.into_iter().skip(1).filter(|_| true).collect(); '
+                'format!("{:?} {}", x, x.capacity()) }',
+     'var w = v.clone(); w.reserve(7L); var x = VEC.fromIter(w.intoIter().skip(1L).filter(e -> true)); yield x + " " + x.capacity();'),
+    ("inplacezip", '{ let mut w = v.clone(); w.reserve(3); let x: Vec<TYPE> = w.into_iter().enumerate().map(|(_, e)| e).zip(d.iter()).map(|(a, _)| a).collect(); '
+                   'let mut u = v.clone(); u.reserve(2); let y: Vec<TYPE> = u.into_iter().take(1).collect(); '
+                   'format!("{:?} {} {:?} {}", x, x.capacity(), y, y.capacity()) }',
+     'var w = v.clone(); w.reserve(3L); var x = VEC.fromIter(w.intoIter().enumerate().map(p -> p._1()).zip(SLICE.of(d).iter()).map(p -> p._0())); '
+     'var u = v.clone(); u.reserve(2L); var y = VEC.fromIter(u.intoIter().take(1L)); yield x + " " + x.capacity() + " " + y + " " + y.capacity();'),
     ("chainvec", JOINED.replace("PIPE", "d.iter().copied().chain(v)"), "DRAIN(SLICE.of(d).iter().copied().chain(v))"),
     ("zipslice", JOINED.replace("PIPE", "v.into_iter().zip(d).map(|(a, b)| a ^ *b)"),
      "DRAIN(v.intoIter().zip(SLICE.of(d)).map(pair -> ({c}) (pair._0() ^ pair._1())))"),

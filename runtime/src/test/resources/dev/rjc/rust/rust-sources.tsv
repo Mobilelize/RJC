@@ -4308,6 +4308,8 @@ i8|fromslice	0	[] 0
 i8|fromfilter	0	[] 0
 i8|fromvec	0	[] 0
 i8|fromadvanced	0	[] 8
+i8|inplace	0	[] 8
+i8|inplacezip	0	[] 8 [] 8
 i8|chainvec	0	
 i8|zipslice	0	
 i8|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -4336,6 +4338,8 @@ i8|fromslice	1	[5] 1
 i8|fromfilter	1	[] 0
 i8|fromvec	1	[5] 1
 i8|fromadvanced	1	[] 0
+i8|inplace	1	[] 8
+i8|inplacezip	1	[5] 8 [5] 8
 i8|chainvec	1	5;5
 i8|zipslice	1	0
 i8|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -4364,6 +4368,8 @@ i8|fromslice	2	[3, 1, 2, 2] 4
 i8|fromfilter	2	[2, 2] 8
 i8|fromvec	2	[3, 1, 2, 2] 4
 i8|fromadvanced	2	[1, 2, 2] 8
+i8|inplace	2	[1, 2, 2] 11
+i8|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 i8|chainvec	2	3;1;2;2;3;1;2;2
 i8|zipslice	2	0;0;0;0
 i8|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -4392,6 +4398,8 @@ i8|fromslice	3	[127, -128, 1, 127] 4
 i8|fromfilter	3	[-128] 8
 i8|fromvec	3	[127, -128, 1, 127] 4
 i8|fromadvanced	3	[-128, 1, 127] 8
+i8|inplace	3	[-128, 1, 127] 11
+i8|inplacezip	3	[127, -128, 1, 127] 8 [127] 8
 i8|chainvec	3	127;-128;1;127;127;-128;1;127
 i8|zipslice	3	0;0;0;0
 i8|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -8714,6 +8722,8 @@ i16|fromslice	0	[] 0
 i16|fromfilter	0	[] 0
 i16|fromvec	0	[] 0
 i16|fromadvanced	0	[] 6
+i16|inplace	0	[] 7
+i16|inplacezip	0	[] 4 [] 4
 i16|chainvec	0	
 i16|zipslice	0	
 i16|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -8726,6 +8736,7 @@ i16|extendhint	0	[1, 2] 2 2 2 2
 i16|dequeextend	0	([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3
 i16|dequeearly	0	([1, 2, 3], []) 4
 i16|dequefrom	0	([], []) 0 | ([], []) 0 | ([], []) 0 | ([], []) 5 | ([], []) 4
+i16|inplacecross	0	[] 0
 i16|into	1	5
 i16|intorev	1	5
 i16|intomax	1	Some(5)
@@ -8742,6 +8753,8 @@ i16|fromslice	1	[5] 1
 i16|fromfilter	1	[] 0
 i16|fromvec	1	[5] 1
 i16|fromadvanced	1	[] 0
+i16|inplace	1	[] 8
+i16|inplacezip	1	[5] 4 [5] 4
 i16|chainvec	1	5;5
 i16|zipslice	1	0
 i16|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -8754,6 +8767,7 @@ i16|extendhint	1	[1, 2, 5, 5, 5] 4 4 8 8
 i16|dequeextend	1	([2, 3], [4]) 3 | ([2, 3, 4, 5], []) 6 | ([2, 3, 4, 5, 5], []) 6 | ([2, 3, 4, 5, 5], []) 6 | ([2, 3, 4, 5, 5], [5]) 6 | ([2, 3, 4, 5, 5, 5, 5], []) 12
 i16|dequeearly	1	([1, 2, 3], []) 4
 i16|dequefrom	1	([5], []) 1 | ([5], []) 4 | ([5], []) 1 | ([], []) 6 | ([5], []) 4
+i16|inplacecross	1	[5] 1
 i16|into	2	3;1;2;2
 i16|intorev	2	2;2;1;3
 i16|intomax	2	Some(3)
@@ -8770,6 +8784,8 @@ i16|fromslice	2	[3, 1, 2, 2] 4
 i16|fromfilter	2	[2, 2] 4
 i16|fromvec	2	[3, 1, 2, 2] 4
 i16|fromadvanced	2	[1, 2, 2] 4
+i16|inplace	2	[1, 2, 2] 11
+i16|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 i16|chainvec	2	3;1;2;2;3;1;2;2
 i16|zipslice	2	0;0;0;0
 i16|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -8782,6 +8798,7 @@ i16|extendhint	2	[1, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2] 8 
 i16|dequeextend	2	([2, 3], [4]) 3 | ([2, 3, 4, 3, 1, 2], [2]) 7 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2], []) 14 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2], [2]) 14 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2], []) 28 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2, 3, 1, 2, 2], []) 28
 i16|dequeearly	2	([1, 2, 3, 1, 2, 2], []) 8
 i16|dequefrom	2	([3, 1, 2, 2], []) 4 | ([3, 1, 2, 2], []) 4 | ([3, 1, 2, 2], []) 4 | ([1, 2, 2], []) 9 | ([3, 1, 2, 2], []) 8
+i16|inplacecross	2	[3, 1, 2, 2] 4
 i16|into	3	32767;-32768;1;32767
 i16|intorev	3	32767;1;-32768;32767
 i16|intomax	3	Some(32767)
@@ -8798,6 +8815,8 @@ i16|fromslice	3	[32767, -32768, 1, 32767] 4
 i16|fromfilter	3	[-32768] 4
 i16|fromvec	3	[32767, -32768, 1, 32767] 4
 i16|fromadvanced	3	[-32768, 1, 32767] 4
+i16|inplace	3	[-32768, 1, 32767] 11
+i16|inplacezip	3	[32767, -32768, 1, 32767] 8 [32767] 8
 i16|chainvec	3	32767;-32768;1;32767;32767;-32768;1;32767
 i16|zipslice	3	0;0;0;0
 i16|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -8810,6 +8829,7 @@ i16|extendhint	3	[1, 2, 32767, -32768, 1, 32767, -32768, 1, 32767, 32767, -32768
 i16|dequeextend	3	([2, 3], [4]) 3 | ([2, 3, 4, 32767, -32768, 1], [32767]) 7 | ([2, 3, 4, 32767, -32768, 1, 32767, 32767, -32768, 1, 32767], []) 14 | ([2, 3, 4, 32767, -32768, 1, 32767, 32767, -32768, 1, 32767, -32768, 1], [32767]) 14 | ([2, 3, 4, 32767, -32768, 1, 32767, 32767, -32768, 1, 32767, -32768, 1, 32767, 32767, -32768, 1, 32767], []) 28 | ([2, 3, 4, 32767, -32768, 1, 32767, 32767, -32768, 1, 32767, -32768, 1, 32767, 32767, -32768, 1, 32767, 32767, -32768, 1, 32767], []) 28
 i16|dequeearly	3	([1, 2, 3, -32768, 1, 32767], []) 8
 i16|dequefrom	3	([32767, -32768, 1, 32767], []) 4 | ([32767, -32768, 1, 32767], []) 4 | ([32767, -32768, 1, 32767], []) 4 | ([-32768, 1, 32767], []) 9 | ([32767, -32768, 1, 32767], []) 8
+i16|inplacecross	3	[32767, -32768, 1, 32767] 4
 i32|ends	0	None None None -2147483648..-2147483648
 i32|nth0	0	None -2147483648..-2147483648
 i32|nth2	0	None -2147483648..-2147483648
@@ -13020,6 +13040,8 @@ i32|fromslice	0	[] 0
 i32|fromfilter	0	[] 0
 i32|fromvec	0	[] 0
 i32|fromadvanced	0	[] 6
+i32|inplace	0	[] 7
+i32|inplacezip	0	[] 4 [] 4
 i32|chainvec	0	
 i32|zipslice	0	
 i32|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -13034,6 +13056,7 @@ i32|dequeearly	0	([1, 2, 3], []) 4
 i32|dequefrom	0	([], []) 0 | ([], []) 0 | ([], []) 0 | ([], []) 5 | ([], []) 4
 i32|stringextend	0	aq 2 2 2 2
 i32|stringfrom	0	 0  0  0
+i32|inplacecross	0	[] 5
 i32|into	1	5
 i32|intorev	1	5
 i32|intomax	1	Some(5)
@@ -13050,6 +13073,8 @@ i32|fromslice	1	[5] 1
 i32|fromfilter	1	[] 0
 i32|fromvec	1	[5] 1
 i32|fromadvanced	1	[] 0
+i32|inplace	1	[] 8
+i32|inplacezip	1	[5] 4 [5] 4
 i32|chainvec	1	5;5
 i32|zipslice	1	0
 i32|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -13064,6 +13089,7 @@ i32|dequeearly	1	([1, 2, 3], []) 4
 i32|dequefrom	1	([5], []) 1 | ([5], []) 4 | ([5], []) 1 | ([], []) 6 | ([5], []) 4
 i32|stringextend	1	aé€😀bxyq 8 8 16 16
 i32|stringfrom	1	é 8 ab 8 xyz 3
+i32|inplacecross	1	[5.0] 6
 i32|into	2	3;1;2;2
 i32|intorev	2	2;2;1;3
 i32|intomax	2	Some(3)
@@ -13080,6 +13106,8 @@ i32|fromslice	2	[3, 1, 2, 2] 4
 i32|fromfilter	2	[2, 2] 4
 i32|fromvec	2	[3, 1, 2, 2] 4
 i32|fromadvanced	2	[1, 2, 2] 4
+i32|inplace	2	[1, 2, 2] 11
+i32|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 i32|chainvec	2	3;1;2;2;3;1;2;2
 i32|zipslice	2	0;0;0;0
 i32|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -13094,6 +13122,7 @@ i32|dequeearly	2	([1, 2, 3, 1, 2, 2], []) 8
 i32|dequefrom	2	([3, 1, 2, 2], []) 4 | ([3, 1, 2, 2], []) 4 | ([3, 1, 2, 2], []) 4 | ([1, 2, 2], []) 9 | ([3, 1, 2, 2], []) 8
 i32|stringextend	2	aéééé€€€€😀b😀b😀b😀bxyxyxyxyq 16 32 64 64
 i32|stringfrom	2	éééé 8 abababab 8 xyzxyzxyzxyz 16
+i32|inplacecross	2	[3.0, 1.0, 2.0, 2.0] 9
 i32|into	3	2147483647;-2147483648;1;2147483647
 i32|intorev	3	2147483647;1;-2147483648;2147483647
 i32|intomax	3	Some(2147483647)
@@ -13110,6 +13139,8 @@ i32|fromslice	3	[2147483647, -2147483648, 1, 2147483647] 4
 i32|fromfilter	3	[-2147483648] 4
 i32|fromvec	3	[2147483647, -2147483648, 1, 2147483647] 4
 i32|fromadvanced	3	[-2147483648, 1, 2147483647] 4
+i32|inplace	3	[-2147483648, 1, 2147483647] 11
+i32|inplacezip	3	[2147483647, -2147483648, 1, 2147483647] 8 [2147483647] 8
 i32|chainvec	3	2147483647;-2147483648;1;2147483647;2147483647;-2147483648;1;2147483647
 i32|zipslice	3	0;0;0;0
 i32|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -13124,6 +13155,7 @@ i32|dequeearly	3	([1, 2, 3, -2147483648, 1, 2147483647], []) 8
 i32|dequefrom	3	([2147483647, -2147483648, 1, 2147483647], []) 4 | ([2147483647, -2147483648, 1, 2147483647], []) 4 | ([2147483647, -2147483648, 1, 2147483647], []) 4 | ([-2147483648, 1, 2147483647], []) 9 | ([2147483647, -2147483648, 1, 2147483647], []) 8
 i32|stringextend	3	aéééé€€€€😀b😀b😀b😀bxyxyxyxyq 16 32 64 64
 i32|stringfrom	3	éééé 8 abababab 8 xyzxyzxyzxyz 16
+i32|inplacecross	3	[2147483600.0, -2147483600.0, 1.0, 2147483600.0] 9
 i64|ends	0	None None None -9223372036854775808..-9223372036854775808
 i64|nth0	0	None -9223372036854775808..-9223372036854775808
 i64|nth2	0	None -9223372036854775808..-9223372036854775808
@@ -17234,6 +17266,8 @@ i64|fromslice	0	[] 0
 i64|fromfilter	0	[] 0
 i64|fromvec	0	[] 0
 i64|fromadvanced	0	[] 6
+i64|inplace	0	[] 7
+i64|inplacezip	0	[] 4 [] 4
 i64|chainvec	0	
 i64|zipslice	0	
 i64|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -17246,6 +17280,7 @@ i64|extendhint	0	[1, 2] 2 2 2 2
 i64|dequeextend	0	([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3
 i64|dequeearly	0	([1, 2, 3], []) 4
 i64|dequefrom	0	([], []) 0 | ([], []) 0 | ([], []) 0 | ([], []) 5 | ([], []) 4
+i64|inplacecross	0	[] 5
 i64|into	1	5
 i64|intorev	1	5
 i64|intomax	1	Some(5)
@@ -17262,6 +17297,8 @@ i64|fromslice	1	[5] 1
 i64|fromfilter	1	[] 0
 i64|fromvec	1	[5] 1
 i64|fromadvanced	1	[] 0
+i64|inplace	1	[] 8
+i64|inplacezip	1	[5] 4 [5] 4
 i64|chainvec	1	5;5
 i64|zipslice	1	0
 i64|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -17274,6 +17311,7 @@ i64|extendhint	1	[1, 2, 5, 5, 5] 4 4 8 8
 i64|dequeextend	1	([2, 3], [4]) 3 | ([2, 3, 4, 5], []) 6 | ([2, 3, 4, 5, 5], []) 6 | ([2, 3, 4, 5, 5], []) 6 | ([2, 3, 4, 5, 5], [5]) 6 | ([2, 3, 4, 5, 5, 5, 5], []) 12
 i64|dequeearly	1	([1, 2, 3], []) 4
 i64|dequefrom	1	([5], []) 1 | ([5], []) 4 | ([5], []) 1 | ([], []) 6 | ([5], []) 4
+i64|inplacecross	1	[5.0] 6
 i64|into	2	3;1;2;2
 i64|intorev	2	2;2;1;3
 i64|intomax	2	Some(3)
@@ -17290,6 +17328,8 @@ i64|fromslice	2	[3, 1, 2, 2] 4
 i64|fromfilter	2	[2, 2] 4
 i64|fromvec	2	[3, 1, 2, 2] 4
 i64|fromadvanced	2	[1, 2, 2] 4
+i64|inplace	2	[1, 2, 2] 11
+i64|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 i64|chainvec	2	3;1;2;2;3;1;2;2
 i64|zipslice	2	0;0;0;0
 i64|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -17302,6 +17342,7 @@ i64|extendhint	2	[1, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2] 8 
 i64|dequeextend	2	([2, 3], [4]) 3 | ([2, 3, 4, 3, 1, 2], [2]) 7 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2], []) 14 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2], [2]) 14 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2], []) 28 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2, 3, 1, 2, 2], []) 28
 i64|dequeearly	2	([1, 2, 3, 1, 2, 2], []) 8
 i64|dequefrom	2	([3, 1, 2, 2], []) 4 | ([3, 1, 2, 2], []) 4 | ([3, 1, 2, 2], []) 4 | ([1, 2, 2], []) 9 | ([3, 1, 2, 2], []) 8
+i64|inplacecross	2	[3.0, 1.0, 2.0, 2.0] 9
 i64|into	3	9223372036854775807;-9223372036854775808;1;9223372036854775807
 i64|intorev	3	9223372036854775807;1;-9223372036854775808;9223372036854775807
 i64|intomax	3	Some(9223372036854775807)
@@ -17318,6 +17359,8 @@ i64|fromslice	3	[9223372036854775807, -9223372036854775808, 1, 92233720368547758
 i64|fromfilter	3	[-9223372036854775808] 4
 i64|fromvec	3	[9223372036854775807, -9223372036854775808, 1, 9223372036854775807] 4
 i64|fromadvanced	3	[-9223372036854775808, 1, 9223372036854775807] 4
+i64|inplace	3	[-9223372036854775808, 1, 9223372036854775807] 11
+i64|inplacezip	3	[9223372036854775807, -9223372036854775808, 1, 9223372036854775807] 8 [9223372036854775807] 8
 i64|chainvec	3	9223372036854775807;-9223372036854775808;1;9223372036854775807;9223372036854775807;-9223372036854775808;1;9223372036854775807
 i64|zipslice	3	0;0;0;0
 i64|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -17330,6 +17373,7 @@ i64|extendhint	3	[1, 2, 9223372036854775807, -9223372036854775808, 1, 9223372036
 i64|dequeextend	3	([2, 3], [4]) 3 | ([2, 3, 4, 9223372036854775807, -9223372036854775808, 1], [9223372036854775807]) 7 | ([2, 3, 4, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807], []) 14 | ([2, 3, 4, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, -9223372036854775808, 1], [9223372036854775807]) 14 | ([2, 3, 4, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807], []) 28 | ([2, 3, 4, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807, 9223372036854775807, -9223372036854775808, 1, 9223372036854775807], []) 28
 i64|dequeearly	3	([1, 2, 3, -9223372036854775808, 1, 9223372036854775807], []) 8
 i64|dequefrom	3	([9223372036854775807, -9223372036854775808, 1, 9223372036854775807], []) 4 | ([9223372036854775807, -9223372036854775808, 1, 9223372036854775807], []) 4 | ([9223372036854775807, -9223372036854775808, 1, 9223372036854775807], []) 4 | ([-9223372036854775808, 1, 9223372036854775807], []) 9 | ([9223372036854775807, -9223372036854775808, 1, 9223372036854775807], []) 8
+i64|inplacecross	3	[9.223372036854776e18, -9.223372036854776e18, 1.0, 9.223372036854776e18] 9
 isize|ends	0	None None None -9223372036854775808..-9223372036854775808
 isize|nth0	0	None -9223372036854775808..-9223372036854775808
 isize|nth2	0	None -9223372036854775808..-9223372036854775808
@@ -21540,6 +21584,8 @@ isize|fromslice	0	[] 0
 isize|fromfilter	0	[] 0
 isize|fromvec	0	[] 0
 isize|fromadvanced	0	[] 6
+isize|inplace	0	[] 7
+isize|inplacezip	0	[] 4 [] 4
 isize|chainvec	0	
 isize|zipslice	0	
 isize|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -21568,6 +21614,8 @@ isize|fromslice	1	[5] 1
 isize|fromfilter	1	[] 0
 isize|fromvec	1	[5] 1
 isize|fromadvanced	1	[] 0
+isize|inplace	1	[] 8
+isize|inplacezip	1	[5] 4 [5] 4
 isize|chainvec	1	5;5
 isize|zipslice	1	0
 isize|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -21596,6 +21644,8 @@ isize|fromslice	2	[3, 1, 2, 2] 4
 isize|fromfilter	2	[2, 2] 4
 isize|fromvec	2	[3, 1, 2, 2] 4
 isize|fromadvanced	2	[1, 2, 2] 4
+isize|inplace	2	[1, 2, 2] 11
+isize|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 isize|chainvec	2	3;1;2;2;3;1;2;2
 isize|zipslice	2	0;0;0;0
 isize|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -21624,6 +21674,8 @@ isize|fromslice	3	[9223372036854775807, -9223372036854775808, 1, 922337203685477
 isize|fromfilter	3	[-9223372036854775808] 4
 isize|fromvec	3	[9223372036854775807, -9223372036854775808, 1, 9223372036854775807] 4
 isize|fromadvanced	3	[-9223372036854775808, 1, 9223372036854775807] 4
+isize|inplace	3	[-9223372036854775808, 1, 9223372036854775807] 11
+isize|inplacezip	3	[9223372036854775807, -9223372036854775808, 1, 9223372036854775807] 8 [9223372036854775807] 8
 isize|chainvec	3	9223372036854775807;-9223372036854775808;1;9223372036854775807;9223372036854775807;-9223372036854775808;1;9223372036854775807
 isize|zipslice	3	0;0;0;0
 isize|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -23232,6 +23284,8 @@ u8|fromslice	0	[] 0
 u8|fromfilter	0	[] 0
 u8|fromvec	0	[] 0
 u8|fromadvanced	0	[] 8
+u8|inplace	0	[] 8
+u8|inplacezip	0	[] 8 [] 8
 u8|chainvec	0	
 u8|zipslice	0	
 u8|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -23260,6 +23314,8 @@ u8|fromslice	1	[5] 1
 u8|fromfilter	1	[] 0
 u8|fromvec	1	[5] 1
 u8|fromadvanced	1	[] 0
+u8|inplace	1	[] 8
+u8|inplacezip	1	[5] 8 [5] 8
 u8|chainvec	1	5;5
 u8|zipslice	1	0
 u8|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -23288,6 +23344,8 @@ u8|fromslice	2	[3, 1, 2, 2] 4
 u8|fromfilter	2	[2, 2] 8
 u8|fromvec	2	[3, 1, 2, 2] 4
 u8|fromadvanced	2	[1, 2, 2] 8
+u8|inplace	2	[1, 2, 2] 11
+u8|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 u8|chainvec	2	3;1;2;2;3;1;2;2
 u8|zipslice	2	0;0;0;0
 u8|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -23316,6 +23374,8 @@ u8|fromslice	3	[255, 0, 1, 255] 4
 u8|fromfilter	3	[0] 8
 u8|fromvec	3	[255, 0, 1, 255] 4
 u8|fromadvanced	3	[0, 1, 255] 8
+u8|inplace	3	[0, 1, 255] 11
+u8|inplacezip	3	[255, 0, 1, 255] 8 [255] 8
 u8|chainvec	3	255;0;1;255;255;0;1;255
 u8|zipslice	3	0;0;0;0
 u8|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -24924,6 +24984,8 @@ u16|fromslice	0	[] 0
 u16|fromfilter	0	[] 0
 u16|fromvec	0	[] 0
 u16|fromadvanced	0	[] 6
+u16|inplace	0	[] 7
+u16|inplacezip	0	[] 4 [] 4
 u16|chainvec	0	
 u16|zipslice	0	
 u16|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -24952,6 +25014,8 @@ u16|fromslice	1	[5] 1
 u16|fromfilter	1	[] 0
 u16|fromvec	1	[5] 1
 u16|fromadvanced	1	[] 0
+u16|inplace	1	[] 8
+u16|inplacezip	1	[5] 4 [5] 4
 u16|chainvec	1	5;5
 u16|zipslice	1	0
 u16|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -24980,6 +25044,8 @@ u16|fromslice	2	[3, 1, 2, 2] 4
 u16|fromfilter	2	[2, 2] 4
 u16|fromvec	2	[3, 1, 2, 2] 4
 u16|fromadvanced	2	[1, 2, 2] 4
+u16|inplace	2	[1, 2, 2] 11
+u16|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 u16|chainvec	2	3;1;2;2;3;1;2;2
 u16|zipslice	2	0;0;0;0
 u16|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -25008,6 +25074,8 @@ u16|fromslice	3	[65535, 0, 1, 65535] 4
 u16|fromfilter	3	[0] 4
 u16|fromvec	3	[65535, 0, 1, 65535] 4
 u16|fromadvanced	3	[0, 1, 65535] 4
+u16|inplace	3	[0, 1, 65535] 11
+u16|inplacezip	3	[65535, 0, 1, 65535] 8 [65535] 8
 u16|chainvec	3	65535;0;1;65535;65535;0;1;65535
 u16|zipslice	3	0;0;0;0
 u16|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -26580,6 +26648,8 @@ u32|fromslice	0	[] 0
 u32|fromfilter	0	[] 0
 u32|fromvec	0	[] 0
 u32|fromadvanced	0	[] 6
+u32|inplace	0	[] 7
+u32|inplacezip	0	[] 4 [] 4
 u32|chainvec	0	
 u32|zipslice	0	
 u32|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -26592,6 +26662,7 @@ u32|extendhint	0	[1, 2] 2 2 2 2
 u32|dequeextend	0	([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3 | ([2, 3], [4]) 3
 u32|dequeearly	0	([1, 2, 3], []) 4
 u32|dequefrom	0	([], []) 0 | ([], []) 0 | ([], []) 0 | ([], []) 5 | ([], []) 4
+u32|inplacecross	0	[] 5
 u32|into	1	5
 u32|intorev	1	5
 u32|intomax	1	Some(5)
@@ -26608,6 +26679,8 @@ u32|fromslice	1	[5] 1
 u32|fromfilter	1	[] 0
 u32|fromvec	1	[5] 1
 u32|fromadvanced	1	[] 0
+u32|inplace	1	[] 8
+u32|inplacezip	1	[5] 4 [5] 4
 u32|chainvec	1	5;5
 u32|zipslice	1	0
 u32|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -26620,6 +26693,7 @@ u32|extendhint	1	[1, 2, 5, 5, 5] 4 4 8 8
 u32|dequeextend	1	([2, 3], [4]) 3 | ([2, 3, 4, 5], []) 6 | ([2, 3, 4, 5, 5], []) 6 | ([2, 3, 4, 5, 5], []) 6 | ([2, 3, 4, 5, 5], [5]) 6 | ([2, 3, 4, 5, 5, 5, 5], []) 12
 u32|dequeearly	1	([1, 2, 3], []) 4
 u32|dequefrom	1	([5], []) 1 | ([5], []) 4 | ([5], []) 1 | ([], []) 6 | ([5], []) 4
+u32|inplacecross	1	[5] 6
 u32|into	2	3;1;2;2
 u32|intorev	2	2;2;1;3
 u32|intomax	2	Some(3)
@@ -26636,6 +26710,8 @@ u32|fromslice	2	[3, 1, 2, 2] 4
 u32|fromfilter	2	[2, 2] 4
 u32|fromvec	2	[3, 1, 2, 2] 4
 u32|fromadvanced	2	[1, 2, 2] 4
+u32|inplace	2	[1, 2, 2] 11
+u32|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 u32|chainvec	2	3;1;2;2;3;1;2;2
 u32|zipslice	2	0;0;0;0
 u32|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -26648,6 +26724,7 @@ u32|extendhint	2	[1, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2] 8 
 u32|dequeextend	2	([2, 3], [4]) 3 | ([2, 3, 4, 3, 1, 2], [2]) 7 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2], []) 14 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2], [2]) 14 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2], []) 28 | ([2, 3, 4, 3, 1, 2, 2, 3, 1, 2, 2, 1, 2, 2, 3, 1, 2, 2, 3, 1, 2, 2], []) 28
 u32|dequeearly	2	([1, 2, 3, 1, 2, 2], []) 8
 u32|dequefrom	2	([3, 1, 2, 2], []) 4 | ([3, 1, 2, 2], []) 4 | ([3, 1, 2, 2], []) 4 | ([1, 2, 2], []) 9 | ([3, 1, 2, 2], []) 8
+u32|inplacecross	2	[3, 1, 2, 2] 9
 u32|into	3	4294967295;0;1;4294967295
 u32|intorev	3	4294967295;1;0;4294967295
 u32|intomax	3	Some(4294967295)
@@ -26664,6 +26741,8 @@ u32|fromslice	3	[4294967295, 0, 1, 4294967295] 4
 u32|fromfilter	3	[0] 4
 u32|fromvec	3	[4294967295, 0, 1, 4294967295] 4
 u32|fromadvanced	3	[0, 1, 4294967295] 4
+u32|inplace	3	[0, 1, 4294967295] 11
+u32|inplacezip	3	[4294967295, 0, 1, 4294967295] 8 [4294967295] 8
 u32|chainvec	3	4294967295;0;1;4294967295;4294967295;0;1;4294967295
 u32|zipslice	3	0;0;0;0
 u32|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -26676,6 +26755,7 @@ u32|extendhint	3	[1, 2, 4294967295, 0, 1, 4294967295, 0, 1, 4294967295, 42949672
 u32|dequeextend	3	([2, 3], [4]) 3 | ([2, 3, 4, 4294967295, 0, 1], [4294967295]) 7 | ([2, 3, 4, 4294967295, 0, 1, 4294967295, 4294967295, 0, 1, 4294967295], []) 14 | ([2, 3, 4, 4294967295, 0, 1, 4294967295, 4294967295, 0, 1, 4294967295, 0, 1], [4294967295]) 14 | ([2, 3, 4, 4294967295, 0, 1, 4294967295, 4294967295, 0, 1, 4294967295, 0, 1, 4294967295, 4294967295, 0, 1, 4294967295], []) 28 | ([2, 3, 4, 4294967295, 0, 1, 4294967295, 4294967295, 0, 1, 4294967295, 0, 1, 4294967295, 4294967295, 0, 1, 4294967295, 4294967295, 0, 1, 4294967295], []) 28
 u32|dequeearly	3	([1, 2, 3, 0, 1, 4294967295], []) 8
 u32|dequefrom	3	([4294967295, 0, 1, 4294967295], []) 4 | ([4294967295, 0, 1, 4294967295], []) 4 | ([4294967295, 0, 1, 4294967295], []) 4 | ([0, 1, 4294967295], []) 9 | ([4294967295, 0, 1, 4294967295], []) 8
+u32|inplacecross	3	[-1, 0, 1, -1] 9
 u64|ends	0	None None None 0..0
 u64|nth0	0	None 0..0
 u64|nth2	0	None 0..0
@@ -28200,6 +28280,8 @@ u64|fromslice	0	[] 0
 u64|fromfilter	0	[] 0
 u64|fromvec	0	[] 0
 u64|fromadvanced	0	[] 6
+u64|inplace	0	[] 7
+u64|inplacezip	0	[] 4 [] 4
 u64|chainvec	0	
 u64|zipslice	0	
 u64|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -28228,6 +28310,8 @@ u64|fromslice	1	[5] 1
 u64|fromfilter	1	[] 0
 u64|fromvec	1	[5] 1
 u64|fromadvanced	1	[] 0
+u64|inplace	1	[] 8
+u64|inplacezip	1	[5] 4 [5] 4
 u64|chainvec	1	5;5
 u64|zipslice	1	0
 u64|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -28256,6 +28340,8 @@ u64|fromslice	2	[3, 1, 2, 2] 4
 u64|fromfilter	2	[2, 2] 4
 u64|fromvec	2	[3, 1, 2, 2] 4
 u64|fromadvanced	2	[1, 2, 2] 4
+u64|inplace	2	[1, 2, 2] 11
+u64|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 u64|chainvec	2	3;1;2;2;3;1;2;2
 u64|zipslice	2	0;0;0;0
 u64|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -28284,6 +28370,8 @@ u64|fromslice	3	[18446744073709551615, 0, 1, 18446744073709551615] 4
 u64|fromfilter	3	[0] 4
 u64|fromvec	3	[18446744073709551615, 0, 1, 18446744073709551615] 4
 u64|fromadvanced	3	[0, 1, 18446744073709551615] 4
+u64|inplace	3	[0, 1, 18446744073709551615] 11
+u64|inplacezip	3	[18446744073709551615, 0, 1, 18446744073709551615] 8 [18446744073709551615] 8
 u64|chainvec	3	18446744073709551615;0;1;18446744073709551615;18446744073709551615;0;1;18446744073709551615
 u64|zipslice	3	0;0;0;0
 u64|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -29856,6 +29944,8 @@ usize|fromslice	0	[] 0
 usize|fromfilter	0	[] 0
 usize|fromvec	0	[] 0
 usize|fromadvanced	0	[] 6
+usize|inplace	0	[] 7
+usize|inplacezip	0	[] 4 [] 4
 usize|chainvec	0	
 usize|zipslice	0	
 usize|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
@@ -29884,6 +29974,8 @@ usize|fromslice	1	[5] 1
 usize|fromfilter	1	[] 0
 usize|fromvec	1	[5] 1
 usize|fromadvanced	1	[] 0
+usize|inplace	1	[] 8
+usize|inplacezip	1	[5] 4 [5] 4
 usize|chainvec	1	5;5
 usize|zipslice	1	0
 usize|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
@@ -29912,6 +30004,8 @@ usize|fromslice	2	[3, 1, 2, 2] 4
 usize|fromfilter	2	[2, 2] 4
 usize|fromvec	2	[3, 1, 2, 2] 4
 usize|fromadvanced	2	[1, 2, 2] 4
+usize|inplace	2	[1, 2, 2] 11
+usize|inplacezip	2	[3, 1, 2, 2] 8 [3] 8
 usize|chainvec	2	3;1;2;2;3;1;2;2
 usize|zipslice	2	0;0;0;0
 usize|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
@@ -29940,6 +30034,8 @@ usize|fromslice	3	[18446744073709551615, 0, 1, 18446744073709551615] 4
 usize|fromfilter	3	[0] 4
 usize|fromvec	3	[18446744073709551615, 0, 1, 18446744073709551615] 4
 usize|fromadvanced	3	[0, 1, 18446744073709551615] 4
+usize|inplace	3	[0, 1, 18446744073709551615] 11
+usize|inplacezip	3	[18446744073709551615, 0, 1, 18446744073709551615] 8 [18446744073709551615] 8
 usize|chainvec	3	18446744073709551615;0;1;18446744073709551615;18446744073709551615;0;1;18446744073709551615
 usize|zipslice	3	0;0;0;0
 usize|slicecmp	3	Some(Equal) Some(Greater) Some(Less) true false false true false
@@ -29965,6 +30061,8 @@ f32|vecdefault	0	[] 0
 f32|fromslice	0	[] 0
 f32|fromvec	0	[] 0
 f32|fromadvanced	0	[] 6
+f32|inplace	0	[] 7
+f32|inplacezip	0	[] 4 [] 4
 f32|chainvec	0	
 f32|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
 f32|intocmp	0	Some(Equal) true true
@@ -29974,6 +30072,7 @@ f32|extendhint	0	[1.0, 2.0] 2 2 2 2
 f32|dequeextend	0	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3
 f32|dequeearly	0	([1.0, 2.0, 3.0], []) 4
 f32|dequefrom	0	([], []) 0 | ([], []) 0 | ([], []) 0 | ([], []) 5 | ([], []) 4
+f32|inplacecross	0	[] 5
 f32|into	1	5.0
 f32|intorev	1	5.0
 f32|intomid	1	Some(5.0) None 0
@@ -29987,6 +30086,8 @@ f32|vecdefault	1	[] 0
 f32|fromslice	1	[5.0] 1
 f32|fromvec	1	[5.0] 1
 f32|fromadvanced	1	[] 0
+f32|inplace	1	[] 8
+f32|inplacezip	1	[5.0] 4 [5.0] 4
 f32|chainvec	1	5.0;5.0
 f32|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
 f32|intocmp	1	Some(Equal) true true
@@ -29996,6 +30097,7 @@ f32|extendhint	1	[1.0, 2.0, 5.0, 5.0, 5.0] 4 4 8 8
 f32|dequeextend	1	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0, 4.0, 5.0], []) 6 | ([2.0, 3.0, 4.0, 5.0, 5.0], []) 6 | ([2.0, 3.0, 4.0, 5.0, 5.0], []) 6 | ([2.0, 3.0, 4.0, 5.0, 5.0], [5.0]) 6 | ([2.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0], []) 12
 f32|dequeearly	1	([1.0, 2.0, 3.0], []) 4
 f32|dequefrom	1	([5.0], []) 1 | ([5.0], []) 4 | ([5.0], []) 1 | ([], []) 6 | ([5.0], []) 4
+f32|inplacecross	1	[5] 6
 f32|into	2	3.0;1.0;2.0;2.0
 f32|intorev	2	2.0;2.0;1.0;3.0
 f32|intomid	2	Some(3.0) Some(2.0) 2
@@ -30009,6 +30111,8 @@ f32|vecdefault	2	[] 0
 f32|fromslice	2	[3.0, 1.0, 2.0, 2.0] 4
 f32|fromvec	2	[3.0, 1.0, 2.0, 2.0] 4
 f32|fromadvanced	2	[1.0, 2.0, 2.0] 4
+f32|inplace	2	[1.0, 2.0, 2.0] 11
+f32|inplacezip	2	[3.0, 1.0, 2.0, 2.0] 8 [3.0] 8
 f32|chainvec	2	3.0;1.0;2.0;2.0;3.0;1.0;2.0;2.0
 f32|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
 f32|intocmp	2	Some(Greater) true false
@@ -30018,6 +30122,7 @@ f32|extendhint	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.
 f32|dequeextend	2	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0], [2.0]) 7 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0], []) 14 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0, 1.0, 2.0], [2.0]) 14 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0], []) 28 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0], []) 28
 f32|dequeearly	2	([1.0, 2.0, 3.0, 1.0, 2.0, 2.0], []) 8
 f32|dequefrom	2	([3.0, 1.0, 2.0, 2.0], []) 4 | ([3.0, 1.0, 2.0, 2.0], []) 4 | ([3.0, 1.0, 2.0, 2.0], []) 4 | ([1.0, 2.0, 2.0], []) 9 | ([3.0, 1.0, 2.0, 2.0], []) 8
+f32|inplacecross	2	[3, 1, 2, 2] 9
 f32|into	3	1.5;NaN;-0.0;2.5
 f32|intorev	3	2.5;-0.0;NaN;1.5
 f32|intomid	3	Some(1.5) Some(2.5) 2
@@ -30031,6 +30136,8 @@ f32|vecdefault	3	[] 0
 f32|fromslice	3	[1.5, NaN, -0.0, 2.5] 4
 f32|fromvec	3	[1.5, NaN, -0.0, 2.5] 4
 f32|fromadvanced	3	[NaN, -0.0, 2.5] 4
+f32|inplace	3	[NaN, -0.0, 2.5] 11
+f32|inplacezip	3	[1.5, NaN, -0.0, 2.5] 8 [1.5] 8
 f32|chainvec	3	1.5;NaN;-0.0;2.5;1.5;NaN;-0.0;2.5
 f32|slicecmp	3	None None Some(Less) true false false false false
 f32|intocmp	3	Some(Less) false false
@@ -30040,6 +30147,7 @@ f32|extendhint	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0,
 f32|dequeextend	3	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0], [2.5]) 7 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5], []) 14 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5, NaN, -0.0], [2.5]) 14 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5], []) 28 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5], []) 28
 f32|dequeearly	3	([1.0, 2.0, 3.0, NaN, -0.0, 2.5], []) 8
 f32|dequefrom	3	([1.5, NaN, -0.0, 2.5], []) 4 | ([1.5, NaN, -0.0, 2.5], []) 4 | ([1.5, NaN, -0.0, 2.5], []) 4 | ([NaN, -0.0, 2.5], []) 9 | ([1.5, NaN, -0.0, 2.5], []) 8
+f32|inplacecross	3	[1, 0, 0, 2] 9
 f32|into	4	-0.0;0.0
 f32|intorev	4	0.0;-0.0
 f32|intomid	4	Some(-0.0) Some(0.0) 0
@@ -30053,6 +30161,8 @@ f32|vecdefault	4	[] 0
 f32|fromslice	4	[-0.0, 0.0] 2
 f32|fromvec	4	[-0.0, 0.0] 2
 f32|fromadvanced	4	[0.0] 4
+f32|inplace	4	[0.0] 9
+f32|inplacezip	4	[-0.0, 0.0] 5 [-0.0] 4
 f32|chainvec	4	-0.0;0.0;-0.0;0.0
 f32|slicecmp	4	Some(Equal) Some(Greater) Some(Equal) false false false true true
 f32|intocmp	4	Some(Equal) true true
@@ -30062,6 +30172,7 @@ f32|extendhint	4	[1.0, 2.0, -0.0, 0.0, 0.0, -0.0, 0.0, -0.0, 0.0, 0.0] 4 8 16 16
 f32|dequeextend	4	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0, 4.0, -0.0, 0.0], []) 6 | ([2.0, 3.0, 4.0, -0.0, 0.0, -0.0, 0.0], []) 12 | ([2.0, 3.0, 4.0, -0.0, 0.0, -0.0, 0.0, 0.0], []) 12 | ([2.0, 3.0, 4.0, -0.0, 0.0, -0.0, 0.0, 0.0, -0.0, 0.0], []) 12 | ([2.0, 3.0, 4.0, -0.0, 0.0, -0.0, 0.0, 0.0, -0.0, 0.0, -0.0], [0.0]) 12
 f32|dequeearly	4	([1.0, 2.0, 3.0, 0.0], []) 4
 f32|dequefrom	4	([-0.0, 0.0], []) 2 | ([-0.0, 0.0], []) 4 | ([-0.0, 0.0], []) 2 | ([0.0], []) 7 | ([-0.0, 0.0], []) 4
+f32|inplacecross	4	[0, 0] 7
 f64|into	0	
 f64|intorev	0	
 f64|intomid	0	None None 0
@@ -30075,6 +30186,8 @@ f64|vecdefault	0	[] 0
 f64|fromslice	0	[] 0
 f64|fromvec	0	[] 0
 f64|fromadvanced	0	[] 6
+f64|inplace	0	[] 7
+f64|inplacezip	0	[] 4 [] 4
 f64|chainvec	0	
 f64|slicecmp	0	Some(Equal) Some(Equal) Some(Equal) false true false true true
 f64|intocmp	0	Some(Equal) true true
@@ -30084,6 +30197,7 @@ f64|extendhint	0	[1.0, 2.0] 2 2 2 2
 f64|dequeextend	0	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0], [4.0]) 3
 f64|dequeearly	0	([1.0, 2.0, 3.0], []) 4
 f64|dequefrom	0	([], []) 0 | ([], []) 0 | ([], []) 0 | ([], []) 5 | ([], []) 4
+f64|inplacecross	0	[] 5
 f64|into	1	5.0
 f64|intorev	1	5.0
 f64|intomid	1	Some(5.0) None 0
@@ -30097,6 +30211,8 @@ f64|vecdefault	1	[] 0
 f64|fromslice	1	[5.0] 1
 f64|fromvec	1	[5.0] 1
 f64|fromadvanced	1	[] 0
+f64|inplace	1	[] 8
+f64|inplacezip	1	[5.0] 4 [5.0] 4
 f64|chainvec	1	5.0;5.0
 f64|slicecmp	1	Some(Equal) Some(Greater) Some(Equal) false false false true true
 f64|intocmp	1	Some(Equal) true true
@@ -30106,6 +30222,7 @@ f64|extendhint	1	[1.0, 2.0, 5.0, 5.0, 5.0] 4 4 8 8
 f64|dequeextend	1	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0, 4.0, 5.0], []) 6 | ([2.0, 3.0, 4.0, 5.0, 5.0], []) 6 | ([2.0, 3.0, 4.0, 5.0, 5.0], []) 6 | ([2.0, 3.0, 4.0, 5.0, 5.0], [5.0]) 6 | ([2.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0], []) 12
 f64|dequeearly	1	([1.0, 2.0, 3.0], []) 4
 f64|dequefrom	1	([5.0], []) 1 | ([5.0], []) 4 | ([5.0], []) 1 | ([], []) 6 | ([5.0], []) 4
+f64|inplacecross	1	[5] 6
 f64|into	2	3.0;1.0;2.0;2.0
 f64|intorev	2	2.0;2.0;1.0;3.0
 f64|intomid	2	Some(3.0) Some(2.0) 2
@@ -30119,6 +30236,8 @@ f64|vecdefault	2	[] 0
 f64|fromslice	2	[3.0, 1.0, 2.0, 2.0] 4
 f64|fromvec	2	[3.0, 1.0, 2.0, 2.0] 4
 f64|fromadvanced	2	[1.0, 2.0, 2.0] 4
+f64|inplace	2	[1.0, 2.0, 2.0] 11
+f64|inplacezip	2	[3.0, 1.0, 2.0, 2.0] 8 [3.0] 8
 f64|chainvec	2	3.0;1.0;2.0;2.0;3.0;1.0;2.0;2.0
 f64|slicecmp	2	Some(Equal) Some(Greater) Some(Greater) false false true true false
 f64|intocmp	2	Some(Greater) true false
@@ -30128,6 +30247,7 @@ f64|extendhint	2	[1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.
 f64|dequeextend	2	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0], [2.0]) 7 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0], []) 14 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0, 1.0, 2.0], [2.0]) 14 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0], []) 28 | ([2.0, 3.0, 4.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 2.0], []) 28
 f64|dequeearly	2	([1.0, 2.0, 3.0, 1.0, 2.0, 2.0], []) 8
 f64|dequefrom	2	([3.0, 1.0, 2.0, 2.0], []) 4 | ([3.0, 1.0, 2.0, 2.0], []) 4 | ([3.0, 1.0, 2.0, 2.0], []) 4 | ([1.0, 2.0, 2.0], []) 9 | ([3.0, 1.0, 2.0, 2.0], []) 8
+f64|inplacecross	2	[3, 1, 2, 2] 9
 f64|into	3	1.5;NaN;-0.0;2.5
 f64|intorev	3	2.5;-0.0;NaN;1.5
 f64|intomid	3	Some(1.5) Some(2.5) 2
@@ -30141,6 +30261,8 @@ f64|vecdefault	3	[] 0
 f64|fromslice	3	[1.5, NaN, -0.0, 2.5] 4
 f64|fromvec	3	[1.5, NaN, -0.0, 2.5] 4
 f64|fromadvanced	3	[NaN, -0.0, 2.5] 4
+f64|inplace	3	[NaN, -0.0, 2.5] 11
+f64|inplacezip	3	[1.5, NaN, -0.0, 2.5] 8 [1.5] 8
 f64|chainvec	3	1.5;NaN;-0.0;2.5;1.5;NaN;-0.0;2.5
 f64|slicecmp	3	None None Some(Less) true false false false false
 f64|intocmp	3	Some(Less) false false
@@ -30150,6 +30272,7 @@ f64|extendhint	3	[1.0, 2.0, 1.5, NaN, -0.0, 2.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0,
 f64|dequeextend	3	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0], [2.5]) 7 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5], []) 14 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5, NaN, -0.0], [2.5]) 14 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5], []) 28 | ([2.0, 3.0, 4.0, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5, 1.5, NaN, -0.0, 2.5], []) 28
 f64|dequeearly	3	([1.0, 2.0, 3.0, NaN, -0.0, 2.5], []) 8
 f64|dequefrom	3	([1.5, NaN, -0.0, 2.5], []) 4 | ([1.5, NaN, -0.0, 2.5], []) 4 | ([1.5, NaN, -0.0, 2.5], []) 4 | ([NaN, -0.0, 2.5], []) 9 | ([1.5, NaN, -0.0, 2.5], []) 8
+f64|inplacecross	3	[1, 0, 0, 2] 9
 f64|into	4	-0.0;0.0
 f64|intorev	4	0.0;-0.0
 f64|intomid	4	Some(-0.0) Some(0.0) 0
@@ -30163,6 +30286,8 @@ f64|vecdefault	4	[] 0
 f64|fromslice	4	[-0.0, 0.0] 2
 f64|fromvec	4	[-0.0, 0.0] 2
 f64|fromadvanced	4	[0.0] 4
+f64|inplace	4	[0.0] 9
+f64|inplacezip	4	[-0.0, 0.0] 5 [-0.0] 4
 f64|chainvec	4	-0.0;0.0;-0.0;0.0
 f64|slicecmp	4	Some(Equal) Some(Greater) Some(Equal) false false false true true
 f64|intocmp	4	Some(Equal) true true
@@ -30172,3 +30297,4 @@ f64|extendhint	4	[1.0, 2.0, -0.0, 0.0, 0.0, -0.0, 0.0, -0.0, 0.0, 0.0] 4 8 16 16
 f64|dequeextend	4	([2.0, 3.0], [4.0]) 3 | ([2.0, 3.0, 4.0, -0.0, 0.0], []) 6 | ([2.0, 3.0, 4.0, -0.0, 0.0, -0.0, 0.0], []) 12 | ([2.0, 3.0, 4.0, -0.0, 0.0, -0.0, 0.0, 0.0], []) 12 | ([2.0, 3.0, 4.0, -0.0, 0.0, -0.0, 0.0, 0.0, -0.0, 0.0], []) 12 | ([2.0, 3.0, 4.0, -0.0, 0.0, -0.0, 0.0, 0.0, -0.0, 0.0, -0.0], [0.0]) 12
 f64|dequeearly	4	([1.0, 2.0, 3.0, 0.0], []) 4
 f64|dequefrom	4	([-0.0, 0.0], []) 2 | ([-0.0, 0.0], []) 4 | ([-0.0, 0.0], []) 2 | ([0.0], []) 7 | ([-0.0, 0.0], []) 4
+f64|inplacecross	4	[0, 0] 7
