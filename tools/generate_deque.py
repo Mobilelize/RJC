@@ -618,6 +618,7 @@ def members(items, rules, t):
 
 def deque_class(t, group):
     import generate_vec
+    import generate_sources
     name, c = class_name(t), t.carrier
     return f"""{families.HEADER}package dev.rjc.rust;
 
@@ -725,7 +726,7 @@ public final class {name}{walks.into_clause("VecDeque", t)} {{
         return text.append(']').toString();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group)}{generate_sources.deque_members(t)}}}
 """
 
 

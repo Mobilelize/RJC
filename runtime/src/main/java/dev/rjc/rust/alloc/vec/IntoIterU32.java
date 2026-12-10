@@ -6,6 +6,8 @@ import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.DoubleEndedIterator;
 import dev.rjc.rust.core.iter.IntoIterator;
 import dev.rjc.rust.core.iter.Iterator;
+import dev.rjc.rust.primitive.SliceMutU32;
+import dev.rjc.rust.primitive.SliceU32;
 import dev.rjc.rust.primitive.Tuple2;
 import dev.rjc.rust.primitive.U32;
 import dev.rjc.rust.core.option.Option;
@@ -57,6 +59,30 @@ public final class IntoIterU32 implements DoubleEndedIterator<Integer, IntoIterU
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return true;
+    }
+
+    /**
+     * {@code alloc::vec::IntoIter::as_slice} for {@code IntoIter<u32>}.
+     */
+    @Rust(value = "alloc::vec::IntoIter::as_slice", part = "IntoIter<u32>")
+    public SliceU32 asSlice() {
+        return new SliceU32(data, start, end - start);
+    }
+
+    /**
+     * {@code alloc::vec::IntoIter::as_mut_slice} for {@code IntoIter<u32>}.
+     */
+    @Rust(value = "alloc::vec::IntoIter::as_mut_slice", part = "IntoIter<u32>")
+    public SliceMutU32 asMutSlice() {
+        return new SliceMutU32(data, start, end - start);
+    }
+
+    /**
+     * Rust's crate-private {@code forget_remaining_elements} (vec/into_iter.rs 163): the elements left
+     * now belong to whatever took the buffer, as in VecDeque's from_iter. Not a Rust function.
+     */
+    public void forgetRemainingElements() {
+        start = end;
     }
 
     /**

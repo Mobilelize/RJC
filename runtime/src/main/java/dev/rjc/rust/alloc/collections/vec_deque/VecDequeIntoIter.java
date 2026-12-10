@@ -18,10 +18,18 @@ import dev.rjc.upstream.Rust;
 @Rust(value = "alloc::collections::vec_deque::IntoIter", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class VecDequeIntoIter<T> implements DoubleEndedIterator<T, VecDequeIntoIter<T>> {
     private final Ends<T> ends;
+    private final Object origin;
 
     /** The iterator over the given ends. Not a Rust function. */
     public VecDequeIntoIter(Ends<T> ends) {
         this.ends = ends;
+        this.origin = null;
+    }
+
+    /** The iterator over the given ends, which take the items of the given collection. Not a Rust function. */
+    public VecDequeIntoIter(Ends<T> ends, Object origin) {
+        this.ends = ends;
+        this.origin = origin;
     }
 
     /**
@@ -63,5 +71,13 @@ public final class VecDequeIntoIter<T> implements DoubleEndedIterator<T, VecDequ
     /** Whether Rust's {@code core::iter::TrustedLen} holds for this iterator. Not a Rust function. */
     @Override public boolean trustedLen() {
         return true;
+    }
+
+    /**
+     * The collection Rust's iterator is made of, which Rust's {@code from_iter} takes back as it
+     * stands; null if the iterator was made over ends alone. Not a Rust function.
+     */
+    public Object origin() {
+        return origin;
     }
 }

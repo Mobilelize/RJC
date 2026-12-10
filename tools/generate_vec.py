@@ -984,7 +984,7 @@ public final class {STRING_CLASS} {{
         return asStr();
     }}
 
-{chr(10).join(member.java() for member in group)}}}
+{chr(10).join(member.java() for member in group)}{generate_sources.string_members()}}}
 """
 
 

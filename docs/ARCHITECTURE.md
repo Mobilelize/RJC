@@ -528,6 +528,45 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-01 — VecDeque and String extend and from_iter; a VecDeque IntoIter keeps its deque
+
+Implemented 2026-12-10, in `tools/generate_sources.py`, `tools/generate_deque.py`,
+`tools/generate_vec.py`, `tools/generate_walks.py` and `Ends.popping`.
+
+- **`VecDeque::extend`** (vec_deque/spec_extend.rs): a TrustedLen iterator reserves its length once
+  and panics "capacity overflow" without an upper bound; `vec::IntoIter` and `slice::Iter`, which
+  Rust specializes, reserve the same. Any other iterator reserves `lower + 1` of size_hint at its
+  first item and at each item taken while the deque is full. Unlike Vec's `extend_desugared`, the
+  first reservation happens even when the deque has room. With an exact lower bound both rules
+  reserve up to the final length, so the capacity is the same; a test grows a deque that has room.
+- **`VecDeque::from_iter`** (vec_deque/spec_from_iter.rs):
+  - A vec `IntoIter` gives its buffer as it stands, the head where the remaining elements start
+    (`into_vecdeque`, vec/into_iter.rs 171-194; `from_contiguous_raw_parts_in`, mod.rs 870-888).
+  - A VecDeque `IntoIter` gives back its deque, capacity and head unchanged.
+  - Any other iterator is collected by Vec's `from_iter`, whose buffer becomes the deque's with head
+    0 (`From<Vec>`, mod.rs 3739-3753).
+- **A VecDeque `IntoIter` keeps its deque:** Rust's struct is `IntoIter { inner: VecDeque }` and its
+  `next` is `pop_front`. The Java iterator now pops a deque object of its own through
+  `Ends.popping`, a sequence counted by the collection's length, and `origin()` gives that deque to
+  `from_iter`. `origin()` is not a Rust function.
+- **`vec::IntoIter::as_slice` and `as_mut_slice`** (stable since 1.15) are provided; the deque reads
+  the buffer through `as_slice`. `forgetRemainingElements()` mirrors Rust's crate-private
+  `forget_remaining_elements` and is not a Rust function.
+- **String:** `Extend<char>` reserves the lower bound once and pushes (string.rs 2467-2486);
+  `Extend<&str>` and `Extend<String>` push each. `FromIterator<char>` and `<&str>` start from
+  `String::new`; `FromIterator<String>` returns the first string with the rest appended, as Rust
+  moves it. Java cannot overload on the item type (the erasures are equal), so each implementation
+  has its own name: `extend`/`fromIter` (char, and `&char`, which is the same Java item),
+  `extendStr`/`fromIterStr`, `extendString`/`fromIterString`. Each declaration's `@Rust` names the
+  implementation in `instance`.
+- **Not provided:** `Extend` and `FromIterator` of `Box<str>`, `Cow<str>` (no Java type yet), and the
+  unstable `ascii::Char` ones. The `[&str; N]` specialization (`push_str_slice`, which reserves the
+  total first) has no Java source: a Java array of strings is not an iterator here.
+- **Tests:** rustc-computed cases for every element type: a deque whose head wraps, extended by
+  TrustedLen and other iterators, a Vec and a slice; `from_iter` through Vec, from an advanced vec
+  `IntoIter` (head kept) and from an advanced VecDeque `IntoIter` (deque kept); String extend and
+  collect of each item type, with capacities. 615,671 rustc cases, all equal; 2,877 items.
+
 ### D-2026-12-09-24 — Vec extend, from_iter and splice with Rust's capacity; TrustedLen as a test
 
 Implemented 2026-12-09, in `tools/generate_iter.py`, `tools/generate_slice.py`,

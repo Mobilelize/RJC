@@ -4,6 +4,8 @@ package dev.rjc.rust.alloc.string;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.alloc.collections.TryReserveError;
 import dev.rjc.rust.alloc.vec.VecU8;
+import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.primitive.SliceU8;
 import dev.rjc.rust.primitive.Tuple0;
@@ -378,5 +380,66 @@ public final class RustString {
         data = new byte[0];
         length = 0;
         return bytes;
+    }
+
+    /**
+     * {@code core::iter::Extend::extend} for {@code String}.
+     */
+    @Rust(value = "core::iter::Extend::extend", part = "String", instance = "Extend<char>", adapted = "a Rust char is an int code point")
+    public <S extends Iterator<Integer, S>> void extend(IntoIterator<Integer, S> iter) {
+        S items = iter.intoIter();
+        reserve(items.sizeHint()._0());
+        for (Option<Integer> item = items.next(); item.isSome(); item = items.next()) push(item.unwrap());
+    }
+
+    /**
+     * {@code core::iter::FromIterator::from_iter} for {@code String}.
+     */
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "String", instance = "FromIterator<char>")
+    public static <S extends Iterator<Integer, S>> RustString fromIter(IntoIterator<Integer, S> iter) {
+        RustString buffer = new RustString(0);
+        buffer.extend(iter);
+        return buffer;
+    }
+
+    /**
+     * {@code core::iter::Extend::extend} for {@code String}.
+     */
+    @Rust(value = "core::iter::Extend::extend", part = "String", instance = "Extend<&str>", adapted = "one Java name for each implementation of the trait: the item type is in the name")
+    public <S extends Iterator<String, S>> void extendStr(IntoIterator<String, S> iter) {
+        S items = iter.intoIter();
+        for (Option<String> item = items.next(); item.isSome(); item = items.next()) pushStr(item.unwrap());
+    }
+
+    /**
+     * {@code core::iter::FromIterator::from_iter} for {@code String}.
+     */
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "String", instance = "FromIterator<&str>", adapted = "one Java name for each implementation of the trait: the item type is in the name")
+    public static <S extends Iterator<String, S>> RustString fromIterStr(IntoIterator<String, S> iter) {
+        RustString buffer = new RustString(0);
+        buffer.extendStr(iter);
+        return buffer;
+    }
+
+    /**
+     * {@code core::iter::Extend::extend} for {@code String}.
+     */
+    @Rust(value = "core::iter::Extend::extend", part = "String", instance = "Extend<String>", adapted = "one Java name for each implementation of the trait: the item type is in the name")
+    public <S extends Iterator<RustString, S>> void extendString(IntoIterator<RustString, S> iter) {
+        S items = iter.intoIter();
+        for (Option<RustString> item = items.next(); item.isSome(); item = items.next()) pushStr(item.unwrap().asStr());
+    }
+
+    /**
+     * {@code core::iter::FromIterator::from_iter} for {@code String}.
+     */
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "String", instance = "FromIterator<String>", adapted = "one Java name for each implementation of the trait: the item type is in the name; the first string is the result, as Rust moves it")
+    public static <S extends Iterator<RustString, S>> RustString fromIterString(IntoIterator<RustString, S> iter) {
+        S items = iter.intoIter();
+        Option<RustString> first = items.next();
+        if (first.isNone()) return new RustString(0);
+        RustString buffer = first.unwrap();
+        buffer.extendString(items);
+        return buffer;
     }
 }

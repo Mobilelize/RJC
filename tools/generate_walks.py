@@ -144,14 +144,21 @@ TRUSTED_LEN = {f"{DEQUE}::{name}" for name in ("Iter", "IterMut", "IntoIter")} \
     | {f"{BMAP}::{name}" for name in ("Iter", "IterMut", "IntoIter", "Keys", "Values", "ValuesMut", "IntoKeys", "IntoValues")} \
     | {f"{BSET}::Iter", f"{BSET}::IntoIter", f"{VEC}::Drain"}
 TRUSTED_RANDOM_ACCESS = {f"{DEQUE}::Iter", f"{DEQUE}::IterMut"}
+# Iterators whose Rust struct is the collection itself, which a function of Rust's takes back:
+# vec_deque::IntoIter { inner: VecDeque } (vec_deque/into_iter.rs 20-33), which VecDeque's from_iter
+# returns as it stands (spec_from_iter.rs 31-37). The Java iterator keeps that collection.
+WRAPPED = {f"{DEQUE}::IntoIter"}
 # How each collection gives up its elements to into_iter. {C} carrier, {X} class.
 INTO_BODIES = {
-    "VecDeque": """{C}[] items = data;
-        int first = head, count = length, capacity = data.length;
+    # Rust's IntoIter holds the deque and pops it at either end (vec_deque/into_iter.rs 43-210).
+    "VecDeque": """var inner = new {X}(0);
+        inner.data = data;
+        inner.head = head;
+        inner.length = length;
         data = new {C}[0];
         head = 0;
         length = 0;
-        return new VecDequeIntoIter<>(Ends.indexed(index -> items[(first + index) % capacity], 0, count));""",
+        return new VecDequeIntoIter<>(Ends.popping(() -> inner.popFront().unwrap(), () -> inner.popBack().unwrap(), () -> inner.length), inner);""",
     "BinaryHeap": """settle();
         {C}[] items = data;
         int count = length;
@@ -260,6 +267,16 @@ def iterator_class(walk):
                               "return SizeHint.of(0, Option.some(upper.getAsLong()));"))
     if walk.path in TRUSTED_LEN:
         methods.append(generate_iter.trust_methods("true", "true" if walk.path in TRUSTED_RANDOM_ACCESS else None).lstrip("\n"))
+    wrapped = walk.path in WRAPPED
+    if wrapped:
+        methods.append("""    /**
+     * The collection Rust's iterator is made of, which Rust's {@code from_iter} takes back as it
+     * stands; null if the iterator was made over ends alone. Not a Rust function.
+     */
+    public Object origin() {
+        return origin;
+    }
+""")
     given = hint == "given"
     field = "\n    private final java.util.function.LongSupplier upper;" if given else ""
     parameter = ", java.util.function.LongSupplier upper" if given else ""
@@ -281,13 +298,19 @@ import dev.rjc.upstream.Rust;
  */
 @Rust(value = "{walk.path}", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class {own} implements {interface}<{item}, {own}> {{
-    private final Ends<{item}> ends;{field}
+    private final Ends<{item}> ends;{field}{"" if not wrapped else chr(10) + "    private final Object origin;"}
 
     /** The iterator over the given ends{" and the upper bound of size_hint" if given else ""}. Not a Rust function. */
     public {walk.java}(Ends<{item}> ends{parameter}) {{
-        this.ends = ends;{statement}
+        this.ends = ends;{statement}{"" if not wrapped else chr(10) + "        this.origin = null;"}
     }}
-
+{"" if not wrapped else f"""
+    /** The iterator over the given ends, which take the items of the given collection. Not a Rust function. */
+    public {walk.java}(Ends<{item}> ends, Object origin) {{
+        this.ends = ends;
+        this.origin = origin;
+    }}
+"""}
 {chr(10).join(methods)}}}
 """
 

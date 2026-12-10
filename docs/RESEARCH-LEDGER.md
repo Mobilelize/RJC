@@ -2723,7 +2723,32 @@ is MIT OR Apache-2.0; no implementation was copied.
   call Rust's own extend and from_iter.
 - **Pending:** in-place collect (in_place_collect.rs: `in_place_collectible` by size and alignment,
   the destination capacity from the source's bytes). Native `fromIter` of a vec `IntoIter` does not
-  reuse the buffer. Other collections' extend (VecDeque, String) still grow as by push.
+  reuse the buffer. Other collections' extend (VecDeque, String): **done** (D-2026-12-10-01).
+
+### VecDeque and String extend and from_iter (2026-12-10)
+
+- **Verified from rust-src 1.94.1:**
+  - alloc/src/collections/vec_deque/spec_extend.rs: the default `spec_extend` takes an item, then
+    `reserve(lower.saturating_add(1))`, pushes, and fills without reserving while
+    `len < capacity`. The TrustedLen impl reserves the upper bound once (panic "capacity overflow"
+    without one). `vec::IntoIter` and `slice::Iter` copy their slice after `reserve(len)`.
+  - vec_deque/spec_from_iter.rs: the default is `Vec::from_iter(..).into()`; `vec::IntoIter` and
+    VecDeque `IntoIter` use `into_vecdeque`. vec/into_iter.rs 171-194 (`head = ptr - buf`,
+    capacity kept), vec_deque/into_iter.rs 30-33 (the inner deque), mod.rs 870-888
+    (`from_contiguous_raw_parts_in`), 3739-3753 (`From<Vec>`: head 0, buffer kept).
+  - vec_deque/spec_extend.rs also has `SpecExtendFront` for `extend_front`, which is unstable
+    (`deque_extend_front`): not provided.
+  - alloc/src/string.rs 2366-2577: `FromIterator` and `Extend` for char, &char, &str, String,
+    Box<str>, Cow<str>, and unstable ascii::Char. Extend<char> reserves the lower bound;
+    `SpecExtendStr` for `[&str]` and `[&str; N]` uses `push_str_slice`.
+- **Verified by differential tests:** 158 new rustc cases (deque extend and from_iter for every
+  element type, String extend and from_iter), all equal.
+- **Observed:** the deque's default extend reserves at the first item even with room, where Vec
+  waits until full. With an exact lower bound both reserve up to the final length: a deque of
+  capacity 4 holding 3, extended by `skip(1)` of a vec `IntoIter` of 4, ends at capacity 8 as Vec's
+  rule would give. A difference needs an inexact lower bound; none is tested yet.
+- **Pending:** `Box<str>` and `Cow<str>` items (no Java types), `[&str; N]` sources, `extend_front`
+  (unstable), the native forms of these functions (collections have no native form yet).
 
 ### Research for the next batch (2026-12-09, rust-src 1.94.1, hashbrown 0.16.1)
 

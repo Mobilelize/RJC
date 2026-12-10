@@ -2,12 +2,16 @@
 package dev.rjc.rust.alloc.collections;
 
 import dev.rjc.rust.Panic;
+import dev.rjc.rust.SizeHint;
 import dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain;
 import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter;
 import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter;
 import dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut;
+import dev.rjc.rust.alloc.vec.IntoIterI8;
+import dev.rjc.rust.alloc.vec.VecI8;
 import dev.rjc.rust.core.cmp.Ordering;
 import dev.rjc.rust.core.iter.IntoIterator;
+import dev.rjc.rust.core.iter.Iterator;
 import dev.rjc.rust.core.ops.Bound;
 import dev.rjc.rust.primitive.SliceI8;
 import dev.rjc.rust.primitive.SliceMutI8;
@@ -709,11 +713,74 @@ public final class VecDequeI8 implements IntoIterator<Byte, VecDequeIntoIter<Byt
      */
     @Rust(value = "core::iter::IntoIterator::into_iter", part = "VecDeque<i8>", adapted = "Rust moves the collection into the iterator; here it is left empty")
     @Override public VecDequeIntoIter<Byte> intoIter() {
-        byte[] items = data;
-        int first = head, count = length, capacity = data.length;
+        var inner = new VecDequeI8(0);
+        inner.data = data;
+        inner.head = head;
+        inner.length = length;
         data = new byte[0];
         head = 0;
         length = 0;
-        return new VecDequeIntoIter<>(Ends.indexed(index -> items[(first + index) % capacity], 0, count));
+        return new VecDequeIntoIter<>(Ends.popping(() -> inner.popFront().unwrap(), () -> inner.popBack().unwrap(), () -> inner.length), inner);
+    }
+
+    /** The deque made of the buffer of a vec::IntoIter: Rust's into_vecdeque (vec/into_iter.rs 171-194). Not a Rust function. */
+    private static VecDequeI8 adopted(IntoIterI8 into) {
+        var alive = into.asSlice();
+        var deque = new VecDequeI8(0);
+        deque.data = alive.data;
+        deque.head = alive.offset;
+        deque.length = alive.length;
+        into.forgetRemainingElements();
+        return deque;
+    }
+
+    /**
+     * {@code core::iter::FromIterator::from_iter} for {@code VecDeque<i8>}.
+     */
+    @Rust(value = "core::iter::FromIterator::from_iter", part = "VecDeque<i8>", adapted = "the capacity and head are Rust's: a vec::IntoIter or a VecDeque's IntoIter gives its buffer as it stands, any other iterator is collected by Vec's from_iter, whose buffer becomes the deque's; Rust's TrustedLen is a test of the iterator here")
+    public static <S extends Iterator<Byte, S>> VecDequeI8 fromIter(IntoIterator<Byte, S> iter) {
+        S items = iter.intoIter();
+        if (items instanceof IntoIterI8) return adopted((IntoIterI8) items);
+        if (items instanceof VecDequeIntoIter && ((VecDequeIntoIter<?>) items).origin() instanceof VecDequeI8) {
+            var inner = (VecDequeI8) ((VecDequeIntoIter<?>) items).origin();
+            var deque = new VecDequeI8(0);
+            deque.data = inner.data;
+            deque.head = inner.head;
+            deque.length = inner.length;
+            inner.data = new byte[0];
+            inner.head = 0;
+            inner.length = 0;
+            return deque;
+        }
+        return adopted(VecI8.fromIter(items).intoIter());
+    }
+
+    /**
+     * {@code core::iter::Extend::extend} for {@code VecDeque<i8>}.
+     */
+    @Rust(value = "core::iter::Extend::extend", part = "VecDeque<i8>", adapted = "the capacity and head are Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint each time an item is taken while the deque is full or at the first item; Rust's TrustedLen is a test of the iterator here")
+    public <S extends Iterator<Byte, S>> void extend(IntoIterator<Byte, S> iter) {
+        S items = iter.intoIter();
+        if (items.trustedLen()) {
+            Option<Long> upper = items.sizeHint()._1();
+            if (upper.isNone()) throw new Panic("capacity overflow");
+            reserve(upper.unwrap());
+            for (Option<Byte> item = items.next(); item.isSome(); item = items.next()) {
+                data[physical(length)] = item.unwrap();
+                length++;
+            }
+            return;
+        }
+        for (Option<Byte> item = items.next(); item.isSome(); item = items.next()) {
+            reserve(SizeHint.saturatingAdd(items.sizeHint()._0(), 1));
+            data[physical(length)] = item.unwrap();
+            length++;
+            while (length < data.length) {
+                Option<Byte> next = items.next();
+                if (next.isNone()) return;
+                data[physical(length)] = next.unwrap();
+                length++;
+            }
+        }
     }
 }

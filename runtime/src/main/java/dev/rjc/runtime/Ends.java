@@ -6,7 +6,9 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.LongSupplier;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * The two ends of a finite sequence that a collection iterator takes items from: the front end for
@@ -33,6 +35,7 @@ public final class Ends<T> {
     private final Iterator<? extends T> front;
     private final Iterator<? extends T> back;
     private long remaining;             // -1: not counted
+    private LongSupplier size;          // the collection's own count, for a popped sequence
     private Object frontTaken = NOTHING;
     private Object backTaken = NOTHING;
     private boolean done;
@@ -46,6 +49,29 @@ public final class Ends<T> {
     /** A sequence of {@code count} items; {@code back} may be null for a sequence walked from the front only. */
     public static <T> Ends<T> counted(Iterator<? extends T> front, Iterator<? extends T> back, long count) {
         return new Ends<>(front, back, count);
+    }
+
+    /**
+     * The items of a collection that each end takes out of it (Rust's vec_deque::IntoIter pops its
+     * deque): the collection's own count says how many are left, so the collection can be taken
+     * back, or emptied, while the sequence is in use.
+     */
+    public static <T> Ends<T> popping(Supplier<? extends T> front, Supplier<? extends T> back, LongSupplier size) {
+        var ends = new Ends<T>(supplied(front), supplied(back), 0);
+        ends.size = size;
+        return ends;
+    }
+
+    private static <T> Iterator<T> supplied(Supplier<? extends T> next) {
+        return new Iterator<T>() {
+            @Override public boolean hasNext() {
+                return true;
+            }
+
+            @Override public T next() {
+                return next.get();
+            }
+        };
     }
 
     /** A sequence of distinct items whose ends meet where one reaches the last item the other took. */
@@ -248,6 +274,7 @@ public final class Ends<T> {
     }
 
     private Object take(Iterator<? extends T> end, boolean fromFront) {
+        if (size != null) return size.getAsLong() == 0 ? NOTHING : end.next();
         if (remaining >= 0) {
             if (remaining == 0) return NOTHING;
             remaining--;
@@ -269,6 +296,7 @@ public final class Ends<T> {
 
     /** How many items are left: Rust's {@code ExactSizeIterator::len}. Only a counted sequence knows. */
     public long remaining() {
+        if (size != null) return size.getAsLong();
         if (remaining < 0) throw new IllegalStateException("this sequence is not counted");
         return remaining;
     }

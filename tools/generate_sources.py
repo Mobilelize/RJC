@@ -380,6 +380,17 @@ def into_file(t):
                "return SizeHint.exact(end - start);"),
         # TrustedLen (vec/into_iter.rs 447); TrustedRandomAccess only in its NoCoerce form (481).
         generate_iter.trust_methods("true", None),
+        # vec/into_iter.rs 89-110: the elements not yet taken, in the iterator's buffer.
+        member(f"{INTO_ITER}::as_slice", part, f"public Slice{t.java_class} asSlice()", f"return new Slice{t.java_class}(data, start, end - start);"),
+        member(f"{INTO_ITER}::as_mut_slice", part, f"public SliceMut{t.java_class} asMutSlice()", f"return new SliceMut{t.java_class}(data, start, end - start);"),
+        f"""    /**
+     * Rust's crate-private {{@code forget_remaining_elements}} (vec/into_iter.rs 163): the elements left
+     * now belong to whatever took the buffer, as in VecDeque's from_iter. Not a Rust function.
+     */
+    public void forgetRemainingElements() {{
+        start = end;
+    }}
+""",
     ] + ([] if families.is_float(t) else [        # a float has no total order: no max and min
         member(f"{ITERATOR}::max", part, f"public Option<{w}> max()", best.replace("{TEST}", f"{t.compare('value', 'best')} >= 0"), MOVED),
         member(f"{ITERATOR}::min", part, f"public Option<{w}> min()", best.replace("{TEST}", f"{t.compare('value', 'best')} < 0"), MOVED),
@@ -485,6 +496,108 @@ def vec_members(t):
             data[length++] = item.unwrap();
         }}""", EXTENDED),
     ])
+
+
+DEQUE_COLLECTED = ("the capacity and head are Rust's: a vec::IntoIter or a VecDeque's IntoIter gives its buffer as it stands, "
+                   "any other iterator is collected by Vec's from_iter, whose buffer becomes the deque's; Rust's TrustedLen is a test of the iterator here")
+DEQUE_EXTENDED = ("the capacity and head are Rust's: one reservation for a TrustedLen iterator, else lower + 1 of size_hint "
+                  "each time an item is taken while the deque is full or at the first item; Rust's TrustedLen is a test of the iterator here")
+
+
+def deque_members(t):
+    """The members of the VecDeque class that take an iterator; tools/generate_deque.py puts them in the class."""
+    name, c, w = "VecDeque" + t.java_class, t.carrier, t.wrapper
+    part = f"VecDeque<{t.rust}>"
+    return "\n" + "\n".join([
+        f"""    /** The deque made of the buffer of a vec::IntoIter: Rust's into_vecdeque (vec/into_iter.rs 171-194). Not a Rust function. */
+    private static {name} adopted({into_class(t)} into) {{
+        var alive = into.asSlice();
+        var deque = new {name}(0);
+        deque.data = alive.data;
+        deque.head = alive.offset;
+        deque.length = alive.length;
+        into.forgetRemainingElements();
+        return deque;
+    }}
+""",
+        # vec_deque/spec_from_iter.rs: a vec::IntoIter and a VecDeque's IntoIter give their buffer as
+        # it stands (head where the elements left start); any other iterator goes through Vec's
+        # from_iter and From<Vec>, which keeps the buffer with head 0 (vec_deque/mod.rs 3739-3753).
+        member(FROM, part, f"public static <S extends Iterator<{w}, S>> {name} fromIter(IntoIterator<{w}, S> iter)", f"""S items = iter.intoIter();
+        if (items instanceof {into_class(t)}) return adopted(({into_class(t)}) items);
+        if (items instanceof VecDequeIntoIter && ((VecDequeIntoIter<?>) items).origin() instanceof {name}) {{
+            var inner = ({name}) ((VecDequeIntoIter<?>) items).origin();
+            var deque = new {name}(0);
+            deque.data = inner.data;
+            deque.head = inner.head;
+            deque.length = inner.length;
+            inner.data = new {c}[0];
+            inner.head = 0;
+            inner.length = 0;
+            return deque;
+        }}
+        return adopted({vec_class(t)}.fromIter(items).intoIter());""", DEQUE_COLLECTED),
+        # vec_deque/spec_extend.rs: a TrustedLen iterator (and vec::IntoIter, slice::Iter, which
+        # reserve the same) reserves its length once; any other reserves lower + 1 of size_hint for
+        # the first item and for each item taken while the deque is full.
+        member(EXTEND, part, f"public <S extends Iterator<{w}, S>> void extend(IntoIterator<{w}, S> iter)", f"""S items = iter.intoIter();
+        if (items.trustedLen()) {{
+            Option<Long> upper = items.sizeHint()._1();
+            if (upper.isNone()) throw new Panic("capacity overflow");
+            reserve(upper.unwrap());
+            for (Option<{w}> item = items.next(); item.isSome(); item = items.next()) {{
+                data[physical(length)] = item.unwrap();
+                length++;
+            }}
+            return;
+        }}
+        for (Option<{w}> item = items.next(); item.isSome(); item = items.next()) {{
+            reserve(SizeHint.saturatingAdd(items.sizeHint()._0(), 1));
+            data[physical(length)] = item.unwrap();
+            length++;
+            while (length < data.length) {{
+                Option<{w}> next = items.next();
+                if (next.isNone()) return;
+                data[physical(length)] = next.unwrap();
+                length++;
+            }}
+        }}""", DEQUE_EXTENDED),
+    ])
+
+
+# Rust's String as Extend and FromIterator (alloc/src/string.rs 2366-2577). Java cannot overload on the
+# item type, so each implementation has its own name. (Rust item, Java item, name suffix, push.)
+STRING_ITEMS = (("char", "Integer", "", "push(item.unwrap())"), ("&str", "String", "Str", "pushStr(item.unwrap())"),
+                ("String", "RustString", "String", "pushStr(item.unwrap().asStr())"))
+STRING_NAMED = "one Java name for each implementation of the trait: the item type is in the name"
+
+
+def string_members():
+    """The members of RustString that take an iterator; tools/generate_vec.py puts them in the class."""
+    members = []
+    for rust, java, suffix, push in STRING_ITEMS:
+        generic = f"<S extends Iterator<{java}, S>>"
+        named = "" if not suffix else STRING_NAMED
+        # Extend<char> reserves the lower bound of size_hint once, then pushes (2467-2486); &char is
+        # the same Java method. Extend<&str> and Extend<String> push each (2506-2564).
+        reserve = "reserve(items.sizeHint()._0());\n        " if rust == "char" else ""
+        members.append(member(EXTEND, "String", f"public {generic} void extend{suffix}(IntoIterator<{java}, S> iter)", f"""S items = iter.intoIter();
+        {reserve}for (Option<{java}> item = items.next(); item.isSome(); item = items.next()) {push};""",
+                              "; ".join(filter(None, [named, "a Rust char is an int code point" if rust == "char" else ""]))).replace(
+            'part = "String"', f'part = "String", instance = "Extend<{rust}>"'))
+        # FromIterator<String> starts from the first string (2396-2411); the others from String::new.
+        body = (f"""S items = iter.intoIter();
+        Option<RustString> first = items.next();
+        if (first.isNone()) return new RustString(0);
+        RustString buffer = first.unwrap();
+        buffer.extendString(items);
+        return buffer;""" if rust == "String" else f"""RustString buffer = new RustString(0);
+        buffer.extend{suffix}(iter);
+        return buffer;""")
+        note = "; ".join(filter(None, [named, "the first string is the result, as Rust moves it" if rust == "String" else ""]))
+        members.append(member(FROM, "String", f"public static {generic} RustString fromIter{suffix}(IntoIterator<{java}, S> iter)", body, note).replace(
+            'part = "String"', f'part = "String", instance = "FromIterator<{rust}>"'))
+    return "\n" + "\n".join(members)
 
 
 # ---- native form -----------------------------------------------------------------------------
@@ -641,10 +754,13 @@ def small(t):
 
 # Operations that need an integer element: a total order, %, ^.
 INTEGER_DATA_OPS = ("intomax", "intomin", "fromfilter", "zipslice", "slicecmpord", "intocmpord")
+# The String cases do not depend on the element type: one type runs them.
+STRING_DATA_OPS = ("stringextend", "stringfrom")
 
 
 def data_ops(t):
-    return [op for op in DATA_OPS if not (families.is_float(t) and op[0] in INTEGER_DATA_OPS)]
+    return [op for op in DATA_OPS if not (families.is_float(t) and op[0] in INTEGER_DATA_OPS)
+            and not (t.rust != "i32" and op[0] in STRING_DATA_OPS)]
 
 
 def data(t):
@@ -756,6 +872,37 @@ DATA_OPS = [
                    'w.extend(d.iter().copied().chain(d.iter().copied().filter(|_| true))); let c = w.capacity(); '
                    'w.extend(d.iter().skip(1).zip(d.iter()).map(|(a, _)| *a)); format!("{:?} {} {} {} {}", w, a, b, c, w.capacity()) }',
      "extendedHint(d, v)"),
+    # VecDeque from a head moved to wrap: TrustedLen (copied slice iterator, a Vec, a slice), not
+    # TrustedLen (filter: lower 0; skip of a vec::IntoIter: lower exact). from_iter: through Vec, from a
+    # vec::IntoIter that has advanced (head kept), from a VecDeque's IntoIter (deque kept).
+    ("dequeextend", '{ let mut w = std::collections::VecDeque::with_capacity(3); w.push_back(1 as TYPE); w.push_back(2 as TYPE); '
+                    'w.push_back(3 as TYPE); w.pop_front(); w.push_back(4 as TYPE); let a = format!("{:?} {}", w.as_slices(), w.capacity()); '
+                    'w.extend(d.iter().copied()); let b = format!("{:?} {}", w.as_slices(), w.capacity()); w.extend(d.iter().copied().filter(|_| true)); let c = format!("{:?} {}", w.as_slices(), w.capacity()); '
+                    'w.extend(v.clone().into_iter().skip(1)); let e = format!("{:?} {}", w.as_slices(), w.capacity()); w.extend(v.clone()); let f = format!("{:?} {}", w.as_slices(), w.capacity()); w.extend(d); '
+                    'format!("{} | {} | {} | {} | {} | {:?} {}", a, b, c, e, f, w.as_slices(), w.capacity()) }', "dequeExtended(d, v)"),
+    # Room for one more, then an iterator whose lower bound after its first item is 2: Rust's deque
+    # reserves lower + 1 at once and grows while it still has room (Vec would not).
+    ("dequeearly", '{ let mut w = std::collections::VecDeque::with_capacity(4); w.push_back(1 as TYPE); w.push_back(2 as TYPE); '
+                   'w.push_back(3 as TYPE); w.extend(v.clone().into_iter().skip(1)); format!("{:?} {}", w.as_slices(), w.capacity()) }',
+     "dequeEarly(v)"),
+    ("dequefrom", '{ let show = |w: &std::collections::VecDeque<TYPE>| format!("{:?} {}", w.as_slices(), w.capacity()); '
+                  'let a = std::collections::VecDeque::from_iter(d.iter().copied()); '
+                  'let b = std::collections::VecDeque::from_iter(d.iter().copied().filter(|_| true)); '
+                  'let c = std::collections::VecDeque::from_iter(v.clone()); '
+                  'let mut w = v.clone(); w.reserve(5); let mut it = w.into_iter(); it.next(); let e = std::collections::VecDeque::from_iter(it); '
+                  'let mut q = std::collections::VecDeque::from_iter(v.clone()); q.push_front(9 as TYPE); q.push_back(8 as TYPE); '
+                  'let mut qi = q.into_iter(); qi.next(); qi.next_back(); let f = std::collections::VecDeque::from_iter(qi); '
+                  'format!("{} | {} | {} | {} | {}", show(&a), show(&b), show(&c), show(&e), show(&f)) }', "dequeFrom(d, v)"),
+    # String: Extend<char> reserves the lower bound once; &str and String push each; one char by
+    # reference (&char). FromIterator<String> keeps the first string's buffer.
+    ("stringextend", '{ let mut s = String::with_capacity(2); s.push(\'a\'); s.extend(d.iter().map(|_| \'\\u{e9}\')); let a = s.capacity(); '
+                     's.extend(d.iter().map(|_| \'\\u{20ac}\').filter(|_| true)); let b = s.capacity(); '
+                     's.extend(d.iter().map(|_| "\\u{1f600}b")); let c = s.capacity(); '
+                     's.extend(d.iter().map(|_| String::from("xy"))); s.extend([\'q\'].iter()); '
+                     'format!("{} {} {} {} {}", s, a, b, c, s.capacity()) }', "stringExtended(d)"),
+    ("stringfrom", '{ let a = String::from_iter(d.iter().map(|_| \'\\u{e9}\')); let b = String::from_iter(d.iter().map(|_| "ab")); '
+                   'let c = String::from_iter(d.iter().map(|_| String::from("xyz"))); '
+                   'format!("{} {} {} {} {} {}", a, a.capacity(), b, b.capacity(), c, c.capacity()) }', "stringFrom(d)"),
 ]
 
 
@@ -816,7 +963,7 @@ def test_class():
                     arms += (f'            case "{prefix}{name}" -> {{ {c} start = {found}_{j}[index][0], end = {found}_{j}[index][1]; '
                              f"var r = new {made}(start, end); {java if 'yield ' in java else f'yield {java};'} }}\n")
         for name, _, java in data_ops(t):
-            java = fill(java).replace("mid(", f"mid{j}(").replace("extended(", f"extended{j}(").replace("extendedBoth(", f"extendedBoth{j}(").replace("extendedHint(", f"extendedHint{j}(")
+            java = fill(java).replace("mid(", f"mid{j}(").replace("extended(", f"extended{j}(").replace("extendedBoth(", f"extendedBoth{j}(").replace("extendedHint(", f"extendedHint{j}(").replace("dequeExtended(", f"dequeExtended{j}(").replace("dequeFrom(", f"dequeFrom{j}(").replace("dequeEarly(", f"dequeEarly{j}(")
             java = java.replace("{c}", c)
             arms += (f'            case "{name}" -> {{ {c}[] d = DATA_{j}[index]; var v = {vec_class(t)}.fromIter(Slice{j}.of(d).iter()); '
                      f"{java if 'yield ' in java else f'yield {java};'} }}\n")
@@ -890,6 +1037,69 @@ def test_class():
         vector.extend(Slice{j}.of(d).iter().skip(1L).zip(Slice{j}.of(d).iter()).map(pair -> pair._0()));
         return vector + " " + a + " " + b + " " + c + " " + vector.capacity();
     }}
+
+    private static String listed{j}(Slice{j} slice) {{
+        var out = new ArrayList<String>();
+        for (int index = 0; index < slice.length; index++) {{
+            {c} value = slice.data[slice.offset + index];
+            out.add(String.valueOf({shown(t, "value")}));
+        }}
+        return "[" + String.join(", ", out) + "]";
+    }}
+
+    /** Rust's format!("{{:?}} {{}}", w.as_slices(), w.capacity()). */
+    private static String slices{j}(VecDeque{j} deque) {{
+        var halves = deque.asSlices();
+        return "(" + listed{j}(halves._0()) + ", " + listed{j}(halves._1()) + ") " + deque.capacity();
+    }}
+
+    private static String dequeExtended{j}({c}[] d, {vec_class(t)} v) {{
+        var w = VecDeque{j}.withCapacity(3L);
+        w.pushBack(({c}) 1);
+        w.pushBack(({c}) 2);
+        w.pushBack(({c}) 3);
+        w.popFront();
+        w.pushBack(({c}) 4);
+        String a = slices{j}(w);
+        w.extend(Slice{j}.of(d).iter());
+        String b = slices{j}(w);
+        w.extend(Slice{j}.of(d).iter().filter(x -> true));
+        String c = slices{j}(w);
+        w.extend(v.clone().intoIter().skip(1L));
+        String e = slices{j}(w);
+        w.extend(v.clone());
+        String f = slices{j}(w);
+        w.extend(Slice{j}.of(d));
+        return a + " | " + b + " | " + c + " | " + e + " | " + f + " | " + slices{j}(w);
+    }}
+
+    private static String dequeEarly{j}({vec_class(t)} v) {{
+        var w = VecDeque{j}.withCapacity(4L);
+        w.pushBack(({c}) 1);
+        w.pushBack(({c}) 2);
+        w.pushBack(({c}) 3);
+        w.extend(v.clone().intoIter().skip(1L));
+        return slices{j}(w);
+    }}
+
+    private static String dequeFrom{j}({c}[] d, {vec_class(t)} v) {{
+        var a = VecDeque{j}.fromIter(Slice{j}.of(d).iter());
+        var b = VecDeque{j}.fromIter(Slice{j}.of(d).iter().filter(x -> true));
+        var c = VecDeque{j}.fromIter(v.clone());
+        var w = v.clone();
+        w.reserve(5L);
+        var it = w.intoIter();
+        it.next();
+        var e = VecDeque{j}.fromIter(it);
+        var q = VecDeque{j}.fromIter(v.clone());
+        q.pushFront(({c}) 9);
+        q.pushBack(({c}) 8);
+        var qi = q.intoIter();
+        qi.next();
+        qi.nextBack();
+        var f = VecDeque{j}.fromIter(qi);
+        return slices{j}(a) + " | " + slices{j}(b) + " | " + slices{j}(c) + " | " + slices{j}(e) + " | " + slices{j}(f);
+    }}
 """
     return f"""{families.HEADER}package dev.rjc.rust;
 
@@ -910,6 +1120,37 @@ import org.junit.jupiter.api.Test;
  * printed by a program compiled with rustc.
  */
 class RustSourcesTest {{
+    private static RustString xyz() {{
+        var text = RustString.withCapacity(3L);
+        text.pushStr("xyz");
+        return text;
+    }}
+
+    private static String stringExtended(int[] d) {{
+        var s = RustString.withCapacity(2L);
+        s.push('a');
+        s.extend(SliceI32.of(d).iter().map(x -> 0xE9));
+        long a = s.capacity();
+        s.extend(SliceI32.of(d).iter().map(x -> 0x20AC).filter(x -> true));
+        long b = s.capacity();
+        s.extendStr(SliceI32.of(d).iter().map(x -> "\\uD83D\\uDE00b"));
+        long c = s.capacity();
+        s.extendString(SliceI32.of(d).iter().map(x -> {{
+            var text = RustString.withCapacity(2L);
+            text.pushStr("xy");
+            return text;
+        }}));
+        s.extend(Once.once((int) 'q'));
+        return s + " " + a + " " + b + " " + c + " " + s.capacity();
+    }}
+
+    private static String stringFrom(int[] d) {{
+        var a = RustString.fromIter(SliceI32.of(d).iter().map(x -> 0xE9));
+        var b = RustString.fromIterStr(SliceI32.of(d).iter().map(x -> "ab"));
+        var c = RustString.fromIterString(SliceI32.of(d).iter().map(x -> xyz()));
+        return a + " " + a.capacity() + " " + b + " " + b.capacity() + " " + c + " " + c.capacity();
+    }}
+
     @Test void everyRangeAndVectorIteratorAgreesWithRust() throws Exception {{
         int cases = 0;
         try (var reader = new BufferedReader(new InputStreamReader(
