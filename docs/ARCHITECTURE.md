@@ -531,6 +531,53 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-09 — FromIterator, Sum and Product of Option and Result: GenericShunt, the collector passed in
+
+Implemented 2026-12-10, in `tools/generate_option.py`.
+
+- **Source (rust-src 1.94.1):** `core/src/option.rs` 2643 and `core/src/result.rs` 2111
+  (`FromIterator`), `core/src/iter/traits/accum.rs` 200-320 (`Sum`, `Product`): all six are
+  `iter::try_process(iter, f)`. `core/src/iter/adapters/mod.rs` 144-229: `try_process` hands `f` a
+  private `GenericShunt` that yields the payloads, stores the first `None`/`Err` as the residual and
+  then ends; its `size_hint` is `(0, Some(0))` once a residual is stored, else `(0, upper)`; it is
+  `SourceIter` and `InPlaceIterable` when its inner iterator is.
+- **Decision:** one generated Java class `GenericShunt<T, R>` (in `dev.rjc.rust.core.iter`, beside
+  the adapters; no `@Rust` tag, the Rust type is private) with Rust's `next`, `size_hint` and the
+  in-place forwarding (`inPlaceSource`). Java does not choose a `FromIterator`, `Sum` or `Product`
+  by the result type, so the caller passes `f`: `Option.fromIter(iter, VecI32::fromIter)`,
+  `Result.sum(iter, s -> s.fold(0, Integer::sum))`. Six static functions, tagged with the trait
+  function and part `Option<V>`, `Option<T>`, `Result<V, E>`, `Result<T, E>`.
+- **Tests:** 29 rustc cases: items pulled (the stop at the first `None`/`Err`), the result, and for
+  collect the Vec's capacity, which shows Vec's `from_iter` saw the shunt's `size_hint` (4 for 3
+  items, 8 for 5) and that a Vec's own IntoIter under the shunt is collected in place (capacity
+  10 kept). All equal. 619,060 rustc cases.
+- **Open:** the Java `Iterator` has no `collect`/`sum`/`product` naming a target type; these
+  functions are the entry points. The `impl` rows stay unmarked until `@Rust("impl ...")` tags exist.
+
+### D-2026-12-10-08 — Option and Result iterators: `iter`, `iter_mut`, `into_iter`
+
+Implemented 2026-12-10, in `tools/generate_walks.py` (six `Walk` rows) and `tools/generate_option.py`.
+
+- **Source (rust-src 1.94.1):** `core/src/option.rs` 1438 (`iter`), 1459 (`iter_mut`), 2284
+  (`into_iter`), 2476-2600 (`Iter`, `IterMut`, `IntoIter` over the private `Item`, each
+  DoubleEndedIterator, ExactSizeIterator, FusedIterator and TrustedLen); `core/src/result.rs` 1939,
+  1975-2104 (the same three types over `self.ok()`).
+- **Decision:** the six types are walks like the collection iterators (D-2026-12-09-19): one
+  generic class over `Ends.indexed` of length 0 or 1, double-ended, of known length, TrustedLen.
+  `iter` and `into_iter` are default methods; `iter_mut` is a static function over the Place
+  (D-2026-12-10-06) and yields a Place that writes a new `Some`/`Ok` into it. Option and Result now
+  extend the Java `IntoIterator` (field `Sum.supertypes` in the generator); `into_iter` is tagged
+  `core::iter::IntoIterator::into_iter` with part `Option<T>` / `Result<T, E>` (new `Member.part`).
+  Rust moves the value into the iterator; the Java record is immutable and stays as it was.
+- **Not added:** `as_slice`/`as_mut_slice` (no slice of a generic element type yet), `as_deref*`
+  (no Deref), Pin forms, `unwrap_or_default`/`get_or_insert_default` (no Default), `cloned` (no
+  Clone), the unchecked `unsafe fn`s. `FromIterator`, `Sum`, `Product` of Option and Result (Rust's
+  `try_process` over a GenericShunt): D-2026-12-10-09. The trait
+  implementation rows of the new types stay unmarked: no `@Rust("impl ...")` tag exists yet.
+- **Tests:** `RustOptionTest`, 30 new rustc cases (len, size_hint before and after the first step,
+  both steps, from each end; for `iter_mut` the value left after writing through every item); all
+  equal. Option missing 13 → 11, Result 9 → 7. 619,031 rustc cases.
+
 ### D-2026-12-10-07 — Faster porting loop: cached and parallel rustc, case tables, `rjc_dev.py quick`
 
 Implemented 2026-12-10, owner request ("make it fast").

@@ -7,7 +7,9 @@ crosses into Java. A `&mut T` into the payload is a Place that writes a new Some
 Option's place. Functions of `Option<Option<T>>`, `Option<Result<T, E>>`, `Option<(T, U)>` and
 their Result counterparts cannot be default methods of a generic interface, so they are static
 functions over the constrained type. `Option<&T>` is `Option<T>` in Java, so `copied` returns the
-same value.
+same value. `iter`, `iter_mut` and `into_iter` return the iterator classes of
+tools/generate_walks.py (OptionIter, ...) over the one payload; an `iter_mut` item is a Place into
+the payload, as `as_mut`'s is.
 
 rust-src 1.94.1 core/src/option.rs and core/src/result.rs: each function below is a match on the
 variant (take is mem::replace(self, None); insert writes then unwraps; get_or_insert_with writes
@@ -34,6 +36,9 @@ BORROW_RESULT = "a reference to a Java value is the value, so Result<&T, E> is R
 
 # The &mut T into the payload of the Option in `self`: reads the payload, writes a new Some.
 OPTION_PAYLOAD = "Place.of(() -> ((Some<T>) self.get()).value(), written -> self.set(some(written)))"
+RESULT_PAYLOAD = "Place.of(() -> ((Ok<T, E>) self.get()).value(), written -> self.set(ok(written)))"
+INTO = "core::iter::IntoIterator::into_iter"
+INTO_NOTE = "Rust moves the value into the iterator; a Java record is immutable, so it stays as it was"
 
 # Per Java member: (Rust items, adapted, Java declaration, body), by the class it belongs to.
 _MEMBERS = {
@@ -64,6 +69,13 @@ _MEMBERS = {
          "return self instanceof Some<Tuple2<T, U>> held ? new Tuple2<>(some(held.value()._0()), some(held.value()._1()))"
          " : new Tuple2<>(none(), none());"),
         ([f"{OPTION}<&T>::copied", f"{OPTION}<&mut T>::copied"], BORROW, "default Option<T> copied()", "return this;"),
+        ([f"{OPTION}::iter"], "", "default OptionIter<T> iter()",
+         "return new OptionIter<>(Ends.indexed(index -> ((Some<T>) this).value(), 0, this instanceof Some ? 1 : 0));"),
+        ([f"{OPTION}::iter_mut"], PLACE + "; the item is a Place into the payload",
+         "static <T> OptionIterMut<T> iterMut(Place<Option<T>> self)",
+         f"return new OptionIterMut<>(Ends.indexed(index -> {OPTION_PAYLOAD}, 0, self.get() instanceof Some ? 1 : 0));"),
+        ([INTO], INTO_NOTE, "@Override default OptionIntoIter<T> intoIter()",
+         "return new OptionIntoIter<>(Ends.indexed(index -> ((Some<T>) this).value(), 0, this instanceof Some ? 1 : 0));", "Option<T>"),
     ],
     "Result": [
         ([f"{RESULT}::as_mut"], PLACE_RESULT, "static <T, E> Result<Place<T>, Place<E>> asMut(Place<Result<T, E>> self)",
@@ -78,11 +90,93 @@ _MEMBERS = {
          "static <T, E> Result<T, E> flatten(Result<Result<T, E>, E> self)",
          "return self instanceof Ok<Result<T, E>, E> held ? held.value() : err(((Err<Result<T, E>, E>) self).error());"),
         ([f"{RESULT}<&T, E>::copied", f"{RESULT}<&mut T, E>::copied"], BORROW_RESULT, "default Result<T, E> copied()", "return this;"),
+        ([f"{RESULT}::iter"], "", "default ResultIter<T> iter()",
+         "return new ResultIter<>(Ends.indexed(index -> ((Ok<T, E>) this).value(), 0, this instanceof Ok ? 1 : 0));"),
+        ([f"{RESULT}::iter_mut"], PLACE_RESULT + "; the item is a Place into the Ok value",
+         "static <T, E> ResultIterMut<T> iterMut(Place<Result<T, E>> self)",
+         f"return new ResultIterMut<>(Ends.indexed(index -> {RESULT_PAYLOAD}, 0, self.get() instanceof Ok ? 1 : 0));"),
+        ([INTO], INTO_NOTE, "@Override default ResultIntoIter<T> intoIter()",
+         "return new ResultIntoIter<>(Ends.indexed(index -> ((Ok<T, E>) this).value(), 0, this instanceof Ok ? 1 : 0));", "Result<T, E>"),
     ],
 }
 
 
-MEMBERS = {java_class: [Member(tuple(ids), declaration, body, adapted) for ids, adapted, declaration, body in group]
+# FromIterator, Sum and Product of Option and Result are all `iter::try_process(iter, f)`
+# (rust-src 1.94.1 core/src/option.rs 2643, result.rs 2111, iter/traits/accum.rs 200-320): f
+# collects a GenericShunt, which yields the payloads and stops at the first None or Err, kept as
+# the residual (iter/adapters/mod.rs 144-229). Java names no FromIterator, Sum or Product by type,
+# so the caller passes f: VecI32::fromIter, or a fold.
+TRY_PROCESS = ("the collect, sum or product of the payloads is the function f that Rust picks by the result type; "
+               "f receives Rust's GenericShunt")
+SHUNTS = {
+    "Option": ("A, V", "Option<A>", "Tuple0", "item instanceof Some<A> held ? Result.ok(held.value()) : Result.err(Tuple0.UNIT)",
+               "shunt.residual().isSome() ? none() : some(value)", "Option<V>", "Option<V>", "Option<T>"),
+    "Result": ("A, E, V", "Result<A, E>", "E", "item",
+               "shunt.residual() instanceof Option.Some<E> held ? err(held.value()) : ok(value)", "Result<V, E>", "Result<V, E>", "Result<T, E>"),
+}
+for _java_class, (_generics, _item, _residual, _branch, _answer, _result, _collected, _summed) in SHUNTS.items():
+    for _trait, _name, _part in (("core::iter::FromIterator::from_iter", "fromIter", _collected),
+                                 ("core::iter::Sum::sum", "sum", _summed), ("core::iter::Product::product", "product", _summed)):
+        _MEMBERS[_java_class].append((
+            [_trait], TRY_PROCESS,
+            f"static <{_generics}, S extends Iterator<{_item}, S>> {_result} {_name}(IntoIterator<{_item}, S> iter, "
+            f"Function<? super GenericShunt<A, {_residual}>, ? extends V> f)",
+            f"var shunt = new GenericShunt<A, {_residual}>(iter.intoIter(), item -> {_branch});\n"
+            f"        V value = f.apply(shunt);\n        return {_answer};", _part))
+
+SHUNT_CLASS = f"""{families.HEADER}package dev.rjc.rust;
+
+import dev.rjc.runtime.Option;
+import dev.rjc.runtime.Result;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/**
+ * Rust's {{@code core::iter::adapters::GenericShunt}}, which is private to core: the iterator that
+ * {{@code try_process}} hands to the collect, sum or product of {{@code Option}} and {{@code Result}}.
+ * It yields the payloads of the inner iterator's items and stops at the first item that breaks
+ * (a {{@code None}} or an {{@code Err}}), which it keeps as the residual (rust-src 1.94.1
+ * core/src/iter/adapters/mod.rs 144-229). Its {{@code size_hint}} and in-place traits are Rust's.
+ * Not a public Rust type.
+ */
+public final class GenericShunt<T, R> implements Iterator<T, GenericShunt<T, R>> {{
+    private final Iterator<?, ?> iter;
+    private final Supplier<Option<Result<T, R>>> pull;
+    private Option<R> residual = Option.none();
+
+    /** A shunt over {{@code iter}}; {{@code branch}} is Rust's {{@code Try::branch}}: Ok to go on, Err to stop. */
+    public <I> GenericShunt(Iterator<I, ?> iter, Function<I, Result<T, R>> branch) {{
+        this.iter = iter;
+        this.pull = () -> iter.next().map(branch);
+    }}
+
+    /** The residual, once an item has broken. */
+    public Option<R> residual() {{
+        return residual;
+    }}
+
+    @Override public Option<T> next() {{
+        Option<Result<T, R>> item = pull.get();
+        if (item.isNone()) return Option.none();
+        Result<T, R> branch = item.unwrap();
+        if (branch.isOk()) return Option.some(branch.unwrap());
+        residual = Option.some(branch.unwrapErr());
+        return Option.none();
+    }}
+
+    @Override public Tuple2<Long, Option<Long>> sizeHint() {{
+        return residual.isSome() ? SizeHint.exact(0) : SizeHint.of(0, iter.sizeHint()._1());
+    }}
+
+    /** SourceIter and InPlaceIterable where the inner iterator is both (mod.rs 205-229). */
+    @Override public Iterator<?, ?> inPlaceSource() {{
+        return iter.inPlaceSource();
+    }}
+}}
+"""
+
+
+MEMBERS = {java_class:[Member(tuple(ids), declaration, body, adapted, *rest) for ids, adapted, declaration, body, *rest in group]
            for java_class, group in _MEMBERS.items()}
 
 
@@ -157,10 +251,71 @@ def cases():
                               ("Ok(Err(3))", "Ok::<Result<i32, i32>, i32>(Err(3))", "Result.<Result<Integer, Integer>, Integer>ok(Result.err(3))"),
                               ("Err(4)", "Err::<Result<i32, i32>, i32>(4)", "Result.<Result<Integer, Integer>, Integer>err(4)")):
         add(f"{RESULT}::flatten", label, f"format!(\"{{:?}}\", {rust}.flatten())", f"return d(Result.flatten({java}));")
+    # The iterators: len, size_hint before and after the first step, the two steps, from either end.
+    # An iter_mut item is written, and the value left behind shows the write.
+    for kind, values in ((OPTION, OPTIONS), (RESULT, RESULTS)):
+        short = kind.rsplit("::", 1)[1]
+        for label, rust, java in values:
+            for end, rust_end, java_end in (("front", "next", "next"), ("back", "next_back", "nextBack")):
+                for item, rust_call, java_call in ((f"{kind}::iter", "o.iter()", "o.iter()"), (INTO, "o.into_iter()", "o.intoIter()")):
+                    add(item, f"{short} {label},{end}",
+                        f"let o = {rust}; let mut it = {rust_call}; let n = it.len(); let h0 = it.size_hint(); let a = it.{rust_end}(); "
+                        f"let h1 = it.size_hint(); let b = it.{rust_end}(); format!(\"{{}} {{:?}} {{:?}} {{:?}} {{:?}}\", n, h0, a, h1, b)",
+                        f"var o = {java}; var it = {java_call}; long n = it.len(); String h0 = SizeHint.debug(it.sizeHint()); var a = it.{java_end}(); "
+                        f"String h1 = SizeHint.debug(it.sizeHint()); var b = it.{java_end}(); "
+                        f"return n + \" \" + h0 + \" \" + d(a) + \" \" + h1 + \" \" + d(b);")
+                add(f"{kind}::iter_mut", f"{label},{end}",
+                    f"let mut o = {rust}; let mut it = o.iter_mut(); let n = it.len(); while let Some(x) = it.{rust_end}() {{ *x += 10; }} "
+                    f"format!(\"{{}}~{{:?}}\", n, o)",
+                    f"var o = cell({java}); var it = {short}.iterMut(o); long n = it.len(); "
+                    f"for (var x = it.{java_end}(); x.isSome(); x = it.{java_end}()) {{ var p = x.unwrap(); p.set(p.get() + 10); }} "
+                    f"return n + \"~\" + d(o.get());")
+    # try_process: each input through from_fn (size_hint (0, None) on both sides), counting the
+    # items pulled, so the stop at the first None or Err shows; the Vec's capacity shows that
+    # Vec's from_iter saw the shunt's size_hint. One in-place case: a Vec's own IntoIter under the shunt.
+    shunt_inputs = {
+        OPTION: ("Option<i32>", "Option<Integer>", [("[]", []), ("[1,2,3]", ["Some(1)", "Some(2)", "Some(3)"]),
+                                                    ("[1,2,3,4,5]", ["Some(1)", "Some(2)", "Some(3)", "Some(4)", "Some(5)"]),
+                                                    ("[1,None,3]", ["Some(1)", "None", "Some(3)"]), ("[None]", ["None"])]),
+        RESULT: ("Result<i32, i32>", "Result<Integer, Integer>", [("[]", []), ("[1,2,3]", ["Ok(1)", "Ok(2)", "Ok(3)"]),
+                                                                  ("[1,Err(5),Err(6)]", ["Ok(1)", "Err(5)", "Err(6)"]), ("[Err(4)]", ["Err(4)"])]),
+    }
+    java_value = {"Some": "Option.some", "Ok": "Result.ok", "Err": "Result.err"}
+    for kind, (rust_item, java_item, inputs) in shunt_inputs.items():
+        short = kind.rsplit("::", 1)[1]
+        collected = "Option<Vec<i32>>" if kind == OPTION else "Result<Vec<i32>, i32>"
+        summed = "Option<i32>" if kind == OPTION else "Result<i32, i32>"
+        for label, values in inputs:
+            java_values = ", ".join(f"Option.<Integer>none()" if value == "None"
+                                    else f"{short}.<Integer{'' if kind == OPTION else ', Integer'}>{java_value[value.split('(')[0]].split('.')[1]}({value.split('(')[1]}"
+                                    for value in values)
+            rust_source = (f"let src: &[{rust_item}] = &[{', '.join(values)}]; let mut i = 0; let mut pulled = 0; "
+                           f"let it = core::iter::from_fn(|| {{ let x = src.get(i).copied(); i += 1; if x.is_some() {{ pulled += 1; }} x }}); ")
+            java_source = (f"java.util.List<{java_item}> src = java.util.Arrays.asList({java_values}); int[] i = {{0}}, pulled = {{0}}; "
+                           f"var it = FromFn.fromFn(() -> {{ if (i[0] >= src.size()) {{ i[0]++; return Option.<{java_item}>none(); }} "
+                           f"pulled[0]++; return Option.some(src.get(i[0]++)); }}); ")
+            add("core::iter::FromIterator::from_iter", f"{short} {label}",
+                rust_source + f"let r: {collected} = it.collect(); format!(\"{{:?}} {{:?}} {{}}\", r, r.as_ref().map(|v| v.capacity()).ok(), pulled)"
+                if kind == RESULT else
+                rust_source + f"let r: {collected} = it.collect(); format!(\"{{:?}} {{:?}} {{}}\", r, r.as_ref().map(|v| v.capacity()), pulled)",
+                java_source + f"var r = {short}.fromIter(it, VecI32::fromIter); "
+                f"return d(r) + \" \" + d(r.map(v -> v.capacity()){'.ok()' if kind == RESULT else ''}) + \" \" + pulled[0];")
+            for trait, name, start, rust_op, java_op in (("core::iter::Sum::sum", "sum", "0", "", "Integer::sum"),
+                                                          ("core::iter::Product::product", "product", "1", "", "(a, b) -> a * b")):
+                add(trait, f"{short} {label}",
+                    rust_source + f"let r: {summed} = it.{name}(); format!(\"{{:?}} {{}}\", r, pulled)",
+                    java_source + f"var r = {short}.{name}(it, s -> s.fold({start}, {java_op})); return d(r) + \" \" + pulled[0];")
+        add("core::iter::FromIterator::from_iter", f"{short} in place",
+            f"let mut v = Vec::with_capacity(10); v.extend([1i32, 2, 3]); "
+            f"let r: {collected} = v.into_iter().map({'Some' if kind == OPTION else 'Ok'}).collect(); "
+            f"format!(\"{{:?}} {{:?}}\", r, r.as_ref().map(|v| v.capacity()){'.ok()' if kind == RESULT else ''})",
+            f"var v = VecI32.withCapacity(10); v.push(1); v.push(2); v.push(3); "
+            f"var r = {short}.fromIter(v.intoIter().map(x -> {short}.<Integer{'' if kind == OPTION else ', Integer'}>{'some' if kind == OPTION else 'ok'}(x)), VecI32::fromIter); "
+            f"return d(r) + \" \" + d(r.map(w -> w.capacity()){'.ok()' if kind == RESULT else ''});")
     return found
 
 
-TABLE = generate_cases.Table(TEST, VECTORS, cases(), "Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py).")
+TABLE =generate_cases.Table(TEST, VECTORS, cases(), "Runs the Option and Result functions that take a place or a nested type (tools/generate_option.py).")
 
 
 class Generated:
@@ -169,7 +324,9 @@ class Generated:
     def __init__(self, items):
         everything = [member for group in MEMBERS.values() for member in group]
         generate_cases.check_usable(items, everything)
-        self.files = {TEST: TABLE.test_class()}
+        self.files = {TEST: TABLE.test_class(), families.JAVA / "GenericShunt.java": SHUNT_CLASS}
+        # Placed beside the iterator adapters of core::iter; Rust's own path is private.
+        self.rust_types = {"GenericShunt": "core::iter::GenericShunt"}
         self.count = sum(len(member.ids) for member in everything)
         self.rules = len(everything)
 

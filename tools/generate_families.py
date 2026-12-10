@@ -2083,6 +2083,7 @@ class Sum:
     extras: str
     rules: dict
     test_type: str              # the instance the differential test uses
+    supertypes: str = ""        # the Java interfaces it extends, for Rust traits it implements
 
     @property
     def rust_type(self):
@@ -2095,9 +2096,9 @@ SUMS = [
     static <T> Option<T> fromNullable(T value) {
         return value == null ? none() : some(value);
     }
-""", OPTION_RULES, "Option<i32>"),
+""", OPTION_RULES, "Option<i32>", "IntoIterator<T, OptionIntoIter<T>>"),
     Sum(RESULT, "Result", ("T", "E"), {"Ok": ["value"], "Err": ["error"]}, "payloads are non-null Java references", "",
-        RESULT_RULES, f"{RESULT}<i32, i32>"),
+        RESULT_RULES, f"{RESULT}<i32, i32>", "IntoIterator<T, ResultIntoIter<T>>"),
 ]
 BY_SUM = {sum_type.rust: sum_type for sum_type in SUMS}
 
@@ -3355,8 +3356,13 @@ def sum_class(sum_type, group, items, rules):
                       f"return new {name}<>({', '.join(components)}); }}\n\n")
     return f"""{HEADER}package dev.rjc.runtime;
 
+import dev.rjc.runtime.Ends;
 import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RjcMustUse;
+import dev.rjc.rust.IntoIterator;
+import dev.rjc.rust.{sum_type.java_class}IntoIter;
+import dev.rjc.rust.{sum_type.java_class}Iter;
+import dev.rjc.rust.{sum_type.java_class}IterMut;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.Tuple2;
 import dev.rjc.upstream.Rust;
@@ -3372,7 +3378,7 @@ import java.util.function.Supplier;
  */
 @Rust(value = "{sum_type.rust}", adapted = "{sum_type.adapted}")
 @RjcMustUse
-public sealed interface {java} permits {', '.join(names)} {{
+public sealed interface {java}{' extends ' + sum_type.supertypes if sum_type.supertypes else ''} permits {', '.join(names)} {{
 {records}{factories}{sum_type.extras.lstrip(chr(10))}{chr(10) if sum_type.extras else ''}{generate_option.members(sum_type.java_class)}{chr(10).join(member.java('default ') for member in group)}}}
 """
 
@@ -4284,6 +4290,7 @@ def main():
         types.update(lists.rust_types)
         types.update(walks.rust_types)
         types.update(entries.rust_types)
+        types.update(options.rust_types)
         classes = [f"dev.rjc.rust.{name}" for name in types]
         expected[TABLE_ROWS] = "".join(row.render() + "\n" for row in rows)
         expected[TABLE] = table(rows, classes, vec.types + slices.types + iterators.types + sources.types + tuple(struct_types().items()), len(probed))

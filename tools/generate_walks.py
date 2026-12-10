@@ -86,6 +86,7 @@ BSET, BMAP = "alloc::collections::btree_set", "alloc::collections::btree_map"
 HSET, HMAP = "std::collections::hash_set", "std::collections::hash_map"
 LIST = "alloc::collections::linked_list"
 VEC = "alloc::vec"
+OPTION, RESULT = "core::option", "core::result"
 WALKS = [
     Walk(DEQUE, "Iter", "VecDequeIter", "&T", True, True),
     Walk(DEQUE, "Drain", "VecDequeDrain", "T", True, True),
@@ -125,6 +126,10 @@ WALKS = [
     Walk(BMAP, "ExtractIf", "BTreeMapExtractIf", "(K, V)", False, False, "given"),
     Walk(HSET, "ExtractIf", "HashSetExtractIf", "T", False, False, "given"),
     Walk(HMAP, "ExtractIf", "HashMapExtractIf", "(K, V)", False, False, "given"),
+    # Option and Result walk their one payload (rust-src 1.94.1 core/src/option.rs 2476-2600, result.rs 1975-2104),
+    # each double-ended, of known length and TrustedLen.
+    *(Walk(module, name, prefix + java, item, True, True) for module, prefix in ((OPTION, "Option"), (RESULT, "Result"))
+      for name, java, item in (("Iter", "Iter", "&T"), ("IterMut", "IterMut", "&mut T"), ("IntoIter", "IntoIter", "T"))),
 ]
 INTO_WALKS = {
     "VecDeque": Walk(DEQUE, "IntoIter", "VecDequeIntoIter", "T", True, True),
@@ -143,7 +148,8 @@ INTO = "core::iter::IntoIterator::into_iter"
 # TrustedRandomAccess ones (vec_deque/iter.rs 226, iter_mut.rs 290).
 TRUSTED_LEN = {f"{DEQUE}::{name}" for name in ("Iter", "IterMut", "IntoIter")} \
     | {f"{BMAP}::{name}" for name in ("Iter", "IterMut", "IntoIter", "Keys", "Values", "ValuesMut", "IntoKeys", "IntoValues")} \
-    | {f"{BSET}::Iter", f"{BSET}::IntoIter", f"{VEC}::Drain"}
+    | {f"{BSET}::Iter", f"{BSET}::IntoIter", f"{VEC}::Drain"} \
+    | {f"{module}::{name}" for module in (OPTION, RESULT) for name in ("Iter", "IterMut", "IntoIter")}
 TRUSTED_RANDOM_ACCESS = {f"{DEQUE}::Iter", f"{DEQUE}::IterMut"}
 # Iterators whose Rust struct is the collection itself, which a function of Rust's takes back:
 # vec_deque::IntoIter { inner: VecDeque } (vec_deque/into_iter.rs 20-33), which VecDeque's from_iter

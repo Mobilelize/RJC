@@ -10,6 +10,21 @@ core::option::Option<&T>::copied	None	None
 core::result::Result::as_mut	Ok(1)	Ok(11)~Ok(11)
 core::result::Result<&T, E>::copied	Err(3)	Err(3)
 core::result::Result::transpose	Err(3)	Some(Err(3))
+core::option::Option::iter	Option None,front	0 (0, Some(0)) None (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Option None,back	0 (0, Some(0)) None (0, Some(0)) None
+core::option::Option::iter_mut	Some(1),front	1~Some(11)
+core::option::Option::iter	Option Some(7),front	1 (1, Some(1)) Some(7) (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Option Some(7),back	1 (1, Some(1)) Some(7) (0, Some(0)) None
+core::result::Result::iter_mut	Ok(1),front	1~Ok(11)
+core::result::Result::iter	Result Err(3),front	0 (0, Some(0)) None (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Result Err(3),back	0 (0, Some(0)) None (0, Some(0)) None
+core::iter::Product::product	Option []	Some(1) 0
+core::iter::FromIterator::from_iter	Option [1,2,3,4,5]	Some([1, 2, 3, 4, 5]) Some(8) 5
+core::iter::Sum::sum	Option [1,None,3]	None 2
+core::iter::Product::product	Option [None]	None 1
+core::iter::Product::product	Result []	Ok(1) 0
+core::iter::FromIterator::from_iter	Result [1,Err(5),Err(6)]	Err(5) None 2
+core::iter::Sum::sum	Result [Err(4)]	Err(4) 1
 core::option::Option::replace	None	None~Some(5)
 core::option::Option::take_if	None,bump	None~None
 core::option::Option::replace	Some(1)	Some(1)~Some(5)
@@ -22,6 +37,21 @@ core::option::Option<&T>::copied	Some(4)	Some(4)
 core::result::Result<&T, E>::copied	Ok(1)	Ok(1)
 core::result::Result<&mut T, E>::copied	Err(3)	Err(3)
 core::result::Result::flatten	Ok(Ok(1))	Ok(1)
+core::iter::IntoIterator::into_iter	Option None,front	0 (0, Some(0)) None (0, Some(0)) None
+core::option::Option::iter_mut	None,back	0~None
+core::option::Option::iter	Option Some(1),back	1 (1, Some(1)) Some(1) (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Option Some(7),front	1 (1, Some(1)) Some(7) (0, Some(0)) None
+core::option::Option::iter_mut	Some(7),back	1~Some(17)
+core::result::Result::iter	Result Ok(1),back	1 (1, Some(1)) Some(1) (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Result Err(3),front	0 (0, Some(0)) None (0, Some(0)) None
+core::result::Result::iter_mut	Err(3),back	0~Err(3)
+core::iter::FromIterator::from_iter	Option [1,2,3]	Some([1, 2, 3]) Some(4) 3
+core::iter::Sum::sum	Option [1,2,3,4,5]	Some(15) 5
+core::iter::Product::product	Option [1,None,3]	None 2
+core::iter::FromIterator::from_iter	Option in place	Some([1, 2, 3]) Some(10)
+core::iter::FromIterator::from_iter	Result [1,2,3]	Ok([1, 2, 3]) Some(4) 3
+core::iter::Sum::sum	Result [1,Err(5),Err(6)]	Err(5) 2
+core::iter::Product::product	Result [Err(4)]	Err(4) 1
 core::option::Option::insert	None	15~Some(15)
 core::option::Option::take_if	None,never	None~None
 core::option::Option::insert	Some(1)	15~Some(15)
@@ -34,6 +64,21 @@ core::option::Option<&mut T>::copied	None	None
 core::result::Result<&mut T, E>::copied	Ok(1)	Ok(1)
 core::result::Result::transpose	Ok(None)	None
 core::result::Result::flatten	Ok(Err(3))	Err(3)
+core::option::Option::iter_mut	None,front	0~None
+core::option::Option::iter	Option Some(1),front	1 (1, Some(1)) Some(1) (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Option Some(1),back	1 (1, Some(1)) Some(1) (0, Some(0)) None
+core::option::Option::iter_mut	Some(7),front	1~Some(17)
+core::result::Result::iter	Result Ok(1),front	1 (1, Some(1)) Some(1) (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Result Ok(1),back	1 (1, Some(1)) Some(1) (0, Some(0)) None
+core::result::Result::iter_mut	Err(3),front	0~Err(3)
+core::iter::FromIterator::from_iter	Option []	Some([]) Some(0) 0
+core::iter::Sum::sum	Option [1,2,3]	Some(6) 3
+core::iter::Product::product	Option [1,2,3,4,5]	Some(120) 5
+core::iter::FromIterator::from_iter	Option [None]	None None 1
+core::iter::FromIterator::from_iter	Result []	Ok([]) Some(0) 0
+core::iter::Sum::sum	Result [1,2,3]	Ok(6) 3
+core::iter::Product::product	Result [1,Err(5),Err(6)]	Err(5) 2
+core::iter::FromIterator::from_iter	Result in place	Ok([1, 2, 3]) Some(10)
 core::option::Option::get_or_insert	None	15~Some(15)
 core::option::Option::as_mut	None	None~None
 core::option::Option::get_or_insert	Some(1)	11~Some(11)
@@ -46,3 +91,17 @@ core::option::Option<&mut T>::copied	Some(4)	Some(4)
 core::result::Result::as_mut	Err(3)	Err(23)~Err(23)
 core::result::Result::transpose	Ok(Some(1))	Some(Ok(1))
 core::result::Result::flatten	Err(4)	Err(4)
+core::option::Option::iter	Option None,back	0 (0, Some(0)) None (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Option Some(1),front	1 (1, Some(1)) Some(1) (0, Some(0)) None
+core::option::Option::iter_mut	Some(1),back	1~Some(11)
+core::option::Option::iter	Option Some(7),back	1 (1, Some(1)) Some(7) (0, Some(0)) None
+core::iter::IntoIterator::into_iter	Result Ok(1),front	1 (1, Some(1)) Some(1) (0, Some(0)) None
+core::result::Result::iter_mut	Ok(1),back	1~Ok(11)
+core::result::Result::iter	Result Err(3),back	0 (0, Some(0)) None (0, Some(0)) None
+core::iter::Sum::sum	Option []	Some(0) 0
+core::iter::Product::product	Option [1,2,3]	Some(6) 3
+core::iter::FromIterator::from_iter	Option [1,None,3]	None None 2
+core::iter::Sum::sum	Option [None]	None 1
+core::iter::Sum::sum	Result []	Ok(0) 0
+core::iter::Product::product	Result [1,2,3]	Ok(6) 3
+core::iter::FromIterator::from_iter	Result [Err(4)]	Err(4) None 1

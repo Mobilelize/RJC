@@ -18,7 +18,7 @@
      "evidence": "docs/NATIVE-SAFETY.md"},
     {"id": "libraries", "name": "Rust libraries and Cargo", "status": "partial",
      "scope": "Metadata-led library mappings, generated Java APIs, locked Cargo projects and dependency builds",
-     "checkpoint": "Primitive, Option, Result, tuple, iterator, slice, atomic and collection families (Vec, VecDeque, LinkedList, BinaryHeap, BTree, Hash) are generated from rules and compared with rustc, size_hint by Rust's rule on every iterator class, extend and from_iter of Vec, VecDeque and String with Rust's capacities, in-place collect, the closure and combinator methods of Option and Result, their &mut self functions on a Place and their nested-type functions; native wrappers are compiled by rustc",
+     "checkpoint": "Primitive, Option, Result, tuple, iterator, slice, atomic and collection families (Vec, VecDeque, LinkedList, BinaryHeap, BTree, Hash) are generated from rules and compared with rustc, size_hint by Rust's rule on every iterator class, extend and from_iter of Vec, VecDeque and String with Rust's capacities, in-place collect, the closure and combinator methods of Option and Result, their &mut self functions on a Place, their nested-type functions their iterators, and their FromIterator, Sum and Product; native wrappers are compiled by rustc",
      "evidence": "tools/generate_families.py"},
     {"id": "interop", "name": "Java interoperability", "status": "in-progress",
      "scope": "Values, shared and borrowed memory, handles, callbacks, typed errors, external effects and native regions",

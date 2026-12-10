@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2915 | provided | has a Java counterpart (@Rust) |
+| 2927 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2813 | open | stable, safe, on every target, no Java counterpart yet |
+| 2801 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -118,8 +118,14 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::ops::Bound` | 6 of 6 | 6 of 8 |
 | `core::ops::Range` | 1 of 4 | 1 of 4 |
 | `core::ops::RangeInclusive` | 2 of 6 | 2 of 6 |
-| `core::option::Option` | 36 of 49 | 36 of 56 |
-| `core::result::Result` | 30 of 39 | 30 of 42 |
+| `core::option::IntoIter` | 0 of 0 | 0 of 0 |
+| `core::option::Iter` | 0 of 0 | 0 of 0 |
+| `core::option::IterMut` | 0 of 0 | 0 of 0 |
+| `core::option::Option` | 38 of 49 | 38 of 56 |
+| `core::result::IntoIter` | 0 of 0 | 0 of 0 |
+| `core::result::Iter` | 0 of 0 | 0 of 0 |
+| `core::result::IterMut` | 0 of 0 | 0 of 0 |
+| `core::result::Result` | 32 of 39 | 32 of 42 |
 | `core::slice::ChunkBy` | 0 of 0 | 0 of 0 |
 | `core::slice::ChunkByMut` | 0 of 0 | 0 of 0 |
 | `core::slice::Chunks` | 0 of 0 | 0 of 0 |
@@ -3559,6 +3565,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.nextBack` | part: linked_list::IntoIter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.nextBack` | part: linked_list::Iter |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.nextBack` | part: linked_list::IterMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIntoIter.nextBack` | part: option::IntoIter |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIter.nextBack` | part: option::Iter |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIterMut.nextBack` | part: option::IterMut |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIntoIter.nextBack` | part: result::IntoIter |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIter.nextBack` | part: result::Iter |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIterMut.nextBack` | part: result::IterMut |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | part: vec::Drain |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecSplice.nextBack` | part: vec::Splice |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.nextBack` | part: vec_deque::Drain |
@@ -3654,6 +3666,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.len` | part: linked_list::IntoIter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.len` | part: linked_list::Iter |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.len` | part: linked_list::IterMut |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.option.OptionIntoIter.len` | part: option::IntoIter |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.option.OptionIter.len` | part: option::Iter |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.option.OptionIterMut.len` | part: option::IterMut |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIntoIter.len` | part: result::IntoIter |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIter.len` | part: result::Iter |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIterMut.len` | part: result::IterMut |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecDrain.len` | part: vec::Drain |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.vec.VecSplice.len` | part: vec::Splice |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.len` | part: vec_deque::Drain |
@@ -3691,6 +3709,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::FilterMap` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FlatMap` | `dev.rjc.rust.core.iter.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::FromFn` | `dev.rjc.rust.core.iter.FromFn` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.core.option.Option.A` | part: Option<V>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
+| `core::iter::FromIterator::from_iter` | `dev.rjc.rust.core.result.Result.A` | part: Result<V, E>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.string.RustString.Integer` | part: String; tagged more than once |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.string.RustString.RustString` | part: String; adapted: one Java name for each implementation of the trait: the item type is in the name; the first string is the result, as Rust moves it; tagged more than once |
 | `core::iter::FromIterator::from_iter` | `dev.rjc.rust.alloc.string.RustString.String` | part: String; adapted: one Java name for each implementation of the trait: the item type is in the name; tagged more than once |
@@ -3797,6 +3817,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU64.intoIter` | part: LinkedList<u64>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListU8.intoIter` | part: LinkedList<u8>; adapted: Rust moves the collection into the iterator; here it is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.collections.LinkedListUSize.intoIter` | part: LinkedList<usize>; adapted: Rust moves the collection into the iterator; here it is left empty |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.option.Option.intoIter` | part: Option<T>; adapted: Rust moves the value into the iterator; a Java record is immutable, so it stays as it was |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.result.Result.intoIter` | part: Result<T, E>; adapted: Rust moves the value into the iterator; a Java record is immutable, so it stays as it was |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecF32.intoIter` | part: Vec<f32>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecF64.intoIter` | part: Vec<f64>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecI16.intoIter` | part: Vec<i16>; adapted: Rust moves the vector into the iterator; here the vector is left empty |
@@ -4415,6 +4437,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.next` | part: linked_list::IntoIter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.next` | part: linked_list::Iter |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.next` | part: linked_list::IterMut |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIntoIter.next` | part: option::IntoIter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIter.next` | part: option::Iter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIterMut.next` | part: option::IterMut |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIntoIter.next` | part: result::IntoIter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIter.next` | part: result::Iter |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIterMut.next` | part: result::IterMut |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | part: vec::Drain |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | part: vec::ExtractIf |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecSplice.next` | part: vec::Splice |
@@ -4692,6 +4720,12 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.Long` | part: linked_list::IntoIter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.Long` | part: linked_list::Iter |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.Long` | part: linked_list::IterMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.option.OptionIntoIter.Long` | part: option::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.option.OptionIter.Long` | part: option::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.option.OptionIterMut.Long` | part: option::IterMut |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIntoIter.Long` | part: result::IntoIter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIter.Long` | part: result::Iter |
+| `core::iter::Iterator::size_hint` | `dev.rjc.rust.core.result.ResultIterMut.Long` | part: result::IterMut |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecDrain.Long` | part: vec::Drain |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecExtractIf.Long` | part: vec::ExtractIf |
 | `core::iter::Iterator::size_hint` | `dev.rjc.rust.alloc.vec.VecSplice.Long` | part: vec::Splice |
@@ -4756,6 +4790,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::Peekable` | `dev.rjc.rust.core.iter.Peekable` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Peekable::next_if` | `dev.rjc.rust.core.iter.Peekable.nextIf` |  |
 | `core::iter::Peekable::peek` | `dev.rjc.rust.core.iter.Peekable.peek` |  |
+| `core::iter::Product::product` | `dev.rjc.rust.core.option.Option.A` | part: Option<T>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
+| `core::iter::Product::product` | `dev.rjc.rust.core.result.Result.A` | part: Result<T, E>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
 | `core::iter::Repeat` | `dev.rjc.rust.core.iter.Repeat` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::RepeatN` | `dev.rjc.rust.core.iter.RepeatN` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::RepeatWith` | `dev.rjc.rust.core.iter.RepeatWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -4764,6 +4800,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::iter::SkipWhile` | `dev.rjc.rust.core.iter.SkipWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::StepBy` | `dev.rjc.rust.core.iter.StepBy` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Successors` | `dev.rjc.rust.core.iter.Successors` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `core::iter::Sum::sum` | `dev.rjc.rust.core.option.Option.A` | part: Option<T>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
+| `core::iter::Sum::sum` | `dev.rjc.rust.core.result.Result.A` | part: Result<T, E>; adapted: the collect, sum or product of the payloads is the function f that Rust picks by the result type; f receives Rust's GenericShunt |
 | `core::iter::Take` | `dev.rjc.rust.core.iter.Take` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::TakeWhile` | `dev.rjc.rust.core.iter.TakeWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
 | `core::iter::Zip` | `dev.rjc.rust.core.iter.Zip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
@@ -6066,6 +6104,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.U64.sub` | part: u64 |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.U8.sub` | part: u8 |
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.USize.sub` | part: usize |
+| `core::option::IntoIter` | `dev.rjc.rust.core.option.OptionIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `core::option::Iter` | `dev.rjc.rust.core.option.OptionIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `core::option::IterMut` | `dev.rjc.rust.core.option.OptionIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `core::option::Option` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
 | `core::option::Option::None` | `dev.rjc.rust.core.option.Option.None` |  |
 | `core::option::Option::Some` | `dev.rjc.rust.core.option.Option.Some` |  |
@@ -6084,6 +6125,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::option::Option::is_none_or` | `dev.rjc.rust.core.option.Option.isNoneOr` |  |
 | `core::option::Option::is_some` | `dev.rjc.rust.core.option.Option.isSome` |  |
 | `core::option::Option::is_some_and` | `dev.rjc.rust.core.option.Option.isSomeAnd` |  |
+| `core::option::Option::iter` | `dev.rjc.rust.core.option.Option.iter` |  |
+| `core::option::Option::iter_mut` | `dev.rjc.rust.core.option.Option.iterMut` | adapted: Option is an immutable record; the &mut self is the Place that holds it; the item is a Place into the payload |
 | `core::option::Option::map` | `dev.rjc.rust.core.option.Option.map` |  |
 | `core::option::Option::map_or` | `dev.rjc.rust.core.option.Option.mapOr` |  |
 | `core::option::Option::map_or_else` | `dev.rjc.rust.core.option.Option.mapOrElse` |  |
@@ -6103,6 +6146,9 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::option::Option::zip` | `dev.rjc.rust.core.option.Option.T` |  |
 | `core::option::Option<&T>::copied` | `dev.rjc.rust.core.option.Option.copied` | adapted: a reference to a Java value is the value, so Option<&T> is Option<T> and the copy is the same value |
 | `core::option::Option<&mut T>::copied` | `dev.rjc.rust.core.option.Option.copied` | adapted: a reference to a Java value is the value, so Option<&T> is Option<T> and the copy is the same value |
+| `core::result::IntoIter` | `dev.rjc.rust.core.result.ResultIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `core::result::Iter` | `dev.rjc.rust.core.result.ResultIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `core::result::IterMut` | `dev.rjc.rust.core.result.ResultIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
 | `core::result::Result` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
 | `core::result::Result::Err` | `dev.rjc.rust.core.result.Result.Err` |  |
 | `core::result::Result::Ok` | `dev.rjc.rust.core.result.Result.Ok` |  |
@@ -6120,6 +6166,8 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::result::Result::is_err_and` | `dev.rjc.rust.core.result.Result.isErrAnd` |  |
 | `core::result::Result::is_ok` | `dev.rjc.rust.core.result.Result.isOk` |  |
 | `core::result::Result::is_ok_and` | `dev.rjc.rust.core.result.Result.isOkAnd` |  |
+| `core::result::Result::iter` | `dev.rjc.rust.core.result.Result.iter` |  |
+| `core::result::Result::iter_mut` | `dev.rjc.rust.core.result.Result.T` | adapted: Result is an immutable record; the &mut self is the Place that holds it; the item is a Place into the Ok value |
 | `core::result::Result::map` | `dev.rjc.rust.core.result.Result.U` |  |
 | `core::result::Result::map_err` | `dev.rjc.rust.core.result.Result.T` |  |
 | `core::result::Result::map_or` | `dev.rjc.rust.core.result.Result.mapOr` |  |
@@ -12480,6 +12528,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIntoIter.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIter.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIterMut.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIterMut.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunkBy.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunkByMut.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.Chunks.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
@@ -12578,6 +12632,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeU32.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeU8.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.ops.RangeUSize.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.option.OptionIntoIter.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.option.OptionIter.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.option.OptionIterMut.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIntoIter.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIter.len` | `long()` | `long()` | same |
+| `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.result.ResultIterMut.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterF32.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterF64.len` | `long()` | `long()` | same |
 | `core::iter::ExactSizeIterator::len` | `dev.rjc.rust.core.slice.IterI16.len` | `long()` | `long()` | same |
@@ -12660,6 +12720,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecUSize.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterUSize()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.IntoIterator.intoIter` | `no rule: Self::IntoIter: associated type` | `I()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.Iterator.intoIter` | `no rule: Self::IntoIter: associated type` | `S()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.option.Option.intoIter` | `no rule: T: no Java class is tagged for this Rust type` | `OptionIntoIter<T>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.result.Result.intoIter` | `no rule: T: no Java class is tagged for this Rust type` | `ResultIntoIter<T>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceF32.intoIter` | `no rule: Self::IntoIter: associated type` | `IterF32()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceF64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterF64()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI16.intoIter` | `no rule: Self::IntoIter: associated type` | `IterI16()` | differs, stated |
@@ -12994,6 +13056,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU64.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIntoIter.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIter.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIterMut.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIterMut.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunkBy.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunkByMut.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.Chunks.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
@@ -14402,6 +14470,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::option::Option::is_none_or` | `dev.rjc.rust.core.option.Option.isNoneOr` | `boolean(Predicate<T>)` | `boolean(Predicate<T>)` | same |
 | `core::option::Option::is_some` | `dev.rjc.rust.core.option.Option.isSome` | `boolean()` | `boolean()` | same |
 | `core::option::Option::is_some_and` | `dev.rjc.rust.core.option.Option.isSomeAnd` | `boolean(Predicate<T>)` | `boolean(Predicate<T>)` | same |
+| `core::option::Option::iter` | `dev.rjc.rust.core.option.Option.iter` | `OptionIter<T>()` | `OptionIter<T>()` | same |
+| `core::option::Option::iter_mut` | `dev.rjc.rust.core.option.Option.iterMut` | `OptionIterMut<T>()` | `OptionIterMut<T>(Place<Option<T>>)` | differs, stated |
 | `core::option::Option::map` | `dev.rjc.rust.core.option.Option.map` | `Option<U>(Function<T, U>)` | `Option<U>(Function<T,U>)` | same |
 | `core::option::Option::map_or` | `dev.rjc.rust.core.option.Option.mapOr` | `U(U, Function<T, U>)` | `U(U, Function<T,U>)` | same |
 | `core::option::Option::map_or_else` | `dev.rjc.rust.core.option.Option.mapOrElse` | `U(Supplier<U>, Function<T, U>)` | `U(Supplier<U>, Function<T,U>)` | same |
@@ -14423,6 +14493,7 @@ the method or its class; an unstated difference fails the gate.
 | `core::result::Result::is_err_and` | `dev.rjc.rust.core.result.Result.isErrAnd` | `boolean(Predicate<E>)` | `boolean(Predicate<E>)` | same |
 | `core::result::Result::is_ok` | `dev.rjc.rust.core.result.Result.isOk` | `boolean()` | `boolean()` | same |
 | `core::result::Result::is_ok_and` | `dev.rjc.rust.core.result.Result.isOkAnd` | `boolean(Predicate<T>)` | `boolean(Predicate<T>)` | same |
+| `core::result::Result::iter` | `dev.rjc.rust.core.result.Result.iter` | `ResultIter<T>()` | `ResultIter<T>()` | same |
 | `core::result::Result::map_or` | `dev.rjc.rust.core.result.Result.mapOr` | `U(U, Function<T, U>)` | `U(U, Function<T,U>)` | same |
 | `core::result::Result::map_or_else` | `dev.rjc.rust.core.result.Result.mapOrElse` | `U(Function<E, U>, Function<T, U>)` | `U(Function<E,U>, Function<T,U>)` | same |
 | `core::result::Result::ok` | `dev.rjc.rust.core.result.Result.ok` | `Option<T>()` | `Option<T>()` | same |
@@ -17198,7 +17269,7 @@ the method or its class; an unstated difference fails the gate.
 
 ## Signature translation
 
-Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1457 exactly and 3323 with notes; 15105 have no translation yet.
+Of 19885 function rows, the rules in `tools/rust_signature.py` translate 1461 exactly and 3323 with notes; 15101 have no translation yet.
 A translation is structure only: name, receiver, parameter and result types.
 
 Rust types without a Java class, by the functions that only that type keeps from translating:

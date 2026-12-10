@@ -29,13 +29,15 @@ class Member:
     declaration: str
     body: str
     adapted: str = ""
+    part: str = ""             # the implementing type, for a trait function (IntoIterator::into_iter)
 
     def java(self):
         tag = ", ".join(f'"{identifier}"' for identifier in self.ids)
         tag = f"{{{tag}}}" if len(self.ids) > 1 else tag
         note = f"\n     * <p>{self.adapted}." if self.adapted else ""
-        adapted = f', adapted = "{self.adapted}"' if self.adapted else ""
-        return (f"    /**\n     * {{@code {self.ids[0]}}}" + "".join(f", {{@code {other}}}" for other in self.ids[1:]) + f".{note}\n     */\n"
+        adapted = (f', part = "{self.part}"' if self.part else "") + (f', adapted = "{self.adapted}"' if self.adapted else "")
+        part = f" for {{@code {self.part}}}" if self.part else ""
+        return (f"    /**\n     * {{@code {self.ids[0]}}}" + "".join(f", {{@code {other}}}" for other in self.ids[1:]) + f"{part}.{note}\n     */\n"
                 f"    @Rust(value = {tag}{adapted})\n"
                 f"    {self.declaration} {{\n        {self.body}\n    }}\n\n")
 

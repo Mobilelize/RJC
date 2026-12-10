@@ -2725,6 +2725,27 @@ is MIT OR Apache-2.0; no implementation was copied.
   the destination capacity from the source's bytes). **Done** (D-2026-12-10-04). Native `fromIter` of a vec `IntoIter` does not
   reuse the buffer. Other collections' extend (VecDeque, String): **done** (D-2026-12-10-01).
 
+### Option and Result iterators (2026-12-10)
+
+- **Verified from rust-src 1.94.1:** core/src/option.rs 2476-2600: `Iter`, `IterMut` and `IntoIter`
+  each wrap the private `Item { opt: Option<A> }`, whose `next` and `next_back` are both
+  `self.opt.take()` and whose `size_hint` is the exact 0 or 1; all three implement
+  DoubleEndedIterator, ExactSizeIterator, FusedIterator and (unstable) TrustedLen. result.rs
+  1975-2104: the same three types hold `Option<&T>`, `Option<&mut T>`, `Option<T>` made by
+  `self.ok()`-style matches, with the same four traits. `into_iter` for `Option<T>` (option.rs 2284)
+  and `Result<T, E>` (result.rs 1939).
+- **Verified by differential tests:** 30 cases (`rust-option.tsv`): len, size_hint before and after
+  one step, both steps, from the front and from the back, and for `iter_mut` the value left after a
+  write through each item; all equal.
+- **FromIterator, Sum, Product (verified from source):** all six impls (option.rs 2643, result.rs
+  2111, iter/traits/accum.rs 200-320) are `try_process` (iter/adapters/mod.rs 152). `GenericShunt`
+  (144-229): `next` is `try_for_each(ControlFlow::Break)`, so it pulls until one item and stores a
+  breaking item as the residual; it does not check the residual before pulling again; `size_hint`
+  is `(0, Some(0))` with a residual, else `(0, upper)`; SourceIter/InPlaceIterable forward.
+- **Verified by differential tests:** 29 cases, items pulled, results, Vec capacity (4 for 3
+  items, 8 for 5: Vec's from_iter starts from lower bound 0; 10 kept in place); all equal.
+- **Pending:** `as_slice` (generic slices); trait implementation tags.
+
 ### Option and Result on a place (2026-12-10)
 
 - **Verified from rust-src 1.94.1:** core/src/option.rs: `take` is `mem::replace(self, None)`;
