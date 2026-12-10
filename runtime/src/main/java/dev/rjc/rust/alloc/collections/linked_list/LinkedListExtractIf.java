@@ -14,7 +14,7 @@ import dev.rjc.upstream.Rust;
  * {@code T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "alloc::collections::linked_list::ExtractIf", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"alloc::collections::linked_list::ExtractIf", "impl core::iter::Iterator for alloc::collections::linked_list::ExtractIf<'_, T, F, A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class LinkedListExtractIf<T> implements Iterator<T, LinkedListExtractIf<T>> {
     private final Ends<T> ends;
     private final java.util.function.LongSupplier upper;

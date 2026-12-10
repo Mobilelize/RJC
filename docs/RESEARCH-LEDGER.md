@@ -2926,6 +2926,8 @@ the cost is measured.
     (Iterator, DoubleEndedIterator, ExactSizeIterator, Clone, Debug, Default) as missing. No
     `@Rust("impl ...")` tag exists anywhere, so implementation rows are never marked, even for
     Vec's IntoIter.
+    *(Resolved 2026-12-10, D-2026-12-10-10, for the generic classes: 285 rows; the per-element
+    classes such as Vec's IntoIter still wait for parts.)*
   - `ports --reach` counts trait functions by (function, implementor) pair. Iterator default
     methods inherited from the Java interface are probably not credited to the collection
     iterator classes. Check `trait_reach` (rust_ports.py 507-560) before trusting the 4573

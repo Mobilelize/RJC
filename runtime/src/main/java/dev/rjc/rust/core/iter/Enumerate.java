@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Enumerate}, which {@code Iterator::enumerate} returns.
  */
-@Rust(value = "core::iter::Enumerate", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Enumerate", "impl core::iter::Iterator for core::iter::Enumerate<I>", "impl core::iter::FusedIterator for core::iter::Enumerate<I>", "impl core::iter::TrustedLen for core::iter::Enumerate<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Enumerate<T, I extends Iterator<T, I>> implements Iterator<Tuple2<Long, T>, Enumerate<T, I>> {
     private final I iter;
     private long count;

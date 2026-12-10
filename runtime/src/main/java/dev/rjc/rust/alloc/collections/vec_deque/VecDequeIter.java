@@ -15,7 +15,7 @@ import dev.rjc.upstream.Rust;
  * {@code &T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "alloc::collections::vec_deque::Iter", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"alloc::collections::vec_deque::Iter", "impl core::iter::Iterator for alloc::collections::vec_deque::Iter<'a, T>", "impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::Iter<'a, T>", "impl core::iter::ExactSizeIterator for alloc::collections::vec_deque::Iter<'_, T>", "impl core::iter::FusedIterator for alloc::collections::vec_deque::Iter<'_, T>", "impl core::iter::TrustedLen for alloc::collections::vec_deque::Iter<'_, T>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class VecDequeIter<T> implements DoubleEndedIterator<T, VecDequeIter<T>> {
     private final Ends<T> ends;
 

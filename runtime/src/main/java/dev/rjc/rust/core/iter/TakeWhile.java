@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::TakeWhile}, which {@code Iterator::take_while} returns.
  */
-@Rust(value = "core::iter::TakeWhile", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::TakeWhile", "impl core::iter::Iterator for core::iter::TakeWhile<I, P>", "impl core::iter::FusedIterator for core::iter::TakeWhile<I, P>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class TakeWhile<T, I extends Iterator<T, I>> implements Iterator<T, TakeWhile<T, I>> {
     private final I iter;
     private final Predicate<T> predicate;

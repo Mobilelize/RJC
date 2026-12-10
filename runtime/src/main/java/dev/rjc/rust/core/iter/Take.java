@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Take}, which {@code Iterator::take} returns.
  */
-@Rust(value = "core::iter::Take", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Take", "impl core::iter::Iterator for core::iter::Take<I>", "impl core::iter::FusedIterator for core::iter::Take<I>", "impl core::iter::TrustedLen for core::iter::Take<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Take<T, I extends Iterator<T, I>> implements Iterator<T, Take<T, I>> {
     private final I iter;
     private long n;

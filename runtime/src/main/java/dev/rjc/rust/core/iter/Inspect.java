@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Inspect}, which {@code Iterator::inspect} returns.
  */
-@Rust(value = "core::iter::Inspect", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Inspect", "impl core::iter::Iterator for core::iter::Inspect<I, F>", "impl core::iter::FusedIterator for core::iter::Inspect<I, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Inspect<T, I extends Iterator<T, I>> implements Iterator<T, Inspect<T, I>> {
     private final I iter;
     private final Consumer<T> f;

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::RepeatN}, which {@code core::iter::repeat_n} returns.
  */
-@Rust(value = "core::iter::RepeatN", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::RepeatN", "impl core::iter::Iterator for core::iter::RepeatN<A>", "impl core::iter::DoubleEndedIterator for core::iter::RepeatN<A>", "impl core::iter::FusedIterator for core::iter::RepeatN<A>", "impl core::iter::TrustedLen for core::iter::RepeatN<A>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class RepeatN<T> implements DoubleEndedIterator<T, RepeatN<T>> {
     private final T element;
     private long count;

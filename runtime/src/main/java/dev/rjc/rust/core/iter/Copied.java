@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Copied}, which {@code Iterator::copied} returns.
  */
-@Rust(value = "core::iter::Copied", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Copied", "impl core::iter::Iterator for core::iter::Copied<I>", "impl core::iter::FusedIterator for core::iter::Copied<I>", "impl core::iter::TrustedLen for core::iter::Copied<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Copied<T, I extends Iterator<T, I>> implements Iterator<T, Copied<T, I>> {
     private final I iter;
 

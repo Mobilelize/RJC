@@ -15,7 +15,7 @@ import dev.rjc.upstream.Rust;
  * {@code &mut V}, here {@code Place<V>}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "alloc::collections::btree_map::ValuesMut", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"alloc::collections::btree_map::ValuesMut", "impl core::iter::Iterator for alloc::collections::btree_map::ValuesMut<'a, K, V>", "impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::ValuesMut<'a, K, V>", "impl core::iter::ExactSizeIterator for alloc::collections::btree_map::ValuesMut<'_, K, V>", "impl core::iter::FusedIterator for alloc::collections::btree_map::ValuesMut<'_, K, V>", "impl core::iter::TrustedLen for alloc::collections::btree_map::ValuesMut<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class BTreeMapValuesMut<K, V> implements DoubleEndedIterator<Place<V>, BTreeMapValuesMut<K, V>> {
     private final Ends<Place<V>> ends;
 

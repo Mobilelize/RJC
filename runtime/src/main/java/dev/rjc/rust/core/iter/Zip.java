@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Zip}, which {@code Iterator::zip} returns.
  */
-@Rust(value = "core::iter::Zip", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Zip", "impl core::iter::Iterator for core::iter::Zip<A, B>", "impl core::iter::FusedIterator for core::iter::Zip<A, B>", "impl core::iter::TrustedLen for core::iter::Zip<A, B>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Zip<T, U, A extends Iterator<T, A>, B extends Iterator<U, B>> implements Iterator<Tuple2<T, U>, Zip<T, U, A, B>> {
     private final A a;
     private final B b;

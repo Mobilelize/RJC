@@ -248,7 +248,17 @@ def walk_of(result_text):
     return found[0] if len(found) == 1 else None
 
 
-def iterator_class(walk):
+def walk_impls(walk, items):
+    """The trait implementations of Rust's type that the Java class provides: Iterator, and
+    DoubleEndedIterator and ExactSizeIterator where the class has next_back and len, FusedIterator
+    (an Ends, once exhausted, stays exhausted) and TrustedLen where trustedLen() says true."""
+    traits = [ITERATOR] + ([DOUBLE_ENDED] if walk.double_ended else []) + ([EXACT] if walk.exact else [])
+    found = families.impl_ids(items, walk.path, traits, required=traits)
+    found += families.impl_ids(items, walk.path, ["core::iter::FusedIterator"] + (["core::iter::TrustedLen"] if walk.path in TRUSTED_LEN else []))
+    return found
+
+
+def iterator_class(walk, items):
     params, item = walk.parameters(), walk.java_item("K" if walk.keyed else "T")
     own = f"{walk.java}<{params}>"
     interface = "DoubleEndedIterator" if walk.double_ended else "Iterator"
@@ -309,7 +319,7 @@ import dev.rjc.upstream.Rust;
  * {{@code {walk.item}}}, here {{@code {item}}}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.{pending}
  */
-@Rust(value = "{walk.path}", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+{families.rust_tag([walk.path] + walk_impls(walk, items), "generic in the item: Java has no associated type, and a reference to an item is the item")}
 public final class {own} implements {interface}<{item}, {own}> {{
     private final Ends<{item}> ends;{field}{"" if not wrapped else chr(10) + "    private final Object origin;"}
 
@@ -709,7 +719,7 @@ class Generated:
         for walk in WALKS:
             if walk.path not in items:
                 raise ValueError(f"{walk.path} is not in the snapshot")
-        self.files = {JAVA / f"{walk.java}.java": iterator_class(walk) for walk in WALKS}
+        self.files = {JAVA / f"{walk.java}.java": iterator_class(walk, items) for walk in WALKS}
         self.files[JAVA / "Bound.java"] = bound_class()
         self.files[BOUND_TEST] = bound_test()
         self.rust_types = {walk.java: walk.path for walk in WALKS}

@@ -14,7 +14,7 @@ import dev.rjc.upstream.Rust;
  * {@code &K}, here {@code K}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "std::collections::hash_map::Keys", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"std::collections::hash_map::Keys", "impl core::iter::Iterator for std::collections::hash_map::Keys<'a, K, V>", "impl core::iter::ExactSizeIterator for std::collections::hash_map::Keys<'_, K, V>", "impl core::iter::FusedIterator for std::collections::hash_map::Keys<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class HashMapKeys<K, V> implements Iterator<K, HashMapKeys<K, V>> {
     private final Ends<K> ends;
 

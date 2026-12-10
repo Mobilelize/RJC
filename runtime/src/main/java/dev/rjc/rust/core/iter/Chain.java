@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Chain}, which {@code Iterator::chain} returns.
  */
-@Rust(value = "core::iter::Chain", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Chain", "impl core::iter::Iterator for core::iter::Chain<A, B>", "impl core::iter::FusedIterator for core::iter::Chain<A, B>", "impl core::iter::TrustedLen for core::iter::Chain<A, B>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Chain<T, A extends Iterator<T, A>, B extends Iterator<T, B>> implements Iterator<T, Chain<T, A, B>> {
     private A a;
     private final B b;

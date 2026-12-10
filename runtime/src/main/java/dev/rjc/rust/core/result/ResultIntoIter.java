@@ -15,7 +15,7 @@ import dev.rjc.upstream.Rust;
  * {@code T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "core::result::IntoIter", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"core::result::IntoIter", "impl core::iter::Iterator for core::result::IntoIter<T>", "impl core::iter::DoubleEndedIterator for core::result::IntoIter<T>", "impl core::iter::ExactSizeIterator for core::result::IntoIter<T>", "impl core::iter::FusedIterator for core::result::IntoIter<T>", "impl core::iter::TrustedLen for core::result::IntoIter<A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class ResultIntoIter<T> implements DoubleEndedIterator<T, ResultIntoIter<T>> {
     private final Ends<T> ends;
 

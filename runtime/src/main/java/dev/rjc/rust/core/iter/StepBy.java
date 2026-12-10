@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::StepBy}, which {@code Iterator::step_by} returns.
  */
-@Rust(value = "core::iter::StepBy", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::StepBy", "impl core::iter::Iterator for core::iter::StepBy<I>", "impl core::iter::TrustedLen for core::iter::StepBy<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class StepBy<T, I extends Iterator<T, I>> implements Iterator<T, StepBy<T, I>> {
     private final I iter;
     private final long step;

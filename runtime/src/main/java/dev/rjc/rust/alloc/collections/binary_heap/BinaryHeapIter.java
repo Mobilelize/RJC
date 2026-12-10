@@ -15,7 +15,7 @@ import dev.rjc.upstream.Rust;
  * {@code &T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "alloc::collections::binary_heap::Iter", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"alloc::collections::binary_heap::Iter", "impl core::iter::Iterator for alloc::collections::binary_heap::Iter<'a, T>", "impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>", "impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::Iter<'_, T>", "impl core::iter::FusedIterator for alloc::collections::binary_heap::Iter<'_, T>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class BinaryHeapIter<T> implements DoubleEndedIterator<T, BinaryHeapIter<T>> {
     private final Ends<T> ends;
 

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Successors}, which {@code core::iter::successors} returns.
  */
-@Rust(value = "core::iter::Successors", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Successors", "impl core::iter::Iterator for core::iter::Successors<T, F>", "impl core::iter::FusedIterator for core::iter::Successors<T, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Successors<T> implements Iterator<T, Successors<T>> {
     private Option<T> following;
     private final Function<T, Option<T>> succ;

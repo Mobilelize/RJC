@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Fuse}, which {@code Iterator::fuse} returns.
  */
-@Rust(value = "core::iter::Fuse", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Fuse", "impl core::iter::Iterator for core::iter::Fuse<I>", "impl core::iter::FusedIterator for core::iter::Fuse<I>", "impl core::iter::TrustedLen for core::iter::Fuse<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Fuse<T, I extends Iterator<T, I>> implements Iterator<T, Fuse<T, I>> {
     private final I iter;
     private boolean done;

@@ -553,7 +553,16 @@ SOURCES_ITER = [
 ]
 
 
-def source_class(source):
+def source_impls(source, items):
+    """The trait implementations of a source's Rust type that its Java class provides: Iterator,
+    DoubleEndedIterator where it has next_back, FusedIterator (each class, once exhausted, stays
+    so) and TrustedLen where trustedLen() says true. Not ExactSizeIterator: no len here."""
+    traits = [ITERATOR] + ([DOUBLE_ENDED] if source.back else [])
+    return families.impl_ids(items, source.rust, traits, required=traits) + families.impl_ids(
+        items, source.rust, ["core::iter::FusedIterator"] + (["core::iter::TrustedLen"] if source.name in SOURCE_TRUSTED else []))
+
+
+def source_class(source, items):
     interface = "DoubleEndedIterator" if source.back else "Iterator"
     # The private constructor takes every field, in order.
     fields = [field[:-1] for field in re.findall(r"private (?:final )?([^;]*;)", source.fields)]
@@ -576,7 +585,7 @@ def source_class(source):
 /**
  * Rust's {{@code {source.rust}}}, which {{@code core::iter::{source.function}}} returns.
  */
-@Rust(value = "{source.rust}", adapted = "{ITEM}")
+{families.rust_tag([source.rust] + source_impls(source, items), ITEM)}
 public final class {source.name}<T> implements {interface}<T, {source.name}<T>> {{
     {source.fields}
 
@@ -749,7 +758,18 @@ public interface DoubleEndedIterator<T, S extends DoubleEndedIterator<T, S>> ext
 """
 
 
-def adapter_class(adapter):
+def adapter_impls(rust, items, double_ended=False, trusted=(None, None)):
+    """The trait implementations of an adapter's Rust type that its Java class provides: Iterator
+    (and DoubleEndedIterator for Rev); FusedIterator, which Rust implements when the inner iterator
+    is fused and the Java class, calling the same inner functions, is then too; TrustedLen and
+    TrustedRandomAccess where the Java tests of the same name follow Rust's conditions."""
+    traits = [ITERATOR] + ([DOUBLE_ENDED] if double_ended else [])
+    optional = ["core::iter::FusedIterator"] + (["core::iter::TrustedLen"] if trusted[0] else []) \
+        + (["core::iter::TrustedRandomAccess"] if trusted[1] else [])
+    return families.impl_ids(items, rust, traits, required=traits) + families.impl_ids(items, rust, optional)
+
+
+def adapter_class(adapter, items):
     item = ITEMS.get(adapter.name, "T")
     arguments = ", ".join(part.split(" ")[0] for part in re.sub(r"<[^<>]*>", "", adapter.parameters).split(", "))
     own = f"{adapter.name}<T, {arguments}>"
@@ -759,7 +779,7 @@ def adapter_class(adapter):
 /**
  * Rust's {{@code {adapter.rust}}}, which {{@code Iterator::{adapter.function}}} returns.
  */
-@Rust(value = "{adapter.rust}", adapted = "{ITEM}")
+{families.rust_tag([adapter.rust] + adapter_impls(adapter.rust, items, trusted=TRUSTED.get(adapter.name, (None, None))), ITEM)}
 public final class {adapter.name}<T, {adapter.parameters}> implements Iterator<{item}, {own}> {{
     {adapter.fields}
 
@@ -1335,13 +1355,14 @@ class Generated:
     def __init__(self, items, slice_iterators=()):
         self.files = {JAVA / "Iterator.java": iterator_interface(items), JAVA / "DoubleEndedIterator.java": double_ended_interface(items),
                       JAVA / "IntoIterator.java": INTO_ITERATOR,
-                      JAVA / "Rev.java": REV, TEST: test_class(), JAVA / "SizeHint.java": SIZE_HINT_CLASS}
+                      JAVA / "Rev.java": REV.replace(f'@Rust(value = "core::iter::Rev", adapted = "{ITEM}")', families.rust_tag(
+                          ["core::iter::Rev"] + adapter_impls("core::iter::Rev", items, True, ("iter.trustedLen()", None)), ITEM), 1), TEST: test_class(), JAVA / "SizeHint.java": SIZE_HINT_CLASS}
         self.rust_types = {"Iterator": ITERATOR, "DoubleEndedIterator": DOUBLE_ENDED, "Rev": "core::iter::Rev",
                            "IntoIterator": "core::iter::IntoIterator", "SizeHint": ""}
         for adapter in ADAPTERS:
             if items.get(adapter.rust, {}).get("kind") != "struct":
                 raise ValueError(f"{adapter.rust} is not a struct of the snapshot")
-            self.files[JAVA / f"{adapter.name}.java"] = adapter_class(adapter)
+            self.files[JAVA / f"{adapter.name}.java"] = adapter_class(adapter, items)
             self.rust_types[adapter.name] = adapter.rust
         # Rules: the functions of the two traits, and next of each adapter.
         for adapter in ADAPTERS:
@@ -1358,7 +1379,7 @@ class Generated:
             for path in (source.rust, f"core::iter::{source.function}"):
                 if not families.usable(items, path):
                     raise ValueError(f"{path} has a rule but is not stable on every packaged target")
-            self.files[JAVA / f"{source.name}.java"] = source_class(source)
+            self.files[JAVA / f"{source.name}.java"] = source_class(source, items)
             self.rust_types[source.name] = source.rust
         sourced = sum(2 + source.back for source in SOURCES_ITER)
         # ... and into_iter, of the trait and of every iterator.

@@ -15,7 +15,7 @@ import dev.rjc.upstream.Rust;
  * {@code &T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "core::option::Iter", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"core::option::Iter", "impl core::iter::Iterator for core::option::Iter<'a, A>", "impl core::iter::DoubleEndedIterator for core::option::Iter<'a, A>", "impl core::iter::ExactSizeIterator for core::option::Iter<'_, A>", "impl core::iter::FusedIterator for core::option::Iter<'_, A>", "impl core::iter::TrustedLen for core::option::Iter<'_, A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class OptionIter<T> implements DoubleEndedIterator<T, OptionIter<T>> {
     private final Ends<T> ends;
 

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Empty}, which {@code core::iter::empty} returns.
  */
-@Rust(value = "core::iter::Empty", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Empty", "impl core::iter::Iterator for core::iter::Empty<T>", "impl core::iter::DoubleEndedIterator for core::iter::Empty<T>", "impl core::iter::FusedIterator for core::iter::Empty<T>", "impl core::iter::TrustedLen for core::iter::Empty<T>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Empty<T> implements DoubleEndedIterator<T, Empty<T>> {
     
 

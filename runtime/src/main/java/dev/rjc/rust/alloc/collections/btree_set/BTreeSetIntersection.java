@@ -14,7 +14,7 @@ import dev.rjc.upstream.Rust;
  * {@code &T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "alloc::collections::btree_set::Intersection", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"alloc::collections::btree_set::Intersection", "impl core::iter::Iterator for alloc::collections::btree_set::Intersection<'a, T, A>", "impl core::iter::FusedIterator for alloc::collections::btree_set::Intersection<'_, T, A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class BTreeSetIntersection<T> implements Iterator<T, BTreeSetIntersection<T>> {
     private final Ends<T> ends;
     private final java.util.function.LongSupplier lower;

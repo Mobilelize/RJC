@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Rev}, which {@code Iterator::rev} returns: the same items from the other end.
  */
-@Rust(value = "core::iter::Rev", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Rev", "impl core::iter::Iterator for core::iter::Rev<I>", "impl core::iter::DoubleEndedIterator for core::iter::Rev<I>", "impl core::iter::FusedIterator for core::iter::Rev<I>", "impl core::iter::TrustedLen for core::iter::Rev<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Rev<T, I extends DoubleEndedIterator<T, I>> implements DoubleEndedIterator<T, Rev<T, I>> {
     private final I iter;
 

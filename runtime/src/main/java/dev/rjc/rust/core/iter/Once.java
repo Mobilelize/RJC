@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Once}, which {@code core::iter::once} returns.
  */
-@Rust(value = "core::iter::Once", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Once", "impl core::iter::Iterator for core::iter::Once<T>", "impl core::iter::DoubleEndedIterator for core::iter::Once<T>", "impl core::iter::FusedIterator for core::iter::Once<T>", "impl core::iter::TrustedLen for core::iter::Once<T>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Once<T> implements DoubleEndedIterator<T, Once<T>> {
     private Option<T> value;
 

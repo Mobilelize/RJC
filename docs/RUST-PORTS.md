@@ -11,11 +11,11 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2927 | provided | has a Java counterpart (@Rust) |
+| 3212 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
-| 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
-| 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
+| 3909 | unstable | needs a nightly feature; not usable from the stable toolchain |
+| 8959 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
 | 2801 | open | stable, safe, on every target, no Java counterpart yet |
@@ -7230,6 +7230,291 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `i8::wrapping_shr` | `dev.rjc.rust.primitive.I8.wrappingShr` |  |
 | `i8::wrapping_sub` | `dev.rjc.rust.primitive.I8.wrappingSub` |  |
 | `i8::wrapping_sub_unsigned` | `dev.rjc.rust.primitive.I8.wrappingSubUnsigned` |  |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::IntoIter<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::IntoKeys<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::IntoValues<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::Iter<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::IterMut<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::Keys<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::Range<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapRange` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::RangeMut<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapRangeMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::Values<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::ValuesMut<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_set::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_set::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::btree_set::Range<'a, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::linked_list::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::linked_list::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::linked_list::IterMut<'a, T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::collections::vec_deque::IterMut<'a, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for alloc::vec::Splice<'_, I, A>` | `dev.rjc.rust.alloc.vec.VecSplice` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for core::iter::Empty<T>` | `dev.rjc.rust.core.iter.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::DoubleEndedIterator for core::iter::Once<T>` | `dev.rjc.rust.core.iter.Once` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::DoubleEndedIterator for core::iter::OnceWith<F>` | `dev.rjc.rust.core.iter.OnceWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::DoubleEndedIterator for core::iter::Repeat<A>` | `dev.rjc.rust.core.iter.Repeat` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::DoubleEndedIterator for core::iter::RepeatN<A>` | `dev.rjc.rust.core.iter.RepeatN` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::DoubleEndedIterator for core::iter::Rev<I>` | `dev.rjc.rust.core.iter.Rev` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::DoubleEndedIterator for core::option::IntoIter<A>` | `dev.rjc.rust.core.option.OptionIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for core::option::Iter<'a, A>` | `dev.rjc.rust.core.option.OptionIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for core::option::IterMut<'a, A>` | `dev.rjc.rust.core.option.OptionIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for core::result::IntoIter<T>` | `dev.rjc.rust.core.result.ResultIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for core::result::Iter<'a, T>` | `dev.rjc.rust.core.result.ResultIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::DoubleEndedIterator for core::result::IterMut<'a, T>` | `dev.rjc.rust.core.result.ResultIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::binary_heap::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_map::IntoIter<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_map::IntoKeys<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_map::IntoValues<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_map::Iter<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_map::IterMut<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_map::Keys<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_map::Values<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_map::ValuesMut<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_set::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::btree_set::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::linked_list::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::linked_list::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::linked_list::IterMut<'_, T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::vec_deque::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::vec_deque::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::vec_deque::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::collections::vec_deque::IterMut<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for alloc::vec::Splice<'_, I, A>` | `dev.rjc.rust.alloc.vec.VecSplice` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for core::option::IntoIter<A>` | `dev.rjc.rust.core.option.OptionIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for core::option::Iter<'_, A>` | `dev.rjc.rust.core.option.OptionIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for core::option::IterMut<'_, A>` | `dev.rjc.rust.core.option.OptionIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for core::result::IntoIter<T>` | `dev.rjc.rust.core.result.ResultIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for core::result::Iter<'_, T>` | `dev.rjc.rust.core.result.ResultIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for core::result::IterMut<'_, T>` | `dev.rjc.rust.core.result.ResultIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::Drain<'_, K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::IntoIter<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::IntoKeys<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::IntoValues<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::Iter<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::IterMut<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::Keys<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::Values<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_map::ValuesMut<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_set::Drain<'_, K, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_set::IntoIter<K, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::ExactSizeIterator for std::collections::hash_set::Iter<'_, K>` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FromIterator<Option<A>> for core::option::Option<V>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
+| `impl core::iter::FromIterator<core::result::Result<A, E>> for core::result::Result<V, E>` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
+| `impl core::iter::FusedIterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::binary_heap::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::ExtractIf<'_, K, V, R, F>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::IntoIter<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::IntoKeys<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::IntoValues<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::Iter<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::IterMut<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::Keys<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::Range<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapRange` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::RangeMut<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapRangeMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::Values<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_map::ValuesMut<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_set::Difference<'_, T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_set::ExtractIf<'_, T, R, F, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_set::Intersection<'_, T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_set::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_set::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_set::Range<'_, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_set::SymmetricDifference<'_, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::btree_set::Union<'_, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::linked_list::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::linked_list::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::linked_list::IterMut<'_, T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::vec_deque::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::vec_deque::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::vec_deque::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::collections::vec_deque::IterMut<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for core::iter::Chain<A, B>` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Cloned<I>` | `dev.rjc.rust.core.iter.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Copied<I>` | `dev.rjc.rust.core.iter.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Empty<T>` | `dev.rjc.rust.core.iter.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Enumerate<I>` | `dev.rjc.rust.core.iter.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Filter<I, P>` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::FilterMap<I, F>` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::FlatMap<I, U, F>` | `dev.rjc.rust.core.iter.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Fuse<I>` | `dev.rjc.rust.core.iter.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Inspect<I, F>` | `dev.rjc.rust.core.iter.Inspect` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Map<I, F>` | `dev.rjc.rust.core.iter.Map` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Once<T>` | `dev.rjc.rust.core.iter.Once` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::OnceWith<F>` | `dev.rjc.rust.core.iter.OnceWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Peekable<I>` | `dev.rjc.rust.core.iter.Peekable` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Repeat<A>` | `dev.rjc.rust.core.iter.Repeat` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::RepeatN<A>` | `dev.rjc.rust.core.iter.RepeatN` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::RepeatWith<F>` | `dev.rjc.rust.core.iter.RepeatWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Rev<I>` | `dev.rjc.rust.core.iter.Rev` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Skip<I>` | `dev.rjc.rust.core.iter.Skip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::SkipWhile<I, P>` | `dev.rjc.rust.core.iter.SkipWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Successors<T, F>` | `dev.rjc.rust.core.iter.Successors` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Take<I>` | `dev.rjc.rust.core.iter.Take` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::TakeWhile<I, P>` | `dev.rjc.rust.core.iter.TakeWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::iter::Zip<A, B>` | `dev.rjc.rust.core.iter.Zip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::FusedIterator for core::option::IntoIter<A>` | `dev.rjc.rust.core.option.OptionIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for core::option::Iter<'_, A>` | `dev.rjc.rust.core.option.OptionIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for core::option::IterMut<'_, A>` | `dev.rjc.rust.core.option.OptionIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for core::result::IntoIter<T>` | `dev.rjc.rust.core.result.ResultIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for core::result::Iter<'_, T>` | `dev.rjc.rust.core.result.ResultIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for core::result::IterMut<'_, T>` | `dev.rjc.rust.core.result.ResultIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::Drain<'_, K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::ExtractIf<'_, K, V, F, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::IntoIter<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::IntoKeys<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::IntoValues<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::Iter<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::IterMut<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::Keys<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::Values<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_map::ValuesMut<'_, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_set::Difference<'_, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_set::Drain<'_, K, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_set::ExtractIf<'_, K, F, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_set::Intersection<'_, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetIntersection` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_set::IntoIter<K, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_set::Iter<'_, K>` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_set::SymmetricDifference<'_, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::FusedIterator for std::collections::hash_set::Union<'_, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::IntoIterator for core::option::Option<T>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
+| `impl core::iter::IntoIterator for core::result::Result<T, E>` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
+| `impl core::iter::Iterator for alloc::collections::binary_heap::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::binary_heap::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::binary_heap::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::ExtractIf<'_, K, V, R, F, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::IntoIter<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::IntoKeys<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::IntoValues<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::Iter<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::IterMut<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::Keys<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::Range<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapRange` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::RangeMut<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapRangeMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::Values<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_map::ValuesMut<'a, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_set::Difference<'a, T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_set::ExtractIf<'_, T, R, F, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_set::Intersection<'a, T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_set::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_set::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_set::Range<'a, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_set::SymmetricDifference<'a, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::btree_set::Union<'a, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::linked_list::ExtractIf<'_, T, F, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::linked_list::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::linked_list::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::linked_list::IterMut<'a, T>` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::vec_deque::Drain<'_, T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::vec_deque::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::vec_deque::Iter<'a, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::collections::vec_deque::IterMut<'a, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::vec::ExtractIf<'_, T, F, A>` | `dev.rjc.rust.alloc.vec.VecExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for alloc::vec::Splice<'_, I, A>` | `dev.rjc.rust.alloc.vec.VecSplice` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for core::iter::Chain<A, B>` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Cloned<I>` | `dev.rjc.rust.core.iter.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Copied<I>` | `dev.rjc.rust.core.iter.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Empty<T>` | `dev.rjc.rust.core.iter.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Enumerate<I>` | `dev.rjc.rust.core.iter.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Filter<I, P>` | `dev.rjc.rust.core.iter.Filter` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::FilterMap<I, F>` | `dev.rjc.rust.core.iter.FilterMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::FlatMap<I, U, F>` | `dev.rjc.rust.core.iter.FlatMap` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::FromFn<F>` | `dev.rjc.rust.core.iter.FromFn` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Fuse<I>` | `dev.rjc.rust.core.iter.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Inspect<I, F>` | `dev.rjc.rust.core.iter.Inspect` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Map<I, F>` | `dev.rjc.rust.core.iter.Map` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::MapWhile<I, P>` | `dev.rjc.rust.core.iter.MapWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Once<T>` | `dev.rjc.rust.core.iter.Once` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::OnceWith<F>` | `dev.rjc.rust.core.iter.OnceWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Peekable<I>` | `dev.rjc.rust.core.iter.Peekable` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Repeat<A>` | `dev.rjc.rust.core.iter.Repeat` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::RepeatN<A>` | `dev.rjc.rust.core.iter.RepeatN` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::RepeatWith<F>` | `dev.rjc.rust.core.iter.RepeatWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Rev<I>` | `dev.rjc.rust.core.iter.Rev` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Skip<I>` | `dev.rjc.rust.core.iter.Skip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::SkipWhile<I, P>` | `dev.rjc.rust.core.iter.SkipWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::StepBy<I>` | `dev.rjc.rust.core.iter.StepBy` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Successors<T, F>` | `dev.rjc.rust.core.iter.Successors` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Take<I>` | `dev.rjc.rust.core.iter.Take` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::TakeWhile<I, P>` | `dev.rjc.rust.core.iter.TakeWhile` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::iter::Zip<A, B>` | `dev.rjc.rust.core.iter.Zip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::Iterator for core::option::IntoIter<A>` | `dev.rjc.rust.core.option.OptionIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for core::option::Iter<'a, A>` | `dev.rjc.rust.core.option.OptionIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for core::option::IterMut<'a, A>` | `dev.rjc.rust.core.option.OptionIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for core::result::IntoIter<T>` | `dev.rjc.rust.core.result.ResultIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for core::result::Iter<'a, T>` | `dev.rjc.rust.core.result.ResultIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for core::result::IterMut<'a, T>` | `dev.rjc.rust.core.result.ResultIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::Drain<'a, K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::ExtractIf<'_, K, V, F, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::IntoIter<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::IntoKeys<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::IntoValues<K, V, A>` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::Iter<'a, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::IterMut<'a, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::Keys<'a, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::Values<'a, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_map::ValuesMut<'a, K, V>` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_set::Difference<'a, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_set::Drain<'a, K, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_set::ExtractIf<'_, K, F, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_set::Intersection<'a, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetIntersection` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_set::IntoIter<K, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_set::Iter<'a, K>` | `dev.rjc.rust.std.collections.hash_set.HashSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_set::SymmetricDifference<'a, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Iterator for std::collections::hash_set::Union<'a, T, S, A>` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item |
+| `impl core::iter::Product<Option<U>> for core::option::Option<T>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
+| `impl core::iter::Product<core::result::Result<U, E>> for core::result::Result<T, E>` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
+| `impl core::iter::Sum<Option<U>> for core::option::Option<T>` | `dev.rjc.rust.core.option.Option` | adapted: the payload is a non-null Java reference; there is no niche layout |
+| `impl core::iter::Sum<core::result::Result<U, E>> for core::result::Result<T, E>` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
+| `impl core::iter::TrustedLen for alloc::collections::btree_map::IntoIter<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_map::IntoKeys<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_map::IntoValues<K, V, A>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_map::Iter<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_map::IterMut<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_map::Keys<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_map::Values<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_map::ValuesMut<'_, K, V>` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_set::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::btree_set::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::vec_deque::IntoIter<T, A>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::vec_deque::Iter<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::collections::vec_deque::IterMut<'_, T>` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for alloc::vec::Drain<'_, T, A>` | `dev.rjc.rust.alloc.vec.VecDrain` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Chain<A, B>` | `dev.rjc.rust.core.iter.Chain` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Cloned<I>` | `dev.rjc.rust.core.iter.Cloned` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Copied<I>` | `dev.rjc.rust.core.iter.Copied` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::TrustedLen for core::iter::Empty<T>` | `dev.rjc.rust.core.iter.Empty` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Enumerate<I>` | `dev.rjc.rust.core.iter.Enumerate` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Fuse<I>` | `dev.rjc.rust.core.iter.Fuse` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Map<I, F>` | `dev.rjc.rust.core.iter.Map` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Once<T>` | `dev.rjc.rust.core.iter.Once` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::OnceWith<F>` | `dev.rjc.rust.core.iter.OnceWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type |
+| `impl core::iter::TrustedLen for core::iter::Peekable<I>` | `dev.rjc.rust.core.iter.Peekable` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Repeat<A>` | `dev.rjc.rust.core.iter.Repeat` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::RepeatN<A>` | `dev.rjc.rust.core.iter.RepeatN` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::RepeatWith<F>` | `dev.rjc.rust.core.iter.RepeatWith` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Rev<I>` | `dev.rjc.rust.core.iter.Rev` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Skip<I>` | `dev.rjc.rust.core.iter.Skip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::StepBy<I>` | `dev.rjc.rust.core.iter.StepBy` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Take<I>` | `dev.rjc.rust.core.iter.Take` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::iter::Zip<A, B>` | `dev.rjc.rust.core.iter.Zip` | adapted: Java has no associated type: the item type is the type parameter T, and S is the iterator's own type; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::option::IntoIter<A>` | `dev.rjc.rust.core.option.OptionIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::option::Iter<'_, A>` | `dev.rjc.rust.core.option.OptionIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::option::IterMut<'_, A>` | `dev.rjc.rust.core.option.OptionIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::result::IntoIter<A>` | `dev.rjc.rust.core.result.ResultIntoIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::result::Iter<'_, A>` | `dev.rjc.rust.core.result.ResultIter` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
+| `impl core::iter::TrustedLen for core::result::IterMut<'_, A>` | `dev.rjc.rust.core.result.ResultIterMut` | adapted: generic in the item: Java has no associated type, and a reference to an item is the item; unstable trusted_len |
 | `isize` | `dev.rjc.rust.primitive.ISize` |  |
 | `isize::BITS` | `dev.rjc.rust.primitive.ISize.BITS` |  |
 | `isize::MAX` | `dev.rjc.rust.primitive.ISize.MAX` |  |
@@ -12469,24 +12754,24 @@ the method or its class; an unstated difference fails the gate.
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U64.default_` | `long()` | `long()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.U8.default_` | `byte()` | `byte()` | same |
 | `core::default::Default::default` | `dev.rjc.rust.primitive.USize.default_` | `long()` | `long()` | same |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys.nextBack` | `no rule: K: no Java class is tagged for this Rust type` | `Option<K>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues.nextBack` | `no rule: V: no Java class is tagged for this Rust type` | `Option<V>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys.nextBack` | `no rule: K: no Java class is tagged for this Rust type` | `Option<K>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.nextBack` | `no rule: V: no Java class is tagged for this Rust type` | `Option<V>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.nextBack` | `no rule: V: no Java class is tagged for this Rust type` | `Option<Place<V>>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys.nextBack` | `no rule: Self::Item: associated type` | `Option<K>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues.nextBack` | `no rule: Self::Item: associated type` | `Option<V>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys.nextBack` | `no rule: Self::Item: associated type` | `Option<K>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.nextBack` | `no rule: Self::Item: associated type` | `Option<V>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.nextBack` | `no rule: Self::Item: associated type` | `Option<Place<V>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.nextBack` | `no rule: Self::Item: associated type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.nextBack` | `no rule: Self::Item: associated type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF32.nextBack` | `Option<Float>()` | `Option<Float>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterF64.nextBack` | `Option<Double>()` | `Option<Double>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterI16.nextBack` | `Option<Short>()` | `Option<Short>()` | same |
@@ -12499,15 +12784,15 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.IntoIterUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecSplice.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecDrain.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.alloc.vec.VecSplice.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.DoubleEndedIterator.nextBack` | `Option<T>()` | `Option<T>()` | same |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Empty.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Once.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.OnceWith.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Repeat.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.RepeatN.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Rev.nextBack` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Empty.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Once.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.OnceWith.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Repeat.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.RepeatN.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.iter.Rev.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI16.nextBack` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI32.nextBack` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeI64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
@@ -12528,12 +12813,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU64.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeU8.nextBack` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.ops.RangeUSize.nextBack` | `Option<Long>()` | `Option<Long>()` | same |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIntoIter.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIter.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIterMut.nextBack` | `no rule: A: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIntoIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIter.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIterMut.nextBack` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIntoIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.option.OptionIterMut.nextBack` | `no rule: Self::Item: associated type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIntoIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIter.nextBack` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.result.ResultIterMut.nextBack` | `no rule: Self::Item: associated type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunkBy.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.ChunkByMut.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::DoubleEndedIterator::next_back` | `dev.rjc.rust.core.slice.Chunks.nextBack` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
@@ -12720,8 +13005,8 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.alloc.vec.VecUSize.intoIter` | `no rule: alloc::vec::IntoIter: no Java class is tagged for this Rust type` | `IntoIterUSize()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.IntoIterator.intoIter` | `no rule: Self::IntoIter: associated type` | `I()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.iter.Iterator.intoIter` | `no rule: Self::IntoIter: associated type` | `S()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.option.Option.intoIter` | `no rule: T: no Java class is tagged for this Rust type` | `OptionIntoIter<T>()` | differs, stated |
-| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.result.Result.intoIter` | `no rule: T: no Java class is tagged for this Rust type` | `ResultIntoIter<T>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.option.Option.intoIter` | `no rule: Self::IntoIter: associated type` | `OptionIntoIter<T>()` | differs, stated |
+| `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.core.result.Result.intoIter` | `no rule: Self::IntoIter: associated type` | `ResultIntoIter<T>()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceF32.intoIter` | `no rule: Self::IntoIter: associated type` | `IterF32()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceF64.intoIter` | `no rule: Self::IntoIter: associated type` | `IterF64()` | differs, stated |
 | `core::iter::IntoIterator::into_iter` | `dev.rjc.rust.primitive.SliceI16.intoIter` | `no rule: Self::IntoIter: associated type` | `IterI16()` | differs, stated |
@@ -12971,30 +13256,30 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::min` | `dev.rjc.rust.core.slice.IterUSize.min` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::min_by` | `dev.rjc.rust.core.iter.Iterator.minBy` | `Option<T>(BiFunction<T, T, Ordering>)` | `Option<T>(BiFunction<T,T,Ordering>)` | same |
 | `core::iter::Iterator::min_by_key` | `dev.rjc.rust.core.iter.Iterator.minByKey` | `Option<T>(Function<T, B>)` | `Option<T>(Function<T,B>)` | same |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<K>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<V>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<K>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<V>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<Place<V>>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetSymmetricDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUnion.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapDrain.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIntoIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.binary_heap.BinaryHeapIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoKeys.next` | `no rule: Self::Item: associated type` | `Option<K>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapIntoValues.next` | `no rule: Self::Item: associated type` | `Option<V>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapKeys.next` | `no rule: Self::Item: associated type` | `Option<K>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValues.next` | `no rule: Self::Item: associated type` | `Option<V>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_map.BTreeMapValuesMut.next` | `no rule: Self::Item: associated type` | `Option<Place<V>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetDifference.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetExtractIf.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntersection.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIntoIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetRange.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetSymmetricDifference.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.btree_set.BTreeSetUnion.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListExtractIf.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIntoIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.linked_list.LinkedListIterMut.next` | `no rule: Self::Item: associated type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeDrain.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIntoIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.collections.vec_deque.VecDequeIterMut.next` | `no rule: Self::Item: associated type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterF32.next` | `Option<Float>()` | `Option<Float>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterF64.next` | `Option<Double>()` | `Option<Double>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterI16.next` | `Option<Short>()` | `Option<Short>()` | same |
@@ -13007,35 +13292,35 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterU64.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.IntoIterUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecSplice.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | `no rule: <A as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cloned.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Empty.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FilterMap.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FlatMap.next` | `no rule: <U as IntoIterator>::Item: associated type` | `Option<U>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FromFn.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Fuse.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Inspect.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecDrain.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecExtractIf.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.alloc.vec.VecSplice.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Chain.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Cloned.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Copied.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Empty.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Filter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FilterMap.next` | `no rule: Self::Item: associated type` | `Option<B>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FlatMap.next` | `no rule: Self::Item: associated type` | `Option<U>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.FromFn.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Fuse.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Inspect.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Iterator.next` | `Option<T>()` | `Option<T>()` | same |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Map.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.MapWhile.next` | `no rule: B: no Java class is tagged for this Rust type` | `Option<B>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Once.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.OnceWith.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Peekable.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Repeat.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatN.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatWith.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.SkipWhile.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.StepBy.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Successors.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Take.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.TakeWhile.next` | `no rule: <I as Iterator>::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Map.next` | `no rule: Self::Item: associated type` | `Option<B>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.MapWhile.next` | `no rule: Self::Item: associated type` | `Option<B>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Once.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.OnceWith.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Peekable.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Repeat.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatN.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.RepeatWith.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Rev.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Skip.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.SkipWhile.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.StepBy.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Successors.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.Take.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.iter.TakeWhile.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeI16.next` | `Option<Short>()` | `Option<Short>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeI32.next` | `Option<Integer>()` | `Option<Integer>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeI64.next` | `Option<Long>()` | `Option<Long>()` | same |
@@ -13056,12 +13341,12 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU64.next` | `Option<Long>()` | `Option<Long>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeU8.next` | `Option<Byte>()` | `Option<Byte>()` | same |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.ops.RangeUSize.next` | `Option<Long>()` | `Option<Long>()` | same |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIntoIter.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIter.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIterMut.next` | `no rule: A: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIntoIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIter.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIterMut.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIntoIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.option.OptionIterMut.next` | `no rule: Self::Item: associated type` | `Option<Place<T>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIntoIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.core.result.ResultIterMut.next` | `no rule: Self::Item: associated type` | `Option<Place<T>>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunkBy.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.ChunkByMut.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.Chunks.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
@@ -13095,19 +13380,19 @@ the method or its class; an unstated difference fails the gate.
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SplitN.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.SplitNMut.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
 | `core::iter::Iterator::next` | `dev.rjc.rust.core.slice.Windows.next` | `no rule: slice of T: only slices of primitives have a rule` | `Option<S>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<K>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoValues.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<V>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<K>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapValues.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<V>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut.next` | `no rule: V: no Java class is tagged for this Rust type` | `Option<Place<V>>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIntersection.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.next` | `no rule: K: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
-| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion.next` | `no rule: T: no Java class is tagged for this Rust type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoKeys.next` | `no rule: Self::Item: associated type` | `Option<K>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapIntoValues.next` | `no rule: Self::Item: associated type` | `Option<V>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapKeys.next` | `no rule: Self::Item: associated type` | `Option<K>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapValues.next` | `no rule: Self::Item: associated type` | `Option<V>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_map.HashMapValuesMut.next` | `no rule: Self::Item: associated type` | `Option<Place<V>>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetDifference.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetDrain.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetExtractIf.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIntersection.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIntoIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetIter.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetSymmetricDifference.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
+| `core::iter::Iterator::next` | `dev.rjc.rust.std.collections.hash_set.HashSetUnion.next` | `no rule: Self::Item: associated type` | `Option<T>()` | differs, stated |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.iter.Iterator.nth` | `Option<T>(long)` | `Option<T>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeI16.nth` | `Option<Short>(long)` | `Option<Short>(long)` | same |
 | `core::iter::Iterator::nth` | `dev.rjc.rust.core.ops.RangeI32.nth` | `Option<Integer>(long)` | `Option<Integer>(long)` | same |

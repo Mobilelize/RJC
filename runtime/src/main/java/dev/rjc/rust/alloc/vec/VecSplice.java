@@ -15,7 +15,7 @@ import dev.rjc.upstream.Rust;
  * {@code T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "alloc::vec::Splice", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"alloc::vec::Splice", "impl core::iter::Iterator for alloc::vec::Splice<'_, I, A>", "impl core::iter::DoubleEndedIterator for alloc::vec::Splice<'_, I, A>", "impl core::iter::ExactSizeIterator for alloc::vec::Splice<'_, I, A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class VecSplice<T> implements DoubleEndedIterator<T, VecSplice<T>> {
     private final Ends<T> ends;
 

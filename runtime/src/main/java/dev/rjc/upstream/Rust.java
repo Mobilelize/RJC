@@ -14,6 +14,10 @@ import java.lang.annotation.Target;
  * {@code "alloc::vec::Vec::push"} on a method. Inside a class that carries this annotation a
  * member may write {@code "#push"}: the text after {@code #} is appended to the first value of
  * the nearest enclosing annotated class. A member that covers several Rust items lists them all.
+ * A class lists its Rust type first and then the trait implementations of that type it provides,
+ * by their snapshot ids, for example
+ * {@code "impl core::iter::Iterator for core::option::Iter<'a, A>"}; the generators take these ids
+ * from the snapshot and fail when the class provides a trait that Rust does not implement.
  *
  * <p>The annotation is the only record of the correspondence. {@code python tools/rjc_dev.py ports}
  * reads every annotation, compares it with the snapshot, and lists what is provided, what is

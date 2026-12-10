@@ -50,6 +50,21 @@ class SnapshotTest(unittest.TestCase):
         owners = {identifier.rsplit("::", 1)[0] for identifier in wrapping[2]}
         self.assertTrue({"i8", "i32", "i64", "u16", "usize"} <= owners)
 
+    def test_implementation_tags_come_from_the_snapshot_and_fail_on_drift(self):
+        import generate_families as families
+        found = families.impl_ids(self.items, "core::option::Iter", ["core::iter::Iterator", "core::iter::FusedIterator"])
+        self.assertEqual(["impl core::iter::Iterator for core::option::Iter<'a, A>",
+                          "impl core::iter::FusedIterator for core::option::Iter<'_, A>"], found)
+        # A trait implemented for &Option<T> is not one of Option<T>.
+        self.assertEqual(["impl core::iter::IntoIterator for core::option::Option<T>"],
+                         families.impl_ids(self.items, "core::option::Option", ["core::iter::IntoIterator"]))
+        # FromFn is not DoubleEndedIterator in Rust: a class that claims it is an error.
+        with self.assertRaises(ValueError):
+            families.impl_ids(self.items, "core::iter::FromFn", ["core::iter::DoubleEndedIterator"],
+                              required=["core::iter::DoubleEndedIterator"])
+        self.assertIn('"impl core::iter::Iterator for core::option::Iter<\'a, A>"',
+                      families.rust_tag(["core::option::Iter"] + found, "note"))
+
     def test_reexports_resolve_to_the_defining_crate(self):
         resolve = lambda tag: rust_snapshot.resolve(tag, self.items, self.aliases)
         self.assertEqual("alloc::vec::Vec::push", resolve("std::vec::Vec::push"))

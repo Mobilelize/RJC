@@ -531,6 +531,32 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-10 — Trait implementations tagged on the class, from the snapshot
+
+Implemented 2026-12-10, in `tools/generate_families.py` (`impl_ids`, `rust_tag`), used by
+`generate_walks.py`, `generate_iter.py` and the Option/Result classes.
+
+- **Question:** `ports --missing X --impls` listed every trait implementation as missing, even
+  where the Java class provides it (Iterator of every iterator class); no `@Rust("impl ...")` tag
+  existed (research ledger, "Tooling gaps noticed").
+- **Decision:** a class's `@Rust` lists its Rust type first, then the implementation rows of that
+  type it provides, by their exact snapshot ids (`impl core::iter::Iterator for
+  core::option::Iter<'a, A>`). The generator takes the ids from the snapshot, never writes them by
+  hand. A trait the Java class provides by construction (Iterator; DoubleEndedIterator where it has
+  `next_back`; ExactSizeIterator where it has `len`) must have a row, or generation fails: drift
+  between Java and Rust is caught. Traits that follow from behaviour are tagged where Rust has a
+  row: FusedIterator (Ends-based classes and the sources stay exhausted; an adapter is fused when
+  its inner iterator is, under the same condition as Rust's impl), TrustedLen and
+  TrustedRandomAccess where the Java tests of those names say so. Option and Result: IntoIterator,
+  FromIterator, Sum, Product. Clone, Debug and the comparison traits are not claimed.
+- **Measured:** 285 implementation rows provided, 0 tag problems; walks, sources, adapters, Rev,
+  Option, Result.
+- **Not yet:** per-element classes (VecI32, VecDequeI32, ...) share one Rust type, so their tags
+  need parts first; their type tags already report "tagged more than once".
+- **Test:** `test_rust_ports.SnapshotTest.test_implementation_tags_come_from_the_snapshot_and_fail_on_drift`.
+  `rust_ports.translator` skips the impl values of a class tag (they name no class for a type);
+  the first verification run found that `TraitReachTest` failed without this.
+
 ### D-2026-12-10-09 — FromIterator, Sum and Product of Option and Result: GenericShunt, the collector passed in
 
 Implemented 2026-12-10, in `tools/generate_option.py`.

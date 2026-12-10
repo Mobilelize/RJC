@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::RepeatWith}, which {@code core::iter::repeat_with} returns.
  */
-@Rust(value = "core::iter::RepeatWith", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::RepeatWith", "impl core::iter::Iterator for core::iter::RepeatWith<F>", "impl core::iter::FusedIterator for core::iter::RepeatWith<F>", "impl core::iter::TrustedLen for core::iter::RepeatWith<F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class RepeatWith<T> implements Iterator<T, RepeatWith<T>> {
     private final Supplier<T> repeater;
 

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::FilterMap}, which {@code Iterator::filter_map} returns.
  */
-@Rust(value = "core::iter::FilterMap", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::FilterMap", "impl core::iter::Iterator for core::iter::FilterMap<I, F>", "impl core::iter::FusedIterator for core::iter::FilterMap<I, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class FilterMap<T, B, I extends Iterator<T, I>> implements Iterator<B, FilterMap<T, B, I>> {
     private final I iter;
     private final Function<T, Option<B>> f;

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Repeat}, which {@code core::iter::repeat} returns.
  */
-@Rust(value = "core::iter::Repeat", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Repeat", "impl core::iter::Iterator for core::iter::Repeat<A>", "impl core::iter::DoubleEndedIterator for core::iter::Repeat<A>", "impl core::iter::FusedIterator for core::iter::Repeat<A>", "impl core::iter::TrustedLen for core::iter::Repeat<A>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Repeat<T> implements DoubleEndedIterator<T, Repeat<T>> {
     private final T elt;
 

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::SkipWhile}, which {@code Iterator::skip_while} returns.
  */
-@Rust(value = "core::iter::SkipWhile", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::SkipWhile", "impl core::iter::Iterator for core::iter::SkipWhile<I, P>", "impl core::iter::FusedIterator for core::iter::SkipWhile<I, P>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class SkipWhile<T, I extends Iterator<T, I>> implements Iterator<T, SkipWhile<T, I>> {
     private final I iter;
     private final Predicate<T> predicate;

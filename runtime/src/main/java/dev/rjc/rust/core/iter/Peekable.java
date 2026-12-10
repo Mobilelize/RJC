@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Peekable}, which {@code Iterator::peekable} returns.
  */
-@Rust(value = "core::iter::Peekable", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Peekable", "impl core::iter::Iterator for core::iter::Peekable<I>", "impl core::iter::FusedIterator for core::iter::Peekable<I>", "impl core::iter::TrustedLen for core::iter::Peekable<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Peekable<T, I extends Iterator<T, I>> implements Iterator<T, Peekable<T, I>> {
     private final I iter;
     private Option<T> peeked;      // null: nothing was read ahead

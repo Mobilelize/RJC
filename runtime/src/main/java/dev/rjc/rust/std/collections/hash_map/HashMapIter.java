@@ -14,7 +14,7 @@ import dev.rjc.upstream.Rust;
  * {@code (&K, &V)}, here {@code Tuple2<K, V>}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "std::collections::hash_map::Iter", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"std::collections::hash_map::Iter", "impl core::iter::Iterator for std::collections::hash_map::Iter<'a, K, V>", "impl core::iter::ExactSizeIterator for std::collections::hash_map::Iter<'_, K, V>", "impl core::iter::FusedIterator for std::collections::hash_map::Iter<'_, K, V>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class HashMapIter<K, V> implements Iterator<Tuple2<K, V>, HashMapIter<K, V>> {
     private final Ends<Tuple2<K, V>> ends;
 

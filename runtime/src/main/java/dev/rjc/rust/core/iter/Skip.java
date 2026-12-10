@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Skip}, which {@code Iterator::skip} returns.
  */
-@Rust(value = "core::iter::Skip", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Skip", "impl core::iter::Iterator for core::iter::Skip<I>", "impl core::iter::FusedIterator for core::iter::Skip<I>", "impl core::iter::TrustedLen for core::iter::Skip<I>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Skip<T, I extends Iterator<T, I>> implements Iterator<T, Skip<T, I>> {
     private final I iter;
     private long n;

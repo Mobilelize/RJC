@@ -358,7 +358,8 @@ def translator(ports, items):
     """A translator that knows the Java class tagged for each Rust type."""
     tagged, tuples, slices, instances = {}, set(), {}, {}
     for port in ports:
-        if port.member != "type" or not port.item:
+        # A class also lists the trait implementations it provides; they name no Java class for a type.
+        if port.member != "type" or not port.item or port.item.startswith("impl "):
             continue
         java = port.java.rsplit(".", 1)[-1]
         if port.item == "slice" and re.fullmatch(r"\[\w+\]", port.instance):

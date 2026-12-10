@@ -15,7 +15,7 @@ import dev.rjc.upstream.Rust;
  * {@code K}, here {@code K}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "alloc::collections::btree_map::IntoKeys", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"alloc::collections::btree_map::IntoKeys", "impl core::iter::Iterator for alloc::collections::btree_map::IntoKeys<K, V, A>", "impl core::iter::DoubleEndedIterator for alloc::collections::btree_map::IntoKeys<K, V, A>", "impl core::iter::ExactSizeIterator for alloc::collections::btree_map::IntoKeys<K, V, A>", "impl core::iter::FusedIterator for alloc::collections::btree_map::IntoKeys<K, V, A>", "impl core::iter::TrustedLen for alloc::collections::btree_map::IntoKeys<K, V, A>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class BTreeMapIntoKeys<K, V> implements DoubleEndedIterator<K, BTreeMapIntoKeys<K, V>> {
     private final Ends<K> ends;
 

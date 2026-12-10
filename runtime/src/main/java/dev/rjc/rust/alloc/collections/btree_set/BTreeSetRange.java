@@ -13,7 +13,7 @@ import dev.rjc.upstream.Rust;
  * {@code &T}, here {@code T}. The collection function that returns it is in the
  * collection's class; the iterator reads the collection, which Rust does not let change meanwhile.
  */
-@Rust(value = "alloc::collections::btree_set::Range", adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
+@Rust(value = {"alloc::collections::btree_set::Range", "impl core::iter::Iterator for alloc::collections::btree_set::Range<'a, T>", "impl core::iter::DoubleEndedIterator for alloc::collections::btree_set::Range<'a, T>", "impl core::iter::FusedIterator for alloc::collections::btree_set::Range<'_, T>"}, adapted = "generic in the item: Java has no associated type, and a reference to an item is the item")
 public final class BTreeSetRange<T> implements DoubleEndedIterator<T, BTreeSetRange<T>> {
     private final Ends<T> ends;
 

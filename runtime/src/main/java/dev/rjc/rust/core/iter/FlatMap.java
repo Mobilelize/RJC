@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::FlatMap}, which {@code Iterator::flat_map} returns.
  */
-@Rust(value = "core::iter::FlatMap", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::FlatMap", "impl core::iter::Iterator for core::iter::FlatMap<I, U, F>", "impl core::iter::FusedIterator for core::iter::FlatMap<I, U, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class FlatMap<T, U, J extends Iterator<U, J>, I extends Iterator<T, I>> implements Iterator<U, FlatMap<T, U, J, I>> {
     private final I iter;
     private final Function<T, ? extends IntoIterator<U, J>> f;

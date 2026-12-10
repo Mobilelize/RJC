@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::Map}, which {@code Iterator::map} returns.
  */
-@Rust(value = "core::iter::Map", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::Map", "impl core::iter::Iterator for core::iter::Map<I, F>", "impl core::iter::FusedIterator for core::iter::Map<I, F>", "impl core::iter::TrustedLen for core::iter::Map<I, F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class Map<T, B, I extends Iterator<T, I>> implements Iterator<B, Map<T, B, I>> {
     private final I iter;
     private final Function<T, B> f;

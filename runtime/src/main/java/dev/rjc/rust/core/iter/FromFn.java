@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 /**
  * Rust's {@code core::iter::FromFn}, which {@code core::iter::from_fn} returns.
  */
-@Rust(value = "core::iter::FromFn", adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
+@Rust(value = {"core::iter::FromFn", "impl core::iter::Iterator for core::iter::FromFn<F>"}, adapted = "Java has no associated type: the item type is the type parameter T, and S is the iterator's own type")
 public final class FromFn<T> implements Iterator<T, FromFn<T>> {
     private final Supplier<Option<T>> f;
 

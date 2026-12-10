@@ -2084,21 +2084,24 @@ class Sum:
     rules: dict
     test_type: str              # the instance the differential test uses
     supertypes: str = ""        # the Java interfaces it extends, for Rust traits it implements
+    impls: tuple = ()           # the Rust traits whose implementations the Java form provides
 
     @property
     def rust_type(self):
         return f"{self.rust}<{', '.join(self.generics)}>"
 
 
+# IntoIterator: the Java interface; FromIterator, Sum, Product: static functions (tools/generate_option.py).
+SUM_IMPLS = ("core::iter::IntoIterator", "core::iter::FromIterator", "core::iter::Sum", "core::iter::Product")
 SUMS = [
     Sum(OPTION, "Option", ("T",), {"Some": ["value"]}, "the payload is a non-null Java reference; there is no niche layout", """
     /** Java's nullable reference as an Option. Not a Rust function. */
     static <T> Option<T> fromNullable(T value) {
         return value == null ? none() : some(value);
     }
-""", OPTION_RULES, "Option<i32>", "IntoIterator<T, OptionIntoIter<T>>"),
+""", OPTION_RULES, "Option<i32>", "IntoIterator<T, OptionIntoIter<T>>", SUM_IMPLS),
     Sum(RESULT, "Result", ("T", "E"), {"Ok": ["value"], "Err": ["error"]}, "payloads are non-null Java references", "",
-        RESULT_RULES, f"{RESULT}<i32, i32>", "IntoIterator<T, ResultIntoIter<T>>"),
+        RESULT_RULES, f"{RESULT}<i32, i32>", "IntoIterator<T, ResultIntoIter<T>>", SUM_IMPLS),
 ]
 BY_SUM = {sum_type.rust: sum_type for sum_type in SUMS}
 
@@ -3002,6 +3005,27 @@ def usable(items, identifier):
     return item is not None and item["targets"] == "all" and item["stability"].startswith("stable")
 
 
+def impl_ids(items, rust_type, traits, required=()):
+    """The snapshot's implementation rows of `traits` for the Rust type `rust_type` (a path, any
+    generic arguments), for the @Rust tag of the Java class that provides them. Each trait in
+    `required` must have a row: the Java class provides it, so Rust must too (catches drift)."""
+    found = []
+    for trait in traits:
+        rows = sorted(identifier for identifier in items if items[identifier]["kind"] == "impl"
+                      and (identifier.startswith(f"impl {trait} for ") or identifier.startswith(f"impl {trait}<"))
+                      and (identifier.endswith(f" for {rust_type}") or f" for {rust_type}<" in identifier))
+        if not rows and trait in required:
+            raise ValueError(f"the Java class provides {trait} for {rust_type}, which Rust does not implement")
+        found += rows
+    return found
+
+
+def rust_tag(ids, adapted=""):
+    """A class's @Rust annotation: its type first, then the implementations it provides."""
+    value = f'"{ids[0]}"' if len(ids) == 1 else "{" + ", ".join(f'"{identifier}"' for identifier in ids) + "}"
+    return f"@Rust(value = {value}, adapted = \"{adapted}\")" if adapted else f"@Rust({'value = ' if len(ids) > 1 else ''}{value})"
+
+
 def translator(items):
     tagged = {integer.rust: integer.java_class for integer in INTEGERS}
     tagged.update({float_type.rust: float_type.java_class for float_type in FLOATS})
@@ -3376,7 +3400,7 @@ import java.util.function.Supplier;
  * Rust's {{@code {sum_type.rust}}}: one record per variant. A Rust method is a default method; where
  * Rust panics it throws {{@link Panic}}.
  */
-@Rust(value = "{sum_type.rust}", adapted = "{sum_type.adapted}")
+{rust_tag([sum_type.rust] + impl_ids(items, sum_type.rust, sum_type.impls, required=sum_type.impls), sum_type.adapted)}
 @RjcMustUse
 public sealed interface {java}{' extends ' + sum_type.supertypes if sum_type.supertypes else ''} permits {', '.join(names)} {{
 {records}{factories}{sum_type.extras.lstrip(chr(10))}{chr(10) if sum_type.extras else ''}{generate_option.members(sum_type.java_class)}{chr(10).join(member.java('default ') for member in group)}}}

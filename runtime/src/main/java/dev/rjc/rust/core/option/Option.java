@@ -25,7 +25,7 @@ import java.util.function.Supplier;
  * Rust's {@code core::option::Option}: one record per variant. A Rust method is a default method; where
  * Rust panics it throws {@link Panic}.
  */
-@Rust(value = "core::option::Option", adapted = "the payload is a non-null Java reference; there is no niche layout")
+@Rust(value = {"core::option::Option", "impl core::iter::IntoIterator for core::option::Option<T>", "impl core::iter::FromIterator<Option<A>> for core::option::Option<V>", "impl core::iter::Sum<Option<U>> for core::option::Option<T>", "impl core::iter::Product<Option<U>> for core::option::Option<T>"}, adapted = "the payload is a non-null Java reference; there is no niche layout")
 @RjcMustUse
 public sealed interface Option<T> extends IntoIterator<T, OptionIntoIter<T>> permits Option.None, Option.Some {
     /** {@code core::option::Option::None}. */
