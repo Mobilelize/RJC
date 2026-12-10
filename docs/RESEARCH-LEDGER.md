@@ -2725,6 +2725,17 @@ is MIT OR Apache-2.0; no implementation was copied.
   the destination capacity from the source's bytes). **Done** (D-2026-12-10-04). Native `fromIter` of a vec `IntoIter` does not
   reuse the buffer. Other collections' extend (VecDeque, String): **done** (D-2026-12-10-01).
 
+### Option and Result on a place (2026-12-10)
+
+- **Verified from rust-src 1.94.1:** core/src/option.rs: `take` is `mem::replace(self, None)`;
+  `insert` writes `Some(value)` then unwraps through `as_mut`; `get_or_insert_with` writes only on
+  `None`; `take_if` is `if self.as_mut().map_or(false, predicate) { self.take() } else { None }`, so
+  the predicate's changes stay when it says false. core/src/result.rs `flatten` (stable 1.89),
+  `transpose`, `copied`.
+- **Verified by differential tests:** 48 cases (`rust-option.tsv`), including `take_if` with a
+  predicate that changes the payload and returns false; all equal.
+- **Pending:** `cloned` (needs a Java form of Clone), the `Default` functions, `iter`/`iter_mut`.
+
 ### Option and Result combinators (2026-12-10)
 
 - **Verified from rust-src 1.94.1:** core/src/option.rs (`is_none_or` 710, `unwrap_failed` 2198),

@@ -1,0 +1,48 @@
+core::option::Option::take	None	None~None
+core::option::Option::replace	None	None~Some(5)
+core::option::Option::insert	None	15~Some(15)
+core::option::Option::get_or_insert	None	15~Some(15)
+core::option::Option::get_or_insert_with	None	19~Some(19)
+core::option::Option::take_if	None,bump	None~None
+core::option::Option::take_if	None,never	None~None
+core::option::Option::as_mut	None	None~None
+core::option::Option::take	Some(1)	Some(1)~None
+core::option::Option::replace	Some(1)	Some(1)~Some(5)
+core::option::Option::insert	Some(1)	15~Some(15)
+core::option::Option::get_or_insert	Some(1)	11~Some(11)
+core::option::Option::get_or_insert_with	Some(1)	11~Some(11)
+core::option::Option::take_if	Some(1),bump	None~Some(2)
+core::option::Option::take_if	Some(1),never	None~Some(1)
+core::option::Option::as_mut	Some(1)	Some(11)~Some(11)
+core::option::Option::take	Some(7)	Some(7)~None
+core::option::Option::replace	Some(7)	Some(7)~Some(5)
+core::option::Option::insert	Some(7)	15~Some(15)
+core::option::Option::get_or_insert	Some(7)	17~Some(17)
+core::option::Option::get_or_insert_with	Some(7)	17~Some(17)
+core::option::Option::take_if	Some(7),bump	Some(8)~None
+core::option::Option::take_if	Some(7),never	None~Some(7)
+core::option::Option::as_mut	Some(7)	Some(17)~Some(17)
+core::option::Option::flatten	None	None
+core::option::Option::flatten	Some(None)	None
+core::option::Option::flatten	Some(Some(4))	Some(4)
+core::option::Option::transpose	None	Ok(None)
+core::option::Option::transpose	Some(Ok(1))	Ok(Some(1))
+core::option::Option::transpose	Some(Err(3))	Err(3)
+core::option::Option::unzip	None	(None, None)
+core::option::Option::unzip	Some((1, 2))	(Some(1), Some(2))
+core::option::Option<&T>::copied	None	None
+core::option::Option<&T>::copied	Some(4)	Some(4)
+core::option::Option<&mut T>::copied	None	None
+core::option::Option<&mut T>::copied	Some(4)	Some(4)
+core::result::Result::as_mut	Ok(1)	Ok(11)~Ok(11)
+core::result::Result<&T, E>::copied	Ok(1)	Ok(1)
+core::result::Result<&mut T, E>::copied	Ok(1)	Ok(1)
+core::result::Result::as_mut	Err(3)	Err(23)~Err(23)
+core::result::Result<&T, E>::copied	Err(3)	Err(3)
+core::result::Result<&mut T, E>::copied	Err(3)	Err(3)
+core::result::Result::transpose	Ok(None)	None
+core::result::Result::transpose	Ok(Some(1))	Some(Ok(1))
+core::result::Result::transpose	Err(3)	Some(Err(3))
+core::result::Result::flatten	Ok(Ok(1))	Ok(1)
+core::result::Result::flatten	Ok(Err(3))	Err(3)
+core::result::Result::flatten	Err(4)	Err(4)

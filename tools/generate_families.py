@@ -3335,6 +3335,7 @@ def constructor_name(variant):
 
 
 def sum_class(sum_type, group, items, rules):
+    import generate_option
     generics = ", ".join(sum_type.generics)
     java = f"{sum_type.java_class}<{generics}>"
     records, factories, names = "", "", []
@@ -3350,6 +3351,7 @@ def sum_class(sum_type, group, items, rules):
                       f"return new {name}<>({', '.join(components)}); }}\n\n")
     return f"""{HEADER}package dev.rjc.runtime;
 
+import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RjcMustUse;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.Tuple2;
@@ -3367,7 +3369,7 @@ import java.util.function.Supplier;
 @Rust(value = "{sum_type.rust}", adapted = "{sum_type.adapted}")
 @RjcMustUse
 public sealed interface {java} permits {', '.join(names)} {{
-{records}{factories}{sum_type.extras.lstrip(chr(10))}{chr(10) if sum_type.extras else ''}{chr(10).join(member.java('default ') for member in group)}}}
+{records}{factories}{sum_type.extras.lstrip(chr(10))}{chr(10) if sum_type.extras else ''}{generate_option.members(sum_type.java_class)}{chr(10).join(member.java('default ') for member in group)}}}
 """
 
 
@@ -4143,6 +4145,8 @@ def main():
         walks = generate_walks.Generated(items)
         import generate_entries
         entries = generate_entries.generated(items)
+        import generate_option
+        options = generate_option.Generated(items)
         iterators = generate_iter.Generated(items, sorted(name for name, rust in slices.rust_types.items() if rust == generate_slice.ITER))
         members = [member for group in groups.values() for member in group]
         natives = [member for member in members if member.native]
@@ -4183,6 +4187,7 @@ def main():
         expected.update(lists.files)
         expected.update(walks.files)
         expected.update(entries.files)
+        expected.update(options.files)
         types = {integer.java_class: integer.rust for integer in INTEGERS}
         types.update({float_type.java_class: float_type.rust for float_type in FLOATS})
         types["Char"] = CHAR
@@ -4234,6 +4239,7 @@ def main():
                 expected[generate_hash.MAP_VECTORS] = run_rust(args.rustc, directory, "hashmap", hash_maps.rust_program())
                 expected[generate_linked.VECTORS] = run_rust(args.rustc, directory, "linked", lists.rust_program())
                 expected[generate_walks.BOUND_VECTORS] = run_rust(args.rustc, directory, "bound", walks.rust_program())
+                expected[generate_option.VECTORS] = run_rust(args.rustc, directory, "option", options.rust_program())
             check_wrappers(args.rustc, rows)
         expected = layout(expected, types)
         stale = [path for path, text in expected.items()
@@ -4258,9 +4264,9 @@ def main():
             + sum(len(rules) for rules in INTEGER_TRAIT_RULES.values()) + sum(len(rules) for rules in FLOAT_TRAIT_RULES.values()) + 1 + len(ORDERING_RULES) + len(FLOAT_RULES) + len(CHAR_RULES) + len(DURATION_RULES) + sum(len(rules) for rules in DURATION_TRAIT_RULES.values()) \
             + sum(len(wide_rules(wide)) + sum(len(rules) for rules in wide_trait_rules(wide).values()) for wide in WIDES) \
             + sum(len(sum_type.rules) for sum_type in SUMS) + sum(len(struct.rules) + sum(map(len, struct.traits.values())) for struct in STRUCTS) + len(generate_vec.RULES) + vec.more.rules \
-            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules + atomics.rules + deques.rules + heaps.rules + btrees.rules + maps.rules + hash_sets.rules + hash_maps.rules + lists.rules + walks.rules + entries.rules
-        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS, generate_atomic.VECTORS, generate_deque.VECTORS, generate_heap.VECTORS, generate_btree.VECTORS, generate_btree.MAP_VECTORS, generate_hash.SET_VECTORS, generate_hash.MAP_VECTORS, generate_linked.VECTORS, generate_vec_more.VECTORS, generate_walks.BOUND_VECTORS)) if args.rustc else 0
-        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count + atomics.count + deques.count + heaps.count + btrees.count + maps.count + hash_sets.count + hash_maps.count + lists.count + walks.count + entries.count} functions in "
+            + len(generate_slice.SHARED_RULES) + len(generate_slice.MUT_RULES) + len(generate_slice.ITER_RULES) + iterators.rules + sources.rules + atomics.rules + deques.rules + heaps.rules + btrees.rules + maps.rules + hash_sets.rules + hash_maps.rules + lists.rules + walks.rules + entries.rules + options.rules
+        cases = sum(expected[path].count(chr(10)) for path in (VECTORS, generate_vec.VECTORS, generate_slice.VECTORS, generate_iter.VECTORS, generate_sources.VECTORS, generate_atomic.VECTORS, generate_deque.VECTORS, generate_heap.VECTORS, generate_btree.VECTORS, generate_btree.MAP_VECTORS, generate_hash.SET_VECTORS, generate_hash.MAP_VECTORS, generate_linked.VECTORS, generate_vec_more.VECTORS, generate_walks.BOUND_VECTORS, generate_option.VECTORS)) if args.rustc else 0
+        print(f"Rust families: {len(members) + vec.count + slices.count + iterators.count + sources.count + atomics.count + deques.count + heaps.count + btrees.count + maps.count + hash_sets.count + hash_maps.count + lists.count + walks.count + entries.count + options.count} functions in "
               f"{len(groups) + len(vec.groups) + 3 * len(slices.groups) + iterators.classes + sources.classes + atomics.classes + deques.classes + heaps.classes + btrees.classes + maps.classes + hash_sets.classes + hash_maps.classes + lists.classes + walks.classes + entries.classes} types from "
               f"{rule_count} rules; {len(rows)} members callable from native code, {len(probed)} run by the native example"
               + (f"; {cases} cases from rustc" if args.rustc else ""))

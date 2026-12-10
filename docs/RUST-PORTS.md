@@ -11,14 +11,14 @@ An annotation records where an API comes from. It is not a test result.
 
 | Items | Bucket | Meaning |
 |---|---|---|
-| 2898 | provided | has a Java counterpart (@Rust) |
+| 2915 | provided | has a Java counterpart (@Rust) |
 | 5488 | no packaged target | exists on none of the targets RJC packages for |
 | 151 | deprecated | deprecated in Rust |
 | 3945 | unstable | needs a nightly feature; not usable from the stable toolchain |
 | 9208 | trait implementation | one row per impl; usable from generated Rust without a Java counterpart |
 | 1139 | unsafe | unsafe fn; exposing it needs verified safety conditions |
 | 7801 | target-specific | exists on some packaged targets only |
-| 2830 | open | stable, safe, on every target, no Java counterpart yet |
+| 2813 | open | stable, safe, on every target, no Java counterpart yet |
 
 The buckets are mechanical facts from the snapshot. Deciding how an open item is provided
 (direct reuse, generated mapping, adapter, not applicable) is recorded on the Java declaration.
@@ -118,8 +118,8 @@ The buckets are mechanical facts from the snapshot. Deciding how an open item is
 | `core::ops::Bound` | 6 of 6 | 6 of 8 |
 | `core::ops::Range` | 1 of 4 | 1 of 4 |
 | `core::ops::RangeInclusive` | 2 of 6 | 2 of 6 |
-| `core::option::Option` | 24 of 49 | 24 of 56 |
-| `core::result::Result` | 25 of 39 | 25 of 42 |
+| `core::option::Option` | 36 of 49 | 36 of 56 |
+| `core::result::Result` | 30 of 39 | 30 of 42 |
 | `core::slice::ChunkBy` | 0 of 0 | 0 of 0 |
 | `core::slice::ChunkByMut` | 0 of 0 | 0 of 0 |
 | `core::slice::Chunks` | 0 of 0 | 0 of 0 |
@@ -6071,9 +6071,14 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::option::Option::Some` | `dev.rjc.rust.core.option.Option.Some` |  |
 | `core::option::Option::and` | `dev.rjc.rust.core.option.Option.and` |  |
 | `core::option::Option::and_then` | `dev.rjc.rust.core.option.Option.andThen` |  |
+| `core::option::Option::as_mut` | `dev.rjc.rust.core.option.Option.asMut` | adapted: Option is an immutable record; the &mut self is the Place that holds it |
 | `core::option::Option::as_ref` | `dev.rjc.rust.core.option.Option.asRef` |  |
 | `core::option::Option::expect` | `dev.rjc.rust.core.option.Option.expect` |  |
 | `core::option::Option::filter` | `dev.rjc.rust.core.option.Option.filter` |  |
+| `core::option::Option::flatten` | `dev.rjc.rust.core.option.Option.flatten` | adapted: a function of Option<Option<T>>: a static function, as a default method cannot constrain the type argument |
+| `core::option::Option::get_or_insert` | `dev.rjc.rust.core.option.Option.getOrInsert` | adapted: Option is an immutable record; the &mut self is the Place that holds it |
+| `core::option::Option::get_or_insert_with` | `dev.rjc.rust.core.option.Option.getOrInsertWith` | adapted: Option is an immutable record; the &mut self is the Place that holds it |
+| `core::option::Option::insert` | `dev.rjc.rust.core.option.Option.insert` | adapted: Option is an immutable record; the &mut self is the Place that holds it |
 | `core::option::Option::inspect` | `dev.rjc.rust.core.option.Option.inspect` |  |
 | `core::option::Option::is_none` | `dev.rjc.rust.core.option.Option.isNone` |  |
 | `core::option::Option::is_none_or` | `dev.rjc.rust.core.option.Option.isNoneOr` |  |
@@ -6086,20 +6091,29 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::option::Option::ok_or_else` | `dev.rjc.rust.core.option.Option.T` |  |
 | `core::option::Option::or` | `dev.rjc.rust.core.option.Option.or` |  |
 | `core::option::Option::or_else` | `dev.rjc.rust.core.option.Option.orElse` |  |
+| `core::option::Option::replace` | `dev.rjc.rust.core.option.Option.replace` | adapted: Option is an immutable record; the &mut self is the Place that holds it |
+| `core::option::Option::take` | `dev.rjc.rust.core.option.Option.take` | adapted: Option is an immutable record; the &mut self is the Place that holds it |
+| `core::option::Option::take_if` | `dev.rjc.rust.core.option.Option.takeIf` | adapted: Option is an immutable record; the &mut self is the Place that holds it; the predicate's &mut T is a Place too |
+| `core::option::Option::transpose` | `dev.rjc.rust.core.option.Option.T` | adapted: a function of Option<Result<T, E>>: a static function, as a default method cannot constrain the type argument |
 | `core::option::Option::unwrap` | `dev.rjc.rust.core.option.Option.unwrap` |  |
 | `core::option::Option::unwrap_or` | `dev.rjc.rust.core.option.Option.unwrapOr` |  |
 | `core::option::Option::unwrap_or_else` | `dev.rjc.rust.core.option.Option.unwrapOrElse` |  |
+| `core::option::Option::unzip` | `dev.rjc.rust.core.option.Option.T` | adapted: a function of Option<(T, U)>: a static function, as a default method cannot constrain the type argument |
 | `core::option::Option::xor` | `dev.rjc.rust.core.option.Option.xor` |  |
 | `core::option::Option::zip` | `dev.rjc.rust.core.option.Option.T` |  |
+| `core::option::Option<&T>::copied` | `dev.rjc.rust.core.option.Option.copied` | adapted: a reference to a Java value is the value, so Option<&T> is Option<T> and the copy is the same value |
+| `core::option::Option<&mut T>::copied` | `dev.rjc.rust.core.option.Option.copied` | adapted: a reference to a Java value is the value, so Option<&T> is Option<T> and the copy is the same value |
 | `core::result::Result` | `dev.rjc.rust.core.result.Result` | adapted: payloads are non-null Java references |
 | `core::result::Result::Err` | `dev.rjc.rust.core.result.Result.Err` |  |
 | `core::result::Result::Ok` | `dev.rjc.rust.core.result.Result.Ok` |  |
 | `core::result::Result::and` | `dev.rjc.rust.core.result.Result.U` |  |
 | `core::result::Result::and_then` | `dev.rjc.rust.core.result.Result.U` |  |
+| `core::result::Result::as_mut` | `dev.rjc.rust.core.result.Result.T` | adapted: Result is an immutable record; the &mut self is the Place that holds it |
 | `core::result::Result::as_ref` | `dev.rjc.rust.core.result.Result.T` |  |
 | `core::result::Result::err` | `dev.rjc.rust.core.result.Result.err` |  |
 | `core::result::Result::expect` | `dev.rjc.rust.core.result.Result.expect` |  |
 | `core::result::Result::expect_err` | `dev.rjc.rust.core.result.Result.expectErr` |  |
+| `core::result::Result::flatten` | `dev.rjc.rust.core.result.Result.T` | adapted: a function of Result<Result<T, E>, E>: a static function, as a default method cannot constrain the type argument |
 | `core::result::Result::inspect` | `dev.rjc.rust.core.result.Result.T` |  |
 | `core::result::Result::inspect_err` | `dev.rjc.rust.core.result.Result.T` |  |
 | `core::result::Result::is_err` | `dev.rjc.rust.core.result.Result.isErr` |  |
@@ -6113,10 +6127,13 @@ List what is missing with `python tools/rjc_dev.py ports --missing <type>`.
 | `core::result::Result::ok` | `dev.rjc.rust.core.result.Result.ok` |  |
 | `core::result::Result::or` | `dev.rjc.rust.core.result.Result.T` |  |
 | `core::result::Result::or_else` | `dev.rjc.rust.core.result.Result.T` |  |
+| `core::result::Result::transpose` | `dev.rjc.rust.core.result.Result.T` | adapted: a function of Result<Option<T>, E>: a static function, as a default method cannot constrain the type argument |
 | `core::result::Result::unwrap` | `dev.rjc.rust.core.result.Result.unwrap` |  |
 | `core::result::Result::unwrap_err` | `dev.rjc.rust.core.result.Result.unwrapErr` |  |
 | `core::result::Result::unwrap_or` | `dev.rjc.rust.core.result.Result.unwrapOr` |  |
 | `core::result::Result::unwrap_or_else` | `dev.rjc.rust.core.result.Result.unwrapOrElse` |  |
+| `core::result::Result<&T, E>::copied` | `dev.rjc.rust.core.result.Result.T` | adapted: a reference to a Java value is the value, so Result<&T, E> is Result<T, E> and the copy is the same value |
+| `core::result::Result<&mut T, E>::copied` | `dev.rjc.rust.core.result.Result.T` | adapted: a reference to a Java value is the value, so Result<&T, E> is Result<T, E> and the copy is the same value |
 | `core::slice::ChunkBy` | `dev.rjc.rust.core.slice.ChunkBy` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `core::slice::ChunkByMut` | `dev.rjc.rust.core.slice.ChunkByMut` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
 | `core::slice::Chunks` | `dev.rjc.rust.core.slice.Chunks` | adapted: generic over the view class S instead of the element type T; Rust's closure parameter is held as a test of positions |
@@ -14372,9 +14389,14 @@ the method or its class; an unstated difference fails the gate.
 | `core::ops::Sub::sub` | `dev.rjc.rust.primitive.USize.sub` | `long(long, long)` | `long(long, long)` | same |
 | `core::option::Option::and` | `dev.rjc.rust.core.option.Option.and` | `Option<U>(Option<U>)` | `Option<U>(Option<U>)` | same |
 | `core::option::Option::and_then` | `dev.rjc.rust.core.option.Option.andThen` | `Option<U>(Function<T, Option<U>>)` | `Option<U>(Function<T,Option<U>>)` | same |
+| `core::option::Option::as_mut` | `dev.rjc.rust.core.option.Option.asMut` | `Option<T>()` | `Option<Place<T>>(Place<Option<T>>)` | differs, stated |
 | `core::option::Option::as_ref` | `dev.rjc.rust.core.option.Option.asRef` | `Option<T>()` | `Option<T>()` | same |
 | `core::option::Option::expect` | `dev.rjc.rust.core.option.Option.expect` | `T(String)` | `T(String)` | same |
 | `core::option::Option::filter` | `dev.rjc.rust.core.option.Option.filter` | `Option<T>(Predicate<T>)` | `Option<T>(Predicate<T>)` | same |
+| `core::option::Option::flatten` | `dev.rjc.rust.core.option.Option.flatten` | `Option<T>()` | `Option<T>(Option<Option<T>>)` | differs, stated |
+| `core::option::Option::get_or_insert` | `dev.rjc.rust.core.option.Option.getOrInsert` | `T(T)` | `Place<T>(Place<Option<T>>, T)` | differs, stated |
+| `core::option::Option::get_or_insert_with` | `dev.rjc.rust.core.option.Option.getOrInsertWith` | `T(Supplier<T>)` | `Place<T>(Place<Option<T>>, Supplier<T>)` | differs, stated |
+| `core::option::Option::insert` | `dev.rjc.rust.core.option.Option.insert` | `T(T)` | `Place<T>(Place<Option<T>>, T)` | differs, stated |
 | `core::option::Option::inspect` | `dev.rjc.rust.core.option.Option.inspect` | `Option<T>(Consumer<T>)` | `Option<T>(Consumer<T>)` | same |
 | `core::option::Option::is_none` | `dev.rjc.rust.core.option.Option.isNone` | `boolean()` | `boolean()` | same |
 | `core::option::Option::is_none_or` | `dev.rjc.rust.core.option.Option.isNoneOr` | `boolean(Predicate<T>)` | `boolean(Predicate<T>)` | same |
@@ -14385,10 +14407,15 @@ the method or its class; an unstated difference fails the gate.
 | `core::option::Option::map_or_else` | `dev.rjc.rust.core.option.Option.mapOrElse` | `U(Supplier<U>, Function<T, U>)` | `U(Supplier<U>, Function<T,U>)` | same |
 | `core::option::Option::or` | `dev.rjc.rust.core.option.Option.or` | `Option<T>(Option<T>)` | `Option<T>(Option<T>)` | same |
 | `core::option::Option::or_else` | `dev.rjc.rust.core.option.Option.orElse` | `Option<T>(Supplier<Option<T>>)` | `Option<T>(Supplier<Option<T>>)` | same |
+| `core::option::Option::replace` | `dev.rjc.rust.core.option.Option.replace` | `Option<T>(T)` | `Option<T>(Place<Option<T>>, T)` | differs, stated |
+| `core::option::Option::take` | `dev.rjc.rust.core.option.Option.take` | `Option<T>()` | `Option<T>(Place<Option<T>>)` | differs, stated |
+| `core::option::Option::take_if` | `dev.rjc.rust.core.option.Option.takeIf` | `Option<T>(Predicate<T>)` | `Option<T>(Place<Option<T>>, Predicate<Place<T>>)` | differs, stated |
 | `core::option::Option::unwrap` | `dev.rjc.rust.core.option.Option.unwrap` | `T()` | `T()` | same |
 | `core::option::Option::unwrap_or` | `dev.rjc.rust.core.option.Option.unwrapOr` | `T(T)` | `T(T)` | same |
 | `core::option::Option::unwrap_or_else` | `dev.rjc.rust.core.option.Option.unwrapOrElse` | `T(Supplier<T>)` | `T(Supplier<T>)` | same |
 | `core::option::Option::xor` | `dev.rjc.rust.core.option.Option.xor` | `Option<T>(Option<T>)` | `Option<T>(Option<T>)` | same |
+| `core::option::Option<&T>::copied` | `dev.rjc.rust.core.option.Option.copied` | `Option<T>()` | `Option<T>()` | same |
+| `core::option::Option<&mut T>::copied` | `dev.rjc.rust.core.option.Option.copied` | `Option<T>()` | `Option<T>()` | same |
 | `core::result::Result::err` | `dev.rjc.rust.core.result.Result.err` | `Option<E>()` | `Option<E>()` | same |
 | `core::result::Result::expect` | `dev.rjc.rust.core.result.Result.expect` | `T(String)` | `T(String)` | same |
 | `core::result::Result::expect_err` | `dev.rjc.rust.core.result.Result.expectErr` | `E(String)` | `E(String)` | same |

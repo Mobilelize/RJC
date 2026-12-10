@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.result;
 
 import dev.rjc.rust.core.option.Option;
+import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RjcMustUse;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.primitive.Tuple2;
@@ -36,6 +37,45 @@ public sealed interface Result<T, E> permits Result.Ok, Result.Err {
     static <T, E> Result<T, E> ok(T value) { return new Ok<>(value); }
 
     static <T, E> Result<T, E> err(E error) { return new Err<>(error); }
+
+    /**
+     * {@code core::result::Result::as_mut}.
+     * <p>Result is an immutable record; the &mut self is the Place that holds it.
+     */
+    @Rust(value = "core::result::Result::as_mut", adapted = "Result is an immutable record; the &mut self is the Place that holds it")
+    static <T, E> Result<Place<T>, Place<E>> asMut(Place<Result<T, E>> self) {
+        if (self.get() instanceof Ok) return ok(Place.of(() -> ((Ok<T, E>) self.get()).value(), value -> self.set(ok(value))));
+        return err(Place.of(() -> ((Err<T, E>) self.get()).error(), error -> self.set(err(error))));
+    }
+
+    /**
+     * {@code core::result::Result::transpose}.
+     * <p>a function of Result<Option<T>, E>: a static function, as a default method cannot constrain the type argument.
+     */
+    @Rust(value = "core::result::Result::transpose", adapted = "a function of Result<Option<T>, E>: a static function, as a default method cannot constrain the type argument")
+    static <T, E> Option<Result<T, E>> transpose(Result<Option<T>, E> self) {
+        if (self instanceof Err<Option<T>, E> held) return Option.some(err(held.error()));
+        Option<T> value = ((Ok<Option<T>, E>) self).value();
+        return value instanceof Option.Some<T> some ? Option.some(ok(some.value())) : Option.none();
+    }
+
+    /**
+     * {@code core::result::Result::flatten}.
+     * <p>a function of Result<Result<T, E>, E>: a static function, as a default method cannot constrain the type argument.
+     */
+    @Rust(value = "core::result::Result::flatten", adapted = "a function of Result<Result<T, E>, E>: a static function, as a default method cannot constrain the type argument")
+    static <T, E> Result<T, E> flatten(Result<Result<T, E>, E> self) {
+        return self instanceof Ok<Result<T, E>, E> held ? held.value() : err(((Err<Result<T, E>, E>) self).error());
+    }
+
+    /**
+     * {@code core::result::Result<&T, E>::copied}, {@code core::result::Result<&mut T, E>::copied}.
+     * <p>a reference to a Java value is the value, so Result<&T, E> is Result<T, E> and the copy is the same value.
+     */
+    @Rust(value = {"core::result::Result<&T, E>::copied", "core::result::Result<&mut T, E>::copied"}, adapted = "a reference to a Java value is the value, so Result<&T, E> is Result<T, E> and the copy is the same value")
+    default Result<T, E> copied() {
+        return this;
+    }
 
     /**
      * {@code core::result::Result::is_ok}: {@code impl<T, E> const fn(&self) -> bool}.

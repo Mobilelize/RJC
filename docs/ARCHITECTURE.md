@@ -531,6 +531,31 @@ iterators).
   order of items differs. 11,500 new rustc cases (610,453 in all), all equal. No native form yet
   (a tuple result has none).
 
+### D-2026-12-10-06 — Option and Result: `&mut self` functions take the Place; nested types are static functions
+
+Implemented 2026-12-10, in `tools/generate_option.py` (members inserted into the sealed interfaces by
+`generate_families.sum_class`).
+
+- **Question:** Option and Result are immutable records in Java, so `slot.take()` cannot change the
+  slot. And `Option<Option<T>>::flatten`, `transpose` and `unzip` constrain the type argument, which a
+  default method of `Option<T>` cannot.
+- **Decision:** a `&mut self` function is a static function over `Place<Option<T>>`
+  (`Option.take(place)`), the Place that stands for every `&mut` crossing into Java (D-2026-12-09-20).
+  A returned `&mut T` (insert, get_or_insert, get_or_insert_with, as_mut, take_if's predicate) is a
+  Place that reads the payload and writes a new `Some` into the Option's place, so `*r += 10` in Rust
+  and `r.set(r.get() + 10)` in Java leave the same Option behind. A function of a nested type is a
+  static function over that type (`Option.flatten(Option<Option<T>>)`). `copied` of `Option<&T>` and
+  `Option<&mut T>` (and Result's) is one default method returning `this`, tagged with both items:
+  `Option<&T>` is `Option<T>` in Java. Each difference is stated with `adapted`.
+- **Added:** Option take, replace, insert, get_or_insert, get_or_insert_with, take_if, as_mut,
+  flatten, transpose, unzip, copied (two items); Result as_mut, transpose, flatten, copied (two
+  items). 17 Rust items; Option 32 → 13 missing, Result 27 → 9.
+- **Not added:** `cloned`: Java has no Clone, and returning the shared object would differ from Rust
+  for a mutable value. `unwrap_or_default` and `get_or_insert_default`: the Java type has no
+  `Default`. `iter`/`iter_mut` (iterator classes), `as_slice`, `as_deref`, Pin forms, unchecked.
+- **Tests:** `RustOptionTest`, 48 rustc cases: each result and the value left in the place, in Rust's
+  Debug text; all equal. 619,001 rustc cases.
+
 ### D-2026-12-10-05 — Option and Result: closure and combinator methods; a returned borrow is the value
 
 Implemented 2026-12-10, in `tools/generate_families.py` (OPTION_RULES, RESULT_RULES).

@@ -2,6 +2,7 @@
 package dev.rjc.rust.core.option;
 
 import dev.rjc.rust.core.result.Result;
+import dev.rjc.runtime.Place;
 import dev.rjc.runtime.RjcMustUse;
 import dev.rjc.rust.Panic;
 import dev.rjc.rust.primitive.Tuple2;
@@ -38,6 +39,114 @@ public sealed interface Option<T> permits Option.None, Option.Some {
     /** Java's nullable reference as an Option. Not a Rust function. */
     static <T> Option<T> fromNullable(T value) {
         return value == null ? none() : some(value);
+    }
+
+    /**
+     * {@code core::option::Option::take}.
+     * <p>Option is an immutable record; the &mut self is the Place that holds it.
+     */
+    @Rust(value = "core::option::Option::take", adapted = "Option is an immutable record; the &mut self is the Place that holds it")
+    static <T> Option<T> take(Place<Option<T>> self) {
+        Option<T> old = self.get();
+        self.set(none());
+        return old;
+    }
+
+    /**
+     * {@code core::option::Option::replace}.
+     * <p>Option is an immutable record; the &mut self is the Place that holds it.
+     */
+    @Rust(value = "core::option::Option::replace", adapted = "Option is an immutable record; the &mut self is the Place that holds it")
+    static <T> Option<T> replace(Place<Option<T>> self, T value) {
+        Option<T> old = self.get();
+        self.set(some(value));
+        return old;
+    }
+
+    /**
+     * {@code core::option::Option::insert}.
+     * <p>Option is an immutable record; the &mut self is the Place that holds it.
+     */
+    @Rust(value = "core::option::Option::insert", adapted = "Option is an immutable record; the &mut self is the Place that holds it")
+    static <T> Place<T> insert(Place<Option<T>> self, T value) {
+        self.set(some(value));
+        return Place.of(() -> ((Some<T>) self.get()).value(), written -> self.set(some(written)));
+    }
+
+    /**
+     * {@code core::option::Option::get_or_insert}.
+     * <p>Option is an immutable record; the &mut self is the Place that holds it.
+     */
+    @Rust(value = "core::option::Option::get_or_insert", adapted = "Option is an immutable record; the &mut self is the Place that holds it")
+    static <T> Place<T> getOrInsert(Place<Option<T>> self, T value) {
+        if (self.get() instanceof None) self.set(some(value));
+        return Place.of(() -> ((Some<T>) self.get()).value(), written -> self.set(some(written)));
+    }
+
+    /**
+     * {@code core::option::Option::get_or_insert_with}.
+     * <p>Option is an immutable record; the &mut self is the Place that holds it.
+     */
+    @Rust(value = "core::option::Option::get_or_insert_with", adapted = "Option is an immutable record; the &mut self is the Place that holds it")
+    static <T> Place<T> getOrInsertWith(Place<Option<T>> self, Supplier<T> f) {
+        if (self.get() instanceof None) self.set(some(f.get()));
+        return Place.of(() -> ((Some<T>) self.get()).value(), written -> self.set(some(written)));
+    }
+
+    /**
+     * {@code core::option::Option::take_if}.
+     * <p>Option is an immutable record; the &mut self is the Place that holds it; the predicate's &mut T is a Place too.
+     */
+    @Rust(value = "core::option::Option::take_if", adapted = "Option is an immutable record; the &mut self is the Place that holds it; the predicate's &mut T is a Place too")
+    static <T> Option<T> takeIf(Place<Option<T>> self, Predicate<Place<T>> predicate) {
+        if (self.get() instanceof Some && predicate.test(Place.of(() -> ((Some<T>) self.get()).value(), written -> self.set(some(written))))) return take(self);
+        return none();
+    }
+
+    /**
+     * {@code core::option::Option::as_mut}.
+     * <p>Option is an immutable record; the &mut self is the Place that holds it.
+     */
+    @Rust(value = "core::option::Option::as_mut", adapted = "Option is an immutable record; the &mut self is the Place that holds it")
+    static <T> Option<Place<T>> asMut(Place<Option<T>> self) {
+        return self.get() instanceof Some ? some(Place.of(() -> ((Some<T>) self.get()).value(), written -> self.set(some(written)))) : none();
+    }
+
+    /**
+     * {@code core::option::Option::flatten}.
+     * <p>a function of Option<Option<T>>: a static function, as a default method cannot constrain the type argument.
+     */
+    @Rust(value = "core::option::Option::flatten", adapted = "a function of Option<Option<T>>: a static function, as a default method cannot constrain the type argument")
+    static <T> Option<T> flatten(Option<Option<T>> self) {
+        return self instanceof Some<Option<T>> held ? held.value() : none();
+    }
+
+    /**
+     * {@code core::option::Option::transpose}.
+     * <p>a function of Option<Result<T, E>>: a static function, as a default method cannot constrain the type argument.
+     */
+    @Rust(value = "core::option::Option::transpose", adapted = "a function of Option<Result<T, E>>: a static function, as a default method cannot constrain the type argument")
+    static <T, E> Result<Option<T>, E> transpose(Option<Result<T, E>> self) {
+        if (!(self instanceof Some<Result<T, E>> held)) return Result.ok(none());
+        return held.value() instanceof Result.Ok<T, E> ok ? Result.ok(some(ok.value())) : Result.err(((Result.Err<T, E>) held.value()).error());
+    }
+
+    /**
+     * {@code core::option::Option::unzip}.
+     * <p>a function of Option<(T, U)>: a static function, as a default method cannot constrain the type argument.
+     */
+    @Rust(value = "core::option::Option::unzip", adapted = "a function of Option<(T, U)>: a static function, as a default method cannot constrain the type argument")
+    static <T, U> Tuple2<Option<T>, Option<U>> unzip(Option<Tuple2<T, U>> self) {
+        return self instanceof Some<Tuple2<T, U>> held ? new Tuple2<>(some(held.value()._0()), some(held.value()._1())) : new Tuple2<>(none(), none());
+    }
+
+    /**
+     * {@code core::option::Option<&T>::copied}, {@code core::option::Option<&mut T>::copied}.
+     * <p>a reference to a Java value is the value, so Option<&T> is Option<T> and the copy is the same value.
+     */
+    @Rust(value = {"core::option::Option<&T>::copied", "core::option::Option<&mut T>::copied"}, adapted = "a reference to a Java value is the value, so Option<&T> is Option<T> and the copy is the same value")
+    default Option<T> copied() {
+        return this;
     }
 
     /**
